@@ -1,0 +1,77 @@
+// Valued by the observer models at every snap, never sent to the play-by-play stream. The Trk counters count the attempts, targets and kicks seen since tracking began, so rates over a season that started before it stay correct. The EPA and expected sums are floats rounded to two decimals at the end of each game
+export const ADVANCED_RAW_STATS = [
+	"advGp",
+	"drb",
+	"pssTrk",
+	"pssCmpTrk",
+	"tgtTrk",
+	"recTrk",
+	"fgaTrk",
+	"fgTrk",
+	"drbEpa",
+	"drbSucc",
+	"pssAir",
+	"pssCmpExp",
+	"pssExpl",
+	"tgtEpa",
+	"tgtSucc",
+	"tgtAir",
+	"recYac",
+	"covTgt",
+	"covCmp",
+	"covYds",
+	"covEpa",
+	"rusPly",
+	"rusEpa",
+	"rusSucc",
+	"rusExpl",
+	"fgExp",
+	"pssShTrk",
+	"pssShCmp",
+	"pssShEpa",
+	"pssMdTrk",
+	"pssMdCmp",
+	"pssMdEpa",
+	"pssDpTrk",
+	"pssDpCmp",
+	"pssDpEpa",
+	"drbQ4",
+	"drbQ4Epa",
+] as const;
+
+// Counted for teams only, from the same valued snaps: plays and successes on each down, and fourth downs faced and run
+export const TEAM_ADVANCED_STATS = [
+	"dn1Ply",
+	"dn1Succ",
+	"dn2Ply",
+	"dn2Succ",
+	"dn3Ply",
+	"dn3Succ",
+	"dn4Ply",
+	"dn4Succ",
+	"fd4",
+	"fd4Go",
+] as const;
+
+export const ADVANCED_RAW_STAT_SET: ReadonlySet<string> = new Set([
+	...ADVANCED_RAW_STATS,
+	...TEAM_ADVANCED_STATS,
+]);
+
+// The rates processPlayerStats computes from the advanced counters, which the stat function table there is checked against
+export const ADVANCED_DERIVED_STATS = [
+	"drbEpaPer",
+	"drbSuccPct",
+	"cpoe",
+	"adot",
+	"rusEpaPer",
+	"rusSuccPct",
+	"rusExplPct",
+	"tgtEpaPer",
+	"tgtSuccPct",
+	"tgtAdot",
+	"yacPerRec",
+	"covEpaPer",
+	"covCmpPct",
+	"fgoe",
+] as const;

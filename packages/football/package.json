@@ -1,0 +1,15 @@
+{
+	"name": "@fne/football",
+	"private": true,
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": "./src/index.ts",
+		"./sim": "./src/sim/index.ts",
+		"./scouting": "./src/scouting/index.ts"
+	},
+	"dependencies": {
+		"@fne/kernel": "workspace:*",
+		"facesjs": "5.0.4"
+	}
+}

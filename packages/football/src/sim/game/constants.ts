@@ -1,0 +1,5 @@
+export const SCRIMMAGE_KICKOFF = 35;
+export const SCRIMMAGE_KICKOFF_SAFETY = 20;
+export const SCRIMMAGE_EXTRA_POINT = 85;
+export const SCRIMMAGE_TWO_POINT_CONVERSION = 98;
+export const SCRIMMAGE_TOUCHBACK = 20;

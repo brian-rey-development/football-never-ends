@@ -1,0 +1,30 @@
+export type TryChoice = "extraPoint" | "twoPointConversion";
+
+// Late in the game, the try a team takes after a touchdown, by how many points it trails once the touchdown counts. A margin missing from the chart has no settled answer, so the team usually kicks
+export const LATE_TRY_CHART: ReadonlyMap<number, TryChoice> = new Map([
+	[0, "extraPoint"],
+	[1, "extraPoint"],
+	[2, "twoPointConversion"],
+	[4, "extraPoint"],
+	[5, "twoPointConversion"],
+	[7, "extraPoint"],
+	[8, "extraPoint"],
+	[10, "twoPointConversion"],
+	[11, "extraPoint"],
+	[13, "twoPointConversion"],
+	[14, "extraPoint"],
+	[15, "extraPoint"],
+	[18, "twoPointConversion"],
+	[-1, "twoPointConversion"],
+	[-2, "extraPoint"],
+	[-3, "extraPoint"],
+	[-5, "twoPointConversion"],
+	[-6, "extraPoint"],
+	[-7, "extraPoint"],
+	[-8, "extraPoint"],
+	[-9, "extraPoint"],
+	[-10, "extraPoint"],
+	[-12, "twoPointConversion"],
+	[-13, "extraPoint"],
+	[-14, "extraPoint"],
+]);
