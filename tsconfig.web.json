@@ -1,0 +1,35 @@
+{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"composite": true,
+		"lib": ["esnext", "dom"],
+		"jsx": "react-jsx",
+		"types": ["wicg-file-system-access"]
+	},
+	"include": [
+		"src",
+		"packages/*/src",
+		"tools/executive/frameContract.ts",
+		"tools/gm-harness/nflReference.ts",
+		"tools/gm-harness/neutralityParse.ts",
+		"tools/gm-harness/runArgs.ts",
+		"analysis/calibration-football/*.ts",
+		"analysis/calibration-football/sim/*.ts",
+		"analysis/calibration-college/baselinePicks.ts",
+		"analysis/calibration-college/draftTargets.ts",
+		"analysis/calibration-college/rank.ts",
+		"analysis/calibration-college/topTier.ts",
+		"analysis/calibration-college/windows.ts"
+	],
+	"exclude": [
+		"analysis/calibration-football/build-*.ts",
+		"analysis/calibration-football/check-*.ts",
+		"analysis/calibration-football/choose-*.ts",
+		"analysis/calibration-football/csv*.ts",
+		"analysis/calibration-football/nflCache.ts",
+		"analysis/calibration-football/fourthDownDecisions.ts",
+		"analysis/calibration-football/fourthDownTables.ts",
+		"analysis/calibration-football/generated*.ts",
+		"analysis/calibration-football/needTouchdownFrequency.ts"
+	]
+}

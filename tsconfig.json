@@ -1,0 +1,12 @@
+{
+	"files": [],
+	"references": [
+		{ "path": "./packages/kernel" },
+		{ "path": "./packages/contract" },
+		{ "path": "./packages/ui" },
+		{ "path": "./packages/football" },
+		{ "path": "./packages/college" },
+		{ "path": "./tsconfig.node.json" },
+		{ "path": "./tsconfig.web.json" }
+	]
+}

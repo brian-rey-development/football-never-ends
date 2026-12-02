@@ -1,0 +1,92 @@
+{
+	"8r86": {
+		"requires": ["pickSent", "earlyPick"]
+	},
+	"yadm": {
+		"requires": ["pickSent", "earlyPick"]
+	},
+	"4ffw": {
+		"text": "I'd be careful comparing what we paid for {playerLastName} with what another club paid for somebody else, since there's a whole lot that goes into those calls that never gets out of the building.",
+		"bluntness": "diplomatic"
+	},
+	"wqps": {
+		"text": "With {playerLastName} being {playerAge}, we felt we were paying for some of the football we'd already seen and a good bit of what we haven't seen yet.",
+		"bluntness": "blunt",
+		"joint": "and"
+	},
+	"xnm4": {
+		"text": "Our pro scouts had done a lot of work on {playerLastName}. We, we had enough information there that when the possibility came up, we could get right into talking about football.",
+		"bluntness": "diplomatic"
+	},
+	"awbb": {
+		"allowRound": true,
+		"bluntness": "blunt",
+		"topic": "draftPick"
+	},
+	"qo37": {
+		"text": "When your coaches already feel they know how to use {playerLastName}, you can spend a little less time worrying about winning the phone call."
+	},
+	"camz": {
+		"text": "We spent a decent amount of time on the bad tape, actually. The stuff you want to see as an evaluator is how somebody plays when the whole unit's having a rough afternoon.",
+		"bluntness": "blunt"
+	},
+	"odc3": {
+		"text": "There were different versions of the deal, different things we talked through, sure. I'm comfortable telling you that much, although the particulars of what we offered are going to stay upstairs."
+	},
+	"uf55": {
+		"text": "I'd rather not get into comparing grades with people already in our locker room. Those are conversations our coaches have to have face to face, as they should.",
+		"shape": "two",
+		"joint": "aside"
+	},
+	"5tr5": {
+		"text": "We went back through some older reports in our personnel meetings, too. Even the one our area scout wrote when {playerLastName} was coming out of college, well, most of it still holds up today.",
+		"bluntness": "diplomatic"
+	},
+	"vri3": {
+		"topic": "coaches"
+	},
+	"pi7q": {
+		"bluntness": "blunt"
+	},
+	"24ii": {
+		"bluntness": "blunt"
+	},
+	"mib5": {
+		"bluntness": "blunt",
+		"topic": "tape"
+	},
+	"wyj8": {
+		"bluntness": "blunt"
+	},
+	"xopg": {
+		"bluntness": "blunt"
+	},
+	"l2zz": {
+		"bluntness": "diplomatic"
+	},
+	"xelc": {
+		"bluntness": "diplomatic"
+	},
+	"h5r6": {
+		"bluntness": "diplomatic",
+		"text": "Our head coach hasn't even had a chance to get {playerLastName} on the field, so the discussion about playing time belongs to the coaching staff."
+	},
+	"tl22": {
+		"bluntness": "diplomatic"
+	},
+	"lilm": {
+		"bluntness": "diplomatic",
+		"text": "We're still going to have a lot of work to do between this week and next April, but I'd rather keep our conversations about the next draft inside the building for the time being.",
+		"shape": "one",
+		"joint": "but"
+	},
+	"7fba": {
+		"bluntness": "diplomatic"
+	},
+	"lj3q": {
+		"bluntness": "diplomatic"
+	},
+	"to6z": {
+		"topic": "future"
+	}
+}

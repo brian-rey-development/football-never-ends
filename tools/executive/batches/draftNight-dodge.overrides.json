@@ -1,0 +1,15 @@
+{
+	"ou01": {
+		"text": "The tape on {playerLastName} is there for anybody to watch. Our cutups stay here, the ones we made for the pick anyway, since they'll tell you what we valued on the other names too.",
+		"joint": "because"
+	},
+	"qpub": {
+		"text": "{playerLastName}'s story starts, of all places, beside the downstairs copier, and I'll tell you some other time."
+	},
+	"he5v": {
+		"text": "Where {playerLastName} takes the first rep is the coaches' call. They've got to put a practice together when the rookies get here, and I'd be getting ahead of them if I gave you a spot tonight."
+	},
+	"hhhp": {
+		"text": "That's not correct, so let's stay with what went up on the board tonight, which was our pick of {playerName}."
+	}
+}

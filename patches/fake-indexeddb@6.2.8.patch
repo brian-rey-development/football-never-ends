@@ -1,0 +1,594 @@
+diff --git a/build/cjs/FDBCursor.js b/build/cjs/FDBCursor.js
+index e4db347a8eb6da3ccd9cb69f2e361a10af951419..22b0edc843d60d68d91ff9a6587b9c54672f74dd 100644
+--- a/build/cjs/FDBCursor.js
++++ b/build/cjs/FDBCursor.js
+@@ -1,5 +1,7 @@
+ "use strict";
+ 
++var _fastClone = require("./lib/fastClone.js");
++
+ Object.defineProperty(exports, "__esModule", {
+   value: true
+ });
+@@ -34,7 +36,7 @@ const makeKeyRange = (range, lowers, uppers) => {
+     if (lowerTemp === undefined) {
+       continue;
+     }
+-    if (lower === undefined || (0, _cmp.cmpKeys)(lower, lowerTemp) === 1) {
++    if (lower === undefined || (0, _cmp.cmpKeys)(lower, lowerTemp) === -1) {
+       lower = lowerTemp;
+     }
+   }
+@@ -42,10 +44,14 @@ const makeKeyRange = (range, lowers, uppers) => {
+     if (upperTemp === undefined) {
+       continue;
+     }
+-    if (upper === undefined || (0, _cmp.cmpKeys)(upper, upperTemp) === -1) {
++    if (upper === undefined || (0, _cmp.cmpKeys)(upper, upperTemp) === 1) {
+       upper = upperTemp;
+     }
+   }
++  // The tightest bounds can cross when the cursor was told to continue past the end of its range
++  if (lower !== undefined && upper !== undefined && (0, _cmp.cmpKeys)(lower, upper) === 1) {
++    lower = upper;
++  }
+   if (lower !== undefined && upper !== undefined) {
+     return _FDBKeyRange.default.bound(lower, upper);
+   }
+@@ -114,7 +120,12 @@ class FDBCursor {
+     let foundRecord;
+     if (this.direction === "next") {
+       const range = makeKeyRange(this._range, [key, this._position], []);
+-      for (const record of records.values(range)) {
++      // An index holds many records under one key, so start right after the last returned record instead of scanning the key's records again on every step
++      const after = !sourceIsObjectStore && this._position !== undefined ? {
++        key: this._position,
++        value: this._objectStorePosition
++      } : undefined;
++      for (const record of records.values(range, "next", after)) {
+         const cmpResultKey = key !== undefined ? (0, _cmp.cmpKeys)(record.key, key) : undefined;
+         const cmpResultPosition = this._position !== undefined ? (0, _cmp.cmpKeys)(record.key, this._position) : undefined;
+         if (key !== undefined) {
+@@ -262,19 +273,19 @@ class FDBCursor {
+       }
+       this._key = foundRecord.key;
+       if (sourceIsObjectStore) {
+-        this._primaryKey = structuredClone(foundRecord.key);
++        this._primaryKey = (0, _fastClone.fastClone)(foundRecord.key);
+         if (!this._keyOnly && this.toString() === "[object IDBCursorWithValue]") {
+-          this.value = structuredClone(foundRecord.value);
++          this.value = (0, _fastClone.fastClone)(foundRecord.value);
+         }
+       } else {
+-        this._primaryKey = structuredClone(foundRecord.value);
++        this._primaryKey = (0, _fastClone.fastClone)(foundRecord.value);
+         if (!this._keyOnly && this.toString() === "[object IDBCursorWithValue]") {
+           if (this.source instanceof _FDBObjectStore.default) {
+             // Can't use sourceIsObjectStore because TypeScript
+             throw new Error("This should never happen");
+           }
+           const value = this.source.objectStore._rawObjectStore.getValue(foundRecord.value);
+-          this.value = structuredClone(value);
++          this.value = (0, _fastClone.fastClone)(value);
+         }
+       }
+       this._gotValue = true;
+diff --git a/build/cjs/lib/Index.js b/build/cjs/lib/Index.js
+index 69bc4ef48f16d4ba2c70f097db8eacaa1ef6211d..2d58d882799fdb9d06e4010a31a198977b86e944 100644
+--- a/build/cjs/lib/Index.js
++++ b/build/cjs/lib/Index.js
+@@ -1,5 +1,7 @@
+ "use strict";
+ 
++var _fastClone = require("./fastClone.js");
++
+ Object.defineProperty(exports, "__esModule", {
+   value: true
+ });
+@@ -38,7 +40,7 @@ class Index {
+     }
+     const records = [];
+     for (const record of this.records.values(range, direction)) {
+-      records.push(structuredClone(record.value));
++      records.push((0, _fastClone.fastClone)(record.value));
+       if (records.length >= count) {
+         break;
+       }
+@@ -74,7 +76,7 @@ class Index {
+     }
+     const records = [];
+     for (const record of this.records.values(range, direction)) {
+-      records.push(new _FDBRecord.default(structuredClone(record.key), structuredClone(this.rawObjectStore.getKey(record.value)), this.rawObjectStore.getValue(record.value)));
++      records.push(new _FDBRecord.default((0, _fastClone.fastClone)(record.key), (0, _fastClone.fastClone)(this.rawObjectStore.getKey(record.value)), this.rawObjectStore.getValue(record.value)));
+       if (records.length >= count) {
+         break;
+       }
+diff --git a/build/cjs/lib/ObjectStore.js b/build/cjs/lib/ObjectStore.js
+index 67fe421d93df3263d12d4dd127e5d0cc7f6c16d4..2fcdcfdd47e7d19bec93eaa52cf05ad7d2c145c8 100644
+--- a/build/cjs/lib/ObjectStore.js
++++ b/build/cjs/lib/ObjectStore.js
+@@ -1,5 +1,7 @@
+ "use strict";
+ 
++var _fastClone = require("./fastClone.js");
++
+ Object.defineProperty(exports, "__esModule", {
+   value: true
+ });
+@@ -28,7 +30,7 @@ class ObjectStore {
+   // http://www.w3.org/TR/2015/REC-IndexedDB-20150108/#dfn-steps-for-retrieving-a-value-from-an-object-store
+   getKey(key) {
+     const record = this.records.get(key);
+-    return record !== undefined ? structuredClone(record.key) : undefined;
++    return record !== undefined ? (0, _fastClone.fastClone)(record.key) : undefined;
+   }
+ 
+   // http://w3c.github.io/IndexedDB/#retrieve-multiple-keys-from-an-object-store
+@@ -38,7 +40,7 @@ class ObjectStore {
+     }
+     const records = [];
+     for (const record of this.records.values(range, direction)) {
+-      records.push(structuredClone(record.key));
++      records.push((0, _fastClone.fastClone)(record.key));
+       if (records.length >= count) {
+         break;
+       }
+@@ -49,7 +51,7 @@ class ObjectStore {
+   // http://www.w3.org/TR/2015/REC-IndexedDB-20150108/#dfn-steps-for-retrieving-a-value-from-an-object-store
+   getValue(key) {
+     const record = this.records.get(key);
+-    return record !== undefined ? structuredClone(record.value) : undefined;
++    return record !== undefined ? (0, _fastClone.fastClone)(record.value) : undefined;
+   }
+ 
+   // http://w3c.github.io/IndexedDB/#retrieve-multiple-values-from-an-object-store
+@@ -59,7 +61,7 @@ class ObjectStore {
+     }
+     const records = [];
+     for (const record of this.records.values(range, direction)) {
+-      records.push(structuredClone(record.value));
++      records.push((0, _fastClone.fastClone)(record.value));
+       if (records.length >= count) {
+         break;
+       }
+@@ -74,7 +76,7 @@ class ObjectStore {
+     }
+     const records = [];
+     for (const record of this.records.values(range, direction)) {
+-      records.push(new _FDBRecord.default(structuredClone(record.key), structuredClone(record.key), structuredClone(record.value)));
++      records.push(new _FDBRecord.default((0, _fastClone.fastClone)(record.key), (0, _fastClone.fastClone)(record.key), (0, _fastClone.fastClone)(record.value)));
+       if (records.length >= count) {
+         break;
+       }
+diff --git a/build/cjs/lib/RecordStore.js b/build/cjs/lib/RecordStore.js
+index 79d627473ed4b9cde4522e709692fb48b112835c..f56329db055d5921bcfdfd29cb5511aff0309cbb 100644
+--- a/build/cjs/lib/RecordStore.js
++++ b/build/cjs/lib/RecordStore.js
+@@ -55,9 +55,9 @@ class RecordStore {
+     this.records = new _binarySearchTree.default(this.keysAreUnique);
+     return deletedRecords;
+   }
+-  values(range, direction = "next") {
++  values(range, direction = "next", after) {
+     const descending = direction === "prev" || direction === "prevunique";
+-    const records = range ? this.records.getRecords(range, descending) : this.records.getAllRecords(descending);
++    const records = range ? this.records.getRecords(range, descending, after) : this.records.getAllRecords(descending);
+     return {
+       [Symbol.iterator]: () => {
+         const next = () => {
+diff --git a/build/cjs/lib/binarySearchTree.js b/build/cjs/lib/binarySearchTree.js
+index 9e9136b5e792a55145c71bf546ac2610203c269f..b17e9103b4e5d325b6b166e7e317c47c4d9b4fde 100644
+--- a/build/cjs/lib/binarySearchTree.js
++++ b/build/cjs/lib/binarySearchTree.js
+@@ -165,16 +165,23 @@ class BinarySearchTree {
+   *getAllRecords(descending = false) {
+     yield* this.getRecords(EVERYTHING_KEY_RANGE, descending);
+   }
+-  *getRecords(keyRange, descending = false) {
+-    yield* this._getRecordsForNode(this._root, keyRange, descending);
++  *getRecords(keyRange, descending = false, after) {
++    yield* this._getRecordsForNode(this._root, keyRange, descending, after);
+   }
+-  *_getRecordsForNode(node, keyRange, descending = false) {
++  *_getRecordsForNode(node, keyRange, descending = false, after) {
+     if (!node) {
+       return;
+     }
+-    yield* this._findRecords(node, keyRange, descending);
++    yield* this._findRecords(node, keyRange, descending, after);
+   }
+-  *_findRecords(node, keyRange, descending = false) {
++  *_findRecords(node, keyRange, descending = false, after) {
++    // Ascending only: a node at or before `after` cannot match, and neither can anything to its left
++    if (after !== undefined && !descending && this._compare(node.record, after) <= 0) {
++      if (node.right) {
++        yield* this._findRecords(node.right, keyRange, descending, after);
++      }
++      return;
++    }
+     const {
+       lower,
+       upper,
+@@ -204,13 +211,13 @@ class BinarySearchTree {
+     const lowerMatches = lowerOpen ? lowerComparison < 0 : lowerComparison <= 0;
+     const upperMatches = upperOpen ? upperComparison > 0 : upperComparison >= 0;
+     if (moreStart && node[start]) {
+-      yield* this._findRecords(node[start], keyRange, descending);
++      yield* this._findRecords(node[start], keyRange, descending, after);
+     }
+     if (lowerMatches && upperMatches && !node.deleted) {
+       yield node.record;
+     }
+     if (moreEnd && node[end]) {
+-      yield* this._findRecords(node[end], keyRange, descending);
++      yield* this._findRecords(node[end], keyRange, descending, after);
+     }
+   }
+   _onNewNodeInserted(newNode) {
+diff --git a/build/cjs/lib/cloneValueForInsertion.js b/build/cjs/lib/cloneValueForInsertion.js
+index 39369ea8cd7c12ce9178fdfb6384282e472c110a..740d1ce7d34ed0304d593c256c5b6ebd6c84d241 100644
+--- a/build/cjs/lib/cloneValueForInsertion.js
++++ b/build/cjs/lib/cloneValueForInsertion.js
+@@ -1,5 +1,7 @@
+ "use strict";
+ 
++var _fastClone = require("./fastClone.js");
++
+ Object.defineProperty(exports, "__esModule", {
+   value: true
+ });
+@@ -22,7 +24,7 @@ function cloneValueForInsertion(value, transaction) {
+     // Let serialized be StructuredSerializeForStorage(value).
+     // Let clone be ? StructuredDeserialize(serialized, targetRealm).
+     // Return clone.
+-    return structuredClone(value);
++    return (0, _fastClone.fastClone)(value);
+   } finally {
+     // Set transaction’s state to active.
+     transaction._state = "active";
+diff --git a/build/cjs/lib/fastClone.js b/build/cjs/lib/fastClone.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..d2bb26da8610361392bebd6eeab8b7833439640f
+--- /dev/null
++++ b/build/cjs/lib/fastClone.js
+@@ -0,0 +1,52 @@
++"use strict";
++
++Object.defineProperty(exports, "__esModule", {
++  value: true
++});
++exports.fastClone = fastClone;
++// League rows are plain objects, arrays and primitives, which a direct copy clones several times faster than
++// structuredClone does. Anything else (dates, maps, typed arrays, class instances, sparse arrays, cycles) goes through
++// structuredClone, so the result is the same for every value.
++const FALLBACK = Symbol("fallback");
++const PLAIN_PROTOTYPE = Object.prototype;
++function cloneAny(value) {
++  if (value === null || typeof value !== "object") {
++    if (typeof value === "function" || typeof value === "symbol") {
++      throw FALLBACK;
++    }
++    return value;
++  }
++  if (Array.isArray(value)) {
++    const length = value.length;
++    if (Object.keys(value).length !== length) {
++      throw FALLBACK;
++    }
++    const copy = new Array(length);
++    for (let i = 0; i < length; i++) {
++      copy[i] = cloneAny(value[i]);
++    }
++    return copy;
++  }
++  const prototype = Object.getPrototypeOf(value);
++  if (prototype !== PLAIN_PROTOTYPE && prototype !== null) {
++    throw FALLBACK;
++  }
++  const copy = {};
++  for (const key of Object.keys(value)) {
++    if (key === "__proto__") {
++      throw FALLBACK;
++    }
++    copy[key] = cloneAny(value[key]);
++  }
++  return copy;
++}
++function fastClone(value) {
++  try {
++    return cloneAny(value);
++  } catch (error) {
++    if (error === FALLBACK || error instanceof RangeError) {
++      return structuredClone(value);
++    }
++    throw error;
++  }
++}
+diff --git a/build/esm/FDBCursor.js b/build/esm/FDBCursor.js
+index ef1fb8a978f29b8c112b8cac53f1dc2aa5d061c4..9a12ab03cd1cdceae631a5fabf2b394061566a3b 100644
+--- a/build/esm/FDBCursor.js
++++ b/build/esm/FDBCursor.js
+@@ -1,3 +1,4 @@
++import { fastClone } from "./lib/fastClone.js";
+ import FDBKeyRange from "./FDBKeyRange.js";
+ import FDBObjectStore from "./FDBObjectStore.js";
+ import cmp, { cmpKeys } from "./lib/cmp.js";
+@@ -26,7 +27,7 @@ const makeKeyRange = (range, lowers, uppers) => {
+     if (lowerTemp === undefined) {
+       continue;
+     }
+-    if (lower === undefined || cmpKeys(lower, lowerTemp) === 1) {
++    if (lower === undefined || cmpKeys(lower, lowerTemp) === -1) {
+       lower = lowerTemp;
+     }
+   }
+@@ -34,10 +35,14 @@ const makeKeyRange = (range, lowers, uppers) => {
+     if (upperTemp === undefined) {
+       continue;
+     }
+-    if (upper === undefined || cmpKeys(upper, upperTemp) === -1) {
++    if (upper === undefined || cmpKeys(upper, upperTemp) === 1) {
+       upper = upperTemp;
+     }
+   }
++  // The tightest bounds can cross when the cursor was told to continue past the end of its range
++  if (lower !== undefined && upper !== undefined && cmpKeys(lower, upper) === 1) {
++    lower = upper;
++  }
+   if (lower !== undefined && upper !== undefined) {
+     return FDBKeyRange.bound(lower, upper);
+   }
+@@ -106,7 +111,12 @@ class FDBCursor {
+     let foundRecord;
+     if (this.direction === "next") {
+       const range = makeKeyRange(this._range, [key, this._position], []);
+-      for (const record of records.values(range)) {
++      // An index holds many records under one key, so start right after the last returned record instead of scanning the key's records again on every step
++      const after = !sourceIsObjectStore && this._position !== undefined ? {
++        key: this._position,
++        value: this._objectStorePosition
++      } : undefined;
++      for (const record of records.values(range, "next", after)) {
+         const cmpResultKey = key !== undefined ? cmpKeys(record.key, key) : undefined;
+         const cmpResultPosition = this._position !== undefined ? cmpKeys(record.key, this._position) : undefined;
+         if (key !== undefined) {
+@@ -254,19 +264,19 @@ class FDBCursor {
+       }
+       this._key = foundRecord.key;
+       if (sourceIsObjectStore) {
+-        this._primaryKey = structuredClone(foundRecord.key);
++        this._primaryKey = fastClone(foundRecord.key);
+         if (!this._keyOnly && this.toString() === "[object IDBCursorWithValue]") {
+-          this.value = structuredClone(foundRecord.value);
++          this.value = fastClone(foundRecord.value);
+         }
+       } else {
+-        this._primaryKey = structuredClone(foundRecord.value);
++        this._primaryKey = fastClone(foundRecord.value);
+         if (!this._keyOnly && this.toString() === "[object IDBCursorWithValue]") {
+           if (this.source instanceof FDBObjectStore) {
+             // Can't use sourceIsObjectStore because TypeScript
+             throw new Error("This should never happen");
+           }
+           const value = this.source.objectStore._rawObjectStore.getValue(foundRecord.value);
+-          this.value = structuredClone(value);
++          this.value = fastClone(value);
+         }
+       }
+       this._gotValue = true;
+diff --git a/build/esm/lib/Index.js b/build/esm/lib/Index.js
+index 25786fd836193d3fb8d9a71ebfd3bfe10f9bf501..28d898e7f4958129d1851523ce95521043fb0874 100644
+--- a/build/esm/lib/Index.js
++++ b/build/esm/lib/Index.js
+@@ -1,3 +1,4 @@
++import { fastClone } from "./fastClone.js";
+ import FDBRecord from "../FDBRecord.js";
+ import { ConstraintError } from "./errors.js";
+ import extractKey from "./extractKey.js";
+@@ -31,7 +32,7 @@ class Index {
+     }
+     const records = [];
+     for (const record of this.records.values(range, direction)) {
+-      records.push(structuredClone(record.value));
++      records.push(fastClone(record.value));
+       if (records.length >= count) {
+         break;
+       }
+@@ -67,7 +68,7 @@ class Index {
+     }
+     const records = [];
+     for (const record of this.records.values(range, direction)) {
+-      records.push(new FDBRecord(structuredClone(record.key), structuredClone(this.rawObjectStore.getKey(record.value)), this.rawObjectStore.getValue(record.value)));
++      records.push(new FDBRecord(fastClone(record.key), fastClone(this.rawObjectStore.getKey(record.value)), this.rawObjectStore.getValue(record.value)));
+       if (records.length >= count) {
+         break;
+       }
+diff --git a/build/esm/lib/ObjectStore.js b/build/esm/lib/ObjectStore.js
+index 71d631e32f02f6a29ce02ad8eac2ba2bb0272712..fa9e03034b7f139ef9f75c89f057439f789987b0 100644
+--- a/build/esm/lib/ObjectStore.js
++++ b/build/esm/lib/ObjectStore.js
+@@ -1,3 +1,4 @@
++import { fastClone } from "./fastClone.js";
+ import FDBRecord from "../FDBRecord.js";
+ import { DataError } from "./errors.js";
+ import extractKey from "./extractKey.js";
+@@ -21,7 +22,7 @@ class ObjectStore {
+   // http://www.w3.org/TR/2015/REC-IndexedDB-20150108/#dfn-steps-for-retrieving-a-value-from-an-object-store
+   getKey(key) {
+     const record = this.records.get(key);
+-    return record !== undefined ? structuredClone(record.key) : undefined;
++    return record !== undefined ? fastClone(record.key) : undefined;
+   }
+ 
+   // http://w3c.github.io/IndexedDB/#retrieve-multiple-keys-from-an-object-store
+@@ -31,7 +32,7 @@ class ObjectStore {
+     }
+     const records = [];
+     for (const record of this.records.values(range, direction)) {
+-      records.push(structuredClone(record.key));
++      records.push(fastClone(record.key));
+       if (records.length >= count) {
+         break;
+       }
+@@ -42,7 +43,7 @@ class ObjectStore {
+   // http://www.w3.org/TR/2015/REC-IndexedDB-20150108/#dfn-steps-for-retrieving-a-value-from-an-object-store
+   getValue(key) {
+     const record = this.records.get(key);
+-    return record !== undefined ? structuredClone(record.value) : undefined;
++    return record !== undefined ? fastClone(record.value) : undefined;
+   }
+ 
+   // http://w3c.github.io/IndexedDB/#retrieve-multiple-values-from-an-object-store
+@@ -52,7 +53,7 @@ class ObjectStore {
+     }
+     const records = [];
+     for (const record of this.records.values(range, direction)) {
+-      records.push(structuredClone(record.value));
++      records.push(fastClone(record.value));
+       if (records.length >= count) {
+         break;
+       }
+@@ -67,7 +68,7 @@ class ObjectStore {
+     }
+     const records = [];
+     for (const record of this.records.values(range, direction)) {
+-      records.push(new FDBRecord(structuredClone(record.key), structuredClone(record.key), structuredClone(record.value)));
++      records.push(new FDBRecord(fastClone(record.key), fastClone(record.key), fastClone(record.value)));
+       if (records.length >= count) {
+         break;
+       }
+diff --git a/build/esm/lib/RecordStore.js b/build/esm/lib/RecordStore.js
+index 53a0b6eaf221bda4bbe6728a12ffa1d2d5c8b840..d6a772fe95f640df1797c3bf3f38a2fe4d4768d0 100644
+--- a/build/esm/lib/RecordStore.js
++++ b/build/esm/lib/RecordStore.js
+@@ -48,9 +48,9 @@ class RecordStore {
+     this.records = new BinarySearchTree(this.keysAreUnique);
+     return deletedRecords;
+   }
+-  values(range, direction = "next") {
++  values(range, direction = "next", after) {
+     const descending = direction === "prev" || direction === "prevunique";
+-    const records = range ? this.records.getRecords(range, descending) : this.records.getAllRecords(descending);
++    const records = range ? this.records.getRecords(range, descending, after) : this.records.getAllRecords(descending);
+     return {
+       [Symbol.iterator]: () => {
+         const next = () => {
+diff --git a/build/esm/lib/binarySearchTree.js b/build/esm/lib/binarySearchTree.js
+index ab9589e683f5c3b9a4712255447f1332ec13c074..252b71dc26bf58e43ccefb3510b1d5b10295ef11 100644
+--- a/build/esm/lib/binarySearchTree.js
++++ b/build/esm/lib/binarySearchTree.js
+@@ -158,16 +158,23 @@ export default class BinarySearchTree {
+   *getAllRecords(descending = false) {
+     yield* this.getRecords(EVERYTHING_KEY_RANGE, descending);
+   }
+-  *getRecords(keyRange, descending = false) {
+-    yield* this._getRecordsForNode(this._root, keyRange, descending);
++  *getRecords(keyRange, descending = false, after) {
++    yield* this._getRecordsForNode(this._root, keyRange, descending, after);
+   }
+-  *_getRecordsForNode(node, keyRange, descending = false) {
++  *_getRecordsForNode(node, keyRange, descending = false, after) {
+     if (!node) {
+       return;
+     }
+-    yield* this._findRecords(node, keyRange, descending);
++    yield* this._findRecords(node, keyRange, descending, after);
+   }
+-  *_findRecords(node, keyRange, descending = false) {
++  *_findRecords(node, keyRange, descending = false, after) {
++    // Ascending only: a node at or before `after` cannot match, and neither can anything to its left
++    if (after !== undefined && !descending && this._compare(node.record, after) <= 0) {
++      if (node.right) {
++        yield* this._findRecords(node.right, keyRange, descending, after);
++      }
++      return;
++    }
+     const {
+       lower,
+       upper,
+@@ -197,13 +204,13 @@ export default class BinarySearchTree {
+     const lowerMatches = lowerOpen ? lowerComparison < 0 : lowerComparison <= 0;
+     const upperMatches = upperOpen ? upperComparison > 0 : upperComparison >= 0;
+     if (moreStart && node[start]) {
+-      yield* this._findRecords(node[start], keyRange, descending);
++      yield* this._findRecords(node[start], keyRange, descending, after);
+     }
+     if (lowerMatches && upperMatches && !node.deleted) {
+       yield node.record;
+     }
+     if (moreEnd && node[end]) {
+-      yield* this._findRecords(node[end], keyRange, descending);
++      yield* this._findRecords(node[end], keyRange, descending, after);
+     }
+   }
+   _onNewNodeInserted(newNode) {
+diff --git a/build/esm/lib/cloneValueForInsertion.js b/build/esm/lib/cloneValueForInsertion.js
+index 37aa4fb4c8062f141743190b208c2d76d0091634..631ee28cda3cf13e51dc31fc99836804fd0d4b58 100644
+--- a/build/esm/lib/cloneValueForInsertion.js
++++ b/build/esm/lib/cloneValueForInsertion.js
+@@ -1,3 +1,4 @@
++import { fastClone } from "./fastClone.js";
+ // https://w3c.github.io/IndexedDB/#clone-value
+ // Note that we only need to call this during insertions because the spec does not expect any cloning during retrieval,
+ // only `StructuredDeserialize()` (e.g. see [1]). This is also only required for values, not keys, since keys do not
+@@ -16,7 +17,7 @@ export function cloneValueForInsertion(value, transaction) {
+     // Let serialized be StructuredSerializeForStorage(value).
+     // Let clone be ? StructuredDeserialize(serialized, targetRealm).
+     // Return clone.
+-    return structuredClone(value);
++    return fastClone(value);
+   } finally {
+     // Set transaction’s state to active.
+     transaction._state = "active";
+diff --git a/build/esm/lib/fastClone.js b/build/esm/lib/fastClone.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd976d9adf01e561f49e007dcb173029af6cb2f4
+--- /dev/null
++++ b/build/esm/lib/fastClone.js
+@@ -0,0 +1,46 @@
++// League rows are plain objects, arrays and primitives, which a direct copy clones several times faster than
++// structuredClone does. Anything else (dates, maps, typed arrays, class instances, sparse arrays, cycles) goes through
++// structuredClone, so the result is the same for every value.
++const FALLBACK = Symbol("fallback");
++const PLAIN_PROTOTYPE = Object.prototype;
++function cloneAny(value) {
++  if (value === null || typeof value !== "object") {
++    if (typeof value === "function" || typeof value === "symbol") {
++      throw FALLBACK;
++    }
++    return value;
++  }
++  if (Array.isArray(value)) {
++    const length = value.length;
++    if (Object.keys(value).length !== length) {
++      throw FALLBACK;
++    }
++    const copy = new Array(length);
++    for (let i = 0; i < length; i++) {
++      copy[i] = cloneAny(value[i]);
++    }
++    return copy;
++  }
++  const prototype = Object.getPrototypeOf(value);
++  if (prototype !== PLAIN_PROTOTYPE && prototype !== null) {
++    throw FALLBACK;
++  }
++  const copy = {};
++  for (const key of Object.keys(value)) {
++    if (key === "__proto__") {
++      throw FALLBACK;
++    }
++    copy[key] = cloneAny(value[key]);
++  }
++  return copy;
++}
++export function fastClone(value) {
++  try {
++    return cloneAny(value);
++  } catch (error) {
++    if (error === FALLBACK || error instanceof RangeError) {
++      return structuredClone(value);
++    }
++    throw error;
++  }
++}

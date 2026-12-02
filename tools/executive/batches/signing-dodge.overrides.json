@@ -1,0 +1,19 @@
+{
+	"bg1k": {
+		"text": "We watched every snap of {playerLastName} we could get our hands on. That'll get you through a signing and it still leaves you with plenty to learn once you've got your own practice tape.",
+		"joint": "which"
+	},
+	"2ntk": {
+		"text": "We've got a plan for {him} that runs through the first practice and not much further.",
+		"joint": "which"
+	},
+	"r1ay": {
+		"text": "There's a story in where I was when {playerLastName} called, and it keeps until the cafeteria staff can give their side."
+	},
+	"yfj0": {
+		"text": "We, we signed {playerLastName} to play {positionName}, so I'd keep a different job out of the conversation before we've had a practice."
+	},
+	"8uae": {
+		"text": "Where {playerLastName} takes the opening rep is something the coaches will sort out once they've got the practice script in front of them."
+	}
+}

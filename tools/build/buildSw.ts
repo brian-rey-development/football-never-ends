@@ -1,0 +1,39 @@
+import { build } from "rolldown";
+import { injectManifest } from "workbox-build";
+
+// NOTE: This should be run *AFTER* all assets are built
+export const buildSw = async () => {
+	const { count, size, warnings } = await injectManifest({
+		swSrc: "public/sw.js",
+		swDest: "build/sw.js",
+		globDirectory: "build",
+		globPatterns: [
+			"**/*.{js,css,html}",
+			"fonts/*",
+			"gen/*.json",
+			"img/logos-primary/*.svg",
+			"img/logos-secondary/*.svg",
+			"ico/icon.svg",
+			"ico/spinner.svg",
+		],
+		dontCacheBustURLsMatching: /gen\/.*\.(js|css)/,
+		// Changing default is only needed for unminified versions from watch-js
+		maximumFileSizeToCacheInBytes: 100 * 1024 * 1024,
+	});
+
+	warnings.forEach(console.warn);
+	console.log(`${count} files will be precached, totaling ${size} bytes.`);
+
+	await build({
+		input: "build/sw.js",
+		output: {
+			externalLiveBindings: false,
+			file: "build/sw.js",
+			format: "iife",
+			minify: true,
+			sourcemap: true,
+			comments: false,
+		},
+		preserveEntrySignatures: false,
+	});
+};

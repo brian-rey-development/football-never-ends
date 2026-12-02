@@ -1,0 +1,328 @@
+{
+	"sources": [
+		"https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv",
+		"https://github.com/nflverse/nflverse-data/releases/download/players/players.csv",
+		"https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv",
+		"https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_{season}.csv",
+		"https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_reg_{season}.csv"
+	],
+	"license": "CC-BY 4.0, nflverse (https://github.com/nflverse/nfldata and https://github.com/nflverse/nflverse-data). Snap counts and draft picks come to nflverse from Pro Football Reference.",
+	"retrievedOn": "2026-12-04",
+	"method": "Each metric is the mean of per season values with the standard error of that mean and df one less than the seasons, except the stability rows (one pooled Pearson correlation of consecutive qualified seasons, 200 attempts or 100 carries, with a standard error that leaves out one player at a time) and career seasons (player seasons divided by debuts). Season counts are read at the pace of 17 games. The line of a game is the mean home margin of its season plus the gap between the two teams' mean margins, all without the game itself, and the favourite and expected margin rows are read off it. The rows whose key starts with posted read spread_line instead and are for reading only. The two win count rows read only the 17 game seasons and playoff turnover only the seasons of the current playoff format. A start is being one of the eleven of a team with the largest share of its offense or of its defense snaps in a game. DL and LB are one group, F7, because edge rushers are listed on either side of that line. A draft hit is a pick with 8 or more starts in one of his first four seasons.",
+	"windows": {
+		"teamsAndGames": [2002, 2025],
+		"playoffTurnover": [2020, 2025],
+		"winCounts": [2021, 2025],
+		"leaders": [2016, 2025],
+		"stability": [2002, 2025],
+		"snapsAndDraft": [2013, 2025]
+	},
+	"metrics": {
+		"winSd": {
+			"value": 3.299973373435058,
+			"se": 0.05177374063124679,
+			"n": 24,
+			"df": 23
+		},
+		"winPersistence": {
+			"value": 0.3332945423847545,
+			"se": 0.026773052563115265,
+			"n": 23,
+			"df": 22
+		},
+		"playoffTurnover": {
+			"value": 0.42857142857142855,
+			"se": 0.03912303982179758,
+			"n": 5,
+			"df": 4
+		},
+		"teams12Plus": {
+			"value": 6.4,
+			"se": 0.6782329983125267,
+			"n": 5,
+			"df": 4
+		},
+		"teams4Minus": {
+			"value": 4.6,
+			"se": 0.5099019513592784,
+			"n": 5,
+			"df": 4
+		},
+		"championsPer10": {
+			"value": 7.533333333333333,
+			"se": 0.6393200753379786,
+			"n": 15,
+			"df": 1.4
+		},
+		"repeatFinalistsPer10": {
+			"value": 3.0434782608695654,
+			"se": 0.9810018692482894,
+			"n": 23,
+			"df": 22
+		},
+		"favouriteWinClose": {
+			"value": 0.5447462328605434,
+			"se": 0.013065941078017283,
+			"n": 24,
+			"df": 23
+		},
+		"favouriteWinMid": {
+			"value": 0.6293832941175408,
+			"se": 0.012500012966883314,
+			"n": 24,
+			"df": 23
+		},
+		"favouriteWinBig": {
+			"value": 0.7580608553298863,
+			"se": 0.007053570603618514,
+			"n": 24,
+			"df": 23
+		},
+		"bigLineShare": {
+			"value": 0.428663243433905,
+			"se": 0.011884120557695986,
+			"n": 24,
+			"df": 23
+		},
+		"expectedMarginSd": {
+			"value": 8.739495034113261,
+			"se": 0.1685859882739624,
+			"n": 24,
+			"df": 23
+		},
+		"residualMarginSd": {
+			"value": 13.562832207589876,
+			"se": 0.1592714919400817,
+			"n": 24,
+			"df": 23
+		},
+		"postedFavouriteWinClose": {
+			"value": 0.5521822588567777,
+			"se": 0.011878535014417529,
+			"n": 24,
+			"df": 23
+		},
+		"postedFavouriteWinMid": {
+			"value": 0.6802805397561613,
+			"se": 0.010781248901897307,
+			"n": 24,
+			"df": 23
+		},
+		"postedFavouriteWinBig": {
+			"value": 0.8182534162353797,
+			"se": 0.007968360087111359,
+			"n": 24,
+			"df": 23
+		},
+		"postedBigLineShare": {
+			"value": 0.2343413315222307,
+			"se": 0.010243376482591944,
+			"n": 24,
+			"df": 23
+		},
+		"postedExpectedMarginSd": {
+			"value": 5.958210658982917,
+			"se": 0.1196443575804269,
+			"n": 24,
+			"df": 23
+		},
+		"postedResidualMarginSd": {
+			"value": 13.189265923203001,
+			"se": 0.14977343256736078,
+			"n": 24,
+			"df": 23
+		},
+		"blowoutShare": {
+			"value": 0.26860153367158673,
+			"se": 0.007100558298051165,
+			"n": 24,
+			"df": 23
+		},
+		"oneScoreShare": {
+			"value": 0.5094038213474966,
+			"se": 0.007734940704761496,
+			"n": 24,
+			"df": 23
+		},
+		"marginSd": {
+			"value": 14.62088742725684,
+			"se": 0.17990242387316394,
+			"n": 24,
+			"df": 23
+		},
+		"teamStrengthSd": {
+			"value": 5.294910684636625,
+			"se": 0.125924327362094,
+			"n": 24,
+			"df": 23
+		},
+		"gameNoiseSd": {
+			"value": 12.538824965399954,
+			"se": 0.14611379625416268,
+			"n": 24,
+			"df": 23
+		},
+		"leaderPassYds": {
+			"value": 5121.3875,
+			"se": 102.92244155525287,
+			"n": 10,
+			"df": 9
+		},
+		"leaderRushYds": {
+			"value": 1700.54375,
+			"se": 74.39382642793875,
+			"n": 10,
+			"df": 9
+		},
+		"leaderRecYds": {
+			"value": 1746.8875,
+			"se": 37.95781398290885,
+			"n": 10,
+			"df": 9
+		},
+		"leaderSacks": {
+			"value": 19.346875,
+			"se": 0.7951328996620627,
+			"n": 10,
+			"df": 9
+		},
+		"leaderPassTd": {
+			"value": 43,
+			"se": 1.821457749532866,
+			"n": 10,
+			"df": 9
+		},
+		"passers4000": {
+			"value": 11.5,
+			"se": 1.3437096247164249,
+			"n": 10,
+			"df": 9
+		},
+		"rushers1000": {
+			"value": 13.6,
+			"se": 0.9568466729604883,
+			"n": 10,
+			"df": 9
+		},
+		"stabilityCmpPct": {
+			"value": 0.5777927514256538,
+			"se": 0.035871170729882954,
+			"n": 569,
+			"df": 124
+		},
+		"stabilityYdsPerAtt": {
+			"value": 0.4094261631581458,
+			"se": 0.04083201916526569,
+			"n": 569,
+			"df": 124
+		},
+		"stabilityYdsPerCarry": {
+			"value": 0.3349617539765778,
+			"se": 0.055174946465031495,
+			"n": 697,
+			"df": 214
+		},
+		"starterAgeQB": {
+			"value": 28.651130867317242,
+			"se": 0.15468146134640842,
+			"n": 13,
+			"df": 12
+		},
+		"careerSeasonsQB": {
+			"value": 6.4113924050632916,
+			"se": 0.45173136031457917,
+			"n": 13,
+			"df": 12
+		},
+		"starterAgeRB": {
+			"value": 25.554734799134565,
+			"se": 0.12238474027795702,
+			"n": 13,
+			"df": 12
+		},
+		"careerSeasonsRB": {
+			"value": 4.544897959183674,
+			"se": 0.11795709380795998,
+			"n": 13,
+			"df": 12
+		},
+		"starterAgeWR": {
+			"value": 26.017198048314995,
+			"se": 0.05882591684959537,
+			"n": 13,
+			"df": 12
+		},
+		"careerSeasonsWR": {
+			"value": 4.338935574229692,
+			"se": 0.16477723698288196,
+			"n": 13,
+			"df": 12
+		},
+		"starterAgeTE": {
+			"value": 26.92980612773946,
+			"se": 0.10897226672305395,
+			"n": 13,
+			"df": 12
+		},
+		"careerSeasonsTE": {
+			"value": 4.935393258426966,
+			"se": 0.1601602724323965,
+			"n": 13,
+			"df": 12
+		},
+		"starterAgeOL": {
+			"value": 26.97531922690717,
+			"se": 0.05435228756621957,
+			"n": 13,
+			"df": 12
+		},
+		"careerSeasonsOL": {
+			"value": 5.350681536555142,
+			"se": 0.20353791163910928,
+			"n": 13,
+			"df": 12
+		},
+		"starterAgeF7": {
+			"value": 26.831724552940177,
+			"se": 0.06499751781352434,
+			"n": 13,
+			"df": 12
+		},
+		"careerSeasonsF7": {
+			"value": 5.076330981398332,
+			"se": 0.11866003183629706,
+			"n": 13,
+			"df": 12
+		},
+		"starterAgeDB": {
+			"value": 26.279269889424537,
+			"se": 0.06760384503478752,
+			"n": 13,
+			"df": 12
+		},
+		"careerSeasonsDB": {
+			"value": 4.848540145985401,
+			"se": 0.12327929080080997,
+			"n": 13,
+			"df": 12
+		},
+		"draftHitRound1": {
+			"value": 0.9184475806451612,
+			"se": 0.01066671146379446,
+			"n": 10,
+			"df": 9
+		},
+		"draftHitRound2to3": {
+			"value": 0.6855859610315573,
+			"se": 0.016704873134416726,
+			"n": 10,
+			"df": 9
+		},
+		"draftHitRound4to7": {
+			"value": 0.3111313066439821,
+			"se": 0.011481826435344046,
+			"n": 10,
+			"df": 9
+		}
+	}
+}

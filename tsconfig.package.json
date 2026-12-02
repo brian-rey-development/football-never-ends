@@ -1,0 +1,15 @@
+// Settings shared by every packages/<name>/tsconfig.json. Packages reference each other, and TypeScript only lets a referenced project build if it emits, so they emit declarations into their own node_modules/.cache, which no tool scans. The app projects include package sources instead of referencing them, so `tsc --noEmit -p tsconfig.web.json` needs no prior build.
+{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"composite": true,
+		"strict": true,
+		"noEmit": false,
+		"emitDeclarationOnly": true,
+		"rootDir": "${configDir}/src",
+		"outDir": "${configDir}/node_modules/.cache/tsc",
+		"lib": ["es2025"],
+		"types": ["node"]
+	},
+	"include": ["${configDir}/src/**/*.ts", "${configDir}/src/**/*.tsx"]
+}

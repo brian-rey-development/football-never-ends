@@ -1,0 +1,58 @@
+import { watch } from "chokidar";
+import { parentPort } from "node:worker_threads";
+import { buildCss } from "../build/buildCss.ts";
+
+const filenames = ["build/gen/light.css", "build/gen/dark.css"];
+
+let abortController: AbortController | undefined;
+
+const myBuildCss = async () => {
+	try {
+		abortController?.abort();
+		abortController = new AbortController();
+		const { signal } = abortController;
+
+		for (const filename of filenames) {
+			parentPort!.postMessage({
+				type: "start",
+				filename,
+			});
+		}
+
+		await buildCss(true, signal);
+		if (signal.aborted) {
+			return;
+		}
+
+		for (const filename of filenames) {
+			parentPort!.postMessage({
+				type: "end",
+				filename,
+			});
+		}
+	} catch (error) {
+		for (const filename of filenames) {
+			parentPort!.postMessage({
+				type: "error",
+				filename,
+				error,
+			});
+		}
+	}
+};
+
+// "all" rather than "change" so adding/deleting files triggers a build too. ignoreInitial because otherwise there is an "add" event for every existing file on startup.
+const UI_STYLES_DIR = "packages/ui/src";
+const isStylesheet = (file: string) => file.endsWith(".scss");
+const watcher = watch(["public/css", UI_STYLES_DIR], {
+	ignoreInitial: true,
+	ignored: (file, stats) =>
+		file.startsWith(UI_STYLES_DIR) &&
+		stats?.isFile() === true &&
+		!isStylesheet(file),
+});
+watcher.on("all", myBuildCss);
+
+await myBuildCss();
+
+// No need to listen for switchingSport because CSS does not depend on sport

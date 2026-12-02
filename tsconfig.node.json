@@ -1,0 +1,29 @@
+{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"composite": true,
+		"lib": ["es2025"],
+		"types": ["node"]
+	},
+	// The analysis scripts load the football models through @fne/football, which this project follows without listing it. The src files listed here are the ones the node tools load directly without pulling in the web project: the quote frame schema and lint for tools/executive/importFrames.ts, the harness statistics and scorecard rows for tools/gm-harness, the brand shapes for tools/brand/exportBrand.ts, the award schemas for the league file schema and the spinner URL for tools/logo-spinners. The web project lists nflReference.ts for the same reason, because a test imports it.
+	"files": [
+		"src/test/harness/stats.ts",
+		"src/test/harness/scorecardData.ts",
+		"src/common/random.ts",
+		"src/worker/core/executive/text/quotes/frames/schema.ts",
+		"src/worker/core/executive/text/quotes/lint.ts",
+		"packages/contract/src/routeInfos.ts",
+		"src/ui/components/brandShapes.ts",
+		"src/common/types/awards.ts",
+		"src/common/logoSpinners.ts"
+	],
+	"include": ["**/*"],
+	"exclude": [
+		"node_modules",
+		"analysis/venv",
+		"analysis/calibration-football/sim",
+		"build",
+		"src",
+		"packages"
+	]
+}

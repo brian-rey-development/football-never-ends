@@ -1,0 +1,107 @@
+{
+	"metrics": {
+		"any": 1,
+		"asUnknownAs": 7,
+		"cycles": 80,
+		"dependencies.college": 2,
+		"dependencies.contract": 0,
+		"dependencies.football": 2,
+		"dependencies.kernel": 0,
+		"dependencies.root": 49,
+		"dependencies.ui": 7,
+		"devDependencies.college": 0,
+		"devDependencies.contract": 0,
+		"devDependencies.football": 0,
+		"devDependencies.kernel": 0,
+		"devDependencies.root": 38,
+		"devDependencies.ui": 0,
+		"eslintDisable": 19,
+		"filesOver800": 1,
+		"fnOver20.packages/college": 10,
+		"fnOver20.packages/contract": 0,
+		"fnOver20.packages/football": 115,
+		"fnOver20.packages/kernel": 0,
+		"fnOver20.packages/ui": 112,
+		"fnOver20.src/common": 48,
+		"fnOver20.src/ui": 1499,
+		"fnOver20.src/worker": 680,
+		"fnOver20.tools": 64,
+		"fnOver50.packages/college": 0,
+		"fnOver50.packages/contract": 0,
+		"fnOver50.packages/football": 0,
+		"fnOver50.packages/kernel": 0,
+		"fnOver50.packages/ui": 0,
+		"fnOver50.src/common": 9,
+		"fnOver50.src/ui": 329,
+		"fnOver50.src/worker": 193,
+		"fnOver50.tools": 12,
+		"lines.packages/college": 4703,
+		"lines.packages/contract": 345,
+		"lines.packages/football": 18491,
+		"lines.packages/kernel": 663,
+		"lines.packages/ui": 9743,
+		"lines.src/common": 11786,
+		"lines.src/ui": 122996,
+		"lines.src/worker": 131253,
+		"lines.tools": 12817,
+		"tsSuppress": 8
+	},
+	"slow": {},
+	"oversizedFiles": ["src/ui/util/flatFace/engine.js"],
+	"allowances": [
+		{
+			"metric": "fnOver20.packages/ui",
+			"from": 122,
+			"to": 123,
+			"reason": "Wave 6 review fixes were cut before the baseline; T7.4 splits these functions"
+		},
+		{
+			"metric": "fnOver20.src/ui",
+			"from": 1437,
+			"to": 1441,
+			"reason": "Wave 6 review fixes were cut before the baseline; T7.4 splits these functions"
+		},
+		{
+			"metric": "fnOver20.tools",
+			"from": 65,
+			"to": 66,
+			"reason": "Wave 6 review fixes were cut before the baseline; T7.4 splits these functions"
+		},
+		{
+			"metric": "fnOver50.src/ui",
+			"from": 405,
+			"to": 406,
+			"reason": "T7.2 and T7.3b each lowered the baseline on its own tree; the merged tree has the one function over 50 lines that T7.2 counted"
+		},
+		{
+			"metric": "fnOver50.src/worker",
+			"from": 432,
+			"to": 433,
+			"reason": "T7.2 and T7.3b each lowered the baseline on its own tree; the merged tree has the one function over 50 lines that T7.2 counted"
+		},
+		{
+			"metric": "cycles",
+			"from": 1091,
+			"to": 1109,
+			"reason": "T7.3a split connectLeague, createStream and format into sibling files that each import g and helpers, which sit in the core barrel cycle; T7.6 removes the barrels"
+		},
+		{
+			"metric": "cycles",
+			"from": 1109,
+			"to": 1132,
+			"reason": "T7.4 and T7.4b split core functions into sibling files that import the core barrels; T7.6 removes the barrels"
+		},
+		{
+			"metric": "fnOver20.src/ui",
+			"from": 1387,
+			"to": 1511,
+			"reason": "T7.11a split nine UI files over 800 lines into section components; each long function became several components of 21 to 50 lines, so fnOver50 in src/ui fell by 48 while fnOver20 rose by 124. T8.6 rewrites these screens to the one screen pattern"
+		},
+		{
+			"metric": "fnOver20.src/common",
+			"from": 47,
+			"to": 48,
+			"reason": "the award schemas moved from the stray root common/ folder into src/common/types/awards.ts, so their one long schema now counts in src/common"
+		}
+	]
+}

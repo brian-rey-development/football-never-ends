@@ -1,0 +1,26 @@
+*~
+*.pyc
+*.sublime-project
+*.sublime-workspace
+*.tsbuildinfo
+/node_modules
+/packages/*/node_modules
+/npm-debug.log
+/build
+/local.log
+/stats-*.html
+/.idea/
+/foo
+/.vscode
+/tools/names-groups-html
+
+# Football calibration bench
+/analysis/calibration-football/.cache/
+/analysis/calibration-college/.cache/
+/analysis/calibration-football/report.html
+/tools/gm-harness/results/
+/tools/gm-harness/results-fast/
+/tools/gm-harness/results-profile/
+/tools/gm-harness/results-scorecard/
+/tools/gm-harness/scorecard.json
+/tools/smoke/.profile/
