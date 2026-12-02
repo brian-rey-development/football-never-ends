@@ -1,0 +1,12 @@
+{
+	"name": "@fne/college",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"dependencies": {
+		"@fne/football": "workspace:*",
+		"@fne/kernel": "workspace:*"
+	}
+}
