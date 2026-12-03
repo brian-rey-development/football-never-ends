@@ -1,0 +1,13 @@
+@media (max-width: 640px) {
+	.career-outlook-tiles .ds-stats-cols {
+		grid-template-columns: repeat(var(--ds-cols), auto);
+		justify-content: space-between;
+	}
+	.career-outlook-tiles .ds-stat-value {
+		white-space: nowrap;
+		overflow: visible;
+		text-overflow: clip;
+		font-size: var(--text-xl);
+		line-height: var(--leading-xl);
+	}
+}

@@ -1,0 +1,201 @@
+import { DAILY_SCHEDULE } from "../../../common/constants.ts";
+import type { MenuItemHeader, MenuItemLink } from "../../../common/types/ui.ts";
+
+const college: MenuItemLink[] = [
+	{
+		type: "link",
+		active: (pageID) => pageID === "college" || pageID === "collegeGame",
+		league: true,
+		commandPalette: true,
+		path: ["college"],
+		text: "College football",
+	},
+	{
+		type: "link",
+		active: (pageID) =>
+			pageID === "collegePrograms" || pageID === "collegeProgram",
+		league: true,
+		commandPalette: true,
+		path: ["college_programs"],
+		text: "College programs",
+	},
+	{
+		type: "link",
+		active: (pageID) =>
+			pageID === "collegeDraftClass" || pageID === "collegePlayer",
+		league: true,
+		commandPalette: true,
+		path: ["college_draft_class"],
+		text: "College draft class",
+	},
+];
+
+const frontOffices: MenuItemLink[] = [
+	{
+		type: "link",
+		active: (pageID) => pageID === "frontOffices" || pageID === "gm",
+		league: true,
+		commandPalette: true,
+		path: ["front_offices"],
+		text: "Front offices",
+	},
+	{
+		type: "link",
+		active: (pageID) => pageID === "coaches" || pageID === "coach",
+		league: true,
+		commandPalette: true,
+		path: ["coaches"],
+		text: "Coaches",
+	},
+];
+
+const staffPages: MenuItemLink[] = [
+	{
+		type: "link",
+		active: (pageID) => pageID === "staff",
+		league: true,
+		commandPalette: true,
+		path: ["staff"],
+		text: "Staff",
+	},
+	{
+		type: "link",
+		active: (pageID) => pageID === "training",
+		league: true,
+		commandPalette: true,
+		path: ["training"],
+		text: "Training",
+	},
+];
+
+export const leagueMenu: MenuItemHeader = {
+	type: "header",
+	long: "League",
+	short: "L",
+	league: true,
+	commandPalette: true,
+	children: [
+		{
+			type: "link",
+			league: true,
+			commandPalette: true,
+			commandPaletteOnly: true,
+			path: [],
+			text: "Dashboard",
+		},
+		{
+			type: "link",
+			active: (pageID) => pageID === "standings",
+			league: true,
+			commandPalette: true,
+			path: ["standings"],
+			text: "Standings",
+		},
+		...college,
+		{
+			type: "link",
+			active: (pageID) => pageID === "playoffs",
+			league: true,
+			commandPalette: true,
+			path: ["playoffs"],
+			text: "Playoffs",
+		},
+		{
+			type: "link",
+			active: (pageID) => pageID === "dailySchedule",
+			league: true,
+			commandPalette: true,
+			path: ["daily_schedule"],
+			text: DAILY_SCHEDULE,
+		},
+		{
+			type: "link",
+			active: (pageID) => pageID === "leagueFinances",
+			league: true,
+			commandPalette: true,
+			path: ["league_finances"],
+			text: "Finances",
+		},
+		{
+			type: "link",
+			active: (pageID) => pageID === "history" || pageID === "historyAll",
+			league: true,
+			commandPalette: true,
+			path: ["history_all"],
+			text: "History",
+		},
+		{
+			type: "link",
+			active: (pageID) => pageID === "powerRankings",
+			league: true,
+			commandPalette: true,
+			path: ["power_rankings"],
+			text: "Power rankings",
+		},
+		{
+			type: "link",
+			active: (pageID) => pageID === "transactions",
+			league: true,
+			commandPalette: true,
+			path: ["transactions", "all"],
+			text: "Transactions",
+		},
+		{
+			type: "link",
+			active: (pageID) => pageID === "news",
+			league: true,
+			commandPalette: true,
+			path: ["news"],
+			text: "News feed",
+		},
+		...frontOffices,
+		...staffPages,
+		{
+			type: "link",
+			league: true,
+			commandPalette: true,
+			commandPaletteOnly: true,
+			path: ["head2head_all"],
+			text: "Head-to-Head",
+		},
+		{
+			type: "link",
+			league: true,
+			commandPalette: true,
+			commandPaletteOnly: true,
+			path: ["team_records"],
+			text: "Team records",
+		},
+		{
+			type: "link",
+			league: true,
+			commandPalette: true,
+			commandPaletteOnly: true,
+			path: ["awards_records"],
+			text: "Awards records",
+		},
+		{
+			type: "link",
+			league: true,
+			commandPalette: true,
+			commandPaletteOnly: true,
+			path: ["all_star", "history"],
+			text: "All-Star history",
+		},
+		{
+			type: "link",
+			league: true,
+			commandPalette: true,
+			commandPaletteOnly: true,
+			path: ["season_preview"],
+			text: "Season previews",
+		},
+		{
+			type: "link",
+			league: true,
+			commandPalette: true,
+			path: ["notes"],
+			text: "Notes",
+		},
+	],
+};

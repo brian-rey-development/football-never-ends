@@ -1,0 +1,452 @@
+import { signed } from "@fne/kernel";
+import { useState } from "react";
+import {
+	BarList,
+	Button,
+	Cluster,
+	Stack,
+	Table,
+	EmptyState,
+	Grid,
+	Icon,
+	InfoTip,
+	Key,
+	KeyItem,
+	KeyValues,
+	Meter,
+	Panel,
+	PercentileTrack,
+	Segmented,
+	Select,
+	SplitBar,
+	StatGrid,
+	Tag,
+	TeamMark,
+	TextButton,
+	Ticks,
+	Tip,
+	rangeText,
+	type Column,
+	GLYPHS,
+	type GlyphName,
+	type IconName,
+	type SortDir,
+} from "@fne/ui";
+import {
+	CURRENT_SEASON,
+	GRADES,
+	PERCENTILES,
+	SALARIES,
+	SEASONS,
+	TEAMS,
+	type SeasonRow,
+} from "./fixtures.ts";
+import { copy, fill } from "../../copy.ts";
+import { richInline } from "../../util/richText.tsx";
+import { money } from "../../components/domain/money.ts";
+import { RangeTrack, roundRange } from "../../components/domain/RangeTrack.tsx";
+
+const TEXT = copy.designComponents;
+
+const COLUMNS: Column<SeasonRow>[] = [
+	{
+		key: "season",
+		label: TEXT.columns.season,
+		align: "left",
+		cell: (r) => r.season,
+		total: TEXT.career,
+	},
+	{ key: "team", label: TEXT.columns.team, align: "left", cell: (r) => r.team },
+	{
+		key: "games",
+		label: TEXT.columns.games,
+		sortable: true,
+		cell: (r) => r.games,
+		total: 73,
+	},
+	{
+		key: "cmp",
+		label: TEXT.columns.completions,
+		sortable: true,
+		cell: (r) => r.cmp,
+		total: "1,564",
+	},
+	{
+		key: "att",
+		label: TEXT.columns.attempts,
+		sortable: true,
+		cell: (r) => r.att,
+		total: "2,398",
+	},
+	{
+		key: "yds",
+		label: TEXT.columns.yards,
+		sortable: true,
+		cell: (r) => r.yds.toLocaleString("en-US"),
+		total: "17,837",
+	},
+	{
+		key: "td",
+		label: TEXT.columns.touchdowns,
+		sortable: true,
+		cell: (r) => r.td,
+		total: 115,
+	},
+	{
+		key: "int",
+		label: TEXT.columns.interceptions,
+		sortable: true,
+		cell: (r) => r.int,
+		total: 48,
+	},
+	{
+		key: "epa",
+		label: TEXT.columns.epa,
+		tip: TEXT.columns.epaTip,
+		sortable: true,
+		cell: (r) => signed(r.epa, 2),
+		total: "+0.09",
+	},
+];
+
+const sortRows = (rows: SeasonRow[], key: string, dir: SortDir) => {
+	const field = key as keyof SeasonRow;
+	const sign = dir === "asc" ? 1 : -1;
+	return rows.toSorted((a, b) => (a[field] > b[field] ? sign : -sign));
+};
+
+const SeasonTable = () => {
+	const [sort, setSort] = useState<{ key: string; dir: SortDir }>({
+		key: "season",
+		dir: "asc",
+	});
+	const onSort = (key: string) =>
+		setSort((prev) => ({
+			key,
+			dir: prev.key === key && prev.dir === "desc" ? "asc" : "desc",
+		}));
+	return (
+		<Panel
+			title={TEXT.seasonStats.title}
+			meta={TEXT.seasonStats.meta}
+			span={12}
+			flush
+		>
+			<Table
+				columns={COLUMNS}
+				rows={sortRows(SEASONS, sort.key, sort.dir)}
+				rowKey={(r) => r.season}
+				isSubject={(r) => r.season === CURRENT_SEASON}
+				sort={{ ...sort, onSort }}
+			/>
+		</Panel>
+	);
+};
+
+type DepthRow = { pid: number; name: string; pos: string; age: number };
+
+const RECEIVERS: DepthRow[] = [
+	{ pid: 1, name: "Malik Turner", pos: "WR", age: 27 },
+	{ pid: 2, name: "Devon Reyes", pos: "WR", age: 24 },
+	{ pid: 3, name: "Chris Okafor", pos: "WR", age: 30 },
+	{ pid: 4, name: "Sam Whitfield", pos: "WR", age: 22 },
+	{ pid: 5, name: "Andre Lowell", pos: "TE", age: 26 },
+];
+
+const DEPTH_COLUMNS: Column<DepthRow>[] = [
+	{ key: "name", label: TEXT.depth.player, align: "left", cell: (r) => r.name },
+	{ key: "pos", label: TEXT.depth.pos, align: "left", cell: (r) => r.pos },
+	{ key: "age", label: TEXT.depth.age, cell: (r) => r.age },
+];
+
+const DepthOrder = () => {
+	const [rows, setRows] = useState(RECEIVERS);
+	return (
+		<Panel title={TEXT.depth.title} meta={TEXT.depth.meta} span={6} flush>
+			<Table
+				columns={DEPTH_COLUMNS}
+				rows={rows}
+				rowKey={(r) => r.pid}
+				reorder={{
+					onReorder: setRows,
+					handleLabel: (r) => fill(TEXT.depth.moveHandle, { name: r.name }),
+					cut: 3,
+				}}
+			/>
+		</Panel>
+	);
+};
+
+const Stats = () => (
+	<Panel title={TEXT.contract.title} meta={TEXT.contract.meta} span={6}>
+		<StatGrid
+			items={[
+				{
+					label: TEXT.contract.capHit,
+					value: money(31200),
+					note: TEXT.contract.capHitNote,
+				},
+				{
+					label: TEXT.contract.yearsLeft,
+					value: 3,
+					note: TEXT.contract.yearsLeftNote,
+				},
+				{
+					label: TEXT.contract.deadMoney,
+					value: money(22400),
+					note: TEXT.contract.deadMoneyNote,
+					tip: TEXT.contract.deadMoneyTip,
+				},
+			]}
+		/>
+	</Panel>
+);
+
+const Record = () => (
+	<Panel title={TEXT.record.title} meta={TEXT.record.meta} span={3}>
+		<StatGrid
+			size="sm"
+			columns={2}
+			items={[
+				{ label: TEXT.record.record, value: "8–3" },
+				{ label: TEXT.record.differential, value: "+64" },
+				{ label: TEXT.record.lastFive, value: "W W L W W" },
+				{ label: TEXT.record.remaining, value: 6 },
+			]}
+		/>
+	</Panel>
+);
+
+const KeyValueDemo = () => (
+	<Panel title={TEXT.thirdDown.title} meta={TEXT.thirdDown.meta} span={3}>
+		<KeyValues
+			items={[
+				{ label: TEXT.thirdDown.conversions, value: "7/12" },
+				{ label: TEXT.thirdDown.averageDistance, value: "5.8 yds" },
+				{
+					label: TEXT.thirdDown.successRate,
+					value: "58%",
+					tip: TEXT.thirdDown.successRateTip,
+				},
+				{ label: TEXT.thirdDown.sacksTaken, value: 1 },
+			]}
+		/>
+	</Panel>
+);
+
+const Controls = () => {
+	const [split, setSplit] = useState<"career" | "season" | "last4">("season");
+	return (
+		<Panel
+			title={TEXT.controls.title}
+			meta={TEXT.controls.meta}
+			span={6}
+			actions={<TextButton>{TEXT.controls.showAll}</TextButton>}
+		>
+			<Segmented
+				label={TEXT.controls.split}
+				value={split}
+				onChange={setSplit}
+				items={[
+					{ id: "career", label: TEXT.career },
+					{ id: "season", label: "2026" },
+					{ id: "last4", label: TEXT.controls.lastFour },
+				]}
+			/>
+			<Cluster>
+				<Button variant="primary">{TEXT.controls.offerContract}</Button>
+				<Button>{TEXT.controls.requestReport}</Button>
+				<Button variant="quiet">{TEXT.controls.compare}</Button>
+				<Button disabled title={TEXT.controls.tradeDeadlinePassed}>
+					{TEXT.controls.tradeFor}
+				</Button>
+			</Cluster>
+			<Select defaultValue="qb" aria-label={TEXT.controls.position}>
+				<option value="qb">{TEXT.controls.quarterbacks}</option>
+				<option value="rb">{TEXT.controls.runningBacks}</option>
+				<option value="wr">{TEXT.controls.wideReceivers}</option>
+			</Select>
+		</Panel>
+	);
+};
+
+const Tips = () => (
+	<Panel
+		title={TEXT.tips.title}
+		meta={TEXT.tips.meta}
+		tip={TEXT.tips.panelTip}
+		span={6}
+		actions={
+			<InfoTip
+				label={TEXT.tips.winProbability}
+				tip={TEXT.tips.winProbabilityTip}
+			/>
+		}
+	>
+		<p>
+			{richInline(TEXT.tips.sentence, {
+				epa: <Tip tip={TEXT.tips.epaTip}>{TEXT.tips.epaTerm}</Tip>,
+				cpoe: <Tip tip={TEXT.tips.cpoeTip}>{TEXT.tips.cpoeTerm}</Tip>,
+			})}
+		</p>
+		<Key>
+			<KeyItem kind="line" color="var(--accent)">
+				{TEXT.tips.keyHale}
+			</KeyItem>
+			<KeyItem kind="dashed">{TEXT.tips.keyLeague}</KeyItem>
+			<KeyItem kind="band">{TEXT.range}</KeyItem>
+			<KeyItem kind="dot">{TEXT.tips.keyOthers}</KeyItem>
+			<KeyItem kind="square" color="var(--better)">
+				{TEXT.tips.keyAbove}
+			</KeyItem>
+		</Key>
+	</Panel>
+);
+
+const Percentiles = () => (
+	<Panel title={TEXT.percentiles.title} meta={TEXT.percentiles.meta} span={6}>
+		<BarList
+			label={TEXT.percentiles.label}
+			rows={PERCENTILES.map((row) => ({
+				key: row.stat,
+				label: row.stat,
+				bar: <PercentileTrack percentile={row.percentile} />,
+				value: row.value,
+			}))}
+		/>
+	</Panel>
+);
+
+const Salaries = () => (
+	<Panel title={TEXT.salaries.title} meta={TEXT.salaries.meta} span={6}>
+		<BarList
+			label={TEXT.salaries.label}
+			rows={SALARIES.map((row) => ({
+				key: row.name,
+				label: row.name,
+				note: row.team,
+				subject: row.subject,
+				bar: (
+					<Meter
+						value={row.salary}
+						domain={[0, 45000]}
+						tone={row.subject ? "accent" : "grey"}
+					/>
+				),
+				value: money(row.salary),
+			}))}
+		/>
+	</Panel>
+);
+
+const RANGE_DOMAIN = [20, 100] as const;
+
+const Ranges = () => (
+	<Panel title={TEXT.ranges.title} meta={TEXT.ranges.meta} span={6}>
+		<BarList
+			label={TEXT.ranges.label}
+			rows={GRADES.map((row) => ({
+				key: row.attr,
+				label: row.attr,
+				subject: row.key,
+				bar: (
+					<RangeTrack range={row.range} domain={RANGE_DOMAIN} reference={64} />
+				),
+				value: rangeText(...roundRange(row.range)),
+			}))}
+			scale={<Ticks values={[20, 40, 60, 80, 100]} domain={RANGE_DOMAIN} />}
+		/>
+		<Key>
+			<KeyItem kind="band">{TEXT.range}</KeyItem>
+			<KeyItem kind="line" color="var(--ink)">
+				{TEXT.ranges.average}
+			</KeyItem>
+		</Key>
+	</Panel>
+);
+
+const Splits = () => (
+	<Panel title={TEXT.splits.title} meta={TEXT.splits.meta} span={6}>
+		<Stack gap="sm">
+			<SplitBar
+				segments={[
+					{ label: TEXT.splits.atlYards, value: 412, tone: "accent" },
+					{ label: TEXT.splits.bosYards, value: 338, tone: "grey" },
+				]}
+			/>
+			<SplitBar
+				segments={[
+					{ label: TEXT.splits.pass, value: 64, color: "var(--accent)" },
+					{ label: TEXT.splits.run, value: 31, color: "var(--accent-band)" },
+					{ label: TEXT.splits.sacks, value: 5, tone: "worse" },
+				]}
+			/>
+		</Stack>
+	</Panel>
+);
+
+const ICONS: IconName[] = [
+	"info",
+	"search",
+	"chevronDown",
+	"chevronUp",
+	"chevronLeft",
+	"chevronRight",
+	"arrowUp",
+	"arrowDown",
+	"close",
+	"check",
+	"news",
+	"account",
+	"settings",
+	"compare",
+	"injury",
+];
+
+const GLYPH_NAMES = Object.keys(GLYPHS) as GlyphName[];
+
+const Identity = () => (
+	<Panel title={TEXT.identity.title} meta={TEXT.identity.meta} span={6}>
+		<Cluster gap="md">
+			{(["sm", "md", "lg", "xl"] as const).map((size) => (
+				<TeamMark key={size} team={TEAMS.atl!} size={size} />
+			))}
+			<TeamMark team={TEAMS.bos!} size="lg" />
+			<TeamMark team={TEAMS.exp!} size="lg" />
+		</Cluster>
+		<Cluster gap="md">
+			{ICONS.map((name) => (
+				<Icon key={name} name={name} label={name} />
+			))}
+		</Cluster>
+		<div className="ds-glyph-sheet">
+			{GLYPH_NAMES.map((name) => (
+				<Icon key={name} name={name} label={name} />
+			))}
+		</div>
+		<Cluster>
+			<Tag tone="alert">{TEXT.identity.outThreeWeeks}</Tag>
+			<Tag>{TEXT.identity.expiring}</Tag>
+			<Tag>{TEXT.identity.rookieDeal}</Tag>
+			<Tag tone="live">{TEXT.identity.live}</Tag>
+		</Cluster>
+		<EmptyState>{TEXT.identity.noInjuries}</EmptyState>
+	</Panel>
+);
+
+export const Components = () => (
+	<Grid>
+		<Stats />
+		<Record />
+		<KeyValueDemo />
+		<SeasonTable />
+		<DepthOrder />
+		<Controls />
+		<Tips />
+		<Percentiles />
+		<Salaries />
+		<Ranges />
+		<Splits />
+		<Identity />
+	</Grid>
+);

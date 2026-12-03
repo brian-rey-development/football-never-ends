@@ -1,0 +1,66 @@
+// The /design catalog's own layout. Only the development build renders it, so PurgeCSS drops these rules from production
+.dsx-swatches > div {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: var(--space-3);
+	margin-top: var(--space-2);
+}
+.dsx-swatch {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	font-size: var(--text-sm);
+}
+.dsx-swatch i {
+	flex: none;
+	width: 32px;
+	height: 32px;
+	border-radius: var(--radius-md);
+	box-shadow: inset 0 0 0 1px var(--line);
+}
+.dsx-swatch code,
+.dsx-space code,
+.dsx-radii code {
+	color: var(--ink-2);
+	font-size: var(--text-sm);
+}
+.dsx-type {
+	display: grid;
+	grid-template-columns: 160px minmax(0, 1fr);
+	align-items: baseline;
+	gap: var(--space-4);
+	font-size: var(--text-sm);
+}
+.dsx-space {
+	display: grid;
+	grid-template-columns: 80px minmax(0, 1fr);
+	align-items: center;
+	gap: var(--space-3);
+}
+.dsx-space i {
+	display: block;
+	height: 12px;
+	background: var(--accent-band);
+}
+.dsx-radii {
+	display: flex;
+	gap: var(--space-5);
+	margin-top: var(--space-3);
+}
+.dsx-radii i {
+	display: block;
+	width: 48px;
+	height: 48px;
+	background: var(--surface-strong);
+	margin-bottom: var(--space-1);
+}
+
+.ds-glyph-sheet {
+	display: grid;
+	grid-template-columns: repeat(12, 24px);
+	gap: var(--space-3);
+}
+.ds-glyph-sheet .ds-icon {
+	width: 24px;
+	height: 24px;
+}

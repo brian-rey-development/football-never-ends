@@ -1,0 +1,1202 @@
+// Rules for the screens of the app, set on the design tokens so both themes come from the same rules. The components' own styles sit beside them in packages/ui. Class names stay literal in the views because PurgeCSS reads the bundle
+
+// Page and layout
+// The shell's content column and title bar share one gutter, so every view, legacy or new, starts and ends on the same lines
+.ds-view.container-fluid,
+.title-bar.navbar {
+	padding-left: var(--view-gutter);
+	padding-right: var(--view-gutter);
+}
+// Panel
+// A list whose rows tint on hover or when selected sits a little wider than the panel's text column, and each row pads by the same amount, so row text starts exactly under the panel title
+.ds-bleed {
+	margin-inline: calc(-1 * var(--row-bleed));
+}
+.ds-bleed-row {
+	padding-inline: var(--row-bleed);
+}
+.ds-matters {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ds-matter {
+	display: grid;
+	grid-template-columns: 28px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--space-1) var(--space-3);
+	margin: 0 calc(-1 * var(--space-3));
+	padding: var(--space-2) var(--space-3);
+}
+.ds-matter + .ds-matter {
+	border-top: var(--stroke-hairline) solid var(--line-soft);
+}
+.ds-matter-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	color: var(--accent);
+	background: var(--accent-soft);
+}
+.ds-matter-urgent .ds-matter-icon {
+	color: var(--alert);
+	background: none;
+}
+.ds-matter-text > strong {
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	color: var(--ink);
+}
+.ds-matter-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.ds-matter-go {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	white-space: nowrap;
+}
+@media (max-width: 640px) {
+	.ds-matter {
+		align-items: start;
+	}
+	.ds-matter-go {
+		grid-column: 2;
+		justify-self: start;
+	}
+}
+.ds-tasks {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ds-task {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	min-height: var(--row);
+}
+.ds-task > .ds-check {
+	flex: 1;
+	min-width: 0;
+}
+.ds-task .ds-task-delete {
+	display: inline-flex;
+	color: var(--ink-4);
+}
+.ds-task .ds-task-delete:hover {
+	color: var(--alert);
+}
+@media (max-width: 640px) {
+	.ds-task > .ds-sub {
+		display: none;
+	}
+}
+.ds-add-row {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: var(--row);
+	color: var(--ink-3);
+}
+.ds-add-row > .ds-field-text {
+	border-color: transparent;
+	background: none;
+}
+.ds-add-row > .ds-field-text:focus-within {
+	border-color: var(--line);
+}
+.ds-asset-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+.ds-grade {
+	font-weight: 700;
+}
+.ds-key-head {
+	color: var(--ink-2);
+	font-weight: 600;
+}
+.ds-key-grade {
+	color: var(--ink-2);
+	font-weight: 700;
+}
+// Radar and trend marks drawn by the chart components in components/domain
+.ds-radar-grid polygon,
+.ds-radar-grid line {
+	fill: none;
+	stroke: var(--line);
+}
+.ds-radar-ref {
+	fill: none;
+	stroke: var(--ink-2);
+	stroke-width: var(--stroke-ref);
+	stroke-dasharray: var(--dash);
+}
+.ds-radar-reach {
+	fill: var(--accent);
+	fill-opacity: 0.14;
+	stroke: var(--accent);
+	stroke-opacity: 0.45;
+	stroke-width: 1;
+}
+.ds-radar-floor {
+	fill: var(--accent);
+	fill-opacity: 0.42;
+	stroke: var(--accent);
+	stroke-width: 1.5;
+}
+.ds-radar-hit {
+	fill: transparent;
+	cursor: default;
+}
+.ds-now line {
+	stroke: var(--ink-3);
+	stroke-width: 1;
+}
+.ds-now text {
+	font-size: var(--text-xs);
+	fill: var(--ink-2);
+}
+// Signals in text
+.ds-win {
+	color: var(--win);
+	font-weight: 600;
+}
+.ds-loss {
+	color: var(--loss);
+	font-weight: 600;
+}
+.ds-better {
+	color: var(--better);
+}
+.ds-worse {
+	color: var(--worse);
+}
+// A GM is framed from the hairline to the chest, so the face fills the frame and the suit shows
+.ds-gm-face {
+	overflow: hidden;
+}
+.ds-gm-face > * {
+	width: 100%;
+	height: auto;
+	margin-top: -30%;
+}
+// The flat portrait already frames a GM from the hairline to the chest
+.ds-gm-face-flat > * {
+	height: 100%;
+	margin-top: 0;
+}
+.ds-avatar-sm {
+	width: 24px;
+	height: 28px;
+	border-radius: var(--radius-sm);
+}
+.ds-avatar-lg {
+	width: 80px;
+	height: 96px;
+}
+// The user's portrait beside the button that redraws it, used in the new league form and in settings
+.ds-gm-portrait {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-4);
+}
+.ds-gm-fields {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-4) var(--space-6);
+	margin: var(--space-3) 0 var(--space-4);
+}
+.ds-gm-identity {
+	display: flex;
+	flex: 1 1 320px;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+.ds-gm-field {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	color: var(--ink-2);
+}
+.ds-gm-field > .form-select {
+	width: auto;
+	min-width: 8rem;
+}
+.ds-person {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-width: 0;
+}
+// Needs attention: an icon, the matter with the way to settle it on the same line, then one line of fact. Items are set apart by space alone
+// One column in a narrow panel, two or three across a full-width one
+.ds-attend-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+	gap: var(--space-5) var(--space-7);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ds-attend {
+	display: grid;
+	grid-template-columns: 24px minmax(0, 1fr);
+	gap: var(--space-3);
+}
+.ds-attend-icon {
+	display: flex;
+	padding-top: 2px;
+	color: var(--ink-3);
+}
+.ds-attend-icon .ds-icon {
+	width: 24px;
+	height: 24px;
+}
+.ds-attend-body {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.ds-attend-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: var(--space-1) var(--space-3);
+}
+.ds-attend-head > strong {
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	font-weight: 600;
+	color: var(--ink);
+}
+.ds-attend-detail {
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-2);
+}
+.ds-attend-go {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	font-weight: 600;
+	white-space: nowrap;
+}
+.ds-alert-text {
+	color: var(--alert);
+}
+// Recent form: one line per game with its margin drawn in the row
+.ds-form-lines {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ds-form-line {
+	display: grid;
+	grid-template-columns: 56px minmax(0, 1fr) minmax(112px, 152px) 80px;
+	align-items: center;
+	gap: var(--space-4);
+	min-height: var(--row);
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+	white-space: nowrap;
+}
+// Compact modules: a module of a Composition narrower than 520px tightens its form rows, whatever the window width
+@container module (max-width: 519px) {
+	.ds-form-line {
+		grid-template-columns: 44px minmax(88px, 1fr) minmax(64px, 1fr) 64px;
+		gap: var(--space-2);
+	}
+}
+.ds-form-head {
+	min-height: var(--row-dense);
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+}
+.ds-form-head > :last-child {
+	text-align: right;
+}
+.ds-form-opp {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-width: 0;
+	overflow: hidden;
+}
+.ds-form-opp > .ds-muted {
+	flex: none;
+	width: 16px;
+}
+// The margin of the game drawn from zero, then its value
+.ds-form-margin {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 28px;
+	align-items: center;
+	gap: var(--space-2);
+}
+.ds-form-margin-value {
+	font-size: var(--text-sm);
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	color: var(--ink-2);
+}
+.ds-form-outcome {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: var(--space-2);
+}
+.ds-form-result {
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+.ds-cutoff td > span {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+}
+.ds-cutoff td > span::before,
+.ds-cutoff td > span::after {
+	content: "";
+	flex: 1;
+	border-top: var(--stroke-hairline) solid var(--line);
+}
+// Team leaders: the player's face, then the stat, the player and the figure, the bar against the league leader and who that is
+// Side by side as wide as the panel allows, one under another only when a column would be too narrow for the figure
+.ds-leaders {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: var(--space-5) var(--space-7);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ds-leader {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	gap: var(--space-4);
+}
+.ds-leader > .ds-avatar {
+	width: 56px;
+	height: 68px;
+}
+.ds-leader-body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	min-width: 0;
+}
+.ds-leader-stat,
+.ds-leader-note {
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+}
+.ds-leader-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--space-3);
+	font-size: var(--text-lg);
+	line-height: var(--leading-lg);
+	font-weight: 600;
+}
+.ds-leader-value {
+	font-size: var(--text-3xl);
+	line-height: var(--leading-3xl);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink);
+}
+.ds-leader .ds-meter {
+	width: 100%;
+}
+// The leagues page opens with the wordmark on the page's left edge and the two ways to start on the right, no card around them
+.ds-home-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: var(--space-4);
+	padding: var(--space-4) 0 var(--space-2);
+}
+// The one figure that identifies a team or player, at the right of the title row with its note under it
+.ds-figure {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	text-align: right;
+}
+// On a phone the figure drops under the name, so the name keeps the row
+@media (max-width: 640px) {
+	.ds-entity-actions:has(> .ds-figure) {
+		flex-basis: 100%;
+		margin-left: 0;
+	}
+	.ds-figure {
+		flex-direction: row;
+		align-items: baseline;
+		gap: var(--space-3);
+		text-align: left;
+	}
+}
+.ds-figure-value {
+	font-size: var(--text-7xl);
+	line-height: var(--leading-7xl);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink);
+}
+.ds-figure-note {
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+	color: var(--ink-3);
+}
+// One thin segment per game of a season, the played ones in the page accent
+.ds-progress-strip {
+	display: flex;
+	gap: 3px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ds-progress-strip > li {
+	flex: 1;
+	height: 4px;
+	border-radius: 2px;
+	background: var(--line);
+}
+.ds-progress-strip > .ds-progress-done {
+	background: var(--accent);
+}
+// Long text in a list row, cut to two lines so every row keeps the same rhythm
+.ds-clamp {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+// Range marks on a scatter
+.ds-range-mark {
+	fill: var(--mark-grey);
+}
+.ds-range-mark-subject {
+	fill: var(--accent);
+}
+.ds-hit {
+	cursor: pointer;
+}
+// Tick labels under a column head, on the same width as the bars below
+.ds-head-scale {
+	display: block;
+	width: 96px;
+	font-weight: 400;
+}
+// League settings: a group nav beside one sheet of sections, every control on one shared right edge
+.ds-settings-layout {
+	display: grid;
+	grid-template-columns: 248px minmax(0, 1fr);
+	gap: var(--space-6);
+	align-items: start;
+}
+.ds-settings-nav {
+	position: sticky;
+	top: calc(var(--topbar) + var(--space-4));
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	padding: var(--space-3);
+	border-radius: var(--radius-lg);
+	background: var(--surface);
+}
+.ds-settings-nav .ds-search {
+	min-width: 0;
+}
+.ds-settings-navlist {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ds-settings-navitem {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	width: 100%;
+	min-height: var(--row);
+	padding: 0 var(--space-3);
+	border: 0;
+	border-radius: var(--radius-md);
+	background: none;
+	color: var(--ink-2);
+	font-size: var(--text-base);
+	text-align: left;
+	cursor: pointer;
+}
+.ds-settings-navitem:hover {
+	background: var(--surface-sunken);
+}
+.ds-settings-navitem[aria-current="page"] {
+	background: var(--subject-fill);
+	color: var(--ink);
+	font-weight: 600;
+}
+.ds-settings-navitem:focus-visible {
+	outline: var(--stroke-mark) solid var(--focus);
+	outline-offset: 2px;
+}
+.ds-settings-navname {
+	flex: 1;
+	min-width: 0;
+}
+.ds-settings-navfoot {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-2);
+	padding: var(--space-3) var(--space-1) 0;
+	border-top: var(--stroke-hairline) solid var(--line);
+}
+.ds-settings-navfoot > .ds-sub {
+	margin: 0;
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+}
+.ds-settings-navitem .ds-sub {
+	font-variant-numeric: tabular-nums;
+}
+.ds-sheet-top {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+}
+.ds-sheet-top > .ds-pagehead {
+	flex: 1;
+	align-items: center;
+}
+.ds-settings-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+// Rows are told apart by spacing alone; a rule under every setting read as noise
+.ds-setting {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(200px, 280px);
+	align-items: start;
+	gap: var(--space-2) var(--space-6);
+	margin: 0 calc(-1 * var(--space-3));
+	padding: var(--space-3);
+}
+.ds-setting-wide {
+	grid-template-columns: minmax(0, 1fr);
+}
+.ds-setting-text {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 2px;
+	min-width: 0;
+}
+.ds-setting-text > label {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	margin: 0;
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	color: var(--ink);
+}
+.ds-setting-text > label > strong {
+	font-weight: 600;
+}
+.ds-setting-text .ds-sub p,
+.ds-setting-help p {
+	margin: 0 0 var(--space-2);
+}
+.ds-setting-help {
+	max-width: 72ch;
+}
+.ds-setting-more {
+	font-size: var(--text-sm);
+}
+.ds-sheet-body > .ds-setting-more {
+	align-self: flex-start;
+	padding-left: 3px;
+}
+.ds-setting-locked :is(.ds-field, .ds-select):has(:disabled),
+.ds-setting-locked .ds-select:disabled {
+	background-color: var(--surface-sunken);
+	color: var(--ink-3);
+}
+.ds-setting-control {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: var(--space-1);
+	min-width: 0;
+}
+.ds-setting-wide > .ds-setting-control {
+	align-items: stretch;
+}
+.ds-setting-control > .ds-select {
+	width: 100%;
+}
+.ds-setting-control .ds-field {
+	align-self: flex-end;
+}
+.ds-setting-control .ds-field > input {
+	width: 10ch;
+	text-align: right;
+}
+.ds-setting-control .ds-field:focus-within {
+	outline: var(--stroke-mark) solid var(--focus);
+	outline-offset: 1px;
+}
+.ds-setting-control .ds-field-text {
+	align-self: stretch;
+	width: 100%;
+}
+.ds-setting-control .ds-field-text > input {
+	width: 100%;
+	text-align: left;
+}
+// A setting made of several rules lists them as sub-rows on the same columns as the settings around it, so every control keeps the shared right edge
+.ds-subsettings {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	margin: var(--space-2) 0 0;
+	padding: 0;
+	list-style: none;
+}
+.ds-subsetting {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(200px, 280px);
+	align-items: center;
+	gap: var(--space-6);
+}
+.ds-subsetting > label {
+	margin: 0;
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+	color: var(--ink-2);
+}
+.ds-subsetting .ds-setting-control > .ds-select {
+	width: 100%;
+}
+.ds-setting-pair {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	width: 100%;
+}
+.ds-setting-pair > .ds-select,
+.ds-setting-pair > .ds-slider {
+	flex: 1;
+	min-width: 0;
+}
+.ds-setting-pair > .ds-field {
+	align-self: center;
+}
+.ds-setting-pair > .ds-field > input {
+	width: 8ch;
+}
+.ds-setting-figure {
+	min-width: 4ch;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink-2);
+}
+.ds-setting-legacy {
+	width: 100%;
+	min-width: 0;
+}
+.ds-switch {
+	appearance: none;
+	position: relative;
+	flex: none;
+	width: 36px;
+	height: 20px;
+	margin: 0;
+	border-radius: 10px;
+	background: var(--ink-4);
+	cursor: pointer;
+	transition: background-color 120ms;
+}
+.ds-switch::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: var(--on-accent);
+	transition: transform 120ms;
+}
+.ds-switch:checked {
+	background: var(--accent);
+}
+.ds-switch:checked::after {
+	transform: translateX(16px);
+}
+.ds-switch:focus-visible {
+	outline: var(--stroke-mark) solid var(--focus);
+	outline-offset: 1px;
+}
+.ds-switch:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.ds-slider {
+	margin: 0;
+	accent-color: var(--accent);
+}
+.ds-savebar {
+	position: sticky;
+	bottom: var(--space-4);
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	margin-top: var(--space-4);
+	padding: var(--space-3) var(--space-4);
+	border: var(--stroke-hairline) solid var(--line);
+	border-radius: var(--radius-lg);
+	background: var(--surface);
+	box-shadow: var(--shadow-menu);
+}
+.ds-savebar-status {
+	margin-right: auto;
+	font-size: var(--text-base);
+	color: var(--ink-3);
+}
+@media (prefers-reduced-motion: reduce) {
+	.ds-switch,
+	.ds-switch::after {
+		transition: none;
+	}
+}
+@media (max-width: 900px) {
+	.ds-settings-layout {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-4);
+	}
+	.ds-settings-nav {
+		position: static;
+	}
+	.ds-settings-navlist {
+		flex-direction: row;
+		overflow-x: auto;
+	}
+	.ds-settings-navitem {
+		width: auto;
+		white-space: nowrap;
+	}
+	.ds-setting,
+	.ds-subsetting {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-2);
+	}
+	.ds-setting-control,
+	.ds-setting-wide > .ds-setting-control {
+		align-items: flex-start;
+	}
+	.ds-setting-control .ds-field {
+		align-self: flex-start;
+	}
+	.ds-setting-control > .ds-select,
+	.ds-setting-pair {
+		max-width: 280px;
+	}
+	.ds-setting-wide > .ds-setting-control {
+		align-items: stretch;
+	}
+}
+// Settings keeps the Bootstrap form it shares with new leagues, so on a library page this skin turns each category into a panel and each setting into a ruled row. The custom editors of the football settings page carry the same rules through .ds-setting-legacy
+.ds-settings,
+.ds-setting-legacy {
+	.settings-wrapper {
+		gap: var(--space-4);
+	}
+	.settings-category {
+		background: var(--surface);
+		border-radius: var(--radius-lg);
+		padding: var(--space-4) var(--panel-pad) var(--space-2);
+		margin-bottom: var(--space-4);
+	}
+	.settings-category > h2 {
+		font-size: var(--text-xl);
+		line-height: var(--leading-xl);
+		font-weight: 600;
+		margin-bottom: var(--space-2) !important;
+		scroll-margin-top: calc(var(--topbar) + var(--space-4));
+	}
+	.settings-category > .row {
+		margin-bottom: 0 !important;
+	}
+	.fake-list-group-item,
+	.settings-striped-bg-alt {
+		background: none;
+		border-radius: 0 !important;
+		margin-bottom: 0;
+		padding: var(--space-3) 0;
+		border-bottom: var(--stroke-hairline) solid var(--line-soft);
+	}
+	.form-label {
+		color: var(--ink);
+		font-weight: 500;
+	}
+	.settings-description {
+		font-size: var(--text-sm);
+		line-height: var(--leading-sm);
+		color: var(--ink-3) !important;
+	}
+	.legend-square.god-mode {
+		width: 8px;
+		height: 8px;
+		bottom: 1px;
+		border-radius: var(--radius-sm);
+	}
+	.settings-shortcuts {
+		background: var(--surface);
+		border-radius: var(--radius-lg);
+		padding: var(--space-4);
+		min-width: 180px;
+		font-size: var(--text-base);
+		li:first-child {
+			color: var(--ink-3);
+			margin-bottom: var(--space-2);
+		}
+	}
+	.settings-buttons {
+		background: var(--surface);
+		border-top: var(--stroke-hairline) solid var(--line);
+		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+		box-shadow: var(--shadow-menu);
+		padding: var(--space-3) var(--space-4) !important;
+	}
+}
+// Screens that keep a shared Bootstrap form (new league, global settings) show it on a library page as one panel, with any card inside as a sunken section
+.ds-form-panel {
+	> form {
+		background: var(--surface);
+		border-radius: var(--radius-lg);
+		padding: var(--space-4) var(--panel-pad) var(--panel-pad);
+		max-width: none !important;
+	}
+	.card {
+		background: none !important;
+		border: 0;
+		border-radius: 0;
+	}
+	.card-body {
+		padding: 0;
+	}
+	@media (min-width: 576px) {
+		.card {
+			padding-left: var(--space-6);
+			border-left: var(--stroke-hairline) solid var(--line);
+		}
+	}
+	.ds-team-pick {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		> .input-group {
+			flex: 1;
+			margin-bottom: 0 !important;
+		}
+	}
+	.list-group-item {
+		background: none !important;
+		border-color: var(--line-soft);
+	}
+	.card-title,
+	.card h3 {
+		font-size: var(--text-md);
+		line-height: var(--leading-md);
+		font-weight: 600;
+	}
+}
+// Running text such as an owner's letter, kept to a readable measure
+.ds-prose {
+	max-width: 72ch;
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	color: var(--ink);
+	p {
+		margin: 0 0 var(--space-3);
+	}
+	p:last-child {
+		margin-bottom: 0;
+	}
+}
+// One line of preview under a title, cut with an ellipsis instead of wrapping the row
+.ds-clamp-1 {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 1;
+	line-clamp: 1;
+}
+// A plain stack of short lines, such as draft pick descriptions, without bullets
+.ds-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+// One row of a short list with its controls at the end, such as a task with its checkbox and delete
+.ds-line {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	> :first-child {
+		flex: 1;
+		min-width: 0;
+	}
+}
+// The trailing figure of a line, such as an amount with its term under it
+.ds-line-end {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+// A finished item stays readable but steps back
+.ds-done {
+	text-decoration: line-through;
+	color: var(--ink-3);
+}
+// A tool or settings form that predates the library, shown as one panel. Its Bootstrap controls already read the tokens through legacy.scss
+.ds-tool {
+	background: var(--surface);
+	border-radius: var(--radius-lg);
+	padding: var(--space-4) var(--panel-pad) var(--panel-pad);
+	> :first-child {
+		margin-top: 0;
+	}
+	> :last-child {
+		margin-bottom: 0;
+	}
+	h2 {
+		font-size: var(--text-xl);
+		line-height: var(--leading-xl);
+		font-weight: 600;
+		margin: var(--space-5) 0 var(--space-2);
+	}
+	h3 {
+		font-size: var(--text-md);
+		font-weight: 600;
+	}
+	// Bootstrap cards inside the panel read as sunken sections, never as a card in a card
+	.card {
+		background: none !important;
+		border: 0;
+		border-radius: 0;
+	}
+	.card-body {
+		padding: 0;
+	}
+	@media (min-width: 576px) {
+		.card {
+			padding-left: var(--space-6);
+			border-left: var(--stroke-hairline) solid var(--line);
+		}
+	}
+	.ds-team-pick {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		> .input-group {
+			flex: 1;
+			margin-bottom: 0 !important;
+		}
+	}
+}
+// The page reset zeroes the margins Bootstrap gave paragraphs and card titles, so in a legacy form every line of text sat on the control below it
+.ds-tool,
+.ds-form-panel {
+	p,
+	dl {
+		margin-bottom: var(--space-3);
+	}
+	p:last-child {
+		margin-bottom: 0;
+	}
+	.card-title,
+	.card h3 {
+		margin-bottom: var(--space-2);
+	}
+	.card-group + .card-group,
+	.card-group > .card + .card {
+		margin-top: var(--space-5);
+	}
+	@media (min-width: 576px) {
+		.card-group > .card + .card {
+			margin-top: 0;
+		}
+	}
+}
+// One saved league per row, roomy enough to scan and click at a glance
+.ds-league-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.ds-league {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: var(--space-4);
+	padding: var(--space-4) var(--panel-pad);
+	border-top: var(--stroke-hairline) solid var(--line-soft);
+}
+.ds-league:first-child {
+	border-top: 0;
+}
+.ds-league-name {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	font-size: var(--text-xl);
+	line-height: var(--leading-xl);
+	font-weight: 600;
+}
+.ds-league-name a {
+	color: var(--ink);
+	text-decoration: none;
+}
+.ds-league-name a:hover {
+	text-decoration: underline;
+}
+.ds-league-meta {
+	margin-top: 2px;
+	color: var(--ink-3);
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+}
+.ds-league-when {
+	color: var(--ink-3);
+	font-size: var(--text-base);
+	white-space: nowrap;
+}
+@media (max-width: 640px) {
+	.ds-league {
+		grid-template-columns: auto minmax(0, 1fr);
+	}
+	.ds-league-when {
+		grid-column: 2;
+	}
+	.ds-league > :last-child {
+		grid-column: 2;
+	}
+}
+// Notifications on design system pages take the light surface instead of the legacy dark card
+body.ds-canvas .notification {
+	background: var(--surface);
+	color: var(--ink);
+	border: var(--stroke-hairline) solid var(--line);
+	border-radius: var(--radius-md);
+	box-shadow: var(--shadow-menu);
+	font-family: var(--font-sans);
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	padding: var(--space-2) var(--space-3);
+}
+body.ds-canvas .notification:hover {
+	background: var(--surface);
+	box-shadow: var(--shadow-dialog);
+}
+body.ds-canvas .notification a,
+body.ds-canvas .notification a:hover {
+	color: var(--link);
+}
+body.ds-canvas .notification .notification-close {
+	color: var(--ink-3);
+}
+body.ds-canvas .notification .notification-close:hover {
+	color: var(--ink);
+}
+body.ds-canvas .notification-close-all,
+body.ds-canvas .notification-settings {
+	background: var(--surface);
+	color: var(--ink-3);
+	border: var(--stroke-hairline) solid var(--line);
+	border-radius: var(--radius-md);
+	box-shadow: var(--shadow-menu);
+}
+body.ds-canvas .notification-close-all:hover,
+body.ds-canvas .notification-settings:hover {
+	color: var(--accent);
+	box-shadow: var(--shadow-menu);
+}
+body.ds-canvas .notification-danger {
+	border-color: var(--alert);
+	box-shadow: var(--shadow-menu);
+}
+.ds-textarea {
+	width: 100%;
+	padding: var(--space-2) var(--space-3);
+	border: var(--stroke-hairline) solid var(--line);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+	color: var(--ink);
+	font: inherit;
+	resize: vertical;
+}
+.ds-textarea:focus-visible {
+	outline: var(--stroke-mark) solid var(--focus);
+	outline-offset: 2px;
+}
+.ds-odds {
+	display: grid;
+	grid-template-columns: 4ch minmax(72px, 1fr) 4ch;
+	gap: var(--space-2);
+	align-items: center;
+	min-width: 180px;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink-3);
+}
+.ds-odds > :last-child {
+	text-align: right;
+}
+.ds-odds-fav {
+	color: var(--ink);
+	font-weight: 600;
+}
+.ds-entity-note {
+	display: flex;
+	align-items: baseline;
+	gap: var(--space-3);
+	min-width: 0;
+	margin: var(--space-1) 0 0;
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+}
+.ds-entity-note .ds-link {
+	font-size: var(--text-sm);
+}

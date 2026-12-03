@@ -1,0 +1,21 @@
+// A leader's long name may break, so a narrow panel never has to scroll its table sideways for it
+.ds-table td .col-leader,
+.ds-table td .col-leader a {
+	white-space: normal;
+}
+// The name takes the room the figures leave, so it breaks only when the panel is truly too narrow for it
+.ds-table td:has(> .col-leader) {
+	width: 100%;
+}
+// Narrow screens drop the long form of a cell for its short one, as team names do
+.col-brief {
+	display: none;
+}
+@media (max-width: 600px) {
+	.col-full {
+		display: none;
+	}
+	.col-brief {
+		display: inline;
+	}
+}

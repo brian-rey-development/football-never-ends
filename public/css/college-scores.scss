@@ -1,0 +1,97 @@
+// The games of a week as a grid of small cells. Each is outlined by a hairline and never lifted, because the panel around the grid is the one surface
+.cs-sections {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+}
+.cs-section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+.cs-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+	gap: var(--space-3);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.cs-tile {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	min-width: 0;
+	padding: var(--space-3) var(--space-4);
+	border: var(--stroke-hairline) solid var(--line);
+	border-radius: var(--radius-md);
+}
+.cs-row {
+	display: grid;
+	grid-template-columns: 24px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--space-3);
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	color: var(--ink-3);
+}
+.cs-row[data-won="true"] {
+	color: var(--ink);
+	font-weight: 600;
+}
+.cs-name {
+	display: flex;
+	align-items: baseline;
+	gap: var(--space-2);
+	min-width: 0;
+}
+// The rank takes the same width in both rows of a tile, so the two names start on one line
+.cs-rank {
+	flex: none;
+	min-width: 2ch;
+	font-size: var(--text-sm);
+	font-weight: 400;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink-3);
+}
+.cs-school {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: inherit;
+}
+.cs-record {
+	flex: none;
+	font-size: var(--text-sm);
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink-3);
+}
+.cs-pts {
+	min-width: 2ch;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+.cs-row[data-won="true"] .cs-pts {
+	font-weight: 700;
+}
+.cs-foot {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--space-3);
+	margin-top: var(--space-1);
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+}
+.cs-foot > span {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.cs-foot > a {
+	flex: none;
+}

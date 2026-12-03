@@ -1,0 +1,160 @@
+// A player's Scouting tab: attribute rows with the estimated range and the starter benchmark, the evaluation uncertainty block and the scouting department
+// A fixed label column, because a minmax with a fixed ceiling grows to it before the bar gets what is left
+.sw-eval .ds-barlist {
+	grid-template-columns: 10rem minmax(0, 1fr) 4.5rem;
+}
+.sw-uncertainty .ds-barlist {
+	grid-template-columns: 8.5rem minmax(0, 1fr) 5.5rem;
+}
+@media (max-width: 640px) {
+	.sw-eval .ds-barlist {
+		grid-template-columns: 6.5rem minmax(0, 1fr) 3rem;
+		column-gap: var(--space-2);
+	}
+	.sw-uncertainty .ds-barlist {
+		grid-template-columns: 6.5rem minmax(0, 1fr) 4.5rem;
+		column-gap: var(--space-2);
+	}
+	.sw-facts .ds-stats-cols {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+.sw-eval .ds-barlist-label,
+.sw-uncertainty .ds-barlist-label {
+	white-space: normal;
+}
+.sw-eval .ds-barlist-value,
+.sw-uncertainty .ds-barlist-value {
+	white-space: normal;
+}
+.sw-eval .ds-barlist-head .ds-barlist-label {
+	font-size: var(--text-sm);
+	color: var(--ink-3);
+}
+.sw-uncertainty .ds-barlist-value {
+	color: var(--ink-2);
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	font-variant-numeric: tabular-nums;
+}
+.sw-uncertainty .ds-barlist-row {
+	min-height: var(--row-dense);
+	padding: var(--space-1) 0;
+}
+.sw-muted {
+	color: var(--ink-3);
+}
+
+// The range as a bar with its figures at the end, so the bar and the number are read together
+.sw-range {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+.sw-range > .ds-range {
+	flex: 1;
+	min-width: 0;
+}
+.sw-range > .ds-ticks {
+	flex: 1;
+	min-width: 0;
+}
+.sw-range-text {
+	flex: none;
+	width: 6ch;
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	color: var(--ink-2);
+}
+
+// A track with nothing on it is dashed, so a missing report reads as missing and never as a short bar
+.sw-empty {
+	position: relative;
+	display: block;
+	width: 100%;
+	height: 8px;
+}
+.sw-empty > i {
+	position: absolute;
+	inset: 0;
+	border: var(--stroke-hairline) dashed var(--ink-4);
+	border-radius: var(--radius-sm);
+}
+.sw-empty > em {
+	position: absolute;
+	top: -4px;
+	bottom: -4px;
+	border-left: var(--stroke-mark) solid var(--ink);
+}
+
+.sw-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: var(--row-dense);
+}
+.sw-toggle::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-right: var(--stroke-mark) solid currentcolor;
+	border-bottom: var(--stroke-mark) solid currentcolor;
+	transform: translateY(-2px) rotate(-45deg);
+}
+.sw-toggle[aria-expanded="true"]::before {
+	transform: translateY(-2px) rotate(45deg);
+}
+
+.sw-capacity {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+.sw-capacity-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: var(--space-4);
+	color: var(--ink-2);
+}
+.sw-capacity-head b {
+	color: var(--ink);
+	font-variant-numeric: tabular-nums;
+}
+.sw-capacity .ds-progress-strip > li {
+	height: 8px;
+}
+.sw-request {
+	width: 100%;
+	justify-content: center;
+}
+@media (max-width: 640px) {
+	.sw-eval .ds-ticks > span:nth-child(even) {
+		display: none;
+	}
+}
+
+// Ability and projection side by side, each tier scale about half the panel
+.sw-assessment {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-4) var(--space-6);
+	margin-bottom: var(--space-3);
+}
+.sw-assessment-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--space-2);
+	margin-bottom: var(--space-2);
+}
+.sw-assessment-head > .ds-section {
+	margin: 0;
+}
+@media (max-width: 640px) {
+	.sw-assessment {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

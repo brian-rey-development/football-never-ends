@@ -1,0 +1,150 @@
+{
+	"resolution": 1,
+	"cellWidth": 232,
+	"cellHeight": 216,
+	"geometry": {
+		"axisX": 116,
+		"openingTop": 7,
+		"openingHalf": 31,
+		"numberTop": 88,
+		"numberHeight": 38,
+		"torsoTop": 140,
+		"torsoBottom": 180,
+		"arm": {
+			"outer": 97,
+			"inner": 64,
+			"cuffOuterY": 101,
+			"cuffInnerY": 120
+		}
+	},
+	"kits": {
+		"BUF": {
+			"cloth": "#022479",
+			"awayCloth": "#FAFAFA"
+		},
+		"MIA": {
+			"cloth": "#017885",
+			"awayCloth": "#FAFAFA"
+		},
+		"NE": {
+			"cloth": "#121D33",
+			"awayCloth": "#FAFAFA"
+		},
+		"NYJ": {
+			"cloth": "#134532",
+			"awayCloth": "#FAFAFA"
+		},
+		"BAL": {
+			"cloth": "#341D60",
+			"awayCloth": "#FAFAFA"
+		},
+		"CIN": {
+			"cloth": "#1A1B1D",
+			"awayCloth": "#FAFAFA"
+		},
+		"CLE": {
+			"cloth": "#31231C",
+			"awayCloth": "#FAFAFA"
+		},
+		"PIT": {
+			"cloth": "#1A1A1C",
+			"awayCloth": "#FAFAFA"
+		},
+		"HOU": {
+			"cloth": "#162038",
+			"awayCloth": "#FAFAFA"
+		},
+		"IND": {
+			"cloth": "#032864",
+			"awayCloth": "#FAFAFA"
+		},
+		"JAX": {
+			"cloth": "#015D6A",
+			"awayCloth": "#FAFAFA"
+		},
+		"TEN": {
+			"cloth": "#4B87C3",
+			"awayCloth": "#FAFAFA"
+		},
+		"DEN": {
+			"cloth": "#E44A01",
+			"awayCloth": "#FAFAFA"
+		},
+		"KC": {
+			"cloth": "#AE041A",
+			"awayCloth": "#FAFAFA"
+		},
+		"LV": {
+			"cloth": "#17181C",
+			"awayCloth": "#FAFAFA"
+		},
+		"LAC": {
+			"cloth": "#1C77CF",
+			"awayCloth": "#FAFAFA"
+		},
+		"DAL": {
+			"cloth": "#DEDDE0",
+			"awayCloth": "#002244"
+		},
+		"NYG": {
+			"cloth": "#0F2A6F",
+			"awayCloth": "#FAFAFA"
+		},
+		"PHI": {
+			"cloth": "#0A4049",
+			"awayCloth": "#FAFAFA"
+		},
+		"WSH": {
+			"cloth": "#5B1120",
+			"awayCloth": "#FAFAFA"
+		},
+		"CHI": {
+			"cloth": "#141E35",
+			"awayCloth": "#FAFAFA"
+		},
+		"DET": {
+			"cloth": "#0158A2",
+			"awayCloth": "#FAFAFA"
+		},
+		"GB": {
+			"cloth": "#12382A",
+			"awayCloth": "#FAFAFA"
+		},
+		"MIN": {
+			"cloth": "#411D70",
+			"awayCloth": "#FAFAFA"
+		},
+		"ATL": {
+			"cloth": "#1A1B1D",
+			"awayCloth": "#FAFAFA"
+		},
+		"CAR": {
+			"cloth": "#1A1B1D",
+			"awayCloth": "#FAFAFA"
+		},
+		"NO": {
+			"cloth": "#1A1C1E",
+			"awayCloth": "#FAFAFA"
+		},
+		"TB": {
+			"cloth": "#981119",
+			"awayCloth": "#FAFAFA"
+		},
+		"ARI": {
+			"cloth": "#87182D",
+			"awayCloth": "#FAFAFA"
+		},
+		"LAR": {
+			"cloth": "#00289E",
+			"awayCloth": "#FAFAFA"
+		},
+		"SF": {
+			"cloth": "#920B18",
+			"awayCloth": "#FAFAFA"
+		},
+		"SEA": {
+			"cloth": "#152140",
+			"awayCloth": "#FAFAFA"
+		}
+	}
+}

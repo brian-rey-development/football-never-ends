@@ -1,0 +1,700 @@
+// The Staff, coach and meeting screens: departments as a person beside their results, a meeting as a conversation, and the history of those meetings
+.st-person {
+	display: grid;
+	grid-template-columns: 112px minmax(0, 1fr);
+	gap: var(--space-5);
+	align-items: start;
+}
+// The whole 2:3 portrait, down to the chest where a head coach wears the team logo
+.st-person-face {
+	width: 112px;
+	aspect-ratio: 2 / 3;
+}
+.st-person-name {
+	margin: 0 0 var(--space-3);
+	font-size: var(--text-xl);
+	font-weight: 600;
+	color: var(--ink);
+}
+.st-person-name a {
+	color: inherit;
+}
+.st-section {
+	margin-top: var(--space-6);
+}
+.st-section-title {
+	margin: 0 0 var(--space-3);
+	font-size: var(--text-sm);
+	font-weight: 600;
+	color: var(--ink-2);
+}
+
+// One row per objective or grade: the name, its measure and the figure, aligned in three columns
+.st-rows {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr) max-content;
+	column-gap: var(--space-4);
+	row-gap: var(--space-3);
+	align-items: center;
+	margin: 0;
+}
+.st-rows-status {
+	grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+}
+.st-row {
+	display: contents;
+}
+.st-rows dt {
+	font-weight: 500;
+	color: var(--ink-2);
+}
+.st-rows dd {
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+.st-rows .st-figure {
+	text-align: right;
+	color: var(--ink-3);
+}
+.st-rows .st-figure strong {
+	color: var(--ink);
+	font-weight: 600;
+}
+.st-actions {
+	display: flex;
+	gap: var(--space-3);
+	margin-top: var(--space-5);
+}
+
+@media (max-width: 640px) {
+	.st-person {
+		grid-template-columns: 80px minmax(0, 1fr);
+	}
+	.st-person-face {
+		width: 80px;
+		height: 100px;
+	}
+}
+
+// Lines up under the team name, past the 22px mark and its gap
+.st-team-sub {
+	padding-left: calc(22px + var(--space-2));
+	white-space: nowrap;
+}
+
+.st-controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-5);
+	align-items: flex-end;
+}
+.st-field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+.st-field-label {
+	font-size: var(--text-sm);
+	font-weight: 600;
+	color: var(--ink-2);
+}
+
+// Small gray capitals name a department, a topic or a figure, the way the Staff mockup does
+.st-eyebrow {
+	margin: 0;
+	font-size: var(--text-xs);
+	font-weight: 400;
+	letter-spacing: 0.04em;
+	line-height: var(--leading-sm);
+	text-transform: uppercase;
+	color: var(--ink-3);
+}
+.st-meta {
+	margin: 0;
+	color: var(--ink-3);
+}
+.st-muted {
+	margin: 0;
+	color: var(--ink-3);
+}
+.st-note {
+	margin: var(--space-4) 0 0;
+	font-size: var(--text-xs);
+	color: var(--ink-3);
+}
+
+// A department: its zones side by side, split by hairlines, and stacked in a narrow panel
+.ds-panel:has(.st-dept) {
+	container-type: inline-size;
+}
+.st-dept {
+	display: grid;
+	gap: var(--space-5);
+	margin-top: var(--space-3);
+}
+.st-zone {
+	min-width: 0;
+}
+.st-zone-title {
+	margin: 0 0 var(--space-4);
+	font-size: var(--text-md);
+	font-weight: 600;
+	color: var(--ink);
+}
+.st-zone-actions {
+	margin-top: var(--space-4);
+}
+@container (min-width: 760px) {
+	.st-dept-two {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+	.st-dept-three {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.85fr);
+	}
+	.st-dept > .st-zone + .st-zone {
+		padding-left: var(--space-5);
+		border-left: var(--stroke-hairline) solid var(--line-soft);
+	}
+	.st-dept > .st-zone {
+		padding-right: var(--space-2);
+	}
+}
+
+.st-dept .st-person-name {
+	margin: 0;
+}
+.st-person .st-meta {
+	margin-bottom: var(--space-3);
+}
+.st-facts {
+	display: grid;
+	gap: var(--space-1);
+	margin: 0;
+}
+.st-facts > div {
+	display: grid;
+	grid-template-columns: 96px minmax(0, 1fr);
+	column-gap: var(--space-3);
+}
+.st-facts dt {
+	font-weight: 400;
+	color: var(--ink-3);
+}
+.st-facts dd {
+	margin: 0;
+	font-weight: 600;
+	color: var(--ink);
+}
+.st-dot {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-right: var(--space-2);
+	border-radius: 50%;
+	background: var(--ink-4);
+}
+.st-profile-link {
+	display: inline-block;
+	margin-top: var(--space-3);
+	font-size: var(--text-sm);
+	font-weight: 600;
+	color: var(--accent);
+	text-decoration: none;
+}
+.st-profile-link:hover {
+	text-decoration: underline;
+}
+.st-zone .st-rows {
+	grid-template-columns: max-content max-content minmax(0, 1fr);
+	column-gap: var(--space-6);
+}
+.st-zone .st-rows dt {
+	font-weight: 400;
+}
+.st-rank {
+	text-align: right;
+	font-weight: 600;
+	color: var(--ink) !important;
+}
+.st-figure-xl {
+	margin: var(--space-2) 0 var(--space-4);
+	font-size: var(--text-6xl);
+	font-weight: 700;
+	line-height: 1.1;
+	color: var(--ink);
+}
+.st-block {
+	width: 100%;
+	justify-content: center;
+}
+.st-manage {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--space-3);
+	margin-top: var(--space-4);
+	font-size: var(--text-sm);
+	color: var(--ink-3);
+}
+.st-danger {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	color: var(--alert);
+	cursor: pointer;
+}
+.st-danger:hover {
+	text-decoration: underline;
+}
+
+// Meeting history: a season's heading, then one row per meeting with its week, what was discussed and how it went
+.st-hist-group + .st-hist-group {
+	margin-top: var(--space-5);
+}
+.st-hist-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--space-4);
+	margin-bottom: var(--space-2);
+}
+.st-hist-season {
+	color: var(--ink-3);
+}
+.st-hist-title {
+	margin: 0;
+	font-size: var(--text-md);
+	font-weight: 600;
+	color: var(--ink);
+}
+.st-hist-empty {
+	margin: 0;
+	justify-content: flex-start;
+	gap: var(--space-7);
+}
+.st-hist-empty span {
+	color: var(--ink-3);
+}
+.st-hist-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.st-hist-row {
+	display: grid;
+	grid-template-columns: 88px minmax(0, 1fr) max-content;
+	gap: var(--space-4);
+	padding: var(--space-4) 0;
+	border-top: var(--stroke-hairline) solid var(--line-soft);
+}
+.st-hist-row:last-child {
+	padding-bottom: 0;
+}
+.st-hist-row p {
+	margin: 0;
+}
+.st-hist-week {
+	color: var(--ink-3);
+}
+.st-hist-topic {
+	font-weight: 600;
+	color: var(--ink);
+}
+.st-hist-who,
+.st-hist-summary {
+	color: var(--ink-3);
+	font-size: var(--text-sm);
+}
+.st-hist-outcome {
+	display: inline-flex;
+	align-items: baseline;
+	gap: var(--space-2);
+	color: var(--ink-2);
+}
+.st-hist-outcome i {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--ink-4);
+}
+.st-hist-outcome i[data-tone="agreed"] {
+	background: var(--win);
+}
+.st-hist-outcome i[data-tone="reluctant"] {
+	background: var(--caution);
+}
+.st-hist-outcome i[data-tone="refused"] {
+	background: var(--alert);
+}
+@media (max-width: 640px) {
+	.st-hist-row {
+		grid-template-columns: minmax(0, 1fr) max-content;
+	}
+	.st-hist-week {
+		grid-column: 1 / -1;
+		font-size: var(--text-sm);
+	}
+}
+
+// The meeting: who it is with, what to discuss, how to raise it and the words that will be said
+.st-meeting {
+	display: flex;
+	flex-direction: column;
+	padding: var(--space-5) var(--space-6) var(--space-5);
+}
+.st-meeting-head {
+	padding-bottom: var(--space-5);
+	border-bottom: var(--stroke-hairline) solid var(--line);
+}
+.st-meeting-id {
+	display: grid;
+	grid-template-columns: 96px minmax(0, 1fr);
+	gap: var(--space-5);
+	margin-top: var(--space-5);
+	align-items: center;
+}
+.st-meeting-id .st-person-face {
+	width: 96px;
+}
+.st-meeting-id .st-person-name {
+	font-size: var(--text-2xl);
+	margin-bottom: var(--space-1);
+}
+.st-meeting-facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-1) var(--space-4);
+	margin: var(--space-2) 0 0;
+	color: var(--ink-3);
+}
+.st-meeting-fact strong {
+	font-weight: 600;
+	color: var(--ink);
+}
+.st-meeting .st-quote {
+	margin: var(--space-3) 0 0;
+	font-size: var(--text-md);
+	font-style: italic;
+	line-height: 1.5;
+	color: var(--ink);
+}
+.st-meeting .st-section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	margin-top: 0;
+	padding: var(--space-5) 0;
+	border-bottom: var(--stroke-hairline) solid var(--line);
+}
+.st-meeting .st-section:last-of-type {
+	border-bottom: 0;
+}
+.st-meeting .st-section:has(+ .st-footer-split) {
+	border-bottom: 0;
+}
+.st-meeting .st-section > .st-eyebrow {
+	margin-bottom: 0;
+}
+.st-topics {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	margin-block: 0;
+	padding: 0;
+	list-style: none;
+}
+.st-topic {
+	display: grid;
+	grid-template-columns: 20px minmax(0, 1fr);
+	column-gap: var(--space-4);
+	align-items: center;
+	padding-block: var(--space-3);
+	border-radius: var(--radius-md);
+	cursor: pointer;
+}
+.st-topic input {
+	grid-row: 1 / span 2;
+	margin: 0;
+	accent-color: var(--accent);
+}
+.st-topic-name {
+	grid-column: 2;
+	font-weight: 600;
+	color: var(--ink);
+}
+.st-topic-note {
+	grid-column: 2;
+	font-size: var(--text-sm);
+	color: var(--ink-3);
+}
+.st-topic[data-checked="true"] {
+	background: var(--surface-sunken);
+}
+.st-topic[aria-disabled="true"] {
+	cursor: default;
+}
+.st-topic[aria-disabled="true"] .st-topic-name {
+	color: var(--ink-3);
+}
+.st-meeting .st-field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+.st-meeting .st-field-label {
+	font-size: var(--text-md);
+	font-weight: 400;
+	color: var(--ink-2);
+}
+.st-approach {
+	display: grid;
+	grid-template-columns: 20px max-content minmax(0, 1fr);
+	column-gap: var(--space-3);
+	align-items: baseline;
+	padding-block: var(--space-1);
+	cursor: pointer;
+}
+.st-approach input {
+	margin: 0;
+	accent-color: var(--accent);
+}
+.st-approach-name {
+	min-width: 72px;
+	font-weight: 600;
+	color: var(--ink);
+}
+.st-approach-note {
+	color: var(--ink-3);
+}
+.st-message {
+	padding: var(--space-4);
+	border-radius: var(--radius-md);
+	background: var(--surface-sunken);
+}
+.st-message-label {
+	display: block;
+	margin-bottom: var(--space-2);
+	color: var(--ink-3);
+}
+.st-message-text {
+	margin: 0;
+	font-style: italic;
+	color: var(--ink);
+}
+.st-footer {
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--space-3);
+	padding-top: var(--space-4);
+}
+.st-footer-split {
+	justify-content: space-between;
+	align-items: center;
+	border-top: var(--stroke-hairline) solid var(--line);
+}
+.st-footer-actions {
+	display: flex;
+	gap: var(--space-3);
+}
+.st-chosen {
+	margin: 0;
+	color: var(--ink-3);
+}
+.st-chosen strong {
+	font-weight: 600;
+	color: var(--ink);
+}
+.st-meeting .st-ask {
+	margin: 0;
+	font-size: var(--text-md);
+	font-weight: 600;
+	color: var(--ink);
+}
+.st-unavailable {
+	display: grid;
+	grid-template-columns: 24px minmax(0, 1fr);
+	gap: var(--space-3);
+	align-items: start;
+	color: var(--ink-3);
+}
+.st-unavailable .ds-icon {
+	width: 20px;
+	height: 20px;
+	margin-top: 2px;
+}
+.st-footer .st-history-link {
+	padding-inline: 0;
+	font-weight: 400;
+	color: var(--ink-2);
+}
+.st-footer .st-history-link:hover {
+	color: var(--accent);
+	background: transparent;
+}
+.st-unavailable-title {
+	margin: 0 0 var(--space-1);
+	font-size: var(--text-md);
+	font-weight: 600;
+	color: var(--ink);
+}
+.st-unavailable-why {
+	margin: 0;
+	color: var(--ink-2);
+}
+.st-last {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+}
+.st-last-topic {
+	margin: var(--space-1) 0 0;
+	font-size: var(--text-md);
+	font-weight: 600;
+	color: var(--ink);
+}
+.st-last-summary {
+	margin: 0;
+	color: var(--ink-2);
+}
+.st-result {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	margin: 0;
+}
+.st-result > div {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--space-4);
+}
+.st-result dt {
+	font-weight: 400;
+	color: var(--ink-3);
+}
+.st-result dd {
+	margin: 0;
+	font-weight: 600;
+	color: var(--ink);
+	text-align: right;
+}
+.st-result dd[data-tone="agreed"] {
+	color: var(--win);
+}
+.st-result dd[data-tone="reluctant"] {
+	color: var(--caution);
+}
+.st-result dd[data-tone="refused"] {
+	color: var(--alert);
+}
+@media (max-width: 640px) {
+	.st-meeting {
+		padding: var(--space-4);
+	}
+	.st-meeting-id {
+		grid-template-columns: 72px minmax(0, 1fr);
+		gap: var(--space-3);
+	}
+	.st-meeting-id .st-person-face {
+		width: 72px;
+	}
+	.st-approach {
+		grid-template-columns: 20px minmax(0, 1fr);
+	}
+	.st-approach-note {
+		grid-column: 2;
+	}
+}
+
+// The coach profile: the assessment as rows of segments, the philosophy beside its formation, and the note under the career table
+.cp-assess {
+	display: grid;
+	grid-template-columns: minmax(max-content, 1fr) max-content 64px 80px;
+	column-gap: var(--space-4);
+	row-gap: var(--space-4);
+	align-items: center;
+}
+.cp-assess-head {
+	font-size: var(--text-xs);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--ink-3);
+	text-align: right;
+}
+.cp-assess-row {
+	display: contents;
+}
+.cp-assess-num {
+	font-weight: 600;
+	text-align: right;
+}
+.cp-philosophy {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 220px);
+	gap: var(--space-5);
+	align-items: center;
+}
+.cp-scheme + .cp-scheme {
+	margin-top: var(--space-4);
+}
+.cp-scheme-name {
+	margin: var(--space-1) 0 0;
+	font-size: var(--text-lg);
+	font-weight: 600;
+	color: var(--ink);
+}
+.cp-scheme-note {
+	margin: var(--space-1) 0 0;
+	font-size: var(--text-sm);
+	color: var(--ink-3);
+}
+.cp-formation {
+	width: 100%;
+	height: auto;
+}
+.cp-dot-off {
+	fill: var(--surface);
+	stroke: var(--ink-4);
+	stroke-width: 1.5;
+}
+.cp-dot-def {
+	fill: var(--ink-3);
+}
+.cp-dot-def.cp-dot-soft {
+	fill: var(--ink-4);
+}
+.cp-scrimmage {
+	stroke: var(--ink-4);
+	stroke-dasharray: 3 3;
+}
+.cp-career .ds-table th {
+	font-size: var(--text-xs);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+.cp-career .ds-panel-title {
+	font-weight: 700;
+}
+.cp-note {
+	margin: var(--space-3) 0 0;
+	padding: 0 var(--panel-pad) var(--panel-pad);
+	font-size: var(--text-sm);
+	color: var(--ink-3);
+}
+@media (max-width: 640px) {
+	.cp-assess {
+		grid-template-columns: minmax(0, 1fr) max-content 44px 52px;
+		column-gap: var(--space-2);
+	}
+	.cp-assess .ds-segments > i {
+		width: 14px;
+	}
+	.cp-philosophy {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+.st-approach[aria-disabled="true"] {
+	cursor: default;
+}
+.st-approach[aria-disabled="true"] .st-approach-name {
+	color: var(--ink-3);
+}

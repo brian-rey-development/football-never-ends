@@ -1,0 +1,94 @@
+// Trade summary: two teams at equal width inside one surface
+.ts-sides {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-5) var(--space-7);
+	align-items: start;
+}
+@media (max-width: 900px) {
+	.ts-sides {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+.ts-side {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	min-width: 0;
+}
+.ts-side-head {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+}
+.ts-side-head h3 {
+	margin: 0;
+	font-size: var(--text-lg);
+	font-weight: 600;
+	color: var(--ink);
+}
+.ts-side-head .ds-sub {
+	margin: 0;
+}
+.ts-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ts-player {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 2px var(--space-3);
+	align-items: baseline;
+}
+.ts-player-name {
+	font-weight: 600;
+	color: var(--ink);
+}
+.ts-player-name a {
+	color: inherit;
+}
+.ts-pos {
+	margin-left: var(--space-2);
+	font-size: var(--text-sm);
+	font-weight: 500;
+	color: var(--ink-3);
+}
+.ts-money {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink);
+	text-align: right;
+}
+.ts-facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px var(--space-4);
+	font-size: var(--text-sm);
+	color: var(--ink-2);
+}
+.ts-exp {
+	font-size: var(--text-sm);
+	color: var(--ink-3);
+	text-align: right;
+	white-space: nowrap;
+}
+.ts-picks h4 {
+	margin: 0 0 var(--space-2);
+	font-size: var(--text-sm);
+	font-weight: 600;
+	color: var(--ink-3);
+}
+.ts-picks .ts-list {
+	gap: var(--space-2);
+}
+// A table that shares the panel with a second one starts at the column edge, not at the panel edge
+.ts-side .ds-table :is(th, td):first-child {
+	padding-left: 0;
+}
+.ts-side .ds-table :is(th, td):last-child {
+	padding-right: 0;
+}

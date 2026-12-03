@@ -1,0 +1,76 @@
+// The prestige bar shares a row with other columns, so it is shorter than the 120 pixels a bar takes in a table cell
+.ds-table .cp-prestige .ds-meter {
+	width: 64px;
+	margin-right: var(--space-2);
+}
+// A watch flag or a school's mark beside a name, in one table cell
+.cp-name {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+// The draft board reads like a ranked list, so rows are taller and split by a soft rule
+.cp-board .ds-table td {
+	height: 56px;
+	border-bottom: var(--stroke-hairline) solid var(--line-soft);
+}
+.cp-board .ds-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+.cp-prospect {
+	gap: var(--space-3);
+}
+.cp-disc {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+}
+.cp-disc a {
+	display: grid;
+}
+.cp-board .watch:not([class*="watch-active"]) {
+	opacity: 0;
+}
+.cp-board tr:hover .watch,
+.cp-board .watch:focus-visible {
+	opacity: 1;
+}
+.cp-production {
+	white-space: nowrap;
+	color: var(--ink-3);
+}
+.cp-production b {
+	font-weight: 500;
+	color: var(--ink);
+}
+// A watch flag that is a button loses the icon font to the page's own button rule, which comes later at the same weight
+.ds-page button.glyphicon {
+	font-family: "Glyphicons Halflings";
+}
+// An entity header leaves its bottom edge to the tabs, so one without tabs closes itself
+.ds-entity:not(:has(.ds-tabs)) {
+	padding-bottom: var(--panel-pad);
+}
+
+// Five stars on one line, packed tight so the recruit column stays narrow
+.cp-stars {
+	display: inline-flex;
+	gap: 1px;
+	white-space: nowrap;
+	vertical-align: middle;
+}
+
+// A line under a program's name starts where the name does, past its mark
+.ds-table .cp-under-mark {
+	padding-left: calc(22px + var(--space-2));
+}
+
+// A wide table names a program by its abbreviation at every width, as the design system does on a narrow screen
+.cp-team-short .ds-team-full {
+	display: none;
+}
+.cp-team-short .ds-team-short {
+	display: inline;
+}

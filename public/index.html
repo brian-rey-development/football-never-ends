@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en" class="h-100">
+	<head>
+		<meta charset="utf-8" />
+		<title>GAME_NAME</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#FF7F2A" />
+		<meta name="format-detection" content="telephone=no" />
+		<meta name="color-scheme" content="light dark" />
+
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<link rel="icon" href="/ico/icon.svg" />
+		<link rel="apple-touch-icon" href="/ico/apple-touch-icon.png" />
+
+		<style>
+			.logo-spinner {
+				/* Each spinner sets --logo-spinner-size itself. */
+				--logo-spinner-frames: LOGO_SPINNER_FRAMES;
+				--logo-spinner-duration: LOGO_SPINNER_DURATION;
+				display: inline-block;
+				overflow: hidden;
+				vertical-align: middle;
+				width: var(--logo-spinner-size);
+				height: var(--logo-spinner-size);
+			}
+			.logo-spinner img {
+				display: block;
+				max-width: none;
+				width: calc(var(--logo-spinner-size) * var(--logo-spinner-frames));
+				height: var(--logo-spinner-size);
+				animation: logo-spinner var(--logo-spinner-duration)
+					steps(var(--logo-spinner-frames)) infinite;
+			}
+			.logo-spinner-paused img {
+				animation-play-state: paused;
+			}
+			@media (prefers-reduced-motion: reduce) {
+				.logo-spinner img {
+					/* Stay on the first frame */
+					animation: none;
+				}
+			}
+			@keyframes logo-spinner {
+				to {
+					transform: translateX(-100%);
+				}
+			}
+		</style>
+
+		<meta
+			name="description"
+			content="A single-player SPORT simulation game. Make trades, set rosters, draft players, and try to build the next dynasty."
+		/>
+
+		MODULEPRELOADS
+
+		<script>
+			window.bbgmVersion = "VERSION_NUMBER";
+			window.useSharedWorker = typeof SharedWorker !== "undefined";
+
+			window.mobile = window.screen.width < 768 || window.screen.height < 768;
+
+			function loadCSS(filename) {
+				var el = document.createElement("link");
+				el.setAttribute("rel", "stylesheet");
+				el.setAttribute("href", filename);
+				document.getElementsByTagName("head")[0].appendChild(el);
+				return el;
+			}
+			function getTheme() {
+				try {
+					var local = localStorage.getItem("theme");
+					if (local !== null) {
+						return local === "dark" ? "dark" : "light";
+					}
+					return matchMedia("(prefers-color-scheme: dark)").matches
+						? "dark"
+						: "light";
+				} catch (error) {
+					return "light";
+				}
+			}
+			function getThemeFilename(theme) {
+				// Updates the scrollbar in Chrome - from the demo https://color-scheme-demo.glitch.me/ from https://web.dev/articles/color-scheme#demo
+				document.documentElement.style.colorScheme = theme;
+
+				if (theme === "dark") {
+					return "/gen/dark-CSS_HASH_DARK.css";
+				}
+				return "/gen/light-CSS_HASH_LIGHT.css";
+			}
+			window.themeCSSLink = loadCSS(getThemeFilename(getTheme()));
+
+			window.releaseStage = "unknown";
+			if (
+				location.host.startsWith("localhost") ||
+				location.host.endsWith(".test")
+			) {
+				window.releaseStage = "development";
+			}
+		</script>
+	</head>
+
+	<body class="h-100" style="padding-top: 52px">
+		<div id="content" class="h-100 d-flex flex-column">
+			<div style="margin: 0 15px">
+				<div style="max-width: 360px; margin: 0 auto">
+					<div style="text-align: center; margin: 48px 0 100px 0">
+						<span
+							id="loading-icon"
+							class="logo-spinner"
+							style="--logo-spinner-size: 48px"
+						>
+							<img alt="" src="/ico/spinner.svg" />
+						</span>
+					</div>
+
+					<p>GAME_NAME vVERSION_NUMBER</p>
+					<div id="startup-browser">Checking browser...</div>
+					<noscript>
+						<p>
+							<b>Error!</b> JavaScript is disabled in your browser. Please
+							enable JavaScript to play GAME_NAME.
+						</p>
+						<style>
+							.logo-spinner img {
+								animation: none;
+							}
+						</style>
+					</noscript>
+					<div id="startup-ui"></div>
+					<div id="startup-worker"></div>
+
+					<div
+						class="alert alert-danger mt-3"
+						id="startup-error"
+						style="display: none"
+					></div>
+				</div>
+			</div>
+		</div>
+
+		<script>
+			var startupUI = document.getElementById("startup-ui");
+			var startupWorker = document.getElementById("startup-worker");
+			var doneUI = false;
+			var doneWorker = false;
+
+			var timeoutID = setTimeout(function () {
+				var errorMsg;
+				if (doneUI && !doneWorker) {
+					// From user reports in Chrome, possibly related to Chrome version updates in the background
+					errorMsg =
+						"<p>This should only take a few seconds on a fast connection.</p><p>If it's stuck loading the backend, <b>try restarting your browser</b>, sometimes that helps.</p>";
+				} else if (!doneUI && !doneWorker) {
+					errorMsg =
+						"<p>This should only take a few seconds on a fast connection.</p><p>If it gets stuck for a while, try reloading the page.</p>";
+				}
+
+				var startupError = document.getElementById("startup-error");
+				startupError.innerHTML = errorMsg;
+				startupError.style.display = "block";
+			}, 6000);
+
+			function withGoodBrowser() {
+				document.getElementById("startup-browser").innerHTML += " done!";
+				startupUI.innerHTML = "Loading UI...";
+				startupWorker.innerHTML = "Loading backend...";
+
+				var body = document.getElementsByTagName("body").item(0);
+				var script = document.createElement("script");
+				script.type = "module"; // Needs to be module for modulepreload
+				script.src = "/gen/ui-" + bbgmVersion + ".js";
+				body.appendChild(script);
+			}
+
+			var count = 0;
+			function withGoodUI() {
+				startupUI.innerHTML += " done!";
+				doneUI = true;
+				count += 1;
+				if (count === 2) {
+					clearTimeout(timeoutID);
+				}
+			}
+			function withGoodWorker() {
+				startupWorker.innerHTML += " done!";
+				doneWorker = true;
+				count += 1;
+				if (count === 2) {
+					clearTimeout(timeoutID);
+				}
+			}
+
+			function checkBrowser() {
+				// Chrome <71, Firefox <105, Safari <14.1
+				if (typeof TextDecoderStream === "undefined") {
+					return false;
+				}
+
+				// Chrome <93, Firefox <92, Safari <15.4
+				if (!Object.hasOwn) {
+					return false;
+				}
+
+				return true;
+			}
+
+			// Browser compatibility checks! Used to be like https://gist.github.com/jensarps/15f270874889e1717b3d but now the buggy old IE/Safari IndexedDB implementations are not supported for other reasons, like checkBrowser.
+			function goodIDB(cb) {
+				if (typeof indexedDB === "undefined" || !checkBrowser()) {
+					cb("bad");
+					return;
+				}
+
+				if (localStorage.getItem("goodIDB")) {
+					cb("good");
+					return;
+				}
+
+				var openRequest = indexedDB.open("__detectIDB_test2", 1);
+
+				openRequest.onerror = function (evt) {
+					console.error(evt.target.error);
+					if (
+						evt.target.error.message.indexOf("aborted") >= 0 ||
+						evt.target.error.message.indexOf("full") >= 0
+					) {
+						// Error like "Version change transaction was aborted in upgradeneeded event handler." is probably quota error - try to continue loading BBGM and hope for the best
+						cb("good");
+					} else {
+						cb("open-failed");
+					}
+				};
+
+				openRequest.onsuccess = function (evt) {
+					cb("good");
+				};
+			}
+
+			goodIDB(function (idbResult) {
+				if (idbResult !== "good") {
+					var errorMsg;
+					if (idbResult === "open-failed") {
+						errorMsg =
+							"<p><b>Error!</b> Cannot store data.</p><p>If you have disabled cookies in your browser, you must enable them to play GAME_NAME.</p>";
+					} else {
+						errorMsg =
+							'<p><b>Error!</b> Your browser is not modern enough to run GAME_NAME. Current supported browsers include:</p><ul class="list-unstyled mb-0"><li>Chrome 93+</li><li>Firefox 115+</li><li>Safari 15.4+</li></ul>';
+					}
+
+					var startupError = document.getElementById("startup-error");
+					startupError.innerHTML = errorMsg;
+					startupError.style.display = "block";
+
+					document
+						.getElementById("loading-icon")
+						.classList.add("logo-spinner-paused");
+
+					clearTimeout(timeoutID);
+				} else {
+					localStorage.setItem("goodIDB", "1");
+
+					withGoodBrowser();
+				}
+			});
+		</script>
+	</body>
+</html>

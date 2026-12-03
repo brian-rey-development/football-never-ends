@@ -1,0 +1,1078 @@
+{
+	"resolution": 2,
+	"cellWidth": 464,
+	"cellHeight": 432,
+	"geometry": {
+		"axisX": 116,
+		"openingTop": 4,
+		"openingHalf": 32,
+		"torsoTop": 135,
+		"torsoBottom": 175,
+		"arm": {
+			"outer": 100,
+			"inner": 66,
+			"cuffOuterY": 84,
+			"cuffInnerY": 114
+		}
+	},
+	"marks": {
+		"logo": {
+			"x": 0,
+			"y": 37,
+			"size": 14
+		},
+		"brand": {
+			"x": 44,
+			"y": 52,
+			"scale": 0.8
+		},
+		"conference": {
+			"x": -44,
+			"y": 52,
+			"width": 24,
+			"height": 16
+		}
+	},
+	"kits": {
+		"BC": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#461119",
+			"outfitter": "adidas",
+			"conference": "acc"
+		},
+		"SYR": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FF431B",
+			"outfitter": "nike",
+			"conference": "acc"
+		},
+		"PITT": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FFB81C",
+			"outfitter": "nike",
+			"conference": "acc"
+		},
+		"LOU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#640010",
+			"outfitter": "adidas",
+			"conference": "acc"
+		},
+		"UVA": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#F84C1E",
+			"outfitter": "nike",
+			"conference": "acc"
+		},
+		"VT": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#CF4520",
+			"outfitter": "nike",
+			"conference": "acc"
+		},
+		"ND": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#C99700",
+			"outfitter": "underArmour",
+			"conference": "acc"
+		},
+		"CLEM": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#7A3300",
+			"outfitter": "nike",
+			"conference": "acc"
+		},
+		"FSU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#CEB888",
+			"outfitter": "nike",
+			"conference": "acc"
+		},
+		"MIA": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#035131",
+			"outfitter": "adidas",
+			"conference": "acc"
+		},
+		"GT": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#5A5234",
+			"outfitter": "adidas",
+			"conference": "acc"
+		},
+		"DUKE": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#002A4E",
+			"outfitter": "nike",
+			"conference": "acc"
+		},
+		"UNC": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#13294B",
+			"outfitter": "jordan",
+			"conference": "acc"
+		},
+		"NCST": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#660000",
+			"outfitter": "adidas",
+			"conference": "acc"
+		},
+		"WAKE": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#2C2A29",
+			"numberOutline": "#675C44",
+			"outfitter": "nike",
+			"conference": "acc"
+		},
+		"CIN": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#E00122",
+			"outfitter": "nike",
+			"conference": "american"
+		},
+		"CONN": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#A2AAAD",
+			"outfitter": "nike",
+			"conference": "american"
+		},
+		"ECU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FFC72C",
+			"outfitter": "adidas",
+			"conference": "american"
+		},
+		"TEM": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#520F1A",
+			"outfitter": "underArmour",
+			"conference": "american"
+		},
+		"UCF": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#B4A169",
+			"outfitter": "nike",
+			"conference": "american"
+		},
+		"USF": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#CFC493",
+			"outfitter": "adidas",
+			"conference": "american"
+		},
+		"ARMY": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#D3BC8D",
+			"outfitter": "nike",
+			"conference": "american"
+		},
+		"HOU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#640817",
+			"outfitter": "nike",
+			"conference": "american"
+		},
+		"MEM": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#8E908F",
+			"outfitter": "nike",
+			"conference": "american"
+		},
+		"NAVY": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#B5A67C",
+			"outfitter": "underArmour",
+			"conference": "american"
+		},
+		"SMU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#0033A1",
+			"outfitter": "nike",
+			"conference": "american"
+		},
+		"TULN": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#418FDE",
+			"outfitter": "nike",
+			"conference": "american"
+		},
+		"TLSA": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#D0B787",
+			"outfitter": "adidas",
+			"conference": "american"
+		},
+		"KU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#E8000D",
+			"outfitter": "adidas",
+			"conference": "big-12"
+		},
+		"KSU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#1A052C",
+			"outfitter": "nike",
+			"conference": "big-12"
+		},
+		"ISU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FFC72A",
+			"outfitter": "nike",
+			"conference": "big-12"
+		},
+		"WVU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#002855",
+			"numberOutline": "#755500",
+			"outfitter": "nike",
+			"conference": "big-12"
+		},
+		"OU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#4C0000",
+			"outfitter": "jordan",
+			"conference": "big-12"
+		},
+		"OKST": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#000000",
+			"outfitter": "nike",
+			"conference": "big-12"
+		},
+		"TEX": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#582E1C",
+			"outfitter": "nike",
+			"conference": "big-12"
+		},
+		"TTU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#000000",
+			"outfitter": "adidas",
+			"conference": "big-12"
+		},
+		"BAY": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FFB81C",
+			"outfitter": "nike",
+			"conference": "big-12"
+		},
+		"TCU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#260C3C",
+			"outfitter": "nike",
+			"conference": "big-12"
+		},
+		"BYU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#002E5D",
+			"outfitter": "nike",
+			"conference": "big-12"
+		},
+		"OSU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#A8ADB4",
+			"outfitter": "nike",
+			"conference": "big-ten"
+		},
+		"PSU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#030A20",
+			"outfitter": "nike",
+			"conference": "big-ten"
+		},
+		"MICH": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FFCB05",
+			"outfitter": "jordan",
+			"conference": "big-ten"
+		},
+		"IND": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#4C0208",
+			"outfitter": "adidas",
+			"conference": "big-ten"
+		},
+		"MSU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#0C201A",
+			"outfitter": "nike",
+			"conference": "big-ten"
+		},
+		"MD": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#670813",
+			"outfitter": "underArmour",
+			"conference": "big-ten"
+		},
+		"RUTG": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#670716",
+			"outfitter": "adidas",
+			"conference": "big-ten"
+		},
+		"MINN": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FAB41C",
+			"outfitter": "nike",
+			"conference": "big-ten"
+		},
+		"WIS": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#500000",
+			"outfitter": "underArmour",
+			"conference": "big-ten"
+		},
+		"IOWA": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FCD116",
+			"outfitter": "nike",
+			"conference": "big-ten"
+		},
+		"ILL": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#13294B",
+			"outfitter": "nike",
+			"conference": "big-ten"
+		},
+		"NEB": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#720C1C",
+			"outfitter": "adidas",
+			"conference": "big-ten"
+		},
+		"PUR": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#000000",
+			"numberOutline": "#675C44",
+			"outfitter": "nike",
+			"conference": "big-ten"
+		},
+		"NW": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#241849",
+			"outfitter": "underArmour",
+			"conference": "big-ten"
+		},
+		"FAU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#CC0000",
+			"outfitter": "nike",
+			"conference": "conference-usa"
+		},
+		"WKU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#701D1F",
+			"outfitter": "nike",
+			"conference": "conference-usa"
+		},
+		"MRSH": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#000000",
+			"outfitter": "nike",
+			"conference": "conference-usa"
+		},
+		"CLT": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#A49665",
+			"outfitter": "nike",
+			"conference": "conference-usa"
+		},
+		"FIU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#C3993F",
+			"outfitter": "adidas",
+			"conference": "conference-usa"
+		},
+		"MTSU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#02375C",
+			"outfitter": "nike",
+			"conference": "conference-usa"
+		},
+		"ODU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#001C34",
+			"outfitter": "nike",
+			"conference": "conference-usa"
+		},
+		"LT": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#CB333B",
+			"outfitter": "nike",
+			"conference": "conference-usa"
+		},
+		"UAB": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FDB913",
+			"outfitter": "nike",
+			"conference": "conference-usa"
+		},
+		"USM": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#231F20",
+			"numberOutline": "#806416",
+			"outfitter": "nike",
+			"conference": "conference-usa"
+		},
+		"UNT": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#03481A",
+			"outfitter": "nike",
+			"conference": "conference-usa"
+		},
+		"UTSA": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#F15A22",
+			"outfitter": "nike",
+			"conference": "conference-usa"
+		},
+		"RICE": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#00102E",
+			"outfitter": "nike",
+			"conference": "conference-usa"
+		},
+		"UTEP": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#041E42",
+			"outfitter": "nike",
+			"conference": "conference-usa"
+		},
+		"MOH": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#620918",
+			"outfitter": "nike",
+			"conference": "mac"
+		},
+		"BUFF": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#002E5E",
+			"outfitter": "nike",
+			"conference": "mac"
+		},
+		"KENT": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#EAAB00",
+			"outfitter": "nike",
+			"conference": "mac"
+		},
+		"OHIO": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#0A241A",
+			"outfitter": "nike",
+			"conference": "mac"
+		},
+		"BGSU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#4F2C1D",
+			"outfitter": "nike",
+			"conference": "mac"
+		},
+		"AKR": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#C5B783",
+			"outfitter": "nike",
+			"conference": "mac"
+		},
+		"MASS": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#440E0E",
+			"outfitter": "nike",
+			"conference": "mac"
+		},
+		"CMU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FBAB18",
+			"outfitter": "nike",
+			"conference": "mac"
+		},
+		"WMU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#F1C500",
+			"outfitter": "nike",
+			"conference": "mac"
+		},
+		"BALL": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#5D0618",
+			"outfitter": "nike",
+			"conference": "mac"
+		},
+		"NIU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#000000",
+			"outfitter": "nike",
+			"conference": "mac"
+		},
+		"TOL": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FFCD00",
+			"outfitter": "nike",
+			"conference": "mac"
+		},
+		"EMU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#00341C",
+			"outfitter": "nike",
+			"conference": "mac"
+		},
+		"BSU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#D64309",
+			"outfitter": "nike",
+			"conference": "mountain-west"
+		},
+		"AF": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#001A4A",
+			"outfitter": "nike",
+			"conference": "mountain-west"
+		},
+		"USU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#08121C",
+			"outfitter": "nike",
+			"conference": "mountain-west"
+		},
+		"WYO": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FFC425",
+			"outfitter": "nike",
+			"conference": "mountain-west"
+		},
+		"CSU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#C8C372",
+			"outfitter": "nike",
+			"conference": "mountain-west"
+		},
+		"UNM": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#A7A8AA",
+			"outfitter": "nike",
+			"conference": "mountain-west"
+		},
+		"SDSU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#000000",
+			"outfitter": "nike",
+			"conference": "mountain-west"
+		},
+		"HAW": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#000000",
+			"outfitter": "underArmour",
+			"conference": "mountain-west"
+		},
+		"NEV": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#8A8D8F",
+			"outfitter": "nike",
+			"conference": "mountain-west"
+		},
+		"SJSU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FFB81A",
+			"outfitter": "nike",
+			"conference": "mountain-west"
+		},
+		"FRES": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#13284C",
+			"outfitter": "nike",
+			"conference": "mountain-west"
+		},
+		"UNLV": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#680516",
+			"outfitter": "nike",
+			"conference": "mountain-west"
+		},
+		"ORE": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FFF41B",
+			"outfitter": "nike",
+			"conference": "pac-12"
+		},
+		"CAL": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FFC72C",
+			"outfitter": "underArmour",
+			"conference": "pac-12"
+		},
+		"WASH": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#1A0038",
+			"outfitter": "adidas",
+			"conference": "pac-12"
+		},
+		"ORST": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#000000",
+			"outfitter": "nike",
+			"conference": "pac-12"
+		},
+		"WSU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#4D4D4D",
+			"outfitter": "nike",
+			"conference": "pac-12"
+		},
+		"STAN": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#460A0A",
+			"outfitter": "nike",
+			"conference": "pac-12"
+		},
+		"UTAH": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#5F0000",
+			"outfitter": "underArmour",
+			"conference": "pac-12"
+		},
+		"USC": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FFC72C",
+			"outfitter": "nike",
+			"conference": "pac-12"
+		},
+		"ASU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#8C1D40",
+			"numberOutline": "#806314",
+			"outfitter": "adidas",
+			"conference": "pac-12"
+		},
+		"UCLA": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#F2A900",
+			"outfitter": "nike",
+			"conference": "pac-12"
+		},
+		"COLO": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#000000",
+			"numberOutline": "#685C3E",
+			"outfitter": "nike",
+			"conference": "pac-12"
+		},
+		"ARIZ": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#003366",
+			"outfitter": "nike",
+			"conference": "pac-12"
+		},
+		"UGA": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#2C2A29",
+			"outfitter": "nike",
+			"conference": "sec"
+		},
+		"FLA": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FA4616",
+			"outfitter": "jordan",
+			"conference": "sec"
+		},
+		"TENN": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#804100",
+			"outfitter": "nike",
+			"conference": "sec"
+		},
+		"UK": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#001A50",
+			"outfitter": "nike",
+			"conference": "sec"
+		},
+		"MIZ": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#000000",
+			"numberOutline": "#785C16",
+			"outfitter": "nike",
+			"conference": "sec"
+		},
+		"SC": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#000000",
+			"outfitter": "underArmour",
+			"conference": "sec"
+		},
+		"VAN": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#CFAE70",
+			"outfitter": "nike",
+			"conference": "sec"
+		},
+		"LSU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FDD023",
+			"outfitter": "nike",
+			"conference": "sec"
+		},
+		"ALA": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#4F0E19",
+			"outfitter": "nike",
+			"conference": "sec"
+		},
+		"AUB": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#F26522",
+			"outfitter": "underArmour",
+			"conference": "sec"
+		},
+		"TAMU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#280000",
+			"outfitter": "adidas",
+			"conference": "sec"
+		},
+		"MSST": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#2E0C12",
+			"outfitter": "adidas",
+			"conference": "sec"
+		},
+		"MISS": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#CF142B",
+			"outfitter": "nike",
+			"conference": "sec"
+		},
+		"ARK": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#52101B",
+			"outfitter": "nike",
+			"conference": "sec"
+		},
+		"APP": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FFCD00",
+			"outfitter": "nike",
+			"conference": "sun-belt"
+		},
+		"GASO": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#A3AAAE",
+			"outfitter": "nike",
+			"conference": "sun-belt"
+		},
+		"GAST": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#001C53",
+			"outfitter": "nike",
+			"conference": "sun-belt"
+		},
+		"TROY": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#B1B1B1",
+			"outfitter": "nike",
+			"conference": "sun-belt"
+		},
+		"CCU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#A27752",
+			"outfitter": "nike",
+			"conference": "sun-belt"
+		},
+		"LIB": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#B72025",
+			"outfitter": "nike",
+			"conference": "sun-belt"
+		},
+		"ULL": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#000000",
+			"outfitter": "nike",
+			"conference": "sun-belt"
+		},
+		"ARST": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#000000",
+			"outfitter": "nike",
+			"conference": "sun-belt"
+		},
+		"ULM": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#FDB913",
+			"outfitter": "nike",
+			"conference": "sun-belt"
+		},
+		"TXST": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#6A5638",
+			"outfitter": "nike",
+			"conference": "sun-belt"
+		},
+		"USA": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#BF0D3E",
+			"outfitter": "nike",
+			"conference": "sun-belt"
+		},
+		"NMSU": {
+			"numberTop": 64,
+			"numberHeight": 58,
+			"numberFill": "#FFFFFF",
+			"numberOutline": "#231F20",
+			"outfitter": "nike",
+			"conference": "sun-belt"
+		}
+	}
+}

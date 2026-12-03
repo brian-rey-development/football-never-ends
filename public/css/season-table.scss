@@ -1,0 +1,40 @@
+// Season tables on the player page. A cell is tinted when that season ranked at either end of the position, on the diverging percentile steps from percentile.scss
+.st-tone {
+	display: inline-block;
+	min-width: 2.5em;
+	padding: 0 var(--space-2);
+	border-radius: var(--radius-md);
+	text-align: center;
+}
+.st-tone-1 {
+	background: var(--pctl-1);
+	color: var(--pctl-ink-1);
+}
+.st-tone-2 {
+	background: var(--pctl-2);
+	color: var(--pctl-ink-2);
+}
+.st-tone-6 {
+	background: var(--pctl-6);
+	color: var(--pctl-ink-6);
+}
+.st-tone-7 {
+	background: var(--pctl-7);
+	color: var(--pctl-ink-7);
+}
+.st-table tfoot tr.st-league td {
+	border-top: 0;
+	color: var(--ink-3);
+	font-weight: 400;
+}
+.ds-table td a.ds-win {
+	color: var(--win);
+}
+.ds-table td a.ds-loss {
+	color: var(--loss);
+}
+.ds-table td a.ds-win:hover,
+.ds-table td a.ds-loss:hover {
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}

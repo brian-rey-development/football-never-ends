@@ -1,0 +1,2029 @@
+// Football match center, on the tokens in tokens.scss, so it compiles to both themes the same way. Turf stays green in both themes, the way a broadcast draws it
+
+// The page keeps a margin on both sides at every width, so cards never run into the window edge
+.mc {
+	container: mc / inline-size;
+	font: 400 13.5px/1.5 var(--font-sans);
+	color: var(--ink);
+	font-variant-numeric: tabular-nums;
+	-webkit-font-smoothing: antialiased;
+	display: flex;
+	flex-direction: column;
+	width: 90%;
+	max-width: none;
+	margin: 8px auto 48px;
+	padding: 0;
+	box-sizing: border-box;
+	gap: 20px;
+	--mc-route: #fff;
+	--mc-los: var(--line-of-scrimmage);
+	--mc-marker: var(--first-down);
+	--mc-ball: #8b4a22;
+	--mc-lost: #ef6a5f;
+	--mc-catch: #dcefe1;
+	--mc-qb: #d9a54a;
+	--mc-t0: #{if($theme-dark, var(--mc-t0-dark), var(--mc-t0-light))};
+	--mc-t1: #{if($theme-dark, var(--mc-t1-dark), var(--mc-t1-light))};
+	--mc-apron: var(--turf-apron);
+	--mc-turf: var(--turf);
+	--mc-stripe: var(--turf-stripe);
+	--mc-field-line: var(--field-line);
+	--mc-field-num: var(--field-number);
+}
+
+// Inside a ds page, such as the game log, the page grid already sets the width and the margins
+.mc.mc-embedded {
+	width: 100%;
+	margin: 0;
+}
+// The exhibition page replaces the generic title bar with a heading that lines up with the match center below it
+.exh-head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: flex-end;
+	gap: 12px 24px;
+	width: 90%;
+	margin: 12px auto 12px;
+	font-family: var(--font-sans);
+}
+.exh-head h1 {
+	margin: 0;
+	font-size: var(--text-4xl);
+	font-weight: 650;
+	letter-spacing: -0.015em;
+}
+.exh-head p {
+	margin: 2px 0 0;
+	font-size: var(--text-md);
+	color: var(--bs-secondary-color);
+}
+.exh-head .btn {
+	font-size: var(--text-md);
+	font-weight: 500;
+}
+@media (max-width: 860px) {
+	.exh-head {
+		width: 100%;
+		padding-inline: 12px;
+	}
+}
+.mc-notice {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 12px;
+	width: 90%;
+	margin: 0 auto 4px;
+	font-size: var(--text-base);
+	color: var(--bs-secondary-color);
+}
+.mc-notice button {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+@media (max-width: 860px) {
+	.mc-notice {
+		width: 100%;
+		padding-inline: 12px;
+	}
+}
+:where(.mc) :is(h1, h2, h3, p, dl, dd) {
+	margin: 0;
+}
+.mc a {
+	color: inherit;
+	text-decoration: none;
+}
+.mc a:hover {
+	color: var(--accent);
+	text-decoration: underline;
+}
+.mc-surface {
+	background: var(--surface);
+	border-radius: var(--radius-lg);
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.mc .t0 {
+	--mc-team: var(--mc-t0);
+}
+.mc .t1 {
+	--mc-team: var(--mc-t1);
+}
+.mc-team-ink {
+	color: var(--mc-team);
+}
+.mc-h3 {
+	margin: 0 0 12px;
+	font-size: var(--text-base);
+	font-weight: 600;
+	color: var(--ink-2);
+}
+
+// Layout
+.mc-grid {
+	display: grid;
+	grid-template-columns: minmax(260px, 300px) minmax(0, 1fr) minmax(
+			360px,
+			440px
+		);
+	gap: 20px;
+	align-items: start;
+}
+.mc-col {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+}
+.mc-section-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin: 8px 0 12px;
+}
+.mc-section-head h2 {
+	margin: 0;
+	font-size: var(--text-xl);
+	font-weight: 600;
+}
+
+// Match board content. The board itself is the hero size of the Scoreboard in @fne/ui, and these style what the match center puts inside it
+.mc-board-center {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 3px;
+	min-width: 200px;
+	padding: 16px 20px;
+	line-height: 1.2;
+}
+.mc-board-center small {
+	color: var(--ink-2);
+	font-size: var(--text-base);
+	font-weight: 500;
+}
+.mc-board-center .clock {
+	font-size: var(--text-6xl);
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink);
+}
+.mc-board-center .sit {
+	margin-top: 6px;
+	font-size: var(--text-base);
+	font-weight: 600;
+	color: var(--ink);
+	white-space: nowrap;
+}
+.mc-timeouts {
+	display: inline-flex;
+	gap: 3px;
+	margin-top: 8px;
+}
+.mc-timeouts i {
+	width: 14px;
+	height: 4px;
+	border-radius: 2px;
+	background: var(--surface-strong);
+}
+.mc-timeouts i.on {
+	background: var(--mc-team);
+}
+.mc-ball-mark {
+	display: inline-block;
+	flex: none;
+	width: 14px;
+	height: 9px;
+	border-radius: 50%;
+	background: var(--mc-ball);
+}
+.mc-ball-mark.off {
+	visibility: hidden;
+}
+
+// Drive tracker, drawn in the same orientation as the field
+.mc-trk {
+	padding: 16px 28px 0;
+}
+.mc-trk .bar {
+	position: relative;
+	height: 12px;
+	border-radius: 3px;
+	background: var(--surface-sunken);
+}
+.mc-trk .ez {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 7%;
+	background: var(--mc-team);
+	opacity: 0.85;
+}
+.mc-trk .ez.t1 {
+	left: 0;
+	border-radius: 3px 0 0 3px;
+}
+.mc-trk .ez.t0 {
+	right: 0;
+	border-radius: 0 3px 3px 0;
+}
+.mc-trk s {
+	position: absolute;
+	top: 3px;
+	bottom: 3px;
+	width: 1px;
+	background: var(--surface-strong);
+}
+.mc-trk s.mid {
+	top: 0;
+	bottom: 0;
+	background: var(--ink-3);
+}
+.mc-trk .drive {
+	position: absolute;
+	top: 3px;
+	bottom: 3px;
+	border-radius: 3px;
+	background: color-mix(in srgb, var(--mc-team) 55%, transparent);
+}
+.mc-trk .fd {
+	position: absolute;
+	top: -4px;
+	bottom: -4px;
+	width: 3px;
+	margin-left: -1.5px;
+	border-radius: 2px;
+	background: var(--mc-marker);
+}
+.mc-trk .ball {
+	position: absolute;
+	top: 50%;
+	width: 16px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--mc-ball);
+	box-shadow: 0 0 0 2px var(--surface);
+	transform: translate(-50%, -50%);
+}
+.mc-trk .nums {
+	position: relative;
+	height: 16px;
+	margin-top: 4px;
+	font-size: var(--text-xs);
+	color: var(--ink-3);
+	font-variant-numeric: tabular-nums;
+}
+.mc-trk .nums span {
+	position: absolute;
+	transform: translateX(-50%);
+}
+.mc-focus-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: -4px -8px -4px 0;
+	padding: 4px 8px;
+	border: 0;
+	border-radius: 5px;
+	background: none;
+	font: 500 12.5px var(--font-sans);
+	color: var(--ink-2);
+	cursor: pointer;
+}
+.mc-focus-btn:hover {
+	background: var(--surface-sunken);
+	color: var(--ink);
+}
+.mc-focus-btn .shell-icon {
+	width: 14px;
+	height: 14px;
+}
+
+// Focus mode drops the app chrome, so the match center takes the window with an even margin on every side
+body.focus-mode .mc {
+	width: 100%;
+	margin: 0;
+	padding: 20px 24px 40px;
+}
+body.focus-mode .mc-notice {
+	display: none;
+}
+.mc-drive-text.t0,
+.mc-drive-text.t1 {
+	color: var(--ink-2);
+	font-weight: 500;
+}
+.mc-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-weight: 600;
+	color: var(--ink-2);
+}
+.mc-status.live {
+	color: var(--win);
+}
+.mc-status.live i,
+.mc-live-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--win);
+}
+// The tabs sit on the page background as their own bar, so the views read apart from the scoreboard above and the content below
+
+// Field
+.mc-field {
+	padding: 20px 24px 12px;
+}
+.mc-field svg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+// Marks on the turf use a team color tuned against the grass instead of the card surface
+.mc-field .t0 {
+	--mc-team: #{if(
+			$theme-dark,
+			var(--mc-t0-field-dark),
+			var(--mc-t0-field-light)
+		)};
+}
+.mc-field .t1 {
+	--mc-team: #{if(
+			$theme-dark,
+			var(--mc-t1-field-dark),
+			var(--mc-t1-field-light)
+		)};
+}
+.mc-field .grain {
+	fill: #fff;
+}
+// The midfield logo sits under the formation most of the game, so it stays faint enough not to compete with the players
+.mc-field .logo {
+	opacity: 0.38;
+}
+.mc-field .boundary {
+	fill: none;
+	stroke: #fff;
+	stroke-width: 6;
+}
+.mc-field .post {
+	stroke: #f2c94c;
+	stroke-width: 5;
+	stroke-linecap: round;
+}
+.mc-field .pylon {
+	fill: #f28c28;
+}
+.mc-field .num .arrow {
+	fill: var(--mc-field-num);
+}
+.mc-field .apron {
+	fill: var(--mc-apron);
+}
+.mc-field .turf {
+	fill: var(--mc-turf);
+}
+.mc-field .stripe {
+	fill: var(--mc-stripe);
+}
+.mc-field .yard {
+	stroke: var(--mc-field-line);
+	stroke-width: 2;
+}
+.mc-field .yard.goal {
+	stroke: #fff;
+	stroke-width: 4;
+}
+.mc-field .hash {
+	stroke: var(--mc-field-line);
+	stroke-width: 1.5;
+}
+.mc-field .num text {
+	fill: var(--mc-field-num);
+	font: 700 38px var(--font-sans);
+	letter-spacing: 0.04em;
+}
+.mc-field .ez {
+	fill: color-mix(in srgb, var(--mc-team) 55%, #0d1210);
+}
+.mc-field .ez-label {
+	fill: #fff;
+	font: 700 44px var(--font-sans);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+.mc-field .zone {
+	fill: rgb(255 255 255 / 7%);
+}
+.mc-field .los {
+	stroke: var(--mc-los);
+	stroke-width: 4;
+}
+.mc-field .togo {
+	stroke: var(--mc-marker);
+	stroke-width: 4;
+}
+.mc-field .player {
+	fill: var(--mc-team);
+	stroke: #fff;
+	stroke-width: 2.5;
+}
+.mc-field .player.def {
+	fill: rgb(0 0 0 / 30%);
+	stroke: var(--mc-team);
+	stroke-width: 4;
+}
+.mc-field .player-label {
+	fill: #fff;
+	font: 600 17px var(--font-sans);
+	paint-order: stroke;
+	stroke: rgb(0 0 0 / 45%);
+	stroke-width: 5px;
+}
+.mc-field .route {
+	fill: none;
+	stroke: var(--mc-route);
+	stroke-width: 2.5;
+	stroke-dasharray: 4 7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	opacity: 0.75;
+}
+.mc-field .trail {
+	fill: none;
+	stroke: #fff;
+	stroke-width: 5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.mc-field .trail.air {
+	stroke: var(--mc-marker);
+	stroke-width: 4;
+}
+.mc-field .trail.loss {
+	stroke: var(--mc-lost);
+}
+.mc-field .end {
+	fill: var(--mc-team);
+	stroke: #fff;
+	stroke-width: 2.5;
+}
+.mc-field .end.lost {
+	fill: var(--mc-lost);
+}
+.mc-field .tag {
+	font: 700 24px var(--font-sans);
+	fill: #fff;
+	paint-order: stroke;
+	stroke: rgb(0 0 0 / 50%);
+	stroke-width: 6px;
+}
+.mc-field .ball {
+	fill: var(--mc-ball);
+	stroke: #fff;
+	stroke-width: 2;
+}
+.mc-field-key {
+	display: flex;
+	justify-content: center;
+	padding: 12px 0 0;
+}
+.mc-field-key .ds-key {
+	flex-wrap: wrap;
+	justify-content: center;
+}
+
+// Last play and controls
+.mc-last {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	gap: 28px;
+	align-items: center;
+	margin: 0 24px;
+	padding: 16px 0;
+	border-top: 1px solid var(--line-soft);
+}
+.mc-last p {
+	margin: 0;
+}
+.mc-last .ctx {
+	color: var(--ink-3);
+	font-size: var(--text-sm);
+	margin-bottom: 3px;
+}
+.mc-last .what {
+	font-size: var(--text-xl);
+	font-weight: 600;
+}
+.mc-last .more {
+	margin-top: 3px;
+	color: var(--ink-2);
+	font-size: var(--text-base);
+}
+.mc-delta {
+	text-align: right;
+	line-height: 1.2;
+}
+.mc-delta small {
+	display: block;
+	color: var(--ink-3);
+	font-size: var(--text-sm);
+}
+.mc-delta b {
+	font-size: var(--text-3xl);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+.mc-controls {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin: 0 24px;
+	padding: 4px 0 14px;
+}
+.mc-controls .mc-count {
+	margin-left: auto;
+	color: var(--ink-3);
+	font-size: var(--text-sm);
+	font-variant-numeric: tabular-nums;
+}
+
+// Team comparison
+.mc-cmp {
+	padding: 0 24px 22px;
+}
+.mc-cmp-head {
+	display: flex;
+	justify-content: space-between;
+	padding-bottom: 2px;
+}
+.mc-cmp-head span {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: var(--text-md);
+}
+.mc-cmp-head span.t0 {
+	flex-direction: row-reverse;
+}
+.mc-cmp-logo {
+	width: 24px;
+	height: 24px;
+	object-fit: contain;
+}
+.mc-cmp section {
+	margin-top: 16px;
+}
+.mc-cmp .mc-h3 {
+	margin-bottom: 4px;
+}
+.mc-cmp-row {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: baseline;
+	padding: 5px 0;
+	font-size: var(--text-md);
+	font-variant-numeric: tabular-nums;
+	color: var(--ink-2);
+}
+.mc-cmp-row span:last-child {
+	text-align: right;
+}
+.mc-cmp-row .lead {
+	color: var(--ink);
+	font-weight: 600;
+}
+.mc-cmp-row em {
+	font-style: normal;
+	color: var(--ink-3);
+	font-size: var(--text-sm);
+	text-align: center;
+}
+.mc-share {
+	margin-top: 20px;
+}
+.mc-share-bar {
+	display: flex;
+	gap: 2px;
+	height: 8px;
+	border-radius: 4px;
+	overflow: hidden;
+}
+.mc-share-bar i {
+	background: var(--mc-team);
+}
+.mc-share-vals {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 6px;
+	font-size: var(--text-sm);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+// Game leaders and player faces
+.mc-avatar {
+	display: block;
+	flex: none;
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
+	overflow: hidden;
+	background: var(--surface-sunken);
+}
+// A face is drawn at 2:3 with the chin near two thirds down, so it is narrowed until the whole head fits the square
+.mc-avatar > div {
+	width: 74% !important;
+	margin: 2px auto 0;
+}
+.mc-avatar svg {
+	display: block;
+	width: 100% !important;
+	height: auto !important;
+}
+.mc-avatar img {
+	display: block;
+	width: 100% !important;
+	height: 100% !important;
+	object-fit: cover;
+	object-position: top;
+}
+.mc-leaders {
+	padding: 4px 24px 22px;
+}
+.mc-leaders section + section {
+	margin-top: 22px;
+}
+.mc-leaders .mc-h3 {
+	margin-bottom: 4px;
+	color: var(--ink-3);
+	font-weight: 500;
+}
+.mc-leaders ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.mc-leaders li {
+	display: grid;
+	grid-template-columns: 40px minmax(0, 1fr) auto;
+	gap: 12px;
+	align-items: center;
+	padding: 7px 0;
+}
+.mc-leaders .who {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.mc-leaders .who a {
+	font-size: var(--text-md);
+	font-weight: 600;
+	color: var(--ink);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.mc-leaders .who small {
+	font-size: var(--text-sm);
+	color: var(--ink-3);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-variant-numeric: tabular-nums;
+}
+.mc-leaders .who small b {
+	font-weight: 600;
+}
+.mc-leaders .yds {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	line-height: 1.1;
+}
+.mc-leaders .yds b {
+	font-size: var(--text-3xl);
+	font-weight: 650;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink);
+}
+.mc-leaders .yds small {
+	font-size: var(--text-xs);
+	color: var(--ink-3);
+}
+.mc-none {
+	margin: 0;
+	font-size: var(--text-base);
+}
+
+// Play-by-play, grouped by drive
+.mc-col.feed {
+	position: sticky;
+	top: 64px;
+}
+.mc-feed {
+	max-height: calc(100vh - 150px);
+	min-height: 420px;
+	overflow-y: auto;
+	padding: 0 0 12px;
+	margin-inline: calc(-1 * var(--row-bleed));
+}
+.mc-feed ol {
+	list-style: none;
+	margin: 0 0 6px;
+	padding: 0;
+}
+.mc-feed p {
+	margin: 0;
+}
+.mc-group > summary {
+	display: grid;
+	grid-template-columns: 14px minmax(0, 1fr) auto;
+	gap: 2px 8px;
+	align-items: baseline;
+	padding: 8px var(--row-bleed);
+	border-radius: 8px;
+	list-style: none;
+	cursor: pointer;
+	font-size: var(--text-base);
+}
+.mc-group > summary::-webkit-details-marker {
+	display: none;
+}
+.mc-group > summary::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	margin-bottom: 1px;
+	border-right: 1.5px solid var(--ink-3);
+	border-bottom: 1.5px solid var(--ink-3);
+	transform: rotate(-45deg);
+	transition: transform 0.15s;
+}
+.mc-group[open] > summary::before {
+	transform: rotate(45deg);
+}
+.mc-group > summary:hover {
+	background: var(--surface-sunken);
+}
+.mc-group.live > summary {
+	background: var(--surface-sunken);
+}
+.mc-group .who b {
+	font-weight: 600;
+}
+.mc-group .meta {
+	grid-column: 2 / -1;
+	grid-row: 2;
+	color: var(--ink-3);
+	font-size: var(--text-sm);
+	font-variant-numeric: tabular-nums;
+}
+.mc-group .res {
+	font-size: var(--text-sm);
+	font-weight: 600;
+	color: var(--ink-2);
+}
+.mc-group .res.mc-team-ink {
+	color: var(--mc-team);
+}
+.mc-group .res.ds-loss {
+	color: var(--loss);
+}
+.mc-group.live .res {
+	color: var(--win);
+}
+.mc-play {
+	display: grid;
+	grid-template-columns: 34px 20px minmax(0, 1fr) auto;
+	gap: 8px;
+	align-items: start;
+	padding: 8px var(--row-bleed);
+	border-radius: 8px;
+	font-size: var(--text-base);
+	line-height: 1.35;
+}
+.mc-play time {
+	color: var(--ink-3);
+	font-size: var(--text-sm);
+	padding-top: 1px;
+	font-variant-numeric: tabular-nums;
+}
+.mc-play .ctx {
+	color: var(--ink-3);
+	font-size: var(--text-sm);
+}
+.mc-play .yds {
+	font-variant-numeric: tabular-nums;
+	color: var(--ink-2);
+}
+.mc-play.big .what,
+.mc-play.score .what,
+.mc-play.turnover .what {
+	font-weight: 600;
+}
+.mc-play.big .yds,
+.mc-play.big .mc-icon {
+	flex: none;
+	color: var(--ink-2);
+}
+.mc-icon path {
+	fill: currentColor;
+}
+.mc-icon.flag {
+	color: #d49a1f;
+}
+
+// A ds panel already pads its body sideways, so match center blocks inside one give up their own side padding and line up with the panel title
+.ds-panel
+	:is(.mc-cmp, .mc-leaders, .mc-wp-body, .mc-dh, .mc-split, .mc-pair, .mc-mod) {
+	padding-inline: 0;
+}
+.ds-panel .mc-wp-swing {
+	margin-inline: 0;
+}
+// The tint of a score row reaches past the title so the team's logo, not the tint, lines up with it
+.ds-panel .mc-linescore {
+	width: calc(100% + 2 * var(--row-bleed));
+	margin-inline: calc(-1 * var(--row-bleed));
+}
+.ds-panel .mc-linescore td:first-child {
+	padding-left: var(--row-bleed);
+}
+// Game log overview. A ds panel already pads its body, so match center blocks inside one give up their own padding and line up with the panel title
+.mc-embedded .ds-panel :is(.mc-cmp, .mc-leaders) {
+	padding: 0;
+}
+// Two team tables side by side need about 960px, and beside the games list the box score has less, so they stack instead of clipping their last columns
+.mc-embedded .mc-box {
+	container: mc-box / inline-size;
+}
+@container mc-box (max-width: 960px) {
+	.mc-box .mc-box-pair {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-4);
+		// A stacked table as wide as the panel would put each name far from its figures
+		max-width: 640px;
+	}
+}
+// Points by quarter between the two final scores of a finished game
+.mc-quarters {
+	margin-top: var(--space-2);
+	border-collapse: collapse;
+	font-size: var(--text-sm);
+	font-variant-numeric: tabular-nums;
+	color: var(--ink-2);
+}
+.mc-quarters :is(th, td) {
+	padding: 2px var(--space-2);
+	text-align: right;
+	font-weight: 400;
+}
+.mc-quarters thead th {
+	color: var(--ink-3);
+	font-size: var(--text-xs);
+}
+.mc-quarters tbody th {
+	padding-left: 0;
+	text-align: left;
+	font-weight: 600;
+	color: var(--ink);
+}
+// A stat line cut with an ellipsis hides the interception count, so in the narrower page column it wraps
+.mc-embedded .mc-leaders .who small {
+	white-space: normal;
+}
+.mc-flow .line {
+	fill: none;
+	stroke: var(--mc-team);
+	stroke-width: var(--stroke-mark);
+	stroke-linejoin: round;
+}
+.mc-flow .area {
+	fill: var(--mc-team);
+	opacity: 0.16;
+}
+.mc-flow .dot {
+	fill: var(--mc-team);
+	stroke: var(--surface);
+	stroke-width: 1.5;
+}
+.mc-flow .side {
+	fill: var(--mc-team);
+	font-size: var(--text-sm);
+	font-weight: 600;
+}
+.mc-flow .hit {
+	fill: transparent;
+}
+
+// Box score
+// Each stat group is its own card, so a reader finds receiving or defense by its title instead of scanning one long sheet
+.mc-box {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+.mc-box-top {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+	gap: 48px;
+	align-items: start;
+}
+.mc-linescore {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0 6px;
+	font-variant-numeric: tabular-nums;
+}
+.mc-linescore th {
+	padding: 0 12px 2px;
+	font-size: var(--text-sm);
+	font-weight: 500;
+	color: var(--ink-3);
+	text-align: right;
+}
+.mc-linescore td {
+	padding: 12px;
+	background: var(--surface-sunken);
+	font-size: var(--text-lg);
+	text-align: right;
+	color: var(--ink-2);
+}
+.mc-linescore td:first-child {
+	border-radius: 8px 0 0 8px;
+}
+.mc-linescore td:last-child {
+	border-radius: 0 8px 8px 0;
+}
+.mc-linescore td.l {
+	text-align: left;
+}
+.mc-ls-team {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.mc-ls-team span {
+	display: flex;
+	flex-direction: column;
+	line-height: 1.2;
+}
+.mc-ls-team b {
+	font-size: var(--text-lg);
+	font-weight: 600;
+	color: var(--ink);
+}
+.mc-ls-team small {
+	font-size: var(--text-sm);
+	color: var(--ink-3);
+}
+.mc-linescore td.total {
+	width: 56px;
+	font-size: var(--text-4xl);
+	font-weight: 700;
+	color: var(--ink-2);
+}
+.mc-linescore tr.lead .total {
+	color: var(--ink);
+}
+.mc-ls-logo {
+	width: 32px;
+	height: 32px;
+	object-fit: contain;
+	flex: none;
+}
+.mc-scoring ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.mc-scoring li {
+	display: grid;
+	grid-template-columns: 28px 22px minmax(0, 1fr) auto;
+	gap: 10px;
+	align-items: center;
+	padding: 7px 0;
+	font-size: var(--text-base);
+}
+.mc-scoring .q {
+	font-size: var(--text-sm);
+	font-weight: 600;
+	color: var(--ink-3);
+}
+.mc-scoring img {
+	width: 22px;
+	height: 22px;
+	object-fit: contain;
+}
+.mc-scoring .what {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.mc-scoring .what b {
+	font-weight: 500;
+	color: var(--ink);
+}
+.mc-scoring .what small {
+	font-size: var(--text-sm);
+	color: var(--ink-3);
+}
+.mc-scoring .score {
+	font-weight: 500;
+	color: var(--ink-3);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.mc-scoring .score b {
+	font-weight: 600;
+	color: var(--ink-2);
+}
+.mc-scoring .score b.mc-team-ink {
+	color: var(--mc-team);
+}
+.mc-box-pair {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 48px;
+	align-items: start;
+}
+.mc-box-t {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--text-base);
+	font-variant-numeric: tabular-nums;
+}
+.mc-box-t th {
+	padding: 6px 8px;
+	font-size: var(--text-sm);
+	font-weight: 500;
+	color: var(--ink-3);
+	text-align: right;
+	white-space: nowrap;
+}
+.mc-box-t td {
+	width: 54px;
+	padding: 6px 8px;
+	text-align: right;
+	color: var(--ink-2);
+	white-space: nowrap;
+}
+.mc-box-t .l {
+	width: auto;
+	padding-left: 0;
+	text-align: left;
+}
+.mc-box-logo {
+	display: block;
+	width: 28px;
+	height: 28px;
+	object-fit: contain;
+}
+.mc-box-t th.l span {
+	font-size: var(--text-sm);
+	font-weight: 650;
+}
+.mc-box-t td.l a {
+	font-weight: 500;
+	color: var(--ink);
+}
+.mc-box-t .pos {
+	font-size: var(--text-sm);
+	color: var(--ink-3);
+}
+.mc-box-t td.lead,
+.mc-box-t th.lead {
+	font-weight: 650;
+	color: var(--ink);
+}
+.mc-box-t td.none {
+	color: var(--ink-3);
+}
+.mc-more {
+	margin-top: 6px;
+	padding: 4px 0;
+	border: 0;
+	background: none;
+	font-size: var(--text-sm);
+	font-weight: 500;
+	color: var(--accent);
+	cursor: pointer;
+}
+// The team total is set apart by one rule and its weight, not by a filled band
+.mc-box-t tfoot td {
+	border-top: var(--stroke-hairline) solid var(--line);
+	font-weight: 600;
+	color: var(--ink);
+}
+
+// Win probability
+.mc-wp-body {
+	padding: 0 24px 12px;
+}
+.mc-wp-now {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	margin: 0 0 4px;
+}
+.mc-wp-now b {
+	font-size: var(--text-5xl);
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	font-variant-numeric: tabular-nums;
+}
+.mc-wp-now small {
+	color: var(--ink-3);
+	font-size: var(--text-base);
+}
+.mc-wp text {
+	fill: var(--ink-3);
+	font-size: var(--text-sm);
+}
+.mc-wp .line {
+	fill: none;
+	stroke: var(--mc-team);
+	stroke-width: 2.5;
+	stroke-linejoin: round;
+}
+.mc-wp .area {
+	fill: var(--mc-team);
+	opacity: 0.1;
+}
+.mc-wp .moment circle {
+	fill: var(--mc-team);
+	stroke: var(--surface);
+	stroke-width: 2;
+}
+.mc-wp .moment .leader {
+	stroke: var(--ink-3);
+	stroke-width: 1;
+}
+.mc-wp .moment text {
+	fill: var(--ink);
+	font-size: var(--text-sm);
+	font-weight: 600;
+	paint-order: stroke;
+	stroke: var(--surface);
+	stroke-width: 4px;
+}
+.mc-wp-swing {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+	margin: 0 24px;
+	padding: 14px 0 18px;
+	border-top: 1px solid var(--line-soft);
+}
+.mc-wp-swing small {
+	display: block;
+	color: var(--ink-3);
+	font-size: var(--text-sm);
+}
+.mc-wp-swing > b {
+	font-size: var(--text-xl);
+	font-weight: 600;
+}
+
+// Drive history
+.mc-dh {
+	padding: 0 24px 20px;
+}
+.mc-dh-row {
+	display: grid;
+	grid-template-columns: 52px minmax(0, 1fr) 72px;
+	gap: 14px;
+	align-items: center;
+	padding: 5px 0;
+}
+.mc-dh-row .who {
+	line-height: 1.2;
+}
+.mc-dh-row .who b {
+	display: block;
+	font-size: var(--text-base);
+	font-weight: 600;
+}
+.mc-dh-row .who small {
+	color: var(--ink-3);
+	font-size: var(--text-sm);
+}
+.mc-dh-row .res {
+	font-size: var(--text-base);
+	color: var(--ink-2);
+}
+.mc-dh-row.td .res {
+	font-weight: 700;
+	color: var(--mc-team);
+}
+.mc-dh-row.live .res {
+	color: var(--win);
+	font-weight: 600;
+}
+.mc-dh-row.axis {
+	padding: 0 0 4px;
+}
+.mc-dh-row .ticks {
+	position: relative;
+	height: 16px;
+	font-size: var(--text-xs);
+	color: var(--ink-3);
+}
+.mc-dh-row .ticks span {
+	position: absolute;
+	transform: translateX(-50%);
+	white-space: nowrap;
+}
+.mc-dh-row .ticks span:first-child {
+	transform: none;
+}
+.mc-dh-row .ticks span:last-child {
+	transform: translateX(-100%);
+}
+.mc-track {
+	position: relative;
+	display: block;
+	height: 22px;
+	background: var(--surface-sunken);
+	border-radius: 11px;
+}
+.mc-track u {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 1px;
+	background: var(--surface-strong);
+}
+.mc-track u.mid {
+	background: var(--ink-3);
+	opacity: 0.45;
+}
+.mc-track i {
+	position: absolute;
+	top: 5px;
+	bottom: 5px;
+	border-radius: 6px;
+	background: var(--mc-team);
+}
+.mc-track i.back {
+	opacity: 0.5;
+}
+.mc-track b {
+	position: absolute;
+	top: 50%;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: var(--surface);
+	box-shadow: inset 0 0 0 3px var(--mc-team);
+	transform: translate(-50%, -50%);
+}
+.mc-dh-key {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 18px;
+	margin-top: 12px;
+	font-size: var(--text-sm);
+	color: var(--ink-2);
+}
+.mc-dh-key span {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.mc-dh-key i {
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background: var(--mc-team);
+}
+.mc-dh-key .start i {
+	background: none;
+	box-shadow: inset 0 0 0 2px var(--ink-2);
+}
+
+.mc-split {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 24px;
+	padding: 0 24px 22px;
+}
+.mc-pair {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 32px;
+	padding: 4px 24px 18px;
+}
+// Explanations. Tables scroll inside overflow boxes, so the tooltip is fixed to the viewport and drawn in inverse ink to stand apart from every surface
+.mc-term button,
+.mc-info button {
+	border: 0;
+	padding: 0;
+	background: none;
+	font: inherit;
+	color: inherit;
+	cursor: help;
+}
+.mc-term button {
+	text-align: inherit;
+	text-decoration: underline dotted var(--ink-3);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+.mc-info button {
+	display: inline-grid;
+	place-items: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	color: var(--ink-3);
+	vertical-align: middle;
+}
+.mc-info button:hover,
+.mc-info button:focus-visible {
+	color: var(--ink);
+}
+.mc-info circle,
+.mc-info path {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.4;
+	stroke-linecap: round;
+}
+.mc-info path {
+	stroke-width: 1.7;
+}
+.mc-tip {
+	position: fixed;
+	z-index: 1000;
+	width: max-content;
+	max-width: 260px;
+	padding: 8px 11px;
+	border-radius: 6px;
+	background: var(--ink);
+	color: var(--surface);
+	box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+	font-size: var(--text-sm);
+	font-weight: 400;
+	line-height: 1.45;
+	letter-spacing: normal;
+	text-align: left;
+	text-transform: none;
+	white-space: normal;
+	pointer-events: none;
+	opacity: 0;
+	visibility: hidden;
+	transform: translate(-50%, calc(-100% - 8px));
+	transition: opacity 0.12s;
+}
+.mc-tip.on {
+	opacity: 1;
+	visibility: visible;
+}
+
+// Headline numbers and stat lists
+// Each stat spans three shared rows, so values stay level when one label wraps to a second line
+.mc-kpis {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+	gap: 0 20px;
+	margin: 0;
+}
+.mc-kpis > div {
+	display: grid;
+	grid-row: span 3;
+	grid-template-rows: subgrid;
+	padding-bottom: 16px;
+}
+.mc-kpis.lg > div {
+	padding-bottom: 0;
+}
+.mc-kpis dt {
+	align-self: end;
+}
+.mc-kpis dt {
+	font-size: var(--text-sm);
+	font-weight: 500;
+	color: var(--ink-2);
+}
+.mc-kpis dd {
+	margin: 4px 0 0;
+	font-size: var(--text-4xl);
+	font-weight: 650;
+	line-height: 1.1;
+	letter-spacing: -0.01em;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink);
+}
+.mc-kpis.lg dd {
+	font-size: var(--text-6xl);
+}
+.mc-kpis dd.sub {
+	margin-top: 6px;
+	font-size: var(--text-sm);
+	font-weight: 400;
+	letter-spacing: normal;
+	color: var(--ink-3);
+}
+.mc-kv {
+	margin: 0;
+}
+.mc-kv div {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 16px;
+	padding: 7px 0;
+	font-size: var(--text-base);
+}
+.mc-kv dt {
+	font-weight: 400;
+	color: var(--ink-2);
+}
+.mc-kv dd {
+	margin: 0;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink);
+}
+
+// Team analytics screen
+.mc-analytics {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+.mc-an-head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: flex-end;
+	gap: 14px 24px;
+}
+.mc-an-head h2 {
+	margin: 0;
+	font-size: var(--text-3xl);
+	font-weight: 650;
+	letter-spacing: -0.015em;
+	color: var(--ink);
+}
+.mc-an-head p {
+	margin: 4px 0 0;
+	font-size: var(--text-base);
+	color: var(--ink-3);
+}
+.mc-an-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+.mc-select {
+	appearance: none;
+	height: 30px;
+	padding: 0 30px 0 11px;
+	border: 0;
+	border-radius: 6px;
+	background:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E")
+			no-repeat right 11px center,
+		var(--surface-sunken);
+	font-size: var(--text-base);
+	font-weight: 500;
+	color: var(--ink);
+	cursor: pointer;
+}
+.mc-an-controls .ds-seg button {
+	height: 26px;
+	padding: 0 12px;
+}
+.mc-snapshot {
+	padding: 22px 24px;
+}
+.mc-modules {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 20px;
+	align-items: start;
+}
+.mc-mod {
+	display: flex;
+	flex-direction: column;
+	gap: 26px;
+	padding: 8px 24px 24px;
+}
+.mc-mod .mc-h3 {
+	margin-bottom: 8px;
+}
+.mc-mod-split {
+	display: grid;
+	grid-template-columns: minmax(0, 1.65fr) minmax(170px, 1fr);
+	gap: 28px;
+	align-items: start;
+}
+.mc-mod-tables,
+.mc-mod-pair {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 28px;
+}
+.mc-mod-head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 8px 16px;
+	margin-bottom: 8px;
+}
+.mc-mod-head .mc-h3 {
+	margin: 0;
+}
+.mc-legend {
+	margin-top: 12px;
+}
+.mc-legend-title {
+	color: var(--ink-3);
+}
+.mc-tone {
+	width: 12px;
+	height: 12px;
+	border-radius: 3px;
+}
+
+// Pass map. Depth bands alternate like yard zones, and the side columns are split by gaps in the surface
+.mc-pass .band {
+	fill: var(--surface-sunken);
+}
+.mc-pass .band.b0 {
+	fill: var(--surface-strong);
+}
+.mc-pass .band.b2 {
+	fill: color-mix(in srgb, var(--surface-sunken) 45%, var(--surface));
+}
+.mc-pass .band-label {
+	fill: var(--ink-3);
+	font-size: var(--text-xs);
+	font-weight: 600;
+}
+.mc-pass .col-line {
+	stroke: var(--surface);
+	stroke-width: 3;
+}
+.mc-pass .tick {
+	fill: var(--ink-3);
+	font-size: var(--text-xs);
+	font-variant-numeric: tabular-nums;
+}
+.mc-pass .col {
+	fill: var(--ink);
+	font-size: var(--text-base);
+	font-weight: 600;
+}
+.mc-pass .col-sub {
+	fill: var(--ink-3);
+	font-size: var(--text-sm);
+	font-variant-numeric: tabular-nums;
+}
+.mc-pass g:has(> .c, > .x, > .int) {
+	cursor: default;
+}
+.mc-pass .c {
+	fill: var(--mc-team);
+	stroke: var(--surface);
+	stroke-width: 1.5;
+}
+.mc-pass .c.td {
+	stroke: var(--ink);
+	stroke-width: 2.5;
+}
+.mc-pass .x {
+	stroke: var(--ink-3);
+	stroke-width: 2;
+	stroke-linecap: round;
+}
+.mc-pass .int {
+	fill: var(--loss);
+	stroke: var(--surface);
+	stroke-width: 1.5;
+}
+
+// Lane map. Each tile sits over the gap it names, so the line below reads as the formation the ball carrier ran behind
+.mc-lanetiles,
+.mc-oline {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: 5px;
+}
+.mc-lanetiles .tile {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 2px;
+	height: 74px;
+	border-radius: 6px;
+	color: var(--ink);
+}
+.mc-lanetiles b {
+	font-size: var(--text-3xl);
+	font-weight: 650;
+	font-variant-numeric: tabular-nums;
+}
+.mc-lanetiles small {
+	font-size: var(--text-xs);
+	color: inherit;
+	opacity: 0.8;
+}
+.tile.none,
+.mc-tone.none {
+	background: var(--surface-sunken);
+	color: var(--ink-3);
+}
+.tile.loss,
+.mc-tone.loss {
+	background: color-mix(in srgb, var(--loss) 24%, var(--surface));
+}
+.tile.flat,
+.mc-tone.flat {
+	background: color-mix(in srgb, var(--mc-team) 16%, var(--surface));
+}
+.tile.good,
+.mc-tone.good {
+	background: color-mix(in srgb, var(--mc-team) 42%, var(--surface));
+}
+.tile.strong,
+.mc-tone.strong {
+	background: var(--mc-team);
+	color: var(--surface);
+}
+.mc-oline {
+	justify-items: center;
+	margin-top: 12px;
+}
+.mc-oline span,
+.mc-backs span {
+	display: grid;
+	place-items: center;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	box-shadow: inset 0 0 0 1.5px var(--ink-3);
+	font-size: var(--text-xs);
+	font-weight: 600;
+	color: var(--ink-2);
+}
+.mc-backs {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	margin-top: 8px;
+}
+.mc-backs .rb {
+	background: var(--mc-team);
+	box-shadow: none;
+	color: var(--surface);
+}
+
+// Personnel and play selection
+.mc-groupings,
+.mc-downs {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.mc-groupings li {
+	display: grid;
+	grid-template-columns: 72px minmax(0, 1fr) 52px;
+	gap: 16px;
+	align-items: center;
+	padding: 9px 0;
+}
+.mc-groupings .code b {
+	display: block;
+	font-size: var(--text-3xl);
+	font-weight: 650;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+.mc-groupings .code small {
+	font-size: var(--text-xs);
+	color: var(--ink-3);
+}
+.mc-groupings .roles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+.mc-groupings .roles i {
+	padding: 2px 6px;
+	border-radius: 4px;
+	background: var(--surface-sunken);
+	font-style: normal;
+	font-size: var(--text-xs);
+	font-weight: 600;
+	color: var(--ink-2);
+}
+.mc-groupings .roles i.rb,
+.mc-groupings .roles i.te {
+	background: var(--surface-strong);
+	color: var(--ink);
+}
+.mc-meter {
+	display: block;
+	height: 6px;
+	margin: 8px 0 6px;
+	border-radius: 3px;
+	background: var(--surface-sunken);
+}
+.mc-meter u {
+	display: block;
+	height: 100%;
+	border-radius: 3px;
+	background: var(--mc-team);
+}
+.mc-groupings .body > small,
+.mc-downs .body > small {
+	display: block;
+	font-size: var(--text-sm);
+	color: var(--ink-3);
+}
+.mc-groupings .pct {
+	font-size: var(--text-xl);
+	font-weight: 650;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+.mc-downs li {
+	display: grid;
+	grid-template-columns: 36px minmax(0, 1fr) 64px;
+	gap: 14px;
+	align-items: center;
+	padding: 7px 0;
+	font-size: var(--text-base);
+}
+.mc-downs .down {
+	font-weight: 600;
+}
+.mc-downs .ypp {
+	text-align: right;
+	font-size: var(--text-sm);
+	color: var(--ink-2);
+	font-variant-numeric: tabular-nums;
+}
+.mc-split-bar {
+	display: flex;
+	gap: 2px;
+	height: 10px;
+	margin-bottom: 5px;
+	border-radius: 5px;
+	overflow: hidden;
+	background: var(--surface-sunken);
+}
+.mc-split-bar .pass,
+.mc-tone.pass {
+	background: var(--mc-team);
+}
+.mc-split-bar .run,
+.mc-tone.run {
+	background: color-mix(in srgb, var(--mc-team) 35%, var(--surface));
+}
+
+// Defensive fronts
+// auto-fit collapses the unused tracks, so two or three fronts stretch across the module instead of leaving the right side empty
+.mc-fronts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 24px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.mc-fronts li {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	font-size: var(--text-base);
+}
+.mc-fronts b {
+	margin-top: 6px;
+	font-size: var(--text-md);
+	font-weight: 600;
+}
+.mc-fronts span {
+	color: var(--ink-2);
+	font-variant-numeric: tabular-nums;
+}
+.mc-fronts small {
+	font-size: var(--text-sm);
+	color: var(--ink-3);
+}
+.mc-front-svg {
+	width: 100%;
+	max-width: 360px;
+	height: auto;
+}
+.mc-front-svg .turf {
+	fill: var(--surface-sunken);
+}
+.mc-front-svg .los {
+	stroke: var(--ink-3);
+	stroke-width: var(--stroke-ref);
+	stroke-dasharray: var(--dash);
+}
+.mc-front-svg .dl {
+	fill: var(--mc-team);
+}
+.mc-front-svg .lb {
+	fill: color-mix(in srgb, var(--mc-team) 50%, var(--surface));
+}
+.mc-front-svg .db {
+	fill: var(--surface);
+	stroke: var(--mc-team);
+	stroke-width: 1.5;
+}
+
+// Players
+.mc-stack {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+.mc-team-view .mc-section-head {
+	margin: 0 0 14px;
+}
+.mc-split.players {
+	grid-template-columns: minmax(0, 1.7fr) minmax(240px, 1fr);
+	align-items: start;
+}
+.mc-who {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	white-space: nowrap;
+}
+.mc-players .mc-avatar {
+	width: 32px;
+	height: 32px;
+	border-radius: 8px;
+}
+.mc-players td {
+	padding-top: 6px;
+	padding-bottom: 6px;
+}
+.mc-shares ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.mc-shares li,
+.mc-db-row {
+	display: grid;
+	grid-template-columns: minmax(80px, 130px) minmax(0, 1fr) 40px;
+	gap: 12px;
+	align-items: center;
+	padding: 6px 0;
+	font-size: var(--text-base);
+}
+.mc-shares li span,
+.mc-db-row > span:first-child {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.mc-shares i {
+	height: 8px;
+	border-radius: 4px;
+	background: var(--surface-sunken);
+}
+.mc-shares u {
+	display: block;
+	height: 100%;
+	border-radius: 4px;
+	background: var(--mc-team);
+}
+.mc-shares b {
+	text-align: right;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+.mc-db-row {
+	grid-template-columns: minmax(80px, 130px) minmax(0, 1fr);
+}
+.mc-db-bar {
+	display: flex;
+	gap: 2px;
+	height: 22px;
+	border-radius: 5px;
+	overflow: hidden;
+}
+.mc-db-bar i {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 18px;
+	font-style: normal;
+	font-size: var(--text-xs);
+	font-weight: 600;
+	color: var(--surface);
+}
+.mc-db-bar .complete,
+.mc-db-key.complete {
+	background: var(--mc-team);
+}
+.mc-db-bar .incomplete,
+.mc-db-key.incomplete {
+	background: var(--surface-strong);
+	color: var(--ink-2);
+}
+.mc-db-bar .sack,
+.mc-db-key.sack {
+	background: color-mix(in srgb, var(--loss) 55%, var(--surface));
+}
+.mc-db-bar .int,
+.mc-db-key.int {
+	background: var(--loss);
+}
+.mc-dropbacks .ds-key {
+	margin-top: 10px;
+}
+.mc-db-key {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	border-radius: 2px;
+	margin-right: 6px;
+}
+
+// Three columns need room for the field between the side columns, which the sidebar takes from the window, so this reads the match center's own width
+@container mc (max-width: 1220px) {
+	.mc-grid {
+		grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
+	}
+	.mc-grid > .mc-col.side {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		order: 3;
+	}
+}
+@media (max-width: 1100px) {
+	.mc-modules,
+	.mc-split.players {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+@media (max-width: 860px) {
+	.mc-grid,
+	.mc-split,
+	.mc-pair,
+	.mc-box-top,
+	.mc-box-pair,
+	.mc-mod-split,
+	.mc-mod-tables,
+	.mc-mod-pair {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.mc-grid > .mc-col.side {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.mc-col.feed {
+		position: static;
+	}
+	.mc {
+		width: 100%;
+		padding-inline: 12px;
+	}
+	.mc-board-center {
+		min-width: 0;
+		padding: 12px 6px;
+	}
+	.mc-board-center .clock {
+		font-size: var(--text-4xl);
+	}
+	.mc-trk {
+		padding-inline: 12px;
+	}
+	.mc-field {
+		padding: 12px 12px;
+	}
+	.mc-last {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+}

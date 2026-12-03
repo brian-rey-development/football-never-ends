@@ -1,0 +1,50 @@
+import { PHASE } from "../../../common/constants.ts";
+import type { Phase } from "../../../common/types/phase.ts";
+import type { MarketPlayer } from "../../../common/footballMarket.ts";
+import { copy } from "../../copy.ts";
+
+export {
+	isNeed,
+	missingStarters,
+	rosterNeeds,
+	starterGrade,
+} from "@fne/football";
+
+export const ALL_POSITIONS = "all";
+
+// The contract rules a signing has to pass, in thousands of dollars like contract amounts
+export type CapRules = {
+	space: number;
+	minContract: number;
+	noCap: boolean;
+	minimumOnly: boolean;
+};
+
+// A dollar of slack, so a player asking exactly the cap space or the minimum is not ruled out by rounding
+const SLACK = 1;
+
+export const canAfford = (asking: number, rules: CapRules) => {
+	if (asking <= rules.minContract + SLACK) {
+		return true;
+	}
+	if (rules.minimumOnly) {
+		return false;
+	}
+	return rules.noCap || asking <= rules.space + SLACK;
+};
+
+export type MarketFilters = { pos: string; affordable: boolean };
+
+export const matchesFilters = (
+	p: MarketPlayer,
+	filters: MarketFilters,
+	rules: CapRules,
+) =>
+	(filters.pos === ALL_POSITIONS || p.pos === filters.pos) &&
+	(!filters.affordable || canAfford(p.asking, rules));
+
+// From the playoffs through the preseason the market is an offseason one; in the regular season it also holds the pickups since
+export const signingsLabel = (phase: Phase) =>
+	phase >= PHASE.PLAYOFFS || phase <= PHASE.PRESEASON
+		? copy.freeAgents.offseason.current
+		: copy.freeAgents.offseason.since;

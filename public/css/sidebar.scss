@@ -1,0 +1,517 @@
+// This used to line up with the Play button, but no more since there is now a toggle on large screens
+$sidebar-width: 232px;
+$sidebar-mobile-width: 248px;
+$theme-dark: false !default;
+
+.sidebar,
+.sidebar-inner {
+	background: var(--surface);
+}
+
+// .sidebar-inner is needed because you can't put a fixed div in flexbox
+.sidebar-inner {
+	padding: var(--space-2) 0 var(--space-5);
+	overflow-x: hidden;
+	overflow-y: auto;
+	z-index: 1040;
+	position: fixed;
+	transition: left 0.3s ease-in-out;
+	bottom: 0;
+	font-family: var(--font-sans);
+}
+
+.sidebar-group + .sidebar-group {
+	margin-top: 2px;
+}
+
+.sidebar-inner .nav {
+	padding: 0 var(--space-2);
+	gap: 1px;
+}
+
+.sidebar-inner .nav-link {
+	font-size: var(--text-md);
+	font-weight: 400;
+	line-height: var(--leading-md);
+	color: var(--ink-2);
+	padding: 6px var(--space-3);
+	border-radius: var(--radius-lg);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.sidebar-inner .nav-link:hover {
+	background: var(--surface-sunken);
+	color: var(--ink);
+	text-decoration: none;
+}
+
+.sidebar-inner .nav-link.active {
+	background: var(--surface-strong);
+	color: var(--ink);
+	font-weight: 600;
+}
+
+.sidebar-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: calc(100% - var(--space-4));
+	margin: var(--space-4) var(--space-2) var(--space-1);
+	padding: 2px var(--space-3);
+	border: 0;
+	border-radius: var(--radius-lg);
+	background: none;
+	font-size: var(--text-sm);
+	font-weight: 600;
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+	text-align: left;
+	cursor: pointer;
+}
+
+.sidebar-heading:hover,
+.sidebar-heading:focus-visible {
+	color: var(--ink);
+}
+
+// The chevron only shows on hover, or while the group is collapsed so the hidden links stay discoverable
+.sidebar-chevron {
+	width: 12px;
+	height: 12px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	opacity: 0;
+	transition:
+		opacity 0.15s,
+		transform 0.2s;
+}
+
+.sidebar-heading:hover .sidebar-chevron,
+.sidebar-heading:focus-visible .sidebar-chevron,
+.sidebar-group.collapsed .sidebar-chevron {
+	opacity: 1;
+}
+
+.sidebar-group.collapsed .sidebar-chevron {
+	transform: rotate(-90deg);
+}
+
+@include media-breakpoint-up(xl) {
+	.sidebar {
+		transition: width 0.3s ease-in-out;
+		width: 0;
+	}
+	.sidebar-open {
+		width: $sidebar-width;
+	}
+
+	.sidebar-inner {
+		left: -$sidebar-width;
+		top: var(--topbar);
+		width: $sidebar-width;
+	}
+	.sidebar-open .sidebar-inner {
+		left: 0;
+	}
+}
+
+// The shared thin scrollbar draws a grey track beside every label, so here it stays invisible until the pointer is over the menu
+.sidebar-inner.small-scrollbar {
+	scrollbar-color: transparent transparent;
+	&::-webkit-scrollbar-track,
+	&::-webkit-scrollbar-thumb {
+		background: transparent;
+	}
+	&:hover {
+		scrollbar-color: var(--surface-strong) transparent;
+		&::-webkit-scrollbar-thumb {
+			background: var(--surface-strong);
+		}
+	}
+}
+
+// Set this here or it flashes when switching between xl and below xl
+.sidebar-fade {
+	opacity: 0;
+}
+
+@include media-breakpoint-down(xl) {
+	.sidebar-inner {
+		left: -$sidebar-mobile-width;
+		top: 0;
+		width: $sidebar-mobile-width;
+	}
+	.sidebar-inner .nav-link {
+		font-size: var(--text-lg);
+		padding: var(--space-2) var(--space-3);
+	}
+	.sidebar-open .sidebar-inner {
+		left: 0;
+	}
+
+	// Fade animation only works in one direction!
+	.sidebar-fade {
+		position: fixed;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		width: 0;
+		z-index: -1040;
+		background-color: $black;
+		opacity: 0;
+		transition: opacity 0.3s ease-in-out; // Keep time in sync with SideBar setTimeout
+	}
+
+	.sidebar-fade-open {
+		opacity: 0.2;
+		width: 100%;
+		z-index: 1040;
+	}
+
+	.sidebar-fade-closing {
+		opacity: 0;
+		width: 100%;
+		z-index: 1040;
+	}
+}
+
+// App shell, the league sidebar and the top bar. Both read the user's team color through --team-light and --team-dark, set inline by useUserTeamAccent
+.sidebar,
+.shell-bar {
+	--sh-tint: color-mix(
+		in srgb,
+		var(--accent) #{if($theme-dark, 4%, 3%)},
+		var(--surface)
+	);
+	--sh-active: color-mix(
+		in srgb,
+		var(--accent) #{if($theme-dark, 18%, 12%)},
+		var(--surface)
+	);
+	font-family: var(--font-sans);
+}
+
+.sidebar,
+.sidebar .sidebar-inner {
+	background: var(--sh-tint);
+}
+
+.sidebar-inner:has(.shell-nav) {
+	display: flex;
+	flex-direction: column;
+}
+.shell-nav {
+	display: flex;
+	flex-direction: column;
+	flex: 1 0 auto;
+	padding: 0 var(--space-2);
+}
+
+.shell-team {
+	padding-bottom: var(--space-3);
+	margin-bottom: var(--space-1);
+	border-bottom: var(--stroke-hairline) solid var(--line-soft);
+}
+.shell-team-toggle {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	width: 100%;
+	padding: 6px var(--space-2);
+	border: 0;
+	border-radius: var(--radius-lg);
+	background: none;
+	color: var(--ink);
+	text-align: left;
+}
+.shell-team-toggle::after {
+	display: none;
+}
+.shell-team-toggle:hover {
+	background: var(--surface-sunken);
+}
+.shell-team-toggle > .ds-icon {
+	color: var(--ink-3);
+}
+.shell-team-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	flex: 1;
+	line-height: 18px;
+}
+.shell-team-text b {
+	font-size: var(--text-md);
+	font-weight: 600;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.shell-team-text small {
+	font-size: var(--text-sm);
+	color: var(--ink-3);
+}
+
+.shell-section {
+	display: grid;
+	gap: 1px;
+	margin-top: var(--space-4);
+}
+.shell-heading {
+	padding: 0 var(--space-3) var(--space-1);
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	font-weight: 600;
+	color: var(--ink-3);
+}
+
+.shell-link {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	width: 100%;
+	padding: 6px var(--space-3);
+	border: 0;
+	border-radius: var(--radius-lg);
+	background: none;
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	color: var(--ink-2);
+	text-align: left;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.shell-link > span {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+// Section glyphs read at 20 pixels. Stroke icons keep their 16 pixel drawing inside the same box so every label starts at the same x
+.shell-link > .ds-icon:first-child {
+	width: 20px;
+	height: 20px;
+}
+.shell-link > .ds-icon:first-child:not(.ds-glyph) {
+	padding: 2px;
+}
+.shell-link > .ds-icon:last-child:not(:first-child) {
+	width: 14px;
+	height: 14px;
+	color: var(--ink-3);
+}
+.shell-count {
+	font-size: var(--text-sm);
+	font-variant-numeric: tabular-nums;
+	color: var(--ink-3);
+}
+.shell-link:hover {
+	background: var(--surface-sunken);
+	color: var(--ink);
+	text-decoration: none;
+}
+.shell-link.active {
+	background: var(--sh-active);
+	color: var(--accent);
+	font-weight: 600;
+}
+.shell-link.holds-active {
+	color: var(--ink);
+}
+
+.shell-sublinks {
+	display: grid;
+	gap: 1px;
+	padding: 2px 0 4px;
+}
+.shell-sublink {
+	padding: var(--space-1) var(--space-3) var(--space-1) 38px;
+	border-radius: var(--radius-lg);
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+	color: var(--ink-2);
+	text-decoration: none;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.shell-sublink:hover {
+	background: var(--surface-sunken);
+	color: var(--ink);
+	text-decoration: none;
+}
+.shell-sublink.active {
+	background: var(--sh-active);
+	color: var(--accent);
+	font-weight: 600;
+}
+
+.shell-footer {
+	display: grid;
+	gap: 1px;
+	margin-top: auto;
+	padding-top: var(--space-2);
+	border-top: var(--stroke-hairline) solid var(--line-soft);
+}
+.shell-section:last-of-type {
+	margin-bottom: var(--space-4);
+}
+
+.shell-bar {
+	display: flex;
+	align-items: center;
+	gap: var(--space-1);
+	height: var(--topbar);
+	padding: 0 var(--space-3) 0 var(--space-2);
+	background: var(--sh-tint);
+	border-bottom: var(--stroke-hairline) solid var(--line-soft);
+	color: var(--ink);
+	z-index: 1045;
+}
+.shell-icon-btn {
+	display: grid;
+	place-items: center;
+	width: var(--row);
+	height: var(--row);
+	border: 0;
+	border-radius: var(--radius-lg);
+	background: none;
+	color: var(--ink-2);
+}
+.shell-icon-btn:hover {
+	color: var(--accent);
+}
+.shell-brand {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	padding: 0 var(--space-1);
+	font-size: var(--text-lg);
+	font-weight: 700;
+	color: var(--ink);
+	text-decoration: none;
+	white-space: nowrap;
+}
+.shell-brand:hover {
+	color: var(--ink);
+	text-decoration: none;
+}
+.brand-badge {
+	display: block;
+	height: 34px;
+	width: auto;
+}
+.brand-ink {
+	fill: var(--brand-ink);
+}
+.brand-lace {
+	fill: var(--brand-lace);
+}
+.brand-busy {
+	animation: brand-pulse 1.2s ease-in-out infinite;
+}
+@keyframes brand-pulse {
+	50% {
+		opacity: 0.45;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.brand-busy {
+		animation: none;
+		opacity: 0.6;
+	}
+}
+.brand-wordmark {
+	display: block;
+	height: 72px;
+	width: auto;
+}
+.shell-divider {
+	width: 1px;
+	height: 24px;
+	margin: 0 var(--space-2);
+	background: var(--line-soft);
+}
+.shell-phase {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow: hidden;
+	line-height: 18px;
+	color: var(--ink);
+	text-decoration: none;
+	white-space: nowrap;
+}
+.shell-phase:hover {
+	color: var(--ink);
+	text-decoration: none;
+}
+.shell-phase small {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+}
+.shell-phase span {
+	font-size: var(--text-md);
+	font-weight: 600;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.shell-actions {
+	display: flex;
+	gap: 2px;
+	margin-right: var(--space-2);
+}
+.shell-continue {
+	display: flex;
+}
+.shell-continue-main,
+.shell-continue .shell-continue-caret {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	height: var(--row);
+	border: 0;
+	background: var(--accent);
+	color: var(--on-accent);
+	font-size: var(--text-md);
+	font-weight: 600;
+}
+.shell-continue-main {
+	padding: 0 var(--space-3) 0 var(--space-4);
+	border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+}
+.shell-continue .shell-continue-caret {
+	padding: 0 var(--space-2);
+	border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+	border-left: 1px solid color-mix(in srgb, var(--on-accent) 25%, transparent);
+}
+.shell-continue-main:hover,
+.shell-continue .shell-continue-caret:hover,
+.shell-continue .shell-continue-caret:focus,
+.shell-continue .shell-continue-caret.show {
+	background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+	color: var(--on-accent);
+}
+
+.shell-bar-home {
+	--sh-tint: var(--surface);
+}
+.shell-continue.spectator {
+	--accent: var(--bs-danger);
+	--on-accent: #fff;
+}
+
+@include media-breakpoint-down(md) {
+	.shell-brand,
+	.shell-divider {
+		display: none;
+	}
+}
