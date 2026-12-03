@@ -1,0 +1,199 @@
+{
+	"seasons": {
+		"draft": {
+			"first": 2015,
+			"last": 2024
+		},
+		"outcome": {
+			"first": 2010,
+			"last": 2018
+		},
+		"prior": {
+			"first": 2005,
+			"last": 2014
+		},
+		"college": [2021, 2022, 2023]
+	},
+	"sources": [
+		"https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv",
+		"https://github.com/nflverse/nflverse-data/releases/download/players/players.csv",
+		"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfbfastR_cfb_pbp/play_by_play_2021.csv",
+		"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfbfastR_cfb_pbp/play_by_play_2022.csv",
+		"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfbfastR_cfb_pbp/play_by_play_2023.csv"
+	],
+	"draft": {
+		"picksPerDraft": 256.4,
+		"ageShare": {
+			"21": 0.10406885758998435,
+			"22": 0.30164319248826293,
+			"23": 0.3798904538341158,
+			"24plus": 0.21439749608763695
+		},
+		"concentration": {
+			"top10": 0.251953125,
+			"top25": 0.476171875,
+			"top50": 0.708984375
+		},
+		"decadePersistence": 0.8979461298254353,
+		"positionMixPersistence": {
+			"programs": 20,
+			"passGame": 0.1103802742954073,
+			"frontSeven": -0.070828800140468,
+			"secondary": 0.0424025518693309
+		},
+		"outsideTopTierShare": 0.067578125,
+		"orderVsCareer": {
+			"all": 0.5877594045839671,
+			"byPosition": {
+				"CB": 0.5935823997425386,
+				"DB": 0.5186129717093134,
+				"DE": 0.6254619263602669,
+				"DT": 0.5428319713357679,
+				"G": 0.557094792627083,
+				"LB": 0.5582908834207995,
+				"OLB": 0.6586634649589069,
+				"QB": 0.7378033691364206,
+				"RB": 0.6140133057812004,
+				"S": 0.4817234693229672,
+				"T": 0.6085433969494045,
+				"TE": 0.6931551599896127,
+				"WR": 0.5913168019439281
+			}
+		},
+		"outcomesByRound": [
+			{
+				"round": 1,
+				"n": 287,
+				"startedThree": 0.7700348432055749,
+				"neverStarted": 0.059233449477351915
+			},
+			{
+				"round": 2,
+				"n": 285,
+				"startedThree": 0.5614035087719298,
+				"neverStarted": 0.19649122807017544
+			},
+			{
+				"round": 3,
+				"n": 319,
+				"startedThree": 0.4106583072100313,
+				"neverStarted": 0.3448275862068966
+			},
+			{
+				"round": 4,
+				"n": 335,
+				"startedThree": 0.2507462686567164,
+				"neverStarted": 0.4716417910447761
+			},
+			{
+				"round": 5,
+				"n": 331,
+				"startedThree": 0.22658610271903323,
+				"neverStarted": 0.5921450151057401
+			},
+			{
+				"round": 6,
+				"n": 355,
+				"startedThree": 0.10985915492957747,
+				"neverStarted": 0.752112676056338
+			},
+			{
+				"round": 7,
+				"n": 378,
+				"startedThree": 0.082010582010582,
+				"neverStarted": 0.7962962962962963
+			}
+		],
+		"undraftedRookiesPerYear": 446.5
+	},
+	"style": {
+		"teams": 394,
+		"passShare": {
+			"mean": 0.4971394321229573,
+			"sd": 0.08516145171433998,
+			"logOddsSd": 0.3740435851523356,
+			"min": 0.11823361823361823,
+			"max": 0.7586206896551724
+		},
+		"conferenceVarianceShare": 0.04488845182464655,
+		"chanceVarianceShare": 0.02544529262086514,
+		"games": 2258,
+		"playsPerTeamGame": 68.21036315323295,
+		"pointsPerTeamGame": 27.21279893711249,
+		"pointsPerPlay": 0.3989540251527409,
+		"margin": {
+			"mean": 16.304251550044288,
+			"median": 13,
+			"share21Plus": 0.3299379982285208
+		},
+		"teamScoringSd": 6.866310207776326
+	},
+	"styleBySeason": {
+		"2021": {
+			"teams": 130,
+			"passShare": {
+				"mean": 0.496251492174745,
+				"sd": 0.09160179452746309,
+				"logOddsSd": 0.40758946381467626,
+				"min": 0.13060179257362356,
+				"max": 0.7586206896551724
+			},
+			"conferenceVarianceShare": 0.01610842094407515,
+			"chanceVarianceShare": 0.07751937984496124,
+			"games": 732,
+			"playsPerTeamGame": 71.06830601092896,
+			"pointsPerTeamGame": 27.603825136612024,
+			"pointsPerPlay": 0.38841259467148515,
+			"margin": {
+				"mean": 16.896174863387976,
+				"median": 14,
+				"share21Plus": 0.35655737704918034
+			},
+			"teamScoringSd": 6.812635959972126
+		},
+		"2022": {
+			"teams": 131,
+			"passShare": {
+				"mean": 0.4967235063464261,
+				"sd": 0.08653303136132386,
+				"logOddsSd": 0.3834430647824794,
+				"min": 0.11823361823361823,
+				"max": 0.7065491183879093
+			},
+			"conferenceVarianceShare": 0.1283093126720339,
+			"chanceVarianceShare": 0.07692307692307693,
+			"games": 734,
+			"playsPerTeamGame": 67.7316076294278,
+			"pointsPerTeamGame": 27.4216621253406,
+			"pointsPerPlay": 0.40485768882630996,
+			"margin": {
+				"mean": 15.854223433242506,
+				"median": 13,
+				"share21Plus": 0.31471389645776565
+			},
+			"teamScoringSd": 7.233261260357199
+		},
+		"2023": {
+			"teams": 133,
+			"passShare": {
+				"mean": 0.4984170146041082,
+				"sd": 0.07684536961552763,
+				"logOddsSd": 0.32738522048530094,
+				"min": 0.14795244385733158,
+				"max": 0.677461139896373
+			},
+			"conferenceVarianceShare": 0.08530172355961747,
+			"chanceVarianceShare": 0.07575757575757576,
+			"games": 792,
+			"playsPerTeamGame": 66.01262626262626,
+			"pointsPerTeamGame": 26.657828282828284,
+			"pointsPerPlay": 0.40382923377070506,
+			"margin": {
+				"mean": 16.174242424242426,
+				"median": 13,
+				"share21Plus": 0.3194444444444444
+			},
+			"teamScoringSd": 6.48786016624957
+		}
+	}
+}
