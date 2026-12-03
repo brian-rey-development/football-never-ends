@@ -1,0 +1,109 @@
+// bullet
+$bullet-height: 16px;
+$bullet-bar-share: 34%;
+$bullet-target-inset: 2px;
+$bullet-marker-reach: 2px;
+.ds-bullet {
+	display: block;
+	width: 100%;
+	font-variant-numeric: tabular-nums;
+}
+.ds-bullet-track {
+	position: relative;
+	display: block;
+	height: $bullet-height;
+	border-radius: var(--radius-sm);
+	background: var(--line-soft);
+}
+.ds-bullet-track > u {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	text-decoration: none;
+}
+.ds-bullet-track > u:first-child {
+	border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+.ds-bullet-track > u:last-of-type {
+	border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.ds-bullet-band-0 {
+	background: var(--line);
+}
+.ds-bullet-band-1 {
+	background: color-mix(in srgb, var(--line) 62%, var(--line-soft));
+}
+.ds-bullet-band-2 {
+	background: color-mix(in srgb, var(--line) 28%, var(--line-soft));
+}
+.ds-bullet-band-3 {
+	background: var(--line-soft);
+}
+.ds-bullet-track > i {
+	position: absolute;
+	left: 0;
+	top: calc((100% - #{$bullet-bar-share}) / 2);
+	height: $bullet-bar-share;
+	border-radius: var(--radius-sm);
+}
+.ds-bullet-track > s {
+	position: absolute;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	width: var(--stroke-mark);
+	border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+	box-shadow: calc(-1 * var(--stroke-mark)) 0 0 var(--surface);
+}
+.ds-bullet-accent {
+	background: var(--accent);
+}
+.ds-bullet-grey {
+	background: var(--ink-3);
+}
+.ds-bullet-better {
+	background: var(--better);
+}
+.ds-bullet-worse {
+	background: var(--worse);
+}
+.ds-bullet-track > em {
+	position: absolute;
+	top: -$bullet-marker-reach;
+	bottom: -$bullet-marker-reach;
+	border-left: var(--stroke-hairline) dashed var(--ink-3);
+}
+.ds-bullet-track > b {
+	position: absolute;
+	top: $bullet-target-inset;
+	bottom: $bullet-target-inset;
+	width: var(--stroke-mark);
+	margin-left: calc(var(--stroke-mark) / -2);
+	background: var(--ink);
+}
+.ds-bullet-labels {
+	position: relative;
+	display: block;
+	height: 16px;
+	margin-top: 2px;
+	font-size: var(--text-xs);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+	white-space: nowrap;
+}
+.ds-bullet-labels > span {
+	position: absolute;
+	transform: translateX(-50%);
+}
+.ds-bullet-labels > .ds-bullet-start {
+	transform: none;
+}
+.ds-bullet-labels > .ds-bullet-end {
+	transform: translateX(-100%);
+}
+.ds-bullet-labels-2 {
+	height: 32px;
+}
+.ds-bullet-labels > .ds-bullet-row-2 {
+	top: 16px;
+}

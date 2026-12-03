@@ -1,0 +1,80 @@
+.ds-series {
+	fill: none;
+	stroke: var(--accent);
+	stroke-width: var(--stroke-mark);
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+.ds-series-dot {
+	fill: var(--accent);
+	stroke: var(--surface);
+	stroke-width: 2;
+}
+.ds-series-ink {
+	stroke: var(--ink-3);
+}
+.ds-series-dot-ink {
+	fill: var(--ink-3);
+}
+.ds-series-muted {
+	stroke: var(--ink-4);
+	stroke-width: 1.5;
+}
+.ds-series-dot-muted {
+	fill: var(--ink-4);
+}
+.ds-pickable {
+	cursor: pointer;
+}
+// histogram
+.ds-chart .ds-hist-bar {
+	fill: var(--mark-grey);
+}
+// waterfall
+.ds-chart .ds-waterfall-total {
+	fill: var(--ink-3);
+}
+.ds-chart .ds-waterfall-good {
+	fill: var(--better);
+}
+.ds-chart .ds-waterfall-bad {
+	fill: var(--worse);
+}
+// Value labels sit on connectors and reference lines, so a halo in the surface color keeps them readable
+.ds-chart text.ds-waterfall-value {
+	stroke: var(--surface);
+	stroke-width: 4;
+	stroke-linejoin: round;
+	paint-order: stroke;
+}
+.ds-chart .ds-stack-seg {
+	stroke: var(--surface);
+	stroke-width: var(--stroke-hairline);
+}
+// Lines: reference labels, event markers
+.ds-chart text.ds-lines-ref-label {
+	fill: var(--ink-3);
+	stroke: var(--surface);
+	stroke-width: 3;
+	paint-order: stroke;
+}
+.ds-chart text.ds-lines-ref-label-ink {
+	fill: var(--ink);
+	font-weight: 600;
+}
+// Season markers sit on the line, so a ring in the surface color cuts them out of it
+.ds-chart .ds-lines-marker {
+	fill: var(--ink);
+	stroke: var(--surface);
+	stroke-width: 1.5;
+}
+.ds-chart .ds-lines-marker-ring {
+	fill: var(--surface);
+	stroke: var(--ink);
+	stroke-width: 2;
+}
+// Dotted so a second series in one tone never reads as a dashed reference line
+.ds-chart path.ds-lines-dashed {
+	stroke-dasharray: 1 4;
+	stroke-linecap: round;
+}

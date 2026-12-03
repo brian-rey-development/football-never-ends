@@ -1,0 +1,75 @@
+// Charts
+.ds-chart {
+	position: relative;
+	width: 100%;
+	min-width: 0;
+}
+.ds-chart svg {
+	display: block;
+	overflow: visible;
+}
+// A filling chart takes the panel's spare height; its drawing sits out of the flow so the box can shrink again when the panel does
+.ds-chart-fill {
+	flex: 1 1 auto;
+}
+.ds-chart-fill svg {
+	position: absolute;
+	inset: 0;
+}
+.ds-chart text {
+	font-family: var(--font-sans);
+	font-size: var(--text-sm);
+	fill: var(--ink-3);
+	font-variant-numeric: tabular-nums;
+}
+.ds-chart text.ds-label {
+	fill: var(--ink-2);
+}
+.ds-chart text.ds-em {
+	fill: var(--ink);
+	font-weight: 600;
+}
+.ds-gridline {
+	stroke: var(--line-soft);
+	stroke-width: var(--stroke-hairline);
+}
+.ds-ref {
+	fill: none;
+	stroke: var(--ink-3);
+	stroke-width: var(--stroke-ref);
+	stroke-dasharray: var(--dash);
+}
+.ds-ref-ink {
+	stroke: var(--ink);
+}
+.ds-chart text.ds-em-accent {
+	fill: var(--accent);
+}
+.ds-chart text.ds-win {
+	fill: var(--win);
+	font-weight: 600;
+}
+.ds-chart text.ds-loss {
+	fill: var(--loss);
+	font-weight: 600;
+}
+.ds-chart-tip {
+	position: absolute;
+	z-index: 5;
+	padding: var(--space-2) var(--space-3);
+	border: var(--stroke-hairline) solid var(--line);
+	border-radius: var(--radius-lg);
+	background: var(--surface-raised);
+	box-shadow: var(--shadow-menu);
+	color: var(--ink-2);
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	white-space: nowrap;
+	transform: translate(-50%, calc(-100% - var(--space-3)));
+	pointer-events: none;
+}
+.ds-chart-tip b {
+	display: block;
+	color: var(--ink);
+	font-weight: 600;
+}

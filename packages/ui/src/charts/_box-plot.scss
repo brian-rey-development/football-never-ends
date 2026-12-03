@@ -1,0 +1,97 @@
+// boxplot
+.ds-boxplot {
+	display: grid;
+	grid-template-columns: minmax(96px, max-content) minmax(96px, 1fr);
+	column-gap: var(--space-4);
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+	font-variant-numeric: tabular-nums;
+}
+.ds-boxplot-valued {
+	grid-template-columns:
+		minmax(96px, max-content) minmax(96px, 1fr)
+		minmax(48px, max-content);
+}
+.ds-boxplot-row {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	align-items: center;
+	min-height: var(--row-dense);
+}
+.ds-boxplot-label {
+	min-width: 0;
+	white-space: nowrap;
+}
+.ds-boxplot-value {
+	text-align: right;
+	white-space: nowrap;
+}
+.ds-boxplot-head {
+	font-size: var(--text-sm);
+	font-weight: 600;
+	color: var(--ink-3);
+}
+.ds-boxplot-track {
+	position: relative;
+	display: block;
+	width: 100%;
+	height: 16px;
+}
+.ds-boxplot-track > * {
+	position: absolute;
+	display: block;
+}
+.ds-boxplot-whisker {
+	top: 50%;
+	height: 0;
+	border-top: var(--stroke-hairline) solid var(--ink-3);
+}
+.ds-boxplot-whisker::before,
+.ds-boxplot-whisker::after {
+	content: "";
+	position: absolute;
+	top: -4px;
+	height: 8px;
+	border-left: var(--stroke-hairline) solid var(--ink-3);
+}
+.ds-boxplot-whisker::before {
+	left: 0;
+}
+.ds-boxplot-whisker::after {
+	right: 0;
+}
+.ds-boxplot-box {
+	top: 2px;
+	bottom: 2px;
+	min-width: 2px;
+	border-radius: var(--radius-sm);
+	background: var(--line);
+}
+.ds-boxplot-median {
+	top: 0;
+	bottom: 0;
+	border-left: var(--stroke-mark) solid var(--ink);
+	transform: translateX(-50%);
+}
+.ds-boxplot-subject {
+	top: 50%;
+	width: 10px;
+	height: 10px;
+	border: 2px solid var(--surface);
+	border-radius: 50%;
+	background: var(--accent);
+	box-sizing: content-box;
+	transform: translate(-50%, -50%);
+}
+.ds-boxplot-muted .ds-boxplot-whisker,
+.ds-boxplot-muted .ds-boxplot-whisker::before,
+.ds-boxplot-muted .ds-boxplot-whisker::after {
+	border-color: var(--ink-4);
+}
+.ds-boxplot-muted .ds-boxplot-median {
+	border-left-color: var(--ink-3);
+}
+.ds-boxplot-axis {
+	min-height: 0;
+}

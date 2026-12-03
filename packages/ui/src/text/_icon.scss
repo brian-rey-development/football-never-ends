@@ -1,0 +1,48 @@
+// Traced glyphs are filled shapes. The thin stroke on their outline gives them the weight of the stroke icons at 16 to 20 pixels
+.ds-icon.ds-glyph {
+	fill: currentColor;
+	stroke-width: 5;
+}
+.ds-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	height: 20px;
+	padding: 0 6px;
+	border-radius: var(--radius-md);
+	background: var(--surface-sunken);
+	color: var(--ink-2);
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	font-weight: 400;
+	white-space: nowrap;
+	vertical-align: middle;
+}
+// Icons
+.ds-icon-text {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+}
+.ds-state-mark {
+	display: inline-flex;
+	vertical-align: -2px;
+	margin-left: var(--space-1);
+	color: var(--ink-3);
+}
+.ds-state-mark .ds-icon,
+.ds-tag .ds-icon {
+	width: 12px;
+	height: 12px;
+}
+.ds-icon {
+	width: 16px;
+	height: 16px;
+	flex: none;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	vertical-align: middle;
+}

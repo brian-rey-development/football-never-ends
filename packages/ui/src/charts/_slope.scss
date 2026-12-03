@@ -1,0 +1,54 @@
+.ds-axis {
+	stroke: var(--line);
+	stroke-width: var(--stroke-hairline);
+}
+// Slope chart: two states, one line per item
+.ds-slope-line line {
+	stroke: var(--mark-grey);
+	stroke-width: var(--stroke-ref);
+}
+.ds-slope-line circle {
+	fill: var(--mark-grey);
+}
+.ds-slope-line-subject line {
+	stroke: var(--accent);
+	stroke-width: var(--stroke-mark);
+}
+.ds-slope-line-subject circle {
+	fill: var(--accent);
+}
+.ds-slope-line-hot {
+	pointer-events: none;
+}
+.ds-slope-line-hot line {
+	stroke: var(--ink-2);
+	stroke-width: var(--stroke-mark);
+}
+.ds-slope-line-hot circle {
+	fill: var(--ink-2);
+}
+.ds-slope-line-subject.ds-slope-line-hot line {
+	stroke: var(--accent);
+}
+.ds-slope-line-subject.ds-slope-line-hot circle {
+	fill: var(--accent);
+}
+.ds-slope-hit {
+	stroke: transparent;
+	cursor: default;
+}
+.ds-chart text.ds-slope-label {
+	fill: var(--ink-3);
+}
+.ds-chart text.ds-slope-label .ds-slope-value {
+	fill: var(--ink-2);
+	font-weight: 600;
+}
+.ds-chart text.ds-slope-hot {
+	fill: var(--ink);
+}
+.ds-chart text.ds-slope-subject,
+.ds-chart text.ds-slope-subject .ds-slope-value {
+	fill: var(--accent);
+	font-weight: 600;
+}

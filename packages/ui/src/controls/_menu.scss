@@ -1,0 +1,50 @@
+.ds-btn-secondary {
+	background: var(--surface);
+	border-color: var(--line);
+	color: var(--ink);
+}
+// Hover changes color, never adds a fill: a fill reads as a box inside the panel. Primary keeps its darker fill, since a filled button has nothing else to change
+.ds-btn-secondary:hover {
+	border-color: var(--ink-3);
+	color: var(--accent);
+}
+// Row action menu
+.ds-menu {
+	position: relative;
+	display: inline-flex;
+}
+.ds-menu-button:hover,
+.ds-menu-button[aria-expanded="true"] {
+	color: var(--accent);
+}
+.ds-menu-list {
+	position: fixed;
+	z-index: 1060;
+	font-family: var(--font-sans);
+	display: flex;
+	flex-direction: column;
+	min-width: 180px;
+	padding: var(--space-1);
+	border-radius: var(--radius-md);
+	background: var(--surface-raised);
+	box-shadow: var(--shadow-menu);
+	text-align: left;
+}
+.ds-menu-check {
+	display: inline-flex;
+	margin-left: auto;
+	padding-left: var(--space-3);
+}
+.ds-menu-item[aria-disabled="true"] {
+	color: var(--ink-4);
+	cursor: default;
+}
+.ds-menu-danger {
+	color: var(--alert);
+}
+.ds-menu-sep {
+	margin: var(--space-1) 0;
+	border: 0;
+	border-top: var(--stroke-hairline) solid var(--line-soft);
+	opacity: 1;
+}

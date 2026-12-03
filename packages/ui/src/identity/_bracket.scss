@@ -1,0 +1,167 @@
+// Bracket. Rows have no gap so the joining lines of a pair meet exactly at the boundary between their two slots, which is the middle of the slot they feed
+.ds-bracket-scroll {
+	overflow-x: auto;
+}
+.ds-bracket {
+	--ds-bracket-gap: var(--space-4);
+	display: grid;
+	grid-template-columns: repeat(var(--ds-bracket-cols), minmax(128px, 1fr));
+	column-gap: var(--ds-bracket-gap);
+	row-gap: 0;
+	min-width: min-content;
+}
+.ds-bracket-crowned {
+	padding-bottom: var(--space-7);
+}
+.ds-bracket-side {
+	padding-bottom: var(--space-2);
+	font-weight: 600;
+}
+.ds-bracket-side-end {
+	text-align: right;
+}
+.ds-bracket-round {
+	display: flex;
+	flex-direction: column;
+	padding-bottom: var(--space-3);
+	color: var(--ink-2);
+	font-size: var(--text-sm);
+	text-align: center;
+}
+.ds-bracket-slot {
+	container-type: inline-size;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: var(--space-2) 0;
+}
+.ds-bracket-series {
+	position: relative;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+}
+.ds-bracket-pending {
+	border-style: dashed;
+	background: none;
+}
+.ds-bracket-team {
+	display: grid;
+	grid-template-columns: 2ch 22px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--space-2);
+	height: 34px;
+	padding: 0 var(--space-3) 0 var(--space-2);
+	font-variant-numeric: tabular-nums;
+}
+.ds-bracket-team + .ds-bracket-team {
+	border-top: 1px solid var(--line-soft);
+}
+.ds-bracket-seed {
+	color: var(--ink-3);
+	font-size: var(--text-sm);
+	text-align: right;
+}
+.ds-bracket-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.ds-bracket-name a,
+.ds-bracket-score a {
+	color: inherit;
+}
+.ds-bracket-short {
+	display: none;
+}
+// Narrow columns fall back to the abbreviation so the score never gets pushed out
+@container (max-width: 170px) {
+	.ds-bracket-full {
+		display: none;
+	}
+	.ds-bracket-short {
+		display: inline;
+	}
+}
+.ds-bracket-score {
+	font-weight: 600;
+}
+.ds-bracket-won .ds-bracket-name {
+	font-weight: 600;
+}
+.ds-bracket-lost {
+	color: var(--ink-3);
+}
+.ds-bracket-lost .ds-bracket-score {
+	font-weight: 400;
+}
+.ds-bracket-lost .ds-mark {
+	opacity: 0.45;
+}
+.ds-bracket-subject {
+	background: var(--subject-fill);
+}
+.ds-bracket-missing {
+	display: flex;
+	color: var(--ink-3);
+	font-size: var(--text-sm);
+}
+.ds-bracket-pending .ds-bracket-team + .ds-bracket-team {
+	border-top-style: dashed;
+}
+.ds-bracket-champion {
+	position: absolute;
+	top: calc(100% + var(--space-4));
+	right: 0;
+	left: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-1);
+	font-weight: 600;
+}
+// Joining lines. An outgoing slot draws half a bracket on its outer edge, and an incoming card draws the stub that reaches back to it
+.ds-bracket-out::after,
+.ds-bracket-in .ds-bracket-series::before,
+.ds-bracket-final .ds-bracket-series::after {
+	content: "";
+	position: absolute;
+	width: calc(var(--ds-bracket-gap) / 2);
+	border: 0 solid var(--ink-4);
+}
+.ds-bracket-out.ds-bracket-pair-top::after {
+	top: 50%;
+	bottom: 0;
+	border-top-width: 1px;
+}
+.ds-bracket-out.ds-bracket-pair-none::after {
+	top: 50%;
+	border-top-width: 1px;
+}
+.ds-bracket-out.ds-bracket-pair-bottom::after {
+	top: 0;
+	bottom: 50%;
+	border-bottom-width: 1px;
+}
+.ds-bracket-left.ds-bracket-out::after {
+	left: 100%;
+	border-right-width: 1px;
+}
+.ds-bracket-right.ds-bracket-out::after {
+	right: 100%;
+	border-left-width: 1px;
+}
+.ds-bracket-in .ds-bracket-series::before,
+.ds-bracket-final .ds-bracket-series::after {
+	top: 50%;
+	border-top-width: 1px;
+}
+.ds-bracket-left.ds-bracket-in .ds-bracket-series::before,
+.ds-bracket-final .ds-bracket-series::before {
+	right: 100%;
+}
+.ds-bracket-right.ds-bracket-in .ds-bracket-series::before,
+.ds-bracket-final .ds-bracket-series::after {
+	left: 100%;
+}

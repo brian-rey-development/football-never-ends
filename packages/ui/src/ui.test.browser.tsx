@@ -1,0 +1,853 @@
+import { signed } from "@fne/kernel";
+import { act, useState, type ReactNode } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, assert, describe, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+import {
+	BarList,
+	Bracket,
+	type BracketSeries,
+	CountStrip,
+	Table,
+	Dialog,
+	SideSheet,
+	IconText,
+	KeyValues,
+	StateMark,
+	Menu,
+	EntityHeader,
+	Panel,
+	RangeBar,
+	Scoreboard,
+	Tabs,
+	TeamMark,
+	Tip,
+	lineText,
+	outcomeOf,
+	rangeText,
+	recordText,
+	roundRangeTo,
+	trendOf,
+	configureUiStrings,
+	type Column,
+	type UiStrings,
+} from "./index.ts";
+
+const UI_STRINGS = {
+	loading: "Loading",
+	grade: {
+		label: "{{value}} of {{max}}",
+	},
+	bracket: {
+		champion: "Champion",
+	},
+	dialog: {
+		close: "Close",
+	},
+	controls: {
+		decrease: "Decrease {{label}}",
+		increase: "Increase {{label}}",
+	},
+	countStrip: {
+		summary: "{{label}}, {{count}} of {{target}}",
+	},
+	filters: "Filters",
+	board: {
+		at: "{{away}} at {{home}}",
+	},
+	pregame: {
+		at: "at",
+		comparison: "Team comparison",
+		injuries: "Injury report",
+		out: "Out",
+		outOne: "Out 1 game",
+		outMany: "Out {{n}} games",
+		none: "No injuries",
+	},
+	pager: {
+		label: "Pages",
+		previous: "Previous",
+		next: "Next",
+		page: "Page {{page}} of {{pages}}",
+		range: "{{from}} to {{to}} of {{total}}",
+	},
+	table: {
+		order: "Order",
+	},
+	tip: {
+		about: "About {{label}}",
+	},
+	format: {
+		evenLine: "PK",
+	},
+	scoreStrip: {
+		back: "Earlier games in the strip",
+		forward: "More games",
+	},
+	scatter: {
+		dotMenu: "Actions for {{name}}",
+		dotName: "{{name}} ({{team}})",
+	},
+	distribution: {
+		median: "Median {{value}}",
+	},
+} satisfies UiStrings;
+
+configureUiStrings(UI_STRINGS);
+
+(
+	globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
+
+let root: Root | undefined;
+let host: HTMLElement | undefined;
+
+const render = async (node: ReactNode) => {
+	host = document.createElement("div");
+	document.body.append(host);
+	root = createRoot(host);
+	await act(() => root?.render(node));
+	return host;
+};
+
+afterEach(() => {
+	act(() => root?.unmount());
+	host?.remove();
+});
+
+describe("format", () => {
+	test("signed uses a true minus and drops the sign at zero", () => {
+		assert.strictEqual(signed(0.123, 2), "+0.12");
+		assert.strictEqual(signed(-0.04, 2), "−0.04");
+		assert.strictEqual(signed(-0.001, 2), "0.00");
+	});
+
+	test("ranges, records and lines", () => {
+		assert.strictEqual(rangeText(60, 75), "60–75");
+		assert.strictEqual(rangeText(70, 70), "70");
+		assert.strictEqual(recordText(8, 3), "8–3");
+		assert.strictEqual(recordText(8, 3, 1), "8–3–1");
+		assert.strictEqual(lineText(0.2), "PK");
+		assert.strictEqual(lineText(-3.4), "−3.5");
+		assert.strictEqual(lineText(7), "+7");
+	});
+
+	test("outcome and trend", () => {
+		assert.strictEqual(outcomeOf("W, 27-20"), "win");
+		assert.strictEqual(outcomeOf(""), undefined);
+		assert.strictEqual(trendOf(-0.5, false), "better");
+		assert.strictEqual(trendOf(2), "better");
+		assert.strictEqual(trendOf(0), "neutral");
+	});
+
+	test("scouted ranges widen outward to five", () => {
+		assert.deepEqual(roundRangeTo([62, 71], 5), [60, 75]);
+		assert.deepEqual(roundRangeTo([60, 75], 5), [60, 75]);
+	});
+});
+
+const SECTIONS = [
+	{ id: "a", label: "Overview" },
+	{ id: "b", label: "Stats" },
+	{ id: "c", label: "Contract" },
+] as const;
+
+type SectionId = (typeof SECTIONS)[number]["id"];
+
+const TabsHarness = () => {
+	const [value, setValue] = useState<SectionId>("a");
+	return (
+		<Tabs
+			label="Sections"
+			items={[...SECTIONS]}
+			value={value}
+			onChange={setValue}
+		/>
+	);
+};
+
+describe("components", () => {
+	test("Tabs move with arrow keys and wrap", async () => {
+		const el = await render(<TabsHarness />);
+		const tabs = () => [...el.querySelectorAll<HTMLElement>("[role=tab]")];
+		const selected = () =>
+			tabs().find((t) => t.getAttribute("aria-selected") === "true")
+				?.textContent;
+		const press = (key: string) =>
+			act(() => {
+				tabs()[0]?.dispatchEvent(
+					new KeyboardEvent("keydown", { key, bubbles: true }),
+				);
+			});
+		assert.strictEqual(selected(), "Overview");
+		await press("ArrowLeft");
+		assert.strictEqual(selected(), "Contract");
+		await press("ArrowRight");
+		assert.strictEqual(selected(), "Overview");
+		assert.deepEqual(
+			tabs().map((t) => t.tabIndex),
+			[0, -1, -1],
+		);
+	});
+
+	test("TeamMark prefers the small logo and falls back to the abbreviation", async () => {
+		const el = await render(
+			<>
+				<TeamMark
+					team={{
+						abbrev: "ATL",
+						imgURL: "/big.svg",
+						imgURLSmall: "/small.svg",
+					}}
+					size="sm"
+				/>
+				<TeamMark
+					team={{
+						abbrev: "ATL",
+						imgURL: "/big.svg",
+						imgURLSmall: "/small.svg",
+					}}
+					size="xl"
+				/>
+				<TeamMark team={{ abbrev: "EXP", color: "#7a4b9c" }} />
+			</>,
+		);
+		const imgs = [...el.querySelectorAll("img")].map((img) =>
+			img.getAttribute("src"),
+		);
+		assert.deepEqual(imgs, ["/small.svg", "/big.svg"]);
+		assert.strictEqual(el.querySelector(".ds-mark-text")?.textContent, "EXP");
+	});
+
+	test("Table marks the subject row, the sorted column and totals", async () => {
+		type Row = { season: number; td: number };
+		const columns: Column<Row>[] = [
+			{
+				key: "season",
+				label: "Season",
+				align: "left",
+				cell: (r) => r.season,
+				total: "Career",
+			},
+			{ key: "td", label: "TD", sortable: true, cell: (r) => r.td, total: 50 },
+		];
+		const el = await render(
+			<Table
+				columns={columns}
+				rows={[
+					{ season: 2025, td: 27 },
+					{ season: 2026, td: 23 },
+				]}
+				rowKey={(r) => r.season}
+				isSubject={(r) => r.season === 2026}
+				sort={{ key: "td", dir: "desc", onSort: () => undefined }}
+			/>,
+		);
+		assert.strictEqual(el.querySelectorAll("tr.ds-subject").length, 1);
+		assert.strictEqual(
+			el.querySelector("th[aria-sort]")?.getAttribute("aria-sort"),
+			"descending",
+		);
+		assert.strictEqual(el.querySelector("tfoot td")?.textContent, "Career");
+	});
+
+	test("Tip shows its definition on focus and links it by id", async () => {
+		const el = await render(
+			<Panel title="Passing">
+				<Tip tip="Expected points added per dropback">EPA</Tip>
+			</Panel>,
+		);
+		const button = el.querySelector<HTMLButtonElement>(".ds-term button");
+		const id = button?.getAttribute("aria-describedby") ?? "";
+		const tip = document.getElementById(id);
+		assert.strictEqual(tip?.getAttribute("role"), "tooltip");
+		assert.strictEqual(tip?.parentElement, document.body);
+		assert.isFalse(tip?.classList.contains("ds-tip-on"));
+		await act(() => button?.focus());
+		assert.isTrue(tip?.classList.contains("ds-tip-on"));
+		await act(() => button?.blur());
+		assert.isFalse(tip?.classList.contains("ds-tip-on"));
+	});
+
+	test("RangeBar names the rounded range for screen readers", async () => {
+		const el = await render(<RangeBar range={[62, 71]} step={5} />);
+		assert.strictEqual(
+			el.querySelector(".ds-range")?.getAttribute("aria-label"),
+			"60–75",
+		);
+	});
+
+	test("a surface inside another surface throws", async () => {
+		const original = console.error;
+		console.error = () => undefined;
+		let caught: unknown;
+		try {
+			await render(
+				<Panel title="Outer">
+					<Panel title="Inner">Nested</Panel>
+				</Panel>,
+			);
+		} catch (error) {
+			caught = error;
+		} finally {
+			console.error = original;
+		}
+		assert.match(String(caught), /Panel cannot be placed inside Panel/);
+	});
+
+	test("sibling surfaces are allowed", async () => {
+		const el = await render(
+			<>
+				<EntityHeader title="Marcus Hale" />
+				<Panel title="Stats">Rows</Panel>
+			</>,
+		);
+		assert.strictEqual(el.querySelectorAll(".ds-panel, .ds-entity").length, 2);
+	});
+
+	test("EntityHeader facts are labeled pairs and details are plain lines", async () => {
+		const el = await render(
+			<EntityHeader
+				title="Marcus Hale"
+				facts={[
+					{ label: "College", value: "USC" },
+					{ label: "Drafted", value: "2024 round 1, pick 12" },
+				]}
+				details={["Signed for the season", "Healthy"]}
+			/>,
+		);
+		const labels = [...el.querySelectorAll("dt")].map((dt) => dt.textContent);
+		assert.deepStrictEqual(labels, ["College", "Drafted"]);
+		assert.strictEqual(el.querySelectorAll(".ds-entity-details").length, 2);
+		assert.notInclude(el.textContent ?? "", "\u00b7");
+	});
+
+	test("BarList keeps label, bar and value in order and marks the subject", async () => {
+		const el = await render(
+			<BarList
+				label="Salaries"
+				rows={[
+					{ key: "a", label: "Ortiz", bar: <i />, value: "$45M" },
+					{
+						key: "b",
+						label: "Hale",
+						bar: <i />,
+						value: "$31.2M",
+						subject: true,
+					},
+				]}
+			/>,
+		);
+		const rows = el.querySelectorAll("[role=listitem]");
+		assert.strictEqual(rows.length, 2);
+		assert.strictEqual(rows[1]?.lastElementChild?.textContent, "$31.2M");
+		assert.isTrue(rows[1]?.classList.contains("ds-barlist-subject"));
+	});
+});
+
+type Person = { id: number; name: string; group: string };
+
+const PEOPLE: Person[] = [
+	{ id: 1, name: "Ann", group: "A" },
+	{ id: 2, name: "Bo", group: "A" },
+	{ id: 3, name: "Cy", group: "B" },
+];
+
+const PERSON_COLUMNS: Column<Person>[] = [
+	{ key: "name", label: "Name", align: "left", cell: (p) => p.name },
+];
+
+describe("Table selection and groups", () => {
+	test("a group row opens each group and rows select by click and Enter", async () => {
+		const picked: number[] = [];
+		const el = await render(
+			<Table
+				columns={PERSON_COLUMNS}
+				rows={PEOPLE}
+				rowKey={(p) => p.id}
+				groupOf={(p) => ({ key: p.group, label: `Group ${p.group}` })}
+				selection={{
+					isSelected: (p) => p.id === 2,
+					onSelect: (p) => picked.push(p.id),
+				}}
+			/>,
+		);
+		const groups = [...el.querySelectorAll(".ds-group-row")].map(
+			(row) => row.textContent,
+		);
+		assert.deepEqual(groups, ["Group A", "Group B"]);
+		const rows = el.querySelectorAll<HTMLTableRowElement>("tr.ds-selectable");
+		assert.strictEqual(rows[1]?.getAttribute("aria-selected"), "true");
+		await act(() => rows[0]?.click());
+		await act(() => {
+			rows[2]?.dispatchEvent(
+				new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+			);
+		});
+		assert.deepEqual(picked, [1, 3]);
+	});
+
+	test("an empty list shows its message", async () => {
+		const el = await render(
+			<Table
+				columns={PERSON_COLUMNS}
+				rows={[]}
+				rowKey={(p) => p.id}
+				empty="Nobody here"
+			/>,
+		);
+		assert.strictEqual(
+			el.querySelector(".ds-empty")?.textContent,
+			"Nobody here",
+		);
+	});
+});
+
+describe("Table reorder", () => {
+	const renderOrder = (orders: string[][]) =>
+		render(
+			<Table
+				columns={PERSON_COLUMNS}
+				rows={PEOPLE}
+				rowKey={(p) => p.id}
+				reorder={{
+					onReorder: (rows) => orders.push(rows.map((p) => p.name)),
+					handleLabel: (p) => `Move ${p.name}`,
+					cut: 2,
+				}}
+			/>,
+		);
+
+	const handles = (el: HTMLElement) => [
+		...el.querySelectorAll<HTMLButtonElement>("td.ds-handle button"),
+	];
+
+	test("Space lifts a row, an arrow moves it and Space drops it", async () => {
+		const orders: string[][] = [];
+		const el = await renderOrder(orders);
+		handles(el)[0]?.focus();
+		await userEvent.keyboard("[Space]");
+		await userEvent.keyboard("[ArrowDown]");
+		await userEvent.keyboard("[Space]");
+		assert.deepEqual(orders, [["Bo", "Ann", "Cy"]]);
+	});
+
+	test("clicking two handles swaps the rows, clicking one twice cancels", async () => {
+		const orders: string[][] = [];
+		const el = await renderOrder(orders);
+		await userEvent.click(handles(el)[1]!);
+		assert.strictEqual(handles(el)[1]?.getAttribute("aria-pressed"), "true");
+		await userEvent.click(handles(el)[1]!);
+		assert.strictEqual(handles(el)[1]?.getAttribute("aria-pressed"), "false");
+		await userEvent.click(handles(el)[0]!);
+		await userEvent.click(handles(el)[2]!);
+		assert.deepEqual(orders, [["Cy", "Bo", "Ann"]]);
+	});
+
+	test("the cut line sits under the last row that counts, and headers do not sort", async () => {
+		const el = await renderOrder([]);
+		const rows = [...el.querySelectorAll("tbody tr")];
+		assert.deepEqual(
+			rows.map((row) => row.classList.contains("ds-cut")),
+			[false, true, false],
+		);
+		assert.strictEqual(el.querySelectorAll(".ds-sort").length, 0);
+	});
+});
+
+describe("Menu", () => {
+	test("opens, runs an item, puts destructive items last and skips disabled ones", async () => {
+		const ran: string[] = [];
+		const el = await render(
+			<Menu
+				label="Actions"
+				items={[
+					{
+						id: "cut",
+						label: "Release",
+						icon: "release",
+						danger: true,
+						onSelect: () => ran.push("cut"),
+					},
+					{
+						id: "view",
+						label: "View",
+						icon: "search",
+						onSelect: () => ran.push("view"),
+					},
+					{
+						id: "trade",
+						label: "Trade",
+						icon: "trade",
+						disabled: true,
+						onSelect: () => ran.push("trade"),
+					},
+				]}
+			/>,
+		);
+		await act(() =>
+			el.querySelector<HTMLButtonElement>(".ds-menu-button")?.click(),
+		);
+		// The open menu renders in a portal on the body, so no scrolling container clips it
+		const items = [
+			...document.querySelectorAll<HTMLElement>("[role=menuitem]"),
+		];
+		assert.deepEqual(
+			items.map((item) => item.textContent),
+			["View", "Trade", "Release"],
+		);
+		await act(() => items[1]?.click());
+		await act(() => items[2]?.click());
+		assert.deepEqual(ran, ["cut"]);
+		assert.isNull(document.querySelector("[role=menu]"));
+	});
+});
+
+describe("CountStrip", () => {
+	test("each count names itself and toggles as a filter", async () => {
+		const picked: string[] = [];
+		const el = await render(
+			<CountStrip
+				label="Roster"
+				active="LB"
+				onSelect={(id) => picked.push(id)}
+				groups={[
+					{
+						id: "d",
+						label: "Defense",
+						items: [{ id: "LB", label: "LB", count: 6, target: 7 }],
+					},
+				]}
+			/>,
+		);
+		const button = el.querySelector<HTMLButtonElement>(".ds-count");
+		assert.strictEqual(button?.getAttribute("aria-label"), "LB, 6 of 7");
+		assert.strictEqual(button?.getAttribute("aria-pressed"), "true");
+		assert.strictEqual(el.querySelectorAll(".ds-pip-open").length, 1);
+		await act(() => button?.click());
+		assert.deepEqual(picked, ["LB"]);
+	});
+});
+
+describe("KeyValues", () => {
+	test("a note prints under its label", async () => {
+		const el = await render(
+			<KeyValues
+				items={[
+					{ label: "Playoffs", value: "Up to 2 games out", note: "At 90%" },
+				]}
+			/>,
+		);
+		assert.strictEqual(
+			el.querySelector("dt .ds-kv-note")?.textContent,
+			"At 90%",
+		);
+	});
+});
+
+describe("Icons with meaning", () => {
+	test("IconText keeps its words and hides the glyph from screen readers", async () => {
+		const el = await render(<IconText icon="arrowUp">Improving</IconText>);
+		assert.strictEqual(el.textContent, "Improving");
+		assert.strictEqual(
+			el.querySelector("svg")?.getAttribute("aria-hidden"),
+			"true",
+		);
+	});
+
+	test("StateMark names its state for screen readers and on hover", async () => {
+		const el = await render(
+			<StateMark icon="lock" label="Signed this season" />,
+		);
+		assert.strictEqual(
+			el.querySelector("svg")?.getAttribute("aria-label"),
+			"Signed this season",
+		);
+		assert.strictEqual(
+			el.querySelector(".ds-state-mark")?.getAttribute("title"),
+			"Signed this season",
+		);
+	});
+
+	test("a mirrored bracket puts the final in the middle column with the champion under it", async () => {
+		const card = (key: string): BracketSeries => ({
+			key,
+			teams: [
+				{ key: `${key}1`, name: `${key} home`, outcome: "won" },
+				{ key: `${key}2`, name: `${key} away`, outcome: "lost" },
+			],
+		});
+		const el = await render(
+			<Bracket
+				label="Bracket"
+				sides={["East", "West"]}
+				champion="Atlanta"
+				rounds={[
+					{ key: "1", label: "Semifinals", series: [card("a"), card("b")] },
+					{ key: "2", label: "Final", series: [card("c")] },
+				]}
+			/>,
+		);
+		const columns = [
+			...el.querySelectorAll<HTMLElement>(".ds-bracket-slot"),
+		].map((slot) => slot.style.gridColumn);
+		assert.deepEqual(columns, ["1", "3", "2"]);
+		assert.equal(el.querySelectorAll(".ds-bracket-round").length, 3);
+		assert.include(
+			el.querySelector(".ds-bracket-final .ds-bracket-champion")?.textContent,
+			"Atlanta",
+		);
+	});
+
+	test("a bye fills the empty row and an undrawn series stays blank", async () => {
+		const el = await render(
+			<Bracket
+				label="Bracket"
+				layout="forward"
+				rounds={[
+					{
+						key: "1",
+						label: "Round 1",
+						series: [
+							{
+								key: "a",
+								teams: [{ key: 1, name: "Atlanta" }, undefined],
+								missing: "Bye",
+							},
+							{ key: "b", teams: [undefined, undefined], missing: "Bye" },
+						],
+					},
+				]}
+			/>,
+		);
+		const missing = [...el.querySelectorAll(".ds-bracket-missing")].map(
+			(n) => n.textContent,
+		);
+		assert.deepEqual(missing, ["Bye", "", ""]);
+		assert.equal(el.querySelectorAll(".ds-bracket-pending").length, 1);
+	});
+
+	test("a ranked bar list gives the place its own column, and the scale row keeps the columns aligned", async () => {
+		const el = await render(
+			<BarList
+				label="Passing yards"
+				scale={<span>scale</span>}
+				rows={[1, 2].map((rank) => ({
+					key: String(rank),
+					rank,
+					label: `Player ${rank}`,
+					bar: null,
+					value: rank,
+				}))}
+			/>,
+		);
+		assert.isNotNull(el.querySelector(".ds-barlist-ranked"));
+		const ranks = [...el.querySelectorAll(".ds-barlist-rank")].map(
+			(n) => n.textContent,
+		);
+		assert.deepEqual(ranks, ["1", "2"]);
+		const rows = el.querySelectorAll(".ds-barlist-row");
+		assert.equal(rows[2]?.children.length, rows[0]?.children.length);
+	});
+});
+
+const DialogHarness = ({
+	dismissible,
+	footer,
+}: {
+	dismissible?: boolean;
+	footer?: ReactNode;
+}) => {
+	const [open, setOpen] = useState(false);
+	return (
+		<>
+			<button type="button" id="opener" onClick={() => setOpen(true)}>
+				Open
+			</button>
+			<Dialog
+				open={open}
+				onClose={() => setOpen(false)}
+				title="Release player"
+				dismissible={dismissible}
+				footer={footer}
+			>
+				<input id="reason" />
+				<Tip tip="Cap charge">Dead cap</Tip>
+			</Dialog>
+		</>
+	);
+};
+
+const openDialog = async () => {
+	const opener = document.querySelector<HTMLButtonElement>("#opener");
+	opener?.focus();
+	await userEvent.click(opener!);
+	return document.querySelector<HTMLDialogElement>("dialog")!;
+};
+
+describe("Dialog", () => {
+	test("opens as a modal, shows its content and closes from its button", async () => {
+		let closed = 0;
+		await render(
+			<Dialog open label="Contract" onClose={() => (closed += 1)}>
+				<p>Terms</p>
+			</Dialog>,
+		);
+		// The dialog portals to the body, out of the render container
+		const dialog = document.body.querySelector("dialog");
+		assert.isTrue(dialog?.open);
+		assert.strictEqual(dialog?.querySelector("p")?.textContent, "Terms");
+		await act(() =>
+			dialog?.querySelector<HTMLButtonElement>(".ds-dialog-close")?.click(),
+		);
+		assert.strictEqual(closed, 1);
+	});
+
+	test("names itself from its title and puts its footer under the content", async () => {
+		await render(
+			<DialogHarness footer={<button type="button">Release</button>} />,
+		);
+		const dialog = await openDialog();
+		const heading = dialog.querySelector("h2");
+		assert.strictEqual(heading?.textContent, "Release player");
+		assert.strictEqual(dialog.getAttribute("aria-labelledby"), heading?.id);
+		assert.strictEqual(dialog.getAttribute("aria-modal"), "true");
+		assert.strictEqual(
+			dialog.querySelector(".ds-dialog-footer button")?.textContent,
+			"Release",
+		);
+	});
+
+	test("moves focus into the content, closes on Escape and gives focus back", async () => {
+		await render(<DialogHarness />);
+		const dialog = await openDialog();
+		assert.strictEqual(document.activeElement?.id, "reason");
+		await userEvent.keyboard("[Escape]");
+		assert.isFalse(dialog.open);
+		assert.strictEqual(document.activeElement?.id, "opener");
+	});
+
+	test("closes when the backdrop is clicked but not when the content is", async () => {
+		await render(<DialogHarness />);
+		const dialog = await openDialog();
+		await userEvent.click(dialog.querySelector("#reason")!);
+		assert.isTrue(dialog.open);
+		await userEvent.click(document.body, { position: { x: 4, y: 4 } });
+		assert.isFalse(dialog.open);
+	});
+
+	test("stays open on Escape and the backdrop when it is not dismissible", async () => {
+		await render(<DialogHarness dismissible={false} />);
+		const dialog = await openDialog();
+		assert.isNull(dialog.querySelector(".ds-dialog-close"));
+		await userEvent.keyboard("[Escape]");
+		await userEvent.click(document.body, { position: { x: 4, y: 4 } });
+		assert.isTrue(dialog.open);
+	});
+
+	test("reopens when the browser closes it anyway and it is not dismissible", async () => {
+		await render(<DialogHarness dismissible={false} />);
+		const dialog = await openDialog();
+		// A second Escape in a row is not cancelable, so the browser closes the native dialog the same way
+		dialog.close();
+		await vi.waitFor(() => assert.isTrue(dialog.open));
+	});
+
+	test("asks to close when the browser closes it and it is dismissible", async () => {
+		let closed = 0;
+		await render(
+			<Dialog open label="Contract" onClose={() => (closed += 1)}>
+				<p>Terms</p>
+			</Dialog>,
+		);
+		document.querySelector("dialog")?.close();
+		await vi.waitFor(() => assert.strictEqual(closed, 1));
+	});
+
+	test("shows a tooltip opened inside it above the page", async () => {
+		await render(<DialogHarness />);
+		const dialog = await openDialog();
+		await userEvent.hover(dialog.querySelector(".ds-term button")!);
+		assert.isNotNull(dialog.querySelector(".ds-tip-on"));
+	});
+});
+
+const MENU_ITEMS = [
+	{ id: "view", label: "View", icon: "search" as const, onSelect: () => {} },
+];
+
+const SheetHarness = () => {
+	const [open, setOpen] = useState(false);
+	return (
+		<>
+			<button type="button" id="opener" onClick={() => setOpen(true)}>
+				Open
+			</button>
+			<SideSheet open={open} label="Player" onClose={() => setOpen(false)}>
+				<Menu label="Actions" items={MENU_ITEMS} />
+			</SideSheet>
+		</>
+	);
+};
+
+describe("Escape in a menu inside an overlay", () => {
+	const openMenu = async () => {
+		const button = document.querySelector<HTMLButtonElement>(".ds-menu-button");
+		await userEvent.click(button!);
+		assert.isNotNull(document.querySelector("[role=menu]"));
+	};
+
+	test("closes the menu and does not ask to close the dialog", async () => {
+		let closed = 0;
+		await render(
+			<Dialog open label="Roster" onClose={() => (closed += 1)}>
+				<Menu label="Actions" items={MENU_ITEMS} />
+			</Dialog>,
+		);
+		await openMenu();
+		await userEvent.keyboard("[Escape]");
+		assert.isNull(document.querySelector("[role=menu]"));
+		assert.strictEqual(closed, 0);
+	});
+
+	test("closes the menu and leaves the side sheet open, then a second Escape closes it", async () => {
+		await render(<SheetHarness />);
+		await userEvent.click(document.querySelector("#opener")!);
+		await openMenu();
+		await userEvent.keyboard("[Escape]");
+		assert.isNull(document.querySelector("[role=menu]"));
+		assert.isTrue(document.querySelector("dialog")?.open);
+		await userEvent.keyboard("[Escape]");
+		assert.isFalse(document.querySelector("dialog")?.open);
+	});
+});
+
+describe("Scoreboard hero", () => {
+	const side = (name: string, record: string) => ({
+		abbrev: name.slice(0, 3).toUpperCase(),
+		region: "City",
+		name,
+		record,
+		score: 21,
+	});
+
+	test("sets the name and the record apart with spacing and no dot", async () => {
+		const el = await render(
+			<Scoreboard
+				size="hero"
+				game={{
+					status: "live",
+					detail: "Q3",
+					sides: [side("Hawks", "8-3"), side("Bears", "5-6")],
+				}}
+			/>,
+		);
+		const sub = el.querySelector(".ds-board-sub");
+		const parts = [...(sub?.querySelectorAll(".ds-board-sub-part") ?? [])];
+		assert.deepEqual(
+			parts.map((part) => part.textContent),
+			["Hawks", "8-3"],
+		);
+		assert.notInclude(sub?.textContent ?? "", "·");
+	});
+});

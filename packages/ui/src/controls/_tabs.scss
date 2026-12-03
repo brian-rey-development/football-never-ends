@@ -1,0 +1,63 @@
+// Tabs and segmented
+.ds-tabs {
+	display: flex;
+	gap: var(--space-5);
+	border-bottom: var(--stroke-hairline) solid var(--line);
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+// On a phone the row scrolls, so the last visible tab fades out to show there are more
+@media (max-width: 640px) {
+	.ds-tabs {
+		mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+	}
+}
+.ds-tabs [role="tab"] {
+	flex: none;
+	height: var(--tab-height);
+	padding: 0;
+	border: 0;
+	border-bottom: var(--stroke-mark) solid transparent;
+	margin-bottom: -1px;
+	background: none;
+	font-size: var(--text-md);
+	font-weight: 400;
+	color: var(--ink-3);
+	cursor: pointer;
+	white-space: nowrap;
+}
+.ds-tabs [role="tab"]:hover {
+	color: var(--ink);
+}
+.ds-tabs [role="tab"][aria-selected="true"] {
+	color: var(--ink);
+	font-weight: 600;
+	border-bottom-color: var(--accent);
+}
+.ds-seg {
+	display: inline-flex;
+	gap: 2px;
+	padding: 2px;
+	border-radius: var(--radius-md);
+	background: var(--surface-sunken);
+}
+.ds-seg button {
+	height: 28px;
+	padding: 0 var(--space-3);
+	border: var(--stroke-hairline) solid transparent;
+	border-radius: var(--radius-sm);
+	background: none;
+	font-size: var(--text-base);
+	color: var(--ink-3);
+	cursor: pointer;
+	white-space: nowrap;
+}
+.ds-seg button:hover {
+	color: var(--ink);
+}
+.ds-seg button[aria-pressed="true"] {
+	background: var(--surface);
+	border-color: var(--line);
+	color: var(--ink);
+	font-weight: 600;
+}

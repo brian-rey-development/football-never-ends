@@ -1,0 +1,272 @@
+// Percentile rankings. Seven steps from red for poor through grey to green for great, the colors a reader already takes for bad and good. The circle text keeps a 4.5:1 contrast on every step, so the pale steps carry dark text
+
+:root {
+	--pctl-1: #{pick(#b42318, #f07a6e)};
+	--pctl-2: #{pick(#ee9b8e, #e8998f)};
+	--pctl-3: #{pick(#98a1ad, #7f8893)};
+	--pctl-4: #{pick(#9ed4ab, #8fd3a2)};
+	--pctl-5: #{pick(#4caf6a, #6cc488)};
+	--pctl-6: #{pick(#277a44, #55b877)};
+	--pctl-7: #{pick(#1b5e34, #4aa86b)};
+	--pctl-ink-1: #{pick(#ffffff, #111418)};
+	--pctl-ink-2: #{pick(#12161c, #111418)};
+	--pctl-ink-3: #{pick(#12161c, #111418)};
+	--pctl-ink-4: #{pick(#12161c, #111418)};
+	--pctl-ink-5: #{pick(#12161c, #111418)};
+	--pctl-ink-6: #{pick(#ffffff, #111418)};
+	--pctl-ink-7: #{pick(#ffffff, #111418)};
+	--pctl-dot: 28px;
+	--pctl-rail: 6px;
+}
+.ds-pctl-t1 {
+	--pctl-color: var(--pctl-1);
+	--pctl-on: var(--pctl-ink-1);
+}
+.ds-pctl-t2 {
+	--pctl-color: var(--pctl-2);
+	--pctl-on: var(--pctl-ink-2);
+}
+.ds-pctl-t3 {
+	--pctl-color: var(--pctl-3);
+	--pctl-on: var(--pctl-ink-3);
+}
+.ds-pctl-t4 {
+	--pctl-color: var(--pctl-4);
+	--pctl-on: var(--pctl-ink-4);
+}
+.ds-pctl-t5 {
+	--pctl-color: var(--pctl-5);
+	--pctl-on: var(--pctl-ink-5);
+}
+.ds-pctl-t6 {
+	--pctl-color: var(--pctl-6);
+	--pctl-on: var(--pctl-ink-6);
+}
+.ds-pctl-t7 {
+	--pctl-color: var(--pctl-7);
+	--pctl-on: var(--pctl-ink-7);
+}
+// One grid for every group, so label, track, value and median columns line up from the first row to the last
+.ds-pctl {
+	display: grid;
+	// The label column takes what its longest label needs, up to a cap, so in a half-width panel the track keeps the room
+	grid-template-columns: fit-content(16.5rem) minmax(7rem, 1fr) 60px 60px;
+	column-gap: var(--space-4);
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+}
+.ds-pctl-row {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	align-items: center;
+	min-height: var(--row-dense);
+}
+.ds-pctl-head {
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	font-weight: 600;
+	color: var(--ink-3);
+	min-height: 0;
+	padding-bottom: var(--space-1);
+}
+.ds-pctl-head > :nth-child(n + 3),
+.ds-pctl-table .ds-pctl-head > :nth-child(2),
+.ds-pctl-value,
+.ds-pctl-median {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.ds-pctl-scale {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--space-2);
+	margin: 0 calc(var(--pctl-dot) / 2);
+	font-weight: 400;
+	color: var(--ink-4);
+}
+.ds-pctl-group {
+	grid-column: 1 / -1;
+	margin: var(--space-3) 0 0;
+	padding-bottom: var(--space-1);
+	border-bottom: var(--stroke-hairline) solid var(--line-soft);
+	font-size: var(--text-base);
+	font-weight: 600;
+	color: var(--ink);
+}
+.ds-pctl-label {
+	min-width: 0;
+	color: var(--ink-2);
+}
+.ds-pctl-value {
+	font-weight: 600;
+	color: var(--ink);
+}
+.ds-pctl-median {
+	color: var(--ink-3);
+}
+.ds-pctl-track {
+	position: relative;
+	height: var(--pctl-dot);
+	margin: 0 calc(var(--pctl-dot) / 2);
+}
+.ds-pctl-rail,
+.ds-pctl-fill {
+	position: absolute;
+	top: 50%;
+	height: var(--pctl-rail);
+	transform: translateY(-50%);
+	border-radius: var(--radius-sm);
+}
+.ds-pctl-rail {
+	left: calc(var(--pctl-dot) / -2);
+	right: calc(var(--pctl-dot) / -2);
+	background: var(--line-soft);
+}
+.ds-pctl-fill {
+	left: calc(var(--pctl-dot) / -2);
+	background: var(--pctl-color);
+}
+// The tick sits at the 50th percentile, taller than the rail so it still shows across a fill
+.ds-pctl-tick {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	height: calc(var(--pctl-rail) * 2.5);
+	border-left: var(--stroke-hairline) solid var(--ink-3);
+	transform: translateY(-50%);
+}
+.ds-pctl-dot {
+	position: absolute;
+	top: 50%;
+	display: grid;
+	place-items: center;
+	width: var(--pctl-dot);
+	height: var(--pctl-dot);
+	border-radius: 50%;
+	background: var(--pctl-color);
+	color: var(--pctl-on);
+	font-size: var(--text-xs);
+	font-weight: 700;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	transform: translate(-50%, -50%);
+}
+// In a table cell or a bar list the track takes a fixed length, so a column of ranks reads as one scale
+.ds-table td .ds-pctl-track {
+	display: inline-block;
+	width: 140px;
+	vertical-align: middle;
+}
+.ds-barlist .ds-pctl-track {
+	display: block;
+}
+// Supporting figures share the value and median columns of the rankings, with no bar
+.ds-pctl-table {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 60px 60px;
+	column-gap: var(--space-4);
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+}
+.ds-pctl-table .ds-pctl-row {
+	border-bottom: var(--stroke-hairline) solid var(--line-soft);
+}
+.ds-pctl-table .ds-pctl-row:last-child {
+	border-bottom: 0;
+}
+.ds-pctl-table .ds-pctl-head {
+	border-bottom: var(--stroke-hairline) solid var(--line-soft);
+}
+// Rankings on the left and the figures that back them on the right, split by one hairline and no boxes
+.ds-pctl-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+}
+.ds-pctl-main {
+	min-width: 0;
+	padding-right: var(--space-6);
+}
+.ds-pctl-side {
+	display: grid;
+	align-content: start;
+	gap: var(--space-5);
+	min-width: 0;
+	padding-left: var(--space-6);
+	border-left: var(--stroke-hairline) solid var(--line-soft);
+}
+.ds-pctl-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--space-1) var(--space-3);
+	margin: 0 0 var(--space-2);
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	font-weight: 600;
+	color: var(--ink);
+}
+.ds-pctl-meta {
+	font-size: var(--text-sm);
+	font-weight: 400;
+	color: var(--ink-3);
+}
+@media (max-width: 900px) {
+	.ds-pctl-layout {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-5);
+	}
+	.ds-pctl-main {
+		padding-right: 0;
+	}
+	.ds-pctl-side {
+		padding-left: 0;
+		padding-top: var(--space-5);
+		border-left: 0;
+		border-top: var(--stroke-hairline) solid var(--line-soft);
+	}
+}
+// On a phone the label and its two figures take one line and the track runs the full width under them, since a track a third of the screen wide cannot show a difference
+@media (max-width: 640px) {
+	.ds-pctl {
+		grid-template-columns: minmax(0, 1fr) 52px 52px;
+		column-gap: var(--space-2);
+	}
+	.ds-pctl-table {
+		grid-template-columns: minmax(0, 1fr) 52px 52px;
+		column-gap: var(--space-2);
+	}
+	.ds-pctl .ds-pctl-row {
+		min-height: 0;
+	}
+	.ds-pctl .ds-pctl-row:not(.ds-pctl-head) {
+		padding-top: var(--space-1);
+	}
+	.ds-pctl-blank {
+		display: none;
+	}
+	.ds-pctl-scale {
+		grid-column: 1 / -1;
+	}
+	.ds-pctl-label {
+		grid-area: 1 / 1;
+	}
+	.ds-pctl-row > .ds-pctl-value {
+		grid-area: 1 / 2;
+	}
+	.ds-pctl-row > .ds-pctl-median {
+		grid-area: 1 / 3;
+	}
+	.ds-pctl-track {
+		grid-area: 2 / 1 / 3 / -1;
+	}
+	.ds-pctl-table .ds-pctl-row {
+		min-height: var(--row-dense);
+	}
+	.ds-pctl-table .ds-pctl-label,
+	.ds-pctl-table .ds-pctl-value,
+	.ds-pctl-table .ds-pctl-median {
+		grid-area: auto;
+	}
+}

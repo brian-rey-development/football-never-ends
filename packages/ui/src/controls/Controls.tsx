@@ -1,0 +1,254 @@
+import { fill, uiStrings } from "../host.ts";
+import { clamp } from "@fne/kernel";
+import clsx from "clsx";
+import {
+	useState,
+	type AnchorHTMLAttributes,
+	type ButtonHTMLAttributes,
+	type SelectHTMLAttributes,
+} from "react";
+import { Icon } from "../text/Icon.tsx";
+
+export type ButtonVariant = "primary" | "secondary" | "quiet";
+
+const VARIANT_CLASS: Record<ButtonVariant, string> = {
+	primary: "ds-btn-primary",
+	secondary: "ds-btn-secondary",
+	quiet: "ds-btn-quiet",
+};
+
+// Starts an action. The label is a domain verb; one primary button per view at most
+export const Button = ({
+	variant = "secondary",
+	className,
+	type = "button",
+	...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) => (
+	<button
+		type={type}
+		className={clsx("ds-btn", VARIANT_CLASS[variant], className)}
+		{...rest}
+	/>
+);
+
+// Navigation styled as a button, for actions that open another page
+export const ButtonLink = ({
+	variant = "secondary",
+	className,
+	children,
+	...rest
+}: AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: ButtonVariant }) => (
+	<a className={clsx("ds-btn", VARIANT_CLASS[variant], className)} {...rest}>
+		{children}
+	</a>
+);
+
+// A quiet link in a panel head, such as "All signings", where an outlined button would shout
+export const TextLink = ({
+	href,
+	className,
+	children,
+	...rest
+}: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+	<a className={clsx("ds-link", className)} href={href} {...rest}>
+		{children}
+	</a>
+);
+
+// An inline action inside text or a panel head, such as "Show all"
+export const TextButton = ({
+	className,
+	type = "button",
+	...rest
+}: ButtonHTMLAttributes<HTMLButtonElement>) => (
+	<button type={type} className={clsx("ds-link", className)} {...rest} />
+);
+
+export const Select = ({
+	className,
+	...rest
+}: SelectHTMLAttributes<HTMLSelectElement>) => (
+	<select className={clsx("ds-select", className)} {...rest} />
+);
+
+type SearchFieldProps = {
+	value: string;
+	onChange: (value: string) => void;
+	label: string;
+	placeholder: string;
+};
+
+// Filters a list as the user types. The label is for screen readers, the placeholder names what is searched
+export const SearchField = ({
+	value,
+	onChange,
+	label,
+	placeholder,
+}: SearchFieldProps) => (
+	<label className="ds-search">
+		<Icon name="search" />
+		<input
+			type="search"
+			value={value}
+			aria-label={label}
+			placeholder={placeholder}
+			onChange={(e) => onChange(e.target.value)}
+		/>
+	</label>
+);
+
+type TextFieldProps = {
+	value: string;
+	onChange: (value: string) => void;
+	label: string;
+	placeholder: string;
+	maxLength?: number;
+};
+
+// One line of free text, sized to fill its row
+export const TextField = ({
+	value,
+	onChange,
+	label,
+	placeholder,
+	maxLength,
+}: TextFieldProps) => (
+	<span className="ds-field ds-field-text">
+		<input
+			type="text"
+			value={value}
+			aria-label={label}
+			placeholder={placeholder}
+			maxLength={maxLength}
+			onChange={(e) => onChange(e.target.value)}
+		/>
+	</span>
+);
+
+export type CheckOption = { id: string; label: string; locked?: boolean };
+
+// Several independent choices, such as the columns of a custom table. Locked options stay on
+export const CheckboxGroup = ({
+	label,
+	options,
+	value,
+	onChange,
+}: {
+	label: string;
+	options: CheckOption[];
+	value: string[];
+	onChange: (value: string[]) => void;
+}) => (
+	<fieldset className="ds-checks">
+		<legend className="ds-sr-only">{label}</legend>
+		{options.map((option) => (
+			<label key={option.id} className="ds-check">
+				<input
+					type="checkbox"
+					checked={option.locked || value.includes(option.id)}
+					disabled={option.locked}
+					onChange={(e) =>
+						onChange(
+							e.target.checked
+								? [...value, option.id]
+								: value.filter((id) => id !== option.id),
+						)
+					}
+				/>
+				{option.label}
+			</label>
+		))}
+	</fieldset>
+);
+
+type NumberFieldProps = {
+	label: string;
+	value: string;
+	onChange: (value: string) => void;
+	min: number;
+	max: number;
+	step?: number;
+	prefix?: string;
+	suffix?: string;
+	decimals?: number;
+	disabled?: boolean;
+};
+
+const parseNumber = (value: string) =>
+	Number.parseFloat(value.replace(/,/g, ""));
+
+const clampText = (
+	value: string,
+	{ min, max, decimals = 0 }: NumberFieldProps,
+) => {
+	const n = parseNumber(value);
+	return Number.isNaN(n)
+		? String(min)
+		: String(Number(clamp(n, min, max).toFixed(decimals)));
+};
+
+// A value off the step grid, such as 41.83 with a step of 0.5, moves to the next grid line instead of carrying its offset
+const GRID_EPSILON = 1e-9;
+const stepped = (n: number, step: number, dir: -1 | 1) =>
+	dir > 0
+		? (Math.floor(n / step + GRID_EPSILON) + 1) * step
+		: (Math.ceil(n / step - GRID_EPSILON) - 1) * step;
+
+const StepButton = ({
+	dir,
+	props,
+}: {
+	dir: -1 | 1;
+	props: NumberFieldProps;
+}) => {
+	const n = parseNumber(props.value);
+	const atEdge = Number.isNaN(n) || (dir < 0 ? n <= props.min : n >= props.max);
+	return (
+		<button
+			type="button"
+			className="ds-field-step"
+			aria-label={fill(
+				dir < 0 ? uiStrings().controls.decrease : uiStrings().controls.increase,
+				{ label: props.label },
+			)}
+			disabled={props.disabled || atEdge}
+			onClick={() =>
+				props.onChange(
+					clampText(String(stepped(n, props.step ?? 1, dir)), props),
+				)
+			}
+		>
+			<Icon name={dir < 0 ? "minus" : "plus"} />
+		</button>
+	);
+};
+
+// A number the user types or steps. It clamps to its range when the field loses focus, so typing 1 on the way to 15 never snaps
+export const NumberField = (props: NumberFieldProps) => {
+	const [focused, setFocused] = useState(false);
+	return (
+		<span className={clsx("ds-field", focused && "ds-field-focus")}>
+			{props.step ? <StepButton dir={-1} props={props} /> : null}
+			{props.prefix ? (
+				<span className="ds-field-prefix">{props.prefix}</span>
+			) : null}
+			<input
+				type="text"
+				inputMode={props.decimals ? "decimal" : "numeric"}
+				aria-label={props.label}
+				value={props.value}
+				disabled={props.disabled}
+				onFocus={() => setFocused(true)}
+				onChange={(e) => props.onChange(e.target.value)}
+				onBlur={() => {
+					setFocused(false);
+					props.onChange(clampText(props.value, props));
+				}}
+			/>
+			{props.suffix ? (
+				<span className="ds-field-suffix">{props.suffix}</span>
+			) : null}
+			{props.step ? <StepButton dir={1} props={props} /> : null}
+		</span>
+	);
+};

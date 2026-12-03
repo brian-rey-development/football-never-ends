@@ -1,0 +1,17 @@
+// A league distribution drawn as a smoothed curve, the middle half in accent and the median as a line
+.ds-density {
+	display: block;
+	width: 100%;
+	min-width: 160px;
+	height: 32px;
+}
+.ds-density-all {
+	fill: var(--surface-strong);
+}
+.ds-density-mid {
+	fill: color-mix(in srgb, var(--accent) 35%, var(--surface));
+}
+.ds-density-median {
+	stroke: var(--ink);
+	stroke-width: 1.5;
+}

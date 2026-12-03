@@ -1,0 +1,92 @@
+.ds-entity-top {
+	display: flex;
+	align-items: center;
+	gap: var(--space-5);
+	flex-wrap: wrap;
+}
+// The whole 2:3 portrait, so a player's jersey number shows under the wordmark
+.ds-portrait {
+	width: 160px;
+	height: 240px;
+	overflow: hidden;
+	border-radius: var(--radius-lg);
+	background: var(--surface-sunken);
+}
+.ds-portrait > * {
+	width: 100%;
+	height: 100%;
+}
+// On a phone the portrait shrinks and stays beside the name, so the first screen shows who the player is instead of a large picture
+@media (max-width: 640px) {
+	.ds-entity-top {
+		align-items: flex-start;
+		gap: var(--space-3);
+	}
+	.ds-portrait {
+		width: 80px;
+		height: 120px;
+	}
+	.ds-entity-media + .ds-entity-id {
+		flex-basis: 0;
+	}
+	// Controls beside a logo header would squeeze the title into a few characters per line, so they take their own row
+	.ds-entity-top:not(:has(> .ds-entity-media .ds-portrait))
+		> .ds-entity-actions {
+		flex-basis: 100%;
+		margin-left: 0;
+	}
+}
+// The page's flex gap is meant for cards, so the crumb pulls the header card up under it
+.ds-crumb {
+	margin-bottom: calc(-1 * var(--space-2));
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+}
+.ds-crumb a {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	color: var(--ink-3);
+	text-decoration: none;
+}
+.ds-crumb a:hover {
+	color: var(--ink);
+}
+.ds-entity-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2);
+	margin-left: auto;
+}
+.ds-pagehead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: var(--space-3) var(--space-5);
+}
+.ds-pagehead-meta {
+	margin: 2px 0 0;
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+	color: var(--ink-3);
+}
+.ds-pagehead .ds-pairs {
+	margin-top: var(--space-1);
+}
+.ds-menu-button {
+	display: inline-grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border: 0;
+	border-radius: var(--radius-md);
+	background: none;
+	color: var(--ink-3);
+	cursor: pointer;
+}
+// Beside full-size buttons in a header, the more button matches their height
+.ds-entity-actions .ds-menu-button {
+	width: var(--row);
+	height: var(--row);
+}

@@ -1,0 +1,85 @@
+// Ranked list
+.ds-ranklist {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.ds-ranklist-row {
+	display: grid;
+	grid-template-columns: 2ch 24px minmax(0, 1fr) auto;
+	column-gap: var(--space-3);
+	align-items: start;
+	padding: var(--space-2) 0;
+	border-top: 1px solid var(--line-soft);
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+}
+.ds-ranklist-row:first-child {
+	border-top: 0;
+}
+.ds-ranklist-rank {
+	color: var(--ink-3);
+	text-align: left;
+	font-variant-numeric: tabular-nums;
+}
+.ds-ranklist-media {
+	display: flex;
+	justify-content: center;
+}
+.ds-ranklist-main {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+// A long meta such as "WR, DAL, Round 1, pick 26" drops under the name on a phone instead of pushing the row off screen
+.ds-ranklist-name {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: var(--space-2);
+	min-width: 0;
+	white-space: nowrap;
+}
+.ds-ranklist-name > .ds-ranklist-meta {
+	min-width: 0;
+	white-space: normal;
+}
+.ds-ranklist-meta,
+.ds-ranklist-detail,
+.ds-ranklist-aside {
+	color: var(--ink-3);
+	font-size: var(--text-sm);
+	font-weight: 400;
+}
+.ds-ranklist-detail {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.ds-ranklist-value {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+// The leader gets a bigger mark and name, so the race reads as one name and its chasers
+.ds-ranklist-leader {
+	grid-template-columns: 2ch 40px minmax(0, 1fr) auto;
+	align-items: center;
+	padding: var(--space-1) 0 var(--space-3);
+}
+.ds-ranklist-leader .ds-ranklist-name {
+	font-size: var(--text-lg);
+	line-height: var(--leading-lg);
+	font-weight: 600;
+}
+.ds-ranklist-leader .ds-ranklist-value {
+	font-size: var(--text-lg);
+	font-weight: 600;
+}
+.ds-ranklist-subject {
+	margin-inline: calc(-1 * var(--space-2));
+	padding-inline: var(--space-2);
+	background: var(--subject-fill);
+}

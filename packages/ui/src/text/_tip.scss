@@ -1,0 +1,64 @@
+// Each band stays whole, and as an inline block it gives the line a place to break between bands
+
+// Tooltips
+.ds-term,
+.ds-info {
+	display: inline;
+}
+.ds-term button,
+.ds-info button {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	color: inherit;
+	text-align: inherit;
+	cursor: help;
+}
+.ds-term button {
+	text-decoration: underline dotted var(--ink-3);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+// A grade letter is a value, and a dotted line one letter wide reads as a glitch, so the column header carries the underline and the letter only answers on hover
+.ds-term button:has(> .ds-grade) {
+	text-decoration: none;
+}
+.ds-info button {
+	display: inline-grid;
+	place-items: center;
+	width: 22px;
+	height: 22px;
+	color: var(--ink-3);
+	vertical-align: middle;
+}
+.ds-info button:hover {
+	color: var(--ink);
+}
+.ds-tip {
+	position: fixed;
+	z-index: 1080;
+	width: max-content;
+	max-width: 280px;
+	padding: var(--space-2) var(--space-3);
+	border: var(--stroke-hairline) solid var(--line);
+	border-radius: var(--radius-lg);
+	background: var(--surface-raised);
+	box-shadow: var(--shadow-menu);
+	color: var(--ink-2);
+	font-family: var(--font-sans);
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+	font-weight: 400;
+	text-align: left;
+	white-space: normal;
+	transform: translate(-50%, calc(-100% - var(--space-2)));
+	pointer-events: none;
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity 120ms;
+}
+.ds-tip-on {
+	opacity: 1;
+	visibility: visible;
+}

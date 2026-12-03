@@ -1,0 +1,66 @@
+// Facts are labeled pairs, spaced apart, so no dot has to join them
+// A pair never breaks inside, so pairs wrap onto the next line as whole units, and a value breaks only when it alone is wider than its container
+.ds-pairs {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	margin: 0;
+}
+.ds-pairs-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-1) var(--space-6);
+}
+.ds-pair {
+	display: flex;
+	align-items: baseline;
+	gap: var(--space-2);
+	max-width: 100%;
+}
+.ds-pair dt {
+	flex: none;
+	white-space: nowrap;
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	font-weight: 400;
+	color: var(--ink-3);
+}
+.ds-pair dd {
+	min-width: 0;
+	margin: 0;
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	font-weight: 600;
+	color: var(--ink);
+}
+.ds-entity-band .ds-entity-media {
+	align-self: flex-end;
+	margin-bottom: 0;
+}
+// A team's logo stands in the middle of the band, where a player's portrait stands on its bottom edge
+.ds-entity-band .ds-entity-media:has(> .ds-mark) {
+	align-self: center;
+	margin-bottom: var(--space-5);
+}
+.ds-entity-band .ds-entity-actions {
+	align-self: flex-start;
+}
+@media (max-width: 640px) {
+	.ds-pairs-row {
+		column-gap: var(--space-5);
+		row-gap: var(--space-2);
+	}
+	.ds-pair {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0;
+	}
+	.ds-entity-context {
+		flex-wrap: wrap;
+		column-gap: var(--space-2);
+		row-gap: 0;
+	}
+	.ds-entity-band .ds-entity-media {
+		align-self: flex-start;
+	}
+}

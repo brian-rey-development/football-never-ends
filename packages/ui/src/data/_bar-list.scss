@@ -1,0 +1,123 @@
+// Bar lists: label, bar, value on shared columns
+.ds-barlist {
+	display: grid;
+	grid-template-columns: minmax(120px, max-content) minmax(64px, 1fr) minmax(
+			48px,
+			max-content
+		);
+	column-gap: var(--space-4);
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+}
+.ds-barlist-row {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	align-items: center;
+	min-height: var(--row-dense);
+	padding: var(--space-1) 0;
+}
+// A ranked list puts the place in its own narrow column, so names line up however many digits the rank has
+// Ranked lists live in narrow panels, so their columns give way sooner than a plain list's
+.ds-barlist-ranked {
+	grid-template-columns: 2ch minmax(88px, max-content) minmax(40px, 1fr) minmax(
+			36px,
+			max-content
+		);
+	column-gap: var(--space-3);
+}
+.ds-barlist-rank {
+	color: var(--ink-3);
+	text-align: left;
+	font-variant-numeric: tabular-nums;
+}
+.ds-barlist-label {
+	display: flex;
+	align-items: baseline;
+	gap: var(--space-1);
+	min-width: 0;
+	white-space: nowrap;
+}
+.ds-barlist-note {
+	color: var(--ink-3);
+}
+// Long notes, such as a median and its sample, sit under the label so the bar column stays wide
+.ds-barlist-stacked .ds-barlist-row {
+	padding: var(--space-1) 0;
+}
+.ds-barlist-stacked .ds-barlist-label {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0;
+}
+.ds-barlist-stacked .ds-barlist-rank {
+	align-self: start;
+}
+.ds-barlist-stacked .ds-barlist-note {
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	white-space: normal;
+}
+.ds-barlist-value {
+	text-align: right;
+	white-space: nowrap;
+}
+// A long word such as "Not evaluated" in the value column leaves the bar too little room on a phone
+@media (max-width: 640px) {
+	.ds-barlist {
+		grid-template-columns: minmax(96px, max-content) minmax(64px, 1fr) minmax(
+				48px,
+				max-content
+			);
+	}
+}
+.ds-barlist-paired {
+	grid-template-columns:
+		minmax(120px, max-content) minmax(72px, 1fr) minmax(48px, max-content)
+		minmax(72px, 1fr) minmax(48px, max-content);
+}
+// Five columns of minimums outgrow a phone, so the bars give up width first and a long label wraps instead of pushing the figures off the screen
+@media (max-width: 640px) {
+	.ds-barlist-paired {
+		grid-template-columns:
+			minmax(64px, max-content) minmax(16px, 1fr) max-content
+			minmax(16px, 1fr) max-content;
+	}
+	.ds-barlist-paired .ds-barlist-label {
+		white-space: normal;
+	}
+}
+.ds-barlist-head {
+	min-height: var(--row-dense);
+	font-size: var(--text-sm);
+	font-weight: 600;
+	color: var(--ink-3);
+}
+// The group's name stands in the label column of the head, in the weight of a section heading
+// A long column name wraps inside its track instead of hanging over the panel edge
+.ds-barlist-head .ds-barlist-value {
+	white-space: normal;
+}
+.ds-barlist-head .ds-barlist-label {
+	font-size: var(--text-base);
+	color: var(--ink);
+}
+// The figure sits beside its label and the bar measures something else, its percentile, so the bar comes last under its own column name
+.ds-barlist-value-first {
+	grid-template-columns: minmax(0, 1fr) max-content minmax(96px, 28%);
+}
+.ds-barlist-value-first .ds-barlist-row {
+	padding: var(--space-1) 0;
+}
+.ds-barlist-value-first .ds-barlist-value {
+	order: 1;
+}
+.ds-barlist-value-first .ds-barlist-bar {
+	order: 2;
+}
+.ds-barlist-value-first .ds-barlist-label {
+	white-space: normal;
+}
+.ds-barlist-subject {
+	font-weight: 600;
+}

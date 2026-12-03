@@ -1,0 +1,83 @@
+// Chart keys
+.ds-key {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-1) var(--space-4);
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+}
+.ds-key-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.ds-key-item > i {
+	flex: none;
+	display: inline-block;
+}
+.ds-sw-line,
+.ds-sw-dashed {
+	width: 14px;
+	border-top: var(--stroke-mark) solid var(--ds-sw, var(--ink-3));
+}
+.ds-sw-dashed {
+	border-top-style: dashed;
+}
+.ds-sw-dotted {
+	width: 14px;
+	border-top: var(--stroke-mark) dotted var(--ds-sw, var(--ink-2));
+}
+.ds-sw-ring {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	box-shadow: inset 0 0 0 var(--stroke-mark) var(--ds-sw, var(--ink-2));
+}
+.ds-sw-tick {
+	width: var(--stroke-mark);
+	height: 12px;
+	background: var(--ds-sw, var(--ink));
+}
+.ds-sw-band {
+	width: 14px;
+	height: 8px;
+	border-radius: var(--radius-sm);
+	background: var(--ds-sw, var(--range-band));
+}
+.ds-sw-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--ds-sw, var(--mark-grey));
+}
+.ds-sw-square {
+	width: 10px;
+	height: 10px;
+	border-radius: var(--radius-sm);
+	background: var(--ds-sw, var(--mark-grey));
+}
+.ds-sw-diamond {
+	width: 8px;
+	height: 8px;
+	background: var(--ds-sw, var(--mark-grey));
+	transform: rotate(45deg);
+}
+.ds-sw-cross {
+	position: relative;
+	width: 10px;
+	height: 10px;
+}
+.ds-sw-cross::before,
+.ds-sw-cross::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 0;
+	width: 10px;
+	border-top: var(--stroke-mark) solid var(--ds-sw, var(--ink-3));
+	transform: rotate(45deg);
+}
+.ds-sw-cross::after {
+	transform: rotate(-45deg);
+}

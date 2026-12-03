@@ -1,0 +1,169 @@
+.ds-panel {
+	background: var(--surface);
+	border-radius: var(--radius-lg);
+	padding: var(--space-4) var(--panel-pad) var(--panel-pad);
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+.ds-sheet {
+	background: var(--surface);
+	border-radius: var(--radius-lg);
+	padding: var(--space-4) var(--panel-pad) var(--panel-pad);
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+}
+.ds-sheet-section {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+.ds-sheet-head {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	min-height: var(--row);
+	padding: 0 var(--space-3);
+	border-radius: var(--radius-md);
+	background: var(--subject-fill);
+}
+.ds-sheet-title {
+	margin: 0 auto 0 0;
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	font-weight: 600;
+	color: var(--ink);
+}
+.ds-sheet-meta {
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+	font-variant-numeric: tabular-nums;
+}
+.ds-sheet-body {
+	min-width: 0;
+	padding: 0 var(--space-3);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+.ds-sheet input[type="checkbox"] {
+	accent-color: var(--accent);
+}
+.ds-panel-flush {
+	padding-left: 0;
+	padding-right: 0;
+}
+// Lists that run edge to edge pad their own rows, like a table, and so does a wrapper that holds only a table
+.ds-panel-flush
+	> :not(.ds-table-wrap, .ds-league-list, :has(> .ds-table-wrap:only-child)) {
+	margin-left: var(--panel-pad);
+	margin-right: var(--panel-pad);
+}
+.ds-panel-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2) var(--space-4);
+	min-height: var(--row);
+}
+// The title takes the head's full row by itself, so it sits at the same height in a head that wraps its meta below as in the head of the panel beside it
+.ds-panel-title {
+	display: flex;
+	align-items: center;
+	min-height: var(--row);
+	font-size: var(--text-xl);
+	line-height: var(--leading-xl);
+	font-weight: 600;
+	color: var(--ink);
+	margin-right: auto;
+}
+.ds-panel-titles {
+	flex: 1;
+	min-width: 0;
+}
+.ds-panel-titles .ds-sub {
+	margin: 2px 0 0;
+}
+.ds-panel-ident {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+}
+.ds-panel-ident > .ds-panel-title {
+	flex: 1;
+}
+.ds-panel-meta {
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+}
+.ds-panel-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2);
+}
+.ds-section {
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+	font-weight: 600;
+	color: var(--ink);
+	margin: var(--space-2) 0 0;
+	padding-top: var(--space-4);
+	border-top: var(--stroke-hairline) solid var(--line-soft);
+}
+.ds-section {
+	margin-bottom: var(--space-2);
+}
+// Panels and stacks already space their children with a gap, which a margin would double
+.ds-panel > .ds-section,
+.ds-stack > .ds-section {
+	margin-bottom: 0;
+}
+.ds-panel-head + .ds-section,
+.ds-section:first-child {
+	padding-top: 0;
+	border-top: 0;
+	margin-top: 0;
+}
+.ds-divider {
+	margin: 0;
+	border: 0;
+	border-top: var(--stroke-hairline) solid var(--line-soft);
+	opacity: 1;
+}
+.ds-panel:not(.ds-panel-flush) > .ds-table-wrap {
+	margin: 0 calc(-1 * var(--panel-pad));
+}
+// Lead: a headline and its note beside a visual that explains it, the visual under the headline when the module is narrow
+.ds-lead {
+	container-type: inline-size;
+}
+.ds-lead-body {
+	display: grid;
+	gap: var(--space-4);
+	align-items: center;
+}
+.ds-lead-title {
+	margin: 0;
+	font-size: var(--text-2xl);
+	line-height: var(--leading-2xl);
+	font-weight: 700;
+	color: var(--ink);
+}
+.ds-lead-note {
+	color: var(--ink-3);
+}
+@container (min-width: 640px) {
+	.ds-lead-body {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		gap: var(--space-7);
+	}
+}

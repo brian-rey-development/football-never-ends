@@ -1,0 +1,42 @@
+// An ordinal scale of steps: the scouts' range fills its steps and a dot marks the most likely one
+.ds-tiers {
+	display: block;
+	width: 100%;
+}
+.ds-tiers-track {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(var(--ds-steps), 1fr);
+	gap: 2px;
+	height: 10px;
+}
+.ds-tiers-track > i {
+	background: var(--surface-strong);
+}
+.ds-tiers-track > i:first-child {
+	border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+.ds-tiers-track > i:last-of-type {
+	border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.ds-tiers-track > i.ds-tier-in {
+	background: var(--range-band);
+}
+.ds-tiers-track > b {
+	position: absolute;
+	top: 50%;
+	width: 14px;
+	height: 14px;
+	border: 2px solid var(--surface);
+	border-radius: 50%;
+	background: var(--range-edge);
+	transform: translate(-50%, -50%);
+}
+.ds-tiers-ends {
+	display: flex;
+	justify-content: space-between;
+	margin-top: var(--space-1);
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+}

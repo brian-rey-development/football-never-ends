@@ -1,0 +1,134 @@
+.ds-page {
+	margin: var(--space-2) 0 var(--space-7);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	font-family: var(--font-sans);
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	color: var(--ink);
+	font-variant-numeric: tabular-nums;
+	-webkit-font-smoothing: antialiased;
+}
+.ds-page :where(h1, h2, h3, p, dl, dd, figure) {
+	margin: 0;
+}
+// Icon-font buttons from older forms keep their own font
+.ds-page :where(button, select, input):not(.glyphicon) {
+	font-family: inherit;
+}
+// The loading page draws the shapes of a header and two panels. It fades in after a short wait, so a page that loads quickly never flashes it
+.ds-loading-shapes {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	animation: ds-loading-in 0.2s ease-out 0.25s both;
+}
+.ds-loading-panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	padding: var(--space-4) var(--panel-pad) var(--panel-pad);
+	border-radius: var(--radius-lg);
+	background: var(--surface);
+}
+.ds-loading-head {
+	padding-top: var(--panel-pad);
+}
+.ds-loading-top {
+	display: flex;
+	align-items: center;
+	gap: var(--space-5);
+}
+.ds-loading-media {
+	flex: none;
+	width: 96px;
+	height: 96px;
+	border-radius: var(--radius-lg);
+	background: var(--surface-strong);
+	animation: ds-loading-pulse 1.4s ease-in-out infinite;
+}
+.ds-loading-lines {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--space-2);
+	min-width: 0;
+}
+.ds-loading-tiles {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: var(--space-5);
+	padding-top: var(--space-4);
+	border-top: var(--stroke-hairline) solid var(--line-soft);
+}
+.ds-loading-body {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	gap: var(--space-4);
+	align-items: start;
+}
+.ds-loading-rows {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+.ds-loading-bar {
+	display: block;
+	height: 12px;
+	border-radius: var(--radius-sm);
+	background: var(--surface-strong);
+	animation: ds-loading-pulse 1.4s ease-in-out infinite;
+}
+.ds-loading-title {
+	width: 40%;
+	height: 28px;
+}
+.ds-loading-xs {
+	width: 18%;
+}
+.ds-loading-sm {
+	width: 32%;
+}
+.ds-loading-md {
+	width: 56%;
+}
+.ds-loading-full {
+	width: 100%;
+}
+.ds-loading-tiles .ds-loading-xs {
+	width: 50%;
+}
+.ds-loading-tiles .ds-loading-sm {
+	width: 70%;
+	height: 20px;
+}
+@keyframes ds-loading-in {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes ds-loading-pulse {
+	50% {
+		opacity: 0.55;
+	}
+}
+@media (max-width: 767.98px) {
+	.ds-loading-tiles {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.ds-loading-body {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.ds-loading-media {
+		width: 64px;
+		height: 64px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.ds-loading-shapes,
+	.ds-loading-bar,
+	.ds-loading-media {
+		animation: none;
+	}
+}

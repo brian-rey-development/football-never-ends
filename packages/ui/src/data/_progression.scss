@@ -1,0 +1,64 @@
+// Progression: one column per stage, a line through the marks joins each stage to the one before
+.ds-progression {
+	display: grid;
+	grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ds-step {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-1);
+	padding-inline: var(--space-1);
+	text-align: center;
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+}
+.ds-step + .ds-step::before {
+	content: "";
+	position: absolute;
+	top: 6px;
+	right: 50%;
+	left: -50%;
+	border-top: 2px solid var(--line);
+}
+.ds-step-mark {
+	position: relative;
+	z-index: 1;
+	width: 14px;
+	height: 14px;
+	border: 2px solid var(--line);
+	border-radius: 50%;
+	background: var(--surface);
+}
+.ds-step-label {
+	color: var(--ink-2);
+}
+.ds-step-note {
+	color: var(--ink-3);
+}
+.ds-step[data-state="done"] > .ds-step-mark {
+	border-color: var(--ink);
+	background: var(--ink);
+}
+.ds-step[data-state="skipped"] > .ds-step-mark {
+	border-color: var(--ink);
+}
+.ds-step[data-state="current"] > .ds-step-mark {
+	border-color: var(--accent);
+	background: var(--accent);
+}
+.ds-step[data-state="current"] > :is(.ds-step-label, .ds-step-note) {
+	color: var(--ink);
+	font-weight: 600;
+}
+.ds-step[data-state="failed"] > .ds-step-mark {
+	border-color: var(--worse);
+	background: var(--worse);
+}
+.ds-step[data-state="failed"] > .ds-step-note {
+	color: var(--worse);
+}

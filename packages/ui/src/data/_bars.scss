@@ -1,0 +1,129 @@
+// Bars
+.ds-tone-accent {
+	background: var(--accent);
+}
+.ds-tone-grey {
+	background: var(--mark-grey);
+}
+.ds-tone-better {
+	background: var(--better);
+}
+.ds-tone-worse {
+	background: var(--worse);
+}
+.ds-tone-win {
+	background: var(--win);
+}
+.ds-tone-loss {
+	background: var(--loss);
+}
+.ds-meter,
+.ds-split,
+.ds-range,
+.ds-diverge {
+	position: relative;
+	display: block;
+	width: 100%;
+	height: 6px;
+}
+.ds-diverge > i {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	border-radius: var(--radius-sm);
+}
+.ds-diverge > em {
+	position: absolute;
+	left: 50%;
+	top: -4px;
+	bottom: -4px;
+	border-left: var(--stroke-hairline) solid var(--ink-4);
+}
+.ds-meter > i {
+	position: absolute;
+	inset: 0 auto 0 0;
+	border-radius: var(--radius-sm);
+}
+.ds-split {
+	display: flex;
+	gap: 2px;
+	height: 8px;
+	background: none;
+}
+.ds-split > i {
+	min-width: 2px;
+	border-radius: var(--radius-sm);
+	background: var(--mark-grey);
+}
+// A segment's tone has to beat the grey default above
+.ds-split > i.ds-tone-accent {
+	background: var(--accent);
+}
+.ds-split > i.ds-tone-better {
+	background: var(--better);
+}
+.ds-split > i.ds-tone-worse {
+	background: var(--worse);
+}
+.ds-range {
+	height: 8px;
+}
+.ds-range > :is(i, u) {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	border-radius: var(--radius-sm);
+}
+.ds-range > i {
+	background: var(--range-band);
+	box-shadow:
+		inset var(--stroke-mark) 0 0 var(--range-edge),
+		inset calc(-1 * var(--stroke-mark)) 0 0 var(--range-edge);
+}
+.ds-range > u {
+	background: var(--mark-grey);
+	opacity: 0.5;
+}
+.ds-range-muted > i {
+	background: var(--mark-grey);
+	box-shadow: none;
+}
+.ds-range > em {
+	position: absolute;
+	top: -4px;
+	bottom: -4px;
+	border-left: var(--stroke-mark) solid var(--ink);
+}
+.ds-ticks {
+	position: relative;
+	display: block;
+	container-type: inline-size;
+	height: 16px;
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+}
+.ds-ticks > span {
+	position: absolute;
+	transform: translateX(-50%);
+}
+.ds-ticks > span:first-child {
+	transform: none;
+}
+.ds-ticks > span:last-child {
+	transform: translateX(-100%);
+}
+// On a narrow track the end label would print over its neighbour, so every second tick gives way
+@container (max-width: 180px) {
+	.ds-ticks > span:nth-child(even):not(:last-child) {
+		display: none;
+	}
+}
+// Meter reference
+.ds-meter-ref {
+	position: absolute;
+	top: -3px;
+	bottom: -3px;
+	border-left: var(--stroke-mark) solid var(--ink);
+	transform: translateX(-1px);
+}

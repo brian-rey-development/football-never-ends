@@ -1,0 +1,84 @@
+// Count strip: counts against targets, each a filter button
+.ds-countstrip {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+	gap: var(--space-2) var(--space-6);
+}
+.ds-countgroup {
+	display: grid;
+	grid-template-columns: 1fr;
+	align-content: start;
+	gap: 2px;
+}
+.ds-countgroup-label {
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+	margin-bottom: var(--space-1);
+}
+.ds-count {
+	display: grid;
+	grid-template-columns: 32px 1fr 40px;
+	align-items: center;
+	gap: var(--space-3);
+	height: 28px;
+	padding: 0 var(--space-2);
+	margin: 0 calc(-1 * var(--space-2));
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: none;
+	color: var(--ink);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.ds-count:hover {
+	background: var(--surface-sunken);
+}
+.ds-count:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: -2px;
+}
+.ds-count-active,
+.ds-count-active:hover {
+	background: var(--accent-soft);
+}
+.ds-count-label {
+	font-size: var(--text-base);
+	font-weight: 600;
+}
+.ds-count-value {
+	font-size: var(--text-base);
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	color: var(--ink-2);
+}
+.ds-count-off .ds-count-value {
+	color: var(--worse);
+	font-weight: 600;
+}
+.ds-pips {
+	display: flex;
+	gap: 3px;
+}
+.ds-pip {
+	flex: 1;
+	height: 6px;
+	border-radius: var(--radius-sm);
+	background: var(--mark-grey);
+}
+.ds-count-active .ds-pip {
+	background: var(--accent);
+}
+.ds-pip-open {
+	background: none;
+	box-shadow: inset 0 0 0 1px var(--mark-grey);
+}
+.ds-count-active .ds-pip-open {
+	background: none;
+	box-shadow: inset 0 0 0 1px var(--accent);
+}
+.ds-pip-extra,
+.ds-count-active .ds-pip-extra {
+	background: var(--worse);
+}

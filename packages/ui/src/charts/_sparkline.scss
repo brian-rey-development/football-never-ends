@@ -1,0 +1,98 @@
+// Sparklines and form strips: one measure or one run of results inside a table cell
+.ds-spark {
+	--spark-pad: 3px;
+	position: relative;
+	display: block;
+	width: 100%;
+	min-width: 96px;
+	height: 20px;
+}
+// Beside a figure the line keeps its own width, so the figure stays on the line's row instead of wrapping under it
+.ds-cluster > .ds-spark {
+	flex: 0 0 auto;
+	width: 6rem;
+}
+.ds-spark svg {
+	position: absolute;
+	inset: var(--spark-pad);
+	width: calc(100% - 2 * var(--spark-pad));
+	height: calc(100% - 2 * var(--spark-pad));
+	overflow: visible;
+}
+.ds-spark-line {
+	fill: none;
+	stroke: var(--ink-3);
+	stroke-width: var(--stroke-ref);
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+.ds-spark-band {
+	fill: var(--line);
+	stroke: none;
+}
+.ds-spark-ref {
+	stroke: var(--ink-4);
+	stroke-width: var(--stroke-hairline);
+	stroke-dasharray: 2 2;
+}
+.ds-spark-dot {
+	position: absolute;
+	width: 5px;
+	height: 5px;
+	margin: -2.5px 0 0 -2.5px;
+	border-radius: 50%;
+	background: var(--ink-3);
+}
+.ds-spark-subject .ds-spark-line {
+	stroke: var(--accent);
+}
+.ds-spark-subject .ds-spark-dot {
+	background: var(--accent);
+}
+.ds-spark-subject .ds-spark-band {
+	fill: var(--accent-band);
+}
+.ds-form {
+	position: relative;
+	display: flex;
+	gap: 2px;
+	width: 100%;
+	min-width: 72px;
+	height: 20px;
+}
+.ds-form::before {
+	content: "";
+	position: absolute;
+	inset: 50% 0 auto;
+	border-top: var(--stroke-hairline) solid var(--line);
+}
+.ds-form-cell {
+	position: relative;
+	flex: 1 1 0;
+	max-width: 10px;
+	min-width: 3px;
+}
+.ds-form-cell > i {
+	position: absolute;
+	left: 0;
+	right: 0;
+	min-height: 2px;
+	border-radius: 1px;
+}
+.ds-form-win {
+	bottom: 50%;
+	height: 42%;
+	background: var(--ink-2);
+}
+.ds-form-loss {
+	top: 50%;
+	height: 42%;
+	background: var(--ink-4);
+}
+.ds-form-cell > i.ds-form-tie {
+	top: calc(50% - 1px);
+	height: 2px;
+	left: 20%;
+	right: 20%;
+	background: var(--ink-3);
+}

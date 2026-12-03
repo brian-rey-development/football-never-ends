@@ -1,0 +1,101 @@
+// Stats
+// Each figure takes the width its value needs, so a long role is never cut and two figures never stretch across a card
+.ds-stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-4) var(--space-7);
+	margin: 0;
+}
+.ds-stat {
+	flex: 0 1 auto;
+	min-width: 120px;
+	max-width: 100%;
+}
+.ds-stats-cols {
+	display: grid;
+	grid-template-columns: repeat(var(--ds-cols), minmax(0, 1fr));
+	gap: var(--space-4) var(--space-5);
+}
+.ds-stats-cols > .ds-stat {
+	min-width: 0;
+}
+@media (max-width: 640px) {
+	.ds-stats-many {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+// Fixed columns in a narrow panel wrap a long value instead of cutting it
+.ds-stats-cols .ds-stat-value {
+	white-space: normal;
+}
+.ds-stat dt {
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	font-weight: 400;
+	color: var(--ink-3);
+}
+.ds-stat-value {
+	margin: 2px 0 0;
+	font-size: var(--text-4xl);
+	line-height: var(--leading-4xl);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.ds-stat-bar {
+	width: 200px;
+	max-width: 100%;
+	margin: var(--space-2) 0 var(--space-1);
+}
+.ds-stat-note {
+	margin: 2px 0 0;
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+}
+// Two narrow columns on a phone can't fit a long value such as "Not evaluated" on one line
+@media (max-width: 640px) {
+	.ds-stat-value {
+		white-space: normal;
+	}
+}
+.ds-stats-sm .ds-stat-value {
+	font-size: var(--text-2xl);
+	line-height: var(--leading-2xl);
+}
+.ds-kv {
+	display: grid;
+	gap: var(--space-1);
+	margin: 0;
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+}
+.ds-kv > div {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--space-4);
+	min-height: var(--row-dense);
+	align-items: center;
+}
+.ds-kv dt {
+	display: flex;
+	flex-direction: column;
+	font-weight: 400;
+	color: var(--ink-2);
+}
+.ds-kv-note {
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+}
+.ds-kv dt:not(:has(.ds-kv-note)) {
+	white-space: nowrap;
+}
+.ds-kv dd {
+	margin: 0;
+	font-weight: 600;
+	text-align: right;
+}

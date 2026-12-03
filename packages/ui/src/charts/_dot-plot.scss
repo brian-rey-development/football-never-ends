@@ -1,0 +1,114 @@
+// DotPlot: one dot per row on a shared axis
+$dot: 10px;
+.ds-dotplot {
+	display: grid;
+	grid-template-columns: minmax(120px, max-content) minmax(120px, 1fr) minmax(
+			48px,
+			max-content
+		);
+	column-gap: var(--space-4);
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+	font-variant-numeric: tabular-nums;
+}
+.ds-dotplot-row {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	align-items: center;
+	min-height: var(--row-dense);
+}
+.ds-dotplot-label {
+	min-width: 0;
+	color: var(--ink-2);
+}
+.ds-dotplot-subject .ds-dotplot-label {
+	color: var(--ink);
+	font-weight: 600;
+}
+.ds-dotplot-value {
+	text-align: right;
+	white-space: nowrap;
+}
+.ds-dotplot-subject .ds-dotplot-value {
+	color: var(--ink);
+	font-weight: 600;
+}
+.ds-dotplot-head {
+	font-size: var(--text-sm);
+	font-weight: 600;
+	color: var(--ink-3);
+	align-items: end;
+}
+// Edge dots stay whole: the track keeps half a dot of room on each side
+.ds-dotplot-track {
+	align-self: stretch;
+	padding: 0 calc(#{$dot} / 2);
+}
+.ds-dotplot-plot {
+	position: relative;
+	height: 100%;
+	min-height: var(--row-dense);
+}
+.ds-dotplot-row:not(.ds-dotplot-head) .ds-dotplot-plot::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 0;
+	right: 0;
+	border-top: var(--stroke-hairline) solid var(--line-soft);
+}
+.ds-dotplot-dot {
+	position: absolute;
+	top: 50%;
+	width: $dot;
+	height: $dot;
+	border-radius: 50%;
+	background: var(--ink-4);
+	transform: translate(-50%, -50%);
+}
+.ds-dotplot-dot-muted {
+	background: var(--line);
+}
+.ds-dotplot-dot-subject {
+	background: var(--accent);
+}
+.ds-dotplot-ref {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	border-left: var(--stroke-ref) dashed var(--ink-3);
+}
+.ds-dotplot-head-cell {
+	display: block;
+}
+.ds-dotplot-head-plot {
+	position: relative;
+	display: block;
+	height: var(--leading-sm);
+}
+.ds-dotplot-ref-label {
+	position: absolute;
+	top: 0;
+	padding-left: var(--space-1);
+	white-space: nowrap;
+	font-weight: 400;
+}
+.ds-dotplot-ref-label-end {
+	padding: 0 var(--space-1) 0 0;
+	transform: translateX(-100%);
+}
+// Density: the subject marked against the league, and a reference such as the position average
+.ds-density-subject {
+	stroke: var(--accent);
+	stroke-width: 2.5;
+}
+.ds-density-ref {
+	stroke: var(--ink-3);
+	stroke-width: var(--stroke-ref);
+	stroke-dasharray: var(--dash);
+}
+// A diverging bar in a table cell is an XS mark beside its signed number, so it stays narrow enough for wide tables like standings
+.ds-table tbody td .ds-diverge {
+	width: 64px;
+}

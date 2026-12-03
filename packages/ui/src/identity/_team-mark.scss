@@ -1,0 +1,77 @@
+// Team marks
+.ds-mark {
+	flex: none;
+	display: inline-block;
+	object-fit: contain;
+	vertical-align: middle;
+}
+// Navy and black logos sink into the dark surface, so in the dark theme every logo gets a thin light outline that follows its shape. Bright logos barely change
+$logo-halo: rgb(255 255 255 / 0.5);
+@if $theme-dark {
+	img[src*="/img/logos-"],
+	img[src*="/img/college/"],
+	img[src*="/img/nfl/"] {
+		filter: drop-shadow(0 0 1px $logo-halo) drop-shadow(0 0 0.5px $logo-halo);
+	}
+}
+.ds-mark-text {
+	display: inline-grid;
+	place-items: center;
+	border-radius: var(--radius-sm);
+	background: var(--ds-mark, var(--ink-3));
+	color: var(--on-team);
+	font-weight: 700;
+	line-height: 1;
+}
+.ds-team {
+	display: inline-flex;
+	align-items: center;
+	vertical-align: middle;
+	gap: var(--space-2);
+	white-space: nowrap;
+}
+.ds-team-short {
+	display: none;
+}
+@media (max-width: 600px) {
+	.ds-team-full {
+		display: none;
+	}
+	.ds-team-short {
+		display: inline;
+	}
+}
+.ds-mark-sm {
+	width: 22px;
+	height: 22px;
+	font-size: 9px;
+}
+.ds-mark-md {
+	width: 32px;
+	height: 32px;
+	font-size: 11px;
+}
+.ds-mark-lg {
+	width: 56px;
+	height: 56px;
+	font-size: 16px;
+}
+.ds-mark-xl {
+	width: 76px;
+	height: 76px;
+	font-size: 20px;
+}
+.ds-mark-hero {
+	width: 136px;
+	height: 136px;
+	font-size: 34px;
+}
+// Compact modules: a module of a Composition narrower than 520px names teams by abbreviation, whatever the window width
+@container module (max-width: 519px) {
+	.ds-team-full {
+		display: none;
+	}
+	.ds-team-short {
+		display: inline;
+	}
+}

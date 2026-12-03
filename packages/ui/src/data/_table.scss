@@ -1,0 +1,233 @@
+// Tables
+// A table in one column of a panel's grid starts and ends at the column's edges, the way the panel's own text does, because only a table that spans the whole panel runs out to its edges
+.ds-column-table .ds-table :is(th, td):first-child {
+	padding-left: 0;
+}
+.ds-column-table .ds-table :is(th, td):last-child {
+	padding-right: 0;
+}
+// Positioned so hidden labels inside the table are clipped by the scroll area instead of widening the page
+.ds-table-wrap {
+	position: relative;
+	overflow-x: auto;
+	min-width: 0;
+}
+// The header row stays pinned over the rows scrolling under it
+.ds-table-scroll {
+	max-height: var(
+		--table-scroll-height,
+		max(320px, calc(100dvh - var(--topbar) - 160px))
+	);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+.ds-table-scroll thead th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+}
+.ds-table-scroll thead th:first-child {
+	z-index: 2;
+}
+.ds-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+}
+.ds-table th {
+	height: var(--row);
+	padding: 0 var(--space-2);
+	background: var(--surface);
+	border-bottom: var(--stroke-hairline) solid var(--line);
+	font-size: var(--text-sm);
+	font-weight: 400;
+	color: var(--ink-3);
+	text-align: right;
+	white-space: nowrap;
+}
+.ds-table th.ds-col-fill {
+	width: 100%;
+}
+.ds-table td {
+	height: var(--row);
+	padding: 0 var(--space-2);
+	background: var(--surface);
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	white-space: nowrap;
+}
+// Names and scores in a table read in ink like a sports page lists them, and show they open something only on hover; blue stays for real actions such as panel links
+.ds-table td a {
+	color: var(--ink);
+	text-decoration: none;
+}
+.ds-table td a:hover {
+	color: var(--accent);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+.ds-table-dense td {
+	height: var(--row-dense);
+}
+.ds-table :is(th, td):first-child {
+	position: sticky;
+	left: 0;
+	padding-left: var(--panel-pad);
+	text-align: left;
+}
+.ds-table :is(th, td):last-child {
+	padding-right: var(--panel-pad);
+}
+.ds-table :is(th, td).ds-left {
+	text-align: left;
+}
+.ds-table :is(th, td).ds-center {
+	text-align: center;
+}
+.ds-table th[aria-sort] {
+	color: var(--ink);
+	font-weight: 600;
+}
+// Cells keep an opaque background for the sticky first column, so tints are mixed into the surface rather than laid over it
+.ds-table tbody tr:hover td {
+	background: color-mix(in srgb, var(--ink) 3%, var(--surface));
+}
+.ds-table tr:is(.ds-subject, .ds-picked, .ds-selected) td {
+	background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+// Bars inside table cells share one width, so a column of ranges reads as a chart
+.ds-table td :is(.ds-range, .ds-meter, .ds-diverge, .ds-bullet) {
+	display: inline-block;
+	width: 120px;
+	margin-right: var(--space-3);
+	vertical-align: middle;
+}
+.ds-table td.ds-sorted {
+	font-weight: 600;
+}
+.ds-table tfoot td {
+	border-top: var(--stroke-hairline) solid var(--line);
+	font-weight: 600;
+}
+.ds-sort {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+}
+.ds-sort .ds-icon {
+	width: 12px;
+	height: 12px;
+}
+// A labelled line in a table of seeds, such as the playoff cutoff
+.ds-table tr.ds-cutoff td {
+	height: auto;
+	padding: var(--space-1) 0;
+	border: 0;
+}
+// Reorderable rows: a handle column, the line under the rows that count, and the row in hand
+.ds-table .ds-handle {
+	width: 1%;
+	padding-right: 0;
+}
+.ds-table td.ds-handle button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: var(--ink-3);
+	cursor: grab;
+	touch-action: none;
+}
+.ds-table td.ds-handle button:hover {
+	color: var(--accent);
+}
+.ds-table td.ds-handle button[aria-pressed="true"] {
+	background: var(--accent);
+	color: var(--surface);
+}
+.ds-table tr.ds-cut td {
+	border-bottom: var(--stroke-mark) solid var(--ink-3);
+}
+.ds-table tr.ds-dragging {
+	position: relative;
+	z-index: 1;
+}
+.ds-table tr.ds-dragging td {
+	background: var(--surface-sunken);
+	box-shadow: 0 1px 0 var(--line);
+}
+.ds-table tr.ds-dragging td.ds-handle button {
+	cursor: grabbing;
+}
+// Table cell roles
+.ds-table .ds-slot {
+	width: 1%;
+	padding-right: 0;
+	font-weight: 600;
+	color: var(--ink-2);
+}
+.ds-table td.ds-bar {
+	width: 34%;
+	min-width: 96px;
+}
+.ds-table td.ds-bar :is(.ds-range, .ds-meter) {
+	width: 100%;
+	margin: 0;
+}
+.ds-table td.ds-wrap {
+	min-width: 240px;
+	white-space: normal;
+}
+.ds-table td:has(.ds-sub) {
+	height: auto;
+	padding-top: var(--space-1);
+	padding-bottom: var(--space-1);
+}
+// Selectable and grouped rows
+.ds-table tr.ds-selectable {
+	cursor: pointer;
+}
+.ds-table tr.ds-selectable:hover td {
+	background: var(--surface-sunken);
+}
+.ds-table tr.ds-selectable:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: -2px;
+}
+// A group label belongs to the rows under it, so the hairline closes the group above and the label sits right on top of its rows
+.ds-table .ds-group-row th {
+	height: auto;
+	padding-top: var(--space-5);
+	padding-bottom: var(--space-2);
+	background: var(--surface);
+	border-bottom: 0;
+	font-size: var(--text-base);
+	font-weight: 600;
+	color: var(--ink);
+	text-align: left;
+}
+.ds-table tbody tr.ds-group-row:not(:first-child) th {
+	border-top: var(--stroke-hairline) solid var(--line-soft);
+}
+// Range in a table cell: bar then label, the label column right of a shared width
+.ds-table .ds-cell-range {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-3);
+}
+.ds-table .ds-cell-range .ds-range {
+	width: 96px;
+	margin: 0;
+}

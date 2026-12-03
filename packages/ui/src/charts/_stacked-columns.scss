@@ -1,0 +1,68 @@
+// stacked-columns
+$stackbar-height: 10px;
+$stackbar-reach: 3px;
+.ds-stackcol {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	min-width: 0;
+}
+.ds-chart .ds-stack-muted .ds-stack-seg {
+	fill-opacity: 0.5;
+}
+.ds-stack-tip-row {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--space-4);
+	font-variant-numeric: tabular-nums;
+}
+.ds-stack-tip-total {
+	justify-content: flex-end;
+	margin-top: var(--space-1);
+	padding-top: var(--space-1);
+	border-top: var(--stroke-hairline) solid var(--line);
+	color: var(--ink);
+	font-weight: 600;
+}
+.ds-stackbar {
+	position: relative;
+	display: block;
+	width: 100%;
+}
+.ds-stackbar-track {
+	position: relative;
+	display: block;
+	height: $stackbar-height;
+	overflow: hidden;
+	border-radius: var(--radius-sm);
+	background: var(--surface-strong);
+}
+.ds-stackbar-track > i {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	box-shadow: inset calc(-1 * var(--stroke-hairline)) 0 0 var(--surface);
+}
+.ds-stackbar-accent {
+	background: var(--accent);
+}
+.ds-stackbar-ink {
+	background: var(--ink-3);
+}
+.ds-stackbar-grey {
+	background: var(--ink-4);
+}
+.ds-stackbar-light {
+	background: var(--line);
+}
+.ds-stackbar-worse {
+	background: var(--worse);
+}
+.ds-stackbar > b {
+	position: absolute;
+	top: -$stackbar-reach;
+	bottom: -$stackbar-reach;
+	width: var(--stroke-mark);
+	margin-left: calc(var(--stroke-mark) / -2);
+	background: var(--ink);
+}

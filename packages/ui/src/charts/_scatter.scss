@@ -1,0 +1,14 @@
+// Chart dots that open a menu are buttons for the keyboard, and show where focus is with a ring
+.viz-dot {
+	outline: none;
+	cursor: pointer;
+}
+.viz-dot-focus {
+	fill: none;
+	stroke: var(--accent);
+	stroke-width: 2;
+	opacity: 0;
+}
+.viz-dot:focus-visible .viz-dot-focus {
+	opacity: 1;
+}

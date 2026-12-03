@@ -1,0 +1,15 @@
+// Grade segments: a grade from one to five as five filled or empty segments
+.ds-segments {
+	display: inline-flex;
+	gap: var(--space-1);
+	vertical-align: middle;
+}
+.ds-segments > i {
+	width: 26px;
+	height: 10px;
+	border-radius: var(--radius-sm);
+	background: var(--surface-strong);
+}
+.ds-segments > i.ds-segment-on {
+	background: var(--ink-3);
+}

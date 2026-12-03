@@ -1,0 +1,246 @@
+// Buttons and select
+.ds-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	height: var(--row);
+	padding: 0 var(--space-3);
+	border: var(--stroke-hairline) solid transparent;
+	border-radius: var(--radius-md);
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+	font-weight: 600;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.ds-btn-primary {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+.ds-btn-primary:hover {
+	background: var(--accent-strong);
+}
+.ds-btn-quiet {
+	background: none;
+	color: var(--ink-2);
+}
+.ds-btn-quiet:hover {
+	color: var(--accent);
+}
+.ds-btn:disabled {
+	cursor: default;
+	background: var(--surface-sunken);
+	border-color: transparent;
+	color: var(--ink-3);
+}
+// A quiet button has no fill, so a sunken fill on disabled would read as pressed; it only fades
+.ds-btn-quiet:disabled {
+	background: none;
+	color: var(--ink-4);
+}
+.ds-link {
+	padding: 0;
+	border: 0;
+	background: none;
+	font-size: var(--text-base);
+	font-weight: 600;
+	color: var(--accent);
+	cursor: pointer;
+}
+.ds-link:hover {
+	text-decoration: underline;
+}
+.ds-select {
+	height: var(--row);
+	padding: 0 var(--space-6) 0 var(--space-3);
+	border: var(--stroke-hairline) solid var(--line);
+	border-radius: var(--radius-md);
+	background-color: var(--surface);
+	color: var(--ink);
+	font-size: var(--text-base);
+}
+:is(
+	.ds-btn,
+	.ds-link,
+	.ds-select,
+	.ds-seg button,
+	.ds-tabs [role="tab"],
+	.ds-term button,
+	.ds-info button,
+	.ds-sort,
+	.ds-dialog-close,
+	.ds-menu-button,
+	.ds-handle button,
+	.notification-close-all,
+	.notification-settings,
+	.shell-icon-btn
+):focus-visible {
+	outline: var(--stroke-mark) solid var(--focus);
+	outline-offset: 2px;
+}
+.ds-icon-text .ds-icon {
+	color: var(--ink-3);
+}
+.ds-menu-item {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	padding: 6px var(--space-2);
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: none;
+	color: var(--ink);
+	font: inherit;
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+	font-weight: 400;
+	text-align: left;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.ds-menu-item:is(:hover, :focus-visible) {
+	outline: none;
+	background: var(--surface-sunken);
+	color: var(--ink);
+}
+.ds-menu-item .ds-icon {
+	color: var(--ink-3);
+}
+.ds-menu-check .ds-icon {
+	color: var(--ink);
+}
+.ds-menu-danger .ds-icon {
+	color: inherit;
+}
+// Search field
+.ds-search {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	margin: 0;
+	min-width: 220px;
+}
+.ds-search > .ds-icon {
+	position: absolute;
+	left: var(--space-2);
+	color: var(--ink-3);
+	pointer-events: none;
+}
+.ds-search > input {
+	width: 100%;
+	height: var(--row);
+	padding: 0 var(--space-3) 0 28px;
+	border: var(--stroke-hairline) solid var(--line);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+	color: var(--ink);
+	font-size: var(--text-base);
+}
+.ds-search > input::placeholder {
+	color: var(--ink-4);
+}
+.ds-search > input:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 1px;
+}
+// Number field
+.ds-field {
+	display: inline-flex;
+	align-self: flex-start;
+	width: max-content;
+	align-items: center;
+	height: var(--row);
+	border: var(--stroke-hairline) solid var(--line);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+	color: var(--ink);
+	font-size: var(--text-base);
+}
+.ds-field-focus {
+	outline: 2px solid var(--focus);
+	outline-offset: 1px;
+}
+.ds-field > input {
+	width: 7ch;
+	height: 100%;
+	padding: 0 var(--space-2);
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+}
+.ds-field > input:focus {
+	outline: none;
+}
+.ds-field > input:disabled {
+	color: var(--ink-3);
+}
+.ds-field-text {
+	flex: 1;
+	align-self: stretch;
+	width: auto;
+	min-width: 0;
+}
+.ds-field-text:focus-within {
+	outline: 2px solid var(--focus);
+	outline-offset: 1px;
+}
+.ds-field-text > input {
+	width: 100%;
+	text-align: left;
+}
+.ds-field-text > input::placeholder {
+	color: var(--ink-4);
+}
+.ds-field-prefix {
+	padding-left: var(--space-2);
+	color: var(--ink-3);
+}
+.ds-field-suffix {
+	padding-right: var(--space-2);
+	color: var(--ink-3);
+}
+.ds-field-step {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--row);
+	height: 100%;
+	border: 0;
+	background: transparent;
+	color: var(--ink-2);
+}
+.ds-field-step:hover:not(:disabled) {
+	color: var(--accent);
+}
+.ds-field-step:disabled {
+	color: var(--ink-4);
+}
+.ds-field-step:focus-visible {
+	outline: var(--stroke-mark) solid var(--focus);
+	outline-offset: -2px;
+}
+// Checkbox group
+.ds-checks {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2) var(--space-4);
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.ds-check {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	margin: 0;
+	font-size: var(--text-base);
+	color: var(--ink-2);
+	cursor: pointer;
+}
+.ds-check > input {
+	accent-color: var(--accent);
+}

@@ -1,0 +1,258 @@
+.ds-entity {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	padding: var(--panel-pad) var(--panel-pad) 0;
+	border-radius: var(--radius-lg);
+	background: var(--surface);
+}
+.ds-entity-media {
+	flex: none;
+}
+// A face in a table row
+.ds-avatar {
+	flex: none;
+	width: 40px;
+	height: 48px;
+	overflow: hidden;
+	border-radius: var(--radius-md);
+	background: var(--surface-sunken);
+}
+// A flat portrait is a cut-out bust, so it sits on the panel with no tile behind it
+.ds-portrait:has(.flat-face),
+.ds-avatar:has(.flat-face) {
+	background: none;
+}
+.ds-entity-id {
+	flex: 1 1 280px;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.ds-entity-context {
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+	color: var(--ink-3);
+}
+.ds-entity-context a {
+	color: inherit;
+}
+// Titles speak in the logo's voice, condensed, heavy and leaning, while figures stay upright so numbers read cleanly
+.ds-entity-title,
+.ds-pagehead-title {
+	margin: 0;
+	font-size: var(--text-4xl);
+	line-height: var(--leading-4xl);
+	font-weight: 800;
+	font-style: italic;
+	font-stretch: var(--display-stretch);
+	color: var(--ink);
+}
+.ds-entity-details {
+	margin: 0;
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	color: var(--ink-3);
+}
+.ds-entity-summary {
+	padding-top: var(--space-4);
+	border-top: var(--stroke-hairline) solid var(--line-soft);
+}
+.ds-entity-context {
+	margin-bottom: 2px;
+}
+// The header's figures sit a step under the title, split by hairlines like a broadcast stat bar, so the name leads and the figures read as one row
+.ds-entity-summary .ds-stats {
+	gap: var(--space-3) 0;
+}
+.ds-entity-summary .ds-stat {
+	padding-right: var(--space-6);
+}
+.ds-entity-summary .ds-stat + .ds-stat {
+	padding-left: var(--space-6);
+	border-left: var(--stroke-hairline) solid var(--line-soft);
+}
+.ds-entity-summary .ds-stat-note {
+	max-width: 32ch;
+}
+.ds-entity-summary .ds-stat-value {
+	font-size: var(--text-3xl);
+	line-height: var(--leading-3xl);
+}
+@media (max-width: 640px) {
+	.ds-entity-summary .ds-stats {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--space-4) var(--space-3);
+	}
+	.ds-entity-summary .ds-stat,
+	.ds-entity-summary .ds-stat + .ds-stat {
+		min-width: 0;
+		padding: 0;
+		border-left: 0;
+	}
+	.ds-entity-summary .ds-stat-value {
+		font-size: var(--text-xl);
+		line-height: var(--leading-xl);
+	}
+}
+.ds-entity .ds-tabs {
+	border-bottom: 0;
+}
+// Tabs close the header flush with its bottom edge, so a header without them keeps the panel's bottom padding
+.ds-entity:not(:has(.ds-tabs)) {
+	padding-bottom: var(--panel-pad);
+}
+.ds-entity-context {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+.ds-entity-context .ds-mark {
+	margin-right: var(--space-1);
+}
+// The team's color fills the identity band and stays out of the figures and tabs under it, so the page reads as the team's without every block wearing it
+.ds-entity-branded {
+	padding-top: 0;
+}
+.ds-entity-band {
+	--ink: #fff;
+	--ink-2: rgb(255 255 255 / 88%);
+	--ink-3: rgb(255 255 255 / 72%);
+	--ink-4: rgb(255 255 255 / 52%);
+	--accent: #fff;
+	position: relative;
+	isolation: isolate;
+	margin: 0 calc(-1 * var(--panel-pad));
+	padding: var(--space-5) var(--panel-pad) 0;
+	border-top: 4px solid var(--band-stripe);
+	border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+	background: var(--band);
+	color: var(--ink);
+}
+.ds-entity-watermark {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	overflow: hidden;
+	pointer-events: none;
+}
+.ds-entity-watermark > span {
+	position: absolute;
+	right: -0.04em;
+	bottom: -0.2em;
+	font-size: calc(var(--text-8xl) * 2.6);
+	line-height: 1;
+	font-weight: 800;
+	font-style: italic;
+	font-stretch: var(--display-stretch);
+	color: rgb(255 255 255 / 4%);
+	white-space: nowrap;
+}
+// Logos are drawn for light backgrounds, so on the dark band each one gets a thin white outline, like a sticker on a broadcast graphic
+.ds-entity-band .ds-entity-context img.ds-mark,
+.ds-entity-band .ds-entity-media > img.ds-mark {
+	filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff)
+		drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff);
+}
+.ds-entity-band .ds-entity-context {
+	font-weight: 600;
+	color: var(--ink-2);
+}
+.ds-entity-band .ds-entity-context .ds-muted {
+	font-weight: 400;
+	color: var(--ink-3);
+}
+.ds-entity-band .ds-portrait {
+	width: 128px;
+	height: 192px;
+	background: none;
+}
+.ds-entity-band .ds-entity-id {
+	gap: var(--space-2);
+	padding-bottom: var(--space-5);
+}
+.ds-entity-band .ds-btn-quiet {
+	color: var(--ink);
+}
+.ds-entity-band .ds-btn-quiet:hover {
+	color: var(--ink-2);
+}
+.ds-entity-band .ds-btn-primary {
+	background: var(--band-action);
+	color: var(--band-action-ink);
+}
+.ds-entity-band .ds-btn-primary:hover {
+	background: color-mix(in srgb, var(--band-action) 88%, #fff);
+}
+.ds-entity-band .ds-btn:disabled {
+	background: rgb(255 255 255 / 18%);
+	color: var(--ink-3);
+}
+.ds-entity-band a {
+	color: inherit;
+}
+// Pickers on the band read as part of it, a quiet outline with white text, and the open list keeps the page's own ink
+.ds-entity-band .ds-select {
+	border-color: rgb(255 255 255 / 32%);
+	background-color: rgb(0 0 0 / 14%);
+	color: var(--ink);
+	font-weight: 500;
+}
+.ds-entity-band .ds-select:hover {
+	border-color: rgb(255 255 255 / 56%);
+}
+.ds-entity-band .ds-select option {
+	color: #12161c;
+}
+.ds-entity-branded .ds-entity-summary {
+	padding-top: 0;
+	border-top: 0;
+}
+@media (min-width: 641px) {
+	.ds-entity-band
+		.ds-entity-top:has(> .ds-entity-media .ds-portrait)
+		> .ds-entity-media {
+		margin-bottom: 0;
+	}
+	.ds-entity-band
+		.ds-entity-top:has(> .ds-entity-media .ds-portrait)
+		> .ds-entity-id {
+		gap: var(--space-2);
+		padding-bottom: var(--space-5);
+	}
+}
+@media (max-width: 640px) {
+	.ds-entity-band .ds-portrait {
+		width: 80px;
+		height: 120px;
+	}
+	.ds-entity-band .ds-entity-actions {
+		flex-basis: 100%;
+		margin: 0 0 var(--space-4);
+	}
+	.ds-entity-watermark > span {
+		font-size: var(--text-8xl);
+	}
+}
+// A portrait stands on the summary's hairline like a player on the sideline, with the name set at the same baseline beside it and the actions at the top
+@media (min-width: 641px) {
+	.ds-entity-top:has(> .ds-entity-media .ds-portrait) {
+		align-items: flex-end;
+	}
+	.ds-entity-top:has(> .ds-entity-media .ds-portrait) > .ds-entity-media {
+		margin-bottom: calc(-1 * var(--space-4));
+	}
+	.ds-entity-top:has(> .ds-entity-media .ds-portrait) > .ds-entity-id {
+		gap: var(--space-1);
+		padding-bottom: var(--space-2);
+	}
+	.ds-entity-top:has(> .ds-entity-media .ds-portrait) > .ds-entity-actions {
+		align-self: flex-start;
+	}
+	.ds-entity-top:has(> .ds-entity-media .ds-portrait) .ds-entity-title {
+		font-size: var(--text-6xl);
+		line-height: var(--leading-6xl);
+	}
+}
