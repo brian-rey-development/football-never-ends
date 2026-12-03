@@ -1,0 +1,368 @@
+import { PHASE, NO_LOTTERY_DRAFT_TYPES } from "../../common/constants.ts";
+import { idb } from "../db/idb.ts";
+import g from "../util/g.ts";
+import type {
+	DraftType,
+	GameAttributesLeague,
+} from "../../common/types/gameAttributes.ts";
+import type {
+	DraftLotteryResult,
+	DraftPickWithoutKey,
+} from "../../common/types/draft.ts";
+import type { TeamFiltered } from "../../common/types/team.ts";
+import { defineView } from "../util/defineView.ts";
+import {
+	getNumToPick,
+	NotEnoughTeamsError,
+	type GenOrderResult,
+} from "../core/draft/genOrder.ts";
+import { groupByUnique, orderBy, assertDefined } from "../../common/utils.ts";
+import { getDraftLotteryProbs } from "../core/draft/draftLottery.ts";
+import type { RouteParams } from "@fne/contract";
+import { validateSeason } from "../util/processInputs.ts";
+import genOrder from "../core/draft/genOrder.ts";
+import { getFormattedAll } from "../core/team/getFormatted.ts";
+
+const processInputs = (params: RouteParams<"draftLottery">) => {
+	const season = validateSeason(params.season);
+	return {
+		season,
+	};
+};
+
+const filterDraftPicks = (
+	draftPicks: DraftPickWithoutKey[],
+	draftLotteryResult: DraftLotteryResult<boolean> | undefined,
+) => {
+	// Football has no lottery panel, so its order keeps the lottery picks in place
+	const numLotteryPicks = 0;
+	return orderBy(
+		draftPicks.filter((dp) => {
+			// Remove any lottery picks
+			if (dp.round === 1 && dp.pick <= numLotteryPicks) {
+				return false;
+			}
+			return true;
+		}),
+		["round", "pick"],
+	);
+};
+
+export default defineView({
+	id: "draftLottery",
+	processInputs,
+	load: async ({
+		inputs: { season },
+		updateEvents,
+		prevInputs,
+	}): Promise<
+		| ({
+				challengeWarning: boolean;
+				notEnoughTeams: boolean;
+				colaOptOutAvailable: boolean;
+				colaOptOutStatus: boolean;
+				colaTable:
+					| TeamFiltered<
+							[
+								"tid",
+								"abbrev",
+								"name",
+								"region",
+								"draftLottery",
+								"imgURL",
+								"imgURLSmall",
+							]
+					  >[]
+					| undefined;
+				draftPicks: DraftPickWithoutKey[] | undefined;
+				draftType?: DraftType | "dummy";
+				dpidsAvailableToTrade: Set<number | undefined>;
+				numToPick: number;
+				draftLotteryResult:
+					| DraftLotteryResult<true>
+					| DraftLotteryResult<false>
+					| undefined;
+				rigged: GameAttributesLeague["riggedLottery"];
+				season: number;
+				showExpansionTeamMessage: boolean;
+				teams: Record<
+					string,
+					TeamFiltered<
+						["tid"],
+						[
+							"won",
+							"lost",
+							"tied",
+							"otl",
+							"pts",
+							"abbrev",
+							"imgURL",
+							"imgURLSmall",
+						],
+						undefined,
+						number
+					>
+				>;
+				type: "completed" | "projected" | "readyToRun";
+				usePts: boolean;
+		  } & ReturnType<typeof getDraftLotteryProbs>)
+		| undefined
+	> => {
+		if (
+			updateEvents.has("firstRun") ||
+			updateEvents.has("newPhase") ||
+			updateEvents.has("draftLottery") ||
+			season !== prevInputs?.season ||
+			(season === g.get("season") &&
+				(updateEvents.has("gameSim") ||
+					updateEvents.has("gameAttributes") ||
+					updateEvents.has("playerMovement")))
+		) {
+			let showExpansionTeamMessage = false;
+			if (season === g.get("season")) {
+				const teams = await idb.cache.teams.getAll();
+				for (const t of teams) {
+					if (
+						t.firstSeasonAfterExpansion !== undefined &&
+						t.firstSeasonAfterExpansion - 1 === g.get("season")
+					) {
+						showExpansionTeamMessage = true;
+						break;
+					}
+				}
+			}
+
+			const seasonDraftPicks = await idb.cache.draftPicks.indexGetAll(
+				"draftPicksBySeason",
+				season,
+			);
+
+			const dpidsAvailableToTrade = new Set(
+				seasonDraftPicks.map((dp) => dp.dpid),
+			);
+
+			const teams = groupByUnique(
+				await getFormattedAll({
+					attrs: ["tid"],
+					seasonAttrs: [
+						"won",
+						"lost",
+						"tied",
+						"otl",
+						"pts",
+						"abbrev",
+						"imgURL",
+						"imgURLSmall",
+					],
+					season,
+				}),
+				"tid",
+			);
+
+			const pointsFormula = g.get("pointsFormula", season);
+			const usePts = pointsFormula !== "";
+
+			let colaTable;
+			if (g.get("draftType") === "cola" && season === g.get("season")) {
+				colaTable = await getFormattedAll({
+					attrs: [
+						"tid",
+						"abbrev",
+						"name",
+						"region",
+						"imgURL",
+						"imgURLSmall",
+						"draftLottery",
+					],
+					active: true,
+				});
+			}
+
+			// View completed draft lottery
+			if (
+				season < g.get("season") ||
+				(season === g.get("season") && g.get("phase") >= PHASE.DRAFT_LOTTERY)
+			) {
+				const draftLotteryResult =
+					await idb.merged.draftLotteryResults.get(season);
+
+				let draftPicks;
+				if (season === g.get("season") && g.get("phase") === PHASE.DRAFT) {
+					// Draft is in progress, so show upcoming picks as well as made picks
+					const drafted = (
+						await idb.cache.players.indexGetAll("playersByTid", [0, Infinity])
+					)
+						.filter((p) => p.draft.year === g.get("season"))
+						.map((p) => {
+							return {
+								tid: p.draft.tid,
+								originalTid: p.draft.originalTid,
+								round: p.draft.round,
+								pick: p.draft.pick,
+								season: p.draft.year,
+							};
+						});
+
+					draftPicks = filterDraftPicks(
+						[...seasonDraftPicks, ...drafted],
+						draftLotteryResult,
+					);
+				}
+
+				// If season === g.get("season") && g.get("phase") === PHASE.DRAFT_LOTTERY, this will be undefined if the lottery is not done yet
+				if (draftLotteryResult || g.get("phase") > PHASE.DRAFT_LOTTERY) {
+					let draftType: DraftLotteryResult["draftType"] | undefined;
+					let rigged: GameAttributesLeague["riggedLottery"];
+
+					if (draftLotteryResult) {
+						draftType = draftLotteryResult.draftType ?? "nba1994";
+						rigged = draftLotteryResult.rigged;
+					}
+
+					const numToPick = getNumToPick(
+						draftType,
+						draftLotteryResult ? draftLotteryResult.result.length : 14,
+					);
+
+					const { tooSlow, probs } = getDraftLotteryProbs(
+						draftLotteryResult,
+						draftType,
+						numToPick,
+					);
+
+					return {
+						dpidsAvailableToTrade,
+						draftPicks,
+						draftType,
+						numToPick,
+						draftLotteryResult,
+						probs,
+						rigged,
+						season,
+						showExpansionTeamMessage,
+						teams,
+						tooSlow,
+						type: "completed",
+						usePts,
+						challengeWarning: false,
+						notEnoughTeams: false,
+						colaOptOutAvailable: false,
+						colaOptOutStatus: false,
+						colaTable,
+					};
+				}
+
+				if (season < g.get("season")) {
+					// Maybe there was no draft lottery done, or it was deleted from the database
+					return {
+						dpidsAvailableToTrade,
+						draftPicks: undefined,
+						draftType: "noLottery",
+						numToPick: 0,
+						draftLotteryResult: undefined,
+						rigged: undefined,
+						season,
+						showExpansionTeamMessage,
+						teams,
+						tooSlow: false,
+						type: "completed",
+						usePts,
+						challengeWarning: false,
+						notEnoughTeams: false,
+						colaOptOutAvailable: false,
+						colaOptOutStatus: false,
+						colaTable,
+					};
+				}
+			}
+
+			// View projected draft lottery for this season
+			let draftLotteryResult;
+			let draftPicks;
+			try {
+				const result = (await genOrder(
+					true,
+				)) as unknown as GenOrderResult<false>; // genOrder(true) is typed as the union of both result shapes
+				draftLotteryResult = result.draftLotteryResult;
+				draftPicks = result.draftPicks;
+			} catch (error) {
+				console.log(error);
+				if (!(error instanceof NotEnoughTeamsError)) {
+					throw error;
+				}
+			}
+
+			if (draftLotteryResult) {
+				for (const pick of draftLotteryResult.result) {
+					pick.pick = undefined;
+				}
+			}
+
+			const type =
+				season === g.get("season") && g.get("phase") === PHASE.DRAFT_LOTTERY
+					? "readyToRun"
+					: "projected";
+
+			const draftType = draftLotteryResult
+				? draftLotteryResult.draftType
+				: "noLottery";
+
+			if (draftPicks) {
+				draftPicks = filterDraftPicks(draftPicks, draftLotteryResult);
+			}
+
+			const userTid = g.get("userTid");
+
+			let colaOptOutAvailable = false;
+			let colaOptOutStatus = false;
+			if (draftType === "cola" && draftLotteryResult) {
+				const t = await idb.cache.teams.get(userTid);
+				assertDefined(t);
+				colaOptOutStatus =
+					t.draftLottery?.type === "cola" ? !!t.draftLottery.optOut : false;
+
+				// Opt out is available if user has their own lottery pick
+				colaOptOutAvailable = draftLotteryResult.result.some(
+					(row) => row.tid === userTid && row.originalTid === userTid,
+				);
+			}
+
+			const numToPick = getNumToPick(
+				draftType,
+				draftLotteryResult ? draftLotteryResult.result.length : 14,
+			);
+
+			const { tooSlow, probs } = getDraftLotteryProbs(
+				draftLotteryResult,
+				draftType,
+				numToPick,
+			);
+
+			return {
+				challengeWarning:
+					!draftLotteryResult &&
+					g.get("challengeNoDraftPicks") &&
+					g.get("userTids").length > 0,
+				notEnoughTeams:
+					!draftLotteryResult &&
+					!NO_LOTTERY_DRAFT_TYPES.has(g.get("draftType")),
+				dpidsAvailableToTrade,
+				draftPicks,
+				draftType,
+				numToPick,
+				draftLotteryResult,
+				rigged: g.get("riggedLottery"),
+				probs,
+				season,
+				showExpansionTeamMessage,
+				teams,
+				tooSlow,
+				type,
+				usePts,
+				colaOptOutAvailable,
+				colaOptOutStatus,
+				colaTable,
+			};
+		}
+	},
+});

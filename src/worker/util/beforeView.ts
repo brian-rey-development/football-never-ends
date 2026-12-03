@@ -1,0 +1,223 @@
+import Cache from "../db/Cache.ts";
+import connectLeague from "../db/connectLeague.ts";
+import { idb } from "../db/idb.ts";
+import g from "./g.ts";
+import helpers from "./helpers.ts";
+import local from "./local.ts";
+import { toUI } from "./toUI.ts";
+import updatePhase from "./updatePhase.ts";
+import updatePlayMenu from "./updatePlayMenu.ts";
+import updateStatus from "./updateStatus.ts";
+import updateUnreadMessages from "./updateUnreadMessages.ts";
+import type { Conditions } from "../../common/types/env.ts";
+import type { League } from "../../common/types/league.ts";
+import college from "../core/college/index.ts";
+import {
+	ERROR_MESSAGE_ONE_TAB,
+	ERROR_MESSAGE_LEAGUE_NOT_FOUND,
+} from "../../common/constants.ts";
+import { env } from "./env.ts";
+import { initUILocalGames } from "./initUILocalGames.ts";
+import { close } from "../core/league/close.ts";
+import { stopAndSave } from "../core/league/close.ts";
+import loadGameAttributes from "../core/league/loadGameAttributes.ts";
+import { loadUserScoutingLevel } from "../core/scouting/estimate/levels.ts";
+
+// ReturnType rather than number because bbgm-rosters type checks this with Node types
+let heartbeatIntervalID: ReturnType<typeof setInterval>;
+
+// Heartbeat stuff would be better inside a single transaction, but Firefox doesn't like that.
+
+const getLeague = async (lid: number) => {
+	// Make sure this league exists before proceeding
+	const l = await idb.meta.get("leagues", lid);
+
+	if (l === undefined) {
+		throw new Error(ERROR_MESSAGE_LEAGUE_NOT_FOUND);
+	}
+
+	return l;
+};
+
+const runHeartbeat = async (l: League) => {
+	l.heartbeatID = env.heartbeatID;
+	l.heartbeatTimestamp = Date.now();
+	await idb.meta.put("leagues", l);
+};
+
+const stopHeartbeat = () => {
+	clearInterval(heartbeatIntervalID);
+};
+
+const startHeartbeat = async (l: Awaited<ReturnType<typeof getLeague>>) => {
+	await runHeartbeat(l);
+
+	// Started right away rather than after a delay, so there's no pending timer that stopHeartbeat can't clear
+	stopHeartbeat();
+	const lid = l.lid;
+	heartbeatIntervalID = setInterval(async () => {
+		const l2 = await getLeague(lid);
+		await runHeartbeat(l2);
+	}, 1000);
+};
+
+// Check if loaded in another tab
+const checkHeartbeat = async (lid: number) => {
+	const l = await getLeague(lid);
+	const { heartbeatID, heartbeatTimestamp } = l;
+
+	if (heartbeatID === undefined || heartbeatTimestamp === undefined) {
+		await startHeartbeat(l);
+		return;
+	}
+
+	// If this is the same active tab (like on ctrl+R), no problem
+	if (env.heartbeatID === heartbeatID) {
+		await startHeartbeat(l);
+		return;
+	}
+
+	// Difference between now and stored heartbeat in milliseconds
+	const diff = Date.now() - heartbeatTimestamp;
+
+	// If diff is greater than 5 seconds, assume other tab was closed
+	if (diff > 5 * 1000) {
+		await startHeartbeat(l);
+		return;
+	}
+
+	throw new Error(ERROR_MESSAGE_ONE_TAB);
+};
+
+// beforeLeague runs when the user switches leagues (including the initial league selection).
+let loadingNewLid;
+export const beforeLeague = async (newLid: number, conditions?: Conditions) => {
+	// Make sure league template FOR THE CURRENT LEAGUE is showing
+	loadingNewLid = newLid;
+	const switchingDatabaseLid = newLid !== g.get("lid");
+
+	if (switchingDatabaseLid) {
+		await close();
+	}
+
+	if (loadingNewLid !== newLid) {
+		return;
+	}
+
+	// Check after every async action
+	// If this is a Web Worker, only one tab of a league can be open at a time
+
+	if (!env.useSharedWorker) {
+		stopHeartbeat();
+		await checkHeartbeat(newLid);
+	}
+
+	if (loadingNewLid !== newLid) {
+		return;
+	}
+
+	if (switchingDatabaseLid) {
+		// Clear old game attributes from g, just to be sure
+		helpers.resetG();
+		await toUI("resetLeague", []);
+
+		if (loadingNewLid !== newLid) {
+			return;
+		}
+
+		// Confirm league exists before proceeding
+		await getLeague(newLid);
+		const leagueDB = await connectLeague(newLid);
+
+		// Check before assigning idb.league, otherwise a slow connection to a league the user already navigated away from (like if it needed a slow upgrade) would replace the connection to the league they are actually viewing
+		if (loadingNewLid !== newLid) {
+			leagueDB.close();
+			return;
+		}
+
+		idb.league = leagueDB;
+
+		// Do this after connecting to league, in case there is an error during connection, the lid will still be in sync between worker and ui
+		g.setWithoutSavingToDB("lid", newLid);
+
+		// Reuse existing cache, if it was just created while generating a new league
+		if (!idb.cache || !idb.cache.newLeague || switchingDatabaseLid) {
+			if (idb.cache) {
+				idb.cache.stopAutoFlush();
+			}
+
+			idb.cache = new Cache();
+
+			try {
+				await idb.cache.fill();
+			} catch (error) {
+				// idb.cache.fill will throw an error in some situations, like if season is not in the database ("Undefined season"). In that case, we want to unset lid so the UI knows we are not in a league, otherwise it messes with error handling (see lid check in runBeforeLeague)
+				Reflect.set(g, "lid", undefined);
+
+				throw error;
+			}
+
+			idb.cache.startAutoFlush();
+
+			if (loadingNewLid !== newLid) {
+				return;
+			}
+		} else if (idb.cache && idb.cache.newLeague) {
+			idb.cache.newLeague = false;
+		}
+	}
+
+	await loadGameAttributes();
+	await loadUserScoutingLevel();
+	await initUILocalGames();
+
+	if (loadingNewLid !== newLid) {
+		return;
+	}
+
+	local.leagueLoaded = true;
+	college.onLeagueOpen();
+
+	await updateStatus();
+	if (loadingNewLid !== newLid) {
+		return;
+	}
+	updatePhase(conditions);
+	if (loadingNewLid !== newLid) {
+		return;
+	}
+	await updatePlayMenu();
+	if (loadingNewLid !== newLid) {
+		return;
+	}
+	await updateUnreadMessages();
+	if (loadingNewLid !== newLid) {
+		return;
+	}
+
+	// If this is a Shared Worker, only one league can be open at a time
+	if (env.useSharedWorker) {
+		toUI("newLid", [g.get("lid")]);
+	}
+};
+
+// beforeNonLeague runs when the user clicks a link back to the dashboard while in a league. beforeNonLeagueRunning is to handle extra realtimeUpdate request triggered by stopping gameSim in league.disconnect
+let beforeNonLeagueRunning = false;
+export const beforeNonLeague = async (conditions: Conditions) => {
+	if (!beforeNonLeagueRunning) {
+		try {
+			beforeNonLeagueRunning = true;
+			await stopAndSave();
+			await toUI("resetLeague", [], conditions);
+
+			if (!env.useSharedWorker) {
+				stopHeartbeat();
+			}
+
+			beforeNonLeagueRunning = false;
+		} catch (error) {
+			beforeNonLeagueRunning = false;
+			throw error;
+		}
+	}
+};

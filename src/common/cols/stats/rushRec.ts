@@ -1,0 +1,27 @@
+import { type ColTable, HIGH_FIRST } from "../types.ts";
+
+export const rushRecStatCols = {
+	"stat:rus": { ...HIGH_FIRST, title: "Rush" },
+	"stat:rusYds": { ...HIGH_FIRST, title: "Yds" },
+	"stat:rusTD": { ...HIGH_FIRST, title: "TD" },
+	"stat:rusLng": { ...HIGH_FIRST, title: "Lng" },
+	"stat:tgt": { ...HIGH_FIRST, title: "Tgt" },
+	"stat:rec": { ...HIGH_FIRST, title: "Rec" },
+	"stat:recYds": { ...HIGH_FIRST, title: "Yds" },
+	"stat:recTD": { ...HIGH_FIRST, title: "TD" },
+	"stat:recLng": { ...HIGH_FIRST, title: "Lng" },
+	"stat:allTD": { ...HIGH_FIRST, title: "AllTD" },
+	"stat:rusYdsPerAtt": { ...HIGH_FIRST, title: "Y/A" },
+	"stat:rusYdsPerGame": { ...HIGH_FIRST, title: "Y/G" },
+	"stat:rusPerGame": { ...HIGH_FIRST, title: "A/G" },
+	"stat:recYdsPerRec": { ...HIGH_FIRST, title: "Y/R" },
+	"stat:recPerGame": { ...HIGH_FIRST, title: "R/G" },
+	"stat:recYdsPerGame": { ...HIGH_FIRST, title: "Y/G" },
+	"stat:recCatchPct": { ...HIGH_FIRST, title: "Ctch%" },
+	"stat:touches": { ...HIGH_FIRST, title: "Tch" },
+	"stat:ydsPerTouch": { ...HIGH_FIRST, title: "Y/Tch" },
+	"stat:ydsFromScrimmage": { ...HIGH_FIRST, title: "YScm" },
+	"stat:rusRecTD": { ...HIGH_FIRST, title: "RRTD" },
+	"stat:allPurposeYds": { ...HIGH_FIRST, title: "APY" },
+	"stat:totTD": { ...HIGH_FIRST, title: "TD" },
+} as const satisfies ColTable;

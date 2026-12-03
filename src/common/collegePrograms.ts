@@ -1,0 +1,196 @@
+export type ProgramSeed = {
+	name: string;
+	abbrev: string;
+	conference: string;
+	division: string;
+	state: string;
+	// The key in the default college list, when it is not the name
+	weightName?: string;
+};
+
+const members = (
+	conference: string,
+	division: string,
+	rows: [name: string, abbrev: string, state: string][],
+): ProgramSeed[] =>
+	rows.map(([name, abbrev, state]) => ({
+		name,
+		abbrev,
+		conference,
+		division,
+		state,
+	}));
+
+// The 130 names of tools/colleges-football.js. Independents sit in the nearest conference, because the schedule needs every program in a division.
+export const PROGRAMS: readonly ProgramSeed[] = [
+	...members("ACC", "North", [
+		["Boston College", "BC", "Massachusetts"],
+		["Syracuse", "SYR", "New York"],
+		["Pittsburgh", "PITT", "Pennsylvania"],
+		["Louisville", "LOU", "Kentucky"],
+		["Virginia", "UVA", "Virginia"],
+		["Virginia Tech", "VT", "Virginia"],
+		["Notre Dame", "ND", "Indiana"],
+	]),
+	...members("ACC", "South", [
+		["Clemson", "CLEM", "South Carolina"],
+		["Florida State", "FSU", "Florida"],
+		["Miami (FL)", "MIA", "Florida"],
+		["Georgia Tech", "GT", "Georgia"],
+		["Duke", "DUKE", "North Carolina"],
+		["North Carolina", "UNC", "North Carolina"],
+		["North Carolina State", "NCST", "North Carolina"],
+		["Wake Forest", "WAKE", "North Carolina"],
+	]),
+	...members("American", "East", [
+		["Cincinnati", "CIN", "Ohio"],
+		["Connecticut", "CONN", "Connecticut"],
+		["East Carolina", "ECU", "North Carolina"],
+		["Temple", "TEM", "Pennsylvania"],
+		["UCF", "UCF", "Florida"],
+		["South Florida", "USF", "Florida"],
+		["Army", "ARMY", "New York"],
+	]),
+	...members("American", "West", [
+		["Houston", "HOU", "Texas"],
+		["Memphis", "MEM", "Tennessee"],
+		["Navy", "NAVY", "Maryland"],
+		["SMU", "SMU", "Texas"],
+		["Tulane", "TULN", "Louisiana"],
+		["Tulsa", "TLSA", "Oklahoma"],
+	]),
+	...members("Big 12", "North", [
+		["Kansas", "KU", "Kansas"],
+		["Kansas State", "KSU", "Kansas"],
+		["Iowa State", "ISU", "Iowa"],
+		["West Virginia", "WVU", "West Virginia"],
+		["Oklahoma", "OU", "Oklahoma"],
+		["Oklahoma State", "OKST", "Oklahoma"],
+	]),
+	...members("Big 12", "South", [
+		["Texas", "TEX", "Texas"],
+		["Texas Tech", "TTU", "Texas"],
+		["Baylor", "BAY", "Texas"],
+		["TCU", "TCU", "Texas"],
+		["Brigham Young", "BYU", "Utah"],
+	]),
+	...members("Big Ten", "East", [
+		["Ohio State", "OSU", "Ohio"],
+		["Penn State", "PSU", "Pennsylvania"],
+		["Michigan", "MICH", "Michigan"],
+		["Indiana", "IND", "Indiana"],
+		["Michigan State", "MSU", "Michigan"],
+		["Maryland", "MD", "Maryland"],
+		["Rutgers", "RUTG", "New Jersey"],
+	]),
+	...members("Big Ten", "West", [
+		["Minnesota", "MINN", "Minnesota"],
+		["Wisconsin", "WIS", "Wisconsin"],
+		["Iowa", "IOWA", "Iowa"],
+		["Illinois", "ILL", "Illinois"],
+		["Nebraska", "NEB", "Nebraska"],
+		["Purdue", "PUR", "Indiana"],
+		["Northwestern", "NW", "Illinois"],
+	]),
+	...members("Conference USA", "East", [
+		["Florida Atlantic", "FAU", "Florida"],
+		["Western Kentucky", "WKU", "Kentucky"],
+		["Marshall", "MRSH", "West Virginia"],
+		["Charlotte", "CLT", "North Carolina"],
+		["Florida International", "FIU", "Florida"],
+		["Middle Tennessee", "MTSU", "Tennessee"],
+		["Old Dominion", "ODU", "Virginia"],
+	]),
+	...members("Conference USA", "West", [
+		["Louisiana Tech", "LT", "Louisiana"],
+		["UAB", "UAB", "Alabama"],
+		["Southern Miss", "USM", "Mississippi"],
+		["North Texas", "UNT", "Texas"],
+		["UTSA", "UTSA", "Texas"],
+		["Rice", "RICE", "Texas"],
+		["UTEP", "UTEP", "Texas"],
+	]),
+	...members("MAC", "East", [
+		["Miami (OH)", "MOH", "Ohio"],
+		["Buffalo", "BUFF", "New York"],
+		["Kent State", "KENT", "Ohio"],
+		["Ohio", "OHIO", "Ohio"],
+		["Bowling Green", "BGSU", "Ohio"],
+		["Akron", "AKR", "Ohio"],
+		["Massachusetts", "MASS", "Massachusetts"],
+	]),
+	...members("MAC", "West", [
+		["Central Michigan", "CMU", "Michigan"],
+		["Western Michigan", "WMU", "Michigan"],
+		["Ball State", "BALL", "Indiana"],
+		["Northern Illinois", "NIU", "Illinois"],
+		["Toledo", "TOL", "Ohio"],
+		["Eastern Michigan", "EMU", "Michigan"],
+	]),
+	...members("Mountain West", "East", [
+		["Boise State", "BSU", "Idaho"],
+		["Air Force", "AF", "Colorado"],
+		["Utah State", "USU", "Utah"],
+		["Wyoming", "WYO", "Wyoming"],
+		["Colorado State", "CSU", "Colorado"],
+		["New Mexico", "UNM", "New Mexico"],
+	]),
+	...members("Mountain West", "West", [
+		["San Diego State", "SDSU", "California"],
+		["Hawaii", "HAW", "Hawaii"],
+		["Nevada", "NEV", "Nevada"],
+		["San Jose State", "SJSU", "California"],
+		["Fresno State", "FRES", "California"],
+		["UNLV", "UNLV", "Nevada"],
+	]),
+	...members("Pac-12", "North", [
+		["Oregon", "ORE", "Oregon"],
+		["California", "CAL", "California"],
+		["Washington", "WASH", "Washington"],
+		["Oregon State", "ORST", "Oregon"],
+		["Washington State", "WSU", "Washington"],
+		["Stanford", "STAN", "California"],
+	]),
+	...members("Pac-12", "South", [
+		["Utah", "UTAH", "Utah"],
+		["USC", "USC", "California"],
+		["Arizona State", "ASU", "Arizona"],
+		["UCLA", "UCLA", "California"],
+		["Colorado", "COLO", "Colorado"],
+		["Arizona", "ARIZ", "Arizona"],
+	]),
+	...members("SEC", "East", [
+		["Georgia", "UGA", "Georgia"],
+		["Florida", "FLA", "Florida"],
+		["Tennessee", "TENN", "Tennessee"],
+		["Kentucky", "UK", "Kentucky"],
+		["Missouri", "MIZ", "Missouri"],
+		["South Carolina", "SC", "South Carolina"],
+		["Vanderbilt", "VAN", "Tennessee"],
+	]),
+	...members("SEC", "West", [
+		["LSU", "LSU", "Louisiana"],
+		["Alabama", "ALA", "Alabama"],
+		["Auburn", "AUB", "Alabama"],
+		["Texas A&M", "TAMU", "Texas"],
+		["Mississippi State", "MSST", "Mississippi"],
+		["Ole Miss", "MISS", "Mississippi"],
+		["Arkansas", "ARK", "Arkansas"],
+	]),
+	...members("Sun Belt", "East", [
+		["Appalachian State", "APP", "North Carolina"],
+		["Georgia Southern", "GASO", "Georgia"],
+		["Georgia State", "GAST", "Georgia"],
+		["Troy", "TROY", "Alabama"],
+		["Coastal Carolina", "CCU", "South Carolina"],
+		["Liberty", "LIB", "Virginia"],
+	]),
+	...members("Sun Belt", "West", [
+		["Louisiana-Lafayette", "ULL", "Louisiana"],
+		["Arkansas State", "ARST", "Arkansas"],
+		["Louisiana-Monroe", "ULM", "Louisiana"],
+		["Texas State", "TXST", "Texas"],
+		["South Alabama", "USA", "Alabama"],
+		["New Mexico State", "NMSU", "New Mexico"],
+	]),
+];

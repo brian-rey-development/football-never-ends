@@ -1,0 +1,178 @@
+import { idb } from "../db/idb.ts";
+import g from "../util/g.ts";
+import helpers from "../util/helpers.ts";
+import type { ByConf } from "../../common/types/playoffs.ts";
+import type { PlayerStatType } from "../../common/types/playerFormat.ts";
+import { defineView } from "../util/defineView.ts";
+import { getPlayoffsByConf } from "../core/season/getPlayoffsByConf.ts";
+import { processDraftPicks } from "./draftPicks.ts";
+import getWinner from "../../common/getWinner.ts";
+import formatScoreWithShootout from "../../common/formatScoreWithShootout.ts";
+import { formatPlayersWatchList } from "./watchList.ts";
+import { flaggedCollegeRows } from "./collegeFlagged.ts";
+import { getTeamInfoBySeason } from "../util/getTeamInfoBySeason.ts";
+import type { NoteInfo } from "../../common/noteInfo.ts";
+import type { RouteParams } from "@fne/contract";
+import hasTies from "../core/season/hasTies.ts";
+import evaluatePointsFormula from "../core/team/evaluatePointsFormula.ts";
+import ptsPct from "../core/team/ptsPct.ts";
+
+const processInputs = (params: RouteParams<"notes">) => {
+	const type: NoteInfo["type"] =
+		params.type === "draftPick" ||
+		params.type === "game" ||
+		params.type === "player" ||
+		params.type === "teamSeason"
+			? params.type
+			: "player";
+	return {
+		type,
+	};
+};
+
+export default defineView({
+	id: "notes",
+	processInputs,
+	load: async ({ inputs: { type }, updateEvents, prevInputs }) => {
+		if (
+			updateEvents.has("firstRun") ||
+			updateEvents.has("notes") ||
+			type !== prevInputs?.type
+		) {
+			if (type === "draftPick") {
+				const draftPicksRaw = await idb.merged.draftPicks.getAll({
+					note: true,
+				});
+
+				const draftPicks = await processDraftPicks(draftPicksRaw);
+
+				return {
+					type,
+					draftPicks,
+				};
+			} else if (type === "game") {
+				const gamesRaw = await idb.merged.games.getAll({ note: true });
+
+				const teamInfoCache: Record<string, { abbrev: string } | undefined> =
+					{};
+				const getTeamInfo = async (tid: number, season: number) => {
+					const key = `${season}_${tid}`;
+					if (Object.hasOwn(teamInfoCache, key)) {
+						return teamInfoCache[key];
+					}
+
+					const info = await getTeamInfoBySeason(tid, season);
+					teamInfoCache[key] = info;
+					return info;
+				};
+
+				const games = [];
+				for (const game of gamesRaw) {
+					const home = await getTeamInfo(game.teams[0].tid, game.season);
+					const away = await getTeamInfo(game.teams[1].tid, game.season);
+
+					const winner = getWinner(game.teams);
+
+					games.push({
+						gid: game.gid,
+						note: game.note,
+						playoffs: game.playoffs,
+						season: game.season,
+						score: formatScoreWithShootout(game.teams[0], game.teams[1]),
+						winner,
+						home: {
+							tid: game.teams[0].tid,
+							abbrev: home?.abbrev ?? "???",
+						},
+						away: {
+							tid: game.teams[1].tid,
+							abbrev: away?.abbrev ?? "???",
+						},
+					});
+				}
+
+				return {
+					type,
+					games,
+				};
+			} else if (type === "player") {
+				const playersRaw = await idb.merged.players.getAll({ note: true });
+
+				const playoffs = "regularSeason" as const;
+				const statType: PlayerStatType = "totals";
+
+				const { players, stats } = await formatPlayersWatchList(playersRaw, {
+					playoffs,
+					statType,
+				});
+
+				return {
+					type,
+					collegePlayers: await flaggedCollegeRows("note"),
+					players,
+					playoffs,
+					statType,
+					stats,
+				};
+			} else if (type === "teamSeason") {
+				const teamSeasons = await idb.merged.teamSeasons.getAll({ note: true });
+
+				const pointsFormula = g.get("pointsFormula");
+				const usePts = pointsFormula !== "";
+
+				const playoffsByConfBySeason = new Map<number, ByConf>();
+
+				const teams = [];
+				for (const ts of teamSeasons) {
+					let playoffsByConf = playoffsByConfBySeason.get(ts.season);
+					if (playoffsByConf === undefined) {
+						playoffsByConf = await getPlayoffsByConf(ts.season);
+						playoffsByConfBySeason.set(ts.season, playoffsByConf);
+					}
+
+					const numPlayoffRounds = g.get(
+						"numGamesPlayoffSeries",
+						ts.season,
+					).length;
+
+					teams.push({
+						tid: ts.tid,
+						abbrev: ts.abbrev,
+						region: ts.region,
+						name: ts.name,
+						season: ts.season,
+						imgURL: ts.imgURL,
+						imgURLSmall: ts.imgURLSmall,
+						won: ts.won,
+						lost: ts.lost,
+						tied: ts.tied,
+						otl: ts.otl,
+						pts: evaluatePointsFormula(ts, {
+							season: ts.season,
+						}),
+						ptsPct: ptsPct(ts),
+						winp: helpers.calcWinp(ts),
+						note: ts.note,
+						playoffRoundsWon: ts.playoffRoundsWon,
+						roundsWonText: helpers.upperCaseFirstLetter(
+							helpers.roundsWonText({
+								playoffRoundsWon: ts.playoffRoundsWon,
+								numPlayoffRounds,
+								playoffsByConf,
+								showMissedPlayoffs: true,
+							}),
+						),
+					});
+				}
+
+				return {
+					teams,
+					ties: hasTies(Infinity),
+					type,
+					otl: g.get("otl"),
+					usePts,
+				};
+			}
+		}
+	},
+});

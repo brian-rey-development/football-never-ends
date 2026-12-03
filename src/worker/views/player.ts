@@ -1,0 +1,589 @@
+import {
+	PLAYER_STATS_TABLES,
+	PLAYER_SUMMARY,
+} from "../../common/statsTables.ts";
+import { formatKnownRating } from "../../common/ratingRange.ts";
+import { PLAYER, DEFAULT_JERSEY } from "../../common/constants.ts";
+import { RATINGS } from "@fne/football";
+import college from "../core/college/index.ts";
+import { idb } from "../db/idb.ts";
+import g from "../util/g.ts";
+import helpers from "../util/helpers.ts";
+import type { CareerStatsScaledOptions } from "../../common/types/playerFormat.ts";
+import type { MenuItemHeader, MenuItemLink } from "../../common/types/ui.ts";
+import type { Player } from "../../common/types/player.ts";
+import type { PlayerAwardSimple } from "../../common/types/awards.ts";
+import { defineView, keepType } from "../util/defineView.ts";
+import { orderBy } from "../../common/utils.ts";
+import { last } from "@fne/kernel";
+import { formatEventText } from "../util/formatEventText.ts";
+import { upgradeFace } from "../util/face.ts";
+import { choice } from "../../common/random.ts";
+import { getTeamColors } from "../util/getTeamColors.ts";
+import { getTeamInfoBySeason } from "../util/getTeamInfoBySeason.ts";
+import { processPlayersHallOfFame } from "../util/processPlayersHallOfFame.ts";
+import { getFootballProfile } from "./footballProfile/index.ts";
+import { getFranchise } from "./playerFranchise.ts";
+import { getGroupPrefix } from "../core/awards/prefixes.ts";
+import type { LeagueUrlParts } from "@fne/contract";
+import type { RouteParams } from "@fne/contract";
+import type { PlayerAwardBuiltInWithPrefix } from "../../common/awards.ts";
+import { format } from "../core/player/format/index.ts";
+import getLeaders from "../core/player/getLeaders.ts";
+import moodInfos from "../core/player/moodInfos.ts";
+import { loadUserValueInputs } from "../core/player/userValue.ts";
+import { getUserValue } from "../core/player/userValue.ts";
+import { getUserOvrPot } from "../core/scouting/estimate/levels.ts";
+import { getPlayerSummary } from "../core/scouting/summary.ts";
+import { getPlayerProfileStats } from "../core/player/profileStats.ts";
+
+export const processInputs = (
+	params: RouteParams<"player"> | RouteParams<"relatives">,
+) => {
+	return {
+		pid: params.pid !== undefined ? Number.parseInt(params.pid) : undefined,
+	};
+};
+
+// Keyed by stats table
+const getCareerStatsScaledOptions = () => {
+	const options: Record<string, CareerStatsScaledOptions> = {};
+	for (const [key, info] of Object.entries(PLAYER_STATS_TABLES)) {
+		if (info.scaledCareer) {
+			options[key] = {
+				gamesStats: info.scaledCareer.gamesStats,
+				fullSeasonGames:
+					info.scaledCareer.fullSeasonFraction * g.get("numGames"),
+			};
+		}
+	}
+
+	return options;
+};
+const getPlayer = async <
+	SeasonRange extends [number, number] | undefined = undefined,
+>(
+	pRaw: Player,
+	seasonRange?: SeasonRange,
+) => {
+	const stats = getPlayerProfileStats();
+
+	const p = await format(pRaw, {
+		attrs: [
+			"pid",
+			"name",
+			"tid",
+			"abbrev",
+			"age",
+			"ageAtDeath",
+			"hgt",
+			"weight",
+			"born",
+			"diedYear",
+			"contract",
+			"draft",
+			"draftAbbrev",
+			"face",
+			"injury",
+			"injuries",
+			"salaries",
+			"salariesTotal",
+			"awards",
+			"imgURL",
+			"watch",
+			"college",
+			"relatives",
+			"untradable",
+			"jerseyNumber",
+			"experience",
+			"note",
+			"srID",
+		],
+		ratings: [
+			"season",
+			"abbrev",
+			"tid",
+			"age",
+			"ovr",
+			"pot",
+			...RATINGS,
+			"skills",
+			"pos",
+			"injuryIndex",
+		],
+		stats: ["season", "tid", "abbrev", "age", "jerseyNumber", ...stats],
+		seasonType: ["regularSeason", "playoffs", "combined"],
+		showRookies: true,
+		fuzz: true,
+		mergeStats: "totAndTeams",
+		seasonRange,
+		careerStatsByTeam: true,
+		careerStatsScaled: getCareerStatsScaledOptions(),
+	});
+
+	if (!p) {
+		return;
+	}
+
+	return {
+		...p,
+
+		// Filter out rows with no games played
+		stats: p.stats.filter((row) => (row.gp ?? 0) > 0),
+
+		// Handle prefixing awards
+		awards: p.awards.map(
+			(award): PlayerAwardSimple | PlayerAwardBuiltInWithPrefix => {
+				if (award.type === undefined && award.group) {
+					const { group, ...awardWithoutGroup } = award;
+					return {
+						...awardWithoutGroup,
+						groupPrefix: getGroupPrefix(award, award.season),
+					};
+				}
+
+				return award;
+			},
+		),
+	};
+};
+
+// pRaw is the stored player, true ratings included, so it stays in the worker and never goes into what a view returns
+const loadCommon = async (
+	pid: number | undefined,
+	season: number | undefined,
+	view: "player" | "player_game_log",
+) => {
+	if (pid === undefined) {
+		// https://stackoverflow.com/a/59923262/786644
+		const returnValue = {
+			type: "error" as const,
+			errorMessage: "Player not found.",
+		};
+		return returnValue;
+	}
+
+	const pRaw = await idb.merged.players.get(pid);
+
+	if (!pRaw) {
+		// https://stackoverflow.com/a/59923262/786644
+		const returnValue = {
+			type: "error" as const,
+			errorMessage: "Player not found.",
+		};
+		return returnValue;
+	}
+
+	await upgradeFace(pRaw);
+
+	const pWithoutMood = await getPlayer(pRaw);
+
+	if (!pWithoutMood) {
+		// https://stackoverflow.com/a/59923262/786644
+		const returnValue = {
+			type: "error" as const,
+			errorMessage: "Player not found.",
+		};
+		return returnValue;
+	}
+
+	const p = {
+		...pWithoutMood,
+		mood:
+			pWithoutMood.tid !== PLAYER.RETIRED ? await moodInfos(pRaw) : undefined,
+	};
+
+	// Account for extra free agent demands
+	if (p.mood && p.tid === PLAYER.FREE_AGENT) {
+		p.contract.amount = p.mood.user.contractAmount / 1000;
+	}
+
+	const willingToSign = !!(p.mood && p.mood.user && p.mood.user.willing);
+
+	const retired = p.tid === PLAYER.RETIRED;
+
+	let teamName = "";
+	if (p.tid >= 0) {
+		teamName = `${g.get("teamInfoCache")[p.tid]?.region} ${
+			g.get("teamInfoCache")[p.tid]?.name
+		}`;
+	} else if (p.tid === PLAYER.FREE_AGENT) {
+		teamName = "Free Agent";
+	} else if (
+		p.tid === PLAYER.UNDRAFTED ||
+		p.tid === PLAYER.UNDRAFTED_FANTASY_TEMP
+	) {
+		teamName = "Draft Prospect";
+	} else if (p.tid === PLAYER.RETIRED) {
+		teamName = "Retired";
+	}
+
+	const teams = await idb.cache.teams.getAll();
+
+	const jerseyNumberInfos: {
+		number: string;
+		start: number;
+		end: number;
+		t?: {
+			tid: number;
+			colors: [string, string, string];
+			jersey?: string;
+			name: string;
+			region: string;
+		};
+		retiredIndex: number;
+	}[] = [];
+	let prevKey: string = "";
+	for (const ps of p.stats) {
+		const jerseyNumber = ps.jerseyNumber;
+		if (jerseyNumber === undefined || ps.gp === 0 || ps.tid === PLAYER.TOT) {
+			continue;
+		}
+
+		const ts = await getTeamInfoBySeason(ps.tid, ps.season);
+		let t;
+		if (ts && ts.colors && ts.name !== undefined && ts.region !== undefined) {
+			t = {
+				tid: ps.tid,
+				colors: ts.colors,
+				jersey: ts.jersey,
+				name: ts.name,
+				region: ts.region,
+			};
+		}
+
+		// Don't include jersey in key, because it's not visible in the jersey number display
+		const key = JSON.stringify([
+			jerseyNumber,
+			t?.tid,
+			t?.colors?.map((x) => x.toUpperCase()),
+			t?.name,
+			t?.region,
+		]);
+
+		if (key === prevKey) {
+			const prev = jerseyNumberInfos.at(-1)!;
+			prev.end = ps.season;
+		} else {
+			const t2 = teams[ps.tid];
+			const retiredIndex =
+				t2?.retiredJerseyNumbers?.findIndex(
+					(info) => info.pid === pid && info.number === jerseyNumber,
+				) ?? -1;
+
+			jerseyNumberInfos.push({
+				number: jerseyNumber,
+				start: ps.season,
+				end: ps.season,
+				t,
+				retiredIndex,
+			});
+		}
+
+		prevKey = key;
+	}
+
+	let teamColors;
+	let teamJersey;
+	let bestPos;
+	let franchiseTid: number | undefined = p.tid >= 0 ? p.tid : undefined;
+	if (p.tid === PLAYER.RETIRED) {
+		const info = processPlayersHallOfFame([p])[0]!;
+		const legacyTid = info.legacyTid;
+		franchiseTid = legacyTid >= 0 ? legacyTid : undefined;
+		bestPos = info.bestPos;
+
+		// Randomly pick a season that he played on this team, and use that for colors
+		const teamJerseyNumberInfos = jerseyNumberInfos.filter(
+			(info) => info.t && info.t.tid === legacyTid,
+		);
+		if (teamJerseyNumberInfos.length > 0) {
+			const info = choice(teamJerseyNumberInfos);
+			if (info.t) {
+				teamColors = info.t.colors;
+				teamJersey = info.t.jersey;
+			}
+		}
+	} else {
+		bestPos = last(p.ratings).pos;
+	}
+	if (teamColors === undefined) {
+		teamColors = await getTeamColors(p.tid);
+	}
+	if (teamJersey === undefined) {
+		teamJersey = (await idb.cache.teams.get(p.tid))?.jersey ?? DEFAULT_JERSEY;
+	}
+
+	// Quick links to other players...
+	let customMenu: MenuItemHeader | undefined;
+	let customMenuInfo:
+		| {
+				title: string;
+				players: Player[];
+		  }
+		| undefined;
+	if (p.tid >= 0) {
+		// ...on same team
+
+		customMenuInfo = {
+			title: "Roster",
+			players: await idb.cache.players.indexGetAll("playersByTid", p.tid),
+		};
+	} else if (p.tid === PLAYER.FREE_AGENT) {
+		// ...also free agents
+
+		customMenuInfo = {
+			title: "Free Agents",
+			players: await idb.cache.players.indexGetAll("playersByTid", p.tid),
+		};
+	} else if (p.tid === PLAYER.UNDRAFTED) {
+		// ...in same draft class
+
+		customMenuInfo = {
+			title: "Draft Class",
+			players: (
+				await idb.cache.players.indexGetAll("playersByTid", p.tid)
+			).filter((p2) => p2.draft.year === p.draft.year),
+		};
+	}
+
+	if (customMenuInfo) {
+		// Ordered by what the user's team thinks of them, ordering by the real value would reveal who is really good
+		await loadUserValueInputs();
+		const children: MenuItemLink[] = orderBy(
+			customMenuInfo.players,
+			(p2) => getUserValue(p2),
+			"desc",
+		).map((p2) => {
+			const ratings = last(p2.ratings);
+
+			const age = g.get("season") - p2.born.year;
+
+			let description = `${age}yo`;
+
+			if (!g.get("challengeNoRatings")) {
+				const { ovr, pot } = getUserOvrPot(p2, ratings);
+
+				description += `, ${ovr}/${formatKnownRating(pot)}`;
+			}
+
+			const path: LeagueUrlParts =
+				view === "player_game_log"
+					? ["player_game_log", p2.pid, season]
+					: ["player", p2.pid];
+
+			return {
+				type: "link",
+				league: true,
+				path,
+				text: `${ratings.pos} ${p2.firstName} ${p2.lastName} (${description})`,
+			};
+		});
+
+		customMenu = {
+			type: "header",
+			long: customMenuInfo.title,
+			short: customMenuInfo.title,
+			league: true,
+			children,
+		};
+	}
+
+	const statSummary = Object.values(PLAYER_SUMMARY);
+
+	const statTablesKeys = Object.keys(PLAYER_STATS_TABLES);
+	const statTables = statTablesKeys.map((key) => ({
+		key,
+		...PLAYER_STATS_TABLES[key]!,
+	}));
+
+	let teamURL;
+	if (p.tid >= 0) {
+		teamURL = helpers.leagueUrl(["roster", `${p.abbrev}_${p.tid}`]);
+	} else if (p.tid === PLAYER.FREE_AGENT) {
+		teamURL = helpers.leagueUrl(["free_agents"]);
+	} else if (
+		p.tid === PLAYER.UNDRAFTED ||
+		p.tid === PLAYER.UNDRAFTED_FANTASY_TEMP
+	) {
+		teamURL = helpers.leagueUrl(["draft_scouting"]);
+	}
+
+	let franchiseSeason: number | undefined;
+	if (season !== undefined) {
+		// Age/experience
+		if (p.stats.length > 0) {
+			const offset = season - g.get("season");
+			p.age = Math.max(0, p.age + offset);
+			const offset2 = season - p.stats.at(-1)!.season;
+			p.experience = Math.max(0, p.experience + offset2);
+
+			// Jersey number
+			const stats = p.stats.findLast(
+				(row) => row.season === season && !row.playoffs && row.tid >= 0,
+			);
+			if (stats) {
+				if (stats.jerseyNumber !== undefined) {
+					p.jerseyNumber = stats.jerseyNumber;
+				}
+
+				franchiseTid = stats.tid;
+				franchiseSeason = stats.season;
+				const info = await getTeamInfoBySeason(stats.tid, stats.season);
+				if (info) {
+					teamName = `${info.region} ${info.name}`;
+					teamColors = info.colors;
+					teamJersey = info.jersey;
+				}
+
+				teamURL = helpers.leagueUrl([
+					"roster",
+					`${stats.abbrev}_${stats.tid}`,
+					season,
+				]);
+			}
+		}
+	}
+
+	const franchise = await getFranchise({
+		tid: franchiseTid,
+		season: franchiseSeason,
+		current: franchiseSeason === undefined && p.tid >= 0,
+	});
+
+	return {
+		type: "normal" as const,
+		bestPos,
+		franchise,
+		customMenu,
+		jerseyNumberInfos,
+		pRaw,
+		pid,
+		player: p,
+		retired,
+		statSummary,
+		statTables,
+		teamColors,
+		teamJersey,
+		teamName,
+		teamURL,
+		willingToSign,
+	};
+};
+
+export const getCommon = async (
+	pid: number | undefined,
+	season: number | undefined,
+	view: "player" | "player_game_log",
+) => {
+	const common = await loadCommon(pid, season, view);
+	if (common.type === "error") {
+		return common;
+	}
+
+	const { pRaw, ...publicCommon } = common;
+	return publicCommon;
+};
+
+// A player still in college has a page of his own, since the pro page is built from the cache and he is not in it
+const isInCollege = async (pid: number | undefined) =>
+	pid !== undefined && (await college.userPlayers.get(pid)) !== undefined;
+
+// Retired players don't change, so no need to update them except on playerMovement
+const keepPrevOutput = {
+	retired: keepType<boolean>(),
+};
+
+export default defineView({
+	id: "player",
+	processInputs,
+	keepPrevOutput,
+	load: async ({ inputs, updateEvents, prevInputs, prevOutput }) => {
+		if (
+			updateEvents.has("firstRun") ||
+			updateEvents.has("playerMovement") ||
+			updateEvents.has("scoutingReport") ||
+			!prevOutput.retired ||
+			prevInputs?.pid !== inputs.pid
+		) {
+			const common = await loadCommon(inputs.pid, undefined, "player");
+
+			if (common.type === "error" && (await isInCollege(inputs.pid))) {
+				return {
+					redirectUrl: helpers.leagueUrl(["college_player", inputs.pid!]),
+				};
+			}
+
+			if (common.type === "error") {
+				// https://stackoverflow.com/a/59923262/786644
+				const returnValue = {
+					errorMessage: common.errorMessage,
+				};
+				return returnValue;
+			}
+
+			const { pRaw, ...topStuff } = common;
+
+			const p = topStuff.player;
+
+			const eventsAll = orderBy(
+				[
+					...(await idb.merged.events.getAll({ pid: topStuff.pid })),
+					...(p.draft.dpid !== undefined
+						? await idb.merged.events.getAll({ dpid: p.draft.dpid })
+						: []),
+				],
+				"eid",
+				"asc",
+			);
+			const feats = eventsAll
+				.filter((event) => event.type === "playerFeat")
+				.map((event) => {
+					return {
+						eid: event.eid,
+						season: event.season,
+						text: helpers.correctLinkLid(g.get("lid"), event.text!),
+					};
+				});
+			const eventsFiltered = eventsAll.filter((event) => {
+				// undefined is a temporary workaround for bug from commit 999b9342d9a3dc0e8f337696e0e6e664e7b496a4
+				return !(
+					event.type === "award" ||
+					event.type === "injured" ||
+					event.type === "healed" ||
+					event.type === "hallOfFame" ||
+					event.type === "playerFeat" ||
+					event.type === "scoutingReport" ||
+					event.type === "tragedy" ||
+					event.type === undefined
+				);
+			});
+
+			const events = [];
+			for (const event of eventsFiltered) {
+				events.push({
+					eid: event.eid,
+					text: await formatEventText(event),
+					season: event.season,
+				});
+			}
+
+			const leaders = await getLeaders(pRaw);
+			const scoutingReport = await getPlayerSummary(pRaw);
+			const profile = await getFootballProfile(pRaw);
+			if (!profile) {
+				return { errorMessage: "Player not found." };
+			}
+
+			return {
+				...topStuff,
+				events,
+				feats,
+				leaders,
+				profile,
+				ratings: RATINGS,
+				scoutingReport,
+			};
+		}
+	},
+});

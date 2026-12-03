@@ -1,0 +1,95 @@
+import type { TeamSeason, TeamStats } from "../../../common/types/team.ts";
+import helpers from "../../util/helpers.ts";
+import evaluatePointsFormula from "./evaluatePointsFormula.ts";
+
+// Just the parts of a TeamSeason that matter for standings
+export type TeamSeasonRecord = Pick<
+	TeamSeason,
+	| "tid"
+	| "cid"
+	| "did"
+	| "won"
+	| "lost"
+	| "otl"
+	| "tied"
+	| "wonDiv"
+	| "lostDiv"
+	| "otlDiv"
+	| "tiedDiv"
+	| "wonConf"
+	| "lostConf"
+	| "otlConf"
+	| "tiedConf"
+>;
+
+// We don't know who the games are against, so assume they all count for everything
+const getScopedRecords = (
+	teamSeason: TeamSeasonRecord,
+	won: number,
+	lost: number,
+) => ({
+	wonDiv: teamSeason.wonDiv + won,
+	lostDiv: teamSeason.lostDiv + lost,
+	otlDiv: teamSeason.otlDiv ?? 0,
+	tiedDiv: teamSeason.tiedDiv ?? 0,
+	wonConf: teamSeason.wonConf + won,
+	lostConf: teamSeason.lostConf + lost,
+	otlConf: teamSeason.otlConf ?? 0,
+	tiedConf: teamSeason.tiedConf ?? 0,
+});
+
+const getHypotheticalSeasonAttrs = (
+	teamSeason: TeamSeasonRecord,
+	won: number,
+	lost: number,
+) => ({
+	won: teamSeason.won + won,
+	lost: teamSeason.lost + lost,
+	otl: teamSeason.otl,
+	tied: teamSeason.tied,
+	winp: 0,
+	pts: 0,
+	cid: teamSeason.cid,
+	did: teamSeason.did,
+	...getScopedRecords(teamSeason, won, lost),
+});
+
+/**
+ * What would a team's record be, if it had some hypothetical results in the games it hasn't played yet?
+ *
+ * `won` and `lost` are how many of those games it wins and loses. They don't have to be integers.
+ *
+ * Returns a team object in the format used by functions for figuring out standings and playoff teams, like orderTeams and genPlayoffSeriesFromTeams.
+ */
+type HypotheticalTeamInputs = {
+	teamSeason: TeamSeasonRecord;
+	teamStats?: Pick<TeamStats, "pts" | "oppPts" | "gp">;
+	won: number;
+	lost: number;
+	usePts: boolean;
+};
+
+const getStatsOrZero = (teamStats: HypotheticalTeamInputs["teamStats"]) => ({
+	playoffs: false,
+	pts: teamStats?.pts ?? 0,
+	oppPts: teamStats?.oppPts ?? 0,
+	gp: teamStats?.gp ?? 0,
+});
+
+export const getHypotheticalTeam = (inputs: HypotheticalTeamInputs) => {
+	const { teamSeason, teamStats, usePts } = inputs;
+	const { won, lost } = inputs;
+	const seasonAttrs = getHypotheticalSeasonAttrs(teamSeason, won, lost);
+
+	// Only need the one that is used for standings
+	if (usePts) {
+		seasonAttrs.pts = evaluatePointsFormula(seasonAttrs);
+	} else {
+		seasonAttrs.winp = helpers.calcWinp(seasonAttrs);
+	}
+	return {
+		tid: teamSeason.tid,
+		seasonAttrs,
+		stats: getStatsOrZero(teamStats),
+	};
+};

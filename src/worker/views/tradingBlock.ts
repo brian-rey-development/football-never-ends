@@ -1,0 +1,152 @@
+import { idb } from "../db/idb.ts";
+import g from "../util/g.ts";
+import { defineView, viewContext } from "../util/defineView.ts";
+import addFirstNameShort from "../util/addFirstNameShort.ts";
+import { augmentOffers, TRADE_STATS } from "./trade.ts";
+import { addMissingAssets } from "./savedTrades.ts";
+import { ValueChangeCalculator } from "../core/team/ValueChangeCalculator.ts";
+import type { RouteParams } from "@fne/contract";
+import { getFootballTradingBlock } from "./footballTrade.ts";
+import { pickDesc } from "../util/pickDesc.ts";
+import { formatAll } from "../core/player/format/index.ts";
+
+const processInputs = (
+	params: RouteParams<"tradingBlock">,
+	ctxBBGM: unknown,
+) => {
+	const { pids, dpids } = viewContext<{ pids: number[]; dpids: number[] }>(
+		ctxBBGM,
+	);
+	return { pids, dpids };
+};
+
+export default defineView({
+	id: "tradingBlock",
+	processInputs,
+	load: async ({ inputs, updateEvents }) => {
+		if (
+			updateEvents.has("firstRun") ||
+			updateEvents.has("playerMovement") ||
+			updateEvents.has("gameSim") ||
+			updateEvents.has("newPhase")
+		) {
+			const userRosterAll = await idb.cache.players.indexGetAll(
+				"playersByTid",
+				g.get("userTid"),
+			);
+			const userRoster = addFirstNameShort(
+				await formatAll(userRosterAll, {
+					attrs: [
+						"pid",
+						"firstName",
+						"lastName",
+						"age",
+						"contract",
+						"injury",
+						"watch",
+						"untradable",
+						"jerseyNumber",
+						"draft",
+					],
+					ratings: ["ovr", "pot", "ovrRange", "potRange", "skills", "pos"],
+					stats: TRADE_STATS,
+					season: g.get("season"),
+					tid: g.get("userTid"),
+					showNoStats: true,
+					showRookies: true,
+					fuzz: true,
+				}),
+			);
+
+			const userPicks = await idb.merged.draftPicks.getAll({
+				tid: g.get("userTid"),
+			});
+
+			const userPicks2 = await Promise.all(
+				userPicks.map(async (dp) => {
+					return {
+						...dp,
+						desc: await pickDesc(dp),
+					};
+				}),
+			);
+
+			let savedTradingBlock;
+			if (inputs.pids === undefined && inputs.dpids === undefined) {
+				const savedTradingBlockRaw = await idb.cache.savedTradingBlock.get(0);
+				if (savedTradingBlockRaw?.tid === g.get("userTid")) {
+					// If a pid/dpid is no longer valid on the user's team, ignore
+					const userValidPids = new Set(savedTradingBlockRaw.pids).isSubsetOf(
+						new Set(userRoster.filter((p) => !p.untradable).map((p) => p.pid)),
+					);
+					const userValidDpids = new Set(savedTradingBlockRaw.dpids).isSubsetOf(
+						new Set(userPicks2.map((dp) => dp.dpid)),
+					);
+					if (userValidPids && userValidDpids) {
+						const valueChangeCalculator = new ValueChangeCalculator();
+						const offers = await Promise.all(
+							(
+								await addMissingAssets(
+									await augmentOffers(
+										savedTradingBlockRaw.offers.map((offer) => {
+											return [
+												{
+													dpids: savedTradingBlockRaw.dpids,
+													dpidsExcluded: [],
+													pids: savedTradingBlockRaw.pids,
+													pidsExcluded: [],
+													tid: g.get("userTid"),
+												},
+												{
+													dpids: offer.dpids,
+													dpidsExcluded: [],
+													pids: offer.pids,
+													pidsExcluded: [],
+													tid: offer.tid,
+												},
+											];
+										}),
+									),
+								)
+							).map(async (offer) => {
+								const dv = await valueChangeCalculator.evaluate({
+									tid: offer.tid,
+									pidsAdd: offer.pidsUser,
+									pidsRemove: offer.pids,
+									dpidsAdd: offer.dpidsUser,
+									dpidsRemove: offer.dpids,
+									tradingPartnerTid: g.get("userTid"),
+								});
+								const willing = dv > 0;
+
+								return {
+									...offer,
+									willing,
+								};
+							}),
+						);
+
+						savedTradingBlock = {
+							dpids: savedTradingBlockRaw.dpids,
+							pids: savedTradingBlockRaw.pids,
+							offers,
+							lookingFor: savedTradingBlockRaw.lookingFor,
+						};
+					} else {
+						await idb.cache.savedTradingBlock.clear();
+					}
+				}
+			}
+
+			return {
+				initialPids: inputs.pids,
+				initialDpids: inputs.dpids,
+				savedTradingBlock,
+				stats: TRADE_STATS,
+				userPicks: userPicks2,
+				userRoster,
+				footballBlock: await getFootballTradingBlock(userRosterAll),
+			};
+		}
+	},
+});

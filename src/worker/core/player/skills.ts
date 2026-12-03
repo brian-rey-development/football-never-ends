@@ -1,0 +1,37 @@
+import type { PlayerRatings } from "@fne/football";
+import { COMPOSITE_WEIGHTS, compositeRating } from "@fne/football";
+
+const hasSkill = (
+	ratings: PlayerRatings,
+	components: (string | number)[],
+	weights?: number[],
+	cutoff: number = 0.61,
+): boolean => {
+	return compositeRating(ratings, components, weights) > cutoff;
+};
+
+/**
+ * Assign "skills" based on ratings.
+ *
+ * "Skills" are discrete categories, like someone is a 3 point shooter or they aren't. These are displayed next to the player's name generally, and are also used in game simulation. The possible skills are:
+ *
+ * There should be about 30 (number of teams) players with each skill, except 3 point shooting which should have 60.
+ *
+ * Keep cutoffs in sync with GameSim.js!
+ */
+const skills = (playerRatings: PlayerRatings) => {
+	const sk: string[] = [];
+
+	for (const { ratings, skill, weights } of Object.values(COMPOSITE_WEIGHTS)) {
+		if (skill) {
+			if (hasSkill(playerRatings, ratings, weights, skill.cutoff)) {
+				sk.push(skill.label);
+			}
+		}
+	}
+
+	sk.sort();
+	return sk;
+};
+
+export default skills;

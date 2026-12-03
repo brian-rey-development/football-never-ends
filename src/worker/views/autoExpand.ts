@@ -1,0 +1,39 @@
+import g from "../util/g.ts";
+import helpers from "../util/helpers.ts";
+import getTeamInfos from "../../common/getTeamInfos.ts";
+import { defineView } from "../util/defineView.ts";
+
+export default defineView({
+	id: "autoExpand",
+	load: ({ updateEvents }) => {
+		// Ignore team updateEvent from relocateVote, and newPhase from starting the expansion draft
+		if (!updateEvents.has("team") && !updateEvents.has("newPhase")) {
+			const autoExpand = g.get("autoExpand");
+			if (!autoExpand) {
+				// https://stackoverflow.com/a/59923262/786644
+				const returnValue = {
+					redirectUrl: helpers.leagueUrl([]),
+				};
+				return returnValue;
+			}
+
+			const newTeams =
+				autoExpand.phase === "vote"
+					? getTeamInfos(
+							autoExpand.abbrevs.map((abbrev, i) => {
+								return {
+									tid: g.get("numTeams") + 1 + i,
+									cid: -1,
+									did: -1,
+									abbrev,
+								};
+							}),
+						)
+					: [];
+
+			return {
+				newTeams,
+			};
+		}
+	},
+});
