@@ -35,3 +35,9 @@ After Wave 8, one published artifact explains the whole project to someone who h
 
 - One engine for the GM, owner and coach person pipelines, once seeded streams per game (T8.1) make the risk to determinism measurable.
 - The app moves into `apps/game` next to the packages, when a second app needs to share them.
+
+## Decisions
+
+- 2026-12-06. T8.0 runs beside the UI work instead of after it. It builds a measuring tool and changes no outcome, so it does not break the reason the UI goes first (screenshots whose only possible cause is the screen change); the engine tasks that do change outcomes still wait for the UI.
+- 2026-12-06. Agent worktrees live outside the repository, in `../fne-worktrees/`, because vitest, eslint and the TypeScript node project glob the whole tree and picked up a worktree placed under `.claude/`.
+- 2026-12-06. The fast tier shuffles file order within each project and test order within each file, with the seed printed on failure, because `isolate: false` let a leaking file break whichever file ran after it.
