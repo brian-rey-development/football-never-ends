@@ -16,7 +16,8 @@ import { resetSeasonLeaders } from "../worker/core/season/getSeasonLeaders.ts";
 
 // Test files share a worker (isolate: false), so whatever one file leaves in a module, in g or in a global is what the next file starts from. Every file starts, and ends, from what the worker had before the first file ran, which makes the result independent of the order the files run in.
 
-const BASELINE = Symbol.for("fne.test.baseline");
+const IDB_BASELINE = Symbol.for("fne.test.idbBaseline");
+const G_BASELINES = Symbol.for("fne.test.gBaselines");
 
 const IDB_GLOBALS = [
 	"indexedDB",
@@ -33,21 +34,26 @@ const IDB_GLOBALS = [
 	"IDBVersionChangeEvent",
 ] as const;
 
-type Baseline = {
-	g: Record<string, unknown>;
-	idb: [string, unknown][];
+type GBaseline = Record<string, unknown>;
+
+const holder = globalThis as typeof globalThis & {
+	[IDB_BASELINE]?: [string, unknown][];
+	[G_BASELINES]?: WeakMap<object, GBaseline>;
 };
 
-const holder = globalThis as typeof globalThis & { [BASELINE]?: Baseline };
+const idbBaseline = (holder[IDB_BASELINE] ??= IDB_GLOBALS.map((name) => [
+	name,
+	Reflect.get(globalThis, name),
+]));
 
-const baseline = (holder[BASELINE] ??= {
-	g: { ...g },
-	idb: IDB_GLOBALS.map((name) => [name, Reflect.get(globalThis, name)]),
-});
+// A file that calls vi.resetModules gives every file after it a new instance of g, whose get and getRaw read that instance. Copying the first instance's baseline onto it would replace them with methods that read the old object, so each instance keeps the baseline it had when it was new
+const gBaselines = (holder[G_BASELINES] ??= new WeakMap());
+const gBaseline = gBaselines.get(g) ?? { ...g };
+gBaselines.set(g, gBaseline);
 
 // fake-indexeddb/auto defines its globals only the first time a file of the worker imports it, so a file that removed them would leave the files after it without a database
 const restoreIndexedDb = () => {
-	for (const [name, value] of baseline.idb) {
+	for (const [name, value] of idbBaseline) {
 		if (value !== undefined) {
 			Reflect.set(globalThis, name, value);
 		}
@@ -58,11 +64,11 @@ const resetGlobalState = () => {
 	resetPureState();
 	restoreIndexedDb();
 	for (const key of Object.keys(g)) {
-		if (!(key in baseline.g)) {
+		if (!(key in gBaseline)) {
 			Reflect.deleteProperty(g, key);
 		}
 	}
-	Object.assign(g, baseline.g);
+	Object.assign(g, gBaseline);
 	local.reset();
 };
 

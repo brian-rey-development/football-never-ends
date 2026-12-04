@@ -133,6 +133,14 @@ describe("checkAchievement", () => {
 	});
 
 	describe("homegrown", () => {
+		const draftEveryPlayerToUser = async () => {
+			for (const p of await idb.cache.players.getAll()) {
+				p.draft.tid = g.get("userTid");
+				p.tid = g.get("userTid");
+				await idb.cache.players.put(p);
+			}
+		};
+
 		test("award achievement if user's team wins title with players it drafted", async () => {
 			const teamSeason = await idb.cache.teamSeasons.indexGet(
 				"teamSeasonsByTidSeason",
@@ -142,11 +150,7 @@ describe("checkAchievement", () => {
 			teamSeason.playoffRoundsWon = 4;
 			await idb.cache.teamSeasons.put(teamSeason);
 
-			for (const p of await idb.cache.players.getAll()) {
-				p.draft.tid = g.get("userTid");
-				p.tid = g.get("userTid");
-				await idb.cache.players.put(p);
-			}
+			await draftEveryPlayerToUser();
 
 			const awarded = await get("homegrown").check();
 			assert.strictEqual(awarded, true);
@@ -160,6 +164,7 @@ describe("checkAchievement", () => {
 			assert(teamSeason);
 			teamSeason.playoffRoundsWon = 4;
 			await idb.cache.teamSeasons.put(teamSeason);
+			await draftEveryPlayerToUser();
 
 			const otherTid = 0;
 			const p = (await idb.cache.players.getAll())[0];

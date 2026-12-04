@@ -28,15 +28,25 @@ const AI = 1;
 
 let basePhase: Phase;
 let baseSeason: number;
+let basePlayers: Player[];
 
 beforeAll(async () => {
 	await openTestLeague();
 	basePhase = g.get("phase");
 	baseSeason = g.get("season");
+	basePlayers = structuredClone(await idb.cache.players.getAll());
 }, LEAGUE_SETUP_TIMEOUT_MS);
 afterAll(cleanup);
 
+// Tests trade, injure and develop players, so each one starts from the rosters the league opened with, whichever test ran before it
+const restorePlayers = async () => {
+	for (const p of basePlayers) {
+		await idb.cache.players.put(structuredClone(p));
+	}
+};
+
 beforeEach(async () => {
+	await restorePlayers();
 	g.setWithoutSavingToDB(
 		"executiveQuoteUsage",
 		defaultGameAttributes.executiveQuoteUsage,

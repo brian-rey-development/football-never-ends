@@ -74,6 +74,7 @@ describe("match summary", () => {
 		{ timeout: SUMMARY_TIMEOUT_MS },
 		async () => {
 			Math.random = makeSeededRandom(SUMMARY_SEED);
+			await genTwoTeams();
 			let largest = 0;
 			for (let i = 0; i < SUMMARY_GAMES; i += 1) {
 				const game = await initGameSim(true);

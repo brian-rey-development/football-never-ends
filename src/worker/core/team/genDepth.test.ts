@@ -14,6 +14,7 @@ import { makeCoach } from "../../../test/gmFixtures.ts";
 import { setTraitMode } from "../executive/testing/switches.ts";
 import { resetExecutiveState } from "../executive/index.ts";
 import { getReportPrecision } from "../../../common/scoutingReports.ts";
+import { idb } from "../../db/idb.ts";
 import g from "../../util/g.ts";
 import develop from "../player/develop.ts";
 import { getTeamEstimate } from "../scouting/estimate/levels.ts";
@@ -73,8 +74,10 @@ const withCoachYouth = async (youth: number) => {
 	resetExecutiveState();
 };
 
-afterEach(() => {
+// The coach a test hires stays in the cache, so the tests that expect no coach would read the last one hired
+afterEach(async () => {
 	setTraitMode("drawn");
+	await idb.cache.executives.clear();
 	resetExecutiveState();
 });
 

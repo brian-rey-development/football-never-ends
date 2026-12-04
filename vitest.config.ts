@@ -7,6 +7,8 @@ import type { ProjectConfig } from "vitest/node";
 import { playwright } from "@vitest/browser-playwright";
 import { jsonUrlsDefine } from "./tools/lib/jsonUrls.ts";
 import SlowTestReporter from "./tools/lib/slowTestReporter.ts";
+import ShuffleSeedReporter from "./tools/lib/shuffleSeedReporter.ts";
+import ShuffledSequencer from "./tools/lib/shuffledSequencer.ts";
 import { serveGenJson } from "./tools/lib/serveGenJson.ts";
 
 // Tests that create leagues, play hundreds of games or draw thousands of estimates are named *.sim.test.ts, which takes about 80 percent of the suite's time between twenty-five files. TEST_TIER=fast leaves them out for the loop of editing and running tests, TEST_TIER=sim runs only them, and with neither everything runs as before. Give a file this suffix once it takes more than about ten seconds.
@@ -17,7 +19,14 @@ if (tier !== undefined && tier !== "fast" && tier !== "sim") {
 }
 // Over ten seconds a file stops being fast, so slowTestReporter fails the fast tier and names it
 const tierReporters =
-	tier === "fast" ? ["default", new SlowTestReporter()] : ["default"];
+	tier === "fast"
+		? ["default", new SlowTestReporter(), new ShuffleSeedReporter()]
+		: ["default"];
+// Files share a worker (isolate: false), so a file that leaves state behind breaks only the files that happen to run after it. The fast tier runs files and the tests inside them in a new random order each time, so such a leak fails within a few runs instead of waiting for a new machine or a cold cache to change the order, and --sequence.seed=n replays the order a failed run printed
+const tierSequence =
+	tier === "fast"
+		? { shuffle: { files: true, tests: true }, sequencer: ShuffledSequencer }
+		: {};
 const tierExclude = tier === "fast" ? [SIM_TESTS] : [];
 // Several sessions often test at once on this machine, so the defaults stay low enough not to saturate it. A tier holds fewer files, so it can spread a little wider. TEST_WORKERS overrides both when the machine is free
 const TIER_WORKERS = 6;
@@ -73,6 +82,7 @@ const benchmark = {
 export default defineConfig({
 	test: {
 		reporters: tierReporters,
+		sequence: tierSequence,
 		fsModuleCache: true,
 		isolate: false,
 		maxWorkers:

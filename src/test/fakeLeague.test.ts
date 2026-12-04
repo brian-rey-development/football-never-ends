@@ -1,10 +1,10 @@
-import { afterEach, assert, test } from "vitest";
+import { assert, beforeEach, test } from "vitest";
 import { installFakeIndexedDB, uninstallFakeIndexedDB } from "./fakeLeague.ts";
 
 const globals = globalThis as Record<string, unknown>;
 const EARLIER = { name: "a database installed by an earlier test file" };
 
-afterEach(() => {
+beforeEach(() => {
 	delete globals.indexedDB;
 	delete globals.IDBCursor;
 });
