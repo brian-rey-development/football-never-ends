@@ -1,4 +1,4 @@
-import { TEAMS_PER_GAME } from "../constants.ts";
+import { GAMES_PER_BLOCK, TEAMS_PER_GAME } from "../constants.ts";
 import { range } from "../../../src/common/utils.ts";
 import type {
 	FourthDown,
@@ -18,15 +18,13 @@ import {
 import type { GameSim } from "@fne/football/sim";
 import { extractLog } from "./calibrationLog.ts";
 import { extractSnaps, type TeamSlot } from "./calibrationPlays.ts";
+import { readTha, recordRatings } from "./calibrationRatings.ts";
 import {
-	readTha,
-	recordRatings,
 	toRosterGame,
 	type PlayerRatings,
 	type RosterGame,
-} from "./calibrationRatings.ts";
+} from "../ratingLinks.ts";
 
-const GAMES_PER_BLOCK = 17;
 const BLOCKS_PER_SET = 3;
 export const gamesPerSet = () =>
 	(GAMES_PER_BLOCK * BLOCKS_PER_SET * leagueSize()) / TEAMS_PER_GAME;
@@ -114,15 +112,14 @@ const simulateGame = async (
 	data.rosterGames.push(toRosterGame(scores, ovrs));
 };
 
-const simulateSet = async (
+export const playSchedule = async (
 	data: SimData,
 	hooks: SimHooks,
 	setIndex: number,
-	gamesInSet: number,
+	numTeams: number,
+	schedule: readonly Matchup[],
 ) => {
-	const numTeams = await genLeague();
 	let tha = await readTha();
-	const schedule = range(gamesInSet).map(() => drawMatchup(numTeams));
 	const totals = countGames(schedule, numTeams);
 	const played = range(numTeams).map(() => 0);
 	const slot = makeSlotter(setIndex, totals, played);
@@ -138,7 +135,18 @@ const simulateSet = async (
 	}
 };
 
-const emptyData = (): SimData => ({
+const simulateSet = async (
+	data: SimData,
+	hooks: SimHooks,
+	setIndex: number,
+	gamesInSet: number,
+) => {
+	const numTeams = await genLeague();
+	const schedule = range(gamesInSet).map(() => drawMatchup(numTeams));
+	await playSchedule(data, hooks, setIndex, numTeams, schedule);
+};
+
+export const emptyData = (): SimData => ({
 	plays: [],
 	fourthDowns: [],
 	games: [],

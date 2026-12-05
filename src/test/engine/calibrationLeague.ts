@@ -19,7 +19,7 @@ import rosterAutoSort from "../../worker/core/team/rosterAutoSort.ts";
 
 export type Matchup = readonly [number, number];
 
-const genLeaguePlayers = async () => {
+export const genRosterPlayers = async () => {
 	resetG();
 	const teamsDefault = helpers.getTeamsDefault();
 	await resetCache({ teams: teamsDefault.map(generate) });
@@ -38,8 +38,7 @@ const toRosterPlayer = (p: PlayerWithoutKey): PlayerWithoutKey => ({
 });
 
 // God mode makes loadTeams report true ovrs, so the roster strength the bench compares with game results is not a fuzzed estimate for the user's team
-export const genLeague = async () => {
-	const players = await genLeaguePlayers();
+export const loadRosters = async (players: readonly PlayerWithoutKey[]) => {
 	g.setWithoutSavingToDB("godMode", true);
 	const teamsDefault = helpers.getTeamsDefault();
 	await resetCache({
@@ -51,6 +50,8 @@ export const genLeague = async () => {
 	await Promise.all(teamsDefault.map((t) => rosterAutoSort(t.tid)));
 	return teamsDefault.length;
 };
+
+export const genLeague = async () => loadRosters(await genRosterPlayers());
 
 export const leagueSize = () => helpers.getTeamsDefault().length;
 

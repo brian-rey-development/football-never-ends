@@ -250,7 +250,10 @@ export const CARRY_DISTRIBUTION = CARRY_BUCKETS.map((b) => ({
 	label: b.label,
 }));
 
+export const computeMetrics = (data: Dataset): Results["metrics"] =>
+	Object.fromEntries(METRICS.map((m) => [m.id, m.compute(data)]));
+
 export const compute = (data: Dataset): Results => ({
-	metrics: Object.fromEntries(METRICS.map((m) => [m.id, m.compute(data)])),
+	metrics: computeMetrics(data),
 	...computePlayerResults(data.plays),
 });
