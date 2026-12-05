@@ -1,7 +1,17 @@
-import { CX, INK_W, fill, line, poly } from "./canvas.js";
-import { hexToRgb, rgba } from "./color.js";
-import { drawChestMarks } from "./kitMarks.js";
-import { drawNumber } from "./numerals.js";
+import { CX, SIDES, fill, line, poly } from "./canvas.ts";
+import { hexToRgb, rgba } from "./color.ts";
+import { drawChestMarks } from "./kitMarks.ts";
+import { drawNumber } from "./numerals.ts";
+import type {
+	Ctx,
+	Frame,
+	Kit,
+	KitGeometry,
+	Palette,
+	Person,
+	Point,
+	Side,
+} from "./types.ts";
 
 // A kit is a rendered jersey from a sprite, and its geometry is measured in the sprite's own pixels by the sprite builder
 export const KIT = {
@@ -24,14 +34,20 @@ const ARM_BULGE = 1;
 
 const ARM_ELBOW_IN = 9;
 
-export const kitPoint = (frame, g, s, d, y) => [
+export const kitPoint = (
+	frame: Frame,
+	g: KitGeometry,
+	s: Side,
+	d: number,
+	y: number,
+): Point => [
 	CX + s * d * KIT.scale,
 	frame.collar - KIT.lift + (y - g.openingTop) * KIT.scale,
 ];
 
-const armPath = (frame, g, s) => {
+const armPath = (frame: Frame, g: KitGeometry, s: Side) => {
 	const ARM = g.arm;
-	const at = (d, y) => kitPoint(frame, g, s, d, y);
+	const at = (d: number, y: number) => kitPoint(frame, g, s, d, y);
 	const [ox, oy] = at(ARM.outer, ARM.cuffOuterY - 12);
 	const [ix, iy] = at(ARM.inner, ARM.cuffInnerY - 12);
 	const [bx, by] = at(ARM.outer + ARM_BULGE, ARM.cuffOuterY + 40);
@@ -46,7 +62,13 @@ const armPath = (frame, g, s) => {
 	return path;
 };
 
-const drawArm = (ctx, p, c, frame, g, s) => {
+const drawArm = (
+	ctx: Ctx,
+	c: Palette,
+	frame: Frame,
+	g: KitGeometry,
+	s: Side,
+) => {
 	const ARM = g.arm;
 	const arm = armPath(frame, g, s);
 	fill(ctx, arm, rgba(c.base));
@@ -78,13 +100,10 @@ const drawArm = (ctx, p, c, frame, g, s) => {
 	biceps.quadraticCurveTo(bx - s * 10, (by + ey) / 2, ex, ey);
 	line(ctx, biceps, rgba(c.cast, 0.6), 1.6);
 	ctx.restore();
-	if (p.ink) {
-		line(ctx, arm, rgba(c.line), INK_W);
-	}
 };
 
 // The real jersey's shoulders slope away from the collar, so this neck drops straight from the jaw and widens only to fill the collar opening, where the drawn jersey's shoulders hide a trapezius
-export const kitNeckPath = (g) => (frame, top) => {
+export const kitNeckPath = (g: KitGeometry) => (frame: Frame, top: number) => {
 	const opening = g.openingHalf * KIT.scale;
 	const n = Math.min(frame.neck, opening * KIT.neckShare);
 	const [, collarTop] = kitPoint(frame, g, 1, 0, g.openingTop);
@@ -103,10 +122,16 @@ export const kitNeckPath = (g) => (frame, top) => {
 	return neck;
 };
 
-export const drawKit = (ctx, p, c, frame, kit) => {
+export const drawKit = (
+	ctx: Ctx,
+	p: Person,
+	c: Palette,
+	frame: Frame,
+	kit: Kit,
+) => {
 	const g = kit.geometry;
-	for (const s of [-1, 1]) {
-		drawArm(ctx, p, c, frame, g, s);
+	for (const s of SIDES) {
+		drawArm(ctx, c, frame, g, s);
 	}
 	const [sx, sy, sw, sh] = kit.cell;
 	const res = kit.resolution;

@@ -1,7 +1,8 @@
-import { CX, INK_W, ellipse, fill, lens, line, spline } from "./canvas.js";
-import { mul, rgba } from "./color.js";
+import { CX, SIDES, ellipse, fill, lens, line, spline } from "./canvas.ts";
+import { mul, rgba } from "./color.ts";
+import type { Ctx, Palette, Person, Side } from "./types.ts";
 
-export const drawEar = (ctx, p, c, s) => {
+export const drawEar = (ctx: Ctx, p: Person, c: Palette, s: Side) => {
 	const cx = CX + s * (p.hw + p.earOut * 0.3);
 	const cy = (p.browY + p.yN) / 2 + 2;
 	const ry = ((p.yN - p.browY) / 2 - 2) * p.earSize;
@@ -19,12 +20,9 @@ export const drawEar = (ctx, p, c, s) => {
 			rgba(mul(p.earring, s > 0 ? 0.8 : 1)),
 		);
 	}
-	if (p.ink) {
-		line(ctx, ear, rgba(c.line), INK_W);
-	}
 };
 
-export const drawNose = (ctx, p, c) => {
+export const drawNose = (ctx: Ctx, p: Person, c: Palette) => {
 	const { yN, noseW: w, bridge } = p;
 	const tip = p.noseTip;
 	fill(
@@ -44,7 +42,7 @@ export const drawNose = (ctx, p, c) => {
 		lens(CX - w * 0.78, yN - 1, CX + w * 0.78, yN - 1, 4.2 + tip * 0.5, 4.2),
 		rgba(c.deep, p.female ? 0.6 : 1),
 	);
-	for (const s of [-1, 1]) {
+	for (const s of SIDES) {
 		const wing = new Path2D();
 		wing.moveTo(CX + s * (w - 2.5), yN - 13);
 		wing.bezierCurveTo(

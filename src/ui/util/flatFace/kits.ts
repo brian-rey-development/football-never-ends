@@ -1,7 +1,7 @@
 import { collegeLogoURL } from "../../../common/collegeIdentity.ts";
 import { NFL_TEAMS } from "../../../common/nflTeams.ts";
 import collegeLayout from "./collegeKitLayout.json";
-import type { Kit, KitGeometry, KitMarks } from "./engine.js";
+import type { Kit, KitGeometry, KitMarks } from "./engine.ts";
 import nflLayout from "./nflKitLayout.json";
 import { isOutfitter, outfitterMark, type Outfitter } from "./outfitters.ts";
 

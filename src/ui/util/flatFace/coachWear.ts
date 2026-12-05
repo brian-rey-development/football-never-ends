@@ -1,23 +1,19 @@
-import { shoulderHalf } from "./body.js";
-import { CX, ellipse, fill, line, poly } from "./canvas.js";
+import { shoulderHalf } from "./body.ts";
+import { CX, SIDES, ellipse, fill, line, poly } from "./canvas.ts";
 import {
 	CONTRAST,
+	type CoachColors,
 	coachColors,
 	distanceOf,
 	drawMark,
 	shadeOf,
-} from "./coachMarks.js";
-import { WHITE, mix, mul, rgba } from "./color.js";
-import {
-	garmentShell,
-	inkShell,
-	paintShell,
-	sidedFill,
-	uCurve,
-} from "./garment.js";
+} from "./coachMarks.ts";
+import type { Coach, CoachApparel, Ctx, Frame, Point, Rgb } from "./types.ts";
+import { WHITE, mix, mul, rgba } from "./color.ts";
+import { garmentShell, paintShell, sidedFill, uCurve } from "./garment.ts";
 
 // The hood bunches up behind the neck, so it shows as a wall on both sides of it
-const hoodBackPath = (n, y) => {
+const hoodBackPath = (n: number, y: number) => {
 	const hood = new Path2D();
 	hood.moveTo(CX - n - 62, y + 34);
 	hood.bezierCurveTo(CX - n - 70, y - 24, CX - n - 30, y - 62, CX, y - 62);
@@ -33,7 +29,7 @@ const hoodBackPath = (n, y) => {
 	return hood;
 };
 
-export const drawHoodBack = (ctx, p, col, frame) => {
+export const drawHoodBack = (ctx: Ctx, col: CoachColors, frame: Frame) => {
 	const n = frame.neck + 6;
 	const y = frame.collar;
 	const hood = hoodBackPath(n, y);
@@ -66,7 +62,7 @@ export const drawHoodBack = (ctx, p, col, frame) => {
 	fill(ctx, lining, rgba(mul(col.garment, 0.46)));
 };
 
-const drawHoodie = (ctx, p, col, frame) => {
+const drawHoodie = (ctx: Ctx, p: Coach, col: CoachColors, frame: Frame) => {
 	const n = frame.neck;
 	const y = frame.collar;
 	const w = shoulderHalf(p);
@@ -77,7 +73,7 @@ const drawHoodie = (ctx, p, col, frame) => {
 		y - 8,
 		w,
 	);
-	paintShell(ctx, p, col, body, n, y, w);
+	paintShell(ctx, col, body, n, y, w);
 	const roll = new Path2D();
 	uCurve(roll, n + 46, y - 22, y + 58, true);
 	uCurve(roll, n + 10, y - 8, y + 30, false);
@@ -103,7 +99,7 @@ const drawHoodie = (ctx, p, col, frame) => {
 	uCurve(edge, n + 46, y - 22, y + 58, true);
 	line(ctx, edge, rgba(mul(g, 0.55), 0.8), 1.4);
 	const cordColor = distanceOf(col.trim, g) >= CONTRAST ? col.trim : WHITE;
-	for (const s of [-1, 1]) {
+	for (const s of SIDES) {
 		const cord = new Path2D();
 		cord.moveTo(CX + s * 13, y + 34);
 		cord.quadraticCurveTo(CX + s * 21, y + 74, CX + s * 16, y + 112);
@@ -114,27 +110,9 @@ const drawHoodie = (ctx, p, col, frame) => {
 		line(ctx, tip, rgba(mul(cordColor, 0.62)), 5);
 	}
 	drawMark(ctx, p, col, y, w);
-	inkShell(ctx, p, col, body);
 };
 
-const drawQuarterZip = (ctx, p, col, frame) => {
-	const n = frame.neck;
-	const y = frame.collar;
-	const w = shoulderHalf(p);
-	const g = col.garment;
-	const body = garmentShell(
-		(b) => {
-			b.moveTo(CX - n - 8, y - 6);
-			b.lineTo(CX - 4.5, y - 6);
-			b.lineTo(CX, y + 16);
-			b.lineTo(CX + 4.5, y - 6);
-			b.lineTo(CX + n + 8, y - 6);
-		},
-		n + 8,
-		y - 6,
-		w,
-	);
-	paintShell(ctx, p, col, body, n, y, w);
+const drawZip = (ctx: Ctx, g: Rgb, y: number) => {
 	const zipTop = y + 16;
 	const tape = poly([
 		[CX - 5, zipTop],
@@ -153,7 +131,11 @@ const drawQuarterZip = (ctx, p, col, frame) => {
 	ctx.lineWidth = 3;
 	ctx.stroke(teeth);
 	ctx.restore();
-	for (const s of [-1, 1]) {
+};
+
+const drawZipFlaps = (ctx: Ctx, col: CoachColors, n: number, y: number) => {
+	const g = col.garment;
+	for (const s of SIDES) {
 		const flap = poly([
 			[CX + s * (n + 16), y - 34],
 			[CX + s * 10, y - 34],
@@ -173,6 +155,9 @@ const drawQuarterZip = (ctx, p, col, frame) => {
 		ctx.restore();
 		line(ctx, flap, rgba(mul(g, 0.45), 0.9), 1.2);
 	}
+};
+
+const drawZipSlider = (ctx: Ctx, y: number) => {
 	fill(
 		ctx,
 		poly([
@@ -183,26 +168,33 @@ const drawQuarterZip = (ctx, p, col, frame) => {
 		]),
 		"rgba(206,210,218,1)",
 	);
-	drawMark(ctx, p, col, y, w);
-	inkShell(ctx, p, col, body);
 };
 
-const drawPolo = (ctx, p, col, frame) => {
+const drawQuarterZip = (ctx: Ctx, p: Coach, col: CoachColors, frame: Frame) => {
 	const n = frame.neck;
 	const y = frame.collar;
 	const w = shoulderHalf(p);
 	const g = col.garment;
 	const body = garmentShell(
 		(b) => {
-			b.moveTo(CX - n - 6, y - 8);
-			b.lineTo(CX, y + 32);
-			b.lineTo(CX + n + 6, y - 8);
+			b.moveTo(CX - n - 8, y - 6);
+			b.lineTo(CX - 4.5, y - 6);
+			b.lineTo(CX, y + 16);
+			b.lineTo(CX + 4.5, y - 6);
+			b.lineTo(CX + n + 8, y - 6);
 		},
-		n + 6,
-		y - 8,
+		n + 8,
+		y - 6,
 		w,
 	);
-	paintShell(ctx, p, col, body, n, y, w);
+	paintShell(ctx, col, body, n, y, w);
+	drawZip(ctx, g, y);
+	drawZipFlaps(ctx, col, n, y);
+	drawZipSlider(ctx, y);
+	drawMark(ctx, p, col, y, w);
+};
+
+const drawPlacket = (ctx: Ctx, g: Rgb, y: number, buttons: number) => {
 	const placket = poly([
 		[CX - 8, y + 28],
 		[CX + 8, y + 28],
@@ -211,12 +203,16 @@ const drawPolo = (ctx, p, col, frame) => {
 	]);
 	fill(ctx, placket, rgba(mul(g, 0.93)));
 	line(ctx, placket, rgba(mul(g, 0.5), 0.8), 1.2);
-	for (let i = 0; i < p.apparel.buttons; i++) {
+	for (let i = 0; i < buttons; i++) {
 		const by = y + 44 + i * 17;
 		fill(ctx, ellipse(CX, by, 3.2, 3.2), rgba(mix(g, WHITE, 0.4)));
 		line(ctx, ellipse(CX, by, 3.2, 3.2), rgba(mul(g, 0.5), 0.8), 1);
 	}
-	for (const s of [-1, 1]) {
+};
+
+const drawPoloLeaves = (ctx: Ctx, col: CoachColors, n: number, y: number) => {
+	const g = col.garment;
+	for (const s of SIDES) {
 		const leaf = poly([
 			[CX + s * (n + 14), y - 24],
 			[CX + s * (n + 5), y - 8],
@@ -239,17 +235,36 @@ const drawPolo = (ctx, p, col, frame) => {
 		ctx.restore();
 		line(ctx, leaf, rgba(mul(g, 0.45), 0.9), 1.2);
 	}
-	drawMark(ctx, p, col, y, w);
-	inkShell(ctx, p, col, body);
 };
 
-const drawTee = (ctx, p, col, frame) => {
+const drawPolo = (ctx: Ctx, p: Coach, col: CoachColors, frame: Frame) => {
 	const n = frame.neck;
 	const y = frame.collar;
 	const w = shoulderHalf(p);
-	const neckline = (b, first) => {
-		const left = [CX - n - 8, y - 8];
-		const right = [CX + n + 8, y - 8];
+	const g = col.garment;
+	const body = garmentShell(
+		(b) => {
+			b.moveTo(CX - n - 6, y - 8);
+			b.lineTo(CX, y + 32);
+			b.lineTo(CX + n + 6, y - 8);
+		},
+		n + 6,
+		y - 8,
+		w,
+	);
+	paintShell(ctx, col, body, n, y, w);
+	drawPlacket(ctx, g, y, p.apparel.buttons);
+	drawPoloLeaves(ctx, col, n, y);
+	drawMark(ctx, p, col, y, w);
+};
+
+const drawTee = (ctx: Ctx, p: Coach, col: CoachColors, frame: Frame) => {
+	const n = frame.neck;
+	const y = frame.collar;
+	const w = shoulderHalf(p);
+	const neckline = (b: Path2D, first: boolean) => {
+		const left: Point = [CX - n - 8, y - 8];
+		const right: Point = [CX + n + 8, y - 8];
 		if (first) {
 			b.moveTo(...left);
 		} else {
@@ -258,7 +273,7 @@ const drawTee = (ctx, p, col, frame) => {
 		b.quadraticCurveTo(CX, y + 52, ...right);
 	};
 	const body = garmentShell((b) => neckline(b, true), n + 8, y - 8, w);
-	paintShell(ctx, p, col, body, n, y, w);
+	paintShell(ctx, col, body, n, y, w);
 	const rib = new Path2D();
 	neckline(rib, true);
 	ctx.lineCap = "butt";
@@ -267,15 +282,16 @@ const drawTee = (ctx, p, col, frame) => {
 	ctx.stroke(rib);
 	line(ctx, rib, rgba(mul(col.garment, 0.45), 0.6), 1.2);
 	drawMark(ctx, p, col, y, w);
-	inkShell(ctx, p, col, body);
 };
 
-const APPAREL = {
+type Garment = (ctx: Ctx, p: Coach, col: CoachColors, frame: Frame) => void;
+
+const APPAREL: Record<CoachApparel, Garment> = {
 	hoodie: drawHoodie,
 	zip: drawQuarterZip,
 	polo: drawPolo,
 	tee: drawTee,
 };
 
-export const drawCoachWear = (ctx, p, frame) =>
+export const drawCoachWear = (ctx: Ctx, p: Coach, frame: Frame) =>
 	APPAREL[p.apparel.kind](ctx, p, coachColors(p), frame);

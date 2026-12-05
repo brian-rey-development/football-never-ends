@@ -1,19 +1,20 @@
-import { CX, R, ellipse, soft, spline } from "./canvas.js";
-import { mix, rgba } from "./color.js";
-import { smileOn } from "./headShape.js";
-import { lerp } from "./random.js";
+import { CX, R, SIDES, ellipse, soft, spline } from "./canvas.ts";
+import { mix, rgba } from "./color.ts";
+import { smileOn } from "./headShape.ts";
+import { lerp } from "./random.ts";
+import type { Ctx, Palette, Person, Rgb } from "./types.ts";
 
 // Soft light over the flat tones: the key light from the viewer's left catches the forehead, the nose bridge and the cheekbones, and the eye sockets and the underside of the jaw fall into shade
-const BLUSH = [214, 92, 78];
+const BLUSH: Rgb = [214, 92, 78];
 
-export const drawLight = (ctx, p, c, head) => {
+export const drawLight = (ctx: Ctx, p: Person, c: Palette, head: Path2D) => {
 	soft(ctx, shadePlane(p), rgba(c.shadow), 10);
 	const around = new Path2D();
 	around.rect(CX - 300, -200, 600, 900);
 	around.addPath(head);
 	soft(ctx, around, rgba(c.cast, 0.7), 20, "evenodd");
 	soft(ctx, ellipse(CX - 8, p.yT + 52, p.hw * 0.5, 36), rgba(c.light, 0.5), 24);
-	for (const s of [-1, 1]) {
+	for (const s of SIDES) {
 		soft(
 			ctx,
 			ellipse(CX + s * (p.eyeDx + 2), 249, p.eyeW * 0.62, 10),
@@ -27,10 +28,10 @@ export const drawLight = (ctx, p, c, head) => {
 };
 
 // A smile lifts and rounds the cheeks, and warm blood shows through them
-export const drawCheeks = (ctx, p, c) => {
+export const drawCheeks = (ctx: Ctx, p: Person, c: Palette) => {
 	const warmth = lerp(0.16, 0.05, p.tone) * (p.female ? 1.4 : 1);
 	const blush = mix(p.skin, BLUSH, 0.6);
-	for (const s of [-1, 1]) {
+	for (const s of SIDES) {
 		const pull = smileOn(p, s);
 		const x = CX + s * (p.mouthW + 15);
 		const y = p.yN - 6 - pull * 4;
@@ -50,7 +51,7 @@ export const drawCheeks = (ctx, p, c) => {
 };
 
 // The plane of the face that turns away from the key light.
-export const shadePlane = (p) => {
+export const shadePlane = (p: Person) => {
 	const { hw, yT, yC, jaw, jawY, chinW } = p;
 	const path = spline(
 		[

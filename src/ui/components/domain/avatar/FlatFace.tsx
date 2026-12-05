@@ -5,7 +5,7 @@ import {
 	type Kit,
 	type Person,
 	type PersonInput,
-} from "../../../util/flatFace/engine.js";
+} from "../../../util/flatFace/engine.ts";
 import {
 	loadImage,
 	loadKit,

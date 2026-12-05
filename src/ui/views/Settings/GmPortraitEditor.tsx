@@ -3,7 +3,7 @@ import { newFaceSeed } from "../../../common/userGm.ts";
 import type { State } from "./SettingsForm.tsx";
 import { Button } from "@fne/ui";
 import { copy } from "../../copy.ts";
-import type { PersonSex } from "../../util/flatFace/engine.js";
+import type { PersonSex } from "../../util/flatFace/engine.ts";
 
 type Props = {
 	seed: number;

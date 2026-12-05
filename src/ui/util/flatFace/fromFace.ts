@@ -1,7 +1,7 @@
 import { clamp01 } from "@fne/kernel";
 import type { FaceConfig } from "facesjs";
 import { DEFAULT_TEAM_COLORS } from "../../../common/constants.ts";
-import { hexToRgb, type PersonInput, type PopulationGroup } from "./engine.js";
+import { hexToRgb, type PersonInput, type PopulationGroup } from "./engine.ts";
 
 type Skin = { group: PopulationGroup; tone: number };
 

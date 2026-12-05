@@ -35,8 +35,6 @@ const config: KnipConfig = {
 	// The Bootstrap partials are imported by file path from public/css/light.scss, and the flag images are copied by path from node_modules/flag-icons in tools/build/copyFiles.ts, neither of which knip resolves
 	ignoreDependencies: ["bootstrap", "flag-icons"],
 	ignore: [
-		// engine.js is typed by this declaration file, which TypeScript pairs with it without an import
-		"src/ui/util/flatFace/engine.d.ts",
 		// A module augmentation of @fne/contract that TypeScript loads through the tsconfig include, with no import
 		"src/worker/views/viewPayloads.ts",
 	],

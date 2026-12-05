@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { DEFAULT_TEAM_COLORS } from "../../../../common/constants.ts";
-import type { PersonInput, PersonSex } from "../../../util/flatFace/engine.js";
+import type { PersonInput, PersonSex } from "../../../util/flatFace/engine.ts";
 import {
 	personFromCoach,
 	personFromGm,

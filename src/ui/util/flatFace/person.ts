@@ -1,8 +1,8 @@
 import { clamp } from "@fne/kernel";
-import { hexToRgb, mix, mul } from "./color.js";
-import { feminize } from "./female.js";
-import { YOUNG_STYLES } from "./hairStyles.js";
-import { moodOf } from "./mood.js";
+import { hexToRgb, mapRgb, mix, mul } from "./color.ts";
+import { feminize } from "./female.ts";
+import { YOUNG_STYLES } from "./hairStyles.ts";
+import { moodOf } from "./mood.ts";
 import {
 	AGE_RANGE,
 	BUILDS,
@@ -14,6 +14,7 @@ import {
 	GROUPS,
 	GROUP_MIX,
 	HAIR_COLORS,
+	HEADBAND_WHITE,
 	OFFICE_ROLES,
 	SHAPES,
 	SHAPE_MIX,
@@ -22,9 +23,10 @@ import {
 	SUITS,
 	TEAMS,
 	skinColor,
-} from "./population.js";
-import { gauss, lerp, mulberry32, pick } from "./random.js";
-import { dress } from "./staff.js";
+} from "./population.ts";
+import { choice, gauss, lerp, mulberry32, pick } from "./random.ts";
+import { dress } from "./staff.ts";
+import type { BuildName, Person, PersonInput, Rgb } from "./types.ts";
 
 export const makePerson = ({
 	seed,
@@ -37,34 +39,34 @@ export const makePerson = ({
 	number,
 	teamAbbrev,
 	sex = "male",
-}) => {
+}: PersonInput): Person => {
 	const rng = mulberry32(seed * 7919 + 13);
-	const u = (lo, hi) => lerp(lo, hi, rng());
-	const g = (sigma) => clamp(gauss(rng), -2.2, 2.2) * sigma;
+	const u = (lo: number, hi: number) => lerp(lo, hi, rng());
+	const g = (sigma: number) => clamp(gauss(rng), -2.2, 2.2) * sigma;
 	const gm = OFFICE_ROLES.includes(role);
 	// Staff faces spread wider than players', whose helmets and numbers already tell them apart
-	const gv = (sigma) => g(sigma * (gm ? STAFF_SPREAD : 1));
+	const gv = (sigma: number) => g(sigma * (gm ? STAFF_SPREAD : 1));
 	const groupName = pick(rng, GROUP_MIX);
 	const gmGroup = pick(rng, GM_MIX);
 	const groupKey = groupOverride ?? (gm ? gmGroup : groupName);
 	const group = GROUPS[groupKey];
 	const playerAge = 21 + Math.floor(rng() ** 1.5 * 16);
-	const [ageFrom, ageSpan] = AGE_RANGE[role] ?? AGE_RANGE.gm;
+	const [ageFrom, ageSpan] = role === "player" ? AGE_RANGE.gm : AGE_RANGE[role];
 	const officeAge = ageFrom + Math.floor(((rng() + rng()) / 2) * ageSpan);
 	const age = ageOverride ?? (gm ? officeAge : playerAge);
-	const playerBuild = pick(rng, [
+	const playerBuild = pick<BuildName>(rng, [
 		["skill", 5],
 		["big", 3],
 		["line", 3],
 	]);
-	const build = BUILDS[BUILD_OF[role] ?? playerBuild];
+	const build = BUILDS[role === "player" ? playerBuild : BUILD_OF[role]];
 	const fat = clamp(u(...build.fat) + (gm ? (age - 45) / 120 : 0), 0, 1);
 	const shape = SHAPES[pick(rng, SHAPE_MIX)];
 	const tall = shape.long ?? 0;
 	const hw = 86.5 + u(...build.wide) + g(2.4) + (shape.wide ?? 0);
 	const toneRoll = rng();
 	const tone = lerp(group.tone[0], group.tone[1], toneOverride ?? toneRoll);
-	const skin = skinColor(tone).map((c, i) => c * (1 + g(0.02) * (1 - i)));
+	const skin = mapRgb(skinColor(tone), (c, i) => c * (1 + g(0.02) * (1 - i)));
 	const hairName = pick(rng, group.hair);
 	const styleRoll = rng();
 	const playerStyle = pick(rng, group.styles);
@@ -97,9 +99,14 @@ export const makePerson = ({
 	const greyNoise = g(0.2);
 	const grey = clamp((age - 42) / 26 + greyNoise, 0, 1);
 	const hairBase = hairOverride ?? HAIR_COLORS[hairName];
-	const seededTeam = TEAMS[Math.floor(rng() * TEAMS.length)];
-	const team = (teamOverride ?? seededTeam).map(hexToRgb);
-	const person = {
+	const seededTeam = choice(rng, TEAMS);
+	const [colorA, colorB, colorC] = teamOverride ?? seededTeam;
+	const team: [Rgb, Rgb, Rgb] = [
+		hexToRgb(colorA),
+		hexToRgb(colorB),
+		hexToRgb(colorC),
+	];
+	const person: Person = {
 		seed,
 		role,
 		age,
@@ -158,8 +165,8 @@ export const makePerson = ({
 		team,
 		stripes: rng() < 0.5,
 		number,
-		suit: SUITS[Math.floor(rng() * SUITS.length)],
-		shirt: SHIRTS[Math.floor(rng() * SHIRTS.length)],
+		suit: choice(rng, SUITS),
+		shirt: choice(rng, SHIRTS),
 		tieStripe: rng() < 0.5,
 		strandSeed: Math.floor(rng() * 1e9),
 		tiltHead: g(0.017),
@@ -167,13 +174,13 @@ export const makePerson = ({
 		glasses:
 			gm && rng() < 0.2 + (age - 40) / 90
 				? {
-						frame: FRAMES[Math.floor(rng() * FRAMES.length)],
+						frame: choice(rng, FRAMES),
 						round: rng() < 0.4,
 						thick: 1.5 + rng() * 1.3,
 					}
 				: null,
 		headband:
-			!gm && rng() < 0.08 ? (rng() < 0.5 ? [236, 236, 238] : team[0]) : null,
+			!gm && rng() < 0.08 ? (rng() < 0.5 ? HEADBAND_WHITE : team[0]) : null,
 		freckles:
 			tone < 0.22 && rng() < (["red", "blond"].includes(hairName) ? 0.5 : 0.1),
 		mole: rng() < 0.12 ? [g(30), 306 + g(26)] : null,

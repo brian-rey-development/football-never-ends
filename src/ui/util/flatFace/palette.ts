@@ -1,11 +1,11 @@
-import { line } from "./canvas.js";
-import { BLACK, WHITE, mix, mul } from "./color.js";
-import { lerp } from "./random.js";
+import { BLACK, WHITE, mix, mul } from "./color.ts";
+import { lerp } from "./random.ts";
+import type { Palette, Person, Rgb } from "./types.ts";
 
 // Light on dark skin reads as a warm sheen, while a white highlight turns it grey
-const WARM_SHEEN = [214, 150, 104];
+const WARM_SHEEN: Rgb = [214, 150, 104];
 
-export const palette = (p) => {
+export const palette = (p: Person): Palette => {
 	const { skin, tone } = p;
 	return {
 		base: skin,

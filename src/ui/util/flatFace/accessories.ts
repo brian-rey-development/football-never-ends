@@ -1,16 +1,19 @@
-import { farFrom } from "./body.js";
-import { CX, ellipse, fill, line, poly } from "./canvas.js";
+import { farFrom } from "./body.ts";
+import { CX, SIDES, ellipse, fill, line, poly } from "./canvas.ts";
 import {
 	CARD,
 	CONTRAST,
+	type CoachColors,
 	coachColors,
 	distanceOf,
 	shadeOf,
-} from "./coachMarks.js";
-import { WHITE, mul, rgba } from "./color.js";
-import { shadePlane } from "./skinLight.js";
+} from "./coachMarks.ts";
+import { WHITE, mul, rgba } from "./color.ts";
+import { isCoach } from "./staff.ts";
+import { shadePlane } from "./skinLight.ts";
+import type { Coach, Ctx, Person, Rgb } from "./types.ts";
 
-export const drawGlasses = (ctx, p) => {
+export const drawGlasses = (ctx: Ctx, p: Person) => {
 	if (!p.glasses) {
 		return;
 	}
@@ -18,7 +21,7 @@ export const drawGlasses = (ctx, p) => {
 	const w = p.eyeW * 0.5 + 10;
 	const hgt = p.glasses.round ? 15 : 12.5;
 	const color = rgba(p.glasses.frame);
-	for (const s of [-1, 1]) {
+	for (const s of SIDES) {
 		const rim = new Path2D();
 		rim.roundRect(
 			CX + s * p.eyeDx - w,
@@ -53,7 +56,7 @@ export const drawGlasses = (ctx, p) => {
 	line(ctx, bridge, color, p.glasses.thick + 0.6);
 };
 
-export const drawHeadband = (ctx, p, head) => {
+export const drawHeadband = (ctx: Ctx, p: Person, head: Path2D) => {
 	if (!p.headband) {
 		return;
 	}
@@ -74,18 +77,11 @@ export const drawHeadband = (ctx, p, head) => {
 };
 
 // The cap sits on the head above the brows, with its bill tipped toward the viewer
-const capColor = (p, col) =>
+const capColor = (p: Coach, col: CoachColors): Rgb =>
 	[p.team[0], p.team[1]].find((c) => farFrom(c, p.skin) && farFrom(c, CARD)) ??
 	col.garment;
 
-export const drawCap = (ctx, p, head) => {
-	if (p.role !== "coach" || !p.apparel.cap) {
-		return;
-	}
-	const col = coachColors(p);
-	const cap = capColor(p, col);
-	const seam = p.browY - 30;
-	const half = p.temple + 7;
+const capPaths = (p: Person, seam: number, half: number) => {
 	const crown = new Path2D();
 	crown.moveTo(CX - half, seam);
 	crown.bezierCurveTo(
@@ -112,6 +108,18 @@ export const drawCap = (ctx, p, head) => {
 	const shadow = new Path2D();
 	shadow.moveTo(CX - half, seam + 4);
 	shadow.quadraticCurveTo(CX, seam + 54, CX + half, seam + 4);
+	return { crown, bill, shadow };
+};
+
+export const drawCap = (ctx: Ctx, p: Person, head: Path2D) => {
+	if (!isCoach(p) || !p.apparel.cap) {
+		return;
+	}
+	const col = coachColors(p);
+	const cap = capColor(p, col);
+	const seam = p.browY - 30;
+	const half = p.temple + 7;
+	const { crown, bill, shadow } = capPaths(p, seam, half);
 	ctx.save();
 	ctx.clip(head);
 	ctx.translate(0, 7);

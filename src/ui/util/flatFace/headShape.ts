@@ -1,8 +1,9 @@
-import { CX, R } from "./canvas.js";
+import { CX, R } from "./canvas.ts";
+import type { Person, Poly, Side } from "./types.ts";
 
-export const jawMid = (p) => (p.jaw + p.chinW) / 2 + p.fat * 3;
+export const jawMid = (p: Person) => (p.jaw + p.chinW) / 2 + p.fat * 3;
 
-export const headHalf = (p) => {
+export const headHalf = (p: Person): Poly => {
 	const { hw, yT, yC, jaw, jawY, chinW, fat, temple } = p;
 	const cheek = hw * (0.93 + fat * 0.04);
 	return [
@@ -23,17 +24,17 @@ export const headHalf = (p) => {
 	];
 };
 
-export const sideAt = (half, y) => {
-	for (let i = 1; i < half.length; i++) {
-		const [x0, y0] = half[i - 1];
-		const [x1, y1] = half[i];
+export const sideAt = (half: Poly, y: number) => {
+	let [x0, y0] = half[0];
+	for (const [x1, y1] of half.slice(1)) {
 		if (y <= y1) {
 			return x0 - CX + ((x1 - x0) * (y - y0)) / (y1 - y0 || 1);
 		}
+		[x0, y0] = [x1, y1];
 	}
 	return 0;
 };
 
 // How much a side of the face takes part in the smile. A smirk pulls one side up and leaves the other slack.
-export const smileOn = (p, s) =>
+export const smileOn = (p: Person, s: Side) =>
 	p.smile * (p.smirk === 0 ? 1 : p.smirk === s ? 1.35 : 0.55);

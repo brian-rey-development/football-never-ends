@@ -1,15 +1,16 @@
 import { clamp } from "@fne/kernel";
-import { CX, ellipse, fill, line, soft } from "./canvas.js";
-import { mix, rgba } from "./color.js";
-import { smileOn } from "./headShape.js";
-import { mouthShape } from "./mouth.js";
-import { gauss, mulberry32 } from "./random.js";
+import { CX, SIDES, ellipse, fill, line, soft } from "./canvas.ts";
+import { mix, rgba } from "./color.ts";
+import { smileOn } from "./headShape.ts";
+import { mouthShape } from "./mouth.ts";
+import { gauss, mulberry32 } from "./random.ts";
+import type { Ctx, Palette, Person } from "./types.ts";
 
-export const drawAgeLines = (ctx, p, c) => {
+export const drawAgeLines = (ctx: Ctx, p: Person, c: Palette) => {
 	const age = clamp((p.age - 26) / 42, 0, 1);
 	const soften = p.female ? 0.4 : 1;
 	const { yM, w, lift } = mouthShape(p);
-	for (const s of [-1, 1]) {
+	for (const s of SIDES) {
 		const pull = smileOn(p, s);
 		const fold = new Path2D();
 		fold.moveTo(CX + s * (p.noseW + 3), p.yN - 6);
@@ -46,7 +47,7 @@ export const drawAgeLines = (ctx, p, c) => {
 	}
 };
 
-export const drawMarks = (ctx, p, c) => {
+export const drawMarks = (ctx: Ctx, p: Person, c: Palette) => {
 	const rng = mulberry32(p.strandSeed + 9);
 	if (p.freckles) {
 		for (let i = 0; i < 70; i++) {
@@ -66,7 +67,7 @@ export const drawMarks = (ctx, p, c) => {
 		fill(ctx, ellipse(CX + p.mole[0], p.mole[1], 1.6, 1.6), rgba(c.line, 0.8));
 	}
 	if (p.role === "player" && mulberry32(p.strandSeed + 11)() < 0.07) {
-		for (const s of [-1, 1]) {
+		for (const s of SIDES) {
 			const bar = new Path2D();
 			bar.roundRect(CX + s * p.eyeDx - 14, 257 + p.eyeLow + 9, 28, 7.5, 3.5);
 			fill(ctx, bar, "rgba(22,22,24,0.9)");

@@ -7,13 +7,17 @@ import {
 	mirror,
 	spline,
 	stamp,
-} from "./canvas.js";
-import { BLACK, mix, rgba } from "./color.js";
-import { jawMid, sideAt } from "./headShape.js";
-import { lerp, mulberry32 } from "./random.js";
-import { shadePlane } from "./skinLight.js";
+} from "./canvas.ts";
+import { BLACK, mix, rgba } from "./color.ts";
+import { jawMid, sideAt } from "./headShape.ts";
+import { lerp, mulberry32 } from "./random.ts";
+import { shadePlane } from "./skinLight.ts";
+import type { BeardKind, Ctx, Palette, Person, Poly } from "./types.ts";
 
-const BEARDS = {
+type BeardSpec = { alpha?: number; long?: number };
+
+const BEARDS: Record<BeardKind, BeardSpec> = {
+	none: {},
 	shadow: { alpha: 0.1 },
 	stubble: { alpha: 0.2 },
 	full: { long: 1 },
@@ -23,7 +27,7 @@ const BEARDS = {
 	soul: { long: 0.4 },
 };
 
-const beardRegion = (p, half) => {
+const beardRegion = (p: Person, half: Poly) => {
 	const { yN, yC, noseW, mouthW, hw, jaw, jawY, chinW } = p;
 	const yM = yN + p.mouthGap;
 	const def = BEARDS[p.beard];
@@ -82,7 +86,13 @@ const beardRegion = (p, half) => {
 	);
 };
 
-const paintBeard = (ctx, p, c, half, head) => {
+const paintBeard = (
+	ctx: Ctx,
+	p: Person,
+	c: Palette,
+	half: Poly,
+	head: Path2D,
+) => {
 	const def = BEARDS[p.beard];
 	const region = beardRegion(p, half);
 	const b = layer(ctx);
@@ -106,11 +116,19 @@ const paintBeard = (ctx, p, c, half, head) => {
 	ctx.restore();
 };
 
-export const drawBeard = (ctx, p, c, half, head) => {
+const UNDER_STUBBLE: readonly BeardKind[] = ["goatee", "mustache", "soul"];
+
+export const drawBeard = (
+	ctx: Ctx,
+	p: Person,
+	c: Palette,
+	half: Poly,
+	head: Path2D,
+) => {
 	if (p.beard === "none") {
 		return;
 	}
-	if (p.underStubble && ["goatee", "mustache", "soul"].includes(p.beard)) {
+	if (p.underStubble && UNDER_STUBBLE.includes(p.beard)) {
 		paintBeard(ctx, { ...p, beard: "shadow" }, c, half, head);
 	}
 	paintBeard(ctx, p, c, half, head);

@@ -1,22 +1,22 @@
 import {
 	CX,
-	INK_W,
 	R,
+	SIDES,
 	ellipse,
 	fill,
 	layer,
-	line,
 	mirror,
 	poly,
 	spline,
 	stamp,
-} from "./canvas.js";
-import { BLACK, mix, rgba } from "./color.js";
-import { hairDetail, hairGeometry, scallop } from "./hair.js";
-import { STYLES } from "./hairStyles.js";
-import { mulberry32 } from "./random.js";
+} from "./canvas.ts";
+import { BLACK, mix, rgba } from "./color.ts";
+import { type HairGeo, hairDetail, hairGeometry, scallop } from "./hair.ts";
+import { STYLES } from "./hairStyles.ts";
+import { mulberry32 } from "./random.ts";
+import type { Ctx, Palette, Person, Poly, Side } from "./types.ts";
 
-const drawBun = (ctx, p, c) => {
+const drawBun = (ctx: Ctx, p: Person, c: Palette) => {
 	const bun = ellipse(CX, p.yT - 15, 30, 25);
 	fill(ctx, bun, rgba(p.hair));
 	ctx.save();
@@ -34,8 +34,8 @@ const drawBun = (ctx, p, c) => {
 	ctx.restore();
 };
 
-const drawTail = (ctx, p, c) => {
-	const s = p.strandSeed % 2 ? 1 : -1;
+const drawTail = (ctx: Ctx, p: Person, c: Palette) => {
+	const s: Side = p.strandSeed % 2 ? 1 : -1;
 	const { hw, yC } = p;
 	fill(
 		ctx,
@@ -51,7 +51,7 @@ const drawTail = (ctx, p, c) => {
 	);
 };
 
-export const drawBackHair = (ctx, p, c) => {
+export const drawBackHair = (ctx: Ctx, p: Person, c: Palette) => {
 	const style = STYLES[p.style];
 	if (style.bun) {
 		drawBun(ctx, p, c);
@@ -82,7 +82,7 @@ export const drawBackHair = (ctx, p, c) => {
 	);
 	if (style.wavy) {
 		ctx.fillStyle = rgba(c.hairDark);
-		for (const s of [-1, 1]) {
+		for (const s of SIDES) {
 			for (let y = 296; y < bottom - 8; y += 24) {
 				ctx.beginPath();
 				ctx.arc(CX + s * (w + 4), y, 11 + rng() * 4, 0, Math.PI * 2);
@@ -104,7 +104,38 @@ export const drawBackHair = (ctx, p, c) => {
 	}
 };
 
-export const drawHair = (ctx, p, c, half, head) => {
+const drawFade = (h: Ctx, c: Palette, p: Person, fade: number) => {
+	for (const s of SIDES) {
+		fill(
+			h,
+			poly([
+				[CX + s * p.hw * 0.6, p.yT + 76],
+				[CX + s * (p.hw + 60), p.yT + 46],
+				[CX + s * (p.hw + 60), 300],
+				[CX + s * p.hw * 0.6, 300],
+			]),
+			rgba(s > 0 ? c.shadow : c.base, 0.62 * fade),
+		);
+	}
+};
+
+const drawHairShadow = (ctx: Ctx, c: Palette, geo: HairGeo, head: Path2D) => {
+	ctx.save();
+	ctx.clip(head);
+	ctx.translate(0, 6);
+	for (const region of geo.regions) {
+		fill(ctx, region, rgba(c.shadow));
+	}
+	ctx.restore();
+};
+
+export const drawHair = (
+	ctx: Ctx,
+	p: Person,
+	c: Palette,
+	half: Poly,
+	head: Path2D,
+) => {
 	const style = STYLES[p.style];
 	if (style.kind === "none") {
 		return;
@@ -133,33 +164,11 @@ export const drawHair = (ctx, p, c, half, head) => {
 	);
 	hairDetail(h, p, c, style, geo, rng);
 	if (style.fade) {
-		for (const s of [-1, 1]) {
-			fill(
-				h,
-				poly([
-					[CX + s * p.hw * 0.6, p.yT + 76],
-					[CX + s * (p.hw + 60), p.yT + 46],
-					[CX + s * (p.hw + 60), 300],
-					[CX + s * p.hw * 0.6, 300],
-				]),
-				rgba(s > 0 ? c.shadow : c.base, 0.62 * style.fade),
-			);
-		}
+		drawFade(h, c, p, style.fade);
 	}
 	h.globalCompositeOperation = "source-over";
-	if (p.ink && !["curl", "twist"].includes(style.kind)) {
-		for (const region of geo.regions) {
-			line(h, region, rgba(mix(p.hair, BLACK, 0.6)), INK_W);
-		}
-	}
 	if (style.top >= 8) {
-		ctx.save();
-		ctx.clip(head);
-		ctx.translate(0, 6);
-		for (const region of geo.regions) {
-			fill(ctx, region, rgba(c.shadow));
-		}
-		ctx.restore();
+		drawHairShadow(ctx, c, geo, head);
 	}
 	ctx.save();
 	ctx.globalAlpha = style.dense;

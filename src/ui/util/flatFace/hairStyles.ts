@@ -1,5 +1,37 @@
+import type { HairStyle } from "./types.ts";
+
+export type HairKind =
+	| "none"
+	| "stipple"
+	| "short"
+	| "forward"
+	| "swept"
+	| "curl"
+	| "twist"
+	| "wave"
+	| "rows"
+	| "back"
+	| "long";
+
+export type HairSpec = {
+	top: number;
+	side: number;
+	dense: number;
+	kind: HairKind;
+	blur?: number;
+	fade?: number;
+	flat?: number;
+	bumpy?: number;
+	crown?: number;
+	back?: number;
+	curtain?: number;
+	wavy?: number;
+	tail?: number;
+	bun?: number;
+};
+
 // top and side are hair thickness beyond the skull, dense is coverage, kind picks the texture
-export const STYLES = {
+export const STYLES: Record<HairStyle, HairSpec> = {
 	bald: { top: 0, side: 0, dense: 0, kind: "none" },
 	shaved: { top: 0.8, side: 0.5, dense: 0.3, kind: "stipple", blur: 5 },
 	buzz: { top: 2.5, side: 1.5, dense: 0.82, kind: "stipple", blur: 3.5 },
@@ -92,7 +124,7 @@ export const STYLES = {
 	pixie: { top: 16, side: 6, dense: 1, kind: "swept" },
 };
 
-export const YOUNG_STYLES = [
+export const YOUNG_STYLES: readonly HairStyle[] = [
 	"highTop",
 	"afro",
 	"twists",

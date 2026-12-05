@@ -1,12 +1,16 @@
-import { CX, R, fill, lens, line, spline } from "./canvas.js";
-import { BLACK, mix, rgba } from "./color.js";
-import { STYLES } from "./hairStyles.js";
-import { sideAt } from "./headShape.js";
-import { lerp } from "./random.js";
+import { CX, R, SIDES, fill, lens, line, segments, spline } from "./canvas.ts";
+import { BLACK, mix, rgba } from "./color.ts";
+import type { Rng } from "@fne/kernel";
+import { STYLES, type HairKind, type HairSpec } from "./hairStyles.ts";
+import { sideAt } from "./headShape.ts";
+import { lerp } from "./random.ts";
+import type { Ctx, Palette, Person, Point, Poly } from "./types.ts";
 
-export const hairGeometry = (p, half) => {
+export type HairGeo = { regions: Path2D[]; outline: Point[]; hl: number };
+
+export const hairGeometry = (p: Person, half: Poly): HairGeo => {
 	const style = STYLES[p.style];
-	const side = (y) => sideAt(half, y);
+	const side = (y: number) => sideAt(half, y);
 	const { hw, yT } = p;
 	const drape = style.curtain;
 	const burn = p.female ? 238 : 270;
@@ -14,9 +18,9 @@ export const hairGeometry = (p, half) => {
 	const fall = {
 		x: hw + style.side + 4,
 		inner: p.jaw + 3,
-		y: p.yC + style.back,
+		y: p.yC + (style.back ?? 0),
 	};
-	const flip = (pts) => pts.map(([x, y]) => [2 * CX - x, y]);
+	const flip = (pts: Point[]): Point[] => pts.map(([x, y]) => [2 * CX - x, y]);
 	if (style.crown) {
 		const edge = [
 			R(side(yT + 52) - 9, yT + 52),
@@ -99,10 +103,8 @@ export const hairGeometry = (p, half) => {
 	};
 };
 
-export const scallop = (ctx, pts, r, rng) => {
-	for (let i = 1; i < pts.length; i++) {
-		const [x0, y0] = pts[i - 1];
-		const [x1, y1] = pts[i];
+export const scallop = (ctx: Ctx, pts: Point[], r: number, rng: Rng) => {
+	for (const [[x0, y0], [x1, y1]] of segments(pts)) {
 		const steps = Math.max(
 			1,
 			Math.round(Math.hypot(x1 - x0, y1 - y0) / (r * 1.2)),
@@ -121,36 +123,39 @@ export const scallop = (ctx, pts, r, rng) => {
 	}
 };
 
-const STRAIGHT = {
-	swept: (p, u, hl, topY) => [
+type Strand = [number, number, number, number, number];
+type StrandFor = (p: Person, u: number, hl: number, topY: number) => Strand;
+
+const STRAIGHT: Partial<Record<HairKind, StrandFor>> = {
+	swept: (p, u, hl, topY): Strand => [
 		CX + (u - 0.1) * p.hw,
 		hl - 3,
 		CX + (u + 0.42) * p.hw,
 		topY + 10 + Math.abs(u + 0.2) * 20,
 		-8,
 	],
-	back: (p, u, hl, topY) => [
+	back: (p, u, hl, topY): Strand => [
 		CX + u * p.hw * 0.95,
 		hl - 3 + u * u * 18,
 		CX + u * p.hw * 0.8,
 		topY + 6 + u * u * 26,
 		Math.sign(u) * 4,
 	],
-	forward: (p, u, hl, topY) => [
+	forward: (p, u, hl, topY): Strand => [
 		CX + u * p.hw * 0.95,
 		hl - 3 + u * u * 18,
 		CX + u * p.hw * 0.8,
 		topY + 6 + u * u * 26,
 		Math.sign(u) * 4,
 	],
-	short: (p, u, hl) => [
+	short: (p, u, hl): Strand => [
 		CX + u * p.hw * 0.9,
 		hl - 2 + u * u * 14,
 		CX + u * p.hw * 0.98,
 		hl - 15 + u * u * 14,
 		0,
 	],
-	long: (p, u, hl, topY) => [
+	long: (p, u, hl, topY): Strand => [
 		CX + Math.sign(u) * 4,
 		topY + 6,
 		CX + Math.sign(u) * p.hw * (0.5 + Math.abs(u) * 0.7),
@@ -159,10 +164,18 @@ const STRAIGHT = {
 	],
 };
 
-export const hairDetail = (h, p, c, style, geo, rng) => {
+export const hairDetail = (
+	h: Ctx,
+	p: Person,
+	c: Palette,
+	style: HairSpec,
+	geo: HairGeo,
+	rng: Rng,
+) => {
 	const { hw, yT } = p;
 	const topY = yT - style.top;
 	const light = rgba(c.hairLight);
+	const strand = STRAIGHT[style.kind];
 	h.lineCap = "round";
 	h.strokeStyle = light;
 	if (style.kind === "curl") {
@@ -182,8 +195,8 @@ export const hairDetail = (h, p, c, style, geo, rng) => {
 		}
 	} else if (style.kind === "twist") {
 		if (style.curtain) {
-			const bottom = p.yC + style.back;
-			for (const s of [-1, 1]) {
+			const bottom = p.yC + (style.back ?? 0);
+			for (const s of SIDES) {
 				for (let x = p.jaw - 6; x < hw + style.side + 6; x += 9) {
 					const part = new Path2D();
 					part.moveTo(CX + s * x, 236);
@@ -223,10 +236,10 @@ export const hairDetail = (h, p, c, style, geo, rng) => {
 			);
 			line(h, part, rgba(mix(p.skin, BLACK, 0.3)), 1.7);
 		}
-	} else if (STRAIGHT[style.kind]) {
+	} else if (strand) {
 		for (let i = 0; i < 5; i++) {
 			const u = lerp(-0.62, 0.5, i / 4) + (rng() - 0.5) * 0.1;
-			const [x0, y0, x1, y1, bulge] = STRAIGHT[style.kind](p, u, geo.hl, topY);
+			const [x0, y0, x1, y1, bulge] = strand(p, u, geo.hl, topY);
 			fill(
 				h,
 				lens(

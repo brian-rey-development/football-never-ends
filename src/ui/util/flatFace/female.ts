@@ -1,9 +1,18 @@
 import { clamp } from "@fne/kernel";
-import { mix, mul } from "./color.js";
-import { GREY, OFFICE_ROLES } from "./population.js";
-import { lerp, mulberry32, pick } from "./random.js";
+import { mix, mul } from "./color.ts";
+import { GREY, HEADBAND_WHITE, OFFICE_ROLES } from "./population.ts";
+import { choice, lerp, mulberry32, pick } from "./random.ts";
+import type {
+	HairStyle,
+	Person,
+	PersonRole,
+	PopulationGroup,
+	Range,
+	Rgb,
+	Weighted,
+} from "./types.ts";
 
-const FEMALE_STYLES = {
+const FEMALE_STYLES: Record<PopulationGroup, Weighted<HairStyle>> = {
 	black: [
 		["braids", 4],
 		["curlyLong", 3],
@@ -44,11 +53,11 @@ const FEMALE_STYLES = {
 	],
 };
 
-const ATHLETE_STYLES = ["ponytail", "bun", "braids"];
+const ATHLETE_STYLES: readonly HairStyle[] = ["ponytail", "bun", "braids"];
 
 const ATHLETE_STYLE_BOOST = 2.5;
 
-const FEMALE_NECK = {
+const FEMALE_NECK: Record<PersonRole, Range> = {
 	player: [38, 45],
 	gm: [35, 42],
 	owner: [35, 42],
@@ -57,7 +66,7 @@ const FEMALE_NECK = {
 
 const FEMALE_GREY = 0.45;
 
-const BLOUSES = [
+const BLOUSES: Rgb[] = [
 	[244, 245, 248],
 	[238, 231, 218],
 	[214, 226, 240],
@@ -65,23 +74,25 @@ const BLOUSES = [
 	[36, 40, 52],
 ];
 
-const EARRINGS = [
+const EARRINGS: Rgb[] = [
 	[214, 180, 92],
 	[222, 224, 230],
 ];
 
 // A woman keeps the skull, tone and eyes the seed gave her; the jaw, brows, lips, neck and hair change, drawn from a separate random stream so men stay as they were
-export const feminize = (p) => {
+export const feminize = (p: Person): Person => {
 	const rng = mulberry32(p.seed * 4513 + 29);
 	const gm = OFFICE_ROLES.includes(p.role);
 	const hw = p.hw - 3;
 	const narrow = hw / p.hw;
-	const styles = FEMALE_STYLES[p.group].map(([name, weight]) => [
-		name,
-		!gm && ATHLETE_STYLES.includes(name)
-			? weight * ATHLETE_STYLE_BOOST
-			: weight,
-	]);
+	const styles = FEMALE_STYLES[p.group].map(
+		([name, weight]): [HairStyle, number] => [
+			name,
+			!gm && ATHLETE_STYLES.includes(name)
+				? weight * ATHLETE_STYLE_BOOST
+				: weight,
+		],
+	);
 	const grey = p.grey * FEMALE_GREY;
 	return {
 		...p,
@@ -114,9 +125,9 @@ export const feminize = (p) => {
 		upper: p.upper * 1.25,
 		lower: p.lower * 1.2,
 		corner: p.corner + 1,
-		earring: rng() < 0.6 ? EARRINGS[Math.floor(rng() * EARRINGS.length)] : null,
-		shirt: BLOUSES[Math.floor(rng() * BLOUSES.length)],
+		earring: rng() < 0.6 ? choice(rng, EARRINGS) : null,
+		shirt: choice(rng, BLOUSES),
 		headband:
-			!gm && rng() < 0.14 ? (rng() < 0.5 ? [236, 236, 238] : p.team[0]) : null,
+			!gm && rng() < 0.14 ? (rng() < 0.5 ? HEADBAND_WHITE : p.team[0]) : null,
 	};
 };

@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { makePerson } from "./engine.js";
+import { makePerson } from "./engine.ts";
 
 const SEEDS = Array.from({ length: 2000 }, (_, seed) => seed);
 const TEAM: [string, string, string] = ["#002244", "#869397", "#C60C30"];

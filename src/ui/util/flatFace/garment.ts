@@ -1,10 +1,18 @@
-import { shoulderTop } from "./body.js";
-import { CX, INK_W, fill, line } from "./canvas.js";
-import { shadeOf } from "./coachMarks.js";
-import { mul, rgba } from "./color.js";
+import { shoulderTop } from "./body.ts";
+import { CX, SIDES, fill, line } from "./canvas.ts";
+import { shadeOf } from "./coachMarks.ts";
+import { mul, rgba } from "./color.ts";
+import type { Ctx, Rgb, Side } from "./types.ts";
+import type { CoachColors } from "./coachMarks.ts";
 
 // A U that opens upward, from the top-left through the bottom to the top-right
-export const uCurve = (path, a, top, bottom, moveFirst) => {
+export const uCurve = (
+	path: Path2D,
+	a: number,
+	top: number,
+	bottom: number,
+	moveFirst: boolean,
+) => {
 	const h = bottom - top;
 	if (moveFirst) {
 		path.moveTo(CX - a, top);
@@ -16,7 +24,7 @@ export const uCurve = (path, a, top, bottom, moveFirst) => {
 };
 
 // The shoulder rounds into the deltoid inside the frame and the arm hangs from it, narrowing a little toward the cut
-const armOut = (path, s, y, w) => {
+const armOut = (path: Path2D, s: Side, y: number, w: number) => {
 	path.bezierCurveTo(
 		CX + s * w * 0.97,
 		y + 22,
@@ -35,7 +43,7 @@ const armOut = (path, s, y, w) => {
 	);
 };
 
-const armIn = (path, s, n, y, w) => {
+const armIn = (path: Path2D, s: Side, n: number, y: number, w: number) => {
 	path.lineTo(CX + s * w * 0.965, 620);
 	path.bezierCurveTo(
 		CX + s * w * 0.975,
@@ -63,7 +71,12 @@ const armIn = (path, s, n, y, w) => {
 	);
 };
 
-export const garmentShell = (head, n, y, w) => {
+export const garmentShell = (
+	head: (path: Path2D) => void,
+	n: number,
+	y: number,
+	w: number,
+) => {
 	const body = new Path2D();
 	head(body);
 	shoulderTop(body, 1, n, y, w, 14, 14);
@@ -77,7 +90,7 @@ const ARMPIT = 0.74;
 const ARMPIT_DROP = 66;
 
 // Where the arm parts from the torso, from the armpit down to the bottom of the frame
-const armpitPath = (s, y, w) => {
+const armpitPath = (s: Side, y: number, w: number) => {
 	const a = new Path2D();
 	a.moveTo(CX + s * w * ARMPIT, y + ARMPIT_DROP);
 	a.bezierCurveTo(
@@ -92,7 +105,7 @@ const armpitPath = (s, y, w) => {
 };
 
 // The arm is the band outside the armpit line, shaded more on the right since the light comes from the left
-const armShade = (ctx, s, y, w, g) => {
+const armShade = (ctx: Ctx, s: Side, y: number, w: number, g: Rgb) => {
 	const band = armpitPath(s, y, w);
 	band.lineTo(CX + s * (w + 40), 620);
 	band.lineTo(CX + s * (w + 40), y + ARMPIT_DROP - 40);
@@ -107,7 +120,7 @@ const armShade = (ctx, s, y, w, g) => {
 };
 
 // A soft fall-off toward the cut so the bust does not end on a hard color block
-const torsoDepth = (ctx, y) => {
+const torsoDepth = (ctx: Ctx, y: number) => {
 	const grad = ctx.createLinearGradient(0, y + 90, 0, 600);
 	grad.addColorStop(0, "rgba(0,0,0,0)");
 	grad.addColorStop(1, "rgba(0,0,0,0.13)");
@@ -115,7 +128,7 @@ const torsoDepth = (ctx, y) => {
 	ctx.fillRect(0, y + 90, 400, 600 - y);
 };
 
-const shoulderLight = (ctx, n, y, w) => {
+const shoulderLight = (ctx: Ctx, y: number, w: number) => {
 	const grad = ctx.createRadialGradient(
 		CX - w * 0.62,
 		y + 10,
@@ -130,17 +143,24 @@ const shoulderLight = (ctx, n, y, w) => {
 	ctx.fillRect(CX - w - 10, y - 40, w, 140);
 };
 
-export const paintShell = (ctx, p, col, body, n, y, w) => {
+export const paintShell = (
+	ctx: Ctx,
+	col: CoachColors,
+	body: Path2D,
+	n: number,
+	y: number,
+	w: number,
+) => {
 	const g = col.garment;
 	fill(ctx, body, rgba(g));
 	ctx.save();
 	ctx.clip(body);
-	for (const s of [-1, 1]) {
+	for (const s of SIDES) {
 		armShade(ctx, s, y, w, g);
 	}
 	torsoDepth(ctx, y);
-	shoulderLight(ctx, n, y, w);
-	for (const s of [-1, 1]) {
+	shoulderLight(ctx, y, w);
+	for (const s of SIDES) {
 		const seam = new Path2D();
 		seam.moveTo(CX + s * (n + 14), y + 8);
 		seam.quadraticCurveTo(
@@ -155,12 +175,6 @@ export const paintShell = (ctx, p, col, body, n, y, w) => {
 	ctx.restore();
 };
 
-export const inkShell = (ctx, p, col, body) => {
-	if (p.ink) {
-		line(ctx, body, rgba(mul(col.garment, 0.4)), INK_W);
-	}
-};
-
 // The right half of every collar part turns from the light like the body does
-export const sidedFill = (ctx, path, color, s) =>
+export const sidedFill = (ctx: Ctx, path: Path2D, color: Rgb, s: Side) =>
 	fill(ctx, path, rgba(s > 0 ? mul(color, 0.9) : color));

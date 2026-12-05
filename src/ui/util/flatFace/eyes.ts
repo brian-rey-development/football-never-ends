@@ -1,22 +1,23 @@
 import { clamp } from "@fne/kernel";
-import { CX, ellipse, fill, line, soft, spline } from "./canvas.js";
-import { BLACK, WHITE, mix, mul, rgba } from "./color.js";
-import { smileOn } from "./headShape.js";
-import { lerp } from "./random.js";
+import { CX, ellipse, fill, line, soft, spline } from "./canvas.ts";
+import { BLACK, WHITE, mix, mul, rgba } from "./color.ts";
+import { smileOn } from "./headShape.ts";
+import { lerp } from "./random.ts";
+import type { Ctx, Palette, Person, Point, Rgb, Side } from "./types.ts";
 
-const eyeGeom = (p, s) => {
+const eyeGeom = (p: Person, s: Side) => {
 	const ex = CX + s * p.eyeDx;
 	const w = p.eyeW;
 	const yE = 257;
 	const squint = smileOn(p, s);
 	const up = (p.monolid ? p.eyeUp * 0.82 : p.eyeUp) * (1 - squint * 0.07);
 	const lowLid = p.eyeLow * (1 - squint * 0.22);
-	const inner = [ex - s * w * 0.5, yE + 1.6];
-	const outer = [ex + s * w * 0.5, yE - p.eyeTilt];
-	const u0 = [ex - s * w * 0.24, yE - up * 1.42];
-	const u1 = [ex + s * w * 0.22, yE - up * 1.36 - p.eyeTilt * 0.6];
-	const l0 = [ex + s * w * 0.2, yE + lowLid * 1.36 - p.eyeTilt * 0.4];
-	const l1 = [ex - s * w * 0.22, yE + lowLid * 1.3];
+	const inner: Point = [ex - s * w * 0.5, yE + 1.6];
+	const outer: Point = [ex + s * w * 0.5, yE - p.eyeTilt];
+	const u0: Point = [ex - s * w * 0.24, yE - up * 1.42];
+	const u1: Point = [ex + s * w * 0.22, yE - up * 1.36 - p.eyeTilt * 0.6];
+	const l0: Point = [ex + s * w * 0.2, yE + lowLid * 1.36 - p.eyeTilt * 0.4];
+	const l1: Point = [ex - s * w * 0.22, yE + lowLid * 1.3];
 	const shape = new Path2D();
 	shape.moveTo(...inner);
 	shape.bezierCurveTo(...u0, ...u1, ...outer);
@@ -44,11 +45,13 @@ const eyeGeom = (p, s) => {
 	};
 };
 
-const SCLERA = [247, 242, 236];
+type EyeGeom = ReturnType<typeof eyeGeom>;
+
+const SCLERA: Rgb = [247, 242, 236];
 
 const IRIS_R = 10.2;
 
-const irisFill = (ctx, p, ix, iy) => {
+const irisFill = (ctx: Ctx, p: Person, ix: number, iy: number) => {
 	const grad = ctx.createRadialGradient(ix, iy + 2.5, 0.5, ix, iy, IRIS_R);
 	grad.addColorStop(0, rgba(mix(p.iris, WHITE, 0.32)));
 	grad.addColorStop(0.5, rgba(p.iris));
@@ -57,7 +60,7 @@ const irisFill = (ctx, p, ix, iy) => {
 	return grad;
 };
 
-const drawEyeball = (ctx, p, c, e, s) => {
+const drawEyeball = (ctx: Ctx, p: Person, c: Palette, e: EyeGeom, s: Side) => {
 	ctx.save();
 	ctx.clip(e.shape);
 	ctx.fillStyle = rgba(mul(SCLERA, s > 0 ? 0.94 : 1));
@@ -78,7 +81,7 @@ const drawEyeball = (ctx, p, c, e, s) => {
 	ctx.restore();
 };
 
-export const drawEye = (ctx, p, c, s) => {
+export const drawEye = (ctx: Ctx, p: Person, c: Palette, s: Side) => {
 	const e = eyeGeom(p, s);
 	const age = clamp((p.age - 26) / 40, 0, 1);
 	soft(
@@ -135,21 +138,21 @@ export const drawEye = (ctx, p, c, s) => {
 	}
 };
 
-export const drawBrow = (ctx, p, s) => {
+export const drawBrow = (ctx: Ctx, p: Person, s: Side) => {
 	const x0 = CX + s * p.browGap;
 	const lift = p.smile * p.browLift + (p.smirk === s ? 2.5 : 0);
 	const y0 = p.browY + p.browTilt * 0.6 + s * p.browSkew - lift;
-	const p0 = [x0, y0 + 1];
-	const p1 = [x0 + s * p.browLen * 0.6, y0 - p.browArch * 2.2];
-	const p2 = [x0 + s * p.browLen, y0 + 3 - p.browTilt];
-	const at = (k) => [
+	const p0: Point = [x0, y0 + 1];
+	const p1: Point = [x0 + s * p.browLen * 0.6, y0 - p.browArch * 2.2];
+	const p2: Point = [x0 + s * p.browLen, y0 + 3 - p.browTilt];
+	const at = (k: number): Point => [
 		(1 - k) ** 2 * p0[0] + 2 * (1 - k) * k * p1[0] + k * k * p2[0],
 		(1 - k) ** 2 * p0[1] + 2 * (1 - k) * k * p1[1] + k * k * p2[1],
 	];
-	const thick = (k) =>
+	const thick = (k: number) =>
 		p.browThick * 1.08 * (1 - 0.74 * k ** 1.4) * (k < 0.08 ? 0.8 : 1);
-	const topEdge = [];
-	const lowEdge = [];
+	const topEdge: Point[] = [];
+	const lowEdge: Point[] = [];
 	for (let i = 0; i <= 8; i++) {
 		const [x, y] = at(i / 8);
 		topEdge.push([x, y - thick(i / 8) / 2]);

@@ -1,6 +1,8 @@
-import { fill } from "./canvas.js";
+import type { Ctx, Point } from "./types.ts";
 
-const DIGIT = (() => {
+type Stroke = { pts: Point[]; butt?: boolean; closed?: boolean };
+
+const DIGIT: Record<string, Stroke[]> = (() => {
 	const a = 0.16;
 	const [l, r, t, m, b] = [a, 1 - a, a, 0.8, 1.6 - a];
 	return {
@@ -144,11 +146,11 @@ const DIGIT = (() => {
 	};
 })();
 
-const strokeDigit = (ctx, digit, width, color) => {
+const strokeDigit = (ctx: Ctx, digit: string, width: number, color: string) => {
 	ctx.strokeStyle = color;
 	ctx.lineWidth = width;
 	ctx.lineJoin = "bevel";
-	for (const part of DIGIT[digit]) {
+	for (const part of DIGIT[digit] ?? []) {
 		ctx.lineCap = part.butt ? "butt" : "square";
 		ctx.beginPath();
 		part.pts.forEach(([x, y], i) =>
@@ -162,14 +164,14 @@ const strokeDigit = (ctx, digit, width, color) => {
 };
 
 export const drawNumber = (
-	ctx,
-	value,
-	x,
-	top,
-	height,
-	fill,
-	outline,
-	outlineWidth,
+	ctx: Ctx,
+	value: string,
+	x: number,
+	top: number,
+	height: number,
+	fill: string,
+	outline: string,
+	outlineWidth: number,
 ) => {
 	const digits = String(value).split("");
 	const unit = height / 1.6;

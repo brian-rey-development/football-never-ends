@@ -1,6 +1,6 @@
 import { generate } from "facesjs";
 import { assert, test } from "vitest";
-import { makePerson } from "./engine.js";
+import { makePerson } from "./engine.ts";
 import {
 	personFromCoach,
 	personFromFace,
@@ -101,7 +101,7 @@ test("a woman has no beard and a man of the same seed keeps his own look", () =>
 });
 
 test("women get every hairstyle of their own set across seeds", () => {
-	const styles = new Set(
+	const styles = new Set<string>(
 		Array.from(
 			{ length: 400 },
 			(_, seed) => makePerson({ seed, sex: "female", role: "gm" }).style,

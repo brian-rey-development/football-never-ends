@@ -1,8 +1,9 @@
-import { shoulderHalf, shoulderOut } from "./body.js";
-import { CX, INK_W, fill, line, poly } from "./canvas.js";
-import { mul, rgba } from "./color.js";
+import { shoulderHalf, shoulderOut } from "./body.ts";
+import { CX, SIDES, fill, line, poly } from "./canvas.ts";
+import { mul, rgba } from "./color.ts";
+import type { Ctx, Frame, Person, Point, Side } from "./types.ts";
 
-const drawTie = (ctx, p, knot) => {
+const drawTie = (ctx: Ctx, p: Person, knot: number) => {
 	const tie = p.tie ?? p.team[0];
 	const tieStripe = p.tieAccent ?? p.team[1];
 	const blade = poly([
@@ -36,8 +37,15 @@ const drawTie = (ctx, p, knot) => {
 	ctx.restore();
 };
 
-const drawShirtCollar = (ctx, p, n, y, knot, withKnot = true) => {
-	for (const s of [-1, 1]) {
+const drawShirtCollar = (
+	ctx: Ctx,
+	p: Person,
+	n: number,
+	y: number,
+	knot: number,
+	withKnot = true,
+) => {
+	for (const s of SIDES) {
 		const leaf = poly([
 			[CX + s * (n + 8), y - 12],
 			[CX + s * 2, knot + 4],
@@ -62,7 +70,7 @@ const drawShirtCollar = (ctx, p, n, y, knot, withKnot = true) => {
 	);
 };
 
-const lapelPoints = (p, s, n, y) =>
+const lapelPoints = (p: Person, s: Side, n: number, y: number): Point[] =>
 	p.female
 		? [
 				[CX + s * (n + 5), y - 16],
@@ -79,9 +87,9 @@ const lapelPoints = (p, s, n, y) =>
 				[CX + s * 10, 600],
 			];
 
-const drawJacket = (ctx, p, n, y) => {
+const drawJacket = (ctx: Ctx, p: Person, n: number, y: number) => {
 	const w = shoulderHalf(p);
-	for (const s of [-1, 1]) {
+	for (const s of SIDES) {
 		const jacket = new Path2D();
 		jacket.moveTo(CX + s * (n + 5), y - 16);
 		shoulderOut(jacket, s, n + 5, y - 16, w, -4, 30);
@@ -90,16 +98,13 @@ const drawJacket = (ctx, p, n, y) => {
 		jacket.lineTo(CX + s * 10, 600);
 		jacket.closePath();
 		fill(ctx, jacket, rgba(mul(p.suit, s > 0 ? 0.78 : 1)));
-		if (p.ink) {
-			line(ctx, jacket, rgba(mul(p.suit, 0.4)), INK_W);
-		}
 		const lapel = poly(lapelPoints(p, s, n, y));
 		fill(ctx, lapel, rgba(mul(p.suit, s > 0 ? 1.04 : 1.3)));
 		line(ctx, lapel, rgba(mul(p.suit, 0.5)), 1.2);
 	}
 };
 
-export const drawSuit = (ctx, p, frame) => {
+export const drawSuit = (ctx: Ctx, p: Person, frame: Frame) => {
 	const n = frame.neck + 3;
 	const y = frame.collar;
 	const open = p.openCollar === true;

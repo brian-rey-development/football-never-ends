@@ -1,7 +1,22 @@
-import { line } from "./canvas.js";
-import { mix } from "./color.js";
+import { mix } from "./color.ts";
+import type {
+	BeardKind,
+	BuildName,
+	EyeColor,
+	HairColor,
+	HairStyle,
+	PersonRole,
+	PopulationGroup,
+	Range,
+	Rgb,
+	ShapeName,
+	TeamColors,
+	Weighted,
+} from "./types.ts";
 
-const SKIN_STOPS = [
+type SkinStop = readonly [number, Rgb];
+
+const SKIN_STOPS: readonly [SkinStop, ...SkinStop[]] = [
 	[0.0, [244, 211, 190]],
 	[0.22, [229, 186, 154]],
 	[0.45, [203, 153, 116]],
@@ -10,18 +25,18 @@ const SKIN_STOPS = [
 	[1.0, [74, 49, 37]],
 ];
 
-export const skinColor = (t) => {
-	for (let i = 1; i < SKIN_STOPS.length; i++) {
-		const [t1, c1] = SKIN_STOPS[i];
-		const [t0, c0] = SKIN_STOPS[i - 1];
+export const skinColor = (t: number): Rgb => {
+	let [t0, c0] = SKIN_STOPS[0];
+	for (const [t1, c1] of SKIN_STOPS.slice(1)) {
 		if (t <= t1) {
 			return mix(c0, c1, (t - t0) / (t1 - t0));
 		}
+		[t0, c0] = [t1, c1];
 	}
-	return SKIN_STOPS.at(-1)[1];
+	return c0;
 };
 
-export const HAIR_COLORS = {
+export const HAIR_COLORS: Record<HairColor, Rgb> = {
 	black: [24, 20, 19],
 	darkBrown: [48, 33, 25],
 	brown: [82, 56, 38],
@@ -30,7 +45,7 @@ export const HAIR_COLORS = {
 	red: [140, 66, 36],
 };
 
-export const EYE_COLORS = {
+export const EYE_COLORS: Record<EyeColor, Rgb> = {
 	darkBrown: [52, 32, 20],
 	brown: [92, 58, 32],
 	hazel: [122, 98, 52],
@@ -39,21 +54,36 @@ export const EYE_COLORS = {
 	grey: [116, 132, 142],
 };
 
-export const GROUP_MIX = [
+export const GROUP_MIX: Weighted<PopulationGroup> = [
 	["black", 56],
 	["white", 27],
 	["brown", 13],
 	["asian", 4],
 ];
 
-export const GM_MIX = [
+export const GM_MIX: Weighted<PopulationGroup> = [
 	["white", 55],
 	["black", 28],
 	["brown", 12],
 	["asian", 5],
 ];
 
-export const GROUPS = {
+type GroupSpec = {
+	tone: Range;
+	nose: Range;
+	upper: Range;
+	lower: Range;
+	mouth: Range;
+	tilt: Range;
+	monolid: number;
+	brow: Range;
+	hair: Weighted<HairColor>;
+	eyes: Weighted<EyeColor>;
+	styles: Weighted<HairStyle>;
+	beards: Weighted<BeardKind>;
+};
+
+export const GROUPS: Record<PopulationGroup, GroupSpec> = {
 	black: {
 		tone: [0.6, 1],
 		nose: [20, 25],
@@ -213,7 +243,11 @@ export const GROUPS = {
 	},
 };
 
-export const BUILDS = {
+type OfficeRole = Exclude<PersonRole, "player">;
+
+type BuildSpec = { neck: Range; fat: Range; wide: Range };
+
+export const BUILDS: Record<BuildName, BuildSpec> = {
 	skill: { neck: [55, 63], fat: [0.05, 0.35], wide: [-3, 2] },
 	big: { neck: [62, 72], fat: [0.25, 0.6], wide: [0, 4] },
 	line: { neck: [72, 84], fat: [0.55, 1], wide: [3, 8] },
@@ -221,14 +255,31 @@ export const BUILDS = {
 	coach: { neck: [53, 64], fat: [0.1, 0.6], wide: [-1, 3] },
 };
 
-export const OFFICE_ROLES = ["gm", "owner", "coach"];
+export const OFFICE_ROLES: readonly PersonRole[] = ["gm", "owner", "coach"];
 
 // The first age and how many years the range spans
-export const AGE_RANGE = { gm: [34, 35], coach: [34, 37], owner: [50, 35] };
+export const AGE_RANGE: Record<OfficeRole, Range> = {
+	gm: [34, 35],
+	coach: [34, 37],
+	owner: [50, 35],
+};
 
-export const BUILD_OF = { gm: "office", owner: "office", coach: "coach" };
+export const BUILD_OF: Record<OfficeRole, BuildName> = {
+	gm: "office",
+	owner: "office",
+	coach: "coach",
+};
 
-export const SHAPES = {
+type ShapeSpec = {
+	jaw?: number;
+	chin?: number;
+	jawY?: number;
+	wide?: number;
+	long?: number;
+	nose?: number;
+};
+
+export const SHAPES: Record<ShapeName, ShapeSpec> = {
 	oval: {},
 	square: { jaw: 0.1, chin: 9, jawY: 5, wide: 1 },
 	round: { wide: 4, long: -9, jaw: 0.06, chin: 5 },
@@ -241,7 +292,7 @@ export const SHAPES = {
 
 export const STAFF_SPREAD = 1.7;
 
-export const SHAPE_MIX = [
+export const SHAPE_MIX: Weighted<ShapeName> = [
 	["oval", 3],
 	["square", 2.5],
 	["round", 2],
@@ -252,14 +303,14 @@ export const SHAPE_MIX = [
 	["narrow", 1.2],
 ];
 
-export const FRAMES = [
+export const FRAMES: Rgb[] = [
 	[28, 26, 28],
 	[70, 44, 28],
 	[120, 124, 130],
 	[20, 30, 52],
 ];
 
-export const TEAMS = [
+export const TEAMS: TeamColors[] = [
 	["#aa0000", "#b3995d", "#ffffff"],
 	["#0b2a55", "#c8102e", "#ffffff"],
 	["#0f5132", "#f2c200", "#ffffff"],
@@ -270,7 +321,9 @@ export const TEAMS = [
 	["#7a1f2b", "#d9c9a3", "#ffffff"],
 ];
 
-export const SUITS = [
+export const HEADBAND_WHITE: Rgb = [236, 236, 238];
+
+export const SUITS: Rgb[] = [
 	[30, 34, 46],
 	[26, 34, 58],
 	[24, 24, 27],
@@ -278,11 +331,11 @@ export const SUITS = [
 	[54, 48, 44],
 ];
 
-export const SHIRTS = [
+export const SHIRTS: Rgb[] = [
 	[244, 245, 248],
 	[244, 245, 248],
 	[210, 224, 242],
 	[238, 231, 218],
 ];
 
-export const GREY = [184, 180, 174];
+export const GREY: Rgb = [184, 180, 174];
