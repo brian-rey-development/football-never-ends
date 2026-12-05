@@ -2,11 +2,7 @@
 // @ts-expect-error No Node types in the web tsconfig
 import fs from "node:fs/promises";
 // @ts-expect-error No Node types in the web tsconfig
-import path from "node:path";
-// @ts-expect-error No Node types in the web tsconfig
 import process from "node:process";
-// @ts-expect-error No Node types in the web tsconfig
-import { pathToFileURL } from "node:url";
 
 export const readText = async (url: URL): Promise<string> =>
 	String(await fs.readFile(url, "utf8"));
@@ -15,7 +11,7 @@ export const writeText = async (url: URL, data: string): Promise<void> => {
 	await fs.writeFile(url, data);
 };
 
-export const envVar = (name: string): string | undefined => {
+const envVar = (name: string): string | undefined => {
 	const value: unknown = process.env[name];
 	return typeof value === "string" ? value : undefined;
 };
@@ -36,6 +32,3 @@ export const envInteger = (name: string): number | undefined => {
 	}
 	return value;
 };
-
-export const fileUrl = (filePath: string): URL =>
-	pathToFileURL(path.resolve(filePath)) as URL;

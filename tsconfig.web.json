@@ -15,6 +15,8 @@
 		"tools/gm-harness/runArgs.ts",
 		"analysis/calibration-football/*.ts",
 		"analysis/calibration-football/sim/*.ts",
+		"analysis/calibration-football/bench/protocol.ts",
+		"analysis/calibration-football/bench/slicePlan.ts",
 		"analysis/calibration-college/baselinePicks.ts",
 		"analysis/calibration-college/draftTargets.ts",
 		"analysis/calibration-college/rank.ts",
