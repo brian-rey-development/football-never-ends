@@ -18,6 +18,7 @@ import {
 	EntityHeader,
 	PageHeader,
 	PageTitleContext,
+	type PageTitleReporter,
 	Panel,
 	RangeBar,
 	Scoreboard,
@@ -890,12 +891,17 @@ describe("Scoreboard hero", () => {
 });
 
 describe("Page title", () => {
-	const Counter = ({ report }: { report: (title: string) => void }) => {
+	const reporterOn = (page: { current: string }) => ({
+		page: () => page.current,
+		report: vi.fn(),
+	});
+
+	const Counter = ({ reporter }: { reporter: PageTitleReporter }) => {
 		const [clicks, setClicks] = useState(0);
 		return (
-			<PageTitleContext value={report}>
+			<PageTitleContext value={reporter}>
 				<PageHeader
-					title="Free agents"
+					title="Team stats"
 					actions={
 						<button type="button" onClick={() => setClicks(clicks + 1)}>
 							{clicks}
@@ -906,24 +912,27 @@ describe("Page title", () => {
 		);
 	};
 
-	test("a PageHeader reports its title after every render, so the app can key it by history entry", async () => {
-		const report = vi.fn();
-		const el = await render(<Counter report={report} />);
+	test("a PageHeader reports its title once per page, and again on a new page with the same title", async () => {
+		const page = { current: "1:/l/1/team_stats/ATL" };
+		const reporter = reporterOn(page);
+		const el = await render(<Counter reporter={reporter} />);
 		await act(() => el.querySelector("button")?.click());
-		assert.deepStrictEqual(report.mock.calls, [
-			["Free agents"],
-			["Free agents"],
+		page.current = "2:/l/1/team_stats/BOS";
+		await act(() => el.querySelector("button")?.click());
+		assert.deepStrictEqual(reporter.report.mock.calls, [
+			["Team stats"],
+			["Team stats"],
 		]);
 	});
 
 	test("an EntityHeader reports its title too", async () => {
-		const report = vi.fn();
+		const reporter = reporterOn({ current: "1:/l/1/player/44" });
 		await render(
-			<PageTitleContext value={report}>
+			<PageTitleContext value={reporter}>
 				<EntityHeader title="Marcus Hale" />
 			</PageTitleContext>,
 		);
-		assert.deepStrictEqual(report.mock.calls, [["Marcus Hale"]]);
+		assert.deepStrictEqual(reporter.report.mock.calls, [["Marcus Hale"]]);
 	});
 
 	test("a header outside the app reports nothing and still renders", async () => {

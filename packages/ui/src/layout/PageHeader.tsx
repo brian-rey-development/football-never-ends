@@ -16,17 +16,22 @@ export const HeaderBack = () => {
 	return back ? <nav className="ds-crumb">{back}</nav> : null;
 };
 
-// The app fills this with what turns a header's title into the browser tab's title and the label of the back link that returns here, so a screen states its title once, in its header
-export const PageTitleContext = createContext<
-	((title: string) => void) | undefined
->(undefined);
+// What turns a header's title into the browser tab's title and the label of the back link that returns here, so a screen states its title once, in its header. page names the history entry, since two pages of one view, such as two teams' stats, share a title and each needs its own label
+export type PageTitleReporter = {
+	page: () => string;
+	report: (title: string) => void;
+};
 
-// Runs after every render rather than when the title changes, because two pages of one view, such as two teams' stats, share a title and each needs its own entry in the back trail. The app skips repeats
+export const PageTitleContext = createContext<PageTitleReporter | undefined>(
+	undefined,
+);
+
 export const usePageTitle = (title: string) => {
-	const report = use(PageTitleContext);
+	const reporter = use(PageTitleContext);
+	const page = reporter?.page();
 	useEffect(() => {
-		report?.(title);
-	});
+		reporter?.report(title);
+	}, [reporter, page, title]);
 };
 
 type PageHeaderProps = {
