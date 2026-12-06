@@ -1,19 +1,11 @@
 import { useState } from "react";
 import type { View } from "@fne/contract";
 import { MeetingDialog } from "../../components/MeetingDialog/index.tsx";
-import { Button, Panel, type DetailPair } from "@fne/ui";
+import { Button, Panel, Stack, Text, type DetailPair } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { fullName } from "../../util/links.ts";
 import { ObjectiveRows } from "./Objectives.tsx";
-import {
-	ageOf,
-	Eyebrow,
-	FactRows,
-	PersonBlock,
-	ZoneTitle,
-	type FactRow,
-} from "./parts.tsx";
-import { RelationshipValue } from "./Relationship.tsx";
+import { ageOf, FactRows, PersonBlock, type FactRow } from "./parts.tsx";
 
 type Props = View<"staff">;
 type Owner = NonNullable<Props["owner"]>;
@@ -27,11 +19,10 @@ const ownerFacts = (owner: Owner, props: Props): FactRow[] => [
 		? [
 				{
 					label: copy.staffTerms.relationshipLabel,
-					value: (
-						<RelationshipValue
-							word={props.ownerMeetings.options.relationship}
-						/>
-					),
+					value:
+						copy.staffTerms.relationship[
+							props.ownerMeetings.options.relationship
+						],
 				},
 			]
 		: []),
@@ -68,29 +59,22 @@ const Plan = ({ plan, season }: Pick<Props, "plan" | "season">) =>
 		/>
 	) : null;
 
-const Objectives = ({
-	props,
-	onMeet,
-}: {
-	props: Props;
-	onMeet: () => void;
-}) => (
-	<div className="st-zone">
-		<ZoneTitle>
-			{fill(copy.staff.objectives.season, { season: props.season })}
-		</ZoneTitle>
-		{props.objectives ? (
-			<ObjectiveRows data={props.objectives} />
-		) : (
-			<p className="st-muted">{copy.staff.objectives.none}</p>
-		)}
-		<Plan plan={props.plan} season={props.season} />
-		{props.ownerMeetings ? (
-			<div className="st-zone-actions">
-				<Button onClick={onMeet}>{copy.meetings.meetWith.owner}</Button>
-			</div>
-		) : null}
-	</div>
+const Objectives = ({ props }: { props: Props }) => (
+	<Panel
+		title={fill(copy.staff.objectives.season, { season: props.season })}
+		span={7}
+	>
+		<Stack>
+			{props.objectives ? (
+				<ObjectiveRows data={props.objectives} />
+			) : (
+				<Text tone="muted" as="p">
+					{copy.staff.objectives.none}
+				</Text>
+			)}
+			<Plan plan={props.plan} season={props.season} />
+		</Stack>
+	</Panel>
 );
 
 export const OwnerPanel = (props: Props) => {
@@ -100,22 +84,29 @@ export const OwnerPanel = (props: Props) => {
 		return null;
 	}
 	return (
-		<Panel span={12}>
-			<Eyebrow>{copy.staff.owner.title}</Eyebrow>
-			<div className="st-dept st-dept-two">
-				<div className="st-zone">
-					<PersonBlock
-						person={owner}
-						kind="owner"
-						season={props.season}
-						name={fullName(owner)}
-						meta={ownerMeta(owner, props)}
-					>
-						<FactRows rows={ownerFacts(owner, props)} />
-					</PersonBlock>
-				</div>
-				<Objectives props={props} onMeet={() => setMeeting(true)} />
-			</div>
+		<>
+			<Panel
+				title={copy.staff.owner.title}
+				span={5}
+				actions={
+					props.ownerMeetings ? (
+						<Button onClick={() => setMeeting(true)}>
+							{copy.meetings.meetWith.owner}
+						</Button>
+					) : null
+				}
+			>
+				<PersonBlock
+					person={owner}
+					kind="owner"
+					season={props.season}
+					name={fullName(owner)}
+					meta={ownerMeta(owner, props)}
+				>
+					<FactRows rows={ownerFacts(owner, props)} />
+				</PersonBlock>
+			</Panel>
+			<Objectives props={props} />
 			<MeetingDialog
 				open={meeting}
 				onClose={() => setMeeting(false)}
@@ -124,6 +115,6 @@ export const OwnerPanel = (props: Props) => {
 				season={props.season}
 				teamName={`${props.team.region} ${props.team.name}`}
 			/>
-		</Panel>
+		</>
 	);
 };

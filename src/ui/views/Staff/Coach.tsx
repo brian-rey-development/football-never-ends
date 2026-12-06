@@ -6,10 +6,12 @@ import {
 	ButtonLink,
 	Dialog,
 	EmptyState,
-	GradeSegments,
 	Panel,
 	recordText,
+	Stack,
+	StatGrid,
 	Text,
+	TextLink,
 } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
@@ -18,17 +20,17 @@ import { useLocal } from "../../util/local.ts";
 import { realtimeUpdate } from "../../util/realtimeUpdate.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import {
-	Eyebrow,
 	FactRows,
+	GradeBars,
+	gradeRow,
 	PersonBlock,
-	ZoneTitle,
 	type FactRow,
 } from "./parts.tsx";
-import { RelationshipValue } from "./Relationship.tsx";
 
 type Props = View<"staff">;
 type Coach = NonNullable<Props["coach"]>;
 type Colors = [string, string, string];
+type Dress = ReturnType<typeof useTeamDress>;
 
 const SKILLS = ["offense", "development", "defense"] as const;
 
@@ -47,11 +49,10 @@ const coachFacts = (coach: Coach, props: Props): FactRow[] => [
 		? [
 				{
 					label: copy.staffTerms.relationshipLabel,
-					value: (
-						<RelationshipValue
-							word={props.coachMeetings.options.relationship}
-						/>
-					),
+					value:
+						copy.staffTerms.relationship[
+							props.coachMeetings.options.relationship
+						],
 				},
 			]
 		: []),
@@ -64,91 +65,55 @@ const Identity = ({
 }: {
 	coach: Coach;
 	props: Props;
-	dress: ReturnType<typeof useTeamDress>;
+	dress: Dress;
 }) => (
-	<div className="st-zone">
-		<PersonBlock
-			person={coach}
-			kind="coach"
-			{...dress}
-			season={props.season}
-			name={fullName(coach)}
-			meta={[
-				{ label: copy.staff.labels.role, value: copy.meetings.with.coach },
-				{ label: copy.staff.labels.since, value: coach.since },
-			]}
-		>
-			<FactRows rows={coachFacts(coach, props)} />
-			<a
-				className="st-profile-link"
-				href={helpers.leagueUrl(["coach", coach.eid])}
-			>
-				{copy.staff.coach.profile}
-				<span aria-hidden="true"> →</span>
-			</a>
-		</PersonBlock>
-	</div>
+	<PersonBlock
+		person={coach}
+		kind="coach"
+		{...dress}
+		season={props.season}
+		name={fullName(coach)}
+		meta={[
+			{ label: copy.staff.labels.role, value: copy.meetings.with.coach },
+			{ label: copy.staff.labels.since, value: coach.since },
+		]}
+	>
+		<FactRows rows={coachFacts(coach, props)} />
+		<TextLink href={helpers.leagueUrl(["coach", coach.eid])}>
+			{copy.staff.coach.profile}
+		</TextLink>
+	</PersonBlock>
 );
 
 const Assessment = ({ coach }: { coach: Coach }) => (
-	<div className="st-zone">
-		<ZoneTitle>{copy.staff.grades.title}</ZoneTitle>
-		<dl className="st-rows">
-			{SKILLS.map((skill) => {
-				const grade = coach.grades?.[skill];
-				return (
-					<div key={skill} className="st-row">
-						<dt>{copy.staffTerms.grades[skill]}</dt>
-						<dd>
-							{grade ? (
-								<GradeSegments value={grade.stars} />
-							) : (
-								copy.staffTerms.grades.notGraded
-							)}
-						</dd>
-						<dd className="st-rank">
-							{grade ? helpers.ordinal(grade.rank) : null}
-						</dd>
-					</div>
-				);
-			})}
-		</dl>
-		<p className="st-note">
-			{fill(copy.staff.grades.note, { count: coach.gradedAmong })}
-		</p>
-	</div>
+	<Panel title={copy.staff.grades.title} span={4}>
+		<GradeBars
+			label={copy.staff.grades.title}
+			rows={SKILLS.map((skill) =>
+				gradeRow(
+					skill,
+					copy.staffTerms.grades[skill],
+					coach.grades?.[skill],
+					coach.gradedAmong,
+				),
+			)}
+		/>
+	</Panel>
 );
 
-const SeasonRecord = ({
-	coach,
-	props,
-	onMeet,
-	onFire,
-}: {
-	coach: Coach;
-	props: Props;
-	onMeet: () => void;
-	onFire: () => void;
-}) => (
-	<div className="st-zone">
-		<Eyebrow>{copy.staff.coach.seasonRecord}</Eyebrow>
-		<p className="st-figure-xl">
-			{hasGames(coach.job)
-				? recordText(coach.job.won, coach.job.lost, coach.job.tied)
-				: copy.staff.coach.noGames}
-		</p>
-		{props.coachMeetings ? (
-			<Button variant="primary" className="st-block" onClick={onMeet}>
-				{copy.meetings.meetWith.coach}
-			</Button>
-		) : null}
-		<div className="st-manage">
-			<span>{copy.staff.coach.management}</span>
-			<button type="button" className="st-danger" onClick={onFire}>
-				{copy.staff.coach.fire}
-			</button>
-		</div>
-	</div>
+const SeasonRecord = ({ coach }: { coach: Coach }) => (
+	<Panel title={copy.staff.coach.seasonRecord} span={3}>
+		<StatGrid
+			items={[
+				{
+					label: copy.terms.record.label,
+					value: hasGames(coach.job)
+						? recordText(coach.job.won, coach.job.lost, coach.job.tied)
+						: copy.staff.coach.noGames,
+				},
+			]}
+		/>
+	</Panel>
 );
 
 const FireDialog = ({
@@ -174,31 +139,37 @@ const FireDialog = ({
 		<Dialog
 			open={open}
 			onClose={onClose}
-			label={fill(copy.staff.coach.fireTitle, { name: fullName(coach) })}
+			title={fill(copy.staff.coach.fireTitle, { name: fullName(coach) })}
+			footer={
+				<>
+					<Button onClick={onClose}>{copy.staff.coach.cancel}</Button>
+					<Button variant="primary" onClick={() => void fire()}>
+						{copy.staff.coach.fireConfirm}
+					</Button>
+				</>
+			}
 		>
 			<p>{error ?? copy.staff.coach.fireBody}</p>
-			<div className="st-actions">
-				<Button variant="primary" onClick={() => void fire()}>
-					{copy.staff.coach.fireConfirm}
-				</Button>
-				<Button onClick={onClose}>{copy.staff.coach.cancel}</Button>
-			</div>
 		</Dialog>
 	);
 };
 
 const Vacant = () => (
-	<Panel span={12}>
-		<Eyebrow>{copy.staff.coach.title}</Eyebrow>
-		<EmptyState>{copy.staff.coach.none}</EmptyState>
-		<Text tone="sub" as="p">
-			{copy.staff.coach.noneNote}
-		</Text>
-		<div className="st-actions">
+	<Panel
+		title={copy.staff.coach.title}
+		span={12}
+		actions={
 			<ButtonLink variant="primary" href={helpers.leagueUrl(["coaches"])}>
 				{copy.staff.coach.hire}
 			</ButtonLink>
-		</div>
+		}
+	>
+		<Stack gap="sm">
+			<EmptyState>{copy.staff.coach.none}</EmptyState>
+			<Text tone="sub" as="p">
+				{copy.staff.coach.noneNote}
+			</Text>
+		</Stack>
 	</Panel>
 );
 
@@ -212,6 +183,25 @@ const useTeamDress = (tid: number) => {
 	};
 };
 
+const CoachActions = ({
+	props,
+	onMeet,
+	onFire,
+}: {
+	props: Props;
+	onMeet: () => void;
+	onFire: () => void;
+}) => (
+	<>
+		{props.coachMeetings ? (
+			<Button onClick={onMeet}>{copy.meetings.meetWith.coach}</Button>
+		) : null}
+		<Button variant="quiet" onClick={onFire}>
+			{copy.staff.coach.fire}
+		</Button>
+	</>
+);
+
 export const CoachPanel = (props: Props) => {
 	const [sheet, setSheet] = useState<"meet" | "fire">();
 	const dress = useTeamDress(props.team.tid);
@@ -220,18 +210,22 @@ export const CoachPanel = (props: Props) => {
 		return <Vacant />;
 	}
 	return (
-		<Panel span={12}>
-			<Eyebrow>{copy.staff.coach.title}</Eyebrow>
-			<div className="st-dept st-dept-three">
+		<>
+			<Panel
+				title={copy.staff.coach.title}
+				span={5}
+				actions={
+					<CoachActions
+						props={props}
+						onMeet={() => setSheet("meet")}
+						onFire={() => setSheet("fire")}
+					/>
+				}
+			>
 				<Identity coach={coach} props={props} dress={dress} />
-				<Assessment coach={coach} />
-				<SeasonRecord
-					coach={coach}
-					props={props}
-					onMeet={() => setSheet("meet")}
-					onFire={() => setSheet("fire")}
-				/>
-			</div>
+			</Panel>
+			<Assessment coach={coach} />
+			<SeasonRecord coach={coach} />
 			<MeetingDialog
 				open={sheet === "meet"}
 				onClose={() => setSheet(undefined)}
@@ -247,6 +241,6 @@ export const CoachPanel = (props: Props) => {
 				open={sheet === "fire"}
 				onClose={() => setSheet(undefined)}
 			/>
-		</Panel>
+		</>
 	);
 };

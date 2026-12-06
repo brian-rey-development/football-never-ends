@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { MeetingOptions } from "../../../common/meetingsTypes.ts";
 import { copy } from "../../copy.ts";
-import { Dialog } from "@fne/ui";
+import { Dialog, Stack } from "@fne/ui";
 import { ConfigureStep, TopicStep, type MeetingPlayer } from "./Form.tsx";
 import { Head, type MeetingWho } from "./Head.tsx";
 import { Response } from "./Response.tsx";
@@ -86,11 +86,11 @@ export const MeetingDialog = (props: Props) => (
 	<Dialog
 		open={props.open}
 		onClose={props.onClose}
-		label={copy.meetings.meetWith[props.kind]}
+		title={copy.meetings.meetWith[props.kind]}
 		size="lg"
 	>
-		<div className="st-meeting">
+		<Stack>
 			<Body {...props} />
-		</div>
+		</Stack>
 	</Dialog>
 );

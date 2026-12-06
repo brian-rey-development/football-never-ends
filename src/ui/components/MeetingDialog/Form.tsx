@@ -7,7 +7,17 @@ import type {
 	MeetingTopicOption,
 } from "../../../common/meetingsTypes.ts";
 import { copy, fill } from "../../copy.ts";
-import { Button, recordText, Select } from "@fne/ui";
+import {
+	Button,
+	DialogFooter,
+	Pairs,
+	recordText,
+	Select,
+	Stack,
+	Table,
+	Text,
+	type Column,
+} from "@fne/ui";
 import { messageFor } from "./message.ts";
 import type { Draft } from "./useMeeting.ts";
 
@@ -36,45 +46,13 @@ export const CHOICE_LABELS: Record<string, Record<string, string>> = {
 	scheme: copy.staffTerms.offenseShort,
 };
 
-const TopicRow = ({
-	option,
-	checked,
-	onPick,
-}: {
-	option: MeetingTopicOption;
-	checked: boolean;
-	onPick: () => void;
-}) => (
-	<li>
-		<label
-			className="st-topic ds-bleed-row"
-			aria-disabled={!option.available}
-			data-checked={checked}
-		>
-			<input
-				type="radio"
-				name="meeting-topic"
-				checked={checked}
-				disabled={!option.available}
-				onChange={onPick}
-			/>
-			<span className="st-topic-name">
-				{copy.meetings.topics[option.topic]}
-			</span>
-			<span className="st-topic-note">
-				{option.reason
-					? copy.meetings.blocks[option.reason]
-					: copy.meetings.topicNotes[option.topic]}
-			</span>
-		</label>
-	</li>
-);
-
 const Field = ({ label, children }: { label: string; children: ReactNode }) => (
-	<div className="st-field">
-		<span className="st-field-label">{label}</span>
+	<label>
+		<Text tone="sub" as="p">
+			{label}
+		</Text>
 		{children}
-	</div>
+	</label>
 );
 
 type FieldProps = {
@@ -136,57 +114,58 @@ const approachNote = (approach: MeetingApproach, role: MeetingCounterpart) => {
 		: notes[approach];
 };
 
-type ApproachProps = {
-	option: MeetingTopicOption;
-	approach: MeetingApproach;
-	draft: Draft;
-	setDraft: (draft: Draft) => void;
-	role: MeetingCounterpart;
-};
-
 const blockOf = (option: MeetingTopicOption, approach: MeetingApproach) =>
 	option.approachBlocks?.[approach];
 
-const ApproachInput = ({
+const approachColumns = (
+	option: MeetingTopicOption,
+	role: MeetingCounterpart,
+): Column<MeetingApproach>[] => [
+	{
+		key: "approach",
+		label: copy.meetings.columns.approach,
+		align: "left",
+		cell: (approach) => copy.meetings.approaches[approach],
+	},
+	{
+		key: "note",
+		label: copy.meetings.columns.approachNote,
+		align: "left",
+		fill: true,
+		wrap: true,
+		cell: (approach) => {
+			const block = blockOf(option, approach);
+			return block ? copy.meetings.blocks[block] : approachNote(approach, role);
+		},
+	},
+];
+
+const ApproachField = ({
 	option,
-	approach,
 	draft,
 	setDraft,
-}: ApproachProps) => (
-	<input
-		type="radio"
-		name="meeting-approach"
-		checked={(draft.approach ?? option.approaches[0]) === approach}
-		disabled={blockOf(option, approach) !== undefined}
-		onChange={() => setDraft({ ...draft, approach })}
-	/>
-);
-
-const Approach = (props: ApproachProps) => {
-	const { option, approach, role } = props;
-	const block = blockOf(option, approach);
+	role,
+}: FieldProps & { role: MeetingCounterpart }) => {
+	const current = draft.approach ?? option.approaches[0];
 	return (
-		<label className="st-approach" aria-disabled={block !== undefined}>
-			<ApproachInput {...props} />
-			<span className="st-approach-name">
-				{copy.meetings.approaches[approach]}
-			</span>
-			<span className="st-approach-note">
-				{block ? copy.meetings.blocks[block] : approachNote(approach, role)}
-			</span>
-		</label>
+		<Stack gap="xs">
+			<Text tone="sub" as="p">
+				{copy.meetings.approach}
+			</Text>
+			<Table
+				dense
+				columns={approachColumns(option, role)}
+				rows={option.approaches}
+				rowKey={(approach) => approach}
+				selection={{
+					isSelected: (approach) => approach === current,
+					onSelect: (approach) => setDraft({ ...draft, approach }),
+					canSelect: (approach) => blockOf(option, approach) === undefined,
+				}}
+			/>
+		</Stack>
 	);
 };
-
-const ApproachField = (props: FieldProps & { role: MeetingCounterpart }) => (
-	<Field label={copy.meetings.approach}>
-		<div role="radiogroup" aria-label={copy.meetings.approach}>
-			{props.option.approaches.map((approach) => (
-				<Approach key={approach} {...props} approach={approach} />
-			))}
-		</div>
-	</Field>
-);
 
 const CASE = copy.meetings.coachCase;
 
@@ -194,19 +173,15 @@ const CASE = copy.meetings.coachCase;
 const CoachCaseFacts = ({ option }: { option: MeetingTopicOption }) => {
 	const c = option.coachCase;
 	return c ? (
-		<p className="st-meeting-facts st-coach-case">
-			<Fact label={CASE.since} value={String(c.since)} />
-			<Fact label={CASE.record} value={recordText(c.won, c.lost, c.tied)} />
-			<Fact label={CASE.playoffs} value={String(c.playoffs)} />
-		</p>
+		<Pairs
+			rows={[
+				{ label: CASE.since, value: String(c.since) },
+				{ label: CASE.record, value: recordText(c.won, c.lost, c.tied) },
+				{ label: CASE.playoffs, value: String(c.playoffs) },
+			]}
+		/>
 	) : null;
 };
-
-const Fact = ({ label, value }: { label: string; value: string }) => (
-	<span className="st-meeting-fact">
-		{label} <strong>{value}</strong>
-	</span>
-);
 
 const ready = (option: MeetingTopicOption | undefined, draft: Draft) =>
 	option !== undefined &&
@@ -231,10 +206,12 @@ const Preview = ({
 		playerName: players.find((p) => p.pid === draft.pid)?.name,
 	});
 	return message ? (
-		<div className="st-message">
-			<span className="st-message-label">{copy.meetings.message}</span>
-			<p className="st-message-text">{`“${message}”`}</p>
-		</div>
+		<Stack gap="xs">
+			<Text tone="sub" as="p">
+				{copy.meetings.message}
+			</Text>
+			<p>{`“${message}”`}</p>
+		</Stack>
 	) : null;
 };
 
@@ -248,7 +225,15 @@ const Detail = ({
 	players: readonly MeetingPlayer[];
 	role: MeetingCounterpart;
 }) => (
-	<div className="st-section">
+	<Stack>
+		<Pairs
+			rows={[
+				{
+					label: copy.meetings.chosenTopic,
+					value: copy.meetings.topics[option.topic],
+				},
+			]}
+		/>
 		<CoachCaseFacts option={option} />
 		<ChoiceField option={option} draft={draft} setDraft={setDraft} />
 		<PlayerField
@@ -264,34 +249,46 @@ const Detail = ({
 			role={role}
 		/>
 		<Preview option={option} draft={draft} players={players} />
-	</div>
+	</Stack>
 );
 
-const Chosen = ({ option }: { option: MeetingTopicOption | undefined }) => (
-	<p className="st-chosen">
-		{option ? (
-			<>
-				{copy.meetings.chosenTopic}{" "}
-				<strong>{copy.meetings.topics[option.topic]}</strong>
-			</>
-		) : null}
-	</p>
-);
+const topicColumns: Column<MeetingTopicOption>[] = [
+	{
+		key: "topic",
+		label: copy.meetings.columns.topic,
+		align: "left",
+		cell: (option) => copy.meetings.topics[option.topic],
+	},
+	{
+		key: "note",
+		label: copy.meetings.columns.topicNote,
+		align: "left",
+		fill: true,
+		wrap: true,
+		cell: (option) =>
+			option.reason
+				? copy.meetings.blocks[option.reason]
+				: copy.meetings.topicNotes[option.topic],
+	},
+];
 
 const Topics = ({ options, draft, pickTopic }: StepProps) => (
-	<div className="st-section">
-		<h3 className="st-ask">{copy.meetings.discuss}</h3>
-		<ul className="st-topics ds-bleed">
-			{options.topics.map((t) => (
-				<TopicRow
-					key={t.topic}
-					option={t}
-					checked={t.topic === draft.topic}
-					onPick={() => pickTopic(t)}
-				/>
-			))}
-		</ul>
-	</div>
+	<Stack gap="xs">
+		<Text tone="sub" as="p">
+			{copy.meetings.discuss}
+		</Text>
+		<Table
+			dense
+			columns={topicColumns}
+			rows={options.topics}
+			rowKey={(option) => option.topic}
+			selection={{
+				isSelected: (option) => option.topic === draft.topic,
+				onSelect: pickTopic,
+				canSelect: (option) => option.available,
+			}}
+		/>
+	</Stack>
 );
 
 // First step: the topic, with closed topics left in place and their reason in the note
@@ -300,8 +297,7 @@ export const TopicStep = (props: StepProps & { onContinue: () => void }) => {
 	return (
 		<>
 			<Topics {...props} />
-			<div className="st-footer st-footer-split">
-				<Chosen option={option} />
+			<DialogFooter>
 				<Button
 					variant="primary"
 					disabled={!option?.available}
@@ -309,25 +305,22 @@ export const TopicStep = (props: StepProps & { onContinue: () => void }) => {
 				>
 					{copy.meetings.continue}
 				</Button>
-			</div>
+			</DialogFooter>
 		</>
 	);
 };
 
 const ConfigureFooter = (props: FormProps) => (
-	<div className="st-footer st-footer-split">
-		<Chosen option={optionOf(props)} />
-		<div className="st-footer-actions">
-			<Button onClick={props.onBack}>{copy.meetings.back}</Button>
-			<Button
-				variant="primary"
-				disabled={props.busy || !ready(optionOf(props), props.draft)}
-				onClick={props.onHold}
-			>
-				{copy.meetings.hold}
-			</Button>
-		</div>
-	</div>
+	<DialogFooter>
+		<Button onClick={props.onBack}>{copy.meetings.back}</Button>
+		<Button
+			variant="primary"
+			disabled={props.busy || !ready(optionOf(props), props.draft)}
+			onClick={props.onHold}
+		>
+			{copy.meetings.hold}
+		</Button>
+	</DialogFooter>
 );
 
 // Second step: how to raise the chosen topic and the words that will be said

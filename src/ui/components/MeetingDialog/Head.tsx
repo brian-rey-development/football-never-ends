@@ -1,5 +1,4 @@
 import { Avatar } from "../domain/avatar/Avatar.tsx";
-import type { ReactNode } from "react";
 import type {
 	MeetingCounterpart,
 	RelationshipWord,
@@ -8,7 +7,14 @@ import { copy } from "../../copy.ts";
 import { fullName } from "../../util/links.ts";
 import { metaLine } from "../../util/metaLine.ts";
 import type { StaffMember } from "../../util/flatFace/fromFace.ts";
-import { recordText } from "@fne/ui";
+import {
+	Cluster,
+	Pairs,
+	recordText,
+	Stack,
+	Text,
+	type DetailPair,
+} from "@fne/ui";
 
 type Record3 = { won: number; lost: number; tied: number };
 
@@ -30,51 +36,27 @@ const roleLine = (kind: MeetingCounterpart, teamName: string | undefined) =>
 			: [copy.meetings.with[kind]],
 	);
 
-const Pair = ({ label, value }: { label: string; value: ReactNode }) => (
-	<span className="st-meeting-fact">
-		{label} <strong>{value}</strong>
-	</span>
-);
-
-const RelationshipFact = ({ word }: { word: RelationshipWord }) => (
-	<span className="st-meeting-fact">
-		<span className="st-dot" aria-hidden="true" />
-		{copy.meetings.headRelationship}{" "}
-		<strong>{copy.staffTerms.relationship[word]}</strong>
-	</span>
-);
-
-const HeadFacts = ({
-	relationship,
-	record,
-}: {
-	relationship: RelationshipWord | undefined;
-	record: Record3 | undefined;
-}) => (
-	<p className="st-meeting-facts">
-		{relationship ? <RelationshipFact word={relationship} /> : null}
-		{record ? (
-			<Pair
-				label={copy.meetings.headRecord}
-				value={recordText(record.won, record.lost, record.tied)}
-			/>
-		) : null}
-	</p>
-);
-
-const Face = ({ who }: { who: MeetingWho }) => (
-	<div className="st-person-face">
-		<Avatar
-			kind="staff"
-			person={who.person}
-			post={who.kind}
-			colors={who.colors}
-			abbrev={who.abbrev}
-			logo={who.logo}
-			season={who.season}
-		/>
-	</div>
-);
+const factsOf = (
+	relationship: RelationshipWord | undefined,
+	record: Record3 | undefined,
+): DetailPair[] => [
+	...(relationship
+		? [
+				{
+					label: copy.meetings.headRelationship,
+					value: copy.staffTerms.relationship[relationship],
+				},
+			]
+		: []),
+	...(record
+		? [
+				{
+					label: copy.meetings.headRecord,
+					value: recordText(record.won, record.lost, record.tied),
+				},
+			]
+		: []),
+];
 
 type HeadProps = {
 	who: MeetingWho;
@@ -82,27 +64,38 @@ type HeadProps = {
 	quote?: string;
 };
 
-const Ident = ({ who, relationship, quote }: HeadProps) => (
-	<div>
-		<p className="st-person-name">{fullName(who.person)}</p>
-		<p className="st-meta">{roleLine(who.kind, who.teamName)}</p>
-		{quote ? (
-			<blockquote className="st-quote">{`“${quote}”`}</blockquote>
-		) : (
-			<HeadFacts relationship={relationship} record={who.record} />
-		)}
-	</div>
-);
+const Detail = ({ who, relationship, quote }: HeadProps) => {
+	if (quote) {
+		return <blockquote>{`“${quote}”`}</blockquote>;
+	}
+	const facts = factsOf(relationship, who.record);
+	return facts.length > 0 ? <Pairs rows={facts} /> : null;
+};
 
 // Who the meeting is with, under the dialog's title; after the meeting their answer takes the place of the facts
-export const Head = (props: HeadProps) => (
-	<header className="st-meeting-head">
-		<h2 className="ds-dialog-title">
-			{copy.meetings.meetWith[props.who.kind]}
-		</h2>
-		<div className="st-meeting-id">
-			<Face who={props.who} />
-			<Ident {...props} />
-		</div>
-	</header>
-);
+export const Head = (props: HeadProps) => {
+	const { who } = props;
+	return (
+		<Cluster gap="md">
+			<Avatar
+				kind="staff"
+				frame="lg"
+				person={who.person}
+				post={who.kind}
+				colors={who.colors}
+				abbrev={who.abbrev}
+				logo={who.logo}
+				season={who.season}
+			/>
+			<Stack gap="xs">
+				<p>
+					<strong>{fullName(who.person)}</strong>
+				</p>
+				<Text tone="sub" as="p">
+					{roleLine(who.kind, who.teamName)}
+				</Text>
+				<Detail {...props} />
+			</Stack>
+		</Cluster>
+	);
+};

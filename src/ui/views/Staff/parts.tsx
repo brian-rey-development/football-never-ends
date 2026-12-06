@@ -1,33 +1,26 @@
 import { Avatar } from "../../components/domain/avatar/Avatar.tsx";
 import type { ReactNode } from "react";
-import { Pairs, type DetailPair } from "@fne/ui";
+import {
+	BarList,
+	Cluster,
+	GradeSegments,
+	KeyValues,
+	Pairs,
+	Stack,
+	Text,
+	type BarRow,
+	type DetailPair,
+} from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import type { StaffMember } from "../../util/flatFace/fromFace.ts";
-import { Stars } from "../CollegeProgram/parts.tsx";
 
 export const ageOf = (born: { year: number }, season: number) =>
 	season - born.year;
 
 export type FactRow = { label: string; value: ReactNode };
 
-// Facts as a label column and a value column, so every value in a block starts on one line
 export const FactRows = ({ rows }: { rows: FactRow[] }) => (
-	<dl className="st-facts">
-		{rows.map((row) => (
-			<div key={row.label}>
-				<dt>{row.label}</dt>
-				<dd>{row.value}</dd>
-			</div>
-		))}
-	</dl>
-);
-
-export const Eyebrow = ({ children }: { children: ReactNode }) => (
-	<h2 className="st-eyebrow">{children}</h2>
-);
-
-export const ZoneTitle = ({ children }: { children: ReactNode }) => (
-	<h3 className="st-zone-title">{children}</h3>
+	<KeyValues items={rows} />
 );
 
 export const PersonBlock = ({
@@ -51,49 +44,61 @@ export const PersonBlock = ({
 	meta: DetailPair[];
 	children: ReactNode;
 }) => (
-	<div className="st-person">
-		<div className="st-person-face">
-			<Avatar
-				kind="staff"
-				person={person}
-				post={kind}
-				colors={colors}
-				abbrev={abbrev}
-				logo={logo}
-				season={season}
-			/>
-		</div>
-		<div>
-			<p className="st-person-name">{name}</p>
-			<div className="st-meta">
-				<Pairs rows={meta} />
-			</div>
+	<Cluster gap="lg">
+		<Avatar
+			kind="staff"
+			frame="lg"
+			person={person}
+			post={kind}
+			colors={colors}
+			abbrev={abbrev}
+			logo={logo}
+			season={season}
+		/>
+		<Stack gap="sm">
+			<p>
+				<strong>{name}</strong>
+			</p>
+			<Pairs rows={meta} />
 			{children}
-		</div>
-	</div>
+		</Stack>
+	</Cluster>
 );
 
 type Grade = { stars: number; rank: number };
 
-// A hidden skill read as one to five stars with its place among the league's coaches, never as a number
-export const GradeRow = ({
+export const gradeRow = (
+	key: string,
+	label: string,
+	grade: Grade | undefined,
+	field: number,
+): BarRow => ({
+	key,
 	label,
-	grade,
-	field,
+	bar: grade ? (
+		<GradeSegments value={grade.stars} />
+	) : (
+		<Text tone="muted">{copy.staffTerms.grades.notGraded}</Text>
+	),
+	value: grade
+		? fill(copy.staffTerms.grades.rank, { rank: grade.rank, count: field })
+		: null,
+});
+
+// A hidden skill read as one to five stars with its place among the league's coaches, never as a number
+export const GradeBars = ({
+	rows,
+	label,
 }: {
+	rows: BarRow[];
 	label: string;
-	grade: Grade | undefined;
-	field: number;
 }) => (
-	<>
-		<dt>{label}</dt>
-		<dd>
-			{grade ? <Stars count={grade.stars} /> : copy.staffTerms.grades.notGraded}
-		</dd>
-		<dd className="st-figure">
-			{grade
-				? fill(copy.staffTerms.grades.rank, { rank: grade.rank, count: field })
-				: null}
-		</dd>
-	</>
+	<BarList
+		rows={rows}
+		label={label}
+		head={{
+			bar: copy.staffTerms.grades.gradeHead,
+			value: copy.staffTerms.grades.rankHead,
+		}}
+	/>
 );

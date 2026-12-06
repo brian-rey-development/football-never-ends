@@ -3,12 +3,21 @@ import type {
 	MeetingRow,
 } from "../../../common/meetingsTypes.ts";
 import { copy, fill } from "../../copy.ts";
-import { summaryOf } from "../MeetingHistory.tsx";
-import { Button, Icon } from "@fne/ui";
+import {
+	hasMeetingHistory,
+	showMeetingHistory,
+	summaryOf,
+} from "../MeetingHistory.tsx";
+import {
+	Button,
+	DialogFooter,
+	IconText,
+	Stack,
+	Text,
+	TextButton,
+} from "@fne/ui";
 
 const WHY: Record<string, string> = copy.meetings.unavailableWhy;
-
-const HISTORY_SELECTOR = ".st-hist-panel";
 
 // One reason shared by every topic is the reason the meeting is closed; mixed reasons only say that nothing is open
 const whyOf = (options: MeetingOptions, firstName: string) => {
@@ -19,45 +28,31 @@ const whyOf = (options: MeetingOptions, firstName: string) => {
 };
 
 const Last = ({ row }: { row: MeetingRow }) => (
-	<div className="st-last">
-		<p className="st-eyebrow">{copy.meetings.lastDiscussion}</p>
-		<p className="st-last-topic">{copy.meetings.topics[row.topic]}</p>
-		<p className="st-last-summary">{summaryOf(row)}</p>
-	</div>
+	<Stack gap="xs">
+		<Text tone="sub" as="p">
+			{copy.meetings.lastDiscussion}
+		</Text>
+		<p>
+			<strong>{copy.meetings.topics[row.topic]}</strong>
+		</p>
+		<p>{summaryOf(row)}</p>
+	</Stack>
 );
-
-const showHistory = (onClose: () => void) => () => {
-	onClose();
-	document
-		.querySelector(HISTORY_SELECTOR)
-		?.scrollIntoView({ behavior: "smooth", block: "start" });
-};
 
 const Footer = ({ onClose }: { onClose: () => void }) => (
-	<div className="st-footer st-footer-split">
-		{document.querySelector(HISTORY_SELECTOR) ? (
-			<Button
-				variant="quiet"
-				className="st-history-link"
-				onClick={showHistory(onClose)}
+	<DialogFooter>
+		{hasMeetingHistory() ? (
+			<TextButton
+				onClick={() => {
+					onClose();
+					showMeetingHistory();
+				}}
 			>
 				{copy.meetings.viewHistory}
-			</Button>
-		) : (
-			<span />
-		)}
+			</TextButton>
+		) : null}
 		<Button onClick={onClose}>{copy.meetings.close}</Button>
-	</div>
-);
-
-const Notice = ({ why }: { why: string }) => (
-	<div className="st-unavailable">
-		<Icon name="schedule" />
-		<div>
-			<h3 className="st-unavailable-title">{copy.meetings.unavailableTitle}</h3>
-			<p className="st-unavailable-why">{why}</p>
-		</div>
-	</div>
+	</DialogFooter>
 );
 
 // Every topic is closed, so the dialog says why, when the next meeting can happen and what was said last time
@@ -71,10 +66,13 @@ export const Unavailable = ({
 	onClose: () => void;
 }) => (
 	<>
-		<div className="st-section">
-			<Notice why={whyOf(options, firstName)} />
+		<Stack>
+			<IconText icon="schedule">
+				<strong>{copy.meetings.unavailableTitle}</strong>
+			</IconText>
+			<p>{whyOf(options, firstName)}</p>
 			{options.last ? <Last row={options.last} /> : null}
-		</div>
+		</Stack>
 		<Footer onClose={onClose} />
 	</>
 );
