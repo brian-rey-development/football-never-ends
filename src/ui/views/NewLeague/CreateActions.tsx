@@ -17,14 +17,14 @@ export const CreateButtons = ({
 	setCurrentScreen: (screen: Screen) => void;
 }) => (
 	<Cluster gap="sm">
-		<Button variant="primary" type="submit" disabled={creating || disabled}>
-			{creating ? copy.newLeague.creating : createLeagueText}
-		</Button>
 		<Button
 			disabled={creating || disabled}
 			onClick={() => setCurrentScreen("settings")}
 		>
 			{copy.newLeague.editSettings}
+		</Button>
+		<Button variant="primary" type="submit" disabled={creating || disabled}>
+			{creating ? copy.newLeague.creating : createLeagueText}
 		</Button>
 	</Cluster>
 );

@@ -1,5 +1,5 @@
 import type { Dispatch } from "react";
-import { Panel, Select, Stack, Text } from "@fne/ui";
+import { Cluster, Segmented, Stack, Text, TextButton } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import {
 	LeagueFileUpload,
@@ -8,88 +8,82 @@ import {
 import LeaguePartPicker from "./LeaguePartPicker.tsx";
 import type { Action, State } from "./newLeagueReducer.ts";
 
-const usesLeagueFile = (customize: State["customize"]) =>
-	customize === "custom-rosters" || customize === "custom-url";
+type Source = "rosters" | "file";
 
-const CUSTOMIZE_CHOICES: State["customize"][] = [
-	"default",
-	"custom-rosters",
-	"custom-url",
+const SOURCES: { id: Source; label: string }[] = [
+	{ id: "rosters", label: copy.newLeague.sources.newRosters },
+	{ id: "file", label: copy.newLeague.sources.leagueFile },
 ];
 
-const CUSTOMIZE_LABEL: Record<(typeof CUSTOMIZE_CHOICES)[number], string> = {
-	default: copy.newLeague.default,
-	"custom-rosters": copy.newLeague.uploadFile,
-	"custom-url": copy.newLeague.enterUrl,
-};
-
-const CustomizeSelect = ({
-	customize,
-	defaultSettings,
-	dispatch,
-}: {
-	customize: State["customize"];
-	defaultSettings: State["settings"];
-	dispatch: Dispatch<Action>;
-}) => (
-	<Select
-		aria-label={copy.newLeague.startFromLabel}
-		onChange={(event) => {
-			const newCustomize = CUSTOMIZE_CHOICES.find(
-				(choice) => choice === event.target.value,
-			);
-			if (newCustomize === undefined) {
-				return;
-			}
-			dispatch({ type: "setCustomize", customize: newCustomize });
-			dispatch({ type: "clearLeagueFile", defaultSettings });
-		}}
-		value={customize}
-	>
-		{CUSTOMIZE_CHOICES.map((choice) => (
-			<option key={choice} value={choice}>
-				{CUSTOMIZE_LABEL[choice]}
-			</option>
-		))}
-	</Select>
-);
-
-export const StartFromCard = ({
-	state,
-	defaultSettings,
-	dispatch,
-	onLeagueFile,
-}: {
+type Props = {
 	state: State;
 	defaultSettings: State["settings"];
 	dispatch: Dispatch<Action>;
 	onLeagueFile: (output: Error | LeagueFileUploadOutput) => void;
-}) => (
-	<Panel span={5} title={copy.newLeague.startFrom}>
-		<Stack gap="md">
-			<CustomizeSelect
-				customize={state.customize}
-				defaultSettings={defaultSettings}
-				dispatch={dispatch}
+};
+
+const switchTo = (
+	{ defaultSettings, dispatch }: Props,
+	customize: State["customize"],
+) => {
+	dispatch({ type: "setCustomize", customize });
+	dispatch({ type: "clearLeagueFile", defaultSettings });
+};
+
+const FileSource = (props: Props) => {
+	const byUrl = props.state.customize === "custom-url";
+	return (
+		<Stack gap="sm">
+			<Text tone="sub" as="p">
+				{copy.newLeague.fileHelp}
+			</Text>
+			<LeagueFileUpload
+				onLoading={() => props.dispatch({ type: "loadingLeagueFile" })}
+				onDone={props.onLeagueFile}
+				enterURL={byUrl}
+				initialURL={props.state.initialURL}
 			/>
-			{usesLeagueFile(state.customize) ? (
-				<>
-					<Text tone="sub" as="p">
-						{copy.newLeague.fileHelp}
-					</Text>
-					<LeagueFileUpload
-						onLoading={() => dispatch({ type: "loadingLeagueFile" })}
-						onDone={onLeagueFile}
-						enterURL={state.customize === "custom-url"}
-						initialURL={state.initialURL}
-					/>
-				</>
-			) : null}
+			<Cluster>
+				<TextButton
+					onClick={() =>
+						switchTo(props, byUrl ? "custom-rosters" : "custom-url")
+					}
+				>
+					{byUrl
+						? copy.newLeague.fileSource.useFile
+						: copy.newLeague.fileSource.useUrl}
+				</TextButton>
+			</Cluster>
+		</Stack>
+	);
+};
+
+// New rosters or a league file. Picking the file opens its upload in place, and a loaded file lists what it can bring
+export const StartFrom = (props: Props) => {
+	const source: Source =
+		props.state.customize === "default" ? "rosters" : "file";
+	return (
+		<Stack gap="md">
+			<Cluster>
+				<Segmented
+					label={copy.newLeague.startFrom}
+					items={SOURCES}
+					value={source}
+					onChange={(id) =>
+						id === source
+							? undefined
+							: switchTo(props, id === "rosters" ? "default" : "custom-rosters")
+					}
+				/>
+			</Cluster>
+			{source === "file" ? <FileSource {...props} /> : null}
 			<LeaguePartPicker
-				allKeys={state.allKeys}
-				keptKeys={state.keptKeys}
-				setKeptKeys={(keptKeys) => dispatch({ type: "setKeptKeys", keptKeys })}
+				allKeys={props.state.allKeys}
+				keptKeys={props.state.keptKeys}
+				setKeptKeys={(keptKeys) =>
+					props.dispatch({ type: "setKeptKeys", keptKeys })
+				}
 			/>
 		</Stack>
-	</Panel>
-);
+	);
+};
