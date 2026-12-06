@@ -1,3 +1,4 @@
+import { Field, Stack } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { useEffect, useState } from "react";
 import SelectMultiple from "../../components/SelectMultiple/index.tsx";
@@ -57,29 +58,28 @@ const EditPlayer = ({
 				}
 			}}
 		>
-			<label className="form-label" htmlFor="edit-player-select">
-				{copy.terms.player.label}
-			</label>
-			{event ? (
-				<div>{event.info.name}</div>
-			) : (
-				<div style={{ maxWidth: 400 }}>
-					<SelectMultiple
-						inputId="edit-player-select"
-						options={players ?? []}
-						value={player}
-						getOptionLabel={(p) => `${p.name} (${p.info})`}
-						getOptionValue={(p) => String(p.pid)}
-						onChange={setPlayer}
-						loading={!players}
-					/>
-				</div>
-			)}
-			<FormButtons
-				disabled={pid === undefined || seasonPhaseInvalid}
-				onCancel={onCancel}
-				saving={saving}
-			/>
+			<Stack>
+				<Field label={copy.terms.player.label}>
+					{event ? (
+						<div>{event.info.name}</div>
+					) : (
+						<SelectMultiple
+							inputId="edit-player-select"
+							options={players ?? []}
+							value={player}
+							getOptionLabel={(p) => `${p.name} (${p.info})`}
+							getOptionValue={(p) => String(p.pid)}
+							onChange={setPlayer}
+							loading={!players}
+						/>
+					)}
+				</Field>
+				<FormButtons
+					disabled={pid === undefined || seasonPhaseInvalid}
+					onCancel={onCancel}
+					saving={saving}
+				/>
+			</Stack>
 		</form>
 	);
 };

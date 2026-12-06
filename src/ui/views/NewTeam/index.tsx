@@ -1,17 +1,18 @@
 import { rangeFromTuple } from "@fne/kernel";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { PlayerCell } from "../../components/Cells.tsx";
 import { fullName } from "../../util/links.ts";
 import {
 	Button,
 	Table,
 	EmptyState,
-	EntityHeader,
+	Cluster,
 	Grid,
 	KeyValues,
 	Page,
+	PageHeader,
 	Panel,
 	Select,
+	Stack,
 	usePages,
 	type Column,
 } from "@fne/ui";
@@ -73,13 +74,13 @@ const PicksPanel = ({ picks }: { picks: Candidate["draftPicks"] }) => {
 			{picks.length === 0 ? (
 				<EmptyState>{copy.newTeam.noPicks}</EmptyState>
 			) : (
-				<ul className="ds-list">
+				<Stack gap="xs">
 					{shown.map((dp, i) => (
-						<li key={i}>
+						<div key={i}>
 							<SafeHtml dirty={dp.desc} />
-						</li>
+						</div>
 					))}
-				</ul>
+				</Stack>
 			)}
 			{pager}
 		</Panel>
@@ -155,27 +156,29 @@ const Chooser = ({
 }) => {
 	const { userTid } = useLocal(["userTid"]);
 	return (
-		<form className="ds-cluster ds-gap-sm" onSubmit={state.submit}>
-			<Select
-				aria-label={copy.newTeam.teamLabel}
-				value={state.tid}
-				onChange={(event) =>
-					state.setTid(Number.parseInt(event.currentTarget.value))
-				}
-			>
-				{view.teams.map((t) => (
-					<option key={t.tid} value={t.tid}>
-						{optionLabel(t, view, userTid)}
-					</option>
-				))}
-			</Select>
-			<Button
-				type="submit"
-				variant="primary"
-				disabled={state.tid === undefined || state.submitting}
-			>
-				{sentenceCase(state.submitText)}
-			</Button>
+		<form onSubmit={state.submit}>
+			<Cluster>
+				<Select
+					aria-label={copy.newTeam.teamLabel}
+					value={state.tid}
+					onChange={(event) =>
+						state.setTid(Number.parseInt(event.currentTarget.value))
+					}
+				>
+					{view.teams.map((t) => (
+						<option key={t.tid} value={t.tid}>
+							{optionLabel(t, view, userTid)}
+						</option>
+					))}
+				</Select>
+				<Button
+					type="submit"
+					variant="primary"
+					disabled={state.tid === undefined || state.submitting}
+				>
+					{sentenceCase(state.submitText)}
+				</Button>
+			</Cluster>
 		</form>
 	);
 };
@@ -184,19 +187,13 @@ const Chooser = ({
 const NewTeam = (view: NewTeamView) => {
 	const situation = useLocal(["gameOver", "godMode", "phase", "userTid"]);
 	const state = useNewTeam(view);
-	useTitleBar({
-		title: state.title,
-		hideNewWindow: true,
-		hideBar: true,
-	});
 	const blocked = blockedReason(view, situation);
 	const t = view.teams.find((team) => team.tid === state.tid);
 	return (
 		<Page>
-			<EntityHeader
-				context={copy.newTeam.context}
+			<PageHeader
 				title={sentenceCase(state.title)}
-				details={blocked ? undefined : [situationText(view, situation)]}
+				meta={blocked ? undefined : situationText(view, situation)}
 				actions={blocked ? undefined : <Chooser view={view} state={state} />}
 			/>
 			{blocked ? (

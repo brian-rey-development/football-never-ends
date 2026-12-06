@@ -1,9 +1,7 @@
-import { type ReactNode, useRef, useState } from "react";
-import { OverlayTrigger, Popover } from "react-bootstrap";
-import { Dialog } from "@fne/ui";
+import { type ReactNode, useState } from "react";
+import { Dialog, Popover } from "@fne/ui";
 
 export const ResponsivePopover = ({
-	id,
 	modalHeader,
 	modalBody,
 	popoverContent,
@@ -18,7 +16,6 @@ export const ResponsivePopover = ({
 	toggle?: () => void;
 }) => {
 	const [showModal, setShowModal] = useState(false);
-	const ref = useRef(null);
 
 	if (window.mobile) {
 		return (
@@ -46,18 +43,11 @@ export const ResponsivePopover = ({
 	}
 
 	return (
-		<OverlayTrigger
-			trigger="click"
-			placement="auto"
-			overlay={
-				<Popover id={id}>
-					<Popover.Body>{popoverContent}</Popover.Body>
-				</Popover>
-			}
-			rootClose
-			onEnter={toggle}
+		<Popover
+			trigger={({ onClick }) => renderTarget({ onClick })}
+			onOpen={toggle}
 		>
-			<span ref={ref}>{renderTarget({})}</span>
-		</OverlayTrigger>
+			{popoverContent}
+		</Popover>
 	);
 };

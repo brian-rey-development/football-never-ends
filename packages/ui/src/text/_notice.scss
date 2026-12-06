@@ -1,0 +1,22 @@
+.ds-notice {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-2);
+	margin: 0;
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+	color: var(--ink-2);
+}
+.ds-notice > .ds-icon {
+	flex: none;
+	margin-top: 3px;
+	color: var(--ink-3);
+}
+.ds-notice-warning > .ds-icon,
+.ds-notice-danger > .ds-icon {
+	color: var(--alert);
+}
+.ds-notice-danger {
+	color: var(--ink);
+	font-weight: 600;
+}

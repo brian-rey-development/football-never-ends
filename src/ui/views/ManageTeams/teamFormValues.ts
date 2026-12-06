@@ -1,3 +1,4 @@
+import type { MoveModalTeamFinal } from "./MoveModal.tsx";
 import {
 	DEFAULT_JERSEY,
 	DEFAULT_TEAM_COLORS,
@@ -61,4 +62,24 @@ export const setTeamFormValue = <
 		...values,
 		[field]: value,
 	};
+};
+
+type Change = (field: string) => (value: string) => void;
+
+// Applies the result of the move dialog through the form's own change handler, so a move edits the same fields a person would
+export const applyMove = (
+	change: Change,
+	newTeamInfo: MoveModalTeamFinal,
+	rebrand: boolean,
+) => {
+	change("region")(newTeamInfo.region);
+	change("abbrev")(newTeamInfo.abbrev);
+	change("pop")(String(newTeamInfo.pop));
+	if (rebrand) {
+		change("jersey")(newTeamInfo.jersey);
+		change("name")(newTeamInfo.name);
+		change("imgURL")(newTeamInfo.imgURL);
+		change("imgURLSmall")(newTeamInfo.imgURLSmall ?? "");
+		newTeamInfo.colors.forEach((color, i) => change(`colors${i}`)(color));
+	}
 };

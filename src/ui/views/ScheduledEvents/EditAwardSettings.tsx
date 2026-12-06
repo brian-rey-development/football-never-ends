@@ -1,3 +1,4 @@
+import { Button, FormGrid, Stack } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { useRef, useState } from "react";
 import {
@@ -95,7 +96,7 @@ const EditAwardSettings = ({
 	};
 
 	return (
-		<>
+		<Stack>
 			<Documentation />
 
 			{awardsChanged ? (
@@ -115,10 +116,11 @@ const EditAwardSettings = ({
 					save();
 				}}
 			>
-				<div className="row">
-					{rows.map(({ key, editing }, i) => (
-						<div key={key} className="col-12 col-lg-6 mb-3">
+				<Stack>
+					<FormGrid columns={2}>
+						{rows.map(({ key, editing }, i) => (
 							<EditSettings
+								key={key}
 								canMoveDown={i < rows.length - 1}
 								canMoveUp={i > 0}
 								disabled={saving}
@@ -155,60 +157,56 @@ const EditAwardSettings = ({
 								}}
 								state={editing}
 							/>
-						</div>
-					))}
-				</div>
-				<FormButtons
-					onCancel={onCancel}
-					saving={saving}
-					disabled={seasonPhaseInvalid}
-				>
-					<button
-						className="btn btn-secondary"
-						disabled={saving}
-						type="button"
-						onClick={() => {
-							setRows((prev) => {
-								const existingShortNames = new Set(
-									prev.map((row) => row.editing.shortName),
-								);
-								let shortName = "NEW";
-								let i = 2;
-								while (existingShortNames.has(shortName)) {
-									shortName = `NEW${i}`;
-									i += 1;
-								}
+						))}
+					</FormGrid>
+					<FormButtons
+						onCancel={onCancel}
+						saving={saving}
+						disabled={seasonPhaseInvalid}
+					>
+						<Button
+							disabled={saving}
+							onClick={() => {
+								setRows((prev) => {
+									const existingShortNames = new Set(
+										prev.map((row) => row.editing.shortName),
+									);
+									let shortName = "NEW";
+									let i = 2;
+									while (existingShortNames.has(shortName)) {
+										shortName = `NEW${i}`;
+										i += 1;
+									}
 
-								return [
-									...prev,
-									{
-										key: getKey(),
-										editing: awardSettingToEditingState({
-											shortName,
-											name: "New Award",
-											formula: defaultAwards.mvp.formula,
-											showStats: defaultAwards.mvp.showStats,
-										}),
-									},
-								];
-							});
-						}}
-					>
-						{copy.scheduledEvents.awards.add}
-					</button>
-					<button
-						className="btn btn-secondary"
-						disabled={saving}
-						type="button"
-						onClick={() => {
-							setRows(toRows(defaultGameAttributes.awards));
-						}}
-					>
-						{copy.scheduledEvents.awards.reset}
-					</button>
-				</FormButtons>
+									return [
+										...prev,
+										{
+											key: getKey(),
+											editing: awardSettingToEditingState({
+												shortName,
+												name: "New Award",
+												formula: defaultAwards.mvp.formula,
+												showStats: defaultAwards.mvp.showStats,
+											}),
+										},
+									];
+								});
+							}}
+						>
+							{copy.scheduledEvents.awards.add}
+						</Button>
+						<Button
+							disabled={saving}
+							onClick={() => {
+								setRows(toRows(defaultGameAttributes.awards));
+							}}
+						>
+							{copy.scheduledEvents.awards.reset}
+						</Button>
+					</FormButtons>
+				</Stack>
 			</form>
-		</>
+		</Stack>
 	);
 };
 

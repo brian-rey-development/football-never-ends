@@ -1,3 +1,13 @@
+import {
+	Button,
+	Cluster,
+	Divider,
+	FormGrid,
+	SectionHeading,
+	Select,
+	Stack,
+	Text,
+} from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { useRef, useState } from "react";
 
@@ -258,9 +268,7 @@ const EditExpansionDraft = ({
 
 		if (existingTeam.active) {
 			return (
-				<span className="text-danger">
-					{copy.scheduledEvents.expansion.alreadyActive}
-				</span>
+				<Text tone="alert">{copy.scheduledEvents.expansion.alreadyActive}</Text>
 			);
 		}
 
@@ -274,108 +282,75 @@ const EditExpansionDraft = ({
 				save();
 			}}
 		>
-			<div className="row">
+			<Stack>
 				{formTeams.map((t) => (
-					<div key={t.key} className="col-lg-6 mb-3">
-						<div className="card">
-							<div className="card-body">
-								<div className="d-flex align-items-center mb-3">
-									<b>{getTeamLabel(t)}</b>
-									<button
-										type="button"
-										className="btn btn-danger btn-sm ms-auto"
-										onClick={() => {
-											setFormTeams((prev) =>
-												prev.filter((t2) => t2.key !== t.key),
-											);
-										}}
-									>
-										{copy.scheduledEvents.expansion.removeTeam}
-									</button>
-								</div>
-								<div className="row">
-									<TeamForm
-										classNamesCol={[
-											"col-6",
-											"col-6",
-											"col-6",
-											"col-6",
-											"col-6",
-											"col-6",
-											"col-6",
-											"col-6",
-											"col-6",
-											"col-6",
-											"d-none",
-										]}
-										confs={confs}
-										divs={divs}
-										handleInputChange={handleInputChange(t.key)}
-										hideStatus
-										numTeamsByDid={numTeamsByDid}
-										t={t.values}
-									/>
-								</div>
-							</div>
-						</div>
-					</div>
-				))}
-				<div className="col-lg-6 mb-3">
-					<div className="card">
-						<div className="card-body">
-							<select
-								className="form-select"
-								value={teamToAdd}
-								onChange={(event) => {
-									setTeamToAdd(event.target.value);
+					<Stack key={t.key} gap="sm">
+						<Cluster spread>
+							<SectionHeading>{getTeamLabel(t)}</SectionHeading>
+							<Button
+								variant="danger"
+								onClick={() => {
+									setFormTeams((prev) => prev.filter((t2) => t2.key !== t.key));
 								}}
 							>
-								<option value={BLANK_TEAM}>
-									{copy.scheduledEvents.expansion.blankTeam}
+								{copy.scheduledEvents.expansion.removeTeam}
+							</Button>
+						</Cluster>
+						<FormGrid columns={2}>
+							<TeamForm
+								confs={confs}
+								divs={divs}
+								handleInputChange={handleInputChange(t.key)}
+								hideStatus
+								numTeamsByDid={numTeamsByDid}
+								t={t.values}
+							/>
+						</FormGrid>
+						<Divider />
+					</Stack>
+				))}
+				<Cluster>
+					<Select
+						aria-label={copy.terms.team.label}
+						value={teamToAdd}
+						onChange={(event) => {
+							setTeamToAdd(event.target.value);
+						}}
+					>
+						<option value={BLANK_TEAM}>
+							{copy.scheduledEvents.expansion.blankTeam}
+						</option>
+						{inactiveTeams.length > 0 ? (
+							<optgroup label={copy.scheduledEvents.expansion.inactiveTeams}>
+								{inactiveTeams.map((t) => (
+									<option key={t.tid} value={`${INACTIVE_TEAM_PREFIX}${t.tid}`}>
+										{t.region} {t.name}
+									</option>
+								))}
+							</optgroup>
+						) : null}
+						<TeamsSplitNorthAmericaWorld
+							teams={builtInTeams}
+							option={(t) => (
+								<option
+									key={t.abbrev}
+									value={`${BUILT_IN_TEAM_PREFIX}${t.abbrev}`}
+								>
+									{t.region} {t.name}
 								</option>
-								{inactiveTeams.length > 0 ? (
-									<optgroup
-										label={copy.scheduledEvents.expansion.inactiveTeams}
-									>
-										{inactiveTeams.map((t) => (
-											<option
-												key={t.tid}
-												value={`${INACTIVE_TEAM_PREFIX}${t.tid}`}
-											>
-												{t.region} {t.name}
-											</option>
-										))}
-									</optgroup>
-								) : null}
-								<TeamsSplitNorthAmericaWorld
-									teams={builtInTeams}
-									option={(t) => (
-										<option
-											key={t.abbrev}
-											value={`${BUILT_IN_TEAM_PREFIX}${t.abbrev}`}
-										>
-											{t.region} {t.name}
-										</option>
-									)}
-								/>
-							</select>
-							<button
-								type="button"
-								className="btn btn-primary mt-2"
-								onClick={addTeam}
-							>
-								{copy.scheduledEvents.expansion.addTeam}
-							</button>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<FormButtons
-				onCancel={onCancel}
-				saving={saving}
-				disabled={seasonPhaseInvalid}
-			/>
+							)}
+						/>
+					</Select>
+					<Button onClick={addTeam}>
+						{copy.scheduledEvents.expansion.addTeam}
+					</Button>
+				</Cluster>
+				<FormButtons
+					onCancel={onCancel}
+					saving={saving}
+					disabled={seasonPhaseInvalid}
+				/>
+			</Stack>
 		</form>
 	);
 };

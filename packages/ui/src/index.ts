@@ -12,6 +12,7 @@ export * from "./layout/usePageBackground.ts";
 export * from "./text/format.ts";
 export * from "./text/glyphs.ts";
 export * from "./text/Feedback.tsx";
+export * from "./text/Notice.tsx";
 export * from "./text/Icon.tsx";
 export * from "./text/Text.tsx";
 export * from "./text/Tip.tsx";
@@ -31,6 +32,7 @@ export * from "./form/Form.tsx";
 export * from "./form/Settings.tsx";
 export * from "./form/FormTable.tsx";
 export * from "./form/Grow.tsx";
+export * from "./controls/Form.tsx";
 // data
 export * from "./data/sorting.ts";
 export * from "./data/BarList.tsx";

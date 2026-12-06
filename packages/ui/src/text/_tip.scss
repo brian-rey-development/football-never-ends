@@ -5,6 +5,10 @@
 .ds-info {
 	display: inline;
 }
+// The wrapper of Tooltip is not a box, so the child stays a direct flex or grid item of its parent
+.ds-tooltip {
+	display: contents;
+}
 .ds-term button,
 .ds-info button {
 	padding: 0;

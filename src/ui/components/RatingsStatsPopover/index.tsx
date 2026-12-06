@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { useCallback, useEffect, useState } from "react";
+import { Cluster, Stack, Text, TextLink } from "@fne/ui";
 import { RatingsStats, type PopoverRatings } from "./RatingsStats.tsx";
 import { WatchBlock } from "../WatchBlock.tsx";
 import { helpers } from "../../util/helpers.ts";
@@ -9,27 +10,12 @@ import { TeamAbbrevLink } from "../TeamAbbrevLink.tsx";
 import { crossTabEmitter } from "../../util/crossTabEmitter.ts";
 import { copy, fill } from "../../copy.ts";
 
-const PlayerNote = ({
-	className,
-	note,
-}: {
-	className?: string;
-	note: string;
-}) => {
-	return (
-		<>
-			<div
-				className={clsx("text-wrap", className)}
-				style={{
-					maxHeight: "7em",
-					overflowY: "auto",
-				}}
-			>
-				{note}
-			</div>
-		</>
-	);
-};
+const NOTE_MAX_HEIGHT = "7em";
+const POPOVER_MIN_WIDTH = 250;
+
+const PlayerNote = ({ note }: { note: string }) => (
+	<div style={{ maxHeight: NOTE_MAX_HEIGHT, overflowY: "auto" }}>{note}</div>
+);
 
 const Icon = ({ onClick, watch }: { onClick?: () => void; watch: number }) => {
 	return (
@@ -148,39 +134,28 @@ export const RatingsStatsPopover = ({
 	const { abbrev, tid, age, jerseyNumber, name, ratings, stats, type, note } =
 		player;
 
-	// JTODO: this probably makes a bit more sense as a component instead of a pure jsx function?
 	let nameBlock = null;
 	if (name) {
 		nameBlock = (
-			<div className="d-flex">
-				{jerseyNumber ? (
-					<div className="text-body-secondary jersey-number-popover align-self-end me-1">
-						{jerseyNumber}
-					</div>
-				) : null}
+			<Cluster gap="xs">
+				{jerseyNumber ? <Text tone="muted">{jerseyNumber}</Text> : null}
 				{disableNameLink ? (
 					<b>{name}</b>
 				) : (
-					<a
-						href={helpers.leagueUrl(["player", pid])}
-						className="fw-bold text-truncate"
-					>
-						{name}
-					</a>
+					<b>
+						<TextLink href={helpers.leagueUrl(["player", pid])}>
+							{name}
+						</TextLink>
+					</b>
 				)}
-				{ratings !== undefined ? (
-					<div className="ms-1">{ratings.pos}</div>
-				) : null}
+				{ratings !== undefined ? <span>{ratings.pos}</span> : null}
 				<TeamAbbrevLink
 					tid={tid}
 					abbrev={abbrev}
 					season={ratings ? ratings.season : undefined}
-					className="ms-1"
 				/>
 				{age !== undefined ? (
-					<div className="ms-1 flex-shrink-0">
-						{fill(copy.ratingsStats.age, { age })}
-					</div>
+					<span>{fill(copy.ratingsStats.age, { age })}</span>
 				) : null}
 				<WatchBlock
 					pid={pid}
@@ -190,32 +165,29 @@ export const RatingsStatsPopover = ({
 						setWatch(newWatch);
 					}}
 				/>
-			</div>
+			</Cluster>
 		);
 	}
 
 	const id = `ratings-stats-popover-${player.pid}`;
 
 	const modalHeader = nameBlock;
-	const modalBody = (
-		<>
+	const details = (
+		<Stack gap="sm">
 			<RatingsStats ratings={ratings} stats={stats} type={type} />
-			{note ? <PlayerNote className="mt-2" note={note} /> : null}
-		</>
+			{note ? <PlayerNote note={note} /> : null}
+		</Stack>
 	);
 
 	const popoverContent = (
-		<div
-			className="text-nowrap"
-			style={{
-				minWidth: 250,
-			}}
-		>
-			<div className="mb-2">{nameBlock}</div>
-			<RatingsStats ratings={ratings} stats={stats} type={type} />
-			{note ? <PlayerNote className="mt-2" note={note} /> : null}
+		<div style={{ minWidth: POPOVER_MIN_WIDTH }}>
+			<Stack gap="sm">
+				{nameBlock}
+				{details}
+			</Stack>
 		</div>
 	);
+	const modalBody = details;
 
 	const renderTarget = ({ onClick }: { onClick?: () => void }) => (
 		<Icon onClick={onClick} watch={watch} />

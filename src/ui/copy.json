@@ -2574,7 +2574,9 @@
 		}
 	},
 	"relatives": {
-		"pageTitle": "Relatives",
+		"description": "Players with a father, brother or son in the league",
+		"familyMeta": "Everyone related to this player",
+		"members": "Players",
 		"family": "Family",
 		"familyTitle": "{{name}}'s family",
 		"relatives": "Relatives",
@@ -2590,7 +2592,6 @@
 		}
 	},
 	"rosterContinuity": {
-		"pageTitle": "Roster continuity",
 		"title": "Roster continuity",
 		"details": "Share of snaps played by players on the same team the season before. Under 60% is rebuilt, over 80% stable",
 		"meta": "Most recent seasons first",
@@ -2714,12 +2715,13 @@
 		"empty": "Watch a player from a profile or menu to list them here"
 	},
 	"colleges": {
-		"pageTitles": {
-			"college": "Colleges",
-			"country": "Countries",
-			"draftPosition": "Best Player at Every Pick",
-			"jerseyNumbers": "Jersey Numbers"
+		"descriptions": {
+			"college": "Colleges ranked by what their pro players produced",
+			"country": "Countries ranked by what their pro players produced",
+			"draftPosition": "The best player ever drafted at each pick",
+			"jerseyNumbers": "Jersey numbers ranked by what their wearers produced"
 		},
+		"rankedBy": "Ranked by",
 		"titles": {
 			"college": "Colleges",
 			"country": "Countries",
@@ -3755,7 +3757,6 @@
 		"released": "Released {{name}}"
 	},
 	"newTeam": {
-		"context": "Front office",
 		"teamLabel": "Team",
 		"upcomingPicks": "Upcoming draft picks",
 		"noPicks": "No picks",
@@ -4875,6 +4876,7 @@
 	},
 	"most": {
 		"formula": "Formula",
+		"rankedBy": "Ranked by",
 		"none": "Nobody qualifies yet",
 		"statTip": "{{desc}}, {{scope}}",
 		"thatSeason": "that season",
@@ -4956,12 +4958,8 @@
 		"panelTitle": "All achievements",
 		"column": "Achievement",
 		"timesEarned": "Times earned at {{difficulty}} difficulty",
-		"complete": "{{percent}}% complete",
-		"ofTotal": "{{count}} of {{total}}",
-		"rules": {
-			"earned": "Earned in any league that never used God Mode or a difficulty below normal",
-			"lowestLevel": "A league that changed difficulty earns at the lowest level it used"
-		},
+		"completion": "{{count}} of {{total}}, {{percent}}% complete",
+		"rules": "Earned in any league that never used God Mode or a difficulty below normal. A league that changed difficulty earns at the lowest level it used",
 		"difficulties": {
 			"normal": {
 				"label": "Normal",
@@ -4979,9 +4977,12 @@
 	},
 	"frivolities": {
 		"title": "Frivolities",
-		"context": "League history",
 		"details": "Built from every season played, so very long leagues load slowly",
 		"allLists": "All lists",
+		"columns": {
+			"list": "List",
+			"shows": "Shows"
+		},
 		"categories": {
 			"playerRankings": "Player rankings",
 			"playerBios": "Player bios"
@@ -5011,7 +5012,7 @@
 		"panelMeta": "Your team's seasons are tinted",
 		"none": "No seasons qualify yet",
 		"columns": {
-			"diff": "Diff",
+			"diff": "Point diff",
 			"rating": "Rating",
 			"ratingTip": "Team rating at the end of the season"
 		}
@@ -5030,6 +5031,8 @@
 	},
 	"tragicDeaths": {
 		"title": "Tragic deaths",
+		"description": "Players who died during their careers, newest first",
+		"deaths": "Deaths",
 		"none": "Nobody has died yet",
 		"columns": {
 			"died": "Died",
@@ -7642,12 +7645,33 @@
 	},
 	"scheduledEvents": {
 		"pageTitle": "Scheduled events",
-		"teamId": "Team ID:",
+		"panelTitle": "Events",
+		"columns": {
+			"season": "Season",
+			"phase": "Phase",
+			"type": "Type",
+			"details": "Details",
+			"actions": "Actions"
+		},
+		"teamId": "Team ID {{tid}}",
+		"teamInfoFields": {
+			"region": "Region",
+			"name": "Name",
+			"pop": "Population",
+			"cid": "Conference",
+			"did": "Division",
+			"abbrev": "Abbrev",
+			"imgURL": "Logo URL",
+			"imgURLSmall": "Small logo",
+			"jersey": "Jersey",
+			"stadiumCapacity": "Stadium capacity",
+			"colors": "Colors"
+		},
 		"futureExpansionTeam": "(future expansion team)",
 		"invalidTeam": "Invalid team",
 		"addEvent": "Add event",
 		"bulkDelete": "Bulk delete",
-		"none": "No scheduled events found!",
+		"none": "No scheduled events",
 		"deletingChanges": "Deleting this will also change other scheduled events that would no longer be possible:",
 		"bulk": {
 			"all": "All scheduled events",
@@ -7698,7 +7722,8 @@
 			"invalidCapacity": "Invalid stadium capacity."
 		},
 		"gameAttributes": {
-			"placeholder": "Select a setting to change...",
+			"field": "Setting to change",
+			"placeholder": "Select a setting",
 			"unknownFields": "Unknown fields which cannot be edited here but can be deleted:",
 			"remove": "Remove",
 			"selectOne": "Select at least one setting to change."
@@ -7718,8 +7743,8 @@
 		"editor": {
 			"invalidSeason": "Invalid season.",
 			"mustBeFuture": "Scheduled events must be in the future.",
-			"editTitle": "Edit scheduled event: {{type}}",
-			"addTitle": "Add scheduled event: {{type}}",
+			"editTitle": "Edit {{type}}",
+			"addTitle": "Add {{type}}",
 			"confirmIntro": "Saving this will also change other scheduled events that would no longer be possible:",
 			"back": "Back",
 			"saveAnyway": "Save anyway",
@@ -7769,7 +7794,21 @@
 		"clear": "Clear shortcut",
 		"none": "None",
 		"reset": "Reset",
-		"resetAll": "Reset all"
+		"resetAll": "Reset all",
+		"conflict": "Conflict",
+		"changed": "Changed",
+		"columns": {
+			"action": "Action",
+			"shortcut": "Shortcut",
+			"status": "Status",
+			"actions": "Actions"
+		},
+		"categories": {
+			"playMenu": "Play menu",
+			"playPauseNext": "Play/pause/next",
+			"commandPallete": "Command palette",
+			"boxScore": "Box score"
+		}
 	},
 	"scoutingReports": {
 		"pageTitle": "Scouting reports",
@@ -7831,9 +7870,10 @@
 		"unstarredOnly": "Unstarred leagues only"
 	},
 	"moveTeam": {
-		"population": "Population:",
+		"population": "Population",
 		"million": "million",
-		"rebrand": "Rebrand team"
+		"rebrand": "Rebrand team",
+		"region": "Region"
 	},
 	"leaguePartPicker": {
 		"useFrom": "Use from selected league:",
@@ -8000,7 +8040,9 @@
 		"openInNewWindow": "Open in new window"
 	},
 	"colorPicker": {
-		"hex": "Hex"
+		"hex": "Hex",
+		"pick": "Pick a color",
+		"eyedropper": "Pick a color from the screen"
 	},
 	"dataTable": {
 		"controls": {
@@ -8623,9 +8665,29 @@
 			"wideReceivers": "Wide receivers",
 			"autoTicketPrice": "Set the ticket price automatically"
 		},
+		"forms": {
+			"title": "Forms",
+			"meta": "Field, FormGrid, RadioGroup, TextArea, Notice, Popover",
+			"teamName": "Team name",
+			"teamNameHint": "Shown on the schedule and in box scores",
+			"region": "Region",
+			"capacity": "Stadium capacity",
+			"capacityError": "Capacity cannot be below 10,000",
+			"notes": "Notes",
+			"mode": "Mode",
+			"modeOne": "Single team",
+			"modeOneHint": "You control one team and the rest are run by the league",
+			"modeMany": "Multiple teams",
+			"modeManyHint": "You control several teams and switch between them",
+			"warning": "Deleting a league removes its players, teams and history",
+			"delete": "Delete league",
+			"colors": "Colors",
+			"pick": "Pick a color",
+			"hex": "Hex value"
+		},
 		"tips": {
 			"title": "Explanations",
-			"meta": "Tip and InfoTip",
+			"meta": "Tip, InfoTip and Tooltip",
 			"panelTip": "Panel titles can carry a definition too",
 			"winProbability": "win probability",
 			"winProbabilityTip": "Chance to win from this game state, from the league's play-by-play model",
@@ -8634,6 +8696,8 @@
 			"epaTip": "Expected points added per dropback",
 			"cpoeTerm": "CPOE",
 			"cpoeTip": "Completion percentage over expected, given depth and pressure",
+			"tooltipTarget": "Jersey 12",
+			"tooltipTip": "Hale, 2019 to 2024",
 			"keyHale": "Hale",
 			"keyLeague": "League average",
 			"keyOthers": "Other starters",
@@ -9068,8 +9132,9 @@
 	},
 	"editAwardWinners": {
 		"title": "Edit award winners",
-		"context": "Tools",
 		"addPlayer": "Add player",
+		"player": "Player {{n}}",
+		"position": "Position",
 		"saving": "Saving",
 		"save": "Save award winners"
 	},
@@ -9248,7 +9313,7 @@
 				"physical": "Physical",
 				"rushRec": "Rush/Rec"
 			},
-			"overall": "Overall:",
+			"overall": "Overall",
 			"error": "error",
 			"lock": "Lock ratings (ratings will not change as player ages)"
 		},
@@ -9256,17 +9321,13 @@
 			"type": "Type",
 			"done": "Done!",
 			"loadRetired": "Load retired players",
-			"helpDefault": "By default, only active players are shown as selectable options in the relatives form. This is for performance reasons, to handle leagues where people have played many seasons.",
-			"helpLoad": "If you press the \"{{button}}\" button and wait for it to load, then retired players will be available to select as well."
+			"loadHint": "Only active players are listed, load retired players to pick them as well"
 		},
-		"context": "Tools",
 		"createTitle": "Create player",
 		"editTitle": "Edit player",
 		"godModeWarning": "Enable {{link}} to edit all of these fields.",
 		"godModeLink": "God mode",
-		"intro": "Here, you can {{action}} whatever attributes and ratings you want. If you want to make a whole league of custom players, you should probably create a custom league file.",
-		"introCreate": "create a custom player with",
-		"introEdit": "edit a player to have",
+		"intro": "Set any attribute and rating. To make a whole league of custom players, use a custom league file instead",
 		"attributes": "Attributes",
 		"name": "Name",
 		"firstName": "First name",
@@ -9278,12 +9339,7 @@
 		"freeAgent": "Free agent",
 		"undrafted": "Undrafted",
 		"height": "Height (in)",
-		"heightTitle": "Height (inches)",
-		"heightHelp": "Height (inches) is just for show. The height rating is what actually gets used in game simulations.",
 		"weight": "Weight (lbs)",
-		"weightHelp": "Weight (lbs) is just for show. The height and strength ratings are what actually gets used in game simulations.",
-		"positionHelpAuto": "Leave this set to Auto and it will automatically determine the player's position based on their ratings. That position can also change in the future as the player's ratings change.",
-		"positionHelpManual": "If you change this to manually specify a position, then the player's position will never change in the future.",
 		"auto": "Auto",
 		"jerseyNumber": "Jersey number",
 		"randomJerseyTip": "Random jersey number, skipping retired numbers and numbers teammates use",
@@ -9313,14 +9369,11 @@
 		"removeLast": "Remove last season",
 		"remove": "Remove",
 		"addSeason": "Add season",
-		"contractAmount": "Contract amount",
-		"thru": "thru",
-		"contractExp": "Contract expiration",
+		"contractAmount": "Amount",
+		"contractExp": "Expiration",
 		"moodTraits": "Mood traits",
 		"customMoodItems": "Custom mood items",
-		"customMoodHelp": "Add custom entries to a player's mood calculation. By default you see things like \"+2 Enjoys playing in a large market\", and with this setting you can add custom text with any numeric value to alter a player's mood towards a specific team or towards all teams.",
 		"appearance": "Appearance",
-		"appearanceHint": "You can either create a cartoon face or specify the URL to an image.",
 		"cartoonFace": "Cartoon face",
 		"imageUrl": "Image URL",
 		"imageHint": "Your image must be hosted externally. If you need to upload an image, try using {{link}}.",
@@ -9329,7 +9382,13 @@
 		"decreaseRatings": "Decrease all ratings",
 		"increaseRatings": "Increase all ratings",
 		"ratingsHeading": "Ratings",
-		"relativesHeading": "Relatives"
+		"relativesHeading": "Relatives",
+		"heightTip": "Display only, the height rating drives game simulation",
+		"weightTip": "Display only, height and strength ratings drive game simulation",
+		"positionTip": "Auto follows the ratings and can change later, a chosen position never does",
+		"mood": "Mood",
+		"customMoodHint": "Extra lines in the mood calculation, with any amount, for one team or all teams",
+		"appearanceSource": "Source"
 	},
 	"teamGraphs": {
 		"title": "Team graphs",
@@ -9416,6 +9475,8 @@
 		"division": "Division",
 		"population": "Population (millions)",
 		"stadiumCapacity": "Stadium capacity",
+		"populationShort": "Population",
+		"capacityShort": "Capacity",
 		"logoUrl": "Logo URL",
 		"smallLogo": "Small logo",
 		"colors": "Colors",
@@ -9425,13 +9486,10 @@
 		"active": "Active",
 		"inactive": "Inactive",
 		"includePlayers": "Include players",
-		"enabled": "Enabled",
-		"disabled": "Disabled"
+		"hidePreview": "Hide preview"
 	},
 	"manageTeams": {
-		"context": "Tools",
 		"title": "Manage teams",
-		"pageTitle": "Manage teams",
 		"nextSeasonWarning": "Because the regular season is already over, changes will not be fully applied until next season.",
 		"duplicateOne": "{{count}} teams have the same abbrev {{abbrev}} which can cause problems in the UI.",
 		"duplicateMany": "Some teams have the same abbrev ({{list}}) which can cause problems in the UI.",
@@ -9440,12 +9498,7 @@
 		"relocationVote": "team relocation vote",
 		"godModeHint": "Enable {{link}} to access additional features, such as creating new teams and activating/inactivating existing teams.",
 		"godMode": "God mode",
-		"editTitle": "Edit teams",
-		"populationHead": "Population",
-		"millionsHead": "(millions)",
-		"stadiumHead": "Stadium",
-		"capacityHead": "capacity",
-		"warning": "Warning:",
+		"editTitle": "Teams",
 		"update": "Update team info",
 		"addRemove": {
 			"added": "Added new team.",
@@ -9463,10 +9516,8 @@
 	},
 	"multiTeamMode": {
 		"title": "Multi team mode",
-		"pageTitle": "Multi team mode",
 		"detail": "Control more than one team, switching between them from the team menu",
 		"switchHint": "Switch between teams you control using the menu below:",
-		"error": "Error",
 		"needGodMode": "You cannot switch to a new team now unless you enable {{link}}.",
 		"godMode": "God mode",
 		"resigning": "Changing your teams while re-signing players currently breaks things. Please play until free agency and then you can switch teams.",
@@ -9476,7 +9527,6 @@
 		"enabledLabel": "Multi team mode enabled!",
 		"statusError": "{{label}} Select at least one team!",
 		"errorLabel": "Error!",
-		"intro": "Here you can switch from controlling one team to controlling multiple teams. Why would you want to do this? Here's a few reasons:",
 		"reasons": {
 			"control": "Extreme control - if you want to control how other teams behave",
 			"local": "Live in-person multiplayer - two people sharing one computer can play in the same league together",
@@ -9486,11 +9536,12 @@
 		"disable": "Disable multi team mode",
 		"controlsTitle": "Multi team controls",
 		"controlsIntro": "These actions will apply to all teams controlled by multi team mode.",
-		"autoSort": "Auto sort depth charts"
+		"autoSort": "Auto sort depth charts",
+		"teamsTitle": "Controlled teams",
+		"usesTitle": "Uses"
 	},
 	"manageConfs": {
 		"title": "Conferences and divisions",
-		"pageTitle": "Manage conferences",
 		"editTeam": "Edit team",
 		"saveTeam": "Save team",
 		"relocationPending": "You cannot edit conferences/divisions while a {{link}} is pending.",
@@ -9582,7 +9633,7 @@
 		"godModeLink": "God mode",
 		"regularSeasonOnly": "This only works during the regular season.",
 		"skip": {
-			"title": "Skip to...",
+			"title": "Skip ahead",
 			"warning": "**Warning!** Skipping ahead might break your league! It's only here in case your league is already broken, in which case sometimes these drastic measures might save it.",
 			"playoffs": "Playoffs",
 			"beforeDraft": "Before draft",
@@ -9626,6 +9677,8 @@
 			"title": "Worker console",
 			"desc": "If all the God Mode settings aren't enough for you, you can do more advanced customization by running some code that modifies your league.",
 			"warning": "**Warning!** Please make sure the code you enter here comes from a trusted source. Malicious code could edit or delete any of your leagues.",
+			"code": "Code",
+			"output": "Output",
 			"copied": "Copied output to clipboard.",
 			"copy": "Copy to clipboard",
 			"run": "Run code",
@@ -9708,8 +9761,10 @@
 	"godMode": {
 		"title": "God mode",
 		"details": "Edit anything in the league. Using it marks the league as God mode",
-		"intro": "God mode is a collection of powerful customization features that give you more control over your league. These features show up in the UI in {{purple}}.",
-		"purple": "purple",
+		"intro": "God mode is a collection of powerful customization features that give you more control over your league. These features show up in the UI in purple.",
+		"status": "Status",
+		"enabled": "Enabled",
+		"disabled": "Disabled",
 		"achievementsWarning": "If you enable God mode within a league, you will not get credit for any {{link}}. This persists even if you disable God mode. You can only get achievements in a league where God mode has never been enabled.",
 		"achievementsLink": "achievements",
 		"enable": "Enable God mode",
