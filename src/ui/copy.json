@@ -52,7 +52,9 @@
 		},
 		"assessment": {
 			"title": "Coaching assessment",
+			"skill": "Skill",
 			"grade": "Grade",
+			"score": "Score",
 			"rank": "Rank / {{count}}",
 			"gradeValue": "{{grade}} / {{max}}",
 			"skills": {
@@ -1663,7 +1665,13 @@
 			},
 			"leagueLeader": "League leader {{value}}, {{abbrev}}",
 			"leadsLeague": "Leads the league",
-			"label": "Team leaders against the league leader"
+			"columns": {
+				"stat": "Stat",
+				"player": "Player",
+				"yards": "Yards",
+				"bar": "Against the league leader",
+				"league": "League leader"
+			}
 		},
 		"series": {
 			"title": "Playoff series",
@@ -2598,6 +2606,41 @@
 		},
 		"title": "Notes",
 		"noteType": "Note type",
+		"count": "{{count}} notes",
+		"search": {
+			"label": "Search notes",
+			"placeholder": "Search notes"
+		},
+		"panelTitles": {
+			"draftPick": "Draft pick notes",
+			"game": "Game notes",
+			"player": "Player notes",
+			"teamSeason": "Team notes"
+		},
+		"empty": {
+			"draftPick": "No draft pick notes",
+			"game": "No game notes",
+			"player": "No player notes",
+			"teamSeason": "No team notes"
+		},
+		"playoffGame": "Playoff game",
+		"columns": {
+			"note": "Note",
+			"year": "Year",
+			"from": "From",
+			"home": "Home",
+			"away": "Away",
+			"score": "Score",
+			"won": "W",
+			"lost": "L",
+			"otl": "OTL",
+			"tied": "T",
+			"pts": "PTS",
+			"ptsPct": "PTS%",
+			"winp": "Win %",
+			"ovr": "Ovr",
+			"pot": "Pot"
+		},
 		"details": "Everything you have written on players, teams, games and picks",
 		"infoPlayer": "Add notes to players at the top of the player profile page.",
 		"infoDraftPick": "Add notes to draft picks from the {{link}}.",
@@ -3756,8 +3799,7 @@
 			},
 			"search": {
 				"label": "Search stories",
-				"placeholder": "Search the wire",
-				"open": "Search the wire"
+				"placeholder": "Search the wire"
 			},
 			"scores": {
 				"title": "Scores",
@@ -3905,7 +3947,6 @@
 				],
 				"injuredDayToDay": ["{{last}} day-to-day for the {{team}}"]
 			},
-			"logoWord": "Wire",
 			"deks": {
 				"injured": "The {{team}} {{position}} is expected to miss **{{absence}}** with {{injury}}",
 				"final": "{{team}} **{{teamPts}}**, {{opponent}} **{{opponentPts}}** · Final",
@@ -3918,43 +3959,25 @@
 			},
 			"front": {
 				"title": "Top stories",
-				"headlines": "Latest headlines",
-				"all": "All headlines"
+				"headlines": "Latest headlines"
 			},
 			"desk": {
 				"title": "The Wire",
 				"filter": "Show",
-				"all": "All news"
+				"all": "All news",
+				"columns": {
+					"team": "Team",
+					"program": "Program",
+					"kind": "Kind",
+					"story": "Story"
+				}
 			},
 			"leagueGroups": {
 				"healed": "{{count}} players return from injury around the league",
 				"injured": "{{count}} minor injuries around the league"
 			},
 			"andMore": "{{names}} and {{count}} more",
-			"art": {
-				"injury": "Injury report",
-				"out": "Expected out {{absence}}",
-				"outYear": "Expected out about a year",
-				"dayToDay": "Day-to-day",
-				"spotlight": "Game spotlight",
-				"inGame": "In a {{score}} {{outcome}}",
-				"outcomes": {
-					"win": "win",
-					"loss": "loss",
-					"tie": "tie"
-				},
-				"movement": "Player movement",
-				"freeAgent": "Free agency",
-				"reSigned": "New deal",
-				"perYear": "a year",
-				"through": "Through {{exp}}",
-				"retired": "End of an era",
-				"draft": "Draft selection",
-				"playoffs": "Playoff picture",
-				"clinched": "Clinched",
-				"players": "{{count}} players",
-				"season": "{{season}} season"
-			},
+			"phase": "Phase",
 			"seasonOption": "{{season}} season",
 			"college": {
 				"empty": "No college stories yet this season",
@@ -4068,12 +4091,6 @@
 						"final": "**{{winner}}** beat **{{loser}}** **{{winnerPts}}-{{loserPts}}** for the national championship.",
 						"numberOne": "**{{program}}** moves to the top of the poll. {{previous}} held No. 1 the week before."
 					}
-				},
-				"art": {
-					"final": "Final",
-					"numberOne": "No. 1",
-					"coach": "New head coach",
-					"record": "{{record}} this season"
 				}
 			}
 		},
@@ -5096,6 +5113,10 @@
 		"matters": {
 			"title": "Needs attention",
 			"empty": "Nothing needs attention",
+			"columns": {
+				"matter": "Matter",
+				"next": "Next step"
+			},
 			"urgent": "Urgent",
 			"urgentCount": "{{n}} urgent",
 			"pending": "{{n}} pending",
@@ -6351,7 +6372,12 @@
 			"detail": "Week {{week}}, {{kind}}",
 			"missing": "This game is not in the college record",
 			"notKept": "The box scores of this season are no longer kept",
-			"rankLabel": "Ranked number {{rank}}",
+			"rankedName": "No. {{rank}} {{name}}",
+			"compare": {
+				"stat": "Stat",
+				"share": "Share of both teams",
+				"shareTip": "Each bar splits the two teams' figures by how much of the total each one has"
+			},
 			"back": "College football",
 			"detailNeutral": "Week {{week}}, {{kind}}, neutral site",
 			"wins": "{{abbrev}} wins",
@@ -6368,7 +6394,11 @@
 				"passing": "Passing",
 				"rushing": "Rushing",
 				"receiving": "Receiving",
-				"yards": "{{yards}} YDS",
+				"columns": {
+					"category": "Category",
+					"player": "Player",
+					"yards": "Yards"
+				},
 				"td": "{{n}} TD",
 				"carries": "{{n}} CAR",
 				"receptions": "{{n}} REC",
@@ -6817,7 +6847,9 @@
 			"development": "Development",
 			"offense": "Offense",
 			"defense": "Defense",
-			"rank": "No. {{rank}} of {{count}}",
+			"rank": "{{rank}} of {{count}}",
+			"gradeHead": "Grade",
+			"rankHead": "League rank",
 			"notGraded": "Not graded",
 			"tip": "Public estimate from results, sharper with each season as head coach"
 		}
@@ -6843,7 +6875,6 @@
 			"noneNote": "The best available coach is hired before the regular season if the job is still open",
 			"hire": "Hire a head coach",
 			"fire": "Dismiss coach",
-			"management": "Staff management",
 			"fireTitle": "Dismiss {{name}}",
 			"fireBody": "The job stays open until you hire a new head coach",
 			"fireConfirm": "Dismiss head coach",
@@ -6852,8 +6883,7 @@
 			"seasonRecord": "Season record"
 		},
 		"grades": {
-			"title": "Coaching assessment",
-			"note": "Rank among {{count}} head coaches"
+			"title": "Coaching assessment"
 		},
 		"objectives": {
 			"season": "{{season}} season objectives",
@@ -6879,6 +6909,9 @@
 			"profit": "Profit",
 			"youngStarts": "Young starts",
 			"youngStartsTip": "Regular season starts by players 24 or younger",
+			"listLabel": "Season objectives",
+			"measureHead": "Against target",
+			"progressHead": "Progress",
 			"keepPlayer": "Fan favorite",
 			"keepAsk": "Keep {{name}}",
 			"onTeam": "On the team",
@@ -6895,7 +6928,14 @@
 			"empty": "No meetings recorded",
 			"week": "Week {{week}}",
 			"beforeSeason": "Preseason",
-			"season": "{{season}} season"
+			"season": "{{season}} season",
+			"columns": {
+				"week": "When",
+				"topic": "Topic",
+				"with": "With",
+				"said": "What was said",
+				"outcome": "Outcome"
+			}
 		}
 	},
 	"meetings": {
@@ -6904,8 +6944,8 @@
 			"coach": "Meet with head coach",
 			"gm": "Meet with general manager"
 		},
-		"headRelationship": "Relationship:",
-		"headRecord": "Record:",
+		"headRelationship": "Relationship",
+		"headRecord": "Record",
 		"approach": "Management approach",
 		"message": "Your message",
 		"player": "Player",
@@ -6913,7 +6953,13 @@
 		"again": "Hold another meeting",
 		"done": "Done",
 		"discuss": "What would you like to discuss?",
-		"chosenTopic": "Meeting topic:",
+		"chosenTopic": "Meeting topic",
+		"columns": {
+			"topic": "Topic",
+			"topicNote": "What it covers",
+			"approach": "Approach",
+			"approachNote": "What it does"
+		},
 		"continue": "Continue",
 		"back": "Back",
 		"close": "Close",
@@ -8859,6 +8905,17 @@
 		"injured": "Injured All-Stars",
 		"injuredSuffix": "(Injured)",
 		"update": "Update All-Stars",
+		"none": "No players",
+		"columns": {
+			"rank": "#",
+			"selections": {
+				"label": "All-Stars",
+				"tip": "Career All-Star selections"
+			},
+			"keyStats": {
+				"label": "Key stats"
+			}
+		},
 		"edit": "Edit All-Stars",
 		"intro": "The top {{count}} players in the league play in the All-Star Game. If any of them are injured, they are still All-Stars, but an additional All-Star will be selected as a replacement to play in the game.",
 		"watch": "To watch the All-Star Game, {{link}}.",
@@ -9144,14 +9201,17 @@
 		"swap": "Swap x and y",
 		"swapSuffix": " axes"
 	},
-	"autoRelocate": {
-		"context": "League vote",
-		"title": "Team relocation",
-		"voteTitle": "Team relocation vote",
-		"voteQuestion": "This must be approved by a majority of teams. How do you vote?",
+	"leagueVote": {
+		"title": "Vote",
+		"question": "A majority of teams must approve. How do you vote?",
 		"forceResult": "Force result",
-		"gathering": "Gathering votes...",
-		"finalVote": "Final vote: {{for}} for, {{against}} against.",
+		"gathering": "Gathering votes",
+		"finalVote": "Final vote: {{for}} for, {{against}} against"
+	},
+	"autoRelocate": {
+		"title": "Team relocation",
+		"proposal": "Proposal",
+		"moved": "moves division",
 		"wantsToMove": "The {{team}} want to move to {{region}}.",
 		"rebrand": "Rebrand team",
 		"divisionsAfter": "Divisions after relocation",
@@ -9163,7 +9223,7 @@
 	},
 	"autoExpand": {
 		"title": "League expansion",
-		"voteTitle": "League expansion vote",
+		"teams": "Expansion teams",
 		"wantsOne": "An expansion team wants to join the league.",
 		"wantsMany": "{{count}} expansion teams want to join the league.",
 		"approveOne": "Approve expansion team",
