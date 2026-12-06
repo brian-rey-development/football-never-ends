@@ -4717,7 +4717,6 @@
 				"playerId": "Player ID number"
 			},
 			"linkHelp": "Select a past player or enter the ID of any player, including players on other teams. The ID is at the end of the player page URL.",
-			"noPlayer": "No player linked",
 			"other": "Other",
 			"save": "Save",
 			"cancel": "Cancel",

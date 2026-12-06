@@ -1,4 +1,4 @@
-import { Text, TextButton, VisuallyHidden, type Column } from "@fne/ui";
+import { TextButton, VisuallyHidden, type Column } from "@fne/ui";
 import { PlayerCell } from "../../components/Cells.tsx";
 import { JerseyNumber } from "../../components/JerseyNumber.tsx";
 import { copy } from "../../copy.ts";
@@ -16,7 +16,7 @@ const nameOf = (row: RetiredRow) =>
 
 const PlayerOrNote = ({ row }: { row: RetiredRow }) =>
 	row.pid === undefined ? (
-		<Text tone="muted">{copy.teamHistory.retiredJerseys.noPlayer}</Text>
+		row.text
 	) : (
 		<PlayerCell pid={row.pid} name={nameOf(row)} sub={[row.pos]} />
 	);
@@ -62,7 +62,7 @@ export const retiredColumns = (
 		label: copy.terms.player.label,
 		align: "left",
 		ascendingFirst: true,
-		sortValue: (row) => row.lastName ?? "",
+		sortValue: (row) => row.lastName ?? row.text,
 		cell: (row) => <PlayerOrNote row={row} />,
 	},
 	{
@@ -70,7 +70,7 @@ export const retiredColumns = (
 		label: COLUMNS.note,
 		align: "left",
 		wrap: true,
-		cell: (row) => row.text,
+		cell: (row) => (row.pid === undefined ? "" : row.text),
 	},
 	{
 		key: "titles",

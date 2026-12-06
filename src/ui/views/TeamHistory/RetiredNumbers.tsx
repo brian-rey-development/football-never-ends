@@ -59,7 +59,6 @@ const NumbersTable = ({
 				rows={shown}
 				rowKey={(row) => row.index}
 				sort={sort}
-				dense
 				empty={copy.teamHistory.noNumbersRetired}
 			/>
 			{pager}
