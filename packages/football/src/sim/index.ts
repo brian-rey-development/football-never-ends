@@ -36,8 +36,10 @@ export { playerComposites } from "./composites.ts";
 export { interpolate, logit } from "./curve.ts";
 export {
 	bucketFourthDownDistance,
+	bucketFourthDownScore,
 	bucketFourthDownZone,
 	FOURTH_DOWN_DISTANCE_BUCKETS,
+	FOURTH_DOWN_SCORE_BUCKETS,
 	FOURTH_DOWN_ZONE_BUCKETS,
 } from "./fourthDownBuckets.ts";
 export {

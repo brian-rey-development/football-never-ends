@@ -33,35 +33,53 @@ const weightedShift = (
 	return (low + high) / 2;
 };
 
-// Shifts whole distance slices and then whole zone slices in log-odds until the table's expected hits match the observed ones along both, which the parent blend alone leaves a few points off where the data is lopsided
+export type Slicing = { count: number; of: (cell: Cell) => number };
+
+const byDimension = (shape: Cell, dimension: 0 | 1): Slicing => ({
+	count: shape[dimension],
+	of: (cell) => cell[dimension],
+});
+
+// The slices of the last two dimensions together, the [score][phase] marginal of a fourth-down table
+export const lastPairSlicing = (shape: Cell): Slicing => ({
+	count: shape[2] * shape[3],
+	of: (cell) => cell[2] * shape[3] + cell[3],
+});
+
+const rateOf = (table: Table, cell: Cell) =>
+	table[cell[0]]![cell[1]]![cell[2]]![cell[3]]!;
+
+const sliceShifts = (table: Table, counts: Counts, slicing: Slicing) =>
+	Array.from({ length: slicing.count }, (_, index) => {
+		const members = [...counts.values()].filter(
+			(x) => slicing.of(x.cell) === index,
+		);
+		const { hits, trials } = total(members);
+		if (hits === 0 || hits === trials) {
+			return 0;
+		}
+		const items = members.map((x) => ({
+			rate: rateOf(table, x.cell),
+			trials: x.trials,
+		}));
+		return weightedShift(items, hits);
+	});
+
+// Shifts whole distance slices and then whole zone slices in log-odds until the table's expected hits match the observed ones along both, which the parent blend alone leaves a few points off where the data is lopsided. Extra slicings are matched the same way, after the two dimensions in each round.
 export const calibrateMarginals = (
 	table: Table,
 	counts: Counts,
 	shape: Cell,
+	extra: readonly Slicing[] = [],
 ) => {
+	const slicings = [byDimension(shape, 0), byDimension(shape, 1), ...extra];
 	let current = table;
 	for (let round = 0; round < CALIBRATION_ROUNDS; round += 1) {
-		for (const dimension of [0, 1] as const) {
-			const shifts = Array.from({ length: shape[dimension] }, (_, index) => {
-				const members = [...counts.values()].filter(
-					(x) => x.cell[dimension] === index,
-				);
-				const { hits, trials } = total(members);
-				if (hits === 0 || hits === trials) {
-					return 0;
-				}
-				const items = members.map((x) => ({
-					rate: current[x.cell[0]]![x.cell[1]]![x.cell[2]]![x.cell[3]]!,
-					trials: x.trials,
-				}));
-				return weightedShift(items, hits);
-			});
+		for (const slicing of slicings) {
+			const shifts = sliceShifts(current, counts, slicing);
 			const base = current;
 			current = buildTable(shape, (cell) =>
-				logistic(
-					boundedLogit(base[cell[0]]![cell[1]]![cell[2]]![cell[3]]!) +
-						shifts[cell[dimension]]!,
-				),
+				logistic(boundedLogit(rateOf(base, cell)) + shifts[slicing.of(cell)]!),
 			);
 		}
 	}

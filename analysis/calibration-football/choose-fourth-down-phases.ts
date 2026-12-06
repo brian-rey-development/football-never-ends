@@ -16,7 +16,8 @@ import {
 	goCounts,
 	kickCounts,
 	rateIn,
-	smooth,
+	smoothGo,
+	smoothKick,
 	type PhaseOf,
 } from "./fourthDownTables.ts";
 
@@ -95,8 +96,11 @@ const score = (candidate: Candidate, decisions: readonly Decision[]) => {
 	for (const held of seasons) {
 		const train = decisions.filter((d) => d.season !== held);
 		const test = decisions.filter((d) => d.season === held);
-		const go = smooth(goCounts(train, candidate.phaseOf), candidate.count);
-		const kick = smooth(kickCounts(train, candidate.phaseOf), candidate.count);
+		const go = smoothGo(goCounts(train, candidate.phaseOf), candidate.count);
+		const kick = smoothKick(
+			kickCounts(train, candidate.phaseOf),
+			candidate.count,
+		);
 		const all = logLikelihood(test, candidate.phaseOf, go, kick);
 		const half = logLikelihood(
 			test.filter(

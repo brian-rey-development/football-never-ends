@@ -16,7 +16,13 @@ import {
 	writeGenerated,
 } from "./generated.ts";
 import type { Table } from "./counts.ts";
-import { cellOf, goCounts, kickCounts, smooth } from "./fourthDownTables.ts";
+import {
+	cellOf,
+	goCounts,
+	kickCounts,
+	smoothGo,
+	smoothKick,
+} from "./fourthDownTables.ts";
 import {
 	correlationInterval,
 	persistenceIntervals,
@@ -86,10 +92,10 @@ const render = async (
 ) => `${await generatedHeader("build-fourth-down-rates.ts")}
 import {
 	bucketFourthDownDistance,
+	bucketFourthDownScore,
 	bucketFourthDownZone,
 } from "../sim/fourthDownBuckets.ts";
 import {
-	bucketScore,
 	fourthDownGoPhase,
 	fourthDownPhase,
 	type FourthDownGoPhase,
@@ -137,7 +143,7 @@ export const lookupFourthDownRates = ({
 }: FourthDownSituation) => {
 	const dist = bucketFourthDownDistance(toGo);
 	const zone = bucketFourthDownZone(yardsToGoal);
-	const score = bucketScore(scoreDiff);
+	const score = bucketFourthDownScore(scoreDiff);
 	const tablePhase = fourthDownPhase(phase);
 	return {
 		go: rateAt(GO_RATES, dist, zone, score, fourthDownGoPhase(phase)),
@@ -153,7 +159,7 @@ const main = async () => {
 	console.log(
 		`${decisions.length} fourth downs: go ${count("go")}, field goal ${count("fieldGoal")}, punt ${count("punt")}`,
 	);
-	const goTable = smooth(
+	const goTable = smoothGo(
 		goCounts(decisions, fourthDownGoPhase),
 		FOURTH_DOWN_GO_PHASE_COUNT,
 	);
@@ -164,7 +170,10 @@ const main = async () => {
 		OUTPUT,
 		await render(
 			goTable,
-			smooth(kickCounts(decisions, fourthDownPhase), FOURTH_DOWN_PHASE_COUNT),
+			smoothKick(
+				kickCounts(decisions, fourthDownPhase),
+				FOURTH_DOWN_PHASE_COUNT,
+			),
 			spread,
 		),
 	);

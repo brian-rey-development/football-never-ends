@@ -1,6 +1,6 @@
 import { logistic } from "@fne/kernel";
 import { boundedLogit } from "@fne/football/sim";
-import { calibrateMarginals } from "./calibration.ts";
+import { calibrateMarginals, lastPairSlicing } from "./calibration.ts";
 import {
 	buildTable,
 	total,
@@ -37,38 +37,45 @@ export type SmoothOptions = {
 	calibrate: boolean;
 	decimals: number;
 	allowEmptyMarginals: boolean;
+	pairShrinksTowardSecond?: boolean;
+	calibrateLastPair?: boolean;
 };
 
-const smoothedRate = (
-	{
-		counts,
-		pseudoCount,
-		marginalPseudoCount,
-		allowEmptyMarginals,
-	}: SmoothOptions,
-	cell: Cell,
-	overall: number,
-) => {
-	const [a, b, c, d] = cell;
-	const shrink = (tally: Tally, label: string) => {
+const shrinker =
+	({ counts, marginalPseudoCount, allowEmptyMarginals }: SmoothOptions) =>
+	(matches: (cell: Cell) => boolean, label: string, target: number) => {
+		const tally = marginal(counts, matches);
 		if (tally.trials === 0 && !allowEmptyMarginals) {
 			throw new Error(`No observations for ${label}`);
 		}
-		return shrunkRate(tally, overall, marginalPseudoCount);
+		return shrunkRate(tally, target, marginalPseudoCount);
 	};
-	const first = shrink(
-		marginal(counts, (x) => x[0] === a && x[1] === b),
-		`cells ${a}/${b}`,
-	);
-	const second = shrink(
-		marginal(counts, (x) => x[2] === c && x[3] === d),
+
+// With pairShrinksTowardSecond a thin pair of the first two dimensions shrinks toward its own slice of the second dimension instead of the overall rate, for a table whose second dimension decides most of the outcome, so a pair that never saw one outcome keeps it as rare as its slice does
+const pairRate = (options: SmoothOptions, [a, b]: Cell, overall: number) => {
+	const shrink = shrinker(options);
+	const target = options.pairShrinksTowardSecond
+		? shrink((x) => x[1] === b, `cells */${b}`, overall)
+		: overall;
+	return shrink((x) => x[0] === a && x[1] === b, `cells ${a}/${b}`, target);
+};
+
+const smoothedRate = (options: SmoothOptions, cell: Cell, overall: number) => {
+	const [, , c, d] = cell;
+	const first = pairRate(options, cell, overall);
+	const second = shrinker(options)(
+		(x) => x[2] === c && x[3] === d,
 		`cells ${c}/${d}`,
+		overall,
 	);
 	const parent = logistic(
 		boundedLogit(first) + boundedLogit(second) - boundedLogit(overall),
 	);
-	const own = counts.get(cell.join("/")) ?? { hits: 0, trials: 0 };
-	return (own.hits + pseudoCount * parent) / (own.trials + pseudoCount);
+	const own = options.counts.get(cell.join("/")) ?? { hits: 0, trials: 0 };
+	return (
+		(own.hits + options.pseudoCount * parent) /
+		(own.trials + options.pseudoCount)
+	);
 };
 
 const assertProbability = (value: number, cell: Cell) => {
@@ -84,8 +91,9 @@ export const smoothTable = (options: SmoothOptions): Table => {
 	const { counts, shape, decimals } = options;
 	const overall = rateOf(total(counts.values()), "any cell", undefined);
 	const raw = buildTable(shape, (cell) => smoothedRate(options, cell, overall));
+	const extra = options.calibrateLastPair ? [lastPairSlicing(shape)] : [];
 	const fitted = options.calibrate
-		? calibrateMarginals(raw, counts, shape)
+		? calibrateMarginals(raw, counts, shape, extra)
 		: raw;
 	const scale = 10 ** decimals;
 	return buildTable(shape, (cell) => {
