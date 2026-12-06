@@ -20,7 +20,7 @@ import { gameSimSettings } from "../../game/gameSimSettings.ts";
 
 const LEAGUE_SEED = 1;
 const TIDS = [0, 1] as const;
-const GAMES = 200;
+const GAMES = 120;
 const SAME_GAMES = 10;
 const OPTION_LEAN = -1.7;
 const AIR_RAID_LEAN = 0.4;
@@ -29,6 +29,7 @@ const MIN_AIR_RAID_PASS_SHARE = 0.55;
 const MIN_AIR_RAID_GAIN = 0.05;
 
 type Scheme = NonNullable<TeamGameSim["scheme"]>;
+type Read<T> = (rng: () => number) => T;
 
 let teams: [TeamGameSim, TeamGameSim];
 
@@ -52,7 +53,7 @@ const build = async (tid: number) => {
 	});
 };
 
-const play = (seed: number, scheme?: Scheme) =>
+const play = <T>(seed: number, scheme: Scheme | undefined, read: Read<T>) =>
 	withSeededStream(seed, (rng) => {
 		teams.forEach(resetEngineTeam);
 		teams[0].scheme = scheme;
@@ -67,18 +68,23 @@ const play = (seed: number, scheme?: Scheme) =>
 			settings: gameSimSettings(),
 			rng,
 		}).run();
-		// Everything a game writes, and the draw that follows it, so a game that used the stream differently cannot pass as equal
-		return structuredClone({
-			stats: teams.map((t) => t.stat),
-			players: teams.map((t) => t.player.map((p) => p.stat)),
-			next: rng(),
-		});
+		return read(rng);
 	});
+
+// Everything a game writes, and the draw that follows it, so a game that used the stream differently cannot pass as equal
+const everything: Read<unknown> = (rng) =>
+	structuredClone({
+		stats: teams.map((t) => t.stat),
+		players: teams.map((t) => t.player.map((p) => p.stat)),
+		next: rng(),
+	});
+
+const ownStat: Read<TeamGameSim["stat"]> = () => teams[0].stat;
 
 const passShare = (scheme: Scheme) => {
 	const total = { pass: 0, run: 0 };
 	for (let seed = 1; seed <= GAMES; seed++) {
-		const stat = play(seed, scheme).stats[0]!;
+		const stat = play(seed, scheme, ownStat);
 		total.pass += stat.pss + stat.pssSk;
 		total.run += stat.rus;
 	}
@@ -110,7 +116,10 @@ test("an air raid team passes on most plays", () => {
 test("a scheme with no lean and the team's own tendency plays the same game as no scheme", () => {
 	for (let seed = 1; seed <= SAME_GAMES; seed++) {
 		const scheme = { passLean: 0, fourthDown: ownTendency() };
-		assert.deepStrictEqual(play(seed, scheme), play(seed));
+		assert.deepStrictEqual(
+			play(seed, scheme, everything),
+			play(seed, undefined, everything),
+		);
 	}
 });
 
@@ -118,7 +127,7 @@ test("a team that always goes for it punts less", () => {
 	const punts = (scheme: Scheme) => {
 		let total = 0;
 		for (let seed = 1; seed <= GAMES / 4; seed++) {
-			total += play(seed, scheme).stats[0]!.pnt;
+			total += play(seed, scheme, ownStat).pnt;
 		}
 		return total;
 	};

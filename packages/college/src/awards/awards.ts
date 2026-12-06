@@ -38,19 +38,11 @@ export const NATIONAL_TEAM = "All-America First Team";
 const CONFERENCE_TEAM = "All-Conference First Team";
 // Weight of the team's success beside the player's z-score. One point is a standard deviation of his position.
 const TEAM_WEIGHT = 0.5;
-// Player of the Year goes to the position that carries a game, as the Heisman has. A standard deviation of tackles is easier to reach than one of passing, so z-scores alone would let a linebacker win it.
-const POSITION_PULL: Record<PlanPosition, number> = {
+// Player of the Year is a skill-position award, as the Heisman has been: one defender has won it in its history and no lineman or kicker. A standard deviation of tackles is easier to reach than one of passing, so a z-score over all positions lets a linebacker with a hot season win it, and no pull small enough to keep fair would stop him. Defenders have their own group awards.
+const POSITION_PULL: Partial<Record<PlanPosition, number>> = {
 	QB: 1.25,
 	RB: 1.15,
 	WR: 1.1,
-	TE: 0.9,
-	OL: 0.6,
-	DL: 0.9,
-	LB: 0.9,
-	CB: 0.85,
-	S: 0.8,
-	K: 0.5,
-	P: 0.5,
 };
 // How the team's success splits between its record and its place in the national ranking
 const RECORD_SHARE = 0.5;
@@ -227,10 +219,10 @@ const playerOfTheYear = (
 	ranking: CollegeRanking,
 ) =>
 	bestOf(
-		entries,
+		entries.filter((e) => e.person.pos in POSITION_PULL),
 		PLAYER_OF_THE_YEAR,
 		(e) =>
-			e.z * POSITION_PULL[e.person.pos] +
+			e.z * (POSITION_PULL[e.person.pos] ?? 0) +
 			TEAM_WEIGHT * successOf(e.person.ctid, standings, ranking),
 	);
 

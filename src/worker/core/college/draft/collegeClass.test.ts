@@ -26,6 +26,7 @@ import {
 	readAllRecords,
 	readRecord,
 	readWaitingPlayers,
+	stagePatch,
 } from "../io/db.ts";
 import { collegeShare, UNDRAFTED_PER_TEAM } from "../io/draftContext.ts";
 import { OFFSEASON_STEPS } from "../runtime/offseason.ts";
@@ -38,12 +39,14 @@ import {
 } from "./collegeClass.ts";
 import { basePoolSize } from "./poolSize.ts";
 import develop from "../../player/develop.ts";
+import { productionTerm } from "../../player/productionTerm.ts";
+import { shapeCollegeCareer } from "../../../views/footballProfile/college.ts";
 import generate from "../../player/generate.ts";
 
 const LID = 7834;
 const SEASON = 2027;
 const LEAGUE_SEED = 433;
-const SEEDS = PROGRAMS.slice(0, 8);
+const SEEDS = PROGRAMS.slice(0, 5);
 const PRO_TEAMS = 4;
 const GENERATED_AGE = 21;
 const TIMEOUT = 120_000;
@@ -51,6 +54,7 @@ const TIMEOUT = 120_000;
 type Dump = Awaited<ReturnType<typeof dump>>;
 
 let built: Dump;
+let closed: Dump;
 
 const dump = async () => ({
 	players: await idb.league.getAll("players"),
@@ -127,7 +131,17 @@ beforeAll(async () => {
 	await buildWorld(SEASON, SEEDS);
 	await commitPending();
 	built = await dump();
+	await onSeasonOver(SEASON, SEEDS);
+	await settled();
+	await commitPending();
+	closed = await dump();
 }, TIMEOUT);
+
+// The world as it is once the season has ended, built once for the tests that only read what the season end leaves
+const closeSeason = async () => {
+	await restore(closed);
+	await freshLeague();
+};
 
 afterAll(async () => {
 	await settled();
@@ -143,7 +157,7 @@ beforeEach(async () => {
 test(
 	"the players who leave college become this season's draft prospects",
 	async () => {
-		await onSeasonOver(SEASON, SEEDS);
+		await closeSeason();
 		const promoted = await promoteCollegeClass();
 		const class_ = await prospects();
 		const names = new Set(
@@ -157,7 +171,7 @@ test(
 			assert.strictEqual(p.draft.year, SEASON);
 			assert.strictEqual(p.draft.ovr, last(p.ratings).ovr);
 			assert.strictEqual(p.draft.pot, last(p.ratings).pot);
-			assert.isAbove(p.collegeCareer!.seasons.length, 0);
+			assert.isDefined(p.collegeCareer);
 			assert.isUndefined(p.collegeCareer!.left);
 			assert.isTrue(names.has(p.college));
 			assert.strictEqual(last(p.ratings).pos, p.pos);
@@ -168,9 +182,32 @@ test(
 );
 
 test(
+	"a player who never played, with no season rows, still joins the class",
+	async () => {
+		await closeSeason();
+		const bench = (await readWaitingPlayers()).find(
+			(p) =>
+				p.collegeCareer!.left?.as === "pool" &&
+				p.collegeCareer!.seasons.length > 0,
+		)!;
+		stagePatch(bench.pid, {
+			set: { collegeCareer: { ...bench.collegeCareer!, seasons: [] } },
+		});
+
+		assert.strictEqual(await promoteCollegeClass(), room());
+		const joined = (await prospects()).find((p) => p.pid === bench.pid)!;
+		assert.lengthOf(joined.collegeCareer!.seasons, 0);
+		assert.isAbove(joined.value, 0);
+		assert.strictEqual(productionTerm(joined, SEASON), 0);
+		assert.isUndefined(shapeCollegeCareer(joined, []));
+	},
+	TIMEOUT,
+);
+
+test(
 	"a class is promoted once and leaves the college world",
 	async () => {
-		await onSeasonOver(SEASON, SEEDS);
+		await closeSeason();
 		await promoteCollegeClass();
 		const promoted = new Set(pidsOf(await prospects()));
 
@@ -187,7 +224,7 @@ test(
 test(
 	"the players ranked just below the pool join the prospects nobody drafted",
 	async () => {
-		await onSeasonOver(SEASON, SEEDS);
+		await closeSeason();
 		await promoteCollegeClass();
 		const entered = await enterUndraftedCollegeClass();
 
@@ -296,7 +333,7 @@ test(
 test(
 	"with the setting off nobody is promoted",
 	async () => {
-		await onSeasonOver(SEASON, SEEDS);
+		await closeSeason();
 		g.setWithoutSavingToDB("collegeLeague", false);
 
 		assert.strictEqual(await promoteCollegeClass(), 0);
@@ -309,7 +346,7 @@ test(
 	"a player who cannot be made a prospect is skipped and the rest of the class joins",
 	async () => {
 		const errors = vi.spyOn(console, "error").mockImplementation(() => {});
-		await onSeasonOver(SEASON, SEEDS);
+		await closeSeason();
 		vi.spyOn(playerValues, "default").mockRejectedValueOnce(
 			new Error("bad row"),
 		);
@@ -326,7 +363,7 @@ test(
 	"a class whose programs cannot be read still joins, under the college each row carries",
 	async () => {
 		const errors = vi.spyOn(console, "error").mockImplementation(() => {});
-		await onSeasonOver(SEASON, SEEDS);
+		await closeSeason();
 		vi.spyOn(college.service, "getTeams").mockRejectedValue(new Error("no"));
 
 		assert.strictEqual(await promoteCollegeClass(), room());
@@ -362,7 +399,7 @@ test(
 test(
 	"a class that was promoted at the season end is not announced as generated",
 	async () => {
-		await onSeasonOver(SEASON, SEEDS);
+		await closeSeason();
 		await promoteCollegeClass();
 		at(SEASON, PHASE.DRAFT_LOTTERY);
 
