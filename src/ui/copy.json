@@ -2305,7 +2305,8 @@
 			"through": "{{amount}} through {{exp}}"
 		},
 		"form": {
-			"delete": "Delete",
+			"delete": "Remove player",
+			"games": "Games counted",
 			"add": "Add",
 			"done": "Done!",
 			"loadRetired": "Load retired players",
@@ -4403,10 +4404,7 @@
 			},
 			"countJoin": ", ",
 			"nothing": "Nothing",
-			"draftPicks": "Draft picks",
-			"age": "Age {{age}}",
-			"through": "Through {{exp}}",
-			"potential": "Potential"
+			"through": "Through {{exp}}"
 		},
 		"since": {
 			"title": "Since the trade",
@@ -7723,7 +7721,14 @@
 		"priorRange": "Prior range",
 		"currentRange": "Current range",
 		"pendingReports": "Pending reports",
-		"deliveredReports": "Delivered reports"
+		"deliveredReports": "Delivered reports",
+		"disabled": "Scouting reports are off in God Mode, spectator mode and multi team mode.",
+		"noPending": "No pending reports",
+		"noDelivered": "No delivered reports",
+		"capacityLabel": "Reports left this week",
+		"capacityValue": "{{remaining}} of {{perWeek}}",
+		"capacityNote": "{{used}} used",
+		"playerLine": "{{pos}}, age {{age}}, {{team}}"
 	},
 	"buttons": {
 		"cancel": "Cancel",
@@ -8431,6 +8436,41 @@
 		}
 	},
 	"designComponents": {
+		"scoutingMarks": {
+			"title": "Scouting marks",
+			"meta": "Grades, ranges with figures, empty tracks and tinted seasons",
+			"rangeFigures": "55 to 70",
+			"gradeSample": "A",
+			"gradeNote": "is a grade letter, always bold",
+			"emptyLabel": "No report filed",
+			"allowance": "Requests left this week",
+			"tintTop": "Top of the position",
+			"tintBottom": "Bottom of the position",
+			"disclosure": "Show the other 12 attributes",
+			"keySample": "Bold",
+			"keyAttribute": "Key attribute",
+			"keyHead": "Grade scale",
+			"keyBand": "within 5 of the starter"
+		},
+		"dealParts": {
+			"title": "Deal parts",
+			"meta": "Halves, figures and the sheet card",
+			"receive": "receive",
+			"count": "2 players",
+			"list": "Each list sits under its head and lines up with the other half",
+			"figures": "Figures",
+			"position": "QB",
+			"step": "+1",
+			"better": "+2 steps",
+			"worse": "-3 steps",
+			"answer": "The front office answered",
+			"propose": "Propose",
+			"name": "Ann Lee",
+			"team": "Chicago Bears",
+			"injury": "Out 3 games",
+			"open": "Open the player",
+			"remove": "Remove"
+		},
 		"career": "Career",
 		"range": "Range",
 		"columns": {
@@ -8534,6 +8574,12 @@
 			"label": "Scouted attribute ranges",
 			"average": "Average starting QB"
 		},
+		"rangeCells": {
+			"title": "Range in a table cell",
+			"meta": "RangeCell with ScaleHead",
+			"attribute": "Attribute",
+			"range": "Scouted range"
+		},
 		"splits": {
 			"title": "Yard share",
 			"meta": "SplitBar with team colors",
@@ -8562,8 +8608,50 @@
 			"loss": "L 17–24",
 			"better": "Under the cap by $8.2M",
 			"worse": "Over the cap by $3.1M",
-			"alert": "Below the salary floor"
+			"alert": "Below the salary floor",
+			"clamped": "A long preview line that is cut to one line with an ellipsis so that every row of a list keeps the same height, however much text the message holds",
+			"prose": "Running text such as an owner's letter keeps a readable measure of about seventy characters, so a line never runs across the whole panel.",
+			"fieldPlayer": "Player",
+			"fieldSeason": "Season"
 		}
+	},
+	"designWorkspaces": {
+		"roomTitle": "Draft room",
+		"boardTitle": "Your board",
+		"poolTitle": "Prospect pool",
+		"tierOne": "Tier 1",
+		"tierTwo": "Tier 2",
+		"tierCount": "2 prospects",
+		"tierEmpty": "Drop a prospect here",
+		"tierLabel": "Tier",
+		"move": "Move {{name}}",
+		"add": "Add {{name}} to the board",
+		"onBoard": "{{name}} is on the board",
+		"selected": "2 selected",
+		"addSelected": "Add selected",
+		"hint": "Drag a prospect onto a tier, or use the add button",
+		"columns": {
+			"order": "Order",
+			"rank": "Rank",
+			"prospect": "Prospect",
+			"consensus": "Consensus",
+			"consensusTip": "Consensus rank, then places you rank above the league",
+			"pick": "Select"
+		},
+		"picksTitle": "Your picks",
+		"round": "Round {{round}}",
+		"projected": "Projected",
+		"from": "From {{team}}",
+		"deskTitle": "Office",
+		"mattersTitle": "What needs you",
+		"matterTitle": "Roster is over the limit",
+		"matterDetail": "Cut 2 players before the preseason ends",
+		"matterAction": "Open roster",
+		"tasksTitle": "Your tasks",
+		"taskOne": "Call the Dallas agent",
+		"taskTwo": "Review the safety board",
+		"taskDelete": "Delete {{text}}",
+		"watchlistTitle": "Watchlist"
 	},
 	"designPatterns": {
 		"tabs": {
@@ -9569,6 +9657,8 @@
 		"addToMultiTeam": "Add team to multi team mode",
 		"switchToTeam": "Switch to controlling this team",
 		"removeTeam": "Remove team",
+		"newTeam": "New team",
+		"divisionOption": "{{division}} - {{teams}}",
 		"godMode": "God mode",
 		"godModeWarning": "You cannot set {{warnings}} unless you enable {{link}}.",
 		"warningJoiner": " or ",
@@ -9589,6 +9679,12 @@
 		"fairness": "To make things as fair as possible, all traded draft picks will be returned to their original owners after the fantasy draft.",
 		"randomize": "Randomize order",
 		"start": "Start fantasy draft",
+		"order": "Pick order",
+		"orderSub": "Drag a team to move its first pick. Your teams are marked.",
+		"rules": "How it works",
+		"columns": {
+			"pick": "First pick"
+		},
 		"warning": "**Warning:** Once you start a fantasy draft, there is no going back!",
 		"detail": "Every player goes back into one pool and the teams draft new rosters"
 	},
@@ -9624,8 +9720,22 @@
 	"protectPlayers": {
 		"title": "Protect players",
 		"instructions": "Check the box to the left of a player to protect {{pronoun}}. Any players who are not protected may be selected in the expansion draft.",
-		"remaining": "Protections remaining: {{count}}",
-		"maxSelected": "Max number of selected players per existing team: {{count}}",
+		"players": "Your players",
+		"status": "Protections",
+		"protectLabel": "Protect {{name}}",
+		"facts": {
+			"remaining": "Protections left",
+			"maxTaken": "Most players taken per team"
+		},
+		"columns": {
+			"protect": "Protect",
+			"years": {
+				"label": "Years",
+				"tip": "Years with your team"
+			},
+			"keyStats": "Key stats",
+			"acquired": "Acquired"
+		},
 		"autoSelect": "Auto select",
 		"clear": "Clear",
 		"confirmUnused": "Are you sure you want start the expansion draft without using all your protections?",
