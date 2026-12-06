@@ -38,7 +38,8 @@ export const viewLoaders: Record<Capitalize<ViewId>, () => Promise<unknown>> = {
 	Dashboard: async () => (await import("./Dashboard/index.tsx")).default,
 	DefaultNewLeagueSettings: async () =>
 		(await import("./DefaultNewLeagueSettings/index.tsx")).default,
-	DeleteOldData: async () => (await import("./DeleteOldData.tsx")).default,
+	DeleteOldData: async () =>
+		(await import("./DeleteOldData/index.tsx")).default,
 	Depth: async () => (await import("./Depth/index.tsx")).default,
 	Draft: async () => (await import("./Draft/index.tsx")).default,
 	DraftBoard: async () => (await import("./DraftBoard/index.tsx")).default,
@@ -56,7 +57,7 @@ export const viewLoaders: Record<Capitalize<ViewId>, () => Promise<unknown>> = {
 	ExpansionDraft: async () => (await import("./ExpansionDraft.tsx")).default,
 	ExportLeague: async () => (await import("./ExportLeague.tsx")).default,
 	ExportPlayers: async () => (await import("./ExportPlayers.tsx")).default,
-	ExportStats: async () => (await import("./ExportStats.tsx")).default,
+	ExportStats: async () => (await import("./ExportStats/index.tsx")).default,
 	FantasyDraft: async () => (await import("./FantasyDraft.tsx")).default,
 	FootballAnalytics: async () =>
 		(await import("./FootballAnalytics/index.tsx")).default,
