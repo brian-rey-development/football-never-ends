@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { View } from "@fne/contract";
 import {
 	EntityHeader,
+	Portrait,
 	StatGrid,
 	type DetailPair,
 	type EntityBrand,
@@ -71,14 +72,14 @@ const statusItem = ({ injury }: Page): StatItem =>
 		? {
 				label: copy.terms.status.label,
 				value: (
-					<span className="ds-loss">
+					<Text tone="loss">
 						{fill(text.out, {
 							games: countText(
 								injury.gamesRemaining,
 								copy.college.common.units.game,
 							),
 						})}
-					</span>
+					</Text>
 				),
 				note: injury.type,
 			}
@@ -112,18 +113,9 @@ const tilesOf = (page: Page): StatItem[] =>
 
 const Actions = ({ page }: { page: Page }) => (
 	<>
-		<WatchBlock
-			pid={page.pid}
-			defaultWatch={page.watch}
-			className="ds-btn ds-btn-quiet"
-			labeled
-		/>
+		<WatchBlock pid={page.pid} defaultWatch={page.watch} labeled />
 		{page.scoutingReport ? (
-			<ReportButton
-				state={page.scoutingReport}
-				pid={page.pid}
-				className="ds-btn"
-			/>
+			<ReportButton state={page.scoutingReport} pid={page.pid} />
 		) : null}
 	</>
 );
@@ -151,7 +143,7 @@ export const Header = ({ page, tabs }: { page: Page; tabs?: ReactNode }) => (
 	<EntityHeader
 		brand={brandOf(page.program)}
 		media={
-			<div className="ds-portrait">
+			<Portrait>
 				<Avatar
 					kind="player"
 					face={page.face}
@@ -160,7 +152,7 @@ export const Header = ({ page, tabs }: { page: Page; tabs?: ReactNode }) => (
 					number={page.jerseyNumber}
 					program={page.program.abbrev}
 				/>
-			</div>
+			</Portrait>
 		}
 		context={<Context program={page.program} />}
 		title={page.name}

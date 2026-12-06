@@ -28,6 +28,7 @@ import {
 	StateMark,
 	Menu,
 	EntityHeader,
+	Portrait,
 	PageHeader,
 	PageTitleContext,
 	type PageTitleReporter,
@@ -337,6 +338,16 @@ describe("components", () => {
 		assert.deepStrictEqual(labels, ["College", "Drafted"]);
 		assert.strictEqual(el.querySelectorAll(".ds-entity-details").length, 2);
 		assert.notInclude(el.textContent ?? "", "\u00b7");
+	});
+
+	test("a Portrait in the media slot gets the portrait hook the header styles", async () => {
+		const el = await render(
+			<EntityHeader title="Marcus Hale" media={<Portrait>face</Portrait>} />,
+		);
+		assert.strictEqual(
+			el.querySelectorAll(".ds-entity-media .ds-portrait").length,
+			1,
+		);
 	});
 
 	test("Pairs underline a label that has a tip and leave the others plain", async () => {

@@ -1,5 +1,6 @@
 import type { OwnerObjective } from "../../../common/executiveTypes.ts";
-import { Bullet } from "@fne/ui";
+import { BarList, Bullet, Text, Tip, type BarRow } from "@fne/ui";
+import { copy } from "../../copy.ts";
 import {
 	labelOf,
 	payrollText,
@@ -60,7 +61,7 @@ const Measure = ({ o, data }: { o: OwnerObjective; data: Objectives }) => {
 				/>
 			);
 		default:
-			return <span>{targetText(o, data)}</span>;
+			return <Text tone="sub">{targetText(o, data)}</Text>;
 	}
 };
 
@@ -81,22 +82,28 @@ const Figure = ({ o, data }: { o: OwnerObjective; data: Objectives }) => {
 	);
 };
 
-// Three cells a row, which the zone's grid lays out as name, figure and measure, with the status under the name so a narrow screen keeps every column
+const nameOf = (o: OwnerObjective) => {
+	const tip = tipOf(o);
+	return tip ? <Tip tip={tip}>{labelOf(o)}</Tip> : labelOf(o);
+};
+
+const rowOf = (o: OwnerObjective, data: Objectives): BarRow => ({
+	key: o.kind,
+	label: nameOf(o),
+	note: statusOf(o),
+	bar: <Measure o={o} data={data} />,
+	value: <Figure o={o} data={data} />,
+});
+
+// The status sits under the name, so a narrow screen keeps every column
 export const ObjectiveRows = ({ data }: { data: Objectives }) => (
-	<dl className="st-rows">
-		{data.list.map((o) => (
-			<div key={o.kind} className="st-row">
-				<dt title={tipOf(o)}>
-					{labelOf(o)}
-					<p className="st-muted">{statusOf(o)}</p>
-				</dt>
-				<dd className="st-figure">
-					<Figure o={o} data={data} />
-				</dd>
-				<dd>
-					<Measure o={o} data={data} />
-				</dd>
-			</div>
-		))}
-	</dl>
+	<BarList
+		rows={data.list.map((o) => rowOf(o, data))}
+		label={copy.staff.objectives.listLabel}
+		noteBelow
+		head={{
+			bar: copy.staff.objectives.measureHead,
+			value: copy.staff.objectives.progressHead,
+		}}
+	/>
 );

@@ -4,23 +4,31 @@ import type {
 	MeetingResult,
 } from "../../../common/meetingsTypes.ts";
 import { copy } from "../../copy.ts";
-import { Button, EmptyState } from "@fne/ui";
+import {
+	Button,
+	DialogFooter,
+	EmptyState,
+	KeyValues,
+	Text,
+	type TextTone,
+} from "@fne/ui";
 import { CHOICE_LABELS, type MeetingPlayer } from "./Form.tsx";
 import type { Draft } from "./useMeeting.ts";
+import type { ReactNode } from "react";
 
 type Ok = Extract<MeetingResult, { ok: true }>;
-type Row = { label: string; value: string; tone?: string };
+type Row = { label: string; value: ReactNode };
 
 const REFUSALS: Record<MeetingRefusal, string> = {
 	...copy.meetings.blocks,
 	...copy.meetings.invalid,
 };
 
-const TONES: Record<MeetingOutcome, string> = {
-	agreed: "agreed",
-	agreedReluctantly: "reluctant",
-	refused: "refused",
-	refusedAnnoyed: "refused",
+const TONES: Record<MeetingOutcome, TextTone | undefined> = {
+	agreed: "win",
+	agreedReluctantly: undefined,
+	refused: "loss",
+	refusedAnnoyed: "loss",
 };
 
 const CHOICE_KINDS = ["budget", "training", "scheme"] as const;
@@ -60,8 +68,11 @@ const effectRow = (result: Ok): Row[] =>
 
 const outcomeRow = (result: Ok): Row => ({
 	label: copy.meetings.result.outcome,
-	value: copy.meetings.outcomes[result.outcome],
-	tone: TONES[result.outcome],
+	value: (
+		<Text tone={TONES[result.outcome]}>
+			{copy.meetings.outcomes[result.outcome]}
+		</Text>
+	),
 });
 
 const rowsOf = (
@@ -80,17 +91,6 @@ const rowsOf = (
 	},
 ];
 
-const Rows = ({ rows }: { rows: Row[] }) => (
-	<dl className="st-result">
-		{rows.map((row) => (
-			<div key={row.label}>
-				<dt>{row.label}</dt>
-				<dd data-tone={row.tone}>{row.value}</dd>
-			</div>
-		))}
-	</dl>
-);
-
 export const Response = ({
 	result,
 	held,
@@ -106,19 +106,15 @@ export const Response = ({
 }) => (
 	<>
 		{result.ok ? (
-			<div className="st-section">
-				<Rows rows={rowsOf(result, held, players)} />
-			</div>
+			<KeyValues items={rowsOf(result, held, players)} />
 		) : (
-			<div className="st-section">
-				<EmptyState>{REFUSALS[result.reason]}</EmptyState>
-			</div>
+			<EmptyState>{REFUSALS[result.reason]}</EmptyState>
 		)}
-		<div className="st-footer">
+		<DialogFooter>
 			<Button onClick={onAgain}>{copy.meetings.again}</Button>
 			<Button variant="primary" onClick={onDone}>
 				{copy.meetings.done}
 			</Button>
-		</div>
+		</DialogFooter>
 	</>
 );

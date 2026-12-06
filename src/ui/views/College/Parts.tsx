@@ -25,14 +25,7 @@ const RankedLabel = ({ side, won }: { side: Side; won: boolean }) => {
 		<>
 			{won ? <strong>{label}</strong> : label}
 			{side.rank === undefined ? null : (
-				<Text tone="muted">
-					<span className="col-full">
-						{` ${fill(text.rankFull, { rank: side.rank })}`}
-					</span>
-					<span className="col-brief">
-						{` ${fill(text.rankShort, { rank: side.rank })}`}
-					</span>
-				</Text>
+				<Text tone="muted">{` ${fill(text.rankFull, { rank: side.rank })}`}</Text>
 			)}
 		</>
 	);

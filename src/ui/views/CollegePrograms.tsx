@@ -16,7 +16,6 @@ import {
 	Text,
 } from "@fne/ui";
 import { copy, fill } from "../copy.ts";
-import useTitleBar from "../hooks/useTitleBar.tsx";
 import { Notice, ProgramLabel, Stars } from "./CollegeProgram/parts.tsx";
 import { useTableSort, type SortKey } from "./CollegeProgram/useTableSort.ts";
 
@@ -253,7 +252,6 @@ const ProgramsBody = (view: Ready) => {
 };
 
 const CollegePrograms = (props: View<"collegePrograms">) => {
-	useTitleBar({ title: text.title, hideBar: true });
 	if (!props.enabled) {
 		return <Notice title={text.title}>{shared.off}</Notice>;
 	}

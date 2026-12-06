@@ -16,7 +16,6 @@ import {
 	type StatItem,
 } from "@fne/ui";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import type { View } from "@fne/contract";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
@@ -174,7 +173,6 @@ const useSeedEditing = (view: PlayoffsView) => {
 };
 
 const Playoffs = (props: View<"playoffs">) => {
-	useTitleBar({ title: copy.terms.playoffs.label, hideBar: true });
 	const view = props as PlayoffsView;
 	const { userTid } = useLocal(["userTid"]);
 	const seeds = useSeedEditing(view);

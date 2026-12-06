@@ -1,14 +1,23 @@
 import { useState } from "react";
 import type { View } from "@fne/contract";
-import { EmptyState, Grid, Page, Panel } from "@fne/ui";
+import {
+	EmptyState,
+	Grid,
+	HeaderBack,
+	HeaderBackContext,
+	Icon,
+	Page,
+	Panel,
+	TextLink,
+	usePageTitle,
+} from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { tabHref } from "../College/model.ts";
 import { GameHeader, type PageTab } from "./Header.tsx";
 import { GameLeaders } from "./Leaders.tsx";
 import { CategoryBox, TeamComparison, TeamStatistics } from "./Sections.tsx";
 import { BoxTables } from "./Tables.tsx";
-import { teamColorVars, type Game } from "./model.ts";
+import { homeAccent, type Game } from "./model.ts";
 
 type Data = View<"collegeGame">;
 
@@ -31,28 +40,37 @@ const TabBody = ({ game, tab }: { game: Game; tab: PageTab }) => {
 	);
 };
 
-// The summary first and the full box score a tab away, every part in the two programs' colors
+const BackToScores = ({ season }: { season: number }) => (
+	<TextLink href={tabHref(season, "scores")}>
+		<Icon name="chevronLeft" />
+		{text.back}
+	</TextLink>
+);
+
+// The summary first and the full box score a tab away
 const Report = ({ game, season }: { game: Game; season: number }) => {
 	const [tab, setTab] = useState<PageTab>("summary");
 	return (
-		<div className="cg-game" style={teamColorVars(game)}>
-			<a className="cg-back" href={tabHref(season, "scores")}>
-				{text.back}
-			</a>
-			<Grid>
-				<GameHeader game={game} tab={tab} onTab={setTab} />
-				<TabBody game={game} tab={tab} />
-			</Grid>
-		</div>
+		<HeaderBackContext.Provider value={<BackToScores season={season} />}>
+			<Page accent={homeAccent(game)}>
+				<HeaderBack />
+				<Grid>
+					<GameHeader game={game} tab={tab} onTab={setTab} />
+					<TabBody game={game} tab={tab} />
+				</Grid>
+			</Page>
+		</HeaderBackContext.Provider>
 	);
 };
 
 const Notice = ({ children }: { children: string }) => (
-	<Grid>
-		<Panel span={12}>
-			<EmptyState>{children}</EmptyState>
-		</Panel>
-	</Grid>
+	<Page>
+		<Grid>
+			<Panel span={12}>
+				<EmptyState>{children}</EmptyState>
+			</Panel>
+		</Grid>
+	</Page>
 );
 
 const titleOf = (data: Data) => {
@@ -79,12 +97,8 @@ const Body = (data: Data) => {
 };
 
 const CollegeGame = (data: Data) => {
-	useTitleBar({ title: titleOf(data), hideBar: true });
-	return (
-		<Page>
-			<Body {...data} />
-		</Page>
-	);
+	usePageTitle(titleOf(data));
+	return <Body {...data} />;
 };
 
 export default CollegeGame;

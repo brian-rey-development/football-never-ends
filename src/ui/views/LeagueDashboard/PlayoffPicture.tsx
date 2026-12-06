@@ -2,15 +2,17 @@ import {
 	EmptyState,
 	Panel,
 	StatGrid,
-	TableShell,
+	Table,
+	TeamLabel,
 	TextLink,
 	recordText,
+	type Column,
 	type StatItem,
 } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
+import { markOfInfo, type TeamInfo } from "../../util/teamMark.ts";
 import { copy, fill } from "../../copy.ts";
-import { InkTeam } from "./InkTeam.tsx";
 import type { Props } from "./types.ts";
 
 type SeedTeam = Props["confOrAllTeams"][number];
@@ -67,56 +69,51 @@ const figures = (props: Props, team: SeedTeam): StatItem[] => [
 	},
 ];
 
-const CutoffRow = () => (
-	<tr className="ds-cutoff">
-		<td colSpan={3}>
-			<span>{copy.leagueDashboard.playoff.cutoff}</span>
-		</td>
-	</tr>
-);
-
-const SeedRow = ({ team, subject }: { team: SeedTeam; subject: boolean }) => {
-	const { teamInfoCache } = useLocal(["teamInfoCache"]);
-	const { abbrev, region, name, won, lost, tied } = team.seasonAttrs;
-	return (
-		<tr className={subject ? "ds-subject" : undefined}>
-			<td className="ds-left">{team.rank}</td>
-			<td className="ds-left">
-				<InkTeam
-					info={teamInfoCache[team.tid]}
-					name={`${region} ${name}`}
-					href={helpers.leagueUrl(["roster", `${abbrev}_${team.tid}`])}
-				/>
-			</td>
-			<td>{recordText(won, lost, tied)}</td>
-		</tr>
-	);
-};
-
-const SeedHead = () => (
-	<thead>
-		<tr>
-			<th className="ds-left">{copy.powerRankings.columns.rank}</th>
-			<th className="ds-left">{copy.terms.team.label}</th>
-			<th>{copy.terms.record.label}</th>
-		</tr>
-	</thead>
-);
+const seedColumns = (teamInfoCache: TeamInfo[]): Column<SeedTeam>[] => [
+	{
+		key: "rank",
+		label: copy.powerRankings.columns.rank,
+		align: "left",
+		cell: (team) => team.rank,
+	},
+	{
+		key: "team",
+		label: copy.terms.team.label,
+		align: "left",
+		fill: true,
+		cell: (team) => (
+			<TeamLabel
+				team={markOfInfo(teamInfoCache[team.tid])}
+				name={`${team.seasonAttrs.region} ${team.seasonAttrs.name}`}
+				href={helpers.leagueUrl([
+					"roster",
+					`${team.seasonAttrs.abbrev}_${team.tid}`,
+				])}
+			/>
+		),
+	},
+	{
+		key: "record",
+		label: copy.terms.record.label,
+		cell: ({ seasonAttrs: { won, lost, tied } }) => recordText(won, lost, tied),
+	},
+];
 
 const SeedTable = ({ props, teams }: { props: Props; teams: SeedTeam[] }) => {
-	const { userTid } = useLocal(["userTid"]);
+	const { userTid, teamInfoCache } = useLocal(["userTid", "teamInfoCache"]);
 	return (
-		<TableShell dense>
-			<SeedHead />
-			<tbody aria-label={copy.leagueDashboard.playoff.label}>
-				{teams.flatMap((team) => [
-					...(team.rank === props.maxPlayoffSeed + 1
-						? [<CutoffRow key="cut" />]
-						: []),
-					<SeedRow key={team.tid} team={team} subject={team.tid === userTid} />,
-				])}
-			</tbody>
-		</TableShell>
+		<Table
+			dense
+			columns={seedColumns(teamInfoCache)}
+			rows={teams}
+			rowKey={(team) => team.tid}
+			isSubject={(team) => team.tid === userTid}
+			groupOf={(team) =>
+				team.rank <= props.maxPlayoffSeed
+					? { key: "in", label: copy.leagueDashboard.playoff.inPosition }
+					: { key: "out", label: copy.leagueDashboard.playoff.outside }
+			}
+		/>
 	);
 };
 

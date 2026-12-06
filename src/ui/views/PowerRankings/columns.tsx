@@ -3,7 +3,6 @@ import { teamUrl } from "../../util/links.ts";
 import type { ReactNode } from "react";
 import {
 	Meter,
-	TREND_CLASS,
 	TeamLabel,
 	Text,
 	type Column,
@@ -115,8 +114,10 @@ const RatingCell = ({ t }: { t: RankedTeam }) => {
 				range={rangeFromTuple(t.powerRankings.ovr, t.powerRankings.ovrRange)}
 			/>
 			{drop >= NOTABLE_DROP ? (
-				<Text tone="sub" className={TREND_CLASS.worse}>
-					{fill(copy.powerRankings.columns.injuryDrop, { drop })}
+				<Text tone="sub">
+					<Text tone="worse">
+						{fill(copy.powerRankings.columns.injuryDrop, { drop })}
+					</Text>
 				</Text>
 			) : null}
 		</>

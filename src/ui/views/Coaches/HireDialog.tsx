@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Cluster, Dialog, Stack } from "@fne/ui";
+import { Button, Dialog, DialogFooter, Stack, Text } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { fullName } from "../../util/links.ts";
 import { helpers } from "../../util/helpers.ts";
@@ -53,19 +53,18 @@ const Confirm = ({
 	};
 	return (
 		<Stack>
-			<h2 className="ds-dialog-title">{TEXT.title}</h2>
 			<BodyText coach={coach} tid={userTid} />
 			{error ? (
-				<p className="ds-alert-text" role="alert">
+				<Text tone="alert" as="p" role="alert">
 					{error}
-				</p>
+				</Text>
 			) : null}
-			<Cluster>
+			<DialogFooter>
 				<Button variant="primary" onClick={hire} disabled={busy}>
 					{busy ? TEXT.working : TEXT.confirm}
 				</Button>
 				<Button onClick={onClose}>{TEXT.cancel}</Button>
-			</Cluster>
+			</DialogFooter>
 		</Stack>
 	);
 };
@@ -79,7 +78,7 @@ export const HireDialog = ({
 	userTid: number | undefined;
 	onClose: () => void;
 }) => (
-	<Dialog open={coach !== undefined} onClose={onClose} label={TEXT.title}>
+	<Dialog open={coach !== undefined} onClose={onClose} title={TEXT.title}>
 		{coach ? (
 			<Confirm coach={coach} userTid={userTid} onClose={onClose} />
 		) : null}

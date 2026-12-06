@@ -1,171 +1,118 @@
-import { copy, fill } from "../copy.ts";
-import { toolPage } from "../components/ToolFrame.tsx";
 import { useState } from "react";
-import useTitleBar from "../hooks/useTitleBar.tsx";
 import type { View } from "@fne/contract";
-import { helpers } from "../util/helpers.ts";
-import { toWorker } from "../util/toWorker.ts";
+import {
+	Checkbox,
+	Cluster,
+	Grid,
+	Page,
+	PageHeader,
+	Panel,
+	Stack,
+	Text,
+} from "@fne/ui";
+import { copy, fill } from "../copy.ts";
 import { TeamLogoJerseyInfo } from "../components/TeamLogoJerseyInfo.tsx";
-import clsx from "clsx";
-import { wait } from "../../common/wait.ts";
-import { useLocal } from "../util/local.ts";
+import { helpers } from "../util/helpers.ts";
 import { richInline } from "../util/richText.tsx";
+import { toWorker } from "../util/toWorker.ts";
+import { useLeagueVote, VotePanel } from "./LeagueVote.tsx";
 
-export const AutoRelocateExpandSubmit = ({
-	override,
-	setOverride,
-	status,
-	vote,
-	voteTextNo,
-	voteTextYes,
-	resultTextYes,
-	resultTextNo,
+type Props = View<"autoRelocate">;
+type Realign = NonNullable<Props["realignInfo"]>;
+type Teams = Realign["current"][number][number];
+
+type DivisionsProps = {
+	realignInfo: Realign;
+	realign: boolean;
+	rebrand: boolean;
+	newTeam: Props["newTeam"];
+	currentTeam: Props["currentTeam"];
+};
+
+const nameOf = (
+	team: Teams[number],
+	{ newTeam, currentTeam, rebrand }: DivisionsProps,
+) =>
+	team.tid === newTeam.tid && !rebrand
+		? `${team.region} ${currentTeam.name}`
+		: `${team.region} ${team.name}`;
+
+const wasInDivision = (team: Teams[number], previous: Teams | undefined) =>
+	previous?.some((other) => other.tid === team.tid) ?? false;
+
+const TeamName = ({
+	team,
+	moved,
+	props,
 }: {
-	override: boolean;
-	setOverride: (cb: (checked: boolean) => boolean) => void;
-	status:
-		| {
-				type: "init";
-		  }
-		| {
-				type: "voted";
-		  }
-		| {
-				type: "results";
-				for: number;
-				against: number;
-		  };
-	vote: (userVote: boolean) => void;
-	voteTextNo: string;
-	voteTextYes: string;
-	resultTextYes: string;
-	resultTextNo: string;
+	team: Teams[number];
+	moved: boolean;
+	props: DivisionsProps;
 }) => {
-	const { godMode } = useLocal(["godMode"]);
-
+	const name = nameOf(team, props);
+	if (team.tid === props.newTeam.tid) {
+		return <b>{name}</b>;
+	}
 	return (
-		<>
-			{status.type === "init" ? (
-				<div>
-					<p className="fs-5">{copy.autoRelocate.voteQuestion}</p>
-					<div className="text-center d-inline-block">
-						<div className="d-flex gap-3">
-							<button
-								className="btn btn-lg btn-success"
-								onClick={() => {
-									vote(true);
-								}}
-							>
-								{voteTextYes}
-							</button>
-							<button
-								className="btn btn-lg btn-danger"
-								onClick={() => {
-									vote(false);
-								}}
-							>
-								{voteTextNo}
-							</button>
-						</div>
-						{godMode ? (
-							<div className="mt-3">
-								<label className="god-mode god-mode-text mb-0">
-									<input
-										className="form-check-input me-1"
-										type="checkbox"
-										onChange={() => {
-											setOverride((checked) => !checked);
-										}}
-										checked={override}
-									/>
-									{copy.autoRelocate.forceResult}
-								</label>
-							</div>
-						) : null}
-					</div>
-				</div>
-			) : status.type === "voted" ? (
-				<div className="d-flex align-items-center">
-					<div className="spinner-border" />
-					<div className="ms-2 fs-4">{copy.autoRelocate.gathering}</div>
-				</div>
-			) : (
-				<div>
-					{status.for > status.against ? (
-						<h2 className="text-success">{resultTextYes}</h2>
-					) : (
-						<h2 className="text-danger">{resultTextNo}</h2>
-					)}
-					<div>
-						{fill(copy.autoRelocate.finalVote, {
-							for: status.for,
-							against: status.against,
-						})}
-					</div>
-				</div>
-			)}
-		</>
+		<span>
+			{name}
+			{moved ? <Text tone="sub"> {copy.autoRelocate.moved}</Text> : null}
+		</span>
 	);
 };
 
-const AutoRelocate = ({
-	autoRelocateRealign,
-	autoRelocateRebrand,
+const Divisions = (props: DivisionsProps) => {
+	const { realignInfo, realign } = props;
+	const conferences = realign ? realignInfo.realigned : realignInfo.current;
+	return (
+		<Stack gap="md">
+			{conferences.map((conf, i) => (
+				<Cluster key={i} gap="lg">
+					{conf.map((div, j) => (
+						<Stack key={j} gap="xs">
+							{div.map((team) => (
+								<TeamName
+									key={team.tid}
+									team={team}
+									moved={
+										realign && !wasInDivision(team, realignInfo.current[i]?.[j])
+									}
+									props={props}
+								/>
+							))}
+						</Stack>
+					))}
+				</Cluster>
+			))}
+		</Stack>
+	);
+};
+
+const Proposal = ({
 	currentTeam,
 	newTeam,
-	realignInfo,
-}: View<"autoRelocate">) => {
-	useTitleBar({
-		hideBar: true,
-		title: copy.autoRelocate.voteTitle,
-	});
-
-	const [rebrandTeam, setRebrandTeam] = useState(autoRelocateRebrand);
-	const brandedTeam = rebrandTeam ? newTeam : currentTeam;
-
-	const [realign, setRealign] = useState(autoRelocateRealign);
-	const [override, setOverride] = useState(false);
-
-	const [status, setStatus] = useState<
-		| {
-				type: "init";
-		  }
-		| {
-				type: "voted";
-		  }
-		| {
-				type: "results";
-				for: number;
-				against: number;
-		  }
-	>({ type: "init" });
-
-	const vote = async (userVote: boolean) => {
-		if (status.type !== "init") {
-			return;
+	rebrand,
+	setRebrand,
+	locked,
+}: Pick<Props, "currentTeam" | "newTeam"> & {
+	rebrand: boolean;
+	setRebrand: (rebrand: boolean) => void;
+	locked: boolean;
+}) => (
+	<Panel
+		title={copy.autoRelocate.proposal}
+		span={6}
+		actions={
+			<Checkbox
+				label={copy.autoRelocate.rebrand}
+				checked={rebrand}
+				disabled={locked}
+				onChange={setRebrand}
+			/>
 		}
-		setStatus({
-			type: "voted",
-		});
-
-		const results = await toWorker("main", "relocateVote", {
-			override,
-			realign,
-			rebrandTeam,
-			userVote,
-		});
-
-		await wait(2000);
-
-		setStatus({
-			type: "results",
-			...results,
-		});
-	};
-
-	return (
-		<>
-			<div className="mb-5 fs-5">
+	>
+		<Stack>
+			<Text tone="sub" as="p">
 				{richInline(copy.autoRelocate.wantsToMove, {
 					team: (
 						<a
@@ -179,121 +126,72 @@ const AutoRelocate = ({
 					),
 					region: <b>{newTeam.region}</b>,
 				})}
-			</div>
-
-			<div className="d-flex flex-wrap gap-5 mb-5">
-				<div>
-					<TeamLogoJerseyInfo
-						brandedTeam={brandedTeam}
-						selectedTeam={newTeam}
-					/>
-					<div className="form-check mt-2">
-						<input
-							type="checkbox"
-							className="form-check-input"
-							id="relocate-reband"
-							checked={rebrandTeam}
-							disabled={status.type !== "init"}
-							onChange={() => {
-								setRebrandTeam((checked) => !checked);
-							}}
-						/>
-						<label className="form-check-label" htmlFor="relocate-reband">
-							{copy.autoRelocate.rebrand}
-						</label>
-					</div>
-				</div>
-
-				{realignInfo ? (
-					<div>
-						<h3>{copy.autoRelocate.divisionsAfter}</h3>
-
-						{(realign ? realignInfo.realigned : realignInfo.current).map(
-							(conf, i) => {
-								return (
-									<div
-										key={i}
-										className={clsx("d-flex gap-3", {
-											"mt-2": i > 0,
-										})}
-									>
-										{conf.map((div, j) => {
-											return (
-												<ul
-													key={j}
-													className="list-unstyled mb-0"
-													style={{ width: 170 }}
-												>
-													{div.map((t) => {
-														let teamName = `${t.region} ${t.name}`;
-														if (t.tid === newTeam.tid) {
-															if (!rebrandTeam) {
-																teamName = `${t.region} ${currentTeam.name}`;
-															}
-														}
-
-														return (
-															<li
-																key={t.tid}
-																className={clsx("text-truncate", {
-																	"text-success": t.tid === newTeam.tid,
-																	"text-info":
-																		realign &&
-																		t.tid !== newTeam.tid &&
-																		!realignInfo.current[i]![j]!.some(
-																			(t2) => t2.tid === t.tid,
-																		),
-																})}
-															>
-																{teamName}
-															</li>
-														);
-													})}
-												</ul>
-											);
-										})}
-									</div>
-								);
-							},
-						)}
-						<div className="form-check mt-2">
-							<input
-								type="checkbox"
-								className="form-check-input"
-								id="relocate-realign"
-								checked={realign}
-								disabled={status.type !== "init"}
-								onChange={() => {
-									setRealign((checked) => !checked);
-								}}
-							/>
-							<label className="form-check-label" htmlFor="relocate-realign">
-								{copy.autoRelocate.realign}
-							</label>
-						</div>
-					</div>
-				) : null}
-			</div>
-
-			<AutoRelocateExpandSubmit
-				override={override}
-				setOverride={setOverride}
-				status={status}
-				vote={vote}
-				voteTextYes={fill(copy.autoRelocate.moveTo, {
-					region: newTeam.region,
-				})}
-				voteTextNo={fill(copy.autoRelocate.stayIn, {
-					region: currentTeam.region,
-				})}
-				resultTextYes={copy.autoRelocate.approved}
-				resultTextNo={copy.autoRelocate.denied}
+			</Text>
+			<TeamLogoJerseyInfo
+				brandedTeam={rebrand ? newTeam : currentTeam}
+				selectedTeam={newTeam}
 			/>
-		</>
+		</Stack>
+	</Panel>
+);
+
+const AutoRelocate = (props: Props) => {
+	const { currentTeam, newTeam, realignInfo } = props;
+	const [rebrand, setRebrand] = useState(props.autoRelocateRebrand);
+	const [realign, setRealign] = useState(props.autoRelocateRealign);
+	const vote = useLeagueVote(
+		async ({ userVote, override }) =>
+			await toWorker("main", "relocateVote", {
+				override,
+				realign,
+				rebrandTeam: rebrand,
+				userVote,
+			}),
+	);
+	const locked = vote.status.type !== "init";
+	return (
+		<Page>
+			<PageHeader title={copy.autoRelocate.title} />
+			<Grid>
+				<Proposal
+					currentTeam={currentTeam}
+					newTeam={newTeam}
+					rebrand={rebrand}
+					setRebrand={setRebrand}
+					locked={locked}
+				/>
+				{realignInfo ? (
+					<Panel
+						title={copy.autoRelocate.divisionsAfter}
+						span={6}
+						actions={
+							<Checkbox
+								label={copy.autoRelocate.realign}
+								checked={realign}
+								disabled={locked}
+								onChange={setRealign}
+							/>
+						}
+					>
+						<Divisions
+							realignInfo={realignInfo}
+							realign={realign}
+							rebrand={rebrand}
+							newTeam={newTeam}
+							currentTeam={currentTeam}
+						/>
+					</Panel>
+				) : null}
+				<VotePanel
+					vote={vote}
+					yes={fill(copy.autoRelocate.moveTo, { region: newTeam.region })}
+					no={fill(copy.autoRelocate.stayIn, { region: currentTeam.region })}
+					approved={copy.autoRelocate.approved}
+					denied={copy.autoRelocate.denied}
+				/>
+			</Grid>
+		</Page>
 	);
 };
 
-export default toolPage(AutoRelocate, {
-	context: copy.autoRelocate.context,
-	title: copy.autoRelocate.title,
-});
+export default AutoRelocate;

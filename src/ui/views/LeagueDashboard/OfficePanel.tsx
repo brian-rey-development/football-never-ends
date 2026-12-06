@@ -1,6 +1,16 @@
 import type { View } from "@fne/contract";
 import type { Matter, MatterIcon } from "../../../common/officeTypes.ts";
-import { EmptyState, Icon, Panel, TextLink, type IconName } from "@fne/ui";
+import {
+	EmptyState,
+	Icon,
+	Panel,
+	Table,
+	Text,
+	TextLink,
+	type Column,
+	type IconName,
+} from "@fne/ui";
+import { PersonLabel } from "../../components/PersonLabel.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { copy } from "../../copy.ts";
 import { matterText } from "../Office/matterText.ts";
@@ -25,57 +35,50 @@ const ICON: Record<MatterIcon, IconName> = {
 const byUrgency = (a: Matter, b: Matter) => Number(b.urgent) - Number(a.urgent);
 
 const AttentionIcon = ({ matter }: { matter: Matter }) => (
-	<span
-		className={
-			matter.urgent ? "ds-attend-icon ds-alert-text" : "ds-attend-icon"
-		}
-	>
+	<Text tone={matter.urgent ? "alert" : undefined}>
 		<Icon
 			name={ICON[matter.icon]}
 			label={matter.urgent ? copy.office.matters.urgent : undefined}
 		/>
-	</span>
+	</Text>
 );
 
-const AttentionAction = ({
-	matter,
-	action,
-}: {
-	matter: Matter;
-	action: string;
-}) => (
-	<TextLink className="ds-attend-go" href={helpers.leagueUrl(matter.link)}>
-		{action}
-		<Icon name="arrowRight" />
-	</TextLink>
-);
-
-// The matter and the way to settle it on one line, the fact behind it under them
-const AttentionItem = ({ matter }: { matter: Matter }) => {
-	const { title, detail, action } = matterText(matter);
-	return (
-		<li className="ds-attend">
-			<AttentionIcon matter={matter} />
-			<div className="ds-attend-body">
-				<div className="ds-attend-head">
-					<strong>{title}</strong>
-					<AttentionAction matter={matter} action={action} />
-				</div>
-				<span className="ds-attend-detail">{detail}</span>
-			</div>
-		</li>
-	);
-};
+const COLUMNS: Column<Matter>[] = [
+	{
+		key: "matter",
+		label: copy.office.matters.columns.matter,
+		align: "left",
+		fill: true,
+		cell: (matter) => (
+			<PersonLabel face={<AttentionIcon matter={matter} />}>
+				<strong>{matterText(matter).title}</strong>
+				<Text tone="sub">{matterText(matter).detail}</Text>
+			</PersonLabel>
+		),
+	},
+	{
+		key: "next",
+		label: copy.office.matters.columns.next,
+		align: "left",
+		cell: (matter) => (
+			<TextLink href={helpers.leagueUrl(matter.link)}>
+				{matterText(matter).action}
+				<Icon name="arrowRight" />
+			</TextLink>
+		),
+	},
+];
 
 const AttentionList = ({ matters }: { matters: Matter[] }) =>
 	matters.length === 0 ? (
 		<EmptyState>{copy.office.matters.empty}</EmptyState>
 	) : (
-		<ul className="ds-attend-list">
-			{matters.map((matter) => (
-				<AttentionItem key={matter.key} matter={matter} />
-			))}
-		</ul>
+		<Table
+			dense
+			columns={COLUMNS}
+			rows={matters}
+			rowKey={(matter) => matter.key}
+		/>
 	);
 
 const OfficeLink = () => (

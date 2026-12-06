@@ -1,4 +1,3 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { TeamCell } from "../../components/Cells.tsx";
 import { levelToAmount } from "../../../common/budgetLevels.ts";
 import { navigateLeague } from "../../util/links.ts";
@@ -9,7 +8,7 @@ import {
 	Page,
 	Panel,
 	StatGrid,
-	TREND_CLASS,
+	Text,
 	useColumnSort,
 	type Column,
 	type SortValue,
@@ -45,9 +44,7 @@ type Ctx = {
 const goTo = (season: number) => navigateLeague(["league_finances", season]);
 
 const signedMoney = (amount: number) => (
-	<span className={TREND_CLASS[amount < 0 ? "worse" : "neutral"]}>
-		{money(amount)}
-	</span>
+	<Text tone={amount < 0 ? "worse" : undefined}>{money(amount)}</Text>
 );
 
 const col = (
@@ -270,18 +267,6 @@ const useCtx = (view: FinancesView): Ctx => {
 
 // Every team's money side by side, payroll and cap room first because those decide who can still sign or trade
 const LeagueFinances = (view: FinancesView) => {
-	useTitleBar({
-		title: copy.leagueFinances.pageTitle,
-		hideBar: true,
-		jumpTo: true,
-		jumpToSeason: view.season,
-		dropdown: {
-			fields: [
-				{ key: "season", options: { type: "seasons" }, value: view.season },
-			],
-			view: "leagueFinances",
-		},
-	});
 	const ctx = useCtx(view);
 	const cols = columns(ctx);
 	const { sort, rows } = useColumnSort(view.teams, cols, {

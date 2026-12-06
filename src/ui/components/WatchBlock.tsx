@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { Button } from "@fne/ui";
 import { memo, useEffect, useState, type SyntheticEvent } from "react";
 import { toWorker } from "../util/toWorker.ts";
 import { crossTabEmitter } from "../util/crossTabEmitter.ts";
@@ -99,8 +100,8 @@ export const WatchBlock = memo(
 
 		if (labeled) {
 			return (
-				<button
-					type="button"
+				<Button
+					variant="quiet"
 					className={clsx(className, actualWatch > 0 && "on")}
 					onClick={handleClick}
 					title={title}
@@ -108,7 +109,7 @@ export const WatchBlock = memo(
 				>
 					<Flag watch={actualWatch} />
 					{actualWatch > 0 ? copy.watchBlock.watching : copy.watchBlock.watch}
-				</button>
+				</Button>
 			);
 		}
 

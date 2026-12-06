@@ -12,6 +12,7 @@ import {
 import { copy } from "../../copy.ts";
 import { fullName } from "../../util/links.ts";
 import { helpers } from "../../util/helpers.ts";
+import { PersonLabel } from "../../components/PersonLabel.tsx";
 import { CoachFace } from "../Coach/CoachFace.tsx";
 import {
 	BACKGROUND_LABEL,
@@ -29,17 +30,18 @@ const TEXT = copy.coaches;
 const COLUMNS = TEXT.columns;
 
 const CoachName = ({ row }: { row: Row }) => (
-	<span className="ds-person">
-		<CoachFace
-			person={{ ...row, born: { year: 0 } }}
-			tid={undefined}
-			frame="md"
-		/>
-		<span>
-			<a href={helpers.leagueUrl(["coach", row.eid])}>{fullName(row)}</a>
-			<Text tone="sub">{BACKGROUND_LABEL[row.background]}</Text>
-		</span>
-	</span>
+	<PersonLabel
+		face={
+			<CoachFace
+				person={{ ...row, born: { year: 0 } }}
+				tid={undefined}
+				frame="md"
+			/>
+		}
+	>
+		<a href={helpers.leagueUrl(["coach", row.eid])}>{fullName(row)}</a>
+		<Text tone="sub">{BACKGROUND_LABEL[row.background]}</Text>
+	</PersonLabel>
 );
 
 const recordCell = (record: {

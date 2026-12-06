@@ -1,5 +1,5 @@
 import { Avatar } from "../components/domain/avatar/Avatar.tsx";
-import { fullName } from "../util/links.ts";
+import { fullName, teamUrl } from "../util/links.ts";
 import { seasonPhaseFacts } from "../util/seasonPhaseFacts.ts";
 import type { View } from "@fne/contract";
 import {
@@ -10,6 +10,7 @@ import {
 	Page,
 	Panel,
 	StatGrid,
+	TeamMark,
 	useColumnSort,
 	type Column,
 	type StatItem,
@@ -17,10 +18,10 @@ import {
 } from "@fne/ui";
 import { copy, fill } from "../copy.ts";
 import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../hooks/useTitleBar.tsx";
 import { helpers } from "../util/helpers.ts";
 import { useLocal } from "../util/local.ts";
-import { TeamCell } from "../components/Cells.tsx";
+import { markOfInfo } from "../util/teamMark.ts";
+import { PersonLabel } from "../components/PersonLabel.tsx";
 import {
 	ARCHETYPE_LABEL,
 	BACKGROUND_LABEL,
@@ -62,24 +63,29 @@ const summary = (rows: Row[], season: number): StatItem[] => {
 	];
 };
 
-const RowTeam = ({ row }: { row: Row }) => (
-	<>
-		<TeamCell tid={row.tid} name={{ text: `${row.region} ${row.name}` }} />
-		{row.coach ? (
-			<Text tone="sub" className="st-team-sub">
-				{TEXT.coachLabel}{" "}
-				<a href={helpers.leagueUrl(["coach", row.coach.eid])}>
-					{fullName(row.coach)}
-				</a>
-			</Text>
-		) : null}
-		{row.owner ? (
-			<Text tone="sub" className="st-team-sub">
-				{fill(TEXT.ownerLine, { name: fullName(row.owner) })}
-			</Text>
-		) : null}
-	</>
-);
+const RowTeam = ({ row }: { row: Row }) => {
+	const { teamInfoCache } = useLocal(["teamInfoCache"]);
+	return (
+		<PersonLabel
+			face={<TeamMark team={markOfInfo(teamInfoCache[row.tid])} size="sm" />}
+		>
+			<a href={teamUrl("roster", row.tid)}>{`${row.region} ${row.name}`}</a>
+			{row.coach ? (
+				<Text tone="sub" as="div">
+					{TEXT.coachLabel}{" "}
+					<a href={helpers.leagueUrl(["coach", row.coach.eid])}>
+						{fullName(row.coach)}
+					</a>
+				</Text>
+			) : null}
+			{row.owner ? (
+				<Text tone="sub" as="div">
+					{fill(TEXT.ownerLine, { name: fullName(row.owner) })}
+				</Text>
+			) : null}
+		</PersonLabel>
+	);
+};
 
 const AiGmName = ({ row }: { row: Row }) => (
 	<span>
@@ -99,26 +105,29 @@ const UserGmName = ({ row }: { row: Row }) => (
 );
 
 const GmCell = ({ row }: { row: Row }) => (
-	<span className="ds-person">
-		{row.user ? (
-			<Avatar
-				kind="user"
-				seed={row.user.faceSeed}
-				sex={row.gender}
-				frame="md"
-			/>
-		) : (
-			<Avatar kind="staff" post="gm" person={row} frame="md" />
-		)}
+	<PersonLabel
+		face={
+			row.user ? (
+				<Avatar
+					kind="user"
+					seed={row.user.faceSeed}
+					sex={row.gender}
+					frame="md"
+				/>
+			) : (
+				<Avatar kind="staff" post="gm" person={row} frame="md" />
+			)
+		}
+	>
 		{row.user ? <UserGmName row={row} /> : <AiGmName row={row} />}
-	</span>
+	</PersonLabel>
 );
 
 const Quote = ({ quote }: { quote: NonNullable<Row["lastQuote"]> }) => (
 	<>
-		<span className="ds-clamp" title={quote.text}>
+		<Text tone={undefined} as="div" title={quote.text}>
 			“{quote.text}”
-		</span>
+		</Text>
 		<Text tone="sub">
 			{OCCASION_LABEL[quote.occasion]}, {whenLabel(quote.season, quote.week)}
 		</Text>
@@ -272,7 +281,6 @@ const OfficesPanel = ({ props }: { props: Props }) => (
 );
 
 const FrontOffices = (props: Props) => {
-	useTitleBar({ title: TEXT.title, hideBar: true });
 	const local = useLocal(["phase", "season", "teamInfoCache", "userTid"]);
 	const colors = local.teamInfoCache[local.userTid]?.colors ?? [];
 	return (

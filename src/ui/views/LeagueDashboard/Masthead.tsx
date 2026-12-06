@@ -9,7 +9,7 @@ import {
 	TeamMark,
 	recordText,
 	type StatItem,
-	VisuallyHidden,
+	Text,
 } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
@@ -88,21 +88,33 @@ type CapRules = { salaryCap: number; minPayroll: number };
 // Under the salary floor the shortfall is the news, so it takes the alert color and says so in words
 const payrollNote = (payroll: number, minPayroll: number) =>
 	payroll < minPayroll ? (
-		<span className="ds-alert-text">
+		<Text tone="alert">
 			{fill(copy.leagueDashboard.header.belowFloor, {
 				payroll: money(payroll),
 				amount: money(minPayroll - payroll),
 			})}
-		</span>
+		</Text>
 	) : (
 		fill(copy.leagueDashboard.header.payrollNote, { payroll: money(payroll) })
 	);
+
+const recordNote = (props: Props, summary: ScheduleSummary) =>
+	gamesPlayed(props) === 0
+		? copy.leagueDashboard.header.noGamesYet
+		: streakText(summary);
+
+const recordItem = (props: Props, summary: ScheduleSummary): StatItem => ({
+	label: copy.leagueDashboard.header.record,
+	value: recordText(props.won, props.lost, props.tied),
+	note: recordNote(props, summary),
+});
 
 const figures = (
 	props: Props,
 	summary: ScheduleSummary,
 	rules: CapRules,
 ): StatItem[] => [
+	recordItem(props, summary),
 	...scoringItems(props, summary),
 	{
 		label: copy.terms.capSpace.label,
@@ -150,27 +162,6 @@ const contextText = (season: number, phase: Phase, summary: ScheduleSummary) =>
 			})
 		: `${season} ${PHASE_TEXT[phase]}`;
 
-const recordNote = (props: Props, summary: ScheduleSummary) =>
-	gamesPlayed(props) === 0
-		? copy.leagueDashboard.header.noGamesYet
-		: streakText(summary);
-
-const RecordFigure = ({
-	props,
-	summary,
-}: {
-	props: Props;
-	summary: ScheduleSummary;
-}) => (
-	<div className="ds-figure">
-		<VisuallyHidden>{copy.leagueDashboard.header.record}</VisuallyHidden>
-		<span className="ds-figure-value">
-			{recordText(props.won, props.lost, props.tied)}
-		</span>
-		<span className="ds-figure-note">{recordNote(props, summary)}</span>
-	</div>
-);
-
 const MastheadSummary = ({
 	props,
 	summary,
@@ -204,7 +195,6 @@ export const Masthead = ({
 			context={contextText(season, phase, summary)}
 			title={`${props.region} ${props.name}`}
 			facts={factsOf(props)}
-			actions={<RecordFigure props={props} summary={summary} />}
 			summary={<MastheadSummary props={props} summary={summary} />}
 		/>
 	);

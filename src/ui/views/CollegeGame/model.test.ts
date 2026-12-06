@@ -2,7 +2,7 @@ import { assert, test } from "vitest";
 import {
 	leaderOf,
 	summaryRows,
-	teamColorVars,
+	homeAccent,
 	type Game,
 	type Team,
 } from "./model.ts";
@@ -24,31 +24,21 @@ const team = (abbrev: string, overrides: Partial<Team> = {}): Team =>
 
 const game = (away: Team, home: Team) => ({ away, home }) as unknown as Game;
 
-const varsOf = (away: string, home: string) =>
-	teamColorVars(game(team(away), team(home))) as Record<string, string>;
+const accentOf = (home: string) =>
+	homeAccent(game(team("AWAY"), team(home))) as Record<string, string>;
 
-const NEUTRAL_LIGHT = "#5b6573";
+const FALLBACK_LIGHT = "#1f4e8c";
 
-test("a home team whose main color reads as the away team's wears another of its colors", () => {
-	const vars = varsOf("AUB", "LSU");
-	const lsuPurple = varsOf("LSU", "AUB")["--cg-away-light"];
-	assert.notStrictEqual(vars["--cg-home-light"], NEUTRAL_LIGHT);
-	assert.notStrictEqual(vars["--cg-home-light"], lsuPurple);
-	assert.notStrictEqual(vars["--cg-home-light"], vars["--cg-away-light"]);
-});
-
-test("two programs that read apart keep their main colors", () => {
-	const vars = varsOf("MICH", "OSU");
-	assert.strictEqual(
-		vars["--cg-home-light"],
-		varsOf("OSU", "MICH")["--cg-away-light"],
+test("the home program's color is the page accent", () => {
+	assert.notStrictEqual(accentOf("LSU")["--team-light"], FALLBACK_LIGHT);
+	assert.notStrictEqual(
+		accentOf("LSU")["--team-light"],
+		accentOf("OSU")["--team-light"],
 	);
 });
 
-test("a program with no identity gets the neutral slate", () => {
-	const vars = varsOf("NOPE", "NOPE2");
-	assert.strictEqual(vars["--cg-away-light"], NEUTRAL_LIGHT);
-	assert.strictEqual(vars["--cg-home-light"], NEUTRAL_LIGHT);
+test("a program with no identity gets the default accent", () => {
+	assert.strictEqual(accentOf("NOPE")["--team-light"], FALLBACK_LIGHT);
 });
 
 const player = (pid: number, stats: Record<string, number>) => ({

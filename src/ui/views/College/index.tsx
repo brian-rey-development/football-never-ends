@@ -8,7 +8,6 @@ import {
 	Select,
 	Tabs,
 } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { realtimeUpdate } from "../../util/realtimeUpdate.ts";
@@ -120,7 +119,6 @@ const buildingText = (progress: Building["progress"]) =>
 	progress ? fill(common.buildingProgress, progress) : common.building;
 
 const College = (props: View<"college">) => {
-	useTitleBar({ title: text.navTitle, hideBar: true });
 	if (!props.enabled) {
 		return <Notice>{common.off}</Notice>;
 	}

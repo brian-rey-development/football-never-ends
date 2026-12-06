@@ -1,15 +1,29 @@
-import { copy } from "../../copy.ts";
 import { useState } from "react";
-import type { AllStarPlayer } from "../../../common/types/allStar.ts";
 import type { View } from "@fne/contract";
+import {
+	Button,
+	Cluster,
+	Grid,
+	GridColumn,
+	Page,
+	PageHeader,
+	Panel,
+} from "@fne/ui";
+import type { AllStarPlayer } from "../../../common/types/allStar.ts";
 import SelectMultiple from "../../components/SelectMultiple/index.tsx";
+import { copy } from "../../copy.ts";
 import { toWorker } from "../../util/toWorker.ts";
 
-const divStyle = {
-	width: 300,
-};
+const SELECT_WIDTH = 300;
 
 type MyAllStarPlayer = View<"allStarTeams">["allPossiblePlayers"][number];
+
+type SectionState = {
+	name: string;
+	players: MyAllStarPlayer[];
+	allowHealthy: boolean;
+	allowInjured: boolean;
+};
 
 const Player = ({
 	allPossiblePlayers,
@@ -22,47 +36,26 @@ const Player = ({
 	isClearable?: boolean;
 	onChange: (p: MyAllStarPlayer | null) => void;
 	p: MyAllStarPlayer | null;
-	selectedPIDs: number[];
-}) => {
-	return (
-		<div style={divStyle}>
-			<SelectMultiple
-				options={allPossiblePlayers.filter((p2) => {
-					// Keep this player and any other non-selected players
-					const selectedIndex = selectedPIDs.indexOf(p2.pid);
-					return p2.pid === p?.pid || selectedIndex < 0;
-				})}
-				value={
-					p === null ? null : allPossiblePlayers.find((p2) => p.pid === p2.pid)
-				}
-				getOptionLabel={(p) => `${p.name}, ${p.abbrev}`}
-				getOptionValue={(p) => String(p.pid)}
-				onChange={onChange}
-				isClearable={isClearable}
-			/>
-		</div>
-	);
-};
+	selectedPIDs: (number | undefined)[];
+}) => (
+	<div style={{ width: SELECT_WIDTH }}>
+		<SelectMultiple
+			options={allPossiblePlayers.filter(
+				(p2) => p2.pid === p?.pid || !selectedPIDs.includes(p2.pid),
+			)}
+			value={
+				p === null ? null : allPossiblePlayers.find((p2) => p.pid === p2.pid)
+			}
+			getOptionLabel={(p) => `${p.name}, ${p.abbrev}`}
+			getOptionValue={(p) => String(p.pid)}
+			onChange={onChange}
+			isClearable={isClearable}
+		/>
+	</div>
+);
 
-const Section = ({
-	className,
-	name,
-	players,
-	allowHealthy,
-	allowInjured,
-	selectedPIDs,
-	allPossibleHealthy,
-	allPossibleInjured,
-	sectionIndex,
-	onChange,
-	onAdd,
-}: {
-	className?: string;
-	name: string;
-	players: MyAllStarPlayer[];
-	allowHealthy: boolean;
-	allowInjured: boolean;
-	selectedPIDs: number[];
+type SectionProps = SectionState & {
+	selectedPIDs: (number | undefined)[];
 	allPossibleHealthy: MyAllStarPlayer[];
 	allPossibleInjured: MyAllStarPlayer[];
 	sectionIndex: number;
@@ -71,87 +64,138 @@ const Section = ({
 		prevPlayer: MyAllStarPlayer,
 	) => (p: MyAllStarPlayer | null) => void;
 	onAdd: (sectionIndex: number) => (p: MyAllStarPlayer | null) => void;
-}) => {
-	let healthy: typeof players = [];
-	let injured: typeof players = [];
+};
+
+const splitByHealth = ({
+	players,
+	allowHealthy,
+	allowInjured,
+}: SectionState) => {
 	if (allowHealthy && allowInjured) {
-		healthy = [];
-		injured = [];
-		for (const p of players) {
-			if (p === null || p.injury.gamesRemaining > 0) {
-				injured.push(p);
-			} else {
-				healthy.push(p);
-			}
-		}
-	} else if (allowHealthy) {
-		healthy = players;
-	} else if (allowInjured) {
-		injured = players;
+		return {
+			healthy: players.filter((p) => p.injury.gamesRemaining <= 0),
+			injured: players.filter((p) => p.injury.gamesRemaining > 0),
+		};
 	}
+	return {
+		healthy: allowHealthy ? players : [],
+		injured: allowInjured ? players : [],
+	};
+};
 
+const HealthyPanel = (props: SectionProps & { healthy: MyAllStarPlayer[] }) => (
+	<Panel title={props.name} span={12}>
+		<Cluster gap="md">
+			{props.healthy.map((p, i) => (
+				<Player
+					key={i}
+					allPossiblePlayers={props.allPossibleHealthy}
+					onChange={props.onChange(props.sectionIndex, p)}
+					p={p}
+					selectedPIDs={props.selectedPIDs}
+				/>
+			))}
+		</Cluster>
+	</Panel>
+);
+
+const InjuredPanel = (props: SectionProps & { injured: MyAllStarPlayer[] }) => (
+	<Panel
+		title={
+			props.allowHealthy
+				? `${props.name} ${copy.allStarTeams.injuredSuffix}`
+				: props.name
+		}
+		span={12}
+	>
+		<Cluster gap="md">
+			{props.injured.map((p, i) => (
+				<Player
+					key={i}
+					allPossiblePlayers={props.allPossibleInjured}
+					onChange={props.onChange(props.sectionIndex, p)}
+					p={p}
+					selectedPIDs={props.selectedPIDs}
+					isClearable
+				/>
+			))}
+			<Player
+				allPossiblePlayers={props.allPossibleInjured}
+				onChange={props.onAdd(props.sectionIndex)}
+				p={null}
+				selectedPIDs={props.selectedPIDs}
+				isClearable
+			/>
+		</Cluster>
+	</Panel>
+);
+
+const Section = (props: SectionProps) => {
+	const { healthy, injured } = splitByHealth(props);
 	return (
-		<div className={className}>
-			{allowHealthy ? (
-				<>
-					<h2>{name}</h2>
-					<div
-						className="d-flex flex-wrap"
-						style={{
-							gap: "1rem",
-						}}
-					>
-						{healthy.map((p, i) => {
-							return (
-								<Player
-									key={i}
-									allPossiblePlayers={allPossibleHealthy}
-									onChange={onChange(sectionIndex, p)}
-									p={p}
-									selectedPIDs={selectedPIDs}
-								/>
-							);
-						})}
-					</div>
-				</>
+		<>
+			{props.allowHealthy ? (
+				<HealthyPanel {...props} healthy={healthy} />
 			) : null}
-
-			{allowInjured ? (
-				<>
-					<h2 className="mt-4">
-						{name}
-						{allowHealthy ? ` ${copy.allStarTeams.injuredSuffix}` : null}
-					</h2>
-					<div
-						className="d-flex flex-wrap"
-						style={{
-							gap: "1rem",
-						}}
-					>
-						{injured.map((p, i) => {
-							return (
-								<Player
-									key={i}
-									allPossiblePlayers={allPossibleInjured}
-									onChange={onChange(sectionIndex, p)}
-									p={p}
-									selectedPIDs={selectedPIDs}
-									isClearable
-								/>
-							);
-						})}
-						<Player
-							allPossiblePlayers={allPossibleInjured}
-							onChange={onAdd(sectionIndex)}
-							p={null}
-							selectedPIDs={selectedPIDs}
-							isClearable
-						/>
-					</div>
-				</>
+			{props.allowInjured ? (
+				<InjuredPanel {...props} injured={injured} />
 			) : null}
-		</div>
+		</>
 	);
+};
+
+const replacePlayers = (
+	sections: SectionState[],
+	sectionIndex: number,
+	players: MyAllStarPlayer[],
+) =>
+	sections.map((section, i) =>
+		i === sectionIndex ? { ...section, players } : section,
+	);
+
+const minimalPlayer = (p: MyAllStarPlayer): AllStarPlayer => ({
+	pid: p.pid,
+	tid: p.tid,
+	name: p.name,
+	...(p.injury.gamesRemaining > 0 ? { injured: true } : {}),
+});
+
+const save = async (sections: SectionState[]) => {
+	const [first, second, remaining] = sections.map((section) =>
+		section.players.map(minimalPlayer),
+	);
+	await toWorker("main", "allStarDraftSetPlayers", {
+		teams: [first ?? [], second ?? []],
+		remaining: remaining ?? [],
+	});
+};
+
+const useEditing = (initialSections: SectionState[]) => {
+	const [sections, setSections] = useState(initialSections);
+	const onChange =
+		(sectionIndex: number, prevPlayer: MyAllStarPlayer) =>
+		(p: MyAllStarPlayer | null) => {
+			const players = sections[sectionIndex]?.players ?? [];
+			if (!players.includes(prevPlayer)) {
+				return;
+			}
+			setSections(
+				replacePlayers(
+					sections,
+					sectionIndex,
+					p
+						? players.map((other) => (other === prevPlayer ? p : other))
+						: players.filter((other) => other !== prevPlayer),
+				),
+			);
+		};
+	const onAdd = (sectionIndex: number) => (p: MyAllStarPlayer | null) => {
+		if (p) {
+			const players = sections[sectionIndex]?.players ?? [];
+			setSections(replacePlayers(sections, sectionIndex, [...players, p]));
+		}
+	};
+	return { sections, onChange, onAdd };
 };
 
 const EditAllStars = ({
@@ -160,149 +204,53 @@ const EditAllStars = ({
 	onDone,
 }: {
 	allPossiblePlayers: MyAllStarPlayer[];
-	initialSections: {
-		name: string;
-		players: MyAllStarPlayer[];
-		allowHealthy: boolean;
-		allowInjured: boolean;
-	}[];
+	initialSections: SectionState[];
 	onDone: () => void;
 }) => {
-	const [sections, setSections] = useState(initialSections);
-
+	const { sections, onChange, onAdd } = useEditing(initialSections);
 	const selectedPIDs = sections.flatMap((section) =>
-		section.players.map((p) => p?.pid),
+		section.players.map((p) => p.pid),
 	);
-
-	const allPossibleHealthy: typeof allPossiblePlayers = [];
-	const allPossibleInjured: typeof allPossiblePlayers = [];
-	for (const p of allPossiblePlayers) {
-		if (p.injury.gamesRemaining > 0) {
-			allPossibleInjured.push(p);
-		} else {
-			allPossibleHealthy.push(p);
-		}
-	}
-
-	const onChange =
-		(sectionIndex: number, prevPlayer: MyAllStarPlayer) =>
-		(p: MyAllStarPlayer | null) => {
-			const players = sections[sectionIndex]!.players;
-			const playerIndex = players.indexOf(prevPlayer);
-
-			if (playerIndex >= 0) {
-				if (p) {
-					const newPlayers = [...players];
-					newPlayers[playerIndex] = p;
-					setSections(
-						sections.map((section, i) => {
-							if (i === sectionIndex) {
-								return {
-									...section,
-									players: newPlayers,
-								};
-							}
-
-							return section;
-						}),
-					);
-				} else {
-					setSections(
-						sections.map((section, i) => {
-							if (i === sectionIndex) {
-								return {
-									...section,
-									players: section.players.filter((p, i) => i !== playerIndex),
-								};
-							}
-
-							return section;
-						}),
-					);
-				}
-			}
-		};
-
-	const onAdd = (sectionIndex: number) => (p: MyAllStarPlayer | null) => {
-		if (p) {
-			const players = sections[sectionIndex]!.players;
-			setSections(
-				sections.map((section, i) => {
-					if (i === sectionIndex) {
-						return {
-							...section,
-							players: [...players, p],
-						};
-					}
-
-					return section;
-				}),
-			);
-		}
-	};
-
+	const allPossibleInjured = allPossiblePlayers.filter(
+		(p) => p.injury.gamesRemaining > 0,
+	);
+	const allPossibleHealthy = allPossiblePlayers.filter(
+		(p) => p.injury.gamesRemaining <= 0,
+	);
 	return (
-		<form
-			onSubmit={async (event) => {
-				event.preventDefault();
-
-				// Get rid of any other properties, like abbrev
-				const minimalSections = sections.map((section) => ({
-					...section,
-					players: section.players
-						.filter((p) => p !== null)
-						.map((p) => {
-							const p2: AllStarPlayer = {
-								pid: p.pid,
-								tid: p.tid,
-								name: p.name,
-							};
-
-							if (p.injury.gamesRemaining > 0) {
-								p2.injured = true;
-							}
-
-							return p2;
-						}),
-				}));
-
-				const players = {
-					teams: [[], []] as [AllStarPlayer[], AllStarPlayer[]],
-					remaining: [] as AllStarPlayer[],
-				};
-				players.teams[0].push(...minimalSections[0]!.players);
-				players.teams[1].push(...minimalSections[1]!.players);
-				players.remaining.push(...minimalSections[2]!.players);
-
-				await toWorker("main", "allStarDraftSetPlayers", players);
-
-				onDone();
-			}}
-		>
-			{sections.map((section, i) => (
-				<Section
-					key={i}
-					className={i === 0 ? undefined : "mt-4"}
-					{...section}
-					selectedPIDs={selectedPIDs}
-					allPossibleHealthy={allPossibleHealthy}
-					allPossibleInjured={allPossibleInjured}
-					sectionIndex={i}
-					onChange={onChange}
-					onAdd={onAdd}
-				/>
-			))}
-
-			<div className="mt-4">
-				<button className="btn btn-primary" type="submit">
-					{copy.allStarTeams.update}
-				</button>
-
-				<button className="btn btn-danger ms-2" type="button" onClick={onDone}>
-					{copy.buttons.cancel}
-				</button>
-			</div>
-		</form>
+		<Page>
+			<PageHeader title={copy.allStarTeams.edit} />
+			<form
+				onSubmit={async (event) => {
+					event.preventDefault();
+					await save(sections);
+					onDone();
+				}}
+			>
+				<Grid>
+					{sections.map((section, i) => (
+						<Section
+							key={i}
+							{...section}
+							selectedPIDs={selectedPIDs}
+							allPossibleHealthy={allPossibleHealthy}
+							allPossibleInjured={allPossibleInjured}
+							sectionIndex={i}
+							onChange={onChange}
+							onAdd={onAdd}
+						/>
+					))}
+					<GridColumn span={12}>
+						<Cluster>
+							<Button type="submit" variant="primary">
+								{copy.allStarTeams.update}
+							</Button>
+							<Button onClick={onDone}>{copy.buttons.cancel}</Button>
+						</Cluster>
+					</GridColumn>
+				</Grid>
+			</form>
+		</Page>
 	);
 };
 

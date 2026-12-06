@@ -7,7 +7,6 @@ import {
 import { EntityHeader, Grid, Page, Text } from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
 import { copy } from "../../copy.ts";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { fullName } from "../../util/links.ts";
 import { useLocal } from "../../util/local.ts";
 import { CoachPanel } from "./Coach.tsx";
@@ -40,7 +39,6 @@ const entriesOf = (props: Props): HistoryEntry[] =>
 
 const Staff = (props: Props) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
-	useTitleBar({ title: copy.staff.pageTitle, hideBar: true });
 	const { team } = props;
 	return (
 		<Page accent={teamAccentVars(teamInfoCache[team.tid]?.colors ?? [])}>

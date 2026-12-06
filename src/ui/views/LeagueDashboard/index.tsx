@@ -13,12 +13,10 @@ import type { View } from "@fne/contract";
 import type { ScheduleSummary } from "@fne/football";
 import { Composition, CompositionRow, Page } from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import { Matchup, upcomingGames, useSummary } from "../Schedule/index.tsx";
 import type { MatchupInjury } from "../Schedule/Matchup.tsx";
-import { copy } from "../../copy.ts";
 
 const useInjuries = (list: Props["footballSchedule"]["injuries"]) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
@@ -144,7 +142,6 @@ const PhaseRows = ({ m }: { m: Modules }) => {
 // The front office's home as a briefing whose order follows the phase of the season: what comes next leads, then how the team has played, what needs the GM and the players carrying it. League news lives on the FNE Wire page, so it is not repeated here
 const Dashboard = (props: Props) => {
 	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
-	useTitleBar({ title: copy.leagueDashboard.title, hideBar: true });
 	const { summary } = useSummary(props.footballSchedule);
 	const modules = useModules(props, summary);
 	return (

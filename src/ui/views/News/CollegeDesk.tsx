@@ -1,4 +1,17 @@
-import { EmptyState, Icon, Panel, TeamMark, TextLink, usePages } from "@fne/ui";
+import { Fragment } from "react";
+import {
+	Divider,
+	EmptyState,
+	GridColumn,
+	Panel,
+	Stack,
+	Table,
+	TeamMark,
+	Text,
+	TextLink,
+	usePages,
+	type Column,
+} from "@fne/ui";
 import { Rich } from "../../components/Rich.tsx";
 import { copy } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
@@ -7,7 +20,6 @@ import type {
 	CollegeWire,
 } from "../../../common/collegeWireTypes.ts";
 import { markOf } from "../CollegeProgram/parts.tsx";
-import { CollegeArt } from "./CollegeArt.tsx";
 import {
 	collegeDek,
 	collegeFront,
@@ -22,119 +34,111 @@ const W = copy.news.wire;
 const C = W.college;
 
 const PAGE_SIZE = 30;
-const DESK_ID = "college-desk";
 
 type StoryProps = { story: CollegeStory };
 
-const Headline = ({ story, level = 3 }: StoryProps & { level?: 2 | 3 }) => {
-	const Tag = level === 2 ? "h2" : "h3";
-	return (
-		<Tag className="news-headline">
-			<a href={collegeHref(story)}>{collegeHeadline(story)}</a>
-		</Tag>
-	);
-};
-
-const Kicker = ({ story }: StoryProps) => (
-	<p className="news-kicker">{collegeKicker(story)}</p>
+const Headline = ({ story }: StoryProps) => (
+	<strong>
+		<a href={collegeHref(story)}>{collegeHeadline(story)}</a>
+	</strong>
 );
 
 const Dek = ({ story }: StoryProps) => {
 	const text = collegeDek(story);
 	return text ? (
-		<p className="news-dek">
+		<Text tone="sub" as="p">
 			<Rich template={text} values={{}} />
-		</p>
+		</Text>
 	) : null;
 };
 
-const Mark = ({ story }: StoryProps) => {
-	const program = collegeProgram(story);
-	return program ? (
-		<TeamMark team={markOf(program.abbrev)} size="md" />
-	) : (
-		<span />
-	);
-};
-
-const Lead = ({ story, level }: StoryProps & { level: 2 | 3 }) => (
-	<article className={level === 2 ? "news-lead" : "news-second"}>
-		{level === 2 ? <CollegeArt story={story} /> : null}
-		<Kicker story={story} />
-		<Headline story={story} level={level} />
-		<Dek story={story} />
-	</article>
-);
-
-const SideItem = ({ story }: StoryProps) => (
-	<li className="news-side-item">
-		<Kicker story={story} />
+const StoryBlock = ({ story }: StoryProps) => (
+	<Stack gap="xs">
+		<Text tone="sub">{collegeKicker(story)}</Text>
 		<Headline story={story} />
 		<Dek story={story} />
-	</li>
+	</Stack>
 );
 
-const Side = ({ stories }: { stories: CollegeStory[] }) =>
-	stories.length === 0 ? null : (
-		<aside className="news-side" aria-labelledby="college-side-title">
-			<h3 id="college-side-title" className="news-side-title">
-				{W.front.headlines}
-			</h3>
-			<ul>
-				{stories.map((story) => (
-					<SideItem key={story.key} story={story} />
-				))}
-			</ul>
-			<TextLink href={`#${DESK_ID}`}>{W.front.all}</TextLink>
-		</aside>
-	);
+const StoryList = ({ stories }: { stories: CollegeStory[] }) => (
+	<Stack gap="md">
+		{stories.map((story, i) => (
+			<Fragment key={story.key}>
+				{i > 0 ? <Divider /> : null}
+				<StoryBlock story={story} />
+			</Fragment>
+		))}
+	</Stack>
+);
 
 const Front = ({ stories }: { stories: CollegeStory[] }) => {
 	const { lead, second, headlines } = collegeFront(stories);
-	return lead ? (
-		<Panel title={W.front.title}>
-			<div className="news-front">
-				<div className="news-front-main">
-					<Lead story={lead} level={2} />
-					{second ? <Lead story={second} level={3} /> : null}
-				</div>
-				<Side stories={headlines} />
-			</div>
-		</Panel>
-	) : null;
+	if (!lead) {
+		return null;
+	}
+	return (
+		<>
+			<GridColumn span={headlines.length > 0 ? 8 : 12}>
+				<Panel title={W.front.title}>
+					<StoryList stories={second ? [lead, second] : [lead]} />
+				</Panel>
+			</GridColumn>
+			{headlines.length > 0 ? (
+				<GridColumn span={4}>
+					<Panel title={W.front.headlines}>
+						<StoryList stories={headlines} />
+					</Panel>
+				</GridColumn>
+			) : null}
+		</>
+	);
 };
 
-// One entry of the college wire: the program's logo, the kind, the headline and the line that says what happened
-const Row = ({ story }: StoryProps) => (
-	<li className="news-row" data-linked>
-		<Mark story={story} />
-		<div className="news-row-text">
-			<p className="news-row-meta">{collegeKicker(story)}</p>
-			<Headline story={story} />
-			<Dek story={story} />
-		</div>
-		<Icon name="chevronRight" />
-	</li>
-);
+const COLUMNS: Column<CollegeStory>[] = [
+	{
+		key: "program",
+		label: W.desk.columns.program,
+		align: "left",
+		cell: (story) => {
+			const program = collegeProgram(story);
+			return program ? (
+				<TeamMark team={markOf(program.abbrev)} size="md" />
+			) : null;
+		},
+	},
+	{
+		key: "kind",
+		label: W.desk.columns.kind,
+		align: "left",
+		cell: collegeKicker,
+	},
+	{
+		key: "story",
+		label: W.desk.columns.story,
+		align: "left",
+		fill: true,
+		wrap: true,
+		cell: (story) => (
+			<Stack gap="xs">
+				<Headline story={story} />
+				<Dek story={story} />
+			</Stack>
+		),
+	},
+];
 
 const Desk = ({ stories }: { stories: CollegeStory[] }) => {
 	const { shown, pager } = usePages(stories, PAGE_SIZE);
 	return stories.length === 0 ? null : (
-		<div id={DESK_ID}>
-			<Panel title={W.desk.title}>
-				<ul className="news-rows">
-					{shown.map((story) => (
-						<Row key={story.key} story={story} />
-					))}
-				</ul>
-				{pager}
-			</Panel>
-		</div>
+		<Panel span={12} flush title={W.desk.title}>
+			<Table columns={COLUMNS} rows={shown} rowKey={(story) => story.key} />
+			{pager}
+		</Panel>
 	);
 };
 
 const Empty = ({ text, season }: { text: string; season?: number }) => (
-	<Panel>
+	<Panel span={12}>
 		<EmptyState>{text}</EmptyState>
 		{season === undefined ? null : (
 			<TextLink

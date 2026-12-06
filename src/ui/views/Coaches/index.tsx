@@ -4,7 +4,6 @@ import type { View } from "@fne/contract";
 import { EntityHeader, Page, Tabs, type Option } from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
 import { copy } from "../../copy.ts";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { useLocal } from "../../util/local.ts";
 import { AvailableTab } from "./AvailableTab.tsx";
 import { HeadsTab } from "./HeadsTab.tsx";
@@ -19,7 +18,6 @@ const TABS: Option<Tab>[] = [
 const Coaches = (props: View<"coaches">) => {
 	const [tab, setTab] = useState<Tab>("heads");
 	const local = useLocal(["phase", "season", "teamInfoCache", "userTid"]);
-	useTitleBar({ title: copy.coaches.title, hideBar: true });
 	const colors = local.teamInfoCache[local.userTid]?.colors ?? [];
 	return (
 		<Page accent={teamAccentVars(colors)}>

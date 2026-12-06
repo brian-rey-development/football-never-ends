@@ -4,6 +4,7 @@ import { TeamCell } from "../../components/Cells.tsx";
 import { copy } from "../../copy.ts";
 import { fullName } from "../../util/links.ts";
 import { helpers } from "../../util/helpers.ts";
+import { PersonLabel } from "../../components/PersonLabel.tsx";
 import { CoachFace } from "../Coach/CoachFace.tsx";
 import { jobRecordText, winPct } from "../Coach/labels.ts";
 import { gradeColumns, SchemeCell } from "./columns.tsx";
@@ -15,18 +16,19 @@ const COLUMNS = TEXT.columns;
 
 const CoachName = ({ row }: { row: Row }) =>
 	row.coach ? (
-		<span className="ds-person">
-			<CoachFace
-				person={{ ...row.coach, born: { year: row.coach.born } }}
-				tid={row.tid}
-				frame="md"
-			/>
-			<span>
-				<a href={helpers.leagueUrl(["coach", row.coach.eid])}>
-					{fullName(row.coach)}
-				</a>
-			</span>
-		</span>
+		<PersonLabel
+			face={
+				<CoachFace
+					person={{ ...row.coach, born: { year: row.coach.born } }}
+					tid={row.tid}
+					frame="md"
+				/>
+			}
+		>
+			<a href={helpers.leagueUrl(["coach", row.coach.eid])}>
+				{fullName(row.coach)}
+			</a>
+		</PersonLabel>
 	) : (
 		<Text tone="sub">{TEXT.heads.vacant}</Text>
 	);

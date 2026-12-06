@@ -1,23 +1,26 @@
 import { signed } from "@fne/kernel";
 import { isGame, type ScheduleGame, type ScheduleSummary } from "@fne/football";
 import {
+	Cluster,
 	DivergingBar,
 	EmptyState,
 	Panel,
 	StatGrid,
+	Table,
+	TeamLabel,
 	TextLink,
 	recordText,
 	scoreText,
+	type Column,
 	type StatItem,
 	Text,
 } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 import { teamSlug } from "../../util/links.ts";
 import { useLocal } from "../../util/local.ts";
-import type { TeamInfo } from "../../util/teamMark.ts";
+import { markOfInfo, type TeamInfo } from "../../util/teamMark.ts";
 import { OutcomeLetter } from "../Schedule/Outcome.tsx";
 import { copy, fill } from "../../copy.ts";
-import { InkTeam } from "./InkTeam.tsx";
 
 const RECENT = 5;
 
@@ -54,9 +57,7 @@ const differentialItem = (games: Played[], note: string): StatItem => {
 	return {
 		label: copy.leagueDashboard.form.differential,
 		value: (
-			<span className={margin < 0 ? "ds-alert-text" : undefined}>
-				{signed(margin, 0)}
-			</span>
+			<Text tone={margin < 0 ? "alert" : undefined}>{signed(margin, 0)}</Text>
 		),
 		note,
 	};
@@ -73,89 +74,81 @@ const boxScoreUrl = (tid: number, season: number, game: Played) =>
 const rosterUrl = (opp: TeamInfo | undefined, tid: number) =>
 	opp ? helpers.leagueUrl(["roster", `${opp.abbrev}_${tid}`]) : undefined;
 
-const Opponent = ({
-	game,
-	opp,
-}: {
-	game: Played;
-	opp: TeamInfo | undefined;
-}) => (
-	<>
-		<Text tone="muted">{game.home ? null : copy.gameShared.at}</Text>
-		<InkTeam
-			info={opp}
-			name={opp ? `${opp.region} ${opp.name}` : ""}
-			href={rosterUrl(opp, game.oppTid)}
-		/>
-	</>
-);
-
 const FORM = copy.leagueDashboard.form;
+
+const OpponentCell = ({ game }: { game: Played }) => {
+	const { teamInfoCache } = useLocal(["teamInfoCache"]);
+	const opp = teamInfoCache[game.oppTid];
+	return (
+		<Cluster gap="xs">
+			{game.home ? null : <Text tone="muted">{copy.gameShared.at}</Text>}
+			<TeamLabel
+				team={markOfInfo(opp)}
+				name={opp ? `${opp.region} ${opp.name}` : ""}
+				href={rosterUrl(opp, game.oppTid)}
+			/>
+		</Cluster>
+	);
+};
 
 // The widest margin of these games fills one side, so the rows compare with each other
 const MarginCell = ({ margin, max }: { margin: number; max: number }) => (
-	<span className="ds-form-margin">
+	<Cluster gap="sm">
 		<DivergingBar value={margin} max={max} tone="result" />
-		<span className="ds-form-margin-value">{signed(margin, 0)}</span>
-	</span>
+		{signed(margin, 0)}
+	</Cluster>
 );
 
-const GameLine = ({
-	game,
-	opp,
-	href,
-	max,
-}: {
-	game: Played;
-	opp: TeamInfo | undefined;
-	href: string;
-	max: number;
-}) => (
-	<li className="ds-form-line">
-		<Text tone="muted">{weekText(game)}</Text>
-		<span className="ds-form-opp">
-			<Opponent game={game} opp={opp} />
-		</span>
-		<MarginCell margin={marginOf(game)} max={max} />
-		<span className="ds-form-outcome">
+const ResultCell = ({ game }: { game: Played }) => {
+	const { userTid, season } = useLocal(["userTid", "season"]);
+	return (
+		<Cluster gap="xs">
 			<OutcomeLetter outcome={game.result.outcome} />
-			<a className="ds-ink-link ds-form-result" href={href}>
+			<a href={boxScoreUrl(userTid, season, game)}>
 				{scoreText(game.result.pts, game.result.oppPts)}
 			</a>
-		</span>
-	</li>
-);
+		</Cluster>
+	);
+};
 
-const GameHead = () => (
-	<li className="ds-form-line ds-form-head" aria-hidden="true">
-		<span>{FORM.columns.week}</span>
-		<span>{FORM.columns.opponent}</span>
-		<span>{FORM.columns.margin}</span>
-		<span>{FORM.columns.result}</span>
-	</li>
-);
+const columnsFor = (max: number): Column<Played>[] => [
+	{
+		key: "week",
+		label: FORM.columns.week,
+		align: "left",
+		cell: (game) => <Text tone="muted">{weekText(game)}</Text>,
+	},
+	{
+		key: "opponent",
+		label: FORM.columns.opponent,
+		align: "left",
+		fill: true,
+		cell: (game) => <OpponentCell game={game} />,
+	},
+	{
+		key: "margin",
+		label: FORM.columns.margin,
+		align: "left",
+		cell: (game) => <MarginCell margin={marginOf(game)} max={max} />,
+	},
+	{
+		key: "result",
+		label: FORM.columns.result,
+		align: "left",
+		cell: (game) => <ResultCell game={game} />,
+	},
+];
 
 // Most recent first, one row per game, the margin drawn either side of zero in the row itself
 const GameList = ({ games }: { games: Played[] }) => {
-	const { teamInfoCache, userTid, season } = useLocal([
-		"teamInfoCache",
-		"userTid",
-		"season",
-	]);
 	const max = Math.max(...games.map((game) => Math.abs(marginOf(game))));
 	return (
-		<ul className="ds-form-lines" aria-label={FORM.list}>
-			<GameHead />
-			{games.toReversed().map((game) => (
-				<GameLine
-					key={game.gid}
-					game={game}
-					opp={teamInfoCache[game.oppTid]}
-					href={boxScoreUrl(userTid, season, game)}
-					max={max}
-				/>
-			))}
-		</ul>
+		<Table
+			dense
+			columns={columnsFor(max)}
+			rows={games.toReversed()}
+			rowKey={(game) => game.gid}
+		/>
 	);
 };
 

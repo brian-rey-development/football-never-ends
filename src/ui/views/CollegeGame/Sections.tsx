@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { Panel, Segmented, Stack, Tabs, TeamMark } from "@fne/ui";
+import { Panel, Segmented } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
-import { markOf } from "../College/model.ts";
-import { MirrorBars, PairBars } from "./Compare.tsx";
+import { CompareKey, CompareTable } from "./Compare.tsx";
 import { SideBySide, categoryHasRows } from "./Tables.tsx";
 import {
 	BOX_TABS,
@@ -17,20 +16,9 @@ import {
 
 const B = copy.college.box;
 
-const NameHead = ({ game }: { game: Game }) => (
-	<>
-		<span className="cg-away-ink">{game.away.name}</span>
-		<span className="cg-home-ink">{game.home.name}</span>
-	</>
-);
-
 export const TeamComparison = ({ game }: { game: Game }) => (
-	<Panel title={B.comparison} span={7}>
-		<MirrorBars
-			rows={summaryRows(game)}
-			label={B.comparison}
-			head={<NameHead game={game} />}
-		/>
+	<Panel title={B.comparison} meta={<CompareKey game={game} />} span={7} flush>
+		<CompareTable game={game} rows={summaryRows(game)} />
 	</Panel>
 );
 
@@ -39,7 +27,7 @@ const tabsOf = (game: Game) =>
 		TAB_GROUPS[tab].some((category) => categoryHasRows(category, game)),
 	).map((tab) => ({ id: tab, label: B.categories[tab] }));
 
-// One category at a time for both teams, then the rates that compare them
+// One category at a time for both teams, the rates that compare them first and each team's table after
 export const CategoryBox = ({ game }: { game: Game }) => {
 	const items = tabsOf(game);
 	const [tab, setTab] = useState<BoxTab>(items[0]?.id ?? "passing");
@@ -47,23 +35,27 @@ export const CategoryBox = ({ game }: { game: Game }) => {
 		categoryHasRows(category, game),
 	);
 	return (
-		<Panel title={B.tabs.boxScore} span={12}>
-			<Tabs
-				items={items}
-				value={tab}
-				onChange={setTab}
-				label={B.categories.label}
-			/>
-			<Stack gap="md">
-				{categories.map((category) => (
-					<SideBySide key={category} game={game} category={category} />
-				))}
-			</Stack>
-			<PairBars
-				rows={categoryRows(game, tab)}
+		<>
+			<Panel
 				title={fill(B.categoryComparison, { category: B.categories[tab] })}
-			/>
-		</Panel>
+				meta={<CompareKey game={game} />}
+				span={12}
+				flush
+				actions={
+					<Segmented
+						items={items}
+						value={tab}
+						onChange={setTab}
+						label={B.categories.label}
+					/>
+				}
+			>
+				<CompareTable game={game} rows={categoryRows(game, tab)} />
+			</Panel>
+			{categories.map((category) => (
+				<SideBySide key={category} game={game} category={category} />
+			))}
+		</>
 	);
 };
 
@@ -72,25 +64,14 @@ const GROUPS: { id: StatGroup; label: string }[] = [
 	{ id: "discipline", label: B.groups.discipline },
 ];
 
-const MarkHead = ({ game }: { game: Game }) => (
-	<>
-		<span className="cg-mark-name">
-			<TeamMark team={markOf(game.away.abbrev)} size="sm" />
-			{game.away.name}
-		</span>
-		<span className="cg-mark-name">
-			{game.home.name}
-			<TeamMark team={markOf(game.home.abbrev)} size="sm" />
-		</span>
-	</>
-);
-
 export const TeamStatistics = ({ game }: { game: Game }) => {
 	const [group, setGroup] = useState<StatGroup>("offense");
 	return (
 		<Panel
 			title={B.teamStatistics}
+			meta={<CompareKey game={game} />}
 			span={12}
+			flush
 			actions={
 				<Segmented
 					items={GROUPS}
@@ -100,13 +81,7 @@ export const TeamStatistics = ({ game }: { game: Game }) => {
 				/>
 			}
 		>
-			<div className="cg-team-stats">
-				<MirrorBars
-					rows={groupRows(game, group)}
-					label={B.teamStatistics}
-					head={<MarkHead game={game} />}
-				/>
-			</div>
+			<CompareTable game={game} rows={groupRows(game, group)} />
 		</Panel>
 	);
 };
