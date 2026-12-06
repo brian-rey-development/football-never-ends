@@ -47,7 +47,7 @@ export const playerName = (p: Pick<Candidate, "firstName" | "lastName">) =>
 export const scoreOf = (p: Candidate) =>
 	p.opoyOverride ? undefined : p.currentStats.score;
 
-export const statValue = (p: Candidate, stat: string) =>
+const statValue = (p: Candidate, stat: string) =>
 	(p.statOverrides as Record<string, number> | undefined)?.[stat] ??
 	(p.currentStats as Record<string, number | string | undefined>)[stat];
 

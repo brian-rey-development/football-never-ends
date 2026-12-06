@@ -78,5 +78,3 @@ export const useExportStatsState = () => {
 		submit,
 	};
 };
-
-export type ExportStatsState = ReturnType<typeof useExportStatsState>;

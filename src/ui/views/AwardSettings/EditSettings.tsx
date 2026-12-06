@@ -24,11 +24,7 @@ import type { EditingState } from "./editingState.ts";
 
 export {
 	awardSettingToEditingState,
-	awardsToEditingState,
-	awardToEditingState,
 	editingStatesToAwards,
-	getUniqueErrorMessages,
-	zodErrorsToErrorMessages,
 	type EditingState,
 } from "./editingState.ts";
 
