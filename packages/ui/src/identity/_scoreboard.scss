@@ -48,6 +48,7 @@
 	text-overflow: ellipsis;
 }
 .ds-board-score {
+	font-family: var(--font-display);
 	position: relative;
 	font-weight: 700;
 	font-variant-numeric: tabular-nums;
@@ -325,6 +326,7 @@ a.ds-strip-card:focus-visible {
 	line-height: 1;
 	font-weight: 700;
 	font-style: italic;
+	font-family: var(--font-display);
 	font-stretch: var(--display-stretch);
 	font-variant-numeric: tabular-nums;
 	color: var(--ink-3);
