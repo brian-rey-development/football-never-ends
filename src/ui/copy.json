@@ -3700,7 +3700,6 @@
 		"released": "Released {{name}}"
 	},
 	"newTeam": {
-		"context": "Front office",
 		"teamLabel": "Team",
 		"upcomingPicks": "Upcoming draft picks",
 		"noPicks": "No picks",
