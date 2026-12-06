@@ -26,8 +26,6 @@ import {
 	type Move,
 	type TransactionsView,
 } from "./model.ts";
-import { dropdownOptions } from "../../hooks/useDropdownOptions.tsx";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { EMPTY } from "../../components/domain/empty.ts";
 
 // A full season holds every draft pick and signing, so the list opens on the latest moves and grows on request
@@ -96,30 +94,6 @@ const MoveList = ({ view }: { view: TransactionsView }) => {
 
 // Every roster move in one dated list, filtered by team, season and kind, so a GM can trace how a rival was built
 const Transactions = (view: TransactionsView) => {
-	useTitleBar({
-		title: copy.transactions.pageTitle,
-		hideBar: true,
-		dropdown: {
-			fields: [
-				{
-					key: "team",
-					options: { type: "teams", all: true, watch: true },
-					value: view.team,
-				},
-				{
-					key: "season",
-					options: { type: "seasons", all: true },
-					value: view.season,
-				},
-				{
-					key: "eventType",
-					options: dropdownOptions.eventType,
-					value: view.eventType,
-				},
-			],
-			view: "transactions",
-		},
-	});
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	const type = moveTypeOf(view.eventType);
 	const route: Route = {

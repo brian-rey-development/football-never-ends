@@ -8,7 +8,7 @@ import type {
 
 type Key = DataTableRow["key"];
 
-export const useSelectedRows = <
+const useSelectedRows = <
 	Type extends MetadataType = undefined,
 >(): SelectedRows<Type> => {
 	type Metadata = DataTableRowMetadata<Type>;

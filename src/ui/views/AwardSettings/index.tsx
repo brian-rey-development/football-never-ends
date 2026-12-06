@@ -1,476 +1,162 @@
-import { copy } from "../../copy.ts";
-import { toolPage } from "../../components/ToolFrame.tsx";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
-import { MoreLinks } from "../../components/MoreLinks.tsx";
-import type { GameAttributesLeague } from "../../../common/types/gameAttributes.ts";
-import { awardSettingsSchema } from "../../../common/schemas.ts";
+import { useRef } from "react";
 import type { View } from "@fne/contract";
-import { Fragment, useEffect, useEffectEvent, useId, useState } from "react";
-import { StickyBottomButtons } from "../../components/StickyBottomButtons.tsx";
 import {
-	awardsToEditingState,
-	awardToEditingState,
-	editingStatesToAwards,
-	EditSettings,
-	getUniqueErrorMessages,
-	zodErrorsToErrorMessages,
-} from "./EditSettings.tsx";
-import { showNotification } from "../../util/showNotification.ts";
-import { toWorker } from "../../util/toWorker.ts";
-import clsx from "clsx";
+	Button,
+	Cluster,
+	Grid,
+	GridColumn,
+	Page,
+	PageHeader,
+	Panel,
+	type Span,
+} from "@fne/ui";
 import { AwardRaceTable } from "../AwardRaces/AwardRaceTable.tsx";
-import { getAwardKey } from "../AwardRaces/awards.ts";
-import { useBlocker } from "../../hooks/useBlocker.ts";
-import { ActionButton } from "../../components/ActionButton.tsx";
-import { formatTeamNumber } from "../../../common/awards.ts";
-import { helpers } from "../../util/helpers.ts";
-import { downloadFile } from "../../util/downloadFile.ts";
-import {
-	GAME_ACRONYM,
-	LEAGUE_DATABASE_VERSION,
-} from "../../../common/constants.ts";
-import { IMPORT_FILE_STYLE } from "../../components/ImportFileButton.tsx";
-import { Dropdown } from "react-bootstrap";
+import { getAwardKey, type InputAward } from "../AwardRaces/awards.ts";
+import { copy } from "../../copy.ts";
 import { resetFileInput } from "../../util/resetFileInput.ts";
 import { Documentation } from "./Documentation.tsx";
+import { EditSettings } from "./EditSettings.tsx";
 import { ImportModal } from "./ImportModal.tsx";
+import {
+	awardAnchor,
+	useAwardSettingsState,
+	type AwardSettingsState,
+} from "./useAwardSettingsState.ts";
 
-const MARGIN = 14;
+type Props = View<"awardSettings">;
 
-const getAwardId = (index: number) => `award-${index}`;
+type StateProps = { state: AwardSettingsState };
 
-const showErrorMessages = (errorMessages: string[]) => {
-	showNotification({
-		type: "error",
-		text: (
-			<>
-				{errorMessages.map((errorMessage, i) => {
-					return <p key={i}>{errorMessage}</p>;
-				})}
-			</>
-		),
-	});
-};
+const FILE_TYPES = ".json,.gz,application/json,application/gzip";
 
-const awardsStateToAwards = (
-	awardsState: ReturnType<typeof awardsToEditingState>,
-) => {
-	const result = editingStatesToAwards(awardsState.map((row) => row.editing));
-	if (result.errorMessages) {
-		showErrorMessages(result.errorMessages);
-		return;
-	}
-
-	return result.awards;
-};
-
-const AwardSettings = ({
-	awardCandidates,
-	baseNewAward,
-	confs,
-	divs,
-	errorMessages,
-	numGamesPlayoffSeries,
-	playoffsByConf,
-	season,
-	teams,
-}: View<"awardSettings">) => {
-	useTitleBar({
-		hideBar: true,
-		title: copy.awardSettings.title,
-	});
-
-	const [awardsState, setAwardsState] = useState(() =>
-		awardsToEditingState(awardCandidates),
-	);
-	const [status, setStatus] = useState<"loading" | "saving" | "idle">("idle");
-	const { setDirty } = useBlocker();
-	const formId = useId();
-
-	// Awards loaded from a file, waiting for the user to select which ones to import
-	const [importing, setImporting] = useState<{
-		awards: GameAttributesLeague["awards"];
-		show: boolean;
-	}>({ awards: [], show: false });
-	const closeImportModal = () => {
-		setImporting((prev) => ({ ...prev, show: false }));
-	};
-
-	const [scrollToAwardId, setScrollToAwardId] = useState<string | undefined>();
-	useEffect(() => {
-		if (scrollToAwardId !== undefined) {
-			document
-				.getElementById(scrollToAwardId)
-				?.scrollIntoView({ behavior: "smooth" });
-
-			setScrollToAwardId(undefined);
-		}
-	}, [scrollToAwardId]);
-
-	const showInitialErrorMessages = useEffectEvent(() => {
-		if (errorMessages) {
-			showErrorMessages(errorMessages);
-		}
-	});
-
-	useEffect(() => {
-		// In theory new errorMessages could come later, but they'd probably be caught by getAwardCandidates below
-		showInitialErrorMessages();
-	}, []);
-
-	const DEFAULT_CLASSES = "col-12 col-lg-6";
-
+const ImportButton = ({ state }: StateProps) => {
+	const input = useRef<HTMLInputElement>(null);
 	return (
 		<>
-			<MoreLinks type="awards" page="award_settings" season={season} />
-
-			<Documentation />
-
-			<form
-				id={formId}
-				className="row"
-				style={{ marginTop: -MARGIN }}
-				onSubmit={async (event) => {
-					event.preventDefault();
-					setStatus("saving");
-					const awards = awardsStateToAwards(awardsState);
-					if (awards) {
-						await toWorker("main", "updateGameAttributes", {
-							awards,
-						});
-
-						// Do this rather than realtimeUpdate in case the number of awards has changed, like from changing the group setting
-						const newAwards = await toWorker(
-							"awardSettings",
-							"getAwardCandidates",
-							{
-								type: "season",
-								season,
-							},
-						);
-						if (newAwards.errorMessages) {
-							showErrorMessages(newAwards.errorMessages);
-						}
-						setAwardsState(awardsToEditingState(newAwards.awardCandidates));
-						setDirty(false);
-					}
-					setStatus("idle");
-				}}
+			<Button
+				disabled={state.status !== "idle"}
+				onClick={() => input.current?.click()}
 			>
-				{awardsState.map(({ awards, editing }, i) => {
-					return awards.map((award, j) => {
-						const key = getAwardKey(award);
-
-						const showEditSettings = j === 0;
-
-						// When editing, always start a new "group" (team awards for multiple teams, or conf/div groups) on a new row, cause it looks weird to start it in the second column
-						const newRow = showEditSettings && awards.length > 1;
-
-						const titleParts = [];
-						if (award.group && award.group.type !== "playoffSeries") {
-							titleParts.push(
-								award.group.type === "conf"
-									? (confs[award.group.cid]?.name ??
-											copy.awardSettings.unknownConf)
-									: (divs[award.group.did]?.name ??
-											copy.awardSettings.unknownDiv),
-							);
-						}
-						if (award.numTeams !== undefined && award.numTeams > 1) {
-							titleParts.push(formatTeamNumber(award.rank));
-						}
-						const title =
-							titleParts.length > 0 ? <h4>{titleParts.join(", ")}</h4> : "";
-
-						return (
-							<Fragment key={key}>
-								{newRow ? <div className="w-100" /> : null}
-								<div
-									id={showEditSettings ? getAwardId(i) : undefined}
-									className={clsx(
-										award.mip ? "col-12 col-lg-9" : DEFAULT_CLASSES,
-
-										// Align to bottom when editing if this is a trailing part of a group, looks better that way
-										!showEditSettings
-											? "d-flex flex-column justify-content-end"
-											: undefined,
-									)}
-									style={{
-										marginTop: MARGIN,
-									}}
-								>
-									{showEditSettings ? (
-										<div>
-											<EditSettings
-												canMoveDown={i < awardsState.length - 1}
-												canMoveUp={i > 0}
-												disabled={status !== "idle"}
-												move={(direction) => {
-													setDirty(true);
-													setAwardsState((oldState) => {
-														const toMove = oldState[i];
-														const otherIndex = i + direction;
-														if (!toMove || !oldState[otherIndex]) {
-															return oldState;
-														}
-														oldState[i] = oldState[otherIndex];
-														oldState[otherIndex] = toMove;
-
-														setScrollToAwardId(getAwardId(otherIndex));
-
-														return [...oldState];
-													});
-												}}
-												numGamesPlayoffSeries={numGamesPlayoffSeries}
-												playoffsByConf={playoffsByConf}
-												remove={() => {
-													setDirty(true);
-													setAwardsState((oldState) => {
-														return oldState.filter((row, k) => i !== k);
-													});
-												}}
-												setState={(state) => {
-													setDirty(true);
-													setAwardsState((oldState) => {
-														return oldState.map((row, k) => {
-															return i === k
-																? {
-																		awards: row.awards,
-																		editing: state,
-																	}
-																: row;
-														});
-													});
-												}}
-												state={editing}
-											/>
-										</div>
-									) : null}
-									<AwardRaceTable
-										confs={confs}
-										divs={divs}
-										rowsInfo={{ award, season, teams }}
-										titleOverride={title}
-									/>
-								</div>
-							</Fragment>
-						);
-					});
-				})}
-				<div className={DEFAULT_CLASSES} style={{ marginTop: MARGIN }}>
-					<button
-						className="btn btn-secondary btn-lg"
-						disabled={status !== "idle"}
-						type="button"
-						onClick={() => {
-							setAwardsState((oldState) => {
-								const newAward = helpers.deepCopy(baseNewAward);
-								const existingShortNames = new Set(
-									oldState.map((row) => row.editing.shortName),
-								);
-								if (existingShortNames.has(newAward.shortName)) {
-									let i = 2;
-									const initialShortName = newAward.shortName;
-									while (existingShortNames.has(newAward.shortName)) {
-										newAward.shortName = `${initialShortName}${i}`;
-										i += 1;
-									}
-								}
-								return [
-									...oldState,
-									{
-										awards: [newAward],
-										editing: awardToEditingState(newAward),
-									},
-								];
-							});
-						}}
-					>
-						{copy.awardSettings.addAward}
-					</button>
-				</div>
-			</form>
-
-			<StickyBottomButtons>
-				<Dropdown>
-					<Dropdown.Toggle variant="secondary" disabled={status !== "idle"}>
-						{copy.awardSettings.actions}
-					</Dropdown.Toggle>
-					<Dropdown.Menu>
-						<Dropdown.Item
-							onClick={async () => {
-								setStatus("loading");
-								try {
-									const newAwards = await toWorker(
-										"awardSettings",
-										"getAwardCandidates",
-										{
-											type: "default",
-											season,
-										},
-									);
-									if (newAwards.errorMessages) {
-										showErrorMessages(newAwards.errorMessages);
-									}
-									setAwardsState(
-										awardsToEditingState(newAwards.awardCandidates),
-									);
-									setDirty(true);
-								} catch (error) {
-									showNotification({
-										type: "error",
-										text: error.message,
-									});
-								} finally {
-									setStatus("idle");
-								}
-							}}
-						>
-							{copy.awardSettings.resetToDefault}
-						</Dropdown.Item>
-						<Dropdown.Item
-							onClick={() => {
-								setAwardsState([]);
-							}}
-						>
-							{copy.awardSettings.clearSettings}
-						</Dropdown.Item>
-						<Dropdown.Divider />
-						<Dropdown.Item
-							onClick={() => {
-								const awards = awardsStateToAwards(awardsState);
-								if (awards) {
-									downloadFile(
-										`${GAME_ACRONYM}_award_settings.json`,
-										JSON.stringify(
-											{
-												version: LEAGUE_DATABASE_VERSION,
-												gameAttributes: { awards },
-											},
-											undefined,
-											2,
-										),
-										"application/json",
-									);
-								}
-							}}
-						>
-							{copy.awardSettings.exportSettings}
-						</Dropdown.Item>
-						<Dropdown.Item
-							// Like <ImportFileButton>
-							as="div"
-							style={{ position: "relative", overflow: "hidden" }}
-						>
-							{copy.awardSettings.importSettings}
-							<input
-								className="cursor-pointer"
-								type="file"
-								accept=".json,.gz,application/json,application/gzip"
-								style={IMPORT_FILE_STYLE}
-								onClick={resetFileInput}
-								onChange={async (event) => {
-									const file = event.target.files?.[0];
-									if (!file) {
-										return;
-									}
-
-									setStatus("loading");
-									try {
-										const { basicInfo } = await toWorker(
-											"leagueFileUpload",
-											"initialCheck",
-											{
-												file,
-											},
-										);
-
-										if (!basicInfo.gameAttributes) {
-											throw new Error(copy.awardSettings.noSettings);
-										}
-										if (!basicInfo.gameAttributes.awards) {
-											throw new Error(copy.awardSettings.noAwardSettings);
-										}
-
-										const result = awardSettingsSchema.safeParse(
-											basicInfo.gameAttributes.awards,
-										);
-										if (result.success) {
-											setImporting({ awards: result.data, show: true });
-										} else {
-											const uniqueErrorMessages = getUniqueErrorMessages(
-												zodErrorsToErrorMessages(result.error),
-												basicInfo.gameAttributes.awards,
-											);
-											showErrorMessages(uniqueErrorMessages);
-										}
-									} catch (error) {
-										showNotification({
-											type: "error",
-											text: error.message,
-										});
-									} finally {
-										setStatus("idle");
-									}
-								}}
-							/>
-						</Dropdown.Item>
-					</Dropdown.Menu>
-				</Dropdown>
-				<ActionButton
-					form={formId}
-					type="submit"
-					className="ms-auto"
-					variant="primary"
-					disabled={status === "loading"}
-					processing={status === "saving"}
-					processingText={copy.awardSettings.saving}
-				>
-					{copy.awardSettings.save}
-				</ActionButton>
-			</StickyBottomButtons>
-
-			<ImportModal
-				awards={importing.awards}
-				onCancel={closeImportModal}
-				onImport={async ({ awards, deleteExisting }) => {
-					try {
-						const newAwards = await toWorker(
-							"awardSettings",
-							"getAwardCandidates",
-							{
-								type: "custom",
-								season,
-								awards,
-							},
-						);
-						if (newAwards.errorMessages) {
-							showErrorMessages(newAwards.errorMessages);
-						}
-						const newAwardsState = awardsToEditingState(
-							newAwards.awardCandidates,
-						);
-						setAwardsState((oldState) =>
-							deleteExisting
-								? newAwardsState
-								: [...oldState, ...newAwardsState],
-						);
-						setDirty(true);
-						closeImportModal();
-					} catch (error) {
-						showNotification({
-							type: "error",
-							text: error.message,
-						});
+				{copy.awardSettings.importSettings}
+			</Button>
+			<input
+				ref={input}
+				hidden
+				type="file"
+				accept={FILE_TYPES}
+				onClick={resetFileInput}
+				onChange={(event) => {
+					const file = event.target.files?.[0];
+					if (file) {
+						void state.importFile(file);
 					}
 				}}
-				show={importing.show}
 			/>
 		</>
 	);
 };
 
-export default toolPage(AwardSettings, {
-	context: copy.awardSettings.context,
-	title: copy.awardSettings.title,
-});
+const HeaderActions = ({ state }: StateProps) => {
+	const idle = state.status === "idle";
+	return (
+		<Cluster>
+			<Button disabled={!idle} onClick={state.add}>
+				{copy.awardSettings.addAward}
+			</Button>
+			<Button disabled={!idle} onClick={() => void state.reset()}>
+				{copy.awardSettings.resetToDefault}
+			</Button>
+			<Button disabled={!idle} onClick={state.clear}>
+				{copy.awardSettings.clearSettings}
+			</Button>
+			<Button disabled={!idle} onClick={state.exportAwards}>
+				{copy.awardSettings.exportSettings}
+			</Button>
+			<ImportButton state={state} />
+			<Button
+				variant="primary"
+				type="submit"
+				form={state.formId}
+				disabled={state.status === "loading" || state.status === "saving"}
+			>
+				{state.status === "saving"
+					? copy.awardSettings.saving
+					: copy.awardSettings.save}
+			</Button>
+		</Cluster>
+	);
+};
+
+const spanOf = (award: InputAward): Span => (award.mip ? 9 : 6);
+
+type GroupProps = StateProps & {
+	index: number;
+	awards: InputAward[];
+	props: Props;
+};
+
+const AwardGroup = ({ index, awards, state, props }: GroupProps) => {
+	const row = state.rows[index]!;
+	return awards.map((award, j) => (
+		<GridColumn key={getAwardKey(award)} span={spanOf(award)}>
+			{j === 0 ? (
+				<div id={awardAnchor(index)}>
+					<Panel>
+						<EditSettings
+							canMoveDown={index < state.rows.length - 1}
+							canMoveUp={index > 0}
+							disabled={state.status !== "idle"}
+							move={(direction) => state.move(index, direction)}
+							numGamesPlayoffSeries={props.numGamesPlayoffSeries}
+							playoffsByConf={props.playoffsByConf}
+							remove={() => state.remove(index)}
+							setState={(editing) => state.setEditing(index, editing)}
+							state={row.editing}
+						/>
+					</Panel>
+				</div>
+			) : null}
+			<AwardRaceTable
+				confs={props.confs}
+				divs={props.divs}
+				rowsInfo={{ award, season: props.season, teams: props.teams }}
+			/>
+		</GridColumn>
+	));
+};
+
+const AwardSettings = (props: Props) => {
+	const state = useAwardSettingsState(props);
+	return (
+		<Page>
+			<PageHeader
+				title={copy.awardSettings.title}
+				actions={<HeaderActions state={state} />}
+			/>
+			<form id={state.formId} onSubmit={(event) => void state.save(event)}>
+				<Grid>
+					<Panel span={12} title={copy.awardSettings.documentation.title}>
+						<Documentation />
+					</Panel>
+					{state.rows.map(({ awards }, index) => (
+						<AwardGroup
+							key={awards[0] ? getAwardKey(awards[0]) : index}
+							index={index}
+							awards={awards}
+							state={state}
+							props={props}
+						/>
+					))}
+				</Grid>
+			</form>
+			<ImportModal
+				awards={state.importing.awards}
+				onCancel={state.closeImport}
+				onImport={state.importAwards}
+				show={state.importing.show}
+			/>
+		</Page>
+	);
+};
+
+export default AwardSettings;

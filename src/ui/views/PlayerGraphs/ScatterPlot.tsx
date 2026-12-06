@@ -4,6 +4,8 @@ import { Chart } from "@tanstack/charts/react/tooltip";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { useMemo, useState, type ReactNode } from "react";
+import { Key, KeyItem } from "@fne/ui";
+import { copy } from "../../copy.ts";
 import { realtimeUpdate } from "../../util/realtimeUpdate.ts";
 
 export type TooltipData<Row> = {
@@ -25,6 +27,7 @@ type ScatterPlotProps<Row> = {
 	stat: [string, string];
 	statType: [string, string];
 	isSubject?: (row: Row) => boolean;
+	keyLabels: { subject: string; others: string };
 };
 
 // Football follows the relationship grammar: everyone grey, the user's own rows in accent, a quiet trend line
@@ -117,6 +120,7 @@ export const StatGraph = <Row extends unknown>({
 	renderTooltip,
 	reverseAxis,
 	isSubject,
+	keyLabels,
 }: ScatterPlotProps<Row>) => {
 	// https://stackoverflow.com/a/4819886 so we detect tablets too, rather than using window.mobile just based on screen size
 	const touch = "ontouchstart" in window;
@@ -247,41 +251,58 @@ export const StatGraph = <Row extends unknown>({
 	const [pointHighlighted, setPointHighlighted] = useState(false);
 
 	return (
-		<div className="position-relative">
-			<Chart
-				definition={definition}
-				height={HEIGHT}
-				ariaLabel={`${labelY} vs ${labelX}`}
-				style={{
-					cursor: pointHighlighted && !touch ? "pointer" : undefined,
-				}}
-				onFocusChange={(point) => {
-					setPointHighlighted(point !== null);
-				}}
-				onRender={({ scene }) => {
-					setRenderedPoints(scene.points);
-				}}
-				onSelect={(point) => {
-					if (point && !touch) {
-						realtimeUpdate([], getLink(point.datum.row));
-					}
-				}}
-				renderTooltipBody={({ points }) => {
-					const point = points[0]?.datum;
-					if (!point) {
-						return null;
-					}
+		<>
+			<div style={{ position: "relative" }}>
+				<Chart
+					definition={definition}
+					height={HEIGHT}
+					ariaLabel={`${labelY} vs ${labelX}`}
+					style={{
+						cursor: pointHighlighted && !touch ? "pointer" : undefined,
+					}}
+					onFocusChange={(point) => {
+						setPointHighlighted(point !== null);
+					}}
+					onRender={({ scene }) => {
+						setRenderedPoints(scene.points);
+					}}
+					onSelect={(point) => {
+						if (point && !touch) {
+							realtimeUpdate([], getLink(point.datum.row));
+						}
+					}}
+					renderTooltipBody={({ points }) => {
+						const point = points[0]?.datum;
+						if (!point) {
+							return null;
+						}
 
-					return (
-						<>
-							<h3>{getTooltipTitle(point.row)}</h3>
-							{([0, 1] as const).map((i) => {
-								return renderTooltip(point[i === 0 ? "x" : "y"], point.row, i);
-							})}
-						</>
-					);
-				}}
-			/>
-		</div>
+						return (
+							<>
+								<h3>{getTooltipTitle(point.row)}</h3>
+								{([0, 1] as const).map((i) => {
+									return renderTooltip(
+										point[i === 0 ? "x" : "y"],
+										point.row,
+										i,
+									);
+								})}
+							</>
+						);
+					}}
+				/>
+			</div>
+			<Key>
+				<KeyItem kind="dot" color="var(--accent)">
+					{keyLabels.subject}
+				</KeyItem>
+				<KeyItem kind="dot" color="var(--mark-grey)">
+					{keyLabels.others}
+				</KeyItem>
+				<KeyItem kind="line" color="var(--ink-4)">
+					{copy.terms.trendLine.label}
+				</KeyItem>
+			</Key>
+		</>
 	);
 };

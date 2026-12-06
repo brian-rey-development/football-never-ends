@@ -1,5 +1,3 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
-import { dropdownOptions } from "../../hooks/useDropdownOptions.tsx";
 import { copy, fill } from "../../copy.ts";
 import type { View } from "@fne/contract";
 import {
@@ -13,7 +11,7 @@ import {
 	type Column,
 } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
-import { formatStatsDropdown, seasonColumn } from "../LeadersYears/index.tsx";
+import { seasonColumn } from "../LeadersYears/index.tsx";
 import { LeaderCell, StatControls, statName } from "../LeadersYears/shared.tsx";
 import { RecordTrend } from "./RecordTrend.tsx";
 import { EMPTY } from "../../components/domain/empty.ts";
@@ -76,30 +74,6 @@ const SeasonsTable = ({ view }: { view: ProgressiveView }) => {
 
 // How the season, career and single-season marks moved over the league's history
 const LeadersProgressive = (view: ProgressiveView) => {
-	useTitleBar({
-		title: copy.leadersProgressive.pageTitle,
-		dropdown: {
-			fields: [
-				{
-					key: "stat",
-					options: formatStatsDropdown(view.stats),
-					value: view.stat,
-				},
-				{
-					key: "statType",
-					options: dropdownOptions.statTypesStrict,
-					value: view.statType,
-				},
-				{
-					key: "playoffs",
-					options: dropdownOptions.playoffsCombined,
-					value: view.playoffs,
-				},
-			],
-			view: "leadersProgressive",
-		},
-		hideBar: true,
-	});
 	return (
 		<Page>
 			<EntityHeader

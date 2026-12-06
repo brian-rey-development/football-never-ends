@@ -1,4 +1,3 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy, fill } from "../../copy.ts";
 import { PlayerCell } from "../../components/Cells.tsx";
 import { fullName } from "../../util/links.ts";
@@ -102,7 +101,6 @@ const columns = (userTid: number): Column<Inductee>[] => [
 
 // The inductees with what put them there, career and best season side by side, and the user's own players tinted
 const HallOfFame = (view: HofView) => {
-	useTitleBar({ title: copy.hallOfFame.title, hideBar: true });
 	const { userTid } = useLocal(["userTid"]);
 	const cols = columns(userTid);
 	const { sort, rows } = useColumnSort(view.players, cols, {

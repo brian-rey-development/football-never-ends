@@ -29,7 +29,6 @@ import {
 	type RatedPlayer,
 	type RatingsView,
 } from "./model.ts";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { EMPTY } from "../../components/domain/empty.ts";
 
 const PAGE_SIZE = 50;
@@ -195,28 +194,6 @@ const RatingsTable = ({
 
 // Every scouted rating in the league as a range, one position at a time so each table shows the attributes that decide it
 const PlayerRatings = (view: RatingsView) => {
-	useTitleBar({
-		title: copy.playerRatings.pageTitle,
-		hideBar: true,
-		jumpTo: true,
-		jumpToSeason: view.season,
-		dropdown: {
-			fields: [
-				{
-					key: "team",
-					options: {
-						type: "teams",
-						all: true,
-						remainingPlayoffTeams: true,
-						watch: true,
-					},
-					value: view.team,
-				},
-				{ key: "season", options: { type: "seasons" }, value: view.season },
-			],
-			view: "playerRatings",
-		},
-	});
 	const { challengeNoRatings } = useLocal(["challengeNoRatings"]);
 	const [pos, setPos] = useState<PositionTab>("all");
 	return (

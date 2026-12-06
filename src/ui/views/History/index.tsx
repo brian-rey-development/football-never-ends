@@ -1,4 +1,3 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy, fill } from "../../copy.ts";
 import { PlayerCell } from "../../components/Cells.tsx";
 import { navigateLeague } from "../../util/links.ts";
@@ -203,22 +202,6 @@ const SeasonPicker = ({ season }: { season: number }) => {
 
 // The awards, all-league teams and retirements of one finished season, the page a GM opens after the playoffs
 const History = (view: View<"history">) => {
-	useTitleBar({
-		title: copy.history.summaryTitle,
-		hideBar: true,
-		jumpTo: true,
-		jumpToSeason: view.season,
-		dropdown: {
-			fields: [
-				{
-					key: "season",
-					options: { type: "seasons", completedOnly: true },
-					value: view.season,
-				},
-			],
-			view: "history",
-		},
-	});
 	return (
 		<Page>
 			<EntityHeader

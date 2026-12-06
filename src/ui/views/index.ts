@@ -38,7 +38,8 @@ export const viewLoaders: Record<Capitalize<ViewId>, () => Promise<unknown>> = {
 	Dashboard: async () => (await import("./Dashboard/index.tsx")).default,
 	DefaultNewLeagueSettings: async () =>
 		(await import("./DefaultNewLeagueSettings/index.tsx")).default,
-	DeleteOldData: async () => (await import("./DeleteOldData.tsx")).default,
+	DeleteOldData: async () =>
+		(await import("./DeleteOldData/index.tsx")).default,
 	Depth: async () => (await import("./Depth/index.tsx")).default,
 	Draft: async () => (await import("./Draft/index.tsx")).default,
 	DraftBoard: async () => (await import("./DraftBoard/index.tsx")).default,
@@ -55,9 +56,10 @@ export const viewLoaders: Record<Capitalize<ViewId>, () => Promise<unknown>> = {
 	ExhibitionGame: async () => (await import("./ExhibitionGame.tsx")).default,
 	ExpansionDraft: async () =>
 		(await import("./ExpansionDraft/index.tsx")).default,
-	ExportLeague: async () => (await import("./ExportLeague.tsx")).default,
-	ExportPlayers: async () => (await import("./ExportPlayers.tsx")).default,
-	ExportStats: async () => (await import("./ExportStats.tsx")).default,
+	ExportLeague: async () => (await import("./ExportLeague/index.tsx")).default,
+	ExportPlayers: async () =>
+		(await import("./ExportPlayers/index.tsx")).default,
+	ExportStats: async () => (await import("./ExportStats/index.tsx")).default,
 	FantasyDraft: async () => (await import("./FantasyDraft/index.tsx")).default,
 	FootballAnalytics: async () =>
 		(await import("./FootballAnalytics/index.tsx")).default,
@@ -86,7 +88,8 @@ export const viewLoaders: Record<Capitalize<ViewId>, () => Promise<unknown>> = {
 		(await import("./HeadToHeadAll/index.tsx")).default,
 	History: async () => (await import("./History/index.tsx")).default,
 	HistoryAll: async () => (await import("./HistoryAll/index.tsx")).default,
-	ImportPlayers: async () => (await import("./ImportPlayers.tsx")).default,
+	ImportPlayers: async () =>
+		(await import("./ImportPlayers/index.tsx")).default,
 	Inbox: async () => (await import("./Inbox/index.tsx")).default,
 	Injuries: async () => (await import("./Injuries/index.tsx")).default,
 	KeyboardShortcuts: async () =>

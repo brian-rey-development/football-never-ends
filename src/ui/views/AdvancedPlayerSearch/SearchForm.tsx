@@ -1,12 +1,17 @@
-import { dropdownKeys } from "../../../common/dropdownKeys.ts";
-import { ActionButton } from "../../components/ActionButton.tsx";
+import {
+	Button,
+	Cluster,
+	Panel,
+	SectionHeading,
+	Select,
+	Stack,
+	Text,
+} from "@fne/ui";
 import { copy } from "../../copy.ts";
-import useDropdownOptions, {
-	dropdownOptions,
-} from "../../hooks/useDropdownOptions.tsx";
 import { helpers } from "../../util/helpers.ts";
+import { useLocal } from "../../util/local.ts";
 import { realtimeUpdate } from "../../util/realtimeUpdate.ts";
-import { OptionDropdown } from "../PlayerGraphs/index.tsx";
+import { PERIOD_CHOICES, PLAYOFF_CHOICES, findChoice } from "./choices.ts";
 import { filtersFromEditable } from "./filterEditing.ts";
 import { Filters } from "./Filters.tsx";
 import { ShowStatTypes } from "./ShowStatTypes.tsx";
@@ -18,96 +23,86 @@ type FormProps = {
 	updatePlayers: () => Promise<void>;
 };
 
+const SeasonOptions = () => {
+	const { season, startingSeason } = useLocal(["season", "startingSeason"]);
+	const seasons = Array.from(
+		{ length: season - startingSeason + 1 },
+		(_, i) => season - i,
+	);
+	return seasons.map((s) => (
+		<option key={s} value={s}>
+			{s}
+		</option>
+	));
+};
+
 const SeasonRangeSelect = ({ inputs }: { inputs: SearchInputs }) => {
 	const { seasonStart, seasonEnd, setSeasonRange } = inputs;
-	const seasons = useDropdownOptions({ type: "seasons" });
-
 	return (
-		<div className="col-12 col-sm-6">
-			<div className="input-group">
-				<select
-					className="form-select"
-					value={seasonStart}
-					onChange={(event) => {
-						const season = Number.parseInt(event.target.value);
-						if (season > seasonEnd) {
-							setSeasonRange([season, season]);
-						} else {
-							setSeasonRange([season, seasonEnd]);
-						}
-					}}
-				>
-					{seasons.map((x) => {
-						return <OptionDropdown key={x.key} value={x} />;
-					})}
-				</select>
-				<span className="input-group-text">{copy.advancedPlayerSearch.to}</span>
-				<select
-					className="form-select"
-					value={seasonEnd}
-					onChange={(event) => {
-						const season = Number.parseInt(event.target.value);
-						if (season < seasonStart) {
-							setSeasonRange([season, season]);
-						} else {
-							setSeasonRange([seasonStart, season]);
-						}
-					}}
-				>
-					{seasons.map((x) => {
-						return <OptionDropdown key={x.key} value={x} />;
-					})}
-				</select>
-			</div>
-		</div>
+		<>
+			<Select
+				aria-label={copy.advancedPlayerSearch.fromSeason}
+				value={seasonStart}
+				onChange={(event) => {
+					const start = Number(event.target.value);
+					setSeasonRange([start, Math.max(start, seasonEnd)]);
+				}}
+			>
+				<SeasonOptions />
+			</Select>
+			<Text tone="sub">{copy.advancedPlayerSearch.to}</Text>
+			<Select
+				aria-label={copy.advancedPlayerSearch.toSeason}
+				value={seasonEnd}
+				onChange={(event) => {
+					const end = Number(event.target.value);
+					setSeasonRange([Math.min(seasonStart, end), end]);
+				}}
+			>
+				<SeasonOptions />
+			</Select>
+		</>
 	);
 };
 
 const SingleSeasonSelect = ({ inputs }: { inputs: SearchInputs }) => (
-	<div className="col-12 col-sm-6">
-		<select
-			className="form-select"
-			value={inputs.singleSeason}
-			onChange={(event) => {
-				const newSingleSeason = event.target.value;
-				if (
-					newSingleSeason === "singleSeason" ||
-					newSingleSeason === "totals"
-				) {
-					inputs.setSingleSeason(newSingleSeason);
-				}
-			}}
-		>
-			<option value="singleSeason">
-				{copy.advancedPlayerSearch.singleSeason}
+	<Select
+		aria-label={copy.advancedPlayerSearch.period}
+		value={inputs.singleSeason}
+		onChange={(event) => {
+			const next = findChoice(PERIOD_CHOICES, event.target.value);
+			if (next) {
+				inputs.setSingleSeason(next);
+			}
+		}}
+	>
+		{PERIOD_CHOICES.map((x) => (
+			<option key={x.key} value={x.key}>
+				{x.label}
 			</option>
-			<option value="totals">{copy.advancedPlayerSearch.totals}</option>
-		</select>
-	</div>
+		))}
+	</Select>
 );
 
 const PlayoffsSelect = ({ inputs }: { inputs: SearchInputs }) => (
-	<div className="col-12 col-sm-6">
-		<select
-			className="form-select"
-			onChange={(event) => {
-				const newPlayoffs = dropdownKeys.playoffsCombined.find(
-					(key) => key === event.target.value,
-				);
-				if (newPlayoffs) {
-					inputs.setPlayoffs(newPlayoffs);
-				}
-			}}
-			value={inputs.playoffs}
-		>
-			{dropdownOptions.playoffsCombined.map((x) => {
-				return <OptionDropdown key={x.key} value={x} />;
-			})}
-		</select>
-	</div>
+	<Select
+		aria-label={copy.terms.games.label}
+		value={inputs.playoffs}
+		onChange={(event) => {
+			const next = findChoice(PLAYOFF_CHOICES, event.target.value);
+			if (next) {
+				inputs.setPlayoffs(next);
+			}
+		}}
+	>
+		{PLAYOFF_CHOICES.map((x) => (
+			<option key={x.key} value={x.key}>
+				{x.label}
+			</option>
+		))}
+	</Select>
 );
 
-// This is just to set the URL so ctrl+R works
 const updateUrl = (inputs: SearchInputs) => {
 	const actualFilters = filtersFromEditable(inputs.filters);
 	realtimeUpdate(
@@ -120,9 +115,12 @@ const updateUrl = (inputs: SearchInputs) => {
 			inputs.playoffs,
 			inputs.statType,
 			JSON.stringify(
-				actualFilters.map((filter) => {
-					return [filter.category, filter.key, filter.operator, filter.value];
-				}),
+				actualFilters.map((filter) => [
+					filter.category,
+					filter.key,
+					filter.operator,
+					filter.value,
+				]),
 			),
 			JSON.stringify(inputs.showStatTypes),
 		]),
@@ -134,34 +132,47 @@ export const SearchForm = ({
 	fetchingPlayers,
 	updatePlayers,
 }: FormProps) => (
-	<form
-		className="mb-5"
-		onSubmit={async (event) => {
-			event.preventDefault();
-			updateUrl(inputs);
-			await updatePlayers();
-		}}
-	>
-		<div className="row row-cols-md-auto g-3 mb-3">
-			<SeasonRangeSelect inputs={inputs} />
-			<SingleSeasonSelect inputs={inputs} />
-			<PlayoffsSelect inputs={inputs} />
-		</div>
-		<h3>{copy.advancedPlayerSearch.filters}</h3>
-		<Filters filters={inputs.filters} setFilters={inputs.setFilters} />
-		<h3 className="mt-3">{copy.advancedPlayerSearch.additionalColumns}</h3>
-		<ShowStatTypes
-			showStatTypes={inputs.showStatTypes}
-			setShowStatTypes={inputs.setShowStatTypes}
-		/>
-		<ActionButton
-			className="mt-3"
-			disabled={inputs.filters.some((filter) => filter.errorMessage)}
-			processing={fetchingPlayers}
-			processingText={copy.advancedPlayerSearch.loading}
-			type="submit"
+	<Panel title={copy.advancedPlayerSearch.criteria}>
+		<form
+			onSubmit={async (event) => {
+				event.preventDefault();
+				updateUrl(inputs);
+				await updatePlayers();
+			}}
 		>
-			{copy.advancedPlayerSearch.search}
-		</ActionButton>
-	</form>
+			<Stack gap="lg">
+				<Cluster>
+					<SeasonRangeSelect inputs={inputs} />
+					<SingleSeasonSelect inputs={inputs} />
+					<PlayoffsSelect inputs={inputs} />
+				</Cluster>
+				<Stack>
+					<SectionHeading>{copy.advancedPlayerSearch.filters}</SectionHeading>
+					<Filters filters={inputs.filters} setFilters={inputs.setFilters} />
+				</Stack>
+				<Stack>
+					<SectionHeading>
+						{copy.advancedPlayerSearch.additionalColumns}
+					</SectionHeading>
+					<ShowStatTypes
+						showStatTypes={inputs.showStatTypes}
+						setShowStatTypes={inputs.setShowStatTypes}
+					/>
+				</Stack>
+				<div>
+					<Button
+						type="submit"
+						variant="primary"
+						disabled={
+							fetchingPlayers || inputs.filters.some((f) => f.errorMessage)
+						}
+					>
+						{fetchingPlayers
+							? copy.advancedPlayerSearch.loading
+							: copy.advancedPlayerSearch.search}
+					</Button>
+				</div>
+			</Stack>
+		</form>
+	</Panel>
 );

@@ -51,6 +51,40 @@ const statValue = (p: Candidate, stat: string) =>
 	(p.statOverrides as Record<string, number> | undefined)?.[stat] ??
 	(p.currentStats as Record<string, number | string | undefined>)[stat];
 
+// A player put first by a different formula has no comparable score
+export const shownStat = (p: Candidate, stat: string) =>
+	p.opoyOverride && stat === SCORE ? undefined : statValue(p, stat);
+
+export const valueOf = (row: object, stat: string) =>
+	Object.entries(row).find(([key]) => key === stat)?.[1];
+
+export const recordText = (
+	view: Pick<RacesView, "teams">,
+	p: Pick<Candidate, "currentStats">,
+) => {
+	const t = view.teams[p.currentStats.tid];
+	return t ? helpers.formatRecord(t.seasonAttrs) : undefined;
+};
+
+// The stats a most improved player is measured against come from the season before
+export const previousStats = (
+	p: Candidate,
+	award: InputAward,
+	season: number,
+) =>
+	p.stats.findLast((row) => {
+		if (row.season !== season - 1) {
+			return false;
+		}
+		const expected =
+			award.statRange === "playoffs"
+				? true
+				: award.statRange === "combined"
+					? "combined"
+					: false;
+		return row.playoffs === expected;
+	});
+
 // keyStats is already a sentence, other stats are joined with their short names
 export const statsLine = (p: Candidate, stats: string[]) => {
 	const shown = stats.filter((stat) => stat !== SCORE);

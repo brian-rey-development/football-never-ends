@@ -848,55 +848,9 @@ body.focus-mode .mc-notice {
 		max-width: 640px;
 	}
 }
-// Points by quarter between the two final scores of a finished game
-.mc-quarters {
-	margin-top: var(--space-2);
-	border-collapse: collapse;
-	font-size: var(--text-sm);
-	font-variant-numeric: tabular-nums;
-	color: var(--ink-2);
-}
-.mc-quarters :is(th, td) {
-	padding: 2px var(--space-2);
-	text-align: right;
-	font-weight: 400;
-}
-.mc-quarters thead th {
-	color: var(--ink-3);
-	font-size: var(--text-xs);
-}
-.mc-quarters tbody th {
-	padding-left: 0;
-	text-align: left;
-	font-weight: 600;
-	color: var(--ink);
-}
 // A stat line cut with an ellipsis hides the interception count, so in the narrower page column it wraps
 .mc-embedded .mc-leaders .who small {
 	white-space: normal;
-}
-.mc-flow .line {
-	fill: none;
-	stroke: var(--mc-team);
-	stroke-width: var(--stroke-mark);
-	stroke-linejoin: round;
-}
-.mc-flow .area {
-	fill: var(--mc-team);
-	opacity: 0.16;
-}
-.mc-flow .dot {
-	fill: var(--mc-team);
-	stroke: var(--surface);
-	stroke-width: 1.5;
-}
-.mc-flow .side {
-	fill: var(--mc-team);
-	font-size: var(--text-sm);
-	font-weight: 600;
-}
-.mc-flow .hit {
-	fill: transparent;
 }
 
 // Box score

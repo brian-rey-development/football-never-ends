@@ -40,8 +40,6 @@ import {
 	type StatRow,
 	type StatsView,
 } from "./model.ts";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
-import { dropdownOptions } from "../../hooks/useDropdownOptions.tsx";
 
 const PAGE_SIZE = 50;
 
@@ -221,42 +219,6 @@ const StatsBody = ({ view }: { view: StatsView }) => {
 
 // One stat family at a time across the league, so a GM compares like with like and sorts by what matters for that group
 const PlayerStats = (view: StatsView) => {
-	useTitleBar({
-		title: copy.playerStats.pageTitle,
-		hideBar: true,
-		jumpTo: true,
-		jumpToSeason: view.season,
-		dropdown: {
-			fields: [
-				{
-					key: "team",
-					options: {
-						type: "teams",
-						all: true,
-						remainingPlayoffTeams: true,
-						watch: true,
-					},
-					value: view.team,
-				},
-				{
-					key: "season",
-					options: { type: "seasons", career: true, all: true },
-					value: view.season,
-				},
-				{
-					key: "statType",
-					options: dropdownOptions.statTypesAdv,
-					value: view.statType,
-				},
-				{
-					key: "playoffs",
-					options: dropdownOptions.playoffsCombined,
-					value: view.playoffs,
-				},
-			],
-			view: "playerStats",
-		},
-	});
 	const route: Route = { ...view, team: teamSlug(view.team) };
 	return (
 		<Page>

@@ -5,7 +5,6 @@ import { EntityHeader, Page, Panel } from "@fne/ui";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import { ratingLabel } from "../PlayerStatDists/labels.ts";
 import { DistTable, type DistRow } from "../PlayerStatDists/shared.tsx";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 
 type RatingDistsView = View<"playerRatingDists">;
 
@@ -21,16 +20,6 @@ const rowsOf = (view: RatingDistsView): DistRow[] =>
 
 // How ratings are spread across every active player, the league's talent curve at a glance
 const PlayerRatingDists = (view: RatingDistsView) => {
-	useTitleBar({
-		title: copy.playerRatingDists.pageTitle,
-		dropdown: {
-			fields: [
-				{ key: "season", options: { type: "seasons" }, value: view.season },
-			],
-			view: "playerRatingDists",
-		},
-		hideBar: true,
-	});
 	return (
 		<Page>
 			<EntityHeader

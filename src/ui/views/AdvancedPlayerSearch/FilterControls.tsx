@@ -1,95 +1,77 @@
-import clsx from "clsx";
+import { Select, Text, TextField } from "@fne/ui";
 import {
 	numericOperators,
 	stringOperators,
 	type NumericOperator,
 	type StringOperator,
 } from "../../../common/advancedPlayerSearch.ts";
-import useDropdownOptions from "../../hooks/useDropdownOptions.tsx";
+import { TeamSelect, type TeamChoice } from "../../components/TeamSelect.tsx";
 import { copy } from "../../copy.ts";
-import { OptionDropdown } from "../PlayerGraphs/index.tsx";
 
-const NUMERIC_OPERATOR_TEXT: Partial<Record<string, string>> = {
-	">": "greater than",
-	"<": "less than",
-	">=": "greater than or equal to",
-	"<=": "less than or equal to",
-	"=": "equals",
-	"!=": "does not equal",
-};
+type Operator = NumericOperator | StringOperator;
 
-export const SelectOperator = <
-	Type extends "numeric" | "string",
-	Value extends NumericOperator | StringOperator = Type extends "numeric"
-		? NumericOperator
-		: StringOperator,
->({
+export const SelectOperator = ({
 	type,
 	value,
 	onChange,
 }: {
-	type: Type;
-	value: Value;
-	onChange: (value: Value) => void;
+	type: "numeric" | "string";
+	value: Operator;
+	onChange: (value: Operator) => void;
 }) => {
-	const operators = type === "numeric" ? numericOperators : stringOperators;
-	const textOverrides = type === "numeric" ? NUMERIC_OPERATOR_TEXT : undefined;
-
+	const operators: readonly Operator[] =
+		type === "numeric" ? numericOperators : stringOperators;
 	return (
-		<select
-			className="form-select"
+		<Select
+			aria-label={copy.advancedPlayerSearch.operator}
 			value={value}
 			onChange={(event) => {
-				// The options are the operators for this type, so the value is one of them
-				onChange(event.target.value as Value);
-			}}
-			style={{
-				width: 150,
+				const next = operators.find((op) => op === event.target.value);
+				if (next) {
+					onChange(next);
+				}
 			}}
 		>
-			{operators.map((operator) => {
-				return (
-					<option key={operator} value={operator}>
-						{textOverrides?.[operator] ?? operator}
-					</option>
-				);
-			})}
-		</select>
+			{operators.map((operator) => (
+				<option key={operator} value={operator}>
+					{copy.advancedPlayerSearch.operators[operator]}
+				</option>
+			))}
+		</Select>
 	);
 };
 
 export const ValueInput = ({
-	type,
 	value,
 	onChange,
 	errorMessage,
 }: {
-	type: "numeric" | "string";
 	value: string;
 	onChange: (value: string) => void;
 	errorMessage: string | undefined;
-}) => {
-	return (
-		<div>
-			<input
-				type="text"
-				className={clsx("form-control", {
-					"is-invalid": errorMessage,
-				})}
-				inputMode={type === "numeric" ? "numeric" : undefined}
-				value={value}
-				onChange={(event) => {
-					onChange(event.target.value);
-				}}
-				style={{
-					width: 150,
-				}}
-			/>
-			{errorMessage ? (
-				<div className="text-danger form-text">{errorMessage}</div>
-			) : null}
-		</div>
-	);
+}) => (
+	<>
+		<TextField
+			label={copy.advancedPlayerSearch.value}
+			placeholder={copy.advancedPlayerSearch.value}
+			value={value}
+			onChange={onChange}
+		/>
+		{errorMessage ? <Text tone="alert">{errorMessage}</Text> : null}
+	</>
+);
+
+type SpecialTeam = "$ALL$" | "$DP$" | "$FA$";
+
+const SPECIAL_TEAMS: TeamChoice<SpecialTeam>[] = [
+	{ value: "$ALL$", label: copy.advancedPlayerSearch.teams.all },
+	{ value: "$DP$", label: copy.advancedPlayerSearch.teams.draftProspects },
+	{ value: "$FA$", label: copy.advancedPlayerSearch.teams.freeAgents },
+];
+
+const teamOf = (slug: string): number | SpecialTeam => {
+	const special = SPECIAL_TEAMS.find((team) => team.value === slug);
+	return special ? special.value : Number(slug.split("_").at(-1));
 };
 
 export const SelectTeam = ({
@@ -98,31 +80,10 @@ export const SelectTeam = ({
 }: {
 	value: string;
 	onChange: (value: string) => void;
-}) => {
-	const teams = [
-		{ key: "$ALL$", label: copy.advancedPlayerSearch.teams.all },
-		{ key: "$DP$", label: copy.advancedPlayerSearch.teams.draftProspects },
-		{ key: "$FA$", label: copy.advancedPlayerSearch.teams.freeAgents },
-		...useDropdownOptions({ type: "teams" }).map((option) => ({
-			...option,
-			key: option.urlPart ?? option.key,
-		})),
-	];
-
-	return (
-		<select
-			className="form-select"
-			value={value}
-			onChange={(event) => {
-				onChange(event.target.value);
-			}}
-			style={{
-				width: 308,
-			}}
-		>
-			{teams.map((x) => {
-				return <OptionDropdown key={x.key} value={x} />;
-			})}
-		</select>
-	);
-};
+}) => (
+	<TeamSelect
+		value={teamOf(value)}
+		extra={SPECIAL_TEAMS}
+		onChange={(_, slug) => onChange(slug)}
+	/>
+);

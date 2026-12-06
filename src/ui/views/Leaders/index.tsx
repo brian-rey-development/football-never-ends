@@ -1,5 +1,3 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
-import { dropdownOptions } from "../../hooks/useDropdownOptions.tsx";
 import { copy } from "../../copy.ts";
 import { navigateLeague } from "../../util/links.ts";
 import { useState } from "react";
@@ -109,32 +107,6 @@ const Controls = ({ view }: { view: LeadersView }) => (
 
 // Leaders are grouped by the job they measure, so a GM reads one unit at a time instead of 23 tables at once
 const Leaders = (view: LeadersView) => {
-	useTitleBar({
-		title: copy.leaders.title,
-		hideBar: true,
-		jumpTo: true,
-		jumpToSeason: view.season,
-		dropdown: {
-			fields: [
-				{
-					key: "season",
-					options: { type: "seasons", career: true, all: true },
-					value: view.season,
-				},
-				{
-					key: "statType",
-					options: dropdownOptions.statTypesStrict,
-					value: view.statType,
-				},
-				{
-					key: "playoffs",
-					options: dropdownOptions.playoffsCombined,
-					value: view.playoffs,
-				},
-			],
-			view: "leaders",
-		},
-	});
 	const [group, setGroup] = useState<GroupId>(() =>
 		firstGroupWithLeaders(view.categories),
 	);
