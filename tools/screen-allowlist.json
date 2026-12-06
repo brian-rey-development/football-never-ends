@@ -26,7 +26,6 @@
 		"src/ui/views/NewLeague/CustomizeTeams/FooterButtons.tsx",
 		"src/ui/views/ScheduleEditor/DayCell.tsx",
 		"src/ui/views/ScheduleEditor/EditorButtons.tsx",
-		"src/ui/views/ScheduledEvents/index.tsx",
 		"src/ui/views/Settings/PlayerBioInfoCountries.tsx",
 		"src/ui/views/Settings/RowsEditor.tsx",
 		"src/ui/views/Settings/SortButton.tsx",
@@ -49,7 +48,6 @@
 		"src/ui/views/Roster/PastSeasonRoster.tsx",
 		"src/ui/views/ScheduleEditor/SummaryTable.tsx",
 		"src/ui/views/ScheduleEditor/index.tsx",
-		"src/ui/views/ScheduledEvents/index.tsx",
 		"src/ui/views/TeamGraphs/index.tsx"
 	],
 	"titleBar": [
@@ -147,7 +145,6 @@
 		"src/ui/views/SavedTrades/index.tsx",
 		"src/ui/views/Schedule/ForceAll.tsx",
 		"src/ui/views/ScheduleEditor/index.tsx",
-		"src/ui/views/ScheduledEvents/index.tsx",
 		"src/ui/views/ScoutingReports.tsx",
 		"src/ui/views/SeasonPreview/index.tsx",
 		"src/ui/views/Settings/index.tsx",
