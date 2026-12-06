@@ -7734,7 +7734,21 @@
 		"clear": "Clear shortcut",
 		"none": "None",
 		"reset": "Reset",
-		"resetAll": "Reset all"
+		"resetAll": "Reset all",
+		"conflict": "Conflict",
+		"changed": "Changed",
+		"columns": {
+			"action": "Action",
+			"shortcut": "Shortcut",
+			"status": "Status",
+			"actions": "Actions"
+		},
+		"categories": {
+			"playMenu": "Play menu",
+			"playPauseNext": "Play/pause/next",
+			"commandPallete": "Command palette",
+			"boxScore": "Box score"
+		}
 	},
 	"scoutingReports": {
 		"pageTitle": "Scouting reports",
