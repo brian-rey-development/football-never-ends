@@ -7,6 +7,7 @@ import {
 	useState,
 	type CSSProperties,
 	type ReactNode,
+	type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "../text/Icon.tsx";
@@ -26,45 +27,71 @@ const place = (trigger: HTMLElement, content: HTMLElement): CSSProperties => {
 		: { left, bottom: window.innerHeight - rect.top + GAP };
 };
 
+type Refs = RefObject<HTMLElement | null>[];
+
+const outsidePress =
+	(refs: Refs, close: () => void) => (event: PointerEvent) => {
+		if (!refs.some((ref) => ref.current?.contains(event.target as Node))) {
+			close();
+		}
+	};
+
+const escapeKey =
+	(close: () => void, returnFocus: () => void) => (event: KeyboardEvent) => {
+		if (event.key === "Escape") {
+			event.preventDefault();
+			close();
+			returnFocus();
+		}
+	};
+
+const subscribe = (
+	onDown: (event: PointerEvent) => void,
+	onKey: (event: KeyboardEvent) => void,
+	onResize: () => void,
+) => {
+	document.addEventListener("pointerdown", onDown);
+	document.addEventListener("keydown", onKey);
+	window.addEventListener("resize", onResize);
+	return () => {
+		document.removeEventListener("pointerdown", onDown);
+		document.removeEventListener("keydown", onKey);
+		window.removeEventListener("resize", onResize);
+	};
+};
+
+const useDismiss = (
+	open: boolean,
+	close: () => void,
+	refs: Refs,
+	returnFocus: () => void,
+) => {
+	useEffect(
+		() =>
+			open
+				? subscribe(
+						outsidePress(refs, close),
+						escapeKey(close, returnFocus),
+						close,
+					)
+				: undefined,
+		[open, close, refs, returnFocus],
+	);
+};
+
 const useOpenPopover = () => {
 	const [open, setOpen] = useState(false);
 	const [style, setStyle] = useState<CSSProperties>();
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const contentRef = useRef<HTMLDivElement>(null);
+	const [refs] = useState(() => [triggerRef, contentRef]);
 	const close = useCallback(() => setOpen(false), []);
+	const returnFocus = useCallback(() => triggerRef.current?.focus(), []);
 	useLayoutEffect(() => {
 		const [trigger, content] = [triggerRef.current, contentRef.current];
 		setStyle(open && trigger && content ? place(trigger, content) : undefined);
 	}, [open]);
-	useEffect(() => {
-		if (!open) {
-			return;
-		}
-		const onDown = (event: PointerEvent) => {
-			const target = event.target as Node;
-			if (
-				!triggerRef.current?.contains(target) &&
-				!contentRef.current?.contains(target)
-			) {
-				close();
-			}
-		};
-		const onKey = (event: KeyboardEvent) => {
-			if (event.key === "Escape") {
-				event.preventDefault();
-				close();
-				triggerRef.current?.focus();
-			}
-		};
-		document.addEventListener("pointerdown", onDown);
-		document.addEventListener("keydown", onKey);
-		window.addEventListener("resize", close);
-		return () => {
-			document.removeEventListener("pointerdown", onDown);
-			document.removeEventListener("keydown", onKey);
-			window.removeEventListener("resize", close);
-		};
-	}, [open, close]);
+	useDismiss(open, close, refs, returnFocus);
 	return { open, setOpen, style, triggerRef, contentRef };
 };
 
@@ -77,40 +104,83 @@ type PopoverProps = {
 	children: ReactNode;
 };
 
+type PanelProps = {
+	id: string;
+	label: string;
+	title: ReactNode;
+	panelRef: RefObject<HTMLDivElement | null>;
+	style: CSSProperties | undefined;
+	children: ReactNode;
+};
+
+const PopoverPanel = (props: PanelProps) => (
+	<div
+		id={props.id}
+		ref={props.panelRef}
+		role="dialog"
+		aria-label={props.label}
+		className="ds-popover"
+		style={props.style ?? { visibility: "hidden" }}
+	>
+		{props.title ? <h3 className="ds-popover-title">{props.title}</h3> : null}
+		{props.children}
+	</div>
+);
+
+type TriggerProps = {
+	id: string;
+	label: string;
+	open: boolean;
+	words: ReactNode;
+	triggerRef: RefObject<HTMLButtonElement | null>;
+	onToggle: () => void;
+};
+
+const PopoverTrigger = (props: TriggerProps) => (
+	<button
+		type="button"
+		ref={props.triggerRef}
+		className={props.words ? "ds-link" : "ds-help"}
+		aria-label={props.words ? undefined : props.label}
+		aria-expanded={props.open}
+		aria-controls={props.open ? props.id : undefined}
+		onClick={props.onToggle}
+	>
+		{props.words ?? <Icon name="info" />}
+	</button>
+);
+
+type PortalProps = Omit<PanelProps, "panelRef" | "style"> & {
+	pop: ReturnType<typeof useOpenPopover>;
+};
+
+const PopoverPortal = ({ pop, ...panel }: PortalProps) => {
+	const root = useOverlayRoot();
+	return pop.open
+		? createPortal(
+				<PopoverPanel {...panel} panelRef={pop.contentRef} style={pop.style} />,
+				root,
+			)
+		: null;
+};
+
 // A small panel opened by a click and closed by a click elsewhere or Escape, for help or a short list that a page would not otherwise have room for. Hover tips explain terms, while this holds text the user reads on purpose
 export const Popover = ({ label, trigger, title, children }: PopoverProps) => {
-	const { open, setOpen, style, triggerRef, contentRef } = useOpenPopover();
+	const pop = useOpenPopover();
 	const id = useId();
-	const root = useOverlayRoot();
 	return (
 		<>
-			<button
-				type="button"
-				ref={triggerRef}
-				className={trigger ? "ds-link" : "ds-help"}
-				aria-label={trigger ? undefined : label}
-				aria-expanded={open}
-				aria-controls={open ? id : undefined}
-				onClick={() => setOpen(!open)}
-			>
-				{trigger ?? <Icon name="info" />}
-			</button>
-			{open
-				? createPortal(
-						<div
-							id={id}
-							ref={contentRef}
-							role="dialog"
-							aria-label={label}
-							className="ds-popover"
-							style={style ?? { visibility: "hidden" }}
-						>
-							{title ? <h3 className="ds-popover-title">{title}</h3> : null}
-							{children}
-						</div>,
-						root,
-					)
-				: null}
+			<PopoverTrigger
+				id={id}
+				label={label}
+				open={pop.open}
+				words={trigger}
+				triggerRef={pop.triggerRef}
+				onToggle={() => pop.setOpen(!pop.open)}
+			/>
+			<PopoverPortal pop={pop} id={id} label={label} title={title}>
+				{children}
+			</PopoverPortal>
 		</>
 	);
 };

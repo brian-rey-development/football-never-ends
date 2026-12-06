@@ -24,7 +24,7 @@ import { toWorker } from "../../util/toWorker.ts";
 import { downloadFile } from "../../util/downloadFile.ts";
 import { confirm } from "../../util/confirm.tsx";
 import { ImportFileButton } from "../../components/ImportFileButton.tsx";
-import { godModeRequiredMessage } from "./SettingsFormOptions.tsx";
+import { godModeRequiredMessage } from "./godModeMessage.ts";
 import { validateWeights, type WeightedRow } from "./weights.ts";
 import { WeightedRowsEditor } from "./WeightedRowsEditor.tsx";
 import { ErrorLine } from "./rowParts.tsx";

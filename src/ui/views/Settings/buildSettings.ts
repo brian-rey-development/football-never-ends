@@ -2,12 +2,12 @@ import fastDeepEqual from "fast-deep-equal";
 import type { Settings } from "../../../common/settingsTypes.ts";
 import { helpers } from "../../util/helpers.ts";
 import { settings } from "./settings.tsx";
+import { encodeDecodeFunctions } from "./encodeDecode.ts";
 import {
-	encodeDecodeFunctions,
 	SPECIAL_STATE_BOOLEANS,
+	type SettingDef,
 	type State,
-} from "./SettingsForm.tsx";
-import type { SettingDef } from "./types.ts";
+} from "./types.ts";
 
 type BuildArgs = {
 	state: State;

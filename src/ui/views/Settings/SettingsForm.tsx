@@ -1,14 +1,13 @@
 import { useState, type SubmitEvent, useEffect } from "react";
 import { Button, Cluster, SaveBar, SearchField, Split, Stack } from "@fne/ui";
-import { copy, fill } from "../../copy.ts";
-import { helpers } from "../../util/helpers.ts";
+import { copy } from "../../copy.ts";
 import { showNotification } from "../../util/showNotification.ts";
 import { localActions } from "../../util/local.ts";
 import { settings } from "./settings.tsx";
-import type { Key, Values } from "./types.ts";
+import type { Key } from "./types.ts";
 import type { Settings } from "../../../common/settingsTypes.ts";
 import SettingsFormOptions from "./SettingsFormOptions.tsx";
-import categories from "./categories.tsx";
+import { getVisibleCategories } from "./rules.ts";
 import useSettingsFormState from "./useSettingsFormState.ts";
 import { buildSettings } from "./buildSettings.ts";
 import { filterSettingsByText } from "./settingsSearch.ts";
@@ -16,104 +15,6 @@ import { useGodModeToggle } from "./useGodModeToggle.ts";
 import { useNumPlayoffTeams } from "./useNumPlayoffTeams.ts";
 
 const T = copy.settings.form;
-
-export const encodeDecodeFunctions = {
-	bool: {
-		stringify: String,
-		parse: (value: string) => value === "true",
-	},
-	custom: {},
-	float: {
-		stringify: String,
-		parse: (value: string) => {
-			const parsed = helpers.localeParseFloat(value);
-			if (Number.isNaN(parsed)) {
-				throw new Error(fill(T.invalidNumber, { value }));
-			}
-			return parsed;
-		},
-	},
-	float1000: {
-		stringify: (value: number) => String(value / 1000),
-		parse: (value: string) => {
-			const parsed = helpers.localeParseFloat(value) * 1000;
-			if (Number.isNaN(parsed)) {
-				throw new Error(fill(T.invalidNumber, { value }));
-			}
-			return parsed;
-		},
-	},
-	floatOrNull: {
-		stringify: (value: number | null) => (value === null ? "" : String(value)),
-		parse: (value: string) => {
-			if (value === "") {
-				return null;
-			}
-
-			const parsed = helpers.localeParseFloat(value);
-			if (Number.isNaN(parsed)) {
-				throw new Error(fill(T.invalidNumber, { value }));
-			}
-			return parsed;
-		},
-	},
-	int: {
-		stringify: String,
-		parse: (value: string) => {
-			const parsed = Number.parseInt(value);
-			if (Number.isNaN(parsed)) {
-				throw new Error(fill(T.invalidInteger, { value }));
-			}
-			return parsed;
-		},
-	},
-	intOrNull: {
-		stringify: (value: number | null) => (value === null ? "" : String(value)),
-		parse: (value: string) => {
-			if (value === "") {
-				return null;
-			}
-
-			const parsed = Number.parseInt(value);
-			if (Number.isNaN(parsed)) {
-				throw new Error(fill(T.invalidInteger, { value }));
-			}
-			return parsed;
-		},
-	},
-	string: {},
-	jsonString: {
-		stringify: (value: unknown) => JSON.stringify(value),
-		parse: (value: string) => JSON.parse(value),
-	},
-	rangePercent: {
-		stringify: String,
-		parse: (value: string) => {
-			const parsed = helpers.localeParseFloat(value);
-			if (Number.isNaN(parsed)) {
-				throw new Error(fill(T.invalidNumber, { value }));
-			}
-			return parsed;
-		},
-	},
-	floatValuesOrCustom: {
-		stringify: (value: number, values: Values) => {
-			const stringValue = String(value);
-			return JSON.stringify([
-				values.every(({ key }) => key !== stringValue),
-				stringValue,
-			]);
-		},
-		parse: (value: string) => {
-			const parts = JSON.parse(value);
-			const numberPart = helpers.localeParseFloat(parts[1]);
-			if (Number.isNaN(numberPart)) {
-				throw new Error(fill(T.invalidNumber, { value: numberPart }));
-			}
-			return numberPart;
-		},
-	},
-};
 
 const showError = (text: string) => {
 	showNotification({ type: "error", text, persistent: true });
@@ -141,72 +42,6 @@ const submitSettings = async ({
 		showError(error.message);
 	}
 };
-
-export const settingNeedsGodMode = (
-	godModeRequired?: "always" | "existingLeagueOnly",
-	newLeague?: boolean,
-) => {
-	return !!godModeRequired && (!newLeague || godModeRequired === "always");
-};
-
-export const settingIsEnabled = (
-	godMode: boolean,
-	newLeague: boolean | undefined,
-	godModeRequired?: "always" | "existingLeagueOnly",
-) => {
-	return godMode || !settingNeedsGodMode(godModeRequired, newLeague);
-};
-
-export const getVisibleCategories = ({
-	godMode,
-	filteredSettings,
-	newLeague,
-	showGodModeSettings,
-}: {
-	godMode: boolean;
-	filteredSettings: typeof settings;
-	newLeague: boolean | undefined;
-	showGodModeSettings: boolean;
-}) => {
-	const visibleCategories = [];
-
-	const groupedSettings = Object.groupBy(
-		filteredSettings,
-		(row) => row.category,
-	);
-
-	for (const category of categories) {
-		if (!groupedSettings[category.name]) {
-			continue;
-		}
-
-		const catSettings = groupedSettings[category.name]!.filter((option) => {
-			return (
-				(showGodModeSettings ||
-					settingIsEnabled(godMode, newLeague, option.godModeRequired)) &&
-				!option.hidden
-			);
-		});
-
-		if (catSettings.length === 0) {
-			continue;
-		}
-
-		visibleCategories.push({
-			...category,
-			settings: catSettings,
-		});
-	}
-
-	return visibleCategories;
-};
-
-export {
-	SPECIAL_STATE_ALL,
-	SPECIAL_STATE_BOOLEANS,
-	SPECIAL_STATE_OTHERS,
-	type State,
-} from "./types.ts";
 
 type ToolbarProps = {
 	filterText: string;

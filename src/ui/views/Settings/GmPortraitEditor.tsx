@@ -1,6 +1,6 @@
 import { Avatar } from "../../components/domain/avatar/Avatar.tsx";
 import { newFaceSeed } from "../../../common/userGm.ts";
-import type { State } from "./SettingsForm.tsx";
+import type { State } from "./types.ts";
 import { Button, Cluster } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import type { PersonSex } from "../../util/flatFace/engine.ts";

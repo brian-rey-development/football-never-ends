@@ -5,7 +5,7 @@ import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { showNotification } from "../../util/showNotification.ts";
 import { toWorker } from "../../util/toWorker.ts";
-import { godModeRequiredMessage } from "./SettingsFormOptions.tsx";
+import { godModeRequiredMessage } from "./godModeMessage.ts";
 import {
 	CollegesEditor,
 	FlagEditor,

@@ -12,14 +12,18 @@ import {
 import { copy } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { settingLabel } from "./model.ts";
-import {
-	godModeRequiredMessage,
-	INPUT_MODES,
-	inputStyle,
-} from "./SettingsFormOptions.tsx";
+import { godModeRequiredMessage } from "./godModeMessage.ts";
 import type { Decoration, FieldType, SettingDef, Values } from "./types.ts";
 import { BoxScoresEditor } from "./BoxScoresEditor.tsx";
 import type { SettingsDraft } from "./useSettingsDraft.ts";
+
+const INPUT_MODES: Partial<Record<FieldType, "decimal" | "numeric">> = {
+	float: "decimal",
+	float1000: "decimal",
+	floatOrNull: "decimal",
+	int: "numeric",
+	intOrNull: "numeric",
+};
 
 const PERCENT_PER_UNIT = 100;
 const RANGE_STEP = 0.05;
@@ -213,7 +217,6 @@ const LegacyControl = ({
 			handleChange: draft.handleChange,
 			handleChangeRaw: draft.handleChangeRaw,
 			id,
-			inputStyle,
 			state: draft.state,
 		})}
 	</ControlBlock>

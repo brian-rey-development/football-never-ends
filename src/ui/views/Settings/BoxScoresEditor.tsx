@@ -7,7 +7,7 @@ import {
 	ValueField,
 } from "@fne/ui";
 import { copy } from "../../copy.ts";
-import type { State } from "./SettingsForm.tsx";
+import type { State } from "./types.ts";
 import type { ControlDraft } from "./SettingControl.tsx";
 
 const TEXT = copy.settings.boxScores;

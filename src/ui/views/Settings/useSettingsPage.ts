@@ -4,7 +4,7 @@ import { copy } from "../../copy.ts";
 import { showNotification } from "../../util/showNotification.ts";
 import { buildSettings } from "./buildSettings.ts";
 import { settings } from "./settings.tsx";
-import { settingIsEnabled } from "./SettingsForm.tsx";
+import { settingIsEnabled } from "./rules.ts";
 import { filterSettingsByText, hasSearchText } from "./settingsSearch.ts";
 import type { SettingDef } from "./types.ts";
 import { useGodModeToggle } from "./useGodModeToggle.ts";

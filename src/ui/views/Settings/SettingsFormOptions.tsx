@@ -2,42 +2,17 @@ import { Sheet, TextButton } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { SettingEntry } from "./SettingRow.tsx";
 import { CategorySection } from "./SettingsSection.tsx";
-import {
-	getVisibleCategories,
-	settingIsEnabled,
-	type State,
-} from "./SettingsForm.tsx";
+import { getVisibleCategories, settingIsEnabled } from "./rules.ts";
 import type { NumPlayoffTeamsInfo } from "./useNumPlayoffTeams.ts";
 import type {
-	FieldType,
 	HandleChange,
 	HandleChangeRaw,
 	Key,
 	SettingDef,
+	State,
 } from "./types.ts";
 
 const T = copy.settings.form;
-
-export const godModeRequiredMessage = (
-	godModeRequired?: "always" | "existingLeagueOnly",
-) => {
-	if (godModeRequired === "existingLeagueOnly") {
-		return T.godModeRequiredNewLeague;
-	}
-	return T.godModeRequired;
-};
-
-export const inputStyle = {
-	maxWidth: 150,
-};
-
-export const INPUT_MODES: Partial<Record<FieldType, "decimal" | "numeric">> = {
-	float: "decimal",
-	float1000: "decimal",
-	floatOrNull: "decimal",
-	int: "numeric",
-	intOrNull: "numeric",
-};
 
 type FormProps = {
 	disabled: boolean;

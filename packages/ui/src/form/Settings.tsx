@@ -27,50 +27,54 @@ type SideNavProps<T extends string> = {
 	children?: ReactNode;
 };
 
-const SideNavButton = <T extends string>({
-	item,
-	selected,
-	onSelect,
-}: {
+type SideNavButtonProps<T extends string> = {
 	item: SideNavItem<T>;
 	selected: boolean;
 	onSelect: (id: T) => void;
-}) => (
+};
+
+const SideNavButton = <T extends string>(props: SideNavButtonProps<T>) => (
 	<li>
 		<button
 			type="button"
 			className="ds-settings-navitem"
-			aria-current={selected ? "page" : undefined}
-			onClick={() => onSelect(item.id)}
+			aria-current={props.selected ? "page" : undefined}
+			onClick={() => props.onSelect(props.item.id)}
 		>
-			<Icon name={item.icon} />
-			<span className="ds-settings-navname">{item.label}</span>
-			{item.end}
+			<Icon name={props.item.icon} />
+			<span className="ds-settings-navname">{props.item.label}</span>
+			{props.item.end}
 		</button>
 	</li>
+);
+
+const SideNavList = <T extends string>({
+	items,
+	selected,
+	onSelect,
+}: Pick<SideNavProps<T>, "items" | "selected" | "onSelect">) => (
+	<ul className="ds-settings-navlist">
+		{items.map((item) => (
+			<SideNavButton
+				key={item.id}
+				item={item}
+				selected={item.id === selected}
+				onSelect={onSelect}
+			/>
+		))}
+	</ul>
 );
 
 // The groups of a long form, one open at a time. Sticks beside the sheet while it scrolls
 export const SideNav = <T extends string>({
 	label,
 	search,
-	items,
-	selected,
-	onSelect,
 	children,
+	...list
 }: SideNavProps<T>) => (
 	<nav className="ds-settings-nav" aria-label={label}>
 		{search}
-		<ul className="ds-settings-navlist">
-			{items.map((item) => (
-				<SideNavButton
-					key={item.id}
-					item={item}
-					selected={item.id === selected}
-					onSelect={onSelect}
-				/>
-			))}
-		</ul>
+		<SideNavList {...list} />
 		{children}
 	</nav>
 );
@@ -84,34 +88,29 @@ export const SettingList = ({ children }: { children: ReactNode }) => (
 	<ul className="ds-settings-list">{children}</ul>
 );
 
-// One setting: its name and explanation on the left, its control on the shared right edge. A wide control takes the whole row under the name, and a locked one reads as unavailable
-export const SettingItem = ({
-	name,
-	htmlFor,
-	notes,
-	wide,
-	locked,
-	children,
-}: {
+type SettingItemProps = {
 	name: ReactNode;
 	htmlFor: string;
 	notes?: ReactNode;
 	wide?: boolean;
 	locked?: boolean;
 	children: ReactNode;
-}) => (
-	<li
-		className={clsx(
-			"ds-setting",
-			locked && "ds-setting-locked",
-			wide && "ds-setting-wide",
-		)}
-	>
+};
+
+const settingClass = ({
+	locked,
+	wide,
+}: Pick<SettingItemProps, "locked" | "wide">) =>
+	clsx("ds-setting", locked && "ds-setting-locked", wide && "ds-setting-wide");
+
+// One setting: its name and explanation on the left, its control on the shared right edge. A wide control takes the whole row under the name, and a locked one reads as unavailable
+export const SettingItem = (props: SettingItemProps) => (
+	<li className={settingClass(props)}>
 		<div className="ds-setting-text">
-			<label htmlFor={htmlFor}>{name}</label>
-			{notes}
+			<label htmlFor={props.htmlFor}>{props.name}</label>
+			{props.notes}
 		</div>
-		<div className="ds-setting-control">{children}</div>
+		<div className="ds-setting-control">{props.children}</div>
 	</li>
 );
 
@@ -150,16 +149,14 @@ export const ControlBlock = ({ children }: { children: ReactNode }) => (
 	<div className="ds-setting-legacy">{children}</div>
 );
 
-// A text button that shows a longer explanation under it, for help that most visits do not need
-export const Disclosure = ({
-	closedLabel,
-	openLabel,
-	children,
-}: {
+type DisclosureProps = {
 	closedLabel: string;
 	openLabel: string;
 	children: ReactNode;
-}) => {
+};
+
+// A text button that shows a longer explanation under it, for help that most visits do not need
+export const Disclosure = (props: DisclosureProps) => {
 	const [open, setOpen] = useState(false);
 	return (
 		<>
@@ -168,9 +165,11 @@ export const Disclosure = ({
 				aria-expanded={open}
 				onClick={() => setOpen(!open)}
 			>
-				{open ? openLabel : closedLabel}
+				{open ? props.openLabel : props.closedLabel}
 			</TextButton>
-			{open ? <div className="ds-setting-help ds-sub">{children}</div> : null}
+			{open ? (
+				<div className="ds-setting-help ds-sub">{props.children}</div>
+			) : null}
 		</>
 	);
 };

@@ -1,7 +1,7 @@
 import fastDeepEqual from "fast-deep-equal";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../../common/helpers.ts";
-import type { State } from "./SettingsForm.tsx";
+import type { State } from "./types.ts";
 import type { Category, Key, SettingDef } from "./types.ts";
 
 const GROUP_IDS = [

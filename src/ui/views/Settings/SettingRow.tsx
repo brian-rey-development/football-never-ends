@@ -1,7 +1,7 @@
 import { Disclosure, Icon, SettingItem, Tag, TextButton, Text } from "@fne/ui";
 import type { ReactNode } from "react";
 import { copy, fill } from "../../copy.ts";
-import { settingIsEnabled } from "./SettingsForm.tsx";
+import { settingIsEnabled } from "./rules.ts";
 import type { SettingDef } from "./types.ts";
 import { SettingControl, type ControlDraft } from "./SettingControl.tsx";
 import { isChanged, isWide, settingKeys, settingLabel } from "./model.ts";

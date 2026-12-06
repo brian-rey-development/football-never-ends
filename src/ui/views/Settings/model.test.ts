@@ -1,6 +1,6 @@
 import { assert, describe, test } from "vitest";
 import categories from "./categories.tsx";
-import type { State } from "./SettingsForm.tsx";
+import type { State } from "./types.ts";
 import type { Category, Key, SettingDef } from "./types.ts";
 import {
 	changeCount,

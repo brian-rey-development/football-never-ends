@@ -10,7 +10,7 @@ import { helpers } from "../../util/helpers.ts";
 import { getField } from "../../../common/utils.ts";
 import { showNotification } from "../../util/showNotification.ts";
 import { toWorker } from "../../util/toWorker.ts";
-import { godModeRequiredMessage } from "./SettingsFormOptions.tsx";
+import { godModeRequiredMessage } from "./godModeMessage.ts";
 import { downloadFile } from "../../util/downloadFile.ts";
 import { confirm } from "../../util/confirm.tsx";
 import { ImportFileButton } from "../../components/ImportFileButton.tsx";
