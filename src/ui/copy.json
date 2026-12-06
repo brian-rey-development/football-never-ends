@@ -7827,6 +7827,13 @@
 		"all": "All",
 		"none": "None",
 		"persistentStorage": "Persistent storage",
+		"panels": {
+			"appearance": "Appearance"
+		},
+		"status": {
+			"clean": "No unsaved changes",
+			"dirty": "You have unsaved changes"
+		},
 		"save": "Save global settings",
 		"updated": "Settings successfully updated.",
 		"storage": {
