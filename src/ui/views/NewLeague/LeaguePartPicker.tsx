@@ -1,3 +1,11 @@
+import {
+	CheckboxGroup,
+	Cluster,
+	FieldGroup,
+	Stack,
+	Text,
+	TextButton,
+} from "@fne/ui";
 import type { LabeledFileStoreName } from "../../../common/storeDefs.ts";
 import { copy } from "../../copy.ts";
 
@@ -8,6 +16,13 @@ const leagueParts: Record<
 > = copy.leagueParts;
 
 const leaguePartDescriptions: Record<string, string> = leagueParts;
+
+const sortedKeys = (allKeys: string[]) => {
+	const known = Object.keys(leaguePartDescriptions).filter((key) =>
+		allKeys.includes(key),
+	);
+	return [...known, ...allKeys.filter((key) => !known.includes(key))];
+};
 
 const LeaguePartPicker = ({
 	allKeys,
@@ -22,67 +37,31 @@ const LeaguePartPicker = ({
 		return null;
 	}
 
-	const keysSorted = Object.keys(leaguePartDescriptions).filter((key) =>
-		allKeys.includes(key),
-	);
-	keysSorted.push(...allKeys.filter((key) => !keysSorted.includes(key)));
-
 	return (
-		<div
-			className="mb-3"
-			role="group"
-			aria-labelledby="league-part-picker-label"
-		>
-			<div className="form-label" id="league-part-picker-label">
-				{copy.leaguePartPicker.useFrom}
-			</div>
-
-			{keysSorted.map((key) => (
-				<div key={key} className="form-check">
-					<label className="form-check-label">
-						<input
-							className="form-check-input"
-							onChange={() => {
-								if (keptKeys.includes(key)) {
-									setKeptKeys(keptKeys.filter((key2) => key2 !== key));
-								} else {
-									setKeptKeys([...keptKeys, key]);
-								}
-							}}
-							type="checkbox"
-							checked={keptKeys.includes(key)}
-						/>
-						{leaguePartDescriptions[key] ?? key}
-					</label>
-				</div>
-			))}
-
-			<div className="mt-1">
-				<button
-					className="btn btn-link p-0"
-					onClick={(event) => {
-						event.preventDefault();
-						setKeptKeys([...allKeys]);
-					}}
-				>
-					{copy.leaguePartPicker.all}
-				</button>{" "}
-				|{" "}
-				<button
-					className="btn btn-link p-0"
-					onClick={(event) => {
-						event.preventDefault();
-						setKeptKeys([]);
-					}}
-				>
-					{copy.leaguePartPicker.none}
-				</button>
-			</div>
-
-			<p className="alert alert-warning my-3">
-				{copy.leaguePartPicker.warning}
-			</p>
-		</div>
+		<FieldGroup label={copy.leaguePartPicker.useFrom}>
+			<Stack gap="sm">
+				<CheckboxGroup
+					label={copy.leaguePartPicker.useFrom}
+					options={sortedKeys(allKeys).map((key) => ({
+						id: key,
+						label: leaguePartDescriptions[key] ?? key,
+					}))}
+					value={keptKeys}
+					onChange={setKeptKeys}
+				/>
+				<Cluster gap="md">
+					<TextButton onClick={() => setKeptKeys([...allKeys])}>
+						{copy.leaguePartPicker.all}
+					</TextButton>
+					<TextButton onClick={() => setKeptKeys([])}>
+						{copy.leaguePartPicker.none}
+					</TextButton>
+				</Cluster>
+				<Text tone="alert" as="p">
+					{copy.leaguePartPicker.warning}
+				</Text>
+			</Stack>
+		</FieldGroup>
 	);
 };
 

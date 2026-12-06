@@ -1,6 +1,13 @@
 import type { Dispatch } from "react";
-import clsx from "clsx";
-import { TeamMark } from "@fne/ui";
+import {
+	Button,
+	Cluster,
+	FormField,
+	Grow,
+	InputGroup,
+	Select,
+	TeamMark,
+} from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { PopText } from "../../components/PopText.tsx";
 import { choice } from "../../../common/random.ts";
@@ -54,17 +61,15 @@ const RandomTeamButton = ({
 	disabled,
 	dispatch,
 }: Pick<TeamPickerProps, "displayedTeams" | "disabled" | "dispatch">) => (
-	<button
-		className="btn btn-light-bordered"
+	<Button
 		disabled={disabled}
-		type="button"
 		onClick={() => {
 			const t = choice(displayedTeams);
 			dispatch({ type: "setTid", tid: t.tid });
 		}}
 	>
 		{copy.exhibition.random}
-	</button>
+	</Button>
 );
 
 const TeamSelect = ({
@@ -76,43 +81,52 @@ const TeamSelect = ({
 	dispatch,
 	setCurrentScreen,
 }: TeamPickerProps) => (
-	<div className="input-group mb-1">
-		<select
+	<InputGroup>
+		<Select
 			id="new-league-team"
-			className="form-select"
 			disabled={disabled}
 			value={tid}
-			onChange={(event) => {
+			onChange={(event) =>
 				dispatch({
 					type: "setTid",
 					tid: Number.parseInt(event.target.value),
-				});
-			}}
+				})
+			}
 		>
 			<TeamOptions
 				teams={displayedTeams}
 				showLoadingIndicator={showLoadingIndicator}
 			/>
-		</select>
+		</Select>
 		{canEditTeams ? (
-			<button
-				className="btn btn-light-bordered"
-				disabled={disabled}
-				type="button"
-				onClick={() => {
-					setCurrentScreen("teams");
-				}}
-			>
+			<Button disabled={disabled} onClick={() => setCurrentScreen("teams")}>
 				{copy.newLeague.editTeams}
-			</button>
+			</Button>
 		) : null}
 		<RandomTeamButton
 			displayedTeams={displayedTeams}
 			disabled={disabled}
 			dispatch={dispatch}
 		/>
-	</div>
+	</InputGroup>
 );
+
+const Population = ({
+	equalizeRegions,
+	tid,
+	displayedTeams,
+}: Pick<TeamPickerProps, "tid" | "displayedTeams"> & {
+	equalizeRegions: boolean;
+}) =>
+	equalizeRegions ? (
+		copy.newLeague.populationEqual
+	) : (
+		<PopText
+			tid={tid}
+			teams={displayedTeams}
+			numActiveTeams={displayedTeams.length}
+		/>
+	);
 
 export const TeamPicker = ({
 	equalizeRegions,
@@ -121,27 +135,23 @@ export const TeamPicker = ({
 	const { tid, displayedTeams } = pickerProps;
 
 	return (
-		<div className="mb-3">
-			<label htmlFor="new-league-team" className={clsx("form-label", false)}>
-				{copy.newLeague.pickTeam}
-			</label>
-
-			<div className="ds-team-pick">
-				<PickedTeamMark team={displayedTeams.find((t) => t.tid === tid)} />
-				<TeamSelect {...pickerProps} />
-			</div>
-			{!equalizeRegions ? (
-				<PopText
-					className="text-body-secondary"
+		<FormField
+			label={copy.newLeague.pickTeam}
+			htmlFor="new-league-team"
+			hint={
+				<Population
+					equalizeRegions={equalizeRegions}
 					tid={tid}
-					teams={displayedTeams}
-					numActiveTeams={displayedTeams.length}
+					displayedTeams={displayedTeams}
 				/>
-			) : (
-				<span className="text-body-secondary">
-					{copy.newLeague.populationEqual}
-				</span>
-			)}
-		</div>
+			}
+		>
+			<Cluster gap="sm">
+				<PickedTeamMark team={displayedTeams.find((t) => t.tid === tid)} />
+				<Grow>
+					<TeamSelect {...pickerProps} />
+				</Grow>
+			</Cluster>
+		</FormField>
 	);
 };

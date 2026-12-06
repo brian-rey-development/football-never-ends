@@ -1,8 +1,6 @@
 import type { Dispatch } from "react";
-import { OverlayTrigger, Popover } from "react-bootstrap";
+import { Button, Cluster, Popover, ProgressBar, Stack, Text } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
-import { ActionButton } from "../../components/ActionButton.tsx";
-import { ProgressBarText } from "../../components/ProgressBarText.tsx";
 import { useLocal } from "../../util/local.ts";
 import type { Screen } from "./animation.ts";
 import type { Action } from "./newLeagueReducer.ts";
@@ -18,57 +16,17 @@ export const CreateButtons = ({
 	createLeagueText: string;
 	setCurrentScreen: (screen: Screen) => void;
 }) => (
-	<div className="mt-3 d-flex flex-wrap gap-2">
-		<ActionButton
-			size="lg"
-			type="submit"
+	<Cluster gap="sm">
+		<Button variant="primary" type="submit" disabled={creating || disabled}>
+			{creating ? copy.newLeague.creating : createLeagueText}
+		</Button>
+		<Button
 			disabled={creating || disabled}
-			processing={creating}
-		>
-			{createLeagueText}
-		</ActionButton>
-
-		<button
-			className="btn btn-lg btn-secondary"
-			type="button"
-			disabled={creating || disabled}
-			onClick={() => {
-				setCurrentScreen("settings");
-			}}
+			onClick={() => setCurrentScreen("settings")}
 		>
 			{copy.newLeague.editSettings}
-		</button>
-	</div>
-);
-
-const CustomizedSettingsPopover = ({
-	names,
-	creating,
-	dispatch,
-}: {
-	names: string[];
-	creating: boolean;
-	dispatch: Dispatch<Action>;
-}) => (
-	<Popover>
-		<Popover.Body>
-			<ul className="ps-3">
-				{names.map((name) => (
-					<li key={name}>{name}</li>
-				))}
-			</ul>
-			<button
-				type="button"
-				className="btn btn-danger"
-				disabled={creating}
-				onClick={() => {
-					dispatch({ type: "resetCustomizedSettings" });
-				}}
-			>
-				{copy.newLeague.resetAll}
-			</button>
-		</Popover.Body>
-	</Popover>
+		</Button>
+	</Cluster>
 );
 
 export const CustomizedSettingsLink = ({
@@ -85,29 +43,29 @@ export const CustomizedSettingsLink = ({
 	}
 
 	return (
-		<div className="mt-3">
-			<OverlayTrigger
-				trigger="click"
-				placement="auto"
-				rootClose
-				overlay={
-					<CustomizedSettingsPopover
-						names={names}
-						creating={creating}
-						dispatch={dispatch}
-					/>
-				}
-			>
-				<button type="button" className="btn btn-link p-0 border-0">
-					{fill(
-						names.length === 1
-							? copy.newLeague.customizedOne
-							: copy.newLeague.customizedMany,
-						{ count: names.length },
-					)}
-				</button>
-			</OverlayTrigger>
-		</div>
+		<Popover
+			label={copy.newLeague.customizedLabel}
+			trigger={fill(
+				names.length === 1
+					? copy.newLeague.customizedOne
+					: copy.newLeague.customizedMany,
+				{ count: names.length },
+			)}
+		>
+			<Stack gap="sm">
+				{names.map((name) => (
+					<span key={name}>{name}</span>
+				))}
+				<Cluster>
+					<Button
+						disabled={creating}
+						onClick={() => dispatch({ type: "resetCustomizedSettings" })}
+					>
+						{copy.newLeague.resetAll}
+					</Button>
+				</Cluster>
+			</Stack>
+		</Popover>
 	);
 };
 
@@ -133,12 +91,15 @@ export const CreationProgress = ({
 		return null;
 	}
 
+	const status = leagueCreation?.status ?? copy.newLeague.creating;
 	return (
-		<div className="mt-3">
-			<ProgressBarText
-				text={leagueCreation?.status ?? ""}
+		<Stack gap="xs">
+			<ProgressBar
+				label={status}
 				percent={leagueCreationPercent?.percent ?? 0}
+				active
 			/>
-		</div>
+			<Text tone="sub">{status}</Text>
+		</Stack>
 	);
 };

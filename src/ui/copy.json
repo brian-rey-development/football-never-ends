@@ -9198,7 +9198,13 @@
 		"default": "Default",
 		"uploadFile": "Upload league file",
 		"enterUrl": "Enter league file URL",
-		"fileHelp": "League files can contain teams, players, settings, and other data. You can create a league file by going to Tools > Export within a league."
+		"fileHelp": "League files can contain teams, players, settings, and other data. You can create a league file by going to Tools > Export within a league.",
+		"panels": {
+			"league": "League"
+		},
+		"creating": "Creating league...",
+		"customizedLabel": "Customized settings",
+		"startFromLabel": "Start from"
 	},
 	"teamForm": {
 		"region": "Region",
@@ -9291,8 +9297,6 @@
 	},
 	"customizeTeams": {
 		"topPlayer": "{{name}} - {{ovr}} ovr, {{pot}} pot",
-		"moveUp": "Move up",
-		"moveDown": "Move down",
 		"addTeam": "Add team",
 		"addDivision": "Add division",
 		"addConference": "Add conference",
@@ -9301,7 +9305,18 @@
 		"default": "Default",
 		"randomize": "Randomize...",
 		"minTeams": "Your league must have at least 2 teams in it.",
-		"teamsSuffix": "teams"
+		"teamCount": "{{n}} teams",
+		"teamCountOne": "1 team",
+		"status": "{{n}} teams in {{confs}} conferences",
+		"moveUpNamed": "Move {{name}} up",
+		"moveDownNamed": "Move {{name}} down",
+		"renameNamed": "Rename {{name}}",
+		"deleteNamed": "Delete {{name}}",
+		"editNamed": "Edit {{name}}",
+		"topPlayersOf": "Top players of {{name}}",
+		"duplicateAbbrev": "Used by more than one team",
+		"saveTeams": "Save teams",
+		"resetLabel": "Reset teams"
 	},
 	"randomizeTeams": {
 		"confs": "# confs",
@@ -9353,7 +9368,9 @@
 		"populationName": "Population",
 		"capacityName": "Stadium capacity",
 		"mustBeNumber": "{{field}} must be a number.",
-		"mustBeNumbers": "{{first}} and {{second}} must be numbers."
+		"mustBeNumbers": "{{first}} and {{second}} must be numbers.",
+		"sourceLabel": "Where the team comes from",
+		"leagueLabel": "League"
 	},
 	"dangerZone": {
 		"title": "Danger zone",
