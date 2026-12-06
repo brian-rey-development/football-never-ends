@@ -13,7 +13,6 @@
 		"src/ui/components/DataTable/Controls.tsx",
 		"src/ui/components/DataTable/Header.tsx",
 		"src/ui/components/DropdownLinks.tsx",
-		"src/ui/components/HelpPopover.tsx",
 		"src/ui/components/InjuryIcon.tsx",
 		"src/ui/components/JerseyNumber.tsx",
 		"src/ui/components/PlayMenu.tsx",
