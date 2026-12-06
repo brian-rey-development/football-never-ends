@@ -13,6 +13,7 @@ import {
 } from "@uiw/color-convert";
 import Swatch, { type SwatchPresetColor } from "@uiw/react-color-swatch";
 import { useEffect } from "react";
+import { Button } from "@fne/ui";
 import { copy } from "../../copy.ts";
 
 // Similar to https://github.com/uiwjs/react-color/blob/632d4e9201e26b42ee7d5bfeda407144e9a6e2f3/packages/color-sketch/src/index.tsx but with EyeDropper added
@@ -59,9 +60,9 @@ const EyeDropperButton = ({
 	);
 
 	return (
-		<button
-			className="btn pt-0 ps-2 pe-1"
-			type="button"
+		<Button
+			variant="quiet"
+			aria-label={copy.colorPicker.eyedropper}
 			onClick={async () => {
 				const eyeDropper = new window.EyeDropper!();
 				try {
@@ -73,7 +74,7 @@ const EyeDropperButton = ({
 			}}
 		>
 			{eyedropperIcon}
-		</button>
+		</Button>
 	);
 };
 
@@ -96,6 +97,9 @@ const PRESET_COLORS = [
 	"#A0A0A0",
 	"#FFFFFF",
 ];
+
+// Sized so the 16 preset swatches, 25px each with their gap, fill two even rows
+const SKETCH_WIDTH = 200;
 
 interface SketchProps extends Omit<
 	React.HTMLAttributes<HTMLDivElement>,
@@ -129,7 +133,7 @@ export const Sketch = (props: SketchProps) => {
 		prefixCls = "w-color-sketch",
 		className,
 		onChange,
-		width = 218,
+		width = SKETCH_WIDTH,
 		color,
 		style,
 		ref,
@@ -164,21 +168,14 @@ export const Sketch = (props: SketchProps) => {
 	const handleSaturationChange = (newColor: HsvaColor) =>
 		handleChange({ ...hsva, ...newColor, a: hsva.a });
 	const styleMain = {
-		"--sketch-background": "rgb(255, 255, 255)",
-		"--sketch-box-shadow":
-			"rgb(0 0 0 / 15%) 0px 0px 0px 1px, rgb(0 0 0 / 15%) 0px 8px 16px",
 		"--sketch-swatch-box-shadow": "rgb(0 0 0 / 15%) 0px 0px 0px 1px inset",
-		"--sketch-swatch-border-top": "1px solid rgb(238, 238, 238)",
-		background: "var(--sketch-background)",
-		borderRadius: 4,
-		boxShadow: "var(--sketch-box-shadow)",
+		"--sketch-swatch-border-top": "var(--stroke-hairline) solid var(--line)",
 		width,
 		...style,
 	} as CSSProperties;
 	const styleSwatch = {
 		borderTop: "var(--sketch-swatch-border-top)",
 		paddingTop: 10,
-		paddingLeft: 10,
 	} as CSSProperties;
 	const styleSwatchRect = {
 		marginRight: 10,
@@ -193,7 +190,7 @@ export const Sketch = (props: SketchProps) => {
 			ref={ref}
 			style={styleMain}
 		>
-			<div style={{ padding: "10px 10px 8px" }}>
+			<div style={{ paddingBottom: 8 }}>
 				<Saturation
 					hsva={hsva}
 					style={{ width: "auto", height: 150 }}
@@ -214,7 +211,7 @@ export const Sketch = (props: SketchProps) => {
 					</div>
 				</div>
 			</div>
-			<div style={{ display: "flex", margin: "0 10px 3px 10px" }}>
+			<div style={{ display: "flex", alignItems: "center", marginBottom: 3 }}>
 				<EditableInput
 					label={copy.colorPicker.hex}
 					value={hsvaToHex(hsva).replace(/^#/, "").toLocaleUpperCase()}

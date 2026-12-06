@@ -7920,7 +7920,9 @@
 		"openInNewWindow": "Open in new window"
 	},
 	"colorPicker": {
-		"hex": "Hex"
+		"hex": "Hex",
+		"pick": "Pick a color",
+		"eyedropper": "Pick a color from the screen"
 	},
 	"dataTable": {
 		"controls": {
