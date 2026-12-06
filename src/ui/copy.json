@@ -9538,8 +9538,10 @@
 	"godMode": {
 		"title": "God mode",
 		"details": "Edit anything in the league. Using it marks the league as God mode",
-		"intro": "God mode is a collection of powerful customization features that give you more control over your league. These features show up in the UI in {{purple}}.",
-		"purple": "purple",
+		"intro": "God mode is a collection of powerful customization features that give you more control over your league. These features show up in the UI in purple.",
+		"status": "Status",
+		"enabled": "Enabled",
+		"disabled": "Disabled",
 		"achievementsWarning": "If you enable God mode within a league, you will not get credit for any {{link}}. This persists even if you disable God mode. You can only get achievements in a league where God mode has never been enabled.",
 		"achievementsLink": "achievements",
 		"enable": "Enable God mode",
