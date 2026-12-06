@@ -2656,12 +2656,13 @@
 		"empty": "Watch a player from a profile or menu to list them here"
 	},
 	"colleges": {
-		"pageTitles": {
-			"college": "Colleges",
-			"country": "Countries",
-			"draftPosition": "Best Player at Every Pick",
-			"jerseyNumbers": "Jersey Numbers"
+		"descriptions": {
+			"college": "Colleges ranked by what their pro players produced",
+			"country": "Countries ranked by what their pro players produced",
+			"draftPosition": "The best player ever drafted at each pick",
+			"jerseyNumbers": "Jersey numbers ranked by what their wearers produced"
 		},
+		"rankedBy": "Ranked by",
 		"titles": {
 			"college": "Colleges",
 			"country": "Countries",
