@@ -83,5 +83,7 @@ export * from "./identity/Scoreboard.tsx";
 export * from "./identity/SheetHead.tsx";
 export * from "./identity/ScoreboardRow.tsx";
 export * from "./identity/TeamMark.tsx";
+export * from "./identity/TeamGrid.tsx";
+export * from "./identity/TeamHero.tsx";
 export * from "./layout/Deal.tsx";
 export * from "./controls/CellControls.tsx";

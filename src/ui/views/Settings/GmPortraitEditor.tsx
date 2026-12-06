@@ -13,7 +13,7 @@ type Props = {
 };
 
 // The user's portrait with a button that draws another, the way the other GMs' faces are drawn
-export const GmPortraitEditor = ({ disabled, onChange, ...face }: Props) => (
+const GmPortraitEditor = ({ disabled, onChange, ...face }: Props) => (
 	<Cluster gap="md">
 		<Avatar kind="user" {...face} frame="lg" />
 		<Button disabled={disabled} onClick={() => onChange(newFaceSeed())}>

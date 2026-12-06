@@ -1,6 +1,14 @@
 import { Activity, useCallback, useState, type CSSProperties } from "react";
 import { m } from "framer-motion";
-import { Grid, Panel, Stack, Text } from "@fne/ui";
+import {
+	Cluster,
+	Divider,
+	FormGrid,
+	Panel,
+	SectionHeading,
+	Stack,
+	Text,
+} from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { richText } from "../../util/richText.tsx";
 import { GmFields, type GmDraft } from "./GmFields.tsx";
@@ -10,95 +18,13 @@ import {
 	CreationProgress,
 	CustomizedSettingsLink,
 } from "./CreateActions.tsx";
-import {
-	DifficultyField,
-	LeagueNameField,
-	StartingSeasonField,
-} from "./LeagueFields.tsx";
-import { StartFromCard } from "./StartFromCard.tsx";
-import { TeamPicker } from "./TeamPicker.tsx";
+import { DifficultyField, NameAndSeason } from "./LeagueFields.tsx";
+import { StartFrom } from "./StartFrom.tsx";
+import { TeamSection, TeamSectionActions } from "./TeamSection.tsx";
 import { handleNewLeagueFile } from "./handleLeagueFile.ts";
 import type { NewLeagueState } from "./useNewLeagueState.ts";
 
 export type MainScreenProps = NewLeagueState;
-
-const LeagueIdentityFields = ({
-	state,
-	dispatch,
-	startingSeason,
-	setStartingSeason,
-	disableWhileLoadingLeagueFile,
-}: Pick<
-	MainScreenProps,
-	| "state"
-	| "dispatch"
-	| "startingSeason"
-	| "setStartingSeason"
-	| "disableWhileLoadingLeagueFile"
->) => {
-	const setGm = useCallback(
-		(gm: Partial<GmDraft>) => dispatch({ type: "setGm", gm }),
-		[dispatch],
-	);
-
-	return (
-		<>
-			<LeagueNameField name={state.name} dispatch={dispatch} />
-
-			{state.customize === "default" ? (
-				<StartingSeasonField
-					startingSeason={startingSeason}
-					setStartingSeason={setStartingSeason}
-				/>
-			) : null}
-
-			<GmFields
-				gm={state.gm}
-				disabled={disableWhileLoadingLeagueFile}
-				onChange={setGm}
-			/>
-		</>
-	);
-};
-
-const LeagueActions = ({
-	state,
-	dispatch,
-	setCurrentScreen,
-	createLeagueText,
-	customizedSettingNames,
-	disableWhileLoadingLeagueFile,
-	leagueCreationID,
-}: Pick<
-	MainScreenProps,
-	| "state"
-	| "dispatch"
-	| "setCurrentScreen"
-	| "createLeagueText"
-	| "customizedSettingNames"
-	| "disableWhileLoadingLeagueFile"
-	| "leagueCreationID"
->) => (
-	<>
-		<CreateButtons
-			creating={state.creating}
-			disabled={disableWhileLoadingLeagueFile}
-			createLeagueText={createLeagueText}
-			setCurrentScreen={setCurrentScreen}
-		/>
-
-		<CustomizedSettingsLink
-			names={customizedSettingNames}
-			creating={state.creating}
-			dispatch={dispatch}
-		/>
-
-		<CreationProgress
-			hasSource={Boolean(state.file || state.url)}
-			leagueCreationID={leagueCreationID}
-		/>
-	</>
-);
 
 const ImportIntro = () => (
 	<Text tone="sub" as="div">
@@ -108,36 +34,139 @@ const ImportIntro = () => (
 	</Text>
 );
 
-const LeaguePanel = (mainProps: MainScreenProps) => {
-	const { state, dispatch, setCurrentScreen, importing } = mainProps;
+const teamProps = (main: MainScreenProps) => ({
+	tid: main.state.tid,
+	displayedTeams: main.displayedTeams,
+	confs: main.state.confs,
+	divs: main.state.divs,
+	canEditTeams: main.state.customize === "default",
+	disabled: main.disableWhileLoadingLeagueFile,
+	equalizeRegions: main.effectiveSettings.equalizeRegions,
+	dispatch: main.dispatch,
+	setCurrentScreen: main.setCurrentScreen,
+});
 
+const LeagueSection = ({
+	state,
+	dispatch,
+	startingSeason,
+	setStartingSeason,
+}: MainScreenProps) => (
+	<Stack gap="md">
+		<SectionHeading>{copy.newLeague.panels.league}</SectionHeading>
+		<NameAndSeason
+			name={state.name}
+			dispatch={dispatch}
+			startingSeason={
+				state.customize === "default" ? startingSeason : undefined
+			}
+			setStartingSeason={setStartingSeason}
+		/>
+		<DifficultyField difficulty={state.difficulty} dispatch={dispatch} />
+	</Stack>
+);
+
+const GmSection = ({
+	state,
+	dispatch,
+	disableWhileLoadingLeagueFile,
+}: MainScreenProps) => {
+	const setGm = useCallback(
+		(gm: Partial<GmDraft>) => dispatch({ type: "setGm", gm }),
+		[dispatch],
+	);
 	return (
-		<Panel
-			span={mainProps.props.type === "custom" ? 7 : 8}
-			title={copy.newLeague.panels.league}
-		>
-			<Stack gap="lg">
-				{importing ? <ImportIntro /> : null}
-				<LeagueIdentityFields {...mainProps} />
-
-				<TeamPicker
-					tid={state.tid}
-					displayedTeams={mainProps.displayedTeams}
-					canEditTeams={state.customize === "default"}
-					disabled={mainProps.disableWhileLoadingLeagueFile}
-					showLoadingIndicator={mainProps.showLoadingIndicator}
-					dispatch={dispatch}
-					setCurrentScreen={setCurrentScreen}
-					equalizeRegions={mainProps.effectiveSettings.equalizeRegions}
-				/>
-
-				<DifficultyField difficulty={state.difficulty} dispatch={dispatch} />
-
-				<LeagueActions {...mainProps} />
-			</Stack>
-		</Panel>
+		<Stack gap="md">
+			<SectionHeading>{copy.userGm.title}</SectionHeading>
+			<GmFields
+				gm={state.gm}
+				disabled={disableWhileLoadingLeagueFile}
+				onChange={setGm}
+			/>
+		</Stack>
 	);
 };
+
+const TeamHead = (main: MainScreenProps) => (
+	<Cluster spread>
+		<SectionHeading>{copy.newLeague.panels.team}</SectionHeading>
+		<Cluster gap="sm">
+			{main.showLoadingIndicator ? (
+				<Text tone="sub">{copy.exhibition.loading}</Text>
+			) : null}
+			<TeamSectionActions {...teamProps(main)} />
+		</Cluster>
+	</Cluster>
+);
+
+const StartFromSection = (main: MainScreenProps) =>
+	main.props.type === "custom" ? (
+		<>
+			<Divider />
+			<Stack gap="md">
+				<SectionHeading>{copy.newLeague.startFrom}</SectionHeading>
+				<StartFrom
+					state={main.state}
+					defaultSettings={main.props.defaultSettings}
+					dispatch={main.dispatch}
+					onLeagueFile={(output) => {
+						handleNewLeagueFile({
+							output,
+							props: main.props,
+							importing: main.importing,
+							dispatch: main.dispatch,
+						});
+					}}
+				/>
+			</Stack>
+		</>
+	) : null;
+
+// The customized settings and the creation progress sit at the left of the footer, the two buttons at its right
+const Footer = (main: MainScreenProps) => (
+	<>
+		<Divider />
+		<Cluster spread>
+			<Stack gap="xs">
+				<CustomizedSettingsLink
+					names={main.customizedSettingNames}
+					creating={main.state.creating}
+					dispatch={main.dispatch}
+				/>
+				<CreationProgress
+					hasSource={Boolean(main.state.file || main.state.url)}
+					leagueCreationID={main.leagueCreationID}
+				/>
+			</Stack>
+			<CreateButtons
+				creating={main.state.creating}
+				disabled={main.disableWhileLoadingLeagueFile}
+				createLeagueText={main.createLeagueText}
+				setCurrentScreen={main.setCurrentScreen}
+			/>
+		</Cluster>
+	</>
+);
+
+// One decision in order: the team, then the league and the GM side by side, then the source, and the action that creates it at the bottom right
+const DecisionPanel = (main: MainScreenProps) => (
+	<Panel>
+		<Stack gap="lg">
+			{main.importing ? <ImportIntro /> : null}
+			<Stack gap="md">
+				<TeamHead {...main} />
+				<TeamSection {...teamProps(main)} />
+			</Stack>
+			<Divider />
+			<FormGrid>
+				<LeagueSection {...main} />
+				<GmSection {...main} />
+			</FormGrid>
+			<StartFromSection {...main} />
+			<Footer {...main} />
+		</Stack>
+	</Panel>
+);
 
 // The main screen stays mounted (but hidden) while another screen is open, so nothing on it gets reset. It is only hidden after it finishes sliding out, hence this tracking which screen it was hidden for.
 const useMainScreenVisibility = (currentScreen: Screen) => {
@@ -156,7 +185,7 @@ const getFormStyle = (onMainScreen: boolean): CSSProperties | undefined =>
 	onMainScreen ? undefined : { position: "absolute", width: "100%" };
 
 export const MainScreen = (mainProps: MainScreenProps) => {
-	const { props, state, dispatch, currentScreen, importing } = mainProps;
+	const { currentScreen } = mainProps;
 	const { onMainScreen, mainScreenHidden, setMainScreenHiddenFor } =
 		useMainScreenVisibility(currentScreen);
 
@@ -182,20 +211,7 @@ export const MainScreen = (mainProps: MainScreenProps) => {
 				}}
 				style={getFormStyle(onMainScreen)}
 			>
-				<Grid>
-					<LeaguePanel {...mainProps} />
-
-					{props.type === "custom" ? (
-						<StartFromCard
-							state={state}
-							defaultSettings={props.defaultSettings}
-							dispatch={dispatch}
-							onLeagueFile={(output) => {
-								handleNewLeagueFile({ output, props, importing, dispatch });
-							}}
-						/>
-					) : null}
-				</Grid>
+				<DecisionPanel {...mainProps} />
 			</m.form>
 		</Activity>
 	);

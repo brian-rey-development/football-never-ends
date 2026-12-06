@@ -63,6 +63,7 @@ import {
 } from "./fixtures.ts";
 import { Forms } from "./Forms.tsx";
 import { DealParts } from "./DealParts.tsx";
+import { TeamPicking } from "./TeamPicking.tsx";
 import { ScoutingMarks } from "./ScoutingMarks.tsx";
 import { copy, fill } from "../../copy.ts";
 import { richInline } from "../../util/richText.tsx";
@@ -705,6 +706,7 @@ export const Components = () => (
 		<Strip />
 		<Odds />
 		<Sheet />
+		<TeamPicking />
 		<Identity />
 		<TextTones />
 		<Forms />

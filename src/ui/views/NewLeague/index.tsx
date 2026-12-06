@@ -1,5 +1,5 @@
 import { AnimatePresence, m } from "framer-motion";
-import { Page, PageHeader } from "@fne/ui";
+import { Page, PageHeader, teamAccentVars } from "@fne/ui";
 import type { View } from "@fne/contract";
 import { SUB_PAGE_MOTION } from "./animation.ts";
 import { MainScreen } from "./MainScreen.tsx";
@@ -10,10 +10,14 @@ const SLIDING_AREA = { position: "relative", overflowX: "clip" } as const;
 
 const NewLeague = (props: View<"newLeague">) => {
 	const newLeague = useNewLeagueState(props);
-	const { pageTitle, currentScreen } = newLeague;
+	const { pageTitle, currentScreen, displayedTeams, state } = newLeague;
+	const colors = displayedTeams.find((t) => t.tid === state.tid)?.colors;
 
 	return (
-		<Page>
+		<Page
+			narrow={currentScreen === "default"}
+			accent={teamAccentVars(colors ?? [])}
+		>
 			<PageHeader title={pageTitle} />
 			<div style={SLIDING_AREA}>
 				<MainScreen {...newLeague} />

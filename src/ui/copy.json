@@ -8698,6 +8698,23 @@
 			"prose": "Running text such as an owner's letter keeps a readable measure of about seventy characters, so a line never runs across the whole panel.",
 			"fieldPlayer": "Player",
 			"fieldSeason": "Season"
+		},
+		"teamPicking": {
+			"title": "Team picking",
+			"meta": "TeamHero above TeamGrid, the picked logo pressed",
+			"label": "Teams",
+			"conference": "Conference",
+			"division": "Division",
+			"market": "Market",
+			"marketValue": "2.9 million, 21st of 32",
+			"sections": {
+				"afc": "AFC",
+				"nfc": "NFC"
+			},
+			"groups": {
+				"east": "East",
+				"west": "West"
+			}
 		}
 	},
 	"designWorkspaces": {
@@ -9358,7 +9375,7 @@
 		"newTitle": "New league",
 		"randomTitle": "New random players league",
 		"editTeams": "Edit teams",
-		"editSettings": "Edit settings",
+		"editSettings": "Customize settings",
 		"importLeague": "Import league",
 		"createLeague": "Create league",
 		"importIntro": [
@@ -9368,23 +9385,46 @@
 		"clickHere": "click here",
 		"leagueName": "League name",
 		"pickTeam": "Pick your team",
-		"populationEqual": "Population: equal",
 		"difficulty": "Difficulty",
 		"customDifficulty": "Custom (from league file)",
 		"resetAll": "Reset all",
 		"customizedOne": "{{count}} customized setting",
 		"customizedMany": "{{count}} customized settings",
 		"startFrom": "Start from",
-		"default": "Default",
-		"uploadFile": "Upload league file",
-		"enterUrl": "Enter league file URL",
 		"fileHelp": "League files can contain teams, players, settings, and other data. You can create a league file by going to Tools > Export within a league.",
 		"panels": {
-			"league": "League"
+			"team": "Your team",
+			"league": "Your league"
 		},
 		"creating": "Creating league...",
 		"customizedLabel": "Customized settings",
-		"startFromLabel": "Start from"
+		"randomTeam": "Random team",
+		"teams": "Teams",
+		"otherTeams": "Other",
+		"facts": {
+			"conference": "Conference",
+			"division": "Division",
+			"market": {
+				"label": "Market",
+				"tip": "Metro population, ranked among the league's markets"
+			},
+			"marketValue": "{{pop}} million, {{rank}} of {{count}}",
+			"marketEqual": "Equal for every team"
+		},
+		"difficultyLevels": {
+			"easy": "Teams trade and players sign more readily, profits come easier and achievements are off",
+			"normal": "Trades, signings and profits work as they do for every other team",
+			"hard": "Teams drive harder bargains, players sign less readily and profits come harder",
+			"insane": "Teams rarely accept a trade, players resist signing and profits are scarce"
+		},
+		"sources": {
+			"newRosters": "New rosters",
+			"leagueFile": "League file"
+		},
+		"fileSource": {
+			"useUrl": "Use a URL",
+			"useFile": "Use a file"
+		}
 	},
 	"teamForm": {
 		"region": "Region",

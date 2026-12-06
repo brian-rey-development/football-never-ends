@@ -30,10 +30,6 @@ import { tendenciesSettings } from "./sections/tendencies.ts";
 import { uiSettings } from "./sections/ui.ts";
 import type { Setting, SettingSpec, Values } from "./types.ts";
 
-export const descriptions = {
-	difficulty: copy.settings.difficultyHelp,
-};
-
 type SettingText = {
 	name: string;
 	description?: string;
