@@ -53,7 +53,7 @@ export type TunedConstant = {
 	how: string;
 };
 
-const BENCH = "node --run calibrate with CALIBRATE_SEED 1 to 3, 2000 games";
+const BENCH = "pnpm bench --full, 2000 games";
 
 export const TUNING: readonly TunedConstant[] = [
 	{
