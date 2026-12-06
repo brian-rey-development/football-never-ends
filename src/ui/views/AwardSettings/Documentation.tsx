@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toWorker } from "../../util/toWorker.ts";
 import type { WorkerApi } from "@fne/contract";
 import { getCol } from "../../util/getCols.ts";
+import { Button, SectionHeading, Stack } from "@fne/ui";
 
 const D = copy.awardSettings.documentation;
 
@@ -25,12 +26,12 @@ const myGetCol = (stat: string) => {
 	}
 	if (stat === "numWon") {
 		return richInline(D.stats.numWon, {
-			code: <code className="text-black">numWon.MVP</code>,
+			code: <code>numWon.MVP</code>,
 		});
 	}
 	if (stat === "numWonConsecutive") {
 		return richInline(D.stats.numWonConsecutive, {
-			code: <code className="text-black">numWonConsecutive.MVP</code>,
+			code: <code>numWonConsecutive.MVP</code>,
 		});
 	}
 
@@ -54,6 +55,8 @@ export const FunctionDocs = () => richText(D.functionDocs);
 
 const TEXT_MAX_WIDTH = { maxWidth: 648 };
 
+const LIST_STYLE = { columnWidth: 350, listStyle: "none", padding: 0 } as const;
+
 export const Documentation = () => {
 	const [state, setState] = useState<
 		| {
@@ -68,14 +71,9 @@ export const Documentation = () => {
 		show: false,
 	});
 
-	const ulStyle = {
-		columnWidth: 350,
-	};
-
 	return (
-		<>
-			<button
-				className="btn btn-secondary mb-3"
+		<Stack>
+			<Button
 				onClick={async () => {
 					if (state.show) {
 						setState({
@@ -101,27 +99,27 @@ export const Documentation = () => {
 				}}
 			>
 				{state.show ? D.hide : D.show}
-			</button>
+			</Button>
 			{state.show ? (
 				<>
 					<div style={TEXT_MAX_WIDTH}>
 						{richText(D.intro)}
-						<h2>{D.formulasTitle}</h2>
+						<SectionHeading>{D.formulasTitle}</SectionHeading>
 						{richText(D.formulas)}
 						<FunctionDocs />
 						{richText(D.statsIntro)}
 					</div>
-					<h2>{D.availableTitle}</h2>
-					<h3>{D.allAwards}</h3>
-					<ul className="list-unstyled" style={ulStyle}>
+					<SectionHeading>{D.availableTitle}</SectionHeading>
+					<SectionHeading>{D.allAwards}</SectionHeading>
+					<ul style={LIST_STYLE}>
 						{state.variables.common.map((stat) => (
 							<li key={stat}>
 								<code>{stat}</code>: {myGetCol(stat)}
 							</li>
 						))}
 					</ul>
-					<h3>{D.normalOnly}</h3>
-					<ul className="list-unstyled" style={ulStyle}>
+					<SectionHeading>{D.normalOnly}</SectionHeading>
+					<ul style={LIST_STYLE}>
 						{state.variables.normalOnly.map((stat) => (
 							<li key={stat}>
 								<code>{stat}</code>: {myGetCol(stat)}
@@ -137,23 +135,23 @@ export const Documentation = () => {
 						})}
 					</div>
 					<div style={TEXT_MAX_WIDTH}>
-						<h3>{D.playoffSeriesOnly}</h3>
-						<ul className="list-unstyled" style={ulStyle}>
+						<SectionHeading>{D.playoffSeriesOnly}</SectionHeading>
+						<ul style={LIST_STYLE}>
 							{state.variables.playoffSeriesOnly.map((stat) => (
 								<li key={stat}>
 									<code>{stat}</code>: {myGetCol(stat)}
 								</li>
 							))}
 						</ul>
-						<h2>{D.achievementsTitle}</h2>
+						<SectionHeading>{D.achievementsTitle}</SectionHeading>
 						{richText(D.achievements, {
 							achievements: richLink(D.achievementsLink, "/achievements"),
 						})}
-						<h2>{D.elseTitle}</h2>
+						<SectionHeading>{D.elseTitle}</SectionHeading>
 						{richText(D.elseText)}
 					</div>
 				</>
 			) : null}
-		</>
+		</Stack>
 	);
 };
