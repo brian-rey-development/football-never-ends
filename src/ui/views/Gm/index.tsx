@@ -2,11 +2,9 @@ import { useState } from "react";
 import type { View } from "@fne/contract";
 import { Page, Tabs } from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
 import { Header } from "./Header.tsx";
-import { fullName } from "../../util/links.ts";
 import { Overview } from "./Overview.tsx";
 import { Relationship } from "./Relationship.tsx";
 import { Strategy } from "./Strategy.tsx";
@@ -54,7 +52,6 @@ const Gm = (props: View<"gm">) => {
 	const [tab, setTab] = useState<TabKey>("overview");
 	const { season, teamInfoCache } = useLocal(["season", "teamInfoCache"]);
 	const strategy = useGmStrategy(props.gm.eid);
-	useTitleBar({ title: fullName(props.gm), hideBar: true });
 	const colors = props.team ? teamInfoCache[props.team.tid]?.colors : undefined;
 	return (
 		<Page accent={teamAccentVars(colors ?? [])}>
