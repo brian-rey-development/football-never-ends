@@ -7,7 +7,6 @@
 		"src/ui/views/LiveGame/icons.tsx"
 	],
 	"bootstrap": [
-		"src/ui/components/ColorPicker/index.tsx",
 		"src/ui/components/Controller/LeagueNav.tsx",
 		"src/ui/components/DataTable/BulkActions.tsx",
 		"src/ui/components/DataTable/Controls.tsx",
@@ -15,10 +14,8 @@
 		"src/ui/components/DropdownLinks.tsx",
 		"src/ui/components/HelpPopover.tsx",
 		"src/ui/components/InjuryIcon.tsx",
-		"src/ui/components/JerseyNumber.tsx",
 		"src/ui/components/PlayMenu.tsx",
 		"src/ui/components/PlayPauseNext.tsx",
-		"src/ui/components/ResponsivePopover.tsx",
 		"src/ui/components/SkillsBlock.tsx",
 		"src/ui/components/contract.tsx",
 		"src/ui/views/AwardSettings/EditSettings.tsx",
