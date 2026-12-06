@@ -119,6 +119,12 @@
 		display: none;
 	}
 }
+// Tick labels under a table head, on the same width as the range bars below
+.ds-head-scale {
+	display: block;
+	width: 96px;
+	font-weight: 400;
+}
 // Meter reference
 .ds-meter-ref {
 	position: absolute;

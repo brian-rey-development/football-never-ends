@@ -1,6 +1,6 @@
 import { clamp, snapRange } from "@fne/kernel";
 import clsx from "clsx";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { rangeText } from "../text/format.ts";
 import type { Domain } from "../charts/scale.ts";
 
@@ -178,4 +178,27 @@ export const Ticks = ({
 			</span>
 		))}
 	</span>
+);
+
+// A range bar followed by its label, for a table cell where bars share one width
+export const RangeCell = ({ children }: { children: ReactNode }) => (
+	<span className="ds-cell-range">{children}</span>
+);
+
+// A column title with tick labels under it, on the same width as the range bars below
+export const ScaleHead = ({
+	label,
+	values,
+	domain,
+}: {
+	label: ReactNode;
+	values: readonly number[];
+	domain: Domain;
+}) => (
+	<>
+		{label}
+		<span className="ds-head-scale">
+			<Ticks values={values} domain={domain} />
+		</span>
+	</>
 );
