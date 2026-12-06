@@ -20,6 +20,7 @@ import loadTeams from "./loadTeams.ts";
 import play from "./play.ts";
 import type { GameResults, LoadedTeam } from "./types.ts";
 import { gameSimToBoxScore } from "./writeGameStats.ts";
+import writePlayerStats from "./writePlayerStats.ts";
 import type { Game } from "../../../common/types/game.ts";
 
 beforeAll(async () => {
@@ -37,15 +38,9 @@ const firstGameWithTeams = async () => {
 	const { gid, day, homeTid, awayTid } = game!;
 	const loaded = await loadTeams([homeTid, awayTid], {});
 	const teams: [LoadedTeam, LoadedTeam] = [loaded[homeTid]!, loaded[awayTid]!];
-	return { gid, day, teams: helpers.deepCopy(teams) };
+	const players = helpers.deepCopy(await idb.cache.players.getAll());
+	return { gid, day, players, teams: helpers.deepCopy(teams) };
 };
-
-// The game decides who gets hurt, and after it the season rolls the type and length of each injury from its own draws and marks statistical feats
-const withoutSeasonMarks = (teams: Game["teams"]) =>
-	teams.map(({ players, playerFeat, ...team }) => ({
-		...team,
-		players: players.map(({ injury, injuryAtStart, ...p }) => p),
-	}));
 
 const newlyInjured = (teams: Game["teams"]) =>
 	teams.flatMap((t) =>
@@ -57,17 +52,19 @@ const injuredInSim = (result: GameResults) =>
 		t.player.filter((p) => p.injured).map((p) => p.id),
 	);
 
+// After the game the season writes who is hurt and marks feats. Putting the players back as the day found them and writing the replayed game again redoes that from the same streams.
 test(
-	"a game played alone from its seed gives the box score the season saved",
+	"a game played alone from its seed gives the whole box score the season saved, injuries and feats included",
 	async () => {
-		const { gid, day, teams } = await firstGameWithTeams();
+		const { gid, day, players, teams } = await firstGameWithTeams();
 		await play(1, {});
 		const saved = (await idb.cache.games.get(gid))!;
 		const replayed = getGameResult({ gid, day, teams });
+		await idb.cache.players.putAll(players);
+		await writePlayerStats([replayed], {});
 		const { gameStats } = await gameSimToBoxScore(replayed, saved.att);
-		expect(withoutSeasonMarks(gameStats.teams)).toEqual(
-			withoutSeasonMarks(saved.teams),
-		);
+		expect(newlyInjured(saved.teams).length).toBeGreaterThan(0);
+		expect(gameStats.teams).toEqual(saved.teams);
 		expect(gameStats.overtimes).toBe(saved.overtimes);
 		expect(injuredInSim(replayed)).toEqual(newlyInjured(saved.teams));
 	},
