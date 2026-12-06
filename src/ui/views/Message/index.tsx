@@ -1,6 +1,5 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import type { View } from "@fne/contract";
-import { EmptyState, EntityHeader, Page, Panel } from "@fne/ui";
+import { EmptyState, EntityHeader, Page, Panel, Prose } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { SafeHtml } from "../../components/SafeHtml.tsx";
 import OwnerMoodsChart from "./OwnerMoodsChart.tsx";
@@ -9,10 +8,6 @@ import OwnerMoodsChart from "./OwnerMoodsChart.tsx";
 const MIN_MOOD_SEASONS = 3;
 
 const Message = ({ message }: View<"message">) => {
-	useTitleBar({
-		title: message?.subject ?? "Message",
-		hideBar: true,
-	});
 	if (!message) {
 		return (
 			<Page>
@@ -34,9 +29,9 @@ const Message = ({ message }: View<"message">) => {
 				]}
 			/>
 			<Panel>
-				<div className="ds-prose">
+				<Prose>
 					<SafeHtml dirty={message.text} />
-				</div>
+				</Prose>
 			</Panel>
 			{moods && moods.length >= MIN_MOOD_SEASONS ? (
 				<Panel

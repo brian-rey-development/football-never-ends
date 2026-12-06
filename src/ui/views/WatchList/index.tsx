@@ -1,5 +1,4 @@
 import { copy, fill } from "../../copy.ts";
-import { useState } from "react";
 import type { WatchedCollege, WatchedPlayer, WatchStatus } from "@fne/football";
 import type { View } from "@fne/contract";
 import {
@@ -20,7 +19,6 @@ import {
 	Text,
 } from "@fne/ui";
 import { showUndoNotification } from "../../components/UndoNotification.tsx";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import { TeamCell } from "../../components/Cells.tsx";
@@ -37,24 +35,16 @@ import {
 	type RankedColumn,
 } from "../FreeAgents/MarketTable.tsx";
 import { collegeNotice } from "./model.ts";
+import {
+	ALL_LISTS,
+	useWatchListState,
+	type WatchView,
+} from "./useWatchListState.ts";
 import { money } from "../../components/domain/money.ts";
 
 type Props = View<"watchList">;
 
 type WatchColumn = RankedColumn<WatchedPlayer>;
-
-type Scope = "all" | WatchStatus;
-
-const SCOPE_LABEL: Record<Scope, string> = copy.watchList.scopes;
-
-const SCOPE_ORDER = [
-	"all",
-	"team",
-	"freeAgent",
-	"prospect",
-	"college",
-	"retired",
-] as const;
 
 const tooYoung = (p: WatchedPlayer) => p.college?.eligible === false;
 
@@ -69,7 +59,6 @@ const CollegeCell = ({ college }: { college: WatchedCollege }) => (
 	</>
 );
 
-const ALL_LISTS = "all";
 const NO_GAMES = "–";
 
 const StatusCell = ({ p }: { p: WatchedPlayer }) => {
@@ -207,13 +196,6 @@ const useColumns = (players: WatchedPlayer[]): WatchColumn[] => {
 	];
 };
 
-const scopesOf = (players: WatchedPlayer[]) => {
-	const present = new Set(players.map((p) => p.status));
-	return SCOPE_ORDER.filter(
-		(scope) => scope === "all" || present.has(scope),
-	).map((scope) => ({ id: scope, label: SCOPE_LABEL[scope] }));
-};
-
 type ListSelectProps = {
 	lists: number[];
 	value: string;
@@ -288,20 +270,6 @@ const HeaderActions = ({ list, empty }: { list: string; empty: boolean }) => (
 	</Cluster>
 );
 
-const useWatchView = (props: Props) => {
-	const [scope, setScope] = useState<Scope>("all");
-	const [list, setList] = useState(ALL_LISTS);
-	const inList = props.footballWatch.filter(
-		(p) => list === ALL_LISTS || String(p.list) === list,
-	);
-	const scopes = scopesOf(inList);
-	// A scope can empty out after an unwatch or a list switch, so the table falls back to every player
-	const active = scopes.some((item) => item.id === scope) ? scope : "all";
-	return { list, setList, setScope, inList, scopes, active };
-};
-
-type WatchView = ReturnType<typeof useWatchView>;
-
 const WatchFilters = ({ props, view }: { props: Props; view: WatchView }) => {
 	const lists = [...new Set(props.footballWatch.map((p) => p.list))].toSorted(
 		(a, b) => a - b,
@@ -357,8 +325,7 @@ const CollegeNotice = ({ text, view }: { text: string; view: WatchView }) => (
 
 // Everyone the user flagged, wherever they are now: on a roster, on the market, in a draft class, in college or retired
 const WatchList = (props: Props) => {
-	useTitleBar({ title: copy.terms.watchlist.label, hideBar: true });
-	const view = useWatchView(props);
+	const view = useWatchListState(props.footballWatch);
 	const actions = (
 		<HeaderActions list={view.list} empty={view.inList.length === 0} />
 	);

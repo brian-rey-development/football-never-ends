@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { MarketPlayer } from "../../../common/footballMarket.ts";
 import { getFirstUpcomingFreeAgentsSeason } from "../../../common/seasons.ts";
 import type { View } from "@fne/contract";
@@ -16,7 +15,6 @@ import {
 	type StatItem,
 } from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy, fill } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
 import { navigateLeague } from "../../util/links.ts";
@@ -33,18 +31,12 @@ import {
 } from "../FreeAgents/columns.tsx";
 import { PositionSelect, useMarketTable } from "../FreeAgents/MarketTable.tsx";
 import { ALL_POSITIONS } from "../FreeAgents/model.ts";
+import { SCOPES, useUpcomingState, type Filters } from "./useUpcomingState.ts";
 import { capPath } from "./capPath.ts";
 import { CapWaterfall } from "./CapWaterfall.tsx";
 import { money } from "../../components/domain/money.ts";
 
 type Props = View<"upcomingFreeAgents">;
-
-type Scope = "all" | "own";
-
-const SCOPES: { id: Scope; label: string }[] = [
-	{ id: "all", label: copy.terms.allTeams.label },
-	{ id: "own", label: copy.terms.yourTeam.label },
-];
 
 const SEASONS_AHEAD = 5;
 
@@ -137,8 +129,6 @@ const useColumns = (props: Props): MarketColumn[] => {
 	];
 };
 
-type Filters = { pos: string; scope: Scope };
-
 type PanelProps = {
 	props: Props;
 	filters: Filters;
@@ -207,14 +197,7 @@ const CapProjection = ({ props }: { props: Props }) => {
 // Next year's free agent class, read early: who will hit the market, who is likely to stay, and what each will cost
 const UpcomingFreeAgents = (props: Props) => {
 	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
-	useTitleBar({
-		title: copy.upcomingFreeAgents.pageTitle,
-		hideBar: true,
-	});
-	const [filters, setFilters] = useState<Filters>({
-		pos: ALL_POSITIONS,
-		scope: "all",
-	});
+	const { filters, setFilters } = useUpcomingState();
 	return (
 		<Page accent={teamAccentVars(teamInfoCache[userTid]?.colors ?? [])}>
 			<Header props={props} />

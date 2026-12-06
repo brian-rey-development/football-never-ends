@@ -1,6 +1,5 @@
-import clsx from "clsx";
 import type { ReactNode } from "react";
-import { OverlayTrigger, Popover } from "react-bootstrap";
+import { Cluster, Stack, Tip } from "@fne/ui";
 import type { FormattedContract } from "../../common/types/playerFormat.ts";
 import { helpers } from "../util/helpers.ts";
 import { useLocal } from "../util/local.ts";
@@ -26,47 +25,29 @@ const useJustDrafted = (p: ContractAmountPlayer) => {
 
 const NON_GUARANTEED_CONTRACT_TEXT = copy.contractText.nonGuaranteed;
 
-// For a contract with different amounts in different seasons, since the amount shown is only this season's. Clicking it shows the amount in each remaining season.
+// For a contract with different amounts in different seasons, since the amount shown is only this season's. Hovering or focusing it shows the amount in each remaining season.
 const RemainingSeasons = ({
 	children,
 	remainingSeasons,
 }: {
 	children: ReactNode;
 	remainingSeasons: NonNullable<FormattedContract["remainingSeasons"]>;
-}) => {
-	return (
-		<OverlayTrigger
-			trigger="click"
-			placement="auto"
-			overlay={
-				<Popover>
-					<Popover.Body>
-						<ul className="list-unstyled mb-0">
-							{remainingSeasons.map(({ season, amount }) => (
-								<li
-									key={season}
-									className="d-flex justify-content-between gap-3"
-								>
-									<div>{season}</div>
-									<div>{helpers.formatCurrency(amount, "M")}</div>
-								</li>
-							))}
-						</ul>
-					</Popover.Body>
-				</Popover>
-			}
-			rootClose
-		>
-			<button
-				className="btn btn-link p-0 border-0 align-baseline text-reset"
-				title={copy.contractText.differentAmounts}
-				type="button"
-			>
-				{children}*
-			</button>
-		</OverlayTrigger>
-	);
-};
+}) => (
+	<Tip
+		tip={
+			<Stack gap="xs">
+				{remainingSeasons.map(({ season, amount }) => (
+					<Cluster key={season} gap="md" spread>
+						<span>{season}</span>
+						<span>{helpers.formatCurrency(amount, "M")}</span>
+					</Cluster>
+				))}
+			</Stack>
+		}
+	>
+		<span title={copy.contractText.differentAmounts}>{children}*</span>
+	</Tip>
+);
 
 const ContractAmount = ({
 	p,
@@ -77,13 +58,11 @@ const ContractAmount = ({
 }) => {
 	const justDrafted = useJustDrafted(p);
 
-	const amount = (
-		<span
-			className={justDrafted ? "fst-italic" : undefined}
-			title={justDrafted ? NON_GUARANTEED_CONTRACT_TEXT : undefined}
-		>
-			{helpers.formatCurrency(override ?? p.contract.amount, "M")}
-		</span>
+	const formatted = helpers.formatCurrency(override ?? p.contract.amount, "M");
+	const amount = justDrafted ? (
+		<em title={NON_GUARANTEED_CONTRACT_TEXT}>{formatted}</em>
+	) : (
+		<span>{formatted}</span>
 	);
 
 	if (override === undefined && p.contract.remainingSeasons) {
@@ -129,23 +108,14 @@ const ContractExp = ({
 	const { season } = useLocal(["season"]);
 	const expiring = season === p.contract.exp;
 
-	return (
-		<span
-			className={clsx({
-				"fst-italic": justDrafted,
-				"fw-bold": expiring,
-			})}
-			title={
-				justDrafted
-					? NON_GUARANTEED_CONTRACT_TEXT
-					: expiring
-						? copy.contractText.expiring
-						: undefined
-			}
-		>
-			{override ?? p.contract.exp}
-		</span>
-	);
+	const text = override ?? p.contract.exp;
+	const title = justDrafted
+		? NON_GUARANTEED_CONTRACT_TEXT
+		: expiring
+			? copy.contractText.expiring
+			: undefined;
+	const marked = expiring ? <strong>{text}</strong> : text;
+	return <span title={title}>{justDrafted ? <em>{marked}</em> : marked}</span>;
 };
 
 export const wrappedContractExp = (p: ContractPlayer, override?: number) => {
