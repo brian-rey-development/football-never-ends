@@ -4,7 +4,10 @@ import { countText } from "../../../common/countText.ts";
 import {
 	BarList,
 	Divider,
+	Grade,
 	Key,
+	KeyGrade,
+	KeyHead,
 	KeyItem,
 	Panel,
 	SectionHeading,
@@ -74,7 +77,7 @@ const RatingValue = ({
 				range,
 			})}
 		>
-			<b className="ds-grade">{gradeText(grade)}</b>
+			<Grade>{gradeText(grade)}</Grade>
 		</Tip>
 	) : (
 		<Tip tip={range}>{rangeLabel(rating)}</Tip>
@@ -116,15 +119,15 @@ const ViewSwitch = ({
 // Best first, as people read grades, worded from the same floors the grading uses
 const GradeScale = () => (
 	<Key>
-		<span className="ds-key-head">
+		<KeyHead>
 			<Tip tip={copy.player.scouting.gradeScaleTip}>
 				{copy.player.scouting.gradeScale}
 			</Tip>
-		</span>
+		</KeyHead>
 		{GRADE_BANDS.map((band) => (
-			<span key={band.grade} className="ds-key-item">
-				<b className="ds-key-grade">{band.grade}</b> {gapText(band.gap)}
-			</span>
+			<KeyGrade key={band.grade} sample={band.grade}>
+				{gapText(band.gap)}
+			</KeyGrade>
 		))}
 	</Key>
 );
@@ -136,12 +139,9 @@ const RatingKey = ({ view }: { view: View }) => (
 				<Tip tip={copy.grades.likelyTip}>{copy.terms.range.label}</Tip>
 			</KeyItem>
 			<KeyItem kind="tick">{copy.terms.starterAverage.label}</KeyItem>
-			<span className="ds-key-item">
-				<b className="ds-key-grade" aria-hidden="true">
-					{copy.player.scouting.keySample}
-				</b>
+			<KeyGrade sample={copy.player.scouting.keySample} hideSample>
 				{copy.player.scouting.keyAttribute}
-			</span>
+			</KeyGrade>
 		</Key>
 		{view === "grades" ? <GradeScale /> : null}
 	</Stack>

@@ -1,5 +1,4 @@
 import { copy, fill } from "../../copy.ts";
-import clsx from "clsx";
 import { countText } from "../../../common/countText.ts";
 import { PHASE } from "../../../common/constants.ts";
 import { getDaysPerWeek } from "../../../common/scoutingReports.ts";
@@ -17,6 +16,7 @@ import {
 	Cluster,
 	KeyValues,
 	Panel,
+	ProgressStrip,
 	SectionHeading,
 	Stack,
 	StatGrid,
@@ -110,9 +110,7 @@ export const ReportsBlock = ({
 				<a href={helpers.leagueUrl(["scouting_reports"])}>
 					{copy.player.reports.allReports}
 				</a>
-				{pid === undefined ? null : (
-					<ReportButton state={summary} pid={pid} className="ds-btn" />
-				)}
+				{pid === undefined ? null : <ReportButton state={summary} pid={pid} />}
 			</Cluster>
 		}
 	>
@@ -155,20 +153,17 @@ const CapacityMeter = ({
 }) => {
 	const caption = fill(R.capacityStrip, capacity);
 	return (
-		<div className="sw-capacity">
-			<div className="sw-capacity-head">
+		<Stack gap="sm">
+			<Cluster spread>
 				<span>{R.leftThisWeek}</span>
 				<b>{fill(R.capacityValue, capacity)}</b>
-			</div>
-			<ul className="ds-progress-strip" role="img" aria-label={caption}>
-				{Array.from({ length: capacity.perWeek }, (_, i) => (
-					<li
-						key={i}
-						className={i < capacity.remaining ? "ds-progress-done" : undefined}
-					/>
-				))}
-			</ul>
-		</div>
+			</Cluster>
+			<ProgressStrip
+				total={capacity.perWeek}
+				done={capacity.remaining}
+				label={caption}
+			/>
+		</Stack>
 	);
 };
 
@@ -186,10 +181,7 @@ const RequestAction = ({
 			<ReportButton
 				state={summary}
 				pid={pid}
-				className={clsx(
-					"ds-btn sw-request",
-					summary.pending ? "ds-btn-secondary" : "ds-btn-primary",
-				)}
+				variant={summary.pending ? "secondary" : "primary"}
 			/>
 			{(hidden || blocked) && summary.blockedReason ? (
 				<Text tone="sub" as="p">

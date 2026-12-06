@@ -2,11 +2,13 @@ import { type Range } from "@fne/kernel";
 import { copy } from "../../copy.ts";
 import {
 	BarList,
+	EmptyTrack,
 	Key,
 	KeyItem,
 	Panel,
 	SectionHeading,
 	Stack,
+	Text,
 	Ticks,
 	Tip,
 	type BarRow,
@@ -22,13 +24,8 @@ const S = copy.player.scouting;
 // Each bar is about a third of the panel, where five labels run into each other
 const UNCERTAINTY_TICKS = [0, 50, 100];
 
-const at = (value: number) => ({ left: `${value}%` });
-
-const EmptyTrack = ({ benchmark }: { benchmark: number | undefined }) => (
-	<span className="sw-empty" role="img" aria-label={S.noInternalReport}>
-		<i />
-		{benchmark === undefined ? null : <em style={at(benchmark)} />}
-	</span>
+const NoReportTrack = ({ benchmark }: { benchmark: number | undefined }) => (
+	<EmptyTrack label={S.noInternalReport} marker={benchmark} />
 );
 
 const consensusRow = (
@@ -50,7 +47,7 @@ const consensusRow = (
 });
 
 const missing = (text: string, tip?: string) => (
-	<span className="sw-muted">{tip ? <Tip tip={tip}>{text}</Tip> : text}</span>
+	<Text tone="muted">{tip ? <Tip tip={tip}>{text}</Tip> : text}</Text>
 );
 
 // Own evidence shows as a range, or as an empty track when the department has filed nothing
@@ -65,7 +62,7 @@ const internalRow = (
 		return {
 			key: `${key}-internal`,
 			label,
-			bar: <EmptyTrack benchmark={benchmark} />,
+			bar: <NoReportTrack benchmark={benchmark} />,
 			value: missing(S.noInternalReport),
 		};
 	}
@@ -79,7 +76,7 @@ const internalRow = (
 				domain={RATING_DOM}
 			/>
 		) : (
-			<EmptyTrack benchmark={benchmark} />
+			<NoReportTrack benchmark={benchmark} />
 		),
 		value: mine
 			? rangeLabel(mine)
@@ -107,6 +104,7 @@ const Measure = ({
 	<div>
 		<SectionHeading>{title}</SectionHeading>
 		<BarList
+			columns="intervals"
 			label={title}
 			rows={[
 				consensusRow(id, market, benchmark),
@@ -145,28 +143,26 @@ export const EvaluationUncertainty = ({
 		title={copy.terms.scoutingConfidence.label}
 		tip={copy.terms.scoutingConfidence.tip}
 	>
-		<div className="sw-uncertainty">
-			<Stack gap="md">
-				<Measure
-					id="ovr"
-					title={S.estimatedCurrentAbility}
-					market={profile.market.ovr}
-					mine={profile.ovr}
-					benchmark={profile.starterOvr}
-					source={source}
-					axis={false}
-				/>
-				<Measure
-					id="pot"
-					title={S.estimatedPotential}
-					market={profile.market.pot}
-					mine={profile.pot}
-					benchmark={profile.starterOvr}
-					source={source}
-					axis
-				/>
-				<UncertaintyKey />
-			</Stack>
-		</div>
+		<Stack gap="md">
+			<Measure
+				id="ovr"
+				title={S.estimatedCurrentAbility}
+				market={profile.market.ovr}
+				mine={profile.ovr}
+				benchmark={profile.starterOvr}
+				source={source}
+				axis={false}
+			/>
+			<Measure
+				id="pot"
+				title={S.estimatedPotential}
+				market={profile.market.pot}
+				mine={profile.pot}
+				benchmark={profile.starterOvr}
+				source={source}
+				axis
+			/>
+			<UncertaintyKey />
+		</Stack>
 	</Panel>
 );

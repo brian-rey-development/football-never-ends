@@ -1,7 +1,6 @@
-import clsx from "clsx";
 import { copy, fill } from "../../copy.ts";
 import type { ProfileTable, ProfileTableRow } from "@fne/football";
-import { Key, KeyItem, TableShell, Tip } from "@fne/ui";
+import { Key, KeyItem, Table, Tint, type Column, type TintStep } from "@fne/ui";
 
 const TOP = 80;
 const TOP_DEEP = 90;
@@ -12,7 +11,7 @@ const STEP_BOTTOM = 2;
 const STEP_TOP = 6;
 const STEP_TOP_DEEP = 7;
 
-const toneStep = (percentile: number | undefined) => {
+const toneStep = (percentile: number | undefined): TintStep | undefined => {
 	if (percentile === undefined) {
 		return undefined;
 	}
@@ -32,11 +31,7 @@ const stepVar = (step: number) => `var(--pctl-${step})`;
 
 const Cell = ({ text, percentile }: { text: string; percentile?: number }) => {
 	const step = toneStep(percentile);
-	return step === undefined ? (
-		<>{text}</>
-	) : (
-		<span className={clsx("st-tone", `st-tone-${step}`)}>{text}</span>
-	);
+	return step === undefined ? <>{text}</> : <Tint step={step}>{text}</Tint>;
 };
 
 const SeasonKey = () => (
@@ -50,110 +45,53 @@ const SeasonKey = () => (
 	</Key>
 );
 
-const HeadCell = ({
-	label,
-	tip,
-	left,
-}: {
-	label: string;
-	tip?: string;
-	left?: boolean;
-}) => (
-	<th className={left ? "ds-left" : undefined}>
-		{tip ? <Tip tip={tip}>{label}</Tip> : label}
-	</th>
-);
-
-const SeasonRow = ({
-	row,
-	subject,
-}: {
-	row: ProfileTableRow;
-	subject: boolean;
-}) => (
-	<tr className={clsx(subject && "ds-subject")}>
-		<td className="ds-left">{row.season}</td>
-		<td className="ds-left">{row.team}</td>
-		{row.cells.map((text, i) => (
-			<td key={i}>
-				<Cell text={text} percentile={row.percentiles?.[i]} />
-			</td>
-		))}
-	</tr>
-);
-
-const SummaryRow = ({
-	label,
-	note,
-	cells,
-	className,
-}: {
-	label: string;
-	note?: string;
-	cells: string[];
-	className: string;
-}) => (
-	<tr className={className}>
-		<td className="ds-left">{label}</td>
-		<td className="ds-left">{note}</td>
-		{cells.map((text, i) => (
-			<td key={i}>{text}</td>
-		))}
-	</tr>
-);
-
 const hasTones = (table: ProfileTable) =>
 	table.rows.some((row) =>
 		row.percentiles?.some((p) => toneStep(p) !== undefined),
 	);
 
+const leadColumns = (table: ProfileTable): Column<ProfileTableRow>[] => [
+	{
+		key: "season",
+		label: copy.terms.season.label,
+		align: "left",
+		cell: (row) => row.season,
+		total: table.total ? copy.terms.career.label : undefined,
+		note: table.league ? copy.player.performance.leagueRow : undefined,
+	},
+	{
+		key: "team",
+		label: copy.terms.team.label,
+		align: "left",
+		cell: (row) => row.team,
+		note: table.league
+			? fill(copy.player.performance.leagueRowNote, {
+					season: table.league.season,
+				})
+			: undefined,
+	},
+];
+
+const statColumns = (table: ProfileTable): Column<ProfileTableRow>[] =>
+	table.columns.map((column, i) => ({
+		key: `stat-${i}`,
+		label: column.label,
+		tip: column.title,
+		cell: (row) => (
+			<Cell text={row.cells[i] ?? ""} percentile={row.percentiles?.[i]} />
+		),
+		total: table.total?.[i],
+		note: table.league?.cells[i],
+	}));
+
 export const SeasonTable = ({ table }: { table: ProfileTable }) => (
 	<>
 		{hasTones(table) ? <SeasonKey /> : null}
-		<TableShell className="st-table">
-			<thead>
-				<tr>
-					<HeadCell label={copy.terms.season.label} left />
-					<HeadCell label={copy.terms.team.label} left />
-					{table.columns.map((column) => (
-						<HeadCell
-							key={column.label}
-							label={column.label}
-							tip={column.title}
-						/>
-					))}
-				</tr>
-			</thead>
-			<tbody>
-				{table.rows.map((row) => (
-					<SeasonRow
-						key={row.season}
-						row={row}
-						subject={table.rows.length > 1 && row.current}
-					/>
-				))}
-			</tbody>
-			{table.total || table.league ? (
-				<tfoot>
-					{table.total ? (
-						<SummaryRow
-							className="st-career"
-							label={copy.terms.career.label}
-							cells={table.total}
-						/>
-					) : null}
-					{table.league ? (
-						<SummaryRow
-							className="st-league"
-							label={copy.player.performance.leagueRow}
-							note={fill(copy.player.performance.leagueRowNote, {
-								season: table.league.season,
-							})}
-							cells={table.league.cells}
-						/>
-					) : null}
-				</tfoot>
-			) : null}
-		</TableShell>
+		<Table
+			columns={[...leadColumns(table), ...statColumns(table)]}
+			rows={table.rows}
+			rowKey={(row) => row.season}
+			isSubject={(row) => table.rows.length > 1 && row.current}
+		/>
 	</>
 );

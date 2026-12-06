@@ -76,9 +76,11 @@ export const ScoutingWorkspace = ({
 	return (
 		<Grid>
 			<Panel span={12}>
-				<div className="sw-facts">
-					<StatGrid items={facts(profile, source)} columns={FACT_COLUMNS} />
-				</div>
+				<StatGrid
+					items={facts(profile, source)}
+					columns={FACT_COLUMNS}
+					phone="two"
+				/>
 			</Panel>
 			<ScoutingAssessment profile={profile} source={source} />
 			<PositionEvaluation profile={profile} source={source} span={7} />

@@ -11,6 +11,8 @@ import { useState, type ReactNode } from "react";
 import {
 	Button,
 	EntityHeader,
+	EntityNote,
+	Portrait,
 	StatGrid,
 	Tip,
 	type DetailPair,
@@ -220,7 +222,7 @@ export const NoteRow = ({
 }) => {
 	const [open, setOpen] = useState(false);
 	return (
-		<p className="ds-entity-note">
+		<EntityNote>
 			<NoteLine note={note} />
 			<TextButton onClick={() => setOpen(true)}>{noteLabel(note)}</TextButton>
 			<NoteDialog
@@ -230,7 +232,7 @@ export const NoteRow = ({
 				open={open}
 				onClose={() => setOpen(false)}
 			/>
-		</p>
+		</EntityNote>
 	);
 };
 
@@ -239,7 +241,7 @@ const injuredItem = (games: number, type: string | undefined): StatItem => {
 	const out = countText(games, copy.players.shared.units.game);
 	return {
 		label: copy.terms.status.label,
-		value: <span className="ds-loss">{copy.player.header.injured}</span>,
+		value: <Text tone="loss">{copy.player.header.injured}</Text>,
 		note: type
 			? fill(copy.player.header.injuryNote, { type, games: out })
 			: fill(copy.players.shared.out, { games: out }),
@@ -378,7 +380,7 @@ export const Header = ({
 	<EntityHeader
 		brand={brandOf(franchise, teamColors)}
 		media={
-			<div className="ds-portrait">
+			<Portrait>
 				<Avatar
 					kind="player"
 					age={p.age}
@@ -387,7 +389,7 @@ export const Header = ({
 					colors={teamColors}
 					number={p.jerseyNumber}
 				/>
-			</div>
+			</Portrait>
 		}
 		context={
 			<TeamContext

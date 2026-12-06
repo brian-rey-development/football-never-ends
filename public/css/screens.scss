@@ -20,17 +20,6 @@
 	flex-direction: column;
 	gap: var(--space-2);
 }
-.ds-grade {
-	font-weight: 700;
-}
-.ds-key-head {
-	color: var(--ink-2);
-	font-weight: 600;
-}
-.ds-key-grade {
-	color: var(--ink-2);
-	font-weight: 700;
-}
 // Radar and trend marks drawn by the chart components in components/domain
 .ds-radar-grid polygon,
 .ds-radar-grid line {
@@ -357,23 +346,6 @@
 	line-height: var(--leading-base);
 	color: var(--ink-3);
 }
-// One thin segment per game of a season, the played ones in the page accent
-.ds-progress-strip {
-	display: flex;
-	gap: 3px;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-.ds-progress-strip > li {
-	flex: 1;
-	height: 4px;
-	border-radius: 2px;
-	background: var(--line);
-}
-.ds-progress-strip > .ds-progress-done {
-	background: var(--accent);
-}
 // Long text in a list row, cut to two lines so every row keeps the same rhythm
 .ds-clamp {
 	display: -webkit-box;
@@ -391,12 +363,6 @@
 }
 .ds-hit {
 	cursor: pointer;
-}
-// Tick labels under a column head, on the same width as the bars below
-.ds-head-scale {
-	display: block;
-	width: 96px;
-	font-weight: 400;
 }
 // League settings: a group nav beside one sheet of sections, every control on one shared right edge
 .ds-settings-layout {
@@ -1020,20 +986,6 @@ body.ds-canvas .notification-danger {
 	border-color: var(--alert);
 	box-shadow: var(--shadow-menu);
 }
-.ds-textarea {
-	width: 100%;
-	padding: var(--space-2) var(--space-3);
-	border: var(--stroke-hairline) solid var(--line);
-	border-radius: var(--radius-md);
-	background: var(--surface);
-	color: var(--ink);
-	font: inherit;
-	resize: vertical;
-}
-.ds-textarea:focus-visible {
-	outline: var(--stroke-mark) solid var(--focus);
-	outline-offset: 2px;
-}
 .ds-odds {
 	display: grid;
 	grid-template-columns: 4ch minmax(72px, 1fr) 4ch;
@@ -1049,16 +1001,4 @@ body.ds-canvas .notification-danger {
 .ds-odds-fav {
 	color: var(--ink);
 	font-weight: 600;
-}
-.ds-entity-note {
-	display: flex;
-	align-items: baseline;
-	gap: var(--space-3);
-	min-width: 0;
-	margin: var(--space-1) 0 0;
-	font-size: var(--text-sm);
-	line-height: var(--leading-sm);
-}
-.ds-entity-note .ds-link {
-	font-size: var(--text-sm);
 }
