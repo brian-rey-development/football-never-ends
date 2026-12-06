@@ -4692,51 +4692,38 @@
 			"alsoKnownAs": "Also known as"
 		},
 		"retiredJerseys": {
-			"sectionTitle": "Retired jersey numbers",
-			"retiredPrefix": "Retired",
-			"jerseysShort": "jerseys",
-			"jerseyNumbers": "jersey numbers",
 			"add": "Add retired jersey number",
 			"edit": "Edit retired jersey number",
+			"columns": {
+				"number": "Number",
+				"note": "Note",
+				"retired": "Retired"
+			},
 			"fields": {
 				"number": "Jersey number",
 				"seasonRetired": "Season of jersey retirement",
 				"seasonTeamInfo": "Season of displayed jersey",
 				"seasonTeamInfoHelp": "Sets the team region, name and colors shown on the jersey.",
 				"text": "Optional text description",
-				"linkToPlayer": "Link to player?",
+				"linkToPlayer": "Link to a player",
 				"selectPlayer": "Select player",
 				"playerId": "Player ID number"
 			},
 			"linkHelp": "Select a past player or enter the ID of any player, including players on other teams. The ID is at the end of the player page URL.",
-			"yes": "Yes",
-			"no": "No",
+			"noPlayer": "No player linked",
 			"other": "Other",
 			"save": "Save",
 			"cancel": "Cancel",
 			"editRow": "Edit",
 			"deleteRow": "Delete",
-			"previous": "Previous",
-			"next": "Next",
 			"unretireConfirm": "Are you sure you want to un-retire jersey number {{number}}?",
 			"unretire": "Un-retire",
-			"championship": "championship",
-			"sort": "Sort",
-			"sortBy": "by",
-			"sortAscending": "Sort ascending",
-			"sortDescending": "Sort descending",
-			"sortOptions": {
-				"lastSeasonWithTeam": "Last season with team",
-				"jerseyRetirementYear": "Jersey retirement year",
-				"jerseyNumber": "Jersey number",
-				"name": "Name"
-			},
 			"dialog": {
 				"title": "Retire {{name}}'s jersey number",
+				"numberLabel": "Jersey number",
 				"submit": "Retire jersey number"
 			}
-		},
-		"pageTitle": "Team history"
+		}
 	},
 	"teamRecords": {
 		"title": "Team records",
@@ -7987,10 +7974,6 @@
 	"helpPopover": {
 		"label": "Help",
 		"labelWithTitle": "Help: {{title}}"
-	},
-	"hideableSection": {
-		"hide": "Hide",
-		"show": "Show"
 	},
 	"moreLinks": {
 		"label": "More:"

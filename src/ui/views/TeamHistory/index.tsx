@@ -7,7 +7,6 @@ import {
 	Button,
 	Table,
 	Divider,
-	EmptyState,
 	EntityHeader,
 	Grid,
 	KeyValues,
@@ -27,12 +26,13 @@ import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import { markOfInfo } from "../../util/teamMark.ts";
 import { retireJersey } from "./Players.tsx";
-import RetiredJerseyNumbers from "./RetiredJerseyNumbers.tsx";
+import { RetiredNumbers } from "./RetiredNumbers.tsx";
 import {
 	careerStat,
 	franchiseDetails,
 	franchiseStats,
 	isTitle,
+	retiredRows,
 	seasonsFor,
 	statusOf,
 	summaryItems,
@@ -301,21 +301,13 @@ const TeamHistory = (view: TeamHistoryView) => {
 					players={players as FranchisePlayer[]}
 					meta={copy.teamHistory.careerTotalsMeta}
 				/>
-				<Panel title={copy.teamHistory.retiredNumbers} span={12}>
-					{view.retiredJerseyNumbers.length === 0 && !canEdit ? (
-						<EmptyState>{copy.teamHistory.noNumbersRetired}</EmptyState>
-					) : (
-						<RetiredJerseyNumbers
-							bare
-							godMode={godMode}
-							players={view.players}
-							retiredJerseyNumbers={view.retiredJerseyNumbers}
-							season={season}
-							tid={view.tid}
-							userTid={userTid}
-						/>
-					)}
-				</Panel>
+				<RetiredNumbers
+					rows={retiredRows(view)}
+					players={view.players}
+					tid={view.tid}
+					season={season}
+					canEdit={canEdit}
+				/>
 			</Grid>
 		</Page>
 	);

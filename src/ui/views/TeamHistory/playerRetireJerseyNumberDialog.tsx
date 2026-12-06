@@ -2,8 +2,7 @@ import { useState } from "react";
 import { confirmable, createConfirmation } from "react-confirm";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
-import { focusOnMount } from "../../util/refCallbacks.ts";
-import { Dialog } from "@fne/ui";
+import { Button, Cluster, Dialog, Select } from "@fne/ui";
 
 export type RetireJerseyNumberPlayer = {
 	pid: number;
@@ -50,31 +49,28 @@ const Confirm = confirmable<
 					ok();
 				}}
 			>
-				<div className="d-flex">
-					<div className="flex-grow-1 me-2">
-						<select
-							ref={focusOnMount}
-							className="form-select"
-							onChange={(event) => {
-								setNumber(event.target.value);
-							}}
-							value={number}
-						>
-							{numbers.map((number) => (
-								<option key={number} value={number}>
-									#{number} (
-									{helpers
-										.yearRanges(p.retirableJerseyNumbers[number] ?? [])
-										.join(", ")}
-									)
-								</option>
-							))}
-						</select>
-					</div>
-					<button className="btn btn-primary" type="submit">
+				<Cluster>
+					<Select
+						aria-label={copy.teamHistory.retiredJerseys.dialog.numberLabel}
+						onChange={(event) => {
+							setNumber(event.target.value);
+						}}
+						value={number}
+					>
+						{numbers.map((number) => (
+							<option key={number} value={number}>
+								#{number} (
+								{helpers
+									.yearRanges(p.retirableJerseyNumbers[number] ?? [])
+									.join(", ")}
+								)
+							</option>
+						))}
+					</Select>
+					<Button variant="primary" type="submit">
 						{copy.teamHistory.retiredJerseys.dialog.submit}
-					</button>
-				</div>
+					</Button>
+				</Cluster>
 			</form>
 		</Dialog>
 	);

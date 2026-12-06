@@ -9,6 +9,12 @@ export type TeamHistoryView = View<"teamHistory">;
 export type SeasonEntry = TeamHistoryView["history"][number];
 export type FranchisePlayer = TeamHistoryView["players"][number];
 export type Scope = "all" | "gm";
+export type RetiredRow = TeamHistoryView["retiredJerseyNumbers"][number] & {
+	index: number;
+};
+
+export const retiredRows = (view: TeamHistoryView): RetiredRow[] =>
+	view.retiredJerseyNumbers.map((row, index) => ({ ...row, index }));
 
 type Totals = Pick<
 	TeamHistoryView,

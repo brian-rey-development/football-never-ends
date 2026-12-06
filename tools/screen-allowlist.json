@@ -34,7 +34,6 @@
 		"src/ui/views/Settings/WeightedRowsEditor.tsx"
 	],
 	"dataTable": [
-		"src/ui/views/AdvancedPlayerSearch/buildRows.tsx",
 		"src/ui/views/AdvancedPlayerSearch/index.tsx",
 		"src/ui/views/AllStarHistory.tsx",
 		"src/ui/views/AllStarTeams/index.tsx",
@@ -88,7 +87,6 @@
 		"src/ui/views/Exhibition/index.tsx",
 		"src/ui/views/ExhibitionGame.tsx",
 		"src/ui/views/ExpansionDraft.tsx",
-		"src/ui/views/ExportLeague.tsx",
 		"src/ui/views/ExportPlayers.tsx",
 		"src/ui/views/FantasyDraft.tsx",
 		"src/ui/views/Frivolities/index.tsx",
@@ -237,7 +235,6 @@
 		"src/ui/views/Exhibition/index.tsx",
 		"src/ui/views/ExhibitionGame.tsx",
 		"src/ui/views/ExpansionDraft.tsx",
-		"src/ui/views/ExportLeague.tsx",
 		"src/ui/views/ExportPlayers.tsx",
 		"src/ui/views/FantasyDraft.tsx",
 		"src/ui/views/Frivolities/index.tsx",
@@ -393,8 +390,6 @@
 		"src/ui/views/Staff/Relationship.tsx",
 		"src/ui/views/Staff/parts.tsx",
 		"src/ui/views/TeamGraphs/index.tsx",
-		"src/ui/views/TeamHistory/RetiredJerseyNumbers.tsx",
-		"src/ui/views/TeamHistory/playerRetireJerseyNumberDialog.tsx",
 		"src/ui/views/Trade/Assets.tsx",
 		"src/ui/views/Trade/DealCap.tsx",
 		"src/ui/views/Trade/DealFooter.tsx",
