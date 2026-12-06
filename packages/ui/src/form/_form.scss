@@ -14,6 +14,10 @@
 	> :is(.ds-field:not(.ds-field-text), .ds-switch, .ds-check, .ds-btn) {
 	align-self: flex-start;
 }
+// A text field grows along a row, but down a column it keeps the height of a row instead of shrinking to its text
+:is(.ds-formfield, .ds-stack) > .ds-field-text {
+	flex: none;
+}
 .ds-formlabel {
 	margin: 0 0 var(--space-1);
 	padding: 0;
