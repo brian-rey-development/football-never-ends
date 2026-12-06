@@ -87,7 +87,8 @@ export const viewLoaders: Record<Capitalize<ViewId>, () => Promise<unknown>> = {
 		(await import("./HeadToHeadAll/index.tsx")).default,
 	History: async () => (await import("./History/index.tsx")).default,
 	HistoryAll: async () => (await import("./HistoryAll/index.tsx")).default,
-	ImportPlayers: async () => (await import("./ImportPlayers.tsx")).default,
+	ImportPlayers: async () =>
+		(await import("./ImportPlayers/index.tsx")).default,
 	Inbox: async () => (await import("./Inbox/index.tsx")).default,
 	Injuries: async () => (await import("./Injuries/index.tsx")).default,
 	KeyboardShortcuts: async () =>
