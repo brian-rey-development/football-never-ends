@@ -14,8 +14,6 @@ import AddRemove from "./AddRemove.tsx";
 import { TeamsPanel } from "./TeamsPanel.tsx";
 import { useManageTeamsState } from "./useManageTeamsState.ts";
 
-export const nextSeasonWarning = copy.manageTeams.nextSeasonWarning;
-
 const metaOf = (godMode: boolean, phase: Phase) => {
 	const lines = [
 		godMode
@@ -27,7 +25,7 @@ const metaOf = (godMode: boolean, phase: Phase) => {
 						</TextLink>
 					),
 				}),
-		phase >= PHASE.PLAYOFFS ? nextSeasonWarning : null,
+		phase >= PHASE.PLAYOFFS ? copy.manageTeams.nextSeasonWarning : null,
 	].filter((line) => line !== null);
 	return lines.length === 0
 		? undefined

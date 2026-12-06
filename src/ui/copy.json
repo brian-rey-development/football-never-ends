@@ -9284,9 +9284,7 @@
 		"hidePreview": "Hide preview"
 	},
 	"manageTeams": {
-		"context": "Tools",
 		"title": "Manage teams",
-		"pageTitle": "Manage teams",
 		"nextSeasonWarning": "Because the regular season is already over, changes will not be fully applied until next season.",
 		"duplicateOne": "{{count}} teams have the same abbrev {{abbrev}} which can cause problems in the UI.",
 		"duplicateMany": "Some teams have the same abbrev ({{list}}) which can cause problems in the UI.",
@@ -9339,7 +9337,6 @@
 	},
 	"manageConfs": {
 		"title": "Conferences and divisions",
-		"pageTitle": "Manage conferences",
 		"editTeam": "Edit team",
 		"saveTeam": "Save team",
 		"relocationPending": "You cannot edit conferences/divisions while a {{link}} is pending.",

@@ -100,7 +100,7 @@ export const viewLoaders: Record<Capitalize<ViewId>, () => Promise<unknown>> = {
 		(await import("./LeagueFinances/index.tsx")).default,
 	LeagueStats: async () => (await import("./LeagueStats/index.tsx")).default,
 	LiveGame: async () => (await import("./LiveGame/index.tsx")).default,
-	ManageConfs: async () => (await import("./ManageConfs.tsx")).default,
+	ManageConfs: async () => (await import("./ManageConfs/index.tsx")).default,
 	ManageTeams: async () => (await import("./ManageTeams/index.tsx")).default,
 	Message: async () => (await import("./Message/index.tsx")).default,
 	Most: async () => (await import("./Most/index.tsx")).default,
