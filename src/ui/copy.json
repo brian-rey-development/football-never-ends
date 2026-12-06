@@ -7345,8 +7345,6 @@
 	},
 	"dialogLabels": {
 		"commandPalette": "Command palette",
-		"exportPlayers": "Exporting players",
-		"watchList": "Add to watch list",
 		"autoPlay": "Auto play",
 		"deleteAllLeagues": "Delete all leagues",
 		"customizeGame": "Customize game settings",
@@ -7839,20 +7837,6 @@
 		"pages": "pages",
 		"noResults": "No results found."
 	},
-	"bulkActions": {
-		"exporting": "Exporting players...",
-		"compare": "Compare",
-		"watch": "Watch",
-		"setWatchList": "Set watch list",
-		"toggleWatchList": "Toggle watch list",
-		"title": "Bulk actions",
-		"selected": "selected"
-	},
-	"watchListDialog": {
-		"clear": "Clear",
-		"question": "Which watch list do you want to add this player to?",
-		"questionMany": "Which watch list do you want to add these {{count}} players to?"
-	},
 	"autoPlay": {
 		"simulate": "Simulate!",
 		"prompt": "During auto play, the AI will manage your team. How long to you want to simulate until?"
@@ -8037,49 +8021,6 @@
 		"pick": "Pick a color",
 		"eyedropper": "Pick a color from the screen"
 	},
-	"dataTable": {
-		"controls": {
-			"filtering": {
-				"title": "Filtering",
-				"body": [
-					"The main search box looks in all columns, but you can filter on the values in specific columns by clicking the \"Filter\" button {{icon}} and entering text below the column headers.",
-					"For numeric columns, you can enter `>50` to show values greater than or equal to 50 and `<50` for the opposite.",
-					"You can find all rows not matching a string, like `!CHI` will show all players except those on Chicago.",
-					"You can make a search exact (searches for the full string) by putting it in quotes. For example, `2` will search for any value containing a 2, while `\"2\"` will search only for the number 2 exactly.",
-					"You can filter on multiple values at once using logical \"or\" or \"and\" operators. For example, enter `WR|TE` under a Position column to display wide receivers and tight ends, or `!\"DP\"&!\"FA\"` to remove draft prospects and free agents from the Player Ratings table."
-				]
-			},
-			"filter": "Filter",
-			"search": "Search",
-			"actions": "Actions",
-			"bulkSelect": "Bulk select",
-			"hideBulkSelect": "Hide bulk select",
-			"bulkSelectActions": "Bulk select actions",
-			"hideBulkSelectActions": "Hide bulk select actions",
-			"customizeColumns": "Customize columns",
-			"downloadSpreadsheet": "Download spreadsheet",
-			"resetTable": "Reset table"
-		},
-		"customizeColumns": {
-			"title": "Customize columns",
-			"noTitle": "No title",
-			"notAvailable": "Not currently available",
-			"reset": "Reset",
-			"close": "Close",
-			"stickyColumns": "Number of sticky columns:",
-			"instructions": "Click and drag to reorder columns, or use the checkboxes to show/hide columns.",
-			"superColsNote": "This table has two header rows. That means you can enable/disable columns, but not reorder them."
-		},
-		"filterColumn": "Filter {{title}}",
-		"selectAll": "Select all",
-		"selectAllPage": "Select all (this page only)",
-		"clearAll": "Clear all",
-		"range": "{{start}} to {{end}} of {{total}}",
-		"rangeFiltered": "{{start}} to {{end}} of {{total}} (filtered from {{unfiltered}})",
-		"previousPage": "← Prev",
-		"nextPage": "Next →",
-		"perPage": "per page"
-	},
 	"ageAtDeath": {
 		"title": "Died at age {{age}}"
 	},
@@ -8096,9 +8037,6 @@
 	"helpPopover": {
 		"label": "Help",
 		"labelWithTitle": "Help: {{title}}"
-	},
-	"moreLinks": {
-		"label": "More:"
 	},
 	"negotiationModal": {
 		"label": "Contract negotiation"
