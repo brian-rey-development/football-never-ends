@@ -7581,12 +7581,33 @@
 	},
 	"scheduledEvents": {
 		"pageTitle": "Scheduled events",
-		"teamId": "Team ID:",
+		"panelTitle": "Events",
+		"columns": {
+			"season": "Season",
+			"phase": "Phase",
+			"type": "Type",
+			"details": "Details",
+			"actions": "Actions"
+		},
+		"teamId": "Team ID {{tid}}",
+		"teamInfoFields": {
+			"region": "Region",
+			"name": "Name",
+			"pop": "Population",
+			"cid": "Conference",
+			"did": "Division",
+			"abbrev": "Abbrev",
+			"imgURL": "Logo URL",
+			"imgURLSmall": "Small logo",
+			"jersey": "Jersey",
+			"stadiumCapacity": "Stadium capacity",
+			"colors": "Colors"
+		},
 		"futureExpansionTeam": "(future expansion team)",
 		"invalidTeam": "Invalid team",
 		"addEvent": "Add event",
 		"bulkDelete": "Bulk delete",
-		"none": "No scheduled events found!",
+		"none": "No scheduled events",
 		"deletingChanges": "Deleting this will also change other scheduled events that would no longer be possible:",
 		"bulk": {
 			"all": "All scheduled events",
@@ -7657,8 +7678,8 @@
 		"editor": {
 			"invalidSeason": "Invalid season.",
 			"mustBeFuture": "Scheduled events must be in the future.",
-			"editTitle": "Edit scheduled event: {{type}}",
-			"addTitle": "Add scheduled event: {{type}}",
+			"editTitle": "Edit {{type}}",
+			"addTitle": "Add {{type}}",
 			"confirmIntro": "Saving this will also change other scheduled events that would no longer be possible:",
 			"back": "Back",
 			"saveAnyway": "Save anyway",
