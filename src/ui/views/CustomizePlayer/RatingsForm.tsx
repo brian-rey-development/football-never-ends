@@ -1,5 +1,15 @@
 import { clamp } from "@fne/kernel";
-import { Fragment, type ChangeEvent, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
+import {
+	Checkbox,
+	Field,
+	FormGrid,
+	NumberField,
+	Pairs,
+	SectionHeading,
+	Stack,
+	Text,
+} from "@fne/ui";
 import { RATINGS } from "@fne/football";
 import { toWorker } from "../../util/toWorker.ts";
 import { getCol } from "../../util/getCols.ts";
@@ -8,6 +18,9 @@ import type { FormPlayer } from "./types.ts";
 import { getField } from "../../../common/utils.ts";
 import type { PlayerRatings } from "@fne/football";
 import { copy } from "../../copy.ts";
+import { bindValue } from "./bindValue.ts";
+import type { HandleChange } from "./formState.ts";
+import { RATING } from "./limits.ts";
 
 const rows: {
 	[key: string]: string[];
@@ -45,11 +58,7 @@ const RatingsForm = ({
 	pos,
 	ratingsRow,
 }: {
-	handleChange: (
-		type: string,
-		field: string,
-		event: ChangeEvent<HTMLInputElement>,
-	) => void;
+	handleChange: HandleChange;
 	pos: string;
 	ratingsRow: RatingsRow;
 }) => {
@@ -90,78 +99,73 @@ const RatingsForm = ({
 			? (ratingOverride ?? (getField(ratingsRow, rating) as string | number))
 			: "";
 
+	const overall = Number.isNaN(ovr) ? (
+		<Text tone="alert" as="span">
+			{copy.customizePlayer.ratings.error}
+		</Text>
+	) : (
+		showRating(ratingsRow, "ovr", ovr)
+	);
+
 	return (
-		<>
+		<Stack>
 			{rows.map((row, i) => {
 				return (
-					<Fragment key={i}>
-						<p>
-							{copy.customizePlayer.ratings.overall}{" "}
-							{Number.isNaN(ovr) ? (
-								<span className="text-danger">
-									{copy.customizePlayer.ratings.error}
-								</span>
-							) : (
-								showRating(ratingsRow, "ovr", ovr)
-							)}
-						</p>
-						<div className="row">
+					<Stack key={i}>
+						<Pairs
+							rows={[
+								{ label: copy.customizePlayer.ratings.overall, value: overall },
+							]}
+						/>
+						<FormGrid columns={3}>
 							{row.map((block, j) => {
 								return (
-									<div key={j} className="col-4">
+									<Stack key={j} gap="sm">
 										{Object.entries(block).map(([title, ratings]) => {
 											return (
-												<Fragment key={title}>
-													<h3>{title}</h3>
+												<Stack key={title} gap="sm">
+													<SectionHeading>{title}</SectionHeading>
 													{ratings.map((rating) => {
+														const label =
+															getCol(`rating:${rating}`).desc ?? rating;
 														return (
-															<div key={rating} className="mb-3">
-																<label
-																	className="form-label"
-																	htmlFor={`customize-player-rating-${rating}`}
-																>
-																	{getCol(`rating:${rating}`).desc}
-																</label>
-																<input
-																	type="text"
-																	className="form-control"
-																	id={`customize-player-rating-${rating}`}
-																	onChange={(event) => {
-																		handleChange("rating", rating, event);
-																	}}
-																	value={showRating(ratingsRow, rating)}
+															<Field key={rating} label={label}>
+																<NumberField
+																	label={label}
+																	value={String(showRating(ratingsRow, rating))}
+																	onChange={bindValue(
+																		handleChange,
+																		"rating",
+																		rating,
+																	)}
 																	disabled={!godMode}
+																	{...RATING}
 																/>
-															</div>
+															</Field>
 														);
 													})}
-												</Fragment>
+												</Stack>
 											);
 										})}
-									</div>
+									</Stack>
 								);
 							})}
-						</div>
-					</Fragment>
+						</FormGrid>
+					</Stack>
 				);
 			})}
 
-			<div className="form-check mb-3">
-				<input
-					className="form-check-input"
-					onChange={(event) => {
-						handleChange("rating", "locked", event);
-					}}
-					type="checkbox"
-					checked={!!ratingsRow.locked}
-					disabled={!godMode}
-					id="checkLockRatings"
-				/>
-				<label className="form-check-label" htmlFor="checkLockRatings">
-					{copy.customizePlayer.ratings.lock}
-				</label>
-			</div>
-		</>
+			<Checkbox
+				label={copy.customizePlayer.ratings.lock}
+				checked={!!ratingsRow.locked}
+				disabled={!godMode}
+				onChange={(checked) => {
+					handleChange("rating", "locked", {
+						target: { value: checked, checked },
+					});
+				}}
+			/>
+		</Stack>
 	);
 };
 

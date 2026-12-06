@@ -9113,7 +9113,7 @@
 				"physical": "Physical",
 				"rushRec": "Rush/Rec"
 			},
-			"overall": "Overall:",
+			"overall": "Overall",
 			"error": "error",
 			"lock": "Lock ratings (ratings will not change as player ages)"
 		},
@@ -9121,17 +9121,13 @@
 			"type": "Type",
 			"done": "Done!",
 			"loadRetired": "Load retired players",
-			"helpDefault": "By default, only active players are shown as selectable options in the relatives form. This is for performance reasons, to handle leagues where people have played many seasons.",
-			"helpLoad": "If you press the \"{{button}}\" button and wait for it to load, then retired players will be available to select as well."
+			"loadHint": "Only active players are listed, load retired players to pick them as well"
 		},
-		"context": "Tools",
 		"createTitle": "Create player",
 		"editTitle": "Edit player",
 		"godModeWarning": "Enable {{link}} to edit all of these fields.",
 		"godModeLink": "God mode",
-		"intro": "Here, you can {{action}} whatever attributes and ratings you want. If you want to make a whole league of custom players, you should probably create a custom league file.",
-		"introCreate": "create a custom player with",
-		"introEdit": "edit a player to have",
+		"intro": "Set any attribute and rating. To make a whole league of custom players, use a custom league file instead",
 		"attributes": "Attributes",
 		"name": "Name",
 		"firstName": "First name",
