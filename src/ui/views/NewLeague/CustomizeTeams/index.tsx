@@ -1,6 +1,8 @@
 import type { Conf, Div } from "../../../../common/types/gameAttributes.ts";
 import type { NonEmptyArray } from "@fne/kernel";
 import type { View } from "@fne/contract";
+import { Panel, Stack } from "@fne/ui";
+import { copy } from "../../../copy.ts";
 import UpsertTeamModal from "../UpsertTeamModal.tsx";
 import RandomizeTeamsModal from "../RandomizeTeamsModal.tsx";
 import type { NewLeagueTeamWithoutRank } from "../../../../common/newLeagueTypes.ts";
@@ -76,6 +78,7 @@ const FooterAndRandomize = ({
 			onSave={onSave}
 			abbrevsUsedMultipleTimes={state.abbrevsUsedMultipleTimes}
 			teamCount={state.teams.length}
+			confCount={state.confs.length}
 		/>
 
 		<RandomizeTeamsModal
@@ -112,8 +115,10 @@ const CustomizeTeams = ({
 	const { confs, divs, teams } = state;
 
 	return (
-		<>
-			<Conferences allowDeleteTeams {...state} />
+		<Stack gap="md">
+			<Panel title={copy.manageConfs.title}>
+				<Conferences allowDeleteTeams {...state} />
+			</Panel>
 
 			<FooterAndRandomize
 				state={state}
@@ -128,7 +133,7 @@ const CustomizeTeams = ({
 				godModeLimits={godModeLimits}
 				realTeamInfo={realTeamInfo}
 			/>
-		</>
+		</Stack>
 	);
 };
 

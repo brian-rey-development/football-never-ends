@@ -1,7 +1,7 @@
 import { Avatar } from "../../components/domain/avatar/Avatar.tsx";
 import { newFaceSeed } from "../../../common/userGm.ts";
 import type { State } from "./SettingsForm.tsx";
-import { Button } from "@fne/ui";
+import { Button, Cluster } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import type { PersonSex } from "../../util/flatFace/engine.ts";
 
@@ -14,12 +14,12 @@ type Props = {
 
 // The user's portrait with a button that draws another, the way the other GMs' faces are drawn
 export const GmPortraitEditor = ({ disabled, onChange, ...face }: Props) => (
-	<span className="ds-gm-portrait">
+	<Cluster gap="md">
 		<Avatar kind="user" {...face} frame="lg" />
 		<Button disabled={disabled} onClick={() => onChange(newFaceSeed())}>
 			{copy.userGm.newFace}
 		</Button>
-	</span>
+	</Cluster>
 );
 
 type SettingProps = {

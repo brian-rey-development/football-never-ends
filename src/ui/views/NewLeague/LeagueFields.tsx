@@ -1,4 +1,5 @@
 import type { Dispatch } from "react";
+import { FormField, Select, TextField } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { DIFFICULTY } from "../../../common/constants.ts";
 import { descriptions } from "../Settings/settings.tsx";
@@ -11,23 +12,14 @@ export const LeagueNameField = ({
 	name: string;
 	dispatch: Dispatch<Action>;
 }) => (
-	<div className="mb-3">
-		<label className="form-label" htmlFor="new-league-name">
-			{copy.newLeague.leagueName}
-		</label>
-		<input
+	<FormField label={copy.newLeague.leagueName} htmlFor="new-league-name">
+		<TextField
 			id="new-league-name"
-			className="form-control"
-			type="text"
+			label={copy.newLeague.leagueName}
 			value={name}
-			onChange={(event) => {
-				dispatch({
-					type: "setName",
-					name: event.target.value,
-				});
-			}}
+			onChange={(value) => dispatch({ type: "setName", name: value })}
 		/>
-	</div>
+	</FormField>
 );
 
 export const StartingSeasonField = ({
@@ -37,21 +29,18 @@ export const StartingSeasonField = ({
 	startingSeason: string;
 	setStartingSeason: (startingSeason: string) => void;
 }) => (
-	<div className="mb-3">
-		<label className="form-label" htmlFor="new-league-starting-season">
-			{copy.terms.season.label}
-		</label>
-		<input
+	<FormField
+		label={copy.terms.season.label}
+		htmlFor="new-league-starting-season"
+	>
+		<TextField
 			id="new-league-starting-season"
-			className="form-control"
-			type="text"
+			label={copy.terms.season.label}
 			value={startingSeason}
-			onChange={(event) => {
-				setStartingSeason(event.target.value);
-			}}
+			onChange={setStartingSeason}
 			inputMode="numeric"
 		/>
-	</div>
+	</FormField>
 );
 
 export const DifficultyField = ({
@@ -61,19 +50,16 @@ export const DifficultyField = ({
 	difficulty: number;
 	dispatch: Dispatch<Action>;
 }) => (
-	<div className="mb-3">
-		<label className="form-label" htmlFor="new-league-difficulty">
-			{copy.newLeague.difficulty}
-		</label>
-		<select
+	<FormField
+		label={copy.newLeague.difficulty}
+		htmlFor="new-league-difficulty"
+		hint={descriptions.difficulty}
+	>
+		<Select
 			id="new-league-difficulty"
-			className="form-select mb-2"
-			onChange={(event) => {
-				dispatch({
-					type: "setDifficulty",
-					difficulty: event.target.value,
-				});
-			}}
+			onChange={(event) =>
+				dispatch({ type: "setDifficulty", difficulty: event.target.value })
+			}
 			value={difficulty}
 		>
 			{Object.entries(DIFFICULTY).map(([text, numeric]) => (
@@ -84,7 +70,6 @@ export const DifficultyField = ({
 			{!Object.values(DIFFICULTY).includes(difficulty) ? (
 				<option value={difficulty}>{copy.newLeague.customDifficulty}</option>
 			) : null}
-		</select>
-		<span className="text-body-secondary">{descriptions.difficulty}</span>
-	</div>
+		</Select>
+	</FormField>
 );

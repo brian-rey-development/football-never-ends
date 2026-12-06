@@ -1,27 +1,21 @@
 import { AnimatePresence, m } from "framer-motion";
-import { GAME_NAME } from "../../../common/constants.ts";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
-import { EntityHeader, Page } from "@fne/ui";
+import { Page, PageHeader } from "@fne/ui";
 import type { View } from "@fne/contract";
 import { SUB_PAGE_MOTION } from "./animation.ts";
 import { MainScreen } from "./MainScreen.tsx";
 import { SettingsSubPage, TeamsSubPage } from "./SubPages.tsx";
 import { useNewLeagueState } from "./useNewLeagueState.ts";
 
+const SLIDING_AREA = { position: "relative", overflowX: "clip" } as const;
+
 const NewLeague = (props: View<"newLeague">) => {
 	const newLeague = useNewLeagueState(props);
 	const { pageTitle, currentScreen } = newLeague;
 
-	useTitleBar({
-		title: pageTitle,
-		hideNewWindow: true,
-		hideBar: true,
-	});
-
 	return (
 		<Page>
-			<EntityHeader context={GAME_NAME} title={pageTitle} />
-			<div className="ds-form-panel ds-settings">
+			<PageHeader title={pageTitle} />
+			<div style={SLIDING_AREA}>
 				<MainScreen {...newLeague} />
 				<AnimatePresence mode="popLayout" initial={false}>
 					{currentScreen === "teams" ? (

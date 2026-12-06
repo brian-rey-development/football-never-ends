@@ -9,6 +9,7 @@ import {
 	FormField,
 	FormTable,
 	FormGrid,
+	Grow,
 	InputGroup,
 	Addon,
 	Popover,
@@ -1090,5 +1091,16 @@ describe("form table", () => {
 			el.querySelector("input")?.getAttribute("aria-invalid"),
 			"true",
 		);
+	});
+});
+
+describe("grow", () => {
+	test("wraps its content in a block that takes the room beside its neighbours", async () => {
+		const el = await render(
+			<Grow>
+				<span>Team menu</span>
+			</Grow>,
+		);
+		assert.strictEqual(el.querySelector(".ds-grow")?.textContent, "Team menu");
 	});
 });

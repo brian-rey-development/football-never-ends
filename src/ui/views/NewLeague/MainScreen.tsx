@@ -1,5 +1,6 @@
 import { Activity, useCallback, useState, type CSSProperties } from "react";
 import { m } from "framer-motion";
+import { Grid, Panel, Stack, Text } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { richText } from "../../util/richText.tsx";
 import { GmFields, type GmDraft } from "./GmFields.tsx";
@@ -99,28 +100,42 @@ const LeagueActions = ({
 	</>
 );
 
-const LeagueColumn = (mainProps: MainScreenProps) => {
-	const { state, dispatch, setCurrentScreen } = mainProps;
+const ImportIntro = () => (
+	<Text tone="sub" as="div">
+		{richText(copy.newLeague.importIntro, {
+			link: <a href="/new_league">{copy.newLeague.clickHere}</a>,
+		})}
+	</Text>
+);
+
+const LeaguePanel = (mainProps: MainScreenProps) => {
+	const { state, dispatch, setCurrentScreen, importing } = mainProps;
 
 	return (
-		<div className="col-sm-6">
-			<LeagueIdentityFields {...mainProps} />
+		<Panel
+			span={mainProps.props.type === "custom" ? 7 : 8}
+			title={copy.newLeague.panels.league}
+		>
+			<Stack gap="lg">
+				{importing ? <ImportIntro /> : null}
+				<LeagueIdentityFields {...mainProps} />
 
-			<TeamPicker
-				tid={state.tid}
-				displayedTeams={mainProps.displayedTeams}
-				canEditTeams={state.customize === "default"}
-				disabled={mainProps.disableWhileLoadingLeagueFile}
-				showLoadingIndicator={mainProps.showLoadingIndicator}
-				dispatch={dispatch}
-				setCurrentScreen={setCurrentScreen}
-				equalizeRegions={mainProps.effectiveSettings.equalizeRegions}
-			/>
+				<TeamPicker
+					tid={state.tid}
+					displayedTeams={mainProps.displayedTeams}
+					canEditTeams={state.customize === "default"}
+					disabled={mainProps.disableWhileLoadingLeagueFile}
+					showLoadingIndicator={mainProps.showLoadingIndicator}
+					dispatch={dispatch}
+					setCurrentScreen={setCurrentScreen}
+					equalizeRegions={mainProps.effectiveSettings.equalizeRegions}
+				/>
 
-			<DifficultyField difficulty={state.difficulty} dispatch={dispatch} />
+				<DifficultyField difficulty={state.difficulty} dispatch={dispatch} />
 
-			<LeagueActions {...mainProps} />
-		</div>
+				<LeagueActions {...mainProps} />
+			</Stack>
+		</Panel>
 	);
 };
 
@@ -136,22 +151,9 @@ const useMainScreenVisibility = (currentScreen: Screen) => {
 	return { onMainScreen, mainScreenHidden, setMainScreenHiddenFor };
 };
 
-const ImportIntro = () => (
-	<>
-		{richText(copy.newLeague.importIntro, {
-			link: <a href="/new_league">{copy.newLeague.clickHere}</a>,
-		})}
-	</>
-);
-
-const MAIN_SCREEN_MAX_WIDTH = 800;
-
-const getFormStyle = (onMainScreen: boolean): CSSProperties => ({
-	maxWidth: MAIN_SCREEN_MAX_WIDTH,
-
-	// While another screen is open, take this out of the layout so that screen is not pushed down while they slide past each other
-	...(onMainScreen ? undefined : { position: "absolute", width: "100%" }),
-});
+// While another screen is open, take this out of the layout so that screen is not pushed down while they slide past each other
+const getFormStyle = (onMainScreen: boolean): CSSProperties | undefined =>
+	onMainScreen ? undefined : { position: "absolute", width: "100%" };
 
 export const MainScreen = (mainProps: MainScreenProps) => {
 	const { props, state, dispatch, currentScreen, importing } = mainProps;
@@ -180,9 +182,8 @@ export const MainScreen = (mainProps: MainScreenProps) => {
 				}}
 				style={getFormStyle(onMainScreen)}
 			>
-				{importing ? <ImportIntro /> : null}
-				<div className="row">
-					<LeagueColumn {...mainProps} />
+				<Grid>
+					<LeaguePanel {...mainProps} />
 
 					{props.type === "custom" ? (
 						<StartFromCard
@@ -194,7 +195,7 @@ export const MainScreen = (mainProps: MainScreenProps) => {
 							}}
 						/>
 					) : null}
-				</div>
+				</Grid>
 			</m.form>
 		</Activity>
 	);

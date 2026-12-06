@@ -1,5 +1,11 @@
 import { copy, fill } from "../../copy.ts";
-import { useCallback, useEffect, useEffectEvent, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useEffectEvent,
+	useState,
+	type ComponentProps,
+} from "react";
 import { applyRealTeamInfos } from "./applyRealTeamInfos.ts";
 import {
 	DEFAULT_JERSEY,
@@ -26,7 +32,32 @@ import { TeamsSplitNorthAmericaWorld } from "../../components/TeamsSplitNorthAme
 import { orderBy, range } from "../../../common/utils.ts";
 import { choice, randInt } from "../../../common/random.ts";
 import { setTeamFormValue } from "../ManageTeams/teamFormValues.ts";
-import { Dialog } from "@fne/ui";
+import {
+	Button,
+	Checkbox,
+	Cluster,
+	Dialog,
+	Divider,
+	FormGrid,
+	InputGroup,
+	Select,
+	Stack,
+	Text,
+} from "@fne/ui";
+
+const NO_COLUMN_CLASSES: ComponentProps<typeof TeamForm>["classNamesCol"] = [
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+];
 
 export const getGodModeWarnings = ({
 	is,
@@ -78,9 +109,9 @@ const GodModeWarning = ({
 	const errors = getGodModeWarnings({ t: controlledTeam, godModeLimits });
 	if (errors.length >= 1) {
 		return (
-			<div className="alert alert-danger mb-0">
+			<Text tone="worse" as="p">
 				{fill(copy.upsertTeam.noAchievements, { reasons: errors.join(" or ") })}
-			</div>
+			</Text>
 		);
 	}
 
@@ -301,10 +332,10 @@ const SelectTeam = ({
 	}
 
 	return (
-		<>
-			<div className="d-flex align-items-center">
-				<select
-					className="form-select"
+		<Stack gap="sm">
+			<Cluster gap="sm">
+				<Select
+					aria-label={copy.upsertTeam.sourceLabel}
 					value={addEditTeamInfo.addType}
 					onChange={(event) => {
 						const addType = event.target.value;
@@ -313,20 +344,17 @@ const SelectTeam = ({
 						}
 					}}
 					disabled={disabled}
-					style={{
-						maxWidth: 200,
-					}}
 				>
 					<option value="random">{copy.upsertTeam.randomPlayersTeam}</option>
 
 					<option value="league">{copy.upsertTeam.fromLeague}</option>
-				</select>
+				</Select>
 				{addEditTeamInfo.addType === "league" ? (
 					noLeaguesMessage !== undefined ? (
-						<div className="text-danger ms-2">{noLeaguesMessage}</div>
+						<Text tone="worse">{noLeaguesMessage}</Text>
 					) : (
-						<select
-							className="form-select ms-2"
+						<Select
+							aria-label={copy.upsertTeam.leagueLabel}
 							value={addEditTeamInfo.lid}
 							onChange={async (event) => {
 								const lid = Number.parseInt(event.target.value);
@@ -346,9 +374,6 @@ const SelectTeam = ({
 								await loadTeams(league, league.seasonEnd);
 							}}
 							disabled={disabled}
-							style={{
-								maxWidth: 300,
-							}}
 						>
 							{leagues ? (
 								leagues.map((league) => (
@@ -359,17 +384,17 @@ const SelectTeam = ({
 							) : (
 								<option value="loading">{copy.exhibition.loading}</option>
 							)}
-						</select>
+						</Select>
 					)
 				) : null}
-			</div>
+			</Cluster>
 			{addEditTeamInfo.addType === "league" &&
 			noLeaguesMessage !== undefined ? null : (
 				<>
-					<div className="input-group mt-3" style={{ maxWidth: 508 }}>
+					<InputGroup>
 						{addEditTeamInfo.addType !== "random" ? (
-							<select
-								className="form-select"
+							<Select
+								aria-label={copy.terms.season.label}
 								value={season}
 								onChange={async (event) => {
 									const value = Number.parseInt(event.target.value);
@@ -377,9 +402,6 @@ const SelectTeam = ({
 									await loadTeams(league!, value);
 								}}
 								disabled={actualDisabled}
-								style={{
-									maxWidth: 75,
-								}}
 							>
 								{league
 									? range(league.seasonEnd, league.seasonStart - 1).map((i) => (
@@ -388,10 +410,10 @@ const SelectTeam = ({
 											</option>
 										))
 									: null}
-							</select>
+							</Select>
 						) : null}
-						<select
-							className="form-select"
+						<Select
+							aria-label={copy.newLeague.pickTeam}
 							disabled={
 								actualDisabled || availableTeams === undefined || loadingTeams
 							}
@@ -436,10 +458,8 @@ const SelectTeam = ({
 									</option>
 								))
 							)}
-						</select>
-						<button
-							className="btn btn-light-bordered"
-							type="button"
+						</Select>
+						<Button
 							disabled={actualDisabled}
 							onClick={async () => {
 								if (addEditTeamInfo.addType !== "random" && league) {
@@ -456,28 +476,21 @@ const SelectTeam = ({
 							}}
 						>
 							{copy.exhibition.random}
-						</button>
-					</div>
-					<div className="form-check mt-1">
-						<input
-							className="form-check-input"
-							type="checkbox"
-							checked={addEditTeamInfo.hideDupeAbbrevs}
-							id="hideDupeAbbrevs"
-							onChange={() => {
-								setAddEditTeamInfo((info) => ({
-									...info,
-									hideDupeAbbrevs: !info.hideDupeAbbrevs,
-								}));
-							}}
-						/>
-						<label className="form-check-label" htmlFor="hideDupeAbbrevs">
-							{copy.upsertTeam.hideDupes}
-						</label>
-					</div>
+						</Button>
+					</InputGroup>
+					<Checkbox
+						label={copy.upsertTeam.hideDupes}
+						checked={addEditTeamInfo.hideDupeAbbrevs}
+						onChange={(checked) =>
+							setAddEditTeamInfo((info) => ({
+								...info,
+								hideDupeAbbrevs: checked,
+							}))
+						}
+					/>
 				</>
 			)}
-		</>
+		</Stack>
 	);
 };
 
@@ -642,86 +655,75 @@ const UpsertTeamModal = ({
 			}
 			footer={
 				<>
-					<button className="btn btn-secondary" onClick={onCancel}>
-						{copy.buttons.cancel}
-					</button>
-					<button
-						className="btn btn-primary"
-						onClick={save}
-						disabled={!controlledTeam}
-					>
+					<Button onClick={onCancel}>{copy.buttons.cancel}</Button>
+					<Button variant="primary" onClick={save} disabled={!controlledTeam}>
 						{addEditTeamInfo.type === "edit"
 							? copy.manageConfs.saveTeam
 							: copy.customizeTeams.addTeam}
-					</button>
+					</Button>
 				</>
 			}
 		>
-			{addEditTeamInfo.type !== "edit" ? (
-				<div className="border-bottom pb-3 mb-3">
-					<SelectTeam
-						key={addEditTeamInfo.type}
-						abbrev={controlledTeam?.abbrev}
-						addEditTeamInfo={addEditTeamInfo}
-						setAddEditTeamInfo={setAddEditTeamInfo}
-						disabled={!controlledTeam}
-						onChange={newControlledTeam}
-						currentTeams={teams}
-						realTeamInfo={realTeamInfo}
-					/>
-				</div>
-			) : null}
-			{controlledTeam ? (
-				<form
-					onSubmit={(event) => {
-						event.preventDefault();
-						save();
-					}}
-				>
-					<div className="row">
-						<TeamForm
-							classNamesCol={[
-								"col-6",
-								"col-6",
-								"col-6",
-								"col-6",
-								"col-6",
-								"col-6",
-								"col-6",
-								"col-6",
-								"col-6",
-								"col-6",
-								"col-6",
-							]}
-							confs={confs}
-							divs={divs}
-							handleInputChange={(field, event) => {
-								if (field === "usePlayers") {
-									setControlledTeam({
-										...controlledTeam,
-										usePlayers: !controlledTeam.usePlayers,
-									});
-								} else {
-									setControlledTeam(
-										setTeamFormValue(controlledTeam, field, event.target.value),
-									);
-								}
-							}}
-							hideStatus
-							numTeamsByDid={numTeamsByDid}
-							t={controlledTeam}
-							showPlayers={!!controlledTeam.players}
+			<Stack gap="md">
+				{addEditTeamInfo.type !== "edit" ? (
+					<Stack gap="md">
+						<SelectTeam
+							key={addEditTeamInfo.type}
+							abbrev={controlledTeam?.abbrev}
+							addEditTeamInfo={addEditTeamInfo}
+							setAddEditTeamInfo={setAddEditTeamInfo}
+							disabled={!controlledTeam}
+							onChange={newControlledTeam}
+							currentTeams={teams}
+							realTeamInfo={realTeamInfo}
 						/>
-					</div>
-					<button className="d-none" type="submit" />
-				</form>
-			) : (
-				copy.exhibition.loading
-			)}
-			<GodModeWarning
-				controlledTeam={controlledTeam}
-				godModeLimits={godModeLimits}
-			/>
+						<Divider />
+					</Stack>
+				) : null}
+				{controlledTeam ? (
+					<form
+						onSubmit={(event) => {
+							event.preventDefault();
+							save();
+						}}
+					>
+						<FormGrid columns={2}>
+							<TeamForm
+								classNamesCol={NO_COLUMN_CLASSES}
+								confs={confs}
+								divs={divs}
+								handleInputChange={(field, event) => {
+									if (field === "usePlayers") {
+										setControlledTeam({
+											...controlledTeam,
+											usePlayers: !controlledTeam.usePlayers,
+										});
+									} else {
+										setControlledTeam(
+											setTeamFormValue(
+												controlledTeam,
+												field,
+												event.target.value,
+											),
+										);
+									}
+								}}
+								hideStatus
+								numTeamsByDid={numTeamsByDid}
+								t={controlledTeam}
+								showPlayers={!!controlledTeam.players}
+							/>
+						</FormGrid>
+						<button hidden type="submit" />
+					</form>
+				) : (
+					copy.exhibition.loading
+				)}
+				<GodModeWarning
+					controlledTeam={controlledTeam}
+					godModeLimits={godModeLimits}
+				/>
+			</Stack>
 		</Dialog>
 	);
 };

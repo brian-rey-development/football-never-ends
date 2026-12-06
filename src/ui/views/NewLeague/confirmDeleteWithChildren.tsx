@@ -1,7 +1,9 @@
-import { useCallback, useRef } from "react";
+import { useState } from "react";
 import { confirmable, createConfirmation } from "react-confirm";
-import { Dialog } from "@fne/ui";
+import { Button, Dialog, Select, Stack } from "@fne/ui";
 import { copy } from "../../copy.ts";
+
+const DELETE = "delete";
 
 type Args = {
 	text: string;
@@ -20,17 +22,13 @@ const Confirm = confirmable<
 		key?: number;
 	}
 >(({ show, proceed, deleteButtonText, deleteChildrenText, text, siblings }) => {
-	const selectRef = useRef<HTMLSelectElement>(null);
+	const [choice, setChoice] = useState(
+		deleteChildrenText !== undefined ? DELETE : String(siblings[0]?.key),
+	);
 	const ok = () => {
-		// Use this rather than controlled state to more easily handle the default (don't need to specify the logic to hide "delete" twice)
-		const key =
-			!selectRef.current || selectRef.current.value === "delete"
-				? undefined
-				: Number.parseInt(selectRef.current.value);
-
 		proceed({
 			proceed: true,
-			key,
+			key: choice === DELETE ? undefined : Number.parseInt(choice),
 		});
 	};
 	const cancel = () => {
@@ -38,11 +36,6 @@ const Confirm = confirmable<
 			proceed: false,
 		});
 	};
-
-	const focusSelect = useCallback((element: HTMLSelectElement | null) => {
-		selectRef.current = element;
-		element?.focus();
-	}, []);
 
 	return (
 		<Dialog
@@ -52,33 +45,36 @@ const Confirm = confirmable<
 			label={copy.dialogLabels.delete}
 			footer={
 				<>
-					<button className="btn btn-secondary" onClick={cancel}>
-						{copy.buttons.cancel}
-					</button>
-					<button className="btn btn-primary" onClick={ok}>
+					<Button onClick={cancel}>{copy.buttons.cancel}</Button>
+					<Button variant="primary" onClick={ok}>
 						{deleteButtonText}
-					</button>
+					</Button>
 				</>
 			}
 		>
-			{text}
 			<form
-				className="mt-3"
 				onSubmit={(event) => {
 					event.preventDefault();
 					ok();
 				}}
 			>
-				<select ref={focusSelect} className="form-select">
-					{deleteChildrenText !== undefined ? (
-						<option value="delete">{deleteChildrenText}</option>
-					) : null}
-					{siblings.map(({ key, text }) => (
-						<option key={key} value={key}>
-							{text}
-						</option>
-					))}
-				</select>
+				<Stack gap="md">
+					{text}
+					<Select
+						aria-label={copy.dialogLabels.delete}
+						value={choice}
+						onChange={(event) => setChoice(event.target.value)}
+					>
+						{deleteChildrenText !== undefined ? (
+							<option value={DELETE}>{deleteChildrenText}</option>
+						) : null}
+						{siblings.map(({ key, text }) => (
+							<option key={key} value={key}>
+								{text}
+							</option>
+						))}
+					</Select>
+				</Stack>
 			</form>
 		</Dialog>
 	);
