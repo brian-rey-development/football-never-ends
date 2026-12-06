@@ -21,7 +21,6 @@ import {
 } from "@fne/ui";
 import { TeamCell } from "../../components/Cells.tsx";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy, fill } from "../../copy.ts";
 import { richLink, richText } from "../../util/richText.tsx";
 import { helpers } from "../../util/helpers.ts";
@@ -287,7 +286,6 @@ const Done = ({ season }: { season: number }) => (
 
 // Every pick of one draft in order, with the record that placed it and a way to trade for it
 const DraftLottery = (props: Props) => {
-	useTitleBar({ title: copy.terms.draftOrder.label, hideBar: true });
 	const picks = withOverall(props.draftPicks ?? []);
 	const live = picks.length > 0;
 	return (

@@ -16,7 +16,6 @@ import {
 } from "@fne/ui";
 import { Histogram } from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { countText } from "../../../common/countText.ts";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
@@ -304,7 +303,6 @@ const ClassGrid = (board: BoardProps) => (
 // Future draft classes ranked by the user's scouts, where a report is the way to see past the range to a prospect's potential
 const DraftScouting = (props: Props) => {
 	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
-	useTitleBar({ title: copy.draftScouting.pageTitle, hideBar: true });
 	const classes = props.footballScouting.classes;
 	const state = useBoardState(classes);
 	const draftClass =

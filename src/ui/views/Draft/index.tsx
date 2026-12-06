@@ -15,7 +15,6 @@ import {
 	type StatItem,
 } from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy, fill } from "../../copy.ts";
 import { confirm } from "../../util/confirm.tsx";
 import { useLocal } from "../../util/local.ts";
@@ -287,7 +286,6 @@ const FilteredTeamsNotice = ({
 // The draft board: who is on the clock, the prospects ranked by the user's scouts, and the roster holes each pick could fill
 const Draft = (props: Props) => {
 	const accent = useUserAccent();
-	useTitleBar({ title: copy.terms.draft.label, hideBar: true });
 	const state = usePickState();
 	const { busy, run } = useAction();
 	const ctx = usePickContext(props, busy, run);
