@@ -66,15 +66,15 @@
 }
 
 // Split action: the main action and a caret that opens the other ways to do it
-.ds-split {
+.ds-splitbutton {
 	display: flex;
 }
-.ds-split-alert {
+.ds-splitbutton-alert {
 	--accent: var(--alert);
 	--on-accent: #fff;
 }
-.ds-split-main,
-.ds-split-caret {
+.ds-splitbutton-main,
+.ds-splitbutton-caret {
 	display: flex;
 	align-items: center;
 	gap: var(--space-2);
@@ -85,23 +85,23 @@
 	font-size: var(--text-md);
 	font-weight: 600;
 }
-.ds-split-main {
+.ds-splitbutton-main {
 	padding: 0 var(--space-3) 0 var(--space-4);
 	border-radius: var(--radius-lg) 0 0 var(--radius-lg);
 }
-.ds-split-caret {
+.ds-splitbutton-caret {
 	padding: 0 var(--space-2);
 	border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
 	border-left: 1px solid color-mix(in srgb, var(--on-accent) 25%, transparent);
 }
-.ds-split-caret::after {
+.ds-splitbutton-caret::after {
 	content: "";
 	border-top: 0.3em solid;
 	border-right: 0.3em solid transparent;
 	border-left: 0.3em solid transparent;
 }
-.ds-split-main:hover,
-.ds-split-caret:is(:hover, :focus-visible, [aria-expanded="true"]) {
+.ds-splitbutton-main:hover,
+.ds-splitbutton-caret:is(:hover, :focus-visible, [aria-expanded="true"]) {
 	background: color-mix(in srgb, var(--accent) 88%, var(--ink));
 	color: var(--on-accent);
 }

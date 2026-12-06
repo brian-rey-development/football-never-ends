@@ -1245,12 +1245,14 @@ describe("Menu faces, shortcuts and SplitButton", () => {
 			</SplitButton>,
 		);
 		assert.isTrue(
-			el.querySelector(".ds-split")?.classList.contains("ds-split-alert"),
+			el
+				.querySelector(".ds-splitbutton")
+				?.classList.contains("ds-splitbutton-alert"),
 		);
 		await act(() =>
-			el.querySelector<HTMLButtonElement>(".ds-split-main")?.click(),
+			el.querySelector<HTMLButtonElement>(".ds-splitbutton-main")?.click(),
 		);
-		const caret = el.querySelector<HTMLButtonElement>(".ds-split-caret");
+		const caret = el.querySelector<HTMLButtonElement>(".ds-splitbutton-caret");
 		assert.strictEqual(caret?.getAttribute("aria-label"), "More ways to play");
 		await act(() => caret?.click());
 		assert.strictEqual(caret?.getAttribute("aria-expanded"), "true");
@@ -1400,6 +1402,20 @@ describe("form", () => {
 		);
 		assert.strictEqual(el.querySelector("label")?.htmlFor, "units");
 		assert.include(el.textContent ?? "", "Used everywhere");
+	});
+
+	test("a compact FormField keeps the wrapping label with the compact skin", async () => {
+		const el = await render(
+			<FormField compact label="Tag">
+				<select />
+			</FormField>,
+		);
+		const field = el.querySelector("label.ds-formfield");
+		assert.isTrue(field?.classList.contains("ds-formfield-compact"));
+		assert.strictEqual(
+			field?.querySelector(".ds-formlabel")?.textContent,
+			"Tag",
+		);
 	});
 
 	test("a Switch flips through its native change event", async () => {

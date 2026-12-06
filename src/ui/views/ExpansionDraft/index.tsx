@@ -2,7 +2,7 @@ import type { View } from "@fne/contract";
 import {
 	Button,
 	Grid,
-	LabeledField,
+	FormField,
 	NumberField,
 	Page,
 	PageHeader,
@@ -77,7 +77,7 @@ type SettingProps = {
 };
 
 const SettingField = ({ label, value, onChange, disabled }: SettingProps) => (
-	<LabeledField label={label}>
+	<FormField compact label={label}>
 		<NumberField
 			label={label}
 			value={value}
@@ -86,7 +86,7 @@ const SettingField = ({ label, value, onChange, disabled }: SettingProps) => (
 			max={MAX_PLAYERS}
 			disabled={disabled}
 		/>
-	</LabeledField>
+	</FormField>
 );
 
 const SettingsPanel = ({ state }: { state: ExpansionDraftState }) => (

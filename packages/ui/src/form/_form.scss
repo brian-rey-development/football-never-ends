@@ -22,6 +22,21 @@
 	line-height: var(--leading-base);
 	color: var(--ink);
 }
+.ds-formfield-compact {
+	color: var(--ink-2);
+	font-size: var(--text-sm);
+}
+.ds-formfield-compact > .ds-formlabel {
+	margin: 0;
+	font-size: inherit;
+	font-weight: 400;
+	line-height: inherit;
+	color: inherit;
+}
+.ds-formfield-compact
+	> :is(.ds-field:not(.ds-field-text), .ds-switch, .ds-check, .ds-btn) {
+	align-self: stretch;
+}
 .ds-formhint {
 	font-size: var(--text-sm);
 	line-height: var(--leading-sm);

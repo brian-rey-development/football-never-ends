@@ -265,7 +265,6 @@ export const Menu = ({
 }) => {
 	const menu = useMenu();
 	const id = useId();
-	const root = useOverlayRoot();
 	return (
 		<div
 			className="ds-menu"
@@ -283,77 +282,84 @@ export const Menu = ({
 				controls={id}
 				onToggle={() => menu.setOpen(!menu.open)}
 			/>
-			{menu.open
-				? createPortal(
-						<MenuList
-							id={id}
-							items={items}
-							listRef={menu.listRef}
-							close={menu.close}
-							style={menu.style}
-						/>,
-						root,
-					)
-				: null}
+			<OpenList id={id} items={items} menu={menu} />
 		</div>
 	);
 };
 
-// One main action with its alternatives behind a caret, such as Continue and the other ways to play on. The alert tone warns that the action is not the usual one
-export const SplitButton = ({
-	children,
+type MenuState = ReturnType<typeof useMenu>;
+
+type OpenListProps = { id: string; items: MenuItem[]; menu: MenuState };
+
+const OpenList = ({ id, items, menu }: OpenListProps) => {
+	const root = useOverlayRoot();
+	const list = (
+		<MenuList
+			id={id}
+			items={items}
+			listRef={menu.listRef}
+			close={menu.close}
+			style={menu.style}
+		/>
+	);
+	return menu.open ? createPortal(list, root) : null;
+};
+
+const SplitCaret = ({
+	id,
+	label,
+	menu,
+}: {
+	id: string;
+	label: string;
+	menu: MenuState;
+}) => (
+	<button
+		type="button"
+		className="ds-splitbutton-caret"
+		aria-label={label}
+		aria-haspopup="menu"
+		aria-expanded={menu.open}
+		aria-controls={menu.open ? id : undefined}
+		onClick={() => menu.setOpen(!menu.open)}
+	/>
+);
+
+const mainProps = ({ title, onClick }: SplitButtonProps) => ({
 	title,
 	onClick,
-	menuLabel,
-	items,
-	tone = "accent",
-}: {
+});
+
+type SplitButtonProps = {
 	children: ReactNode;
 	title?: string;
 	onClick: () => void;
 	menuLabel: string;
 	items: MenuItem[];
 	tone?: "accent" | "alert";
-}) => {
+};
+
+// One main action with its alternatives behind a caret, such as Continue and the other ways to play on. The alert tone warns that the action is not the usual one
+export const SplitButton = (props: SplitButtonProps) => {
 	const menu = useMenu();
 	const id = useId();
-	const root = useOverlayRoot();
+	const tone = props.tone === "alert" && "ds-splitbutton-alert";
 	return (
 		<div
-			className={clsx("ds-split", tone === "alert" && "ds-split-alert")}
+			className={clsx("ds-splitbutton", tone)}
 			role="presentation"
 			ref={menu.ref}
 			onKeyDown={menu.onKeyDown}
 		>
 			<button
 				type="button"
-				className="ds-split-main"
-				title={title}
-				onClick={onClick}
+				className="ds-splitbutton-main"
+				{...mainProps(props)}
 			>
-				{children}
+				{props.children}
 			</button>
-			<button
-				type="button"
-				className="ds-split-caret"
-				aria-label={menuLabel}
-				aria-haspopup="menu"
-				aria-expanded={menu.open}
-				aria-controls={menu.open ? id : undefined}
-				onClick={() => menu.setOpen(!menu.open)}
-			/>
-			{menu.open
-				? createPortal(
-						<MenuList
-							id={id}
-							items={items}
-							listRef={menu.listRef}
-							close={menu.close}
-							style={menu.style}
-						/>,
-						root,
-					)
-				: null}
+			<SplitCaret id={id} label={props.menuLabel} menu={menu} />
+			<OpenList id={id} items={props.items} menu={menu} />
 		</div>
 	);
 };
