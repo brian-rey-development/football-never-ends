@@ -7,7 +7,7 @@ import {
 	Select,
 	TextField,
 } from "@fne/ui";
-import useDropdownOptions from "../../hooks/useDropdownOptions.tsx";
+import { useTeamOptions } from "../../util/pickOptions.ts";
 import { copy } from "../../copy.ts";
 import { MOOD_AMOUNT, MOOD_DECIMALS } from "./limits.ts";
 
@@ -61,7 +61,7 @@ const CustomMoodItemsForm = ({
 		});
 	};
 
-	const teams = useDropdownOptions({ type: "teams", all: true });
+	const teams = useTeamOptions();
 
 	return (
 		<>

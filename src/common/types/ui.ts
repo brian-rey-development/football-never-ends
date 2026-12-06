@@ -1,5 +1,4 @@
 import type { UndoLog } from "../UndoLog.ts";
-import type { TitleBarDropdown } from "../dropdownTypes.ts";
 import type { gameAttributesSyncedToUi } from "../gameAttributesSyncedToUi.ts";
 import type {
 	KeyboardShortcuts,
@@ -84,7 +83,6 @@ type LocalStateUIGameTeam = {
 type GameAttributesSyncedToUi = (typeof gameAttributesSyncedToUi)[number];
 
 export type LocalStateUI = {
-	customMenu?: MenuItemHeader;
 	flagOverrides: Record<string, string>;
 	gameSimInProgress: boolean;
 	games: {
@@ -117,14 +115,7 @@ export type LocalStateUI = {
 	statusText: string;
 	units: "metric" | "us";
 	workerBusy: boolean;
-	title?: string;
 	unreadMessages: number;
-	hideNewWindow: boolean;
-	jumpTo: boolean;
-	jumpToSeason?: number | "all" | "career";
-	dropdown?: TitleBarDropdown;
-	moreInfoSeason?: number;
-	moreInfoTid?: number;
 	stickyFormButtons: boolean;
 } & {
 	[Key in Exclude<GameAttributesSyncedToUi, "lid">]: GameAttributesLeague[Key];
