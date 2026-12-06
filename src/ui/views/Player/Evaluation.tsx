@@ -2,13 +2,16 @@ import { copy, fill } from "../../copy.ts";
 import { useId, useState } from "react";
 import {
 	BarList,
+	DisclosureButton,
+	Grade,
 	Key,
+	KeyGrade,
 	KeyItem,
 	Panel,
 	SectionHeading,
 	Stack,
-	TextButton,
 	Ticks,
+	TrackFigure,
 	Tip,
 	type BarRow,
 } from "@fne/ui";
@@ -48,20 +51,19 @@ const GradeCell = ({ rating }: { rating: ProfileRating }) => {
 				range: rangeTitle(rating.lo, rating.hi),
 			})}
 		>
-			<b className="ds-grade">{gradeText(grade)}</b>
+			<Grade>{gradeText(grade)}</Grade>
 		</Tip>
 	);
 };
 
 const RangeCell = ({ rating }: { rating: ProfileRating }) => (
-	<span className="sw-range">
+	<TrackFigure text={rangeLabel(rating)}>
 		<RangeTrack
 			range={[rating.lo, rating.hi]}
 			reference={rating.ref}
 			domain={RATING_DOM}
 		/>
-		<span className="sw-range-text">{rangeLabel(rating)}</span>
-	</span>
+	</TrackFigure>
 );
 
 const ratingRow = (rating: ProfileRating): BarRow => ({
@@ -74,14 +76,14 @@ const ratingRow = (rating: ProfileRating): BarRow => ({
 
 // Under the bars only, so a spacer takes the place of the figures at their end
 const Axis = () => (
-	<span className="sw-range">
+	<TrackFigure>
 		<Ticks domain={RATING_DOM} values={RATING_TICKS} />
-		<span className="sw-range-text" />
-	</span>
+	</TrackFigure>
 );
 
 const Columns = () => (
 	<BarList
+		columns="grades"
 		label={S.attribute}
 		rows={[]}
 		head={{ label: S.attribute, bar: S.estimatedRange, value: S.vsStarter }}
@@ -98,6 +100,7 @@ const Group = ({
 	<div>
 		<SectionHeading>{groupLabel(group.name)}</SectionHeading>
 		<BarList
+			columns="grades"
 			label={groupLabel(group.name)}
 			rows={group.ratings.map(ratingRow)}
 			scale={axis ? <Axis /> : undefined}
@@ -111,17 +114,17 @@ const NonPosition = ({ ratings }: { ratings: ProfileRating[] }) => {
 	const id = useId();
 	return (
 		<div>
-			<TextButton
-				className="sw-toggle"
-				aria-expanded={open}
-				aria-controls={id}
-				onClick={() => setOpen(!open)}
+			<DisclosureButton
+				open={open}
+				controls={id}
+				onToggle={() => setOpen(!open)}
 			>
 				{fill(S.nonPosition, { count: ratings.length })}
-			</TextButton>
+			</DisclosureButton>
 			<div id={id}>
 				{open ? (
 					<BarList
+						columns="grades"
 						label={S.otherGroup}
 						rows={ratings.map((r) => ratingRow({ ...r, ref: undefined }))}
 						scale={<Axis />}
@@ -142,12 +145,9 @@ const EvaluationKey = ({ source }: { source: EvidenceSource }) => (
 		<KeyItem kind="tick">
 			<Tip tip={copy.terms.starterAverage.tip}>{S.keyStarter}</Tip>
 		</KeyItem>
-		<span className="ds-key-item">
-			<b className="ds-key-grade" aria-hidden="true">
-				{S.keySample}
-			</b>
+		<KeyGrade sample={S.keySample} hideSample>
 			{S.keyAttribute}
-		</span>
+		</KeyGrade>
 	</Key>
 );
 
@@ -166,21 +166,19 @@ export const PositionEvaluation = ({
 		span={span}
 	>
 		<Stack gap="md">
-			<div className="sw-eval">
-				<Stack gap="md">
-					<Columns />
-					{profile.ratingGroups.map((group, i) => (
-						<Group
-							key={group.name}
-							group={group}
-							axis={i === profile.ratingGroups.length - 1}
-						/>
-					))}
-					{profile.otherRatings.length > 0 ? (
-						<NonPosition ratings={profile.otherRatings} />
-					) : null}
-				</Stack>
-			</div>
+			<Stack gap="md">
+				<Columns />
+				{profile.ratingGroups.map((group, i) => (
+					<Group
+						key={group.name}
+						group={group}
+						axis={i === profile.ratingGroups.length - 1}
+					/>
+				))}
+				{profile.otherRatings.length > 0 ? (
+					<NonPosition ratings={profile.otherRatings} />
+				) : null}
+			</Stack>
 			<EvaluationKey source={source} />
 		</Stack>
 	</Panel>

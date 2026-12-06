@@ -1,4 +1,3 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy } from "../../copy.ts";
 import { fullName } from "../../util/links.ts";
 import { PlayerCell } from "../../components/Cells.tsx";
@@ -65,22 +64,16 @@ const useRows = (view: CompareView) => {
 
 // Side by side on every rating, stat and award, with the scouts' ranges for anyone outside your team
 const ComparePlayers = (view: CompareView) => {
-	useTitleBar({
-		title: copy.comparePlayers.pageTitle,
-		hideBar: true,
-	});
 	const rows = useRows(view);
 	return (
 		<Page>
 			<EntityHeader title={copy.comparePlayers.title} />
 			<Panel title={copy.terms.players.label}>
-				<div className="ds-settings">
-					<PlayersForm
-						initialAvailablePlayers={view.initialAvailablePlayers}
-						players={view.players}
-						onSubmit={(infos) => void goToComparison(infos)}
-					/>
-				</div>
+				<PlayersForm
+					initialAvailablePlayers={view.initialAvailablePlayers}
+					players={view.players}
+					onSubmit={(infos) => void goToComparison(infos)}
+				/>
 			</Panel>
 			{view.players.length > 0 ? (
 				<Panel

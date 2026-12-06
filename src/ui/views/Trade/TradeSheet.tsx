@@ -8,6 +8,9 @@ import {
 	Meter,
 	Pairs,
 	SectionHeading,
+	SheetCard,
+	SheetCardActions,
+	SheetCardHead,
 	SideSheet,
 	StatGrid,
 	TeamMark,
@@ -56,8 +59,8 @@ const injuryText = (p: TradePlayer) =>
 const Head = ({ p, team }: { p: TradePlayer; team: SheetTeam }) => {
 	const injury = injuryText(p);
 	return (
-		<div className="roster-card-head">
-			<div className="roster-card-face">
+		<SheetCardHead
+			face={
 				<Avatar
 					kind="player"
 					imgURL={p.imgURL}
@@ -65,23 +68,23 @@ const Head = ({ p, team }: { p: TradePlayer; team: SheetTeam }) => {
 					colors={team.colors}
 					number={p.jerseyNumber}
 				/>
-			</div>
-			<div className="roster-card-id">
-				<h2 className="roster-card-name">
-					<a href={helpers.leagueUrl(["player", p.pid])}>{p.name}</a>
-				</h2>
-				<p className="tc-sheet-team">
+			}
+			title={<a href={helpers.leagueUrl(["player", p.pid])}>{p.name}</a>}
+			sub={
+				<>
 					<TeamMark team={team.mark} size="sm" />
 					{team.name}
-				</p>
-				{injury ? (
-					<p className="roster-card-injury ds-loss">
+				</>
+			}
+			alert={
+				injury ? (
+					<>
 						<Icon name="injury" />
 						{injury}
-					</p>
-				) : null}
-			</div>
-		</div>
+					</>
+				) : undefined
+			}
+		/>
 	);
 };
 
@@ -155,7 +158,7 @@ const Actions = ({
 }: Pick<SheetProps, "toggle" | "season"> & { p: TradePlayer }) => {
 	const compare = compareItem(p, season);
 	return (
-		<div className="roster-card-actions">
+		<SheetCardActions>
 			<Button
 				variant={p.included ? "secondary" : "primary"}
 				disabled={p.untradable !== undefined}
@@ -179,17 +182,21 @@ const Actions = ({
 				<Icon name="compare" />
 				{compare.label}
 			</ButtonLink>
-		</div>
+		</SheetCardActions>
 	);
 };
 
 const Card = (props: SheetProps & { player: TradePlayer }) => {
 	const p = props.player;
 	return (
-		<div className="roster-card">
+		<SheetCard>
 			<Head p={p} team={props.team} />
 			<Pairs rows={identity(p)} />
-			{p.untradable ? <p className="ds-loss">{p.untradable}</p> : null}
+			{p.untradable ? (
+				<Text tone="loss" as="p">
+					{p.untradable}
+				</Text>
+			) : null}
 			<StatGrid items={roles(p, props.starterOvr)} size="sm" columns={2} />
 			<Season p={p} />
 			<SectionHeading>{copy.terms.contract.label}</SectionHeading>
@@ -199,7 +206,7 @@ const Card = (props: SheetProps & { player: TradePlayer }) => {
 				columns={2}
 			/>
 			<Actions p={p} toggle={props.toggle} season={props.season} />
-		</div>
+		</SheetCard>
 	);
 };
 

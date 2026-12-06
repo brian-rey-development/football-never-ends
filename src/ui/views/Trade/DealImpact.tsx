@@ -1,8 +1,9 @@
 import { rangeFromTuple } from "@fne/kernel";
 import {
+	BarFigure,
 	Table,
 	DivergingBar,
-	TeamMark,
+	TeamLabel,
 	type BarTone,
 	type Column,
 	type MarkTeam,
@@ -45,12 +46,11 @@ const BestCell = ({
 	);
 
 const ChangeCell = ({ steps }: { steps: number }) => (
-	<span className="tc-bar-cell">
-		<span className="tr-bar">
-			<DivergingBar value={steps} max={MAX_STEPS} tone={toneOf(steps)} />
-		</span>
-		<span className="tc-bar-value">{stepsText(steps)}</span>
-	</span>
+	<BarFigure
+		wide
+		bar={<DivergingBar value={steps} max={MAX_STEPS} tone={toneOf(steps)} />}
+		value={stepsText(steps)}
+	/>
 );
 
 const columns = (starterOvrs: StarterOvrs): Column<ImpactRow>[] => [
@@ -58,12 +58,7 @@ const columns = (starterOvrs: StarterOvrs): Column<ImpactRow>[] => [
 		key: "team",
 		...copy.terms.team,
 		align: "left",
-		cell: (row) => (
-			<span className="tc-team-cell">
-				<TeamMark team={row.mark} size="sm" />
-				{row.mark.abbrev}
-			</span>
-		),
+		cell: (row) => <TeamLabel team={row.mark} name={row.mark.abbrev} />,
 	},
 	{ key: "pos", ...copy.terms.pos, align: "left", cell: (row) => row.pos },
 	{

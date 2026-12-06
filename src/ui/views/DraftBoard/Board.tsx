@@ -6,12 +6,14 @@ import type { BoardProspect } from "../../../common/draftBoard.ts";
 import {
 	Button,
 	Icon,
+	PanelFoot,
 	Panel,
+	RoomHead,
 	TableShell,
-	Tip,
 	usePages,
 	VisuallyHidden,
 	Text,
+	type RoomColumn,
 } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { BoardRow } from "./BoardRow.tsx";
@@ -31,26 +33,21 @@ const COLUMNS = copy.draftBoard.columns;
 const SPAN = 6;
 const PAGE_SIZE = 50;
 
-const Head = () => (
-	<thead>
-		<tr>
-			<th className="ds-handle">
-				<VisuallyHidden>{copy.ds.table.order}</VisuallyHidden>
-			</th>
-			<th>
-				<Tip tip={COLUMNS.rank.tip}>{COLUMNS.rank.label}</Tip>
-			</th>
-			<th className="ds-left">{COLUMNS.prospect.label}</th>
-			<th>
-				<Tip tip={COLUMNS.difference.tip}>{COLUMNS.consensus.label}</Tip>
-			</th>
-			<th className="ds-left">{COLUMNS.tier.label}</th>
-			<th>
-				<VisuallyHidden>{copy.market.columns.actions.label}</VisuallyHidden>
-			</th>
-		</tr>
-	</thead>
-);
+const HEAD: RoomColumn[] = [
+	{
+		key: "order",
+		kind: "handle",
+		label: <VisuallyHidden>{copy.ds.table.order}</VisuallyHidden>,
+	},
+	{ key: "rank", ...COLUMNS.rank },
+	{ key: "prospect", align: "left", label: COLUMNS.prospect.label },
+	{ key: "consensus", ...COLUMNS.consensus, tip: COLUMNS.difference.tip },
+	{ key: "tier", align: "left", label: COLUMNS.tier.label },
+	{
+		key: "actions",
+		label: <VisuallyHidden>{copy.market.columns.actions.label}</VisuallyHidden>,
+	},
+];
 
 type Props = {
 	state: BoardState;
@@ -65,7 +62,7 @@ const Tiers = ({
 	window,
 }: Props & { window: RankWindow }) => (
 	<TableShell scroll>
-		<Head />
+		<RoomHead columns={HEAD} />
 		{pageSections(sectionsOf(state), window).map((section) => (
 			<tbody key={section.tier.id}>
 				<TierHead
@@ -121,7 +118,6 @@ export const Board = (props: Props) => {
 				</Button>
 			}
 			flush
-			className="dr-panel"
 		>
 			<SortableContext
 				items={state.entries.map((e) => String(e.pid))}
@@ -129,12 +125,12 @@ export const Board = (props: Props) => {
 			>
 				<Tiers {...props} window={windowOf(state.entries, shown)} />
 			</SortableContext>
-			<div className="dr-foot">
+			<PanelFoot>
 				<Text tone="muted">
 					{state.entries.length === 0 ? BOARD.empty : BOARD.hint}
 				</Text>
 				{pager}
-			</div>
+			</PanelFoot>
 		</Panel>
 	);
 };

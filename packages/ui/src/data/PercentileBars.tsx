@@ -166,3 +166,36 @@ export const SupportTable = ({ rows, heads, label }: SupportTableProps) => (
 		))}
 	</div>
 );
+
+// Rankings on the left and the figures that back them on the right, split by one hairline and no boxes. Narrow screens stack the two
+export const PercentileLayout = ({
+	main,
+	side,
+}: {
+	main: ReactNode;
+	side: ReactNode;
+}) => (
+	<div className="ds-pctl-layout">
+		<section className="ds-pctl-main">{main}</section>
+		<aside className="ds-pctl-side">{side}</aside>
+	</div>
+);
+
+// A titled part of a percentile layout, with a note beside the title such as the size of the pool
+export const PercentileSection = ({
+	title,
+	meta,
+	children,
+}: {
+	title: string;
+	meta?: string;
+	children: ReactNode;
+}) => (
+	<section>
+		<h3 className="ds-pctl-title">
+			{title}
+			{meta ? <span className="ds-pctl-meta">{meta}</span> : null}
+		</h3>
+		{children}
+	</section>
+);

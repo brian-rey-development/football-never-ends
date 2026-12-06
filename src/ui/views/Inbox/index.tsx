@@ -1,4 +1,3 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import type { View } from "@fne/contract";
 import {
 	Table,
@@ -28,7 +27,7 @@ const SubjectCell = ({ m }: { m: Message }) => (
 				<strong>{m.subject || copy.inbox.message}</strong>
 			)}
 		</a>
-		<Text tone="sub" className="ds-clamp-1">
+		<Text tone="sub" clamp={1}>
 			{m.text}
 		</Text>
 	</>
@@ -48,10 +47,6 @@ const columns: Column<Message>[] = [
 
 // The owner's yearly reviews, newest first, with unread ones in bold
 const Inbox = ({ anyUnread, messages }: View<"inbox">) => {
-	useTitleBar({
-		title: copy.inbox.pageTitle,
-		hideBar: true,
-	});
 	const { shown, pager } = usePages(messages, PAGE_SIZE);
 	return (
 		<Page>

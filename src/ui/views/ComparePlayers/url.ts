@@ -1,6 +1,6 @@
 import { helpers } from "../../util/helpers.ts";
 import { realtimeUpdate } from "../../util/realtimeUpdate.ts";
-import type { PlayerInfo } from "./PlayersForm.tsx";
+import type { PlayerInfo } from "./form.ts";
 
 const SHORT_SEASON_TYPE = {
 	combined: "c",

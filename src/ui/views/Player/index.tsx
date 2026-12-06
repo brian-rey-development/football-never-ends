@@ -1,9 +1,7 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import type { View } from "@fne/contract";
 import { PlayerProfile } from "./Profile.tsx";
 
 const Player = ({
-	customMenu,
 	events,
 	feats,
 	franchise,
@@ -16,8 +14,6 @@ const Player = ({
 	teamURL,
 	willingToSign,
 }: View<"player">) => {
-	useTitleBar({ title: player.name, customMenu, hideBar: true });
-
 	return (
 		<PlayerProfile
 			player={player}

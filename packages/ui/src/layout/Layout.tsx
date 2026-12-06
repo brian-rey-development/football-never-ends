@@ -132,6 +132,11 @@ export const Cluster = (props: ClusterProps) => (
 	<div className={clusterClass(props)}>{props.children}</div>
 );
 
+// One line of form controls where the first one takes the room the others leave, such as a player picker beside its season and a remove button
+export const FieldRow = ({ children }: { children: ReactNode }) => (
+	<div className="ds-field-row">{children}</div>
+);
+
 const SurfaceContext = createContext<string | undefined>(undefined);
 
 // A surface inside another surface reads as a card in a card, which the design forbids. Development builds fail loudly so it never ships

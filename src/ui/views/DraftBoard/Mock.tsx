@@ -79,9 +79,15 @@ const columns: Column<MockSlot>[] = [
 
 const Notices = ({ mock }: { mock: MockView }) => (
 	<>
-		{mock.stale ? <p className="db-notice">{MOCK.stale}</p> : null}
+		{mock.stale ? (
+			<Text tone="sub" as="p">
+				{MOCK.stale}
+			</Text>
+		) : null}
 		{mock.projectedOrder ? (
-			<p className="db-notice">{MOCK.projectedOrder}</p>
+			<Text tone="sub" as="p">
+				{MOCK.projectedOrder}
+			</Text>
 		) : null}
 	</>
 );

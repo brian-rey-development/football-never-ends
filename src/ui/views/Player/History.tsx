@@ -142,9 +142,7 @@ export const Development = ({
 			span={span}
 		>
 			<Stack>
-				<div className="career-outlook-tiles">
-					<StatGrid size="sm" columns={tiles.length} items={tiles} />
-				</div>
+				<StatGrid size="sm" columns={tiles.length} items={tiles} phone="keep" />
 				<DevKey band={band.length > 1} pos={profile.pos} />
 				<Trend
 					points={devPoints(profile)}
@@ -255,9 +253,9 @@ const CapBar = ({ profile }: { profile: FootballProfile }) => {
 					{fill(copy.player.contract.playerAmount, { amount: money(salary) })}
 				</Text>
 				{left < 0 ? (
-					<span className="ds-loss">
+					<Text tone="loss">
 						{fill(copy.player.contract.overCap, { amount: money(-left) })}
-					</span>
+					</Text>
 				) : (
 					<Text tone="muted">
 						{fill(copy.player.contract.capSpaceAmount, { amount: money(left) })}
@@ -357,14 +355,14 @@ const healthTiles = (profile: FootballProfile): StatItem[] => {
 			label: copy.terms.status.label,
 			value:
 				a.gamesRemaining > 0 ? (
-					<span className="ds-loss">
+					<Text tone="loss">
 						{fill(copy.players.shared.out, {
 							games: countText(
 								a.gamesRemaining,
 								copy.players.shared.units.game,
 							),
 						})}
-					</span>
+					</Text>
 				) : (
 					copy.players.shared.healthy
 				),

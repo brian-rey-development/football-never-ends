@@ -2,10 +2,12 @@ import { type Range } from "@fne/kernel";
 import { copy, fill } from "../../copy.ts";
 import {
 	Divider,
+	Grade,
 	Panel,
 	StatGrid,
-	TableShell,
+	Table,
 	Tip,
+	type Column,
 	type Span,
 	type StatItem,
 	Text,
@@ -43,42 +45,57 @@ export const SlotAbility = ({
 					reference,
 				})}
 			>
-				<b className="ds-grade">{gradeText(grade)}</b>
+				<Grade>{gradeText(grade)}</Grade>
 			</Tip>{" "}
 			<Text tone="muted">{range}</Text>
 		</span>
 	);
 };
 
-const FitRow = ({
-	row,
-	slot,
-	reference,
-}: {
-	row: ProfileFitRow;
-	slot: string;
-	reference: number | undefined;
-}) => (
-	<tr className={row.subject ? "ds-subject" : undefined}>
-		<td className="ds-left ds-slot">{slot}</td>
-		<td className="ds-left">
-			<a href={helpers.leagueUrl(["player", row.pid])}>{row.name}</a>
-			<Text tone="sub">
-				{fill(copy.players.shared.age, { age: row.age })}
-				{row.injured ? copy.player.fit.injured : ""}
-			</Text>
-		</td>
-		<td className="ds-left">
-			<SlotAbility row={row} reference={reference} />
-		</td>
-		<td>
-			{row.amount !== undefined ? money(row.amount) : ""}
-			{row.exp !== undefined ? (
-				<Text tone="sub">{fill(copy.player.fit.thru, { exp: row.exp })}</Text>
-			) : null}
-		</td>
-	</tr>
-);
+type SlotRow = ProfileFitRow & { slot: string };
+
+const columnsOf = (reference: number | undefined): Column<SlotRow>[] => [
+	{
+		key: "slot",
+		label: copy.terms.pos.label,
+		align: "left",
+		slot: true,
+		cell: (row) => row.slot,
+	},
+	{
+		key: "player",
+		label: copy.terms.player.label,
+		align: "left",
+		cell: (row) => (
+			<>
+				<a href={helpers.leagueUrl(["player", row.pid])}>{row.name}</a>
+				<Text tone="sub">
+					{fill(copy.players.shared.age, { age: row.age })}
+					{row.injured ? copy.player.fit.injured : ""}
+				</Text>
+			</>
+		),
+	},
+	{
+		key: "ability",
+		label: copy.terms.ability.label,
+		tip: copy.players.shared.slotTip,
+		align: "left",
+		cell: (row) => <SlotAbility row={row} reference={reference} />,
+	},
+	{
+		key: "salary",
+		label: copy.terms.salary.label,
+		cell: (row) => (
+			<>
+				{row.amount !== undefined ? money(row.amount) : ""}
+				{row.exp !== undefined ? (
+					<Text tone="sub">{fill(copy.player.fit.thru, { exp: row.exp })}</Text>
+				) : null}
+			</>
+		),
+	},
+];
 
 const depthRank = (fit: ProfileFit) =>
 	fit.rows.findIndex((row) => row.subject) + 1;
@@ -125,30 +142,15 @@ export const RosterFit = ({
 		span={span}
 		meta={fitContext(fit)}
 	>
-		<TableShell>
-			<thead>
-				<tr>
-					<th className="ds-left ds-slot">{copy.terms.pos.label}</th>
-					<th className="ds-left">{copy.terms.player.label}</th>
-					<th className="ds-left">
-						<Tip tip={copy.players.shared.slotTip}>
-							{copy.terms.ability.label}
-						</Tip>
-					</th>
-					<th>{copy.terms.salary.label}</th>
-				</tr>
-			</thead>
-			<tbody>
-				{fit.rows.map((row, i) => (
-					<FitRow
-						key={row.pid}
-						row={row}
-						slot={`${profile.pos}${i + 1}`}
-						reference={starterReference(fit.slotOvrs, fit.starters)}
-					/>
-				))}
-			</tbody>
-		</TableShell>
+		<Table
+			columns={columnsOf(starterReference(fit.slotOvrs, fit.starters))}
+			rows={fit.rows.map((row, i) => ({
+				...row,
+				slot: `${profile.pos}${i + 1}`,
+			}))}
+			rowKey={(row) => row.pid}
+			isSubject={(row) => row.subject}
+		/>
 		<Divider />
 		<StatGrid
 			size="sm"

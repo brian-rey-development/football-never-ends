@@ -2,13 +2,15 @@ import { useState, type ReactNode } from "react";
 import type { TradePlayer, RosterSlot } from "@fne/football";
 import {
 	Table,
+	Cluster,
 	Icon,
+	IconButton,
+	OpenName,
 	Panel,
 	Segmented,
 	Select,
 	StateMark,
 	Tag,
-	Tip,
 	useColumnSort,
 	type Column,
 	VisuallyHidden,
@@ -16,6 +18,7 @@ import {
 } from "@fne/ui";
 import { RoleCell } from "../../components/ScoutedRange.tsx";
 import { SafeHtml } from "../../components/SafeHtml.tsx";
+import { InDeal } from "./InDeal.tsx";
 import { copy, fill } from "../../copy.ts";
 import { rosterNeeds } from "../FreeAgents/model.ts";
 import type { Toggle, TradePick } from "./Assets.tsx";
@@ -36,31 +39,6 @@ export type RosterProps = {
 	showNeeds: boolean;
 	toggle: Toggle;
 	inspect: (pid: number) => void;
-};
-
-const InDeal = ({
-	label,
-	checked,
-	blocked,
-	onToggle,
-}: {
-	label: string;
-	checked: boolean;
-	blocked: string | undefined;
-	onToggle: () => void;
-}) => {
-	const box = (
-		<label className="ds-check">
-			<input
-				type="checkbox"
-				aria-label={label}
-				checked={checked}
-				disabled={blocked !== undefined}
-				onChange={onToggle}
-			/>
-		</label>
-	);
-	return blocked ? <Tip tip={blocked}>{box}</Tip> : box;
 };
 
 const Marks = ({ p }: { p: TradePlayer }) => (
@@ -87,16 +65,10 @@ const NameCell = ({
 	p: TradePlayer;
 	inspect: (pid: number) => void;
 }) => (
-	<span className="tc-name">
-		<button
-			type="button"
-			className="tc-name-btn"
-			onClick={() => inspect(p.pid)}
-		>
-			{p.name}
-		</button>
+	<Cluster gap="sm">
+		<OpenName onClick={() => inspect(p.pid)}>{p.name}</OpenName>
 		<Marks p={p} />
-	</span>
+	</Cluster>
 );
 
 const dealColumn = (toggle: Toggle): Column<TradePlayer> => ({
@@ -194,26 +166,16 @@ const PlayersTable = ({ props, pos }: { props: RosterProps; pos: string }) => {
 };
 
 const LockButton = ({ pick, toggle }: { pick: TradePick; toggle: Toggle }) => (
-	<button
-		type="button"
-		className="tc-icon-btn"
-		aria-pressed={pick.excluded}
-		title={
+	<IconButton
+		icon="lock"
+		pressed={pick.excluded}
+		label={
 			pick.excluded
 				? copy.trade.assets.allowInCounters
 				: copy.trade.assets.keepOutOfCounters
 		}
 		onClick={() => toggle("dpidsExcluded", pick.dpid)}
-	>
-		<Icon
-			name="lock"
-			label={
-				pick.excluded
-					? copy.trade.assets.allowInCounters
-					: copy.trade.assets.keepOutOfCounters
-			}
-		/>
-	</button>
+	/>
 );
 
 const pickColumns = (toggle: Toggle): Column<TradePick>[] => [

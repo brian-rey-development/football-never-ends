@@ -1,12 +1,16 @@
-import clsx from "clsx";
 import type { ReactNode } from "react";
 import type { TradePlayer } from "@fne/football";
 import type { View } from "@fne/contract";
 import {
+	DealHead,
+	DealSection,
+	DealHalf,
+	DealHalves,
+	IconButton,
+	OpenName,
 	Table,
-	Icon,
 	Panel,
-	SectionHeading,
+	Stack,
 	TeamMark,
 	TextButton,
 	Tip,
@@ -32,9 +36,6 @@ export type { Status } from "./DealFooter.tsx";
 type Summary = View<"trade">["summary"];
 
 const P = copy.trade.proposal;
-
-// Past this many assets a side's list holds its height and scrolls, so a blockbuster does not push the cap and roster tables off screen
-const SCROLL_AFTER = 5;
 
 export type DealState = {
 	asking: boolean;
@@ -77,9 +78,7 @@ type Line = {
 };
 
 const RemoveButton = ({ line }: { line: Line }) => (
-	<button type="button" className="tc-icon-btn" onClick={line.remove}>
-		<Icon name="close" label={line.removeLabel} />
-	</button>
+	<IconButton icon="close" label={line.removeLabel} onClick={line.remove} />
 );
 
 const playerLine = (
@@ -89,15 +88,7 @@ const playerLine = (
 	references: Record<string, number | undefined>,
 ): Line => ({
 	key: `p${p.pid}`,
-	asset: (
-		<button
-			type="button"
-			className="tc-name-btn"
-			onClick={() => inspect(p.pid)}
-		>
-			{p.name}
-		</button>
-	),
+	asset: <OpenName onClick={() => inspect(p.pid)}>{p.name}</OpenName>,
 	pos: p.pos,
 	role: <RoleCell range={p.ovr} starterOvr={references[p.pos]} />,
 	salary: money(p.amount),
@@ -139,26 +130,20 @@ const LINE_COLUMNS: Column<Line>[] = [
 ];
 
 const EmptySide = () => (
-	<div className="tc-empty">
+	<Stack gap="xs">
 		<p>{P.empty}</p>
 		<Text tone="sub" as="p">
 			{P.emptyHint}
 		</Text>
-	</div>
+	</Stack>
 );
 
 const SideHead = ({ side }: { side: DealSide }) => (
-	<div className="tc-side-head">
-		<TeamMark team={side.mark} size="md" />
-		<div>
-			<h3 className="tc-side-name">
-				{fill(P.receives, { name: side.shortName })}
-			</h3>
-			<Text tone="sub" as="p">
-				{side.sub}
-			</Text>
-		</div>
-	</div>
+	<DealHead
+		media={<TeamMark team={side.mark} size="md" />}
+		title={fill(P.receives, { name: side.shortName })}
+		sub={side.sub}
+	/>
 );
 
 const SideColumn = ({
@@ -175,26 +160,18 @@ const SideColumn = ({
 		...side.picks.map((dp) => pickLine(dp, side)),
 	];
 	return (
-		<div className="tc-side">
-			<SideHead side={side} />
+		<DealHalf head={<SideHead side={side} />}>
 			{lines.length === 0 ? (
 				<EmptySide />
 			) : (
-				<div
-					className={clsx(
-						"tc-deal",
-						lines.length > SCROLL_AFTER && "tc-deal-scroll",
-					)}
-				>
-					<Table
-						dense
-						columns={LINE_COLUMNS}
-						rows={lines}
-						rowKey={(line) => line.key}
-					/>
-				</div>
+				<Table
+					dense
+					columns={LINE_COLUMNS}
+					rows={lines}
+					rowKey={(line) => line.key}
+				/>
 			)}
-		</div>
+		</DealHalf>
 	);
 };
 
@@ -207,16 +184,15 @@ export type ProposalProps = FooterProps & {
 const Impact = ({ sides, references }: ProposalProps) => {
 	const rows = impactRows(sides);
 	return rows.length === 0 ? null : (
-		<section className="tc-section">
-			<SectionHeading>
+		<DealSection
+			title={
 				<Tip tip={copy.terms.rosterImpact.tip}>
 					{copy.terms.rosterImpact.label}
 				</Tip>
-			</SectionHeading>
-			<div className="tc-impact-table">
-				<ImpactTable rows={rows} starterOvrs={references} />
-			</div>
-		</section>
+			}
+		>
+			<ImpactTable rows={rows} starterOvrs={references} />
+		</DealSection>
 	);
 };
 
@@ -224,10 +200,9 @@ const Impact = ({ sides, references }: ProposalProps) => {
 const Figures = (props: ProposalProps) =>
 	props.status.kind === "empty" ? null : (
 		<>
-			<section className="tc-section">
-				<SectionHeading>{P.capTitle}</SectionHeading>
+			<DealSection title={P.capTitle}>
 				<CapTable sides={props.sides} />
-			</section>
+			</DealSection>
 			<Impact {...props} />
 		</>
 	);
@@ -246,7 +221,7 @@ export const Proposal = (props: ProposalProps) => (
 			</TextButton>
 		}
 	>
-		<div className="tc-sides">
+		<DealHalves>
 			{props.sides.map((side) => (
 				<SideColumn
 					key={side.from}
@@ -255,7 +230,7 @@ export const Proposal = (props: ProposalProps) => (
 					references={props.references}
 				/>
 			))}
-		</div>
+		</DealHalves>
 		<Figures {...props} />
 		<DealFooter {...props} />
 	</Panel>

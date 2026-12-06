@@ -1,0 +1,156 @@
+// Small marks shared by the scouting views: grades in tables and keys, bars with their figures, empty tracks, a disclosure caret and the tint of an outlier season
+.ds-grade {
+	font-weight: 700;
+}
+.ds-key-head {
+	color: var(--ink-2);
+	font-weight: 600;
+}
+.ds-key-grade {
+	color: var(--ink-2);
+	font-weight: 700;
+}
+.ds-trackfig {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+.ds-trackfig > :is(.ds-range, .ds-ticks) {
+	flex: 1;
+	min-width: 0;
+}
+.ds-trackfig-text {
+	flex: none;
+	width: 6ch;
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	color: var(--ink-2);
+}
+.ds-track-empty {
+	position: relative;
+	display: block;
+	width: 100%;
+	height: 8px;
+}
+.ds-track-empty > i {
+	position: absolute;
+	inset: 0;
+	border: var(--stroke-hairline) dashed var(--ink-4);
+	border-radius: var(--radius-sm);
+}
+.ds-track-empty > em {
+	position: absolute;
+	top: -4px;
+	bottom: -4px;
+	border-left: var(--stroke-mark) solid var(--ink);
+}
+.ds-disclosure {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: var(--row-dense);
+}
+.ds-disclosure::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-right: var(--stroke-mark) solid currentcolor;
+	border-bottom: var(--stroke-mark) solid currentcolor;
+	transform: translateY(-2px) rotate(-45deg);
+}
+.ds-disclosure[aria-expanded="true"]::before {
+	transform: translateY(-2px) rotate(45deg);
+}
+// One thin segment per unit of an allowance, the first ones in the page accent
+.ds-progress-strip {
+	display: flex;
+	gap: 3px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ds-progress-strip > li {
+	flex: 1;
+	height: 8px;
+	border-radius: 2px;
+	background: var(--line);
+}
+.ds-progress-strip > .ds-progress-done {
+	background: var(--accent);
+}
+// A cell is tinted when that season ranked at either end of the position, on the diverging percentile steps
+.ds-tint {
+	display: inline-block;
+	min-width: 2.5em;
+	padding: 0 var(--space-2);
+	border-radius: var(--radius-md);
+	text-align: center;
+}
+.ds-tint-1 {
+	background: var(--pctl-1);
+	color: var(--pctl-ink-1);
+}
+.ds-tint-2 {
+	background: var(--pctl-2);
+	color: var(--pctl-ink-2);
+}
+.ds-tint-6 {
+	background: var(--pctl-6);
+	color: var(--pctl-ink-6);
+}
+.ds-tint-7 {
+	background: var(--pctl-7);
+	color: var(--pctl-ink-7);
+}
+.ds-entity-note {
+	display: flex;
+	align-items: baseline;
+	gap: var(--space-3);
+	min-width: 0;
+	margin: var(--space-1) 0 0;
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+}
+.ds-entity-note .ds-link {
+	font-size: var(--text-sm);
+}
+// Grade columns give the label a fixed width, because a minmax with a fixed ceiling grows to it before the bar gets what is left
+.ds-barlist.ds-barlist-grades {
+	grid-template-columns: 10rem minmax(0, 1fr) 4.5rem;
+}
+.ds-barlist.ds-barlist-intervals {
+	grid-template-columns: 8.5rem minmax(0, 1fr) 5.5rem;
+}
+:is(.ds-barlist-grades, .ds-barlist-intervals)
+	:is(.ds-barlist-label, .ds-barlist-value) {
+	white-space: normal;
+}
+.ds-barlist-grades .ds-barlist-head .ds-barlist-label {
+	font-size: var(--text-sm);
+	color: var(--ink-3);
+}
+.ds-barlist-intervals .ds-barlist-value {
+	color: var(--ink-2);
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	font-variant-numeric: tabular-nums;
+}
+.ds-barlist-intervals .ds-barlist-row {
+	min-height: var(--row-dense);
+	padding: var(--space-1) 0;
+}
+@media (max-width: 640px) {
+	.ds-barlist.ds-barlist-grades {
+		grid-template-columns: 6.5rem minmax(0, 1fr) 3rem;
+		column-gap: var(--space-2);
+	}
+	.ds-barlist.ds-barlist-intervals {
+		grid-template-columns: 6.5rem minmax(0, 1fr) 4.5rem;
+		column-gap: var(--space-2);
+	}
+	.ds-barlist-grades .ds-ticks > span:nth-child(even) {
+		display: none;
+	}
+}

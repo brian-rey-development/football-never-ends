@@ -110,6 +110,11 @@
 	border-top: var(--stroke-hairline) solid var(--line);
 	font-weight: 600;
 }
+.ds-table tfoot tr.ds-foot-note td {
+	border-top: 0;
+	color: var(--ink-3);
+	font-weight: 400;
+}
 .ds-sort {
 	display: inline-flex;
 	align-items: center;

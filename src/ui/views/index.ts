@@ -53,11 +53,12 @@ export const viewLoaders: Record<Capitalize<ViewId>, () => Promise<unknown>> = {
 		(await import("./EditAwardWinners.tsx")).default,
 	Exhibition: async () => (await import("./Exhibition/index.tsx")).default,
 	ExhibitionGame: async () => (await import("./ExhibitionGame.tsx")).default,
-	ExpansionDraft: async () => (await import("./ExpansionDraft.tsx")).default,
+	ExpansionDraft: async () =>
+		(await import("./ExpansionDraft/index.tsx")).default,
 	ExportLeague: async () => (await import("./ExportLeague.tsx")).default,
 	ExportPlayers: async () => (await import("./ExportPlayers.tsx")).default,
 	ExportStats: async () => (await import("./ExportStats.tsx")).default,
-	FantasyDraft: async () => (await import("./FantasyDraft.tsx")).default,
+	FantasyDraft: async () => (await import("./FantasyDraft/index.tsx")).default,
 	FootballAnalytics: async () =>
 		(await import("./FootballAnalytics/index.tsx")).default,
 	FreeAgents: async () => (await import("./FreeAgents/index.tsx")).default,
@@ -128,7 +129,8 @@ export const viewLoaders: Record<Capitalize<ViewId>, () => Promise<unknown>> = {
 	Playoffs: async () => (await import("./Playoffs/index.tsx")).default,
 	PowerRankings: async () =>
 		(await import("./PowerRankings/index.tsx")).default,
-	ProtectPlayers: async () => (await import("./ProtectPlayers.tsx")).default,
+	ProtectPlayers: async () =>
+		(await import("./ProtectPlayers/index.tsx")).default,
 	Relatives: async () => (await import("./Relatives/index.tsx")).default,
 	Roster: async () => (await import("./Roster/index.tsx")).default,
 	RosterContinuity: async () =>

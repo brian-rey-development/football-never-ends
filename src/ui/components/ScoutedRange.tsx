@@ -14,7 +14,7 @@ import {
 	tierName,
 } from "../util/gradeText.ts";
 import { UNKNOWN_RATING_TEXT } from "../../common/ratingRange.ts";
-import { TierTrack, Tip, Text } from "@fne/ui";
+import { RangeCell, TierTrack, Tip, Text } from "@fne/ui";
 import { RangeTrack } from "./domain/RangeTrack.tsx";
 
 export const UNKNOWN_POT_TITLE = copy.scouting.unknownPotentialTip;
@@ -23,7 +23,7 @@ export const UNKNOWN_ABILITY_TITLE = copy.scouting.unknownAbilityTip;
 
 const ABILITY_DOMAIN = [0, 100] as const;
 
-const RangeCell = ({ range }: { range: Range }) => (
+const RangeLabel = ({ range }: { range: Range }) => (
 	<Tip tip={rangeTitle(range.lo, range.hi)}>{rangeLabel(range)}</Tip>
 );
 
@@ -44,14 +44,14 @@ export const AbilityCell = ({
 	range === undefined ? (
 		<Unknown tip={UNKNOWN_ABILITY_TITLE} />
 	) : (
-		<span className="ds-cell-range">
+		<RangeCell>
 			<RangeTrack
 				range={[range.lo, range.hi]}
 				domain={ABILITY_DOMAIN}
 				reference={reference}
 			/>
-			<RangeCell range={range} />
-		</span>
+			<RangeLabel range={range} />
+		</RangeCell>
 	);
 
 // A player is named by the role they would fill at the position, measured against the league's average starter there. The scouted numbers stay on the profile, behind a scouting report

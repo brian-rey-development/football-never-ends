@@ -1,5 +1,13 @@
 import type { FootballProfile, LedgerKind, LedgerRow } from "@fne/football";
-import { Table, EmptyState, Panel, Tip, type Column, type Span } from "@fne/ui";
+import {
+	Table,
+	EmptyState,
+	Panel,
+	Text,
+	Tip,
+	type Column,
+	type Span,
+} from "@fne/ui";
 import { StackedColumns, type StackSeries, type StackedColumn } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
@@ -71,9 +79,9 @@ const tableColumns = (salaryCap: number): Column<LedgerRow>[] => [
 		wrap: true,
 		cell: (row) => (
 			<Tip tip={L.kindTips[row.kind]}>
-				<span className={row.kind === "dead" ? "ds-worse" : undefined}>
+				<Text tone={row.kind === "dead" ? "worse" : undefined}>
 					{L.kinds[row.kind]}
-				</span>
+				</Text>
 			</Tip>
 		),
 	},

@@ -6,7 +6,6 @@ import {
 	Menu,
 	Panel,
 	Segmented,
-	Tip,
 	type Column,
 	type MenuItem,
 	VisuallyHidden,
@@ -14,6 +13,7 @@ import {
 } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { SafeHtml } from "../../components/SafeHtml.tsx";
+import { InDeal } from "./InDeal.tsx";
 import { useLocal } from "../../util/local.ts";
 import { compareItem } from "../FreeAgents/actions.ts";
 import {
@@ -38,28 +38,6 @@ export type TradePick = Pick<
 export type Toggle = (key: AssetKey, id: number) => void;
 
 type Kind = "players" | "picks";
-
-type InDealProps = {
-	label: string;
-	checked: boolean;
-	blocked: string | undefined;
-	onToggle: () => void;
-};
-
-const InDeal = ({ label, checked, blocked, onToggle }: InDealProps) => {
-	const box = (
-		<label className="ds-check">
-			<input
-				type="checkbox"
-				aria-label={label}
-				checked={checked}
-				disabled={blocked !== undefined}
-				onChange={onToggle}
-			/>
-		</label>
-	);
-	return blocked ? <Tip tip={blocked}>{box}</Tip> : box;
-};
 
 const excludeItem = (excluded: boolean, onSelect: () => void): MenuItem => ({
 	id: "exclude",

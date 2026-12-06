@@ -5,7 +5,6 @@ import { EntityHeader, Grid, GridColumn, Page, Panel, TeamMark } from "@fne/ui";
 import type { OfferType } from "../../components/TradeOffers/Offer.tsx";
 import { TradeBlockedText } from "../../components/TradeNotAllowed.tsx";
 import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
 import { markOfInfo } from "../../util/teamMark.ts";
@@ -93,7 +92,6 @@ const Header = () => {
 // Shop players and picks to the whole league at once: put them on the block, say what you want back, and compare the offers
 const TradingBlock = (props: Props) => {
 	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
-	useTitleBar({ title: copy.terms.tradingBlock.label, hideBar: true });
 	const state = useBlock(props);
 	const blocked = useBlocked() !== undefined;
 	const players = props.footballBlock.players.map((p) => ({

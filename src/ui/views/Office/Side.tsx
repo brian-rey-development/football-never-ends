@@ -2,7 +2,15 @@ import type { WatchedPlayer } from "@fne/football";
 import type { OfficeNote } from "../../../common/officeTypes.ts";
 import { PlayerCell } from "../../components/Cells.tsx";
 import { RoleCell } from "../../components/ScoutedRange.tsx";
-import { EmptyState, SheetSection, TextLink, Text } from "@fne/ui";
+import {
+	ClampText,
+	EmptyState,
+	LineList,
+	LineRow,
+	SheetSection,
+	Text,
+	TextLink,
+} from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import { copy, fill } from "../../copy.ts";
@@ -24,7 +32,7 @@ const useWhere = () => {
 const WatchRow = ({ p }: { p: WatchedPlayer }) => {
 	const where = useWhere();
 	return (
-		<li className="ds-line">
+		<LineRow>
 			<span>
 				<PlayerCell pid={p.pid} name={p.name} sub={[p.pos, where(p)]} />
 			</span>
@@ -32,7 +40,7 @@ const WatchRow = ({ p }: { p: WatchedPlayer }) => {
 				range={p.college?.eligible === false ? undefined : p.ovr}
 				starterOvr={p.starterOvr}
 			/>
-		</li>
+		</LineRow>
 	);
 };
 
@@ -57,11 +65,11 @@ export const Watchlist = ({ watched }: { watched: WatchedPlayer[] }) => (
 		{watched.length === 0 ? (
 			<EmptyState>{copy.office.watchlist.empty}</EmptyState>
 		) : (
-			<ul className="ds-list">
+			<LineList>
 				{watched.slice(0, SHOWN).map((p) => (
 					<WatchRow key={p.pid} p={p} />
 				))}
-			</ul>
+			</LineList>
 		)}
 		<MoreLink
 			shown={SHOWN}
@@ -76,7 +84,7 @@ const NoteRow = ({ note }: { note: OfficeNote }) => (
 	<li>
 		<a href={helpers.leagueUrl(note.link)}>{note.title}</a>
 		<Text tone="sub">{note.sub}</Text>
-		<p className="ds-clamp">{note.note}</p>
+		<ClampText>{note.note}</ClampText>
 	</li>
 );
 
@@ -86,11 +94,11 @@ export const Notes = ({ notes }: { notes: OfficeNote[] }) => (
 		{notes.length === 0 ? (
 			<EmptyState>{copy.office.notes.empty}</EmptyState>
 		) : (
-			<ul className="ds-list">
+			<LineList>
 				{notes.slice(0, SHOWN).map((note) => (
 					<NoteRow key={note.key} note={note} />
 				))}
-			</ul>
+			</LineList>
 		)}
 		<MoreLink
 			shown={SHOWN}

@@ -99,3 +99,19 @@
 	font-weight: 600;
 	text-align: right;
 }
+@media (max-width: 640px) {
+	.ds-stats-cols.ds-stats-phone-two {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.ds-stats-cols.ds-stats-phone-keep {
+		grid-template-columns: repeat(var(--ds-cols), auto);
+		justify-content: space-between;
+	}
+	.ds-stats-phone-keep .ds-stat-value {
+		white-space: nowrap;
+		overflow: visible;
+		text-overflow: clip;
+		font-size: var(--text-xl);
+		line-height: var(--leading-xl);
+	}
+}

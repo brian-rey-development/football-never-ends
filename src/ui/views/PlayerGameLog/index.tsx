@@ -1,7 +1,6 @@
 import { copy, fill } from "../../copy.ts";
 import { countText } from "../../../common/countText.ts";
 import { navigateLeague, playerUrl, teamUrl } from "../../util/links.ts";
-import { useState } from "react";
 import { getCols } from "../../util/getCols.ts";
 import {
 	ButtonLink,
@@ -12,20 +11,19 @@ import {
 	Panel,
 	Segmented,
 	Select,
+	Text,
 	type Column,
 } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 import {
 	outcomeOf,
-	statGroups,
 	type GameLogView,
 	type LoggedGame,
 	type StatGroup,
 } from "./model.ts";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
-import { dropdownOptions } from "../../hooks/useDropdownOptions.tsx";
+import { useGameLogState } from "./useGameLogState.ts";
 
-const OUTCOME_CLASS: Record<string, string> = { W: "ds-win", L: "ds-loss" };
+const OUTCOME_TONE: Record<string, "win" | "loss"> = { W: "win", L: "loss" };
 
 type Row = LoggedGame & { n: number };
 
@@ -50,7 +48,6 @@ const gameColumns = (view: GameLogView): Column<Row>[] => [
 		align: "left",
 		cell: (g) => (
 			<a
-				className={OUTCOME_CLASS[outcomeOf(g)]}
 				href={helpers.leagueUrl([
 					"game_log",
 					g.tid < 0 ? "special" : `${g.abbrev}_${g.tid}`,
@@ -58,7 +55,7 @@ const gameColumns = (view: GameLogView): Column<Row>[] => [
 					g.gid,
 				])}
 			>
-				{g.result}
+				<Text tone={OUTCOME_TONE[outcomeOf(g)]}>{g.result}</Text>
 			</a>
 		),
 	},
@@ -152,36 +149,7 @@ const GameLogBody = ({
 
 // Every game the player appeared in for one season, one stat family at a time
 const PlayerGameLog = (view: GameLogView) => {
-	useTitleBar({
-		title: view.player.name,
-		customMenu: view.customMenu,
-		dropdown: {
-			fields: [
-				{
-					key: "profile",
-					options: dropdownOptions.playerProfile,
-					value: "gameLog",
-				},
-				{
-					key: "season",
-					options: view.seasonsWithStats.map((season) => ({
-						key: season,
-						label: String(season),
-					})),
-					value: view.season,
-					buttons: "reverse",
-				},
-			],
-			urlOverride: ({ profile, season }) =>
-				profile === "gameLog"
-					? ["player_game_log", view.player.pid, season]
-					: ["player", view.player.pid],
-		},
-		hideBar: true,
-	});
-	const groups = statGroups(view.stats, view.superCols);
-	const [chosen, setChosen] = useState(groups[0]?.name ?? "");
-	const group = groups.find((g) => g.name === chosen) ?? groups[0];
+	const { groups, group, setChosen } = useGameLogState(view);
 	return (
 		<Page>
 			<EntityHeader

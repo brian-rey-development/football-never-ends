@@ -18,16 +18,28 @@ const VARIANT_CLASS: Record<ButtonVariant, string> = {
 	quiet: "ds-btn-quiet",
 };
 
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+	variant?: ButtonVariant;
+	// Fills the width of its container, for the one request a panel is built around
+	block?: boolean;
+};
+
 // Starts an action. The label is a domain verb; one primary button per view at most
 export const Button = ({
 	variant = "secondary",
+	block,
 	className,
 	type = "button",
 	...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) => (
+}: ButtonProps) => (
 	<button
 		type={type}
-		className={clsx("ds-btn", VARIANT_CLASS[variant], className)}
+		className={clsx(
+			"ds-btn",
+			VARIANT_CLASS[variant],
+			block && "ds-btn-block",
+			className,
+		)}
 		{...rest}
 	/>
 );
@@ -120,6 +132,24 @@ export const TextField = ({ onChange, label, ...rest }: TextFieldProps) => (
 			{...rest}
 		/>
 	</span>
+);
+
+type TextAreaProps = {
+	value: string;
+	onChange: (value: string) => void;
+	label: string;
+	rows: number;
+};
+
+// Several lines of free text, such as a private note
+export const TextArea = ({ value, onChange, label, rows }: TextAreaProps) => (
+	<textarea
+		className="ds-textarea"
+		aria-label={label}
+		rows={rows}
+		value={value}
+		onChange={(e) => onChange(e.target.value)}
+	/>
 );
 
 type CheckboxProps = {

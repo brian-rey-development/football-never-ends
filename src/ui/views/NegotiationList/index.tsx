@@ -1,5 +1,4 @@
 import { catchAction } from "../../util/runAction.ts";
-import { useState } from "react";
 import type { MarketPlayer } from "../../../common/footballMarket.ts";
 import type { View } from "@fne/contract";
 import {
@@ -21,7 +20,6 @@ import {
 } from "../../components/NegotiationModal.tsx";
 import { showUndoNotification } from "../../components/UndoNotification.tsx";
 import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { countText } from "../../../common/countText.ts";
 import { copy, fill } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
@@ -40,6 +38,7 @@ import {
 import { useMarketTable } from "../FreeAgents/MarketTable.tsx";
 import { ALL_POSITIONS, type CapRules } from "../FreeAgents/model.ts";
 import { Positions } from "../FreeAgents/Positions.tsx";
+import { useNegotiationListState } from "./useNegotiationListState.ts";
 import { showReleaseUndo } from "./showReleaseUndo.ts";
 import { isOverHardCap, toSignRequest, totalAsk, willingOf } from "./model.ts";
 import {
@@ -336,8 +335,7 @@ const Desk = ({ props, pos, setPos, negotiate }: DeskProps) => (
 // The re-signing desk: every expiring contract with what he asks, whether he will stay, and what keeping everyone costs against the cap
 const NegotiationList = (props: Props) => {
 	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
-	useTitleBar({ title: copy.negotiationList.pageTitle, hideBar: true });
-	const [pos, setPos] = useState(ALL_POSITIONS);
+	const { pos, setPos } = useNegotiationListState();
 	const modal = useNegotiationModal();
 	const colors = teamInfoCache[userTid]?.colors ?? [];
 	return (

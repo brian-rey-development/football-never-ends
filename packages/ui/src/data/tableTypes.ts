@@ -17,10 +17,14 @@ export type Column<Row> = {
 	// Names and ages read low to high first, most stats high to low
 	ascendingFirst?: boolean;
 	wrap?: boolean;
+	// A narrow lead column of bold labels, such as a depth chart slot
+	slot?: boolean;
 	// The column that takes the table's spare width, usually the name, so the other columns sit at the width of their content instead of spreading apart
 	fill?: boolean;
 	cell: (row: Row) => ReactNode;
 	total?: ReactNode;
+	// A second footer row in muted type, such as the league average under a career total
+	note?: ReactNode;
 };
 
 export type Sort = { key: string; dir: SortDir; onSort: (key: string) => void };

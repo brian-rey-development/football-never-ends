@@ -80,7 +80,7 @@ export const NoteButton = (props: NoteProps) => {
 // The note as one muted line, the full text on hover
 export const NoteLine = ({ note }: { note: string | undefined }) =>
 	note ? (
-		<Text tone="muted" className="ds-clamp-1" title={note}>
+		<Text tone="muted" clamp={1} title={note}>
 			{note}
 		</Text>
 	) : null;

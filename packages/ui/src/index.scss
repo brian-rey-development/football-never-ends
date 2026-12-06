@@ -17,6 +17,8 @@
 @import "controls/menu";
 @import "controls/popover";
 @import "data/table";
+@import "data/room";
+@import "data/desk-rows";
 @import "text/icon";
 @import "text/visually-hidden";
 @import "charts/chart";
@@ -24,6 +26,7 @@
 @import "charts/lines";
 @import "charts/histogram";
 @import "data/bar-list";
+@import "data/marks";
 @import "text/tip";
 @import "charts/key";
 @import "text/feedback";
@@ -53,3 +56,6 @@
 @import "charts/stacked-columns";
 @import "charts/dot-plot";
 @import "charts/scatter";
+@import "layout/deal";
+@import "layout/sheet-card";
+@import "controls/cell-controls";

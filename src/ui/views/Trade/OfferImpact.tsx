@@ -1,4 +1,11 @@
-import { Bullet, DivergingBar, type BarTone, Text } from "@fne/ui";
+import {
+	BarFigure,
+	Bullet,
+	ChangeLine,
+	DivergingBar,
+	type BarTone,
+	Text,
+} from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { MAX_STEPS, stepsText, type PositionChange } from "./impact.ts";
 import { money, moneyMillions } from "../../components/domain/money.ts";
@@ -20,17 +27,18 @@ export const ImpactBars = ({ changes }: { changes: PositionChange[] }) => {
 	) : (
 		<>
 			{shown.map((change) => (
-				<div key={change.pos} className="tr-change">
-					<span>{change.pos}</span>
-					<span className="tr-bar">
+				<ChangeLine
+					key={change.pos}
+					label={change.pos}
+					bar={
 						<DivergingBar
 							value={change.steps}
 							max={MAX_STEPS}
 							tone={toneOf(change.steps)}
 						/>
-					</span>
-					<span>{stepsText(change.steps)}</span>
-				</div>
+					}
+					value={stepsText(change.steps)}
+				/>
 			))}
 		</>
 	);
@@ -70,8 +78,8 @@ export const PayrollBar = ({
 	const after = inThousands(payroll.after);
 	const over = scale.cap !== undefined && after > scale.cap;
 	return (
-		<span className="tr-cell">
-			<span className="tr-bar">
+		<BarFigure
+			bar={
 				<Bullet
 					value={after}
 					domain={scale.domain}
@@ -87,8 +95,8 @@ export const PayrollBar = ({
 					label={copy.trade.deal.payrollAfter}
 					format={money}
 				/>
-			</span>
-			{moneyMillions(payroll.after)}
-		</span>
+			}
+			value={moneyMillions(payroll.after)}
+		/>
 	);
 };

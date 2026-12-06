@@ -5,6 +5,8 @@ import {
 	KeyItem,
 	Panel,
 	PercentileBars,
+	PercentileLayout,
+	PercentileSection,
 	SupportTable,
 	type PercentileGroup,
 	type PercentileHeads,
@@ -13,6 +15,8 @@ import {
 	Divider,
 	Select,
 	Table,
+	Text,
+	type TextTone,
 	useColumnSort,
 	type Column,
 	type Span,
@@ -107,19 +111,6 @@ const poolNote = (performance: ProfilePerformance, pos: string) =>
 			})
 		: copy.player.performance.belowMinimum;
 
-const SideSection = ({
-	title,
-	children,
-}: {
-	title: string;
-	children: ReactNode;
-}) => (
-	<section>
-		<h3 className="ds-pctl-title">{title}</h3>
-		{children}
-	</section>
-);
-
 export const SeasonBlock = ({
 	performance,
 	pos,
@@ -143,31 +134,32 @@ export const SeasonBlock = ({
 	>
 		<SeasonLine performance={performance} />
 		<Divider />
-		<div className="ds-pctl-layout">
-			<section className="ds-pctl-main">
-				<h3 className="ds-pctl-title">
-					{copy.player.performance.rankings}
-					<span className="ds-pctl-meta">{poolNote(performance, pos)}</span>
-				</h3>
-				<PercentileBars
-					label={copy.player.performance.rankings}
-					ranked={performance.qualified}
-					heads={HEADS}
-					groups={rankingGroups(performance.groups)}
-				/>
-			</section>
-			<aside className="ds-pctl-side">
-				{performance.supporting.length > 0 ? (
-					<SideSection title={copy.player.performance.supporting}>
+		<PercentileLayout
+			main={
+				<PercentileSection
+					title={copy.player.performance.rankings}
+					meta={poolNote(performance, pos)}
+				>
+					<PercentileBars
+						label={copy.player.performance.rankings}
+						ranked={performance.qualified}
+						heads={HEADS}
+						groups={rankingGroups(performance.groups)}
+					/>
+				</PercentileSection>
+			}
+			side={
+				performance.supporting.length > 0 ? (
+					<PercentileSection title={copy.player.performance.supporting}>
 						<SupportTable
 							label={copy.player.performance.supporting}
 							heads={HEADS}
 							rows={supportRows(performance.supporting)}
 						/>
-					</SideSection>
-				) : null}
-			</aside>
-		</div>
+					</PercentileSection>
+				) : null
+			}
+		/>
 	</Panel>
 );
 
@@ -457,7 +449,10 @@ const cellSortValue = (text: string | undefined) => {
 	return Number.isNaN(value) ? text : value;
 };
 
-const RESULT_CLASS: Record<string, string> = { W: "ds-win", L: "ds-loss" };
+const RESULT_TONE: Partial<Record<string, TextTone>> = {
+	W: "win",
+	L: "loss",
+};
 
 const boxScoreUrl = (game: ProfileGame, season: number) =>
 	game.tid === undefined
@@ -471,15 +466,10 @@ const ResultCell = ({
 	game: ProfileGame;
 	season: number | undefined;
 }) => {
-	const className = RESULT_CLASS[game.result.charAt(0)];
+	const tone = RESULT_TONE[game.result.charAt(0)];
 	const href = season === undefined ? undefined : boxScoreUrl(game, season);
-	return href ? (
-		<a className={className} href={href}>
-			{game.result}
-		</a>
-	) : (
-		<span className={className}>{game.result}</span>
-	);
+	const result = <Text tone={tone}>{game.result}</Text>;
+	return href ? <a href={href}>{result}</a> : result;
 };
 
 const OpponentCell = ({

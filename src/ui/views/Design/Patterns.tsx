@@ -9,6 +9,7 @@ import {
 	EntityHeader,
 	Frame,
 	Grid,
+	GridColumn,
 	Key,
 	KeyItem,
 	Panel,
@@ -27,6 +28,7 @@ import {
 } from "@fne/ui";
 import { SEASONS, TEAMS } from "./fixtures.ts";
 import { money } from "../../components/domain/money.ts";
+import { Workspaces } from "./Workspaces.tsx";
 
 const HEADER = copy.designPatterns.header;
 
@@ -331,5 +333,8 @@ export const Patterns = () => (
 		<PregamePattern />
 		<BracketPattern />
 		<ChartPattern />
+		<GridColumn span={12}>
+			<Workspaces />
+		</GridColumn>
 	</Grid>
 );

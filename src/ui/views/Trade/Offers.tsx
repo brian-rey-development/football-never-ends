@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { MissingAsset } from "../../../common/savedTradeTypes.ts";
 import {
 	Button,
+	Stack,
 	Table,
 	Menu,
 	sortRows,
@@ -82,12 +83,14 @@ const Problems = ({
 }) => (
 	<>
 		{uniqueMissing(missing).map((asset) => (
-			<div key={missingKey(asset)} className="ds-loss">
+			<Text key={missingKey(asset)} tone="loss" as="div">
 				<MissingLine asset={asset} />
-			</div>
+			</Text>
 		))}
 		{willing === false ? (
-			<div className="ds-loss">{copy.trade.offers.noLongerWanted}</div>
+			<Text tone="loss" as="div">
+				{copy.trade.offers.noLongerWanted}
+			</Text>
 		) : null}
 	</>
 );
@@ -127,10 +130,10 @@ const AssetList = ({
 	players.length + picks.length === 0 && !problems ? (
 		<Text tone="muted">{copy.trade.offers.nothing}</Text>
 	) : (
-		<div className="ds-asset-list">
+		<Stack gap="sm">
 			<AssetRows players={players} picks={picks} />
 			{problems}
-		</div>
+		</Stack>
 	);
 
 const OfferTeam = ({ offer }: { offer: OfferType }) => (
