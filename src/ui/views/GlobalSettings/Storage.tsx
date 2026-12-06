@@ -1,102 +1,74 @@
-import clsx from "clsx";
-import { type MouseEvent, useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { Button, Stack, Text, type TextTone } from "@fne/ui";
 import { GAME_NAME } from "../../../common/constants.ts";
 import { copy, fill } from "../../copy.ts";
 
 const T = copy.globalSettings.storage;
 
-const STATUS_TEXT = {
-	enabled: T.statuses.enabled,
-	disabled: T.statuses.disabled,
-	failed: T.statuses.failed,
-	"loading...": T.statuses.loading,
-	"not supported by your browser": T.statuses.unsupported,
-} as const;
+type Status = "enabled" | "disabled" | "failed" | "loading" | "unsupported";
 
-const Storage = () => {
-	const [status, setStatus] = useState<
-		| "enabled"
-		| "disabled"
-		| "failed"
-		| "loading..."
-		| "not supported by your browser"
-	>("loading...");
+const TONE: Record<Status, TextTone | undefined> = {
+	enabled: "better",
+	disabled: "worse",
+	failed: "worse",
+	loading: undefined,
+	unsupported: undefined,
+};
 
+const SHOWS_ENABLE = new Set<Status>(["loading", "disabled", "failed"]);
+
+const readStatus = async (): Promise<Status> => {
+	if (!navigator.storage?.persisted) {
+		return "unsupported";
+	}
+	return (await navigator.storage.persisted()) ? "enabled" : "disabled";
+};
+
+// Some browsers refuse without saying why, so a refusal reads as failed
+const requestPersist = async (): Promise<Status> => {
+	if (!navigator.storage?.persist) {
+		return "unsupported";
+	}
+	return (await navigator.storage.persist()) ? "enabled" : "failed";
+};
+
+const useStorageStatus = () => {
+	const [status, setStatus] = useState<Status>("loading");
 	useEffect(() => {
 		let mounted = true;
-
-		const check = async () => {
-			if (navigator.storage?.persisted) {
-				const persisted = await navigator.storage.persisted();
-
-				if (!mounted) {
-					return;
-				}
-
-				if (persisted) {
-					setStatus("enabled");
-				} else {
-					setStatus("disabled");
-				}
-			} else {
-				setStatus("not supported by your browser");
+		void readStatus().then((next) => {
+			if (mounted) {
+				setStatus(next);
 			}
-		};
-
-		check();
-
+		});
 		return () => {
 			mounted = false;
 		};
 	}, []);
+	const enable = async () => {
+		setStatus("loading");
+		setStatus(await requestPersist());
+	};
+	return { status, enable };
+};
 
-	const onClick = useCallback(async (event: MouseEvent) => {
-		event.preventDefault();
-
-		if (navigator.storage?.persist) {
-			setStatus("loading...");
-
-			const persisted = await navigator.storage.persist();
-			if (persisted) {
-				setStatus("enabled");
-			} else {
-				// https://stackoverflow.com/questions/51657388/request-persistent-storage-permissions
-				setStatus("failed");
-			}
-		} else {
-			setStatus("not supported by your browser");
-		}
-	}, []);
-
+const Storage = () => {
+	const { status, enable } = useStorageStatus();
 	return (
-		<>
+		<Stack gap="sm">
 			<p>{fill(T.intro, { game: GAME_NAME })}</p>
 			<p>
-				{T.status}{" "}
-				<span
-					className={clsx({
-						"text-success": status === "enabled",
-						"text-danger": status === "disabled" || status === "failed",
-					})}
-				>
-					{STATUS_TEXT[status]}
-				</span>
+				{T.status} <Text tone={TONE[status]}>{T.statuses[status]}</Text>
 			</p>
 			{status === "failed" ? (
 				<p>{fill(T.failedHelp, { game: GAME_NAME })}</p>
 			) : null}
-			{status === "loading..." ||
-			status === "disabled" ||
-			status === "failed" ? (
-				<button
-					className="btn btn-secondary"
-					disabled={status === "loading..."}
-					onClick={onClick}
-				>
+			{SHOWS_ENABLE.has(status) ? (
+				<Button disabled={status === "loading"} onClick={enable}>
 					{T.enable}
-				</button>
+				</Button>
 			) : null}
-		</>
+		</Stack>
 	);
 };
 

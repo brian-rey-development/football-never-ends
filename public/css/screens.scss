@@ -412,15 +412,6 @@
 .ds-leader .ds-meter {
 	width: 100%;
 }
-// The leagues page opens with the wordmark on the page's left edge and the two ways to start on the right, no card around them
-.ds-home-head {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	flex-wrap: wrap;
-	gap: var(--space-4);
-	padding: var(--space-4) 0 var(--space-2);
-}
 // The one figure that identifies a team or player, at the right of the title row with its note under it
 .ds-figure {
 	display: flex;
@@ -718,60 +709,6 @@
 		.card-group > .card + .card {
 			margin-top: 0;
 		}
-	}
-}
-// One saved league per row, roomy enough to scan and click at a glance
-.ds-league-list {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-.ds-league {
-	display: grid;
-	grid-template-columns: auto minmax(0, 1fr) auto auto;
-	align-items: center;
-	gap: var(--space-4);
-	padding: var(--space-4) var(--panel-pad);
-	border-top: var(--stroke-hairline) solid var(--line-soft);
-}
-.ds-league:first-child {
-	border-top: 0;
-}
-.ds-league-name {
-	display: flex;
-	align-items: center;
-	gap: var(--space-2);
-	font-size: var(--text-xl);
-	line-height: var(--leading-xl);
-	font-weight: 600;
-}
-.ds-league-name a {
-	color: var(--ink);
-	text-decoration: none;
-}
-.ds-league-name a:hover {
-	text-decoration: underline;
-}
-.ds-league-meta {
-	margin-top: 2px;
-	color: var(--ink-3);
-	font-size: var(--text-base);
-	line-height: var(--leading-base);
-}
-.ds-league-when {
-	color: var(--ink-3);
-	font-size: var(--text-base);
-	white-space: nowrap;
-}
-@media (max-width: 640px) {
-	.ds-league {
-		grid-template-columns: auto minmax(0, 1fr);
-	}
-	.ds-league-when {
-		grid-column: 2;
-	}
-	.ds-league > :last-child {
-		grid-column: 2;
 	}
 }
 // Notifications on design system pages take the light surface instead of the legacy dark card

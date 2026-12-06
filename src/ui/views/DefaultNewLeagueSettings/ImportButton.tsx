@@ -1,3 +1,4 @@
+import { copy } from "../../copy.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import { ImportFileButton } from "../../components/ImportFileButton.tsx";
 import { unwrapGameAttribute } from "../../../common/unwrapGameAttribute.ts";
@@ -30,6 +31,7 @@ export const ImportButton = ({
 	onImport: (settings: Partial<GameAttributesLeague>) => void;
 }) => (
 	<ImportFileButton
+		label={copy.defaultNewLeagueSettings.import}
 		accept=".json,.gz,application/json,application/gzip"
 		variant="light-bordered"
 		withFile={async (file) => {
