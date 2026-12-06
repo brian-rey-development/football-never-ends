@@ -7772,6 +7772,7 @@
 		"league": "League",
 		"keyStats": "Key stats",
 		"details": "Play any two teams from any league or season. Nothing counts",
+		"corruptedLeague": "Unable to load seasons from this league. Its data may be missing or corrupted.",
 		"matchup": "{{away}} vs {{home}}",
 		"newGame": "New exhibition game",
 		"pastSettingsWarning": "Past season game sim settings are currently not saved, so the latest settings in {{league}} will be used.",

@@ -15,10 +15,7 @@ import type { View } from "@fne/contract";
 import { helpers } from "../../util/helpers.ts";
 import { showNotification } from "../../util/showNotification.ts";
 import { toWorker } from "../../util/toWorker.ts";
-import {
-	corruptedLeagueMessage,
-	type ExhibitionLeagueWithSeasons,
-} from "../Exhibition/types.ts";
+import type { ExhibitionLeagueWithSeasons } from "../Exhibition/types.ts";
 import TeamForm, { getNumTeamsByDid } from "../ManageTeams/TeamForm.tsx";
 import type { AddEditTeamInfo } from "./CustomizeTeams/addEditTeamInfo.ts";
 import type { NewLeagueTeamWithoutRank } from "../../../common/newLeagueTypes.ts";
@@ -342,7 +339,7 @@ const SelectTeam = ({
 								if (!league) {
 									showNotification({
 										type: "error",
-										text: corruptedLeagueMessage,
+										text: copy.exhibition.corruptedLeague,
 									});
 									return;
 								}

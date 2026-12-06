@@ -1,4 +1,3 @@
-import { copy } from "../../copy.ts";
 import type {
 	ExhibitionTeam,
 	ExhibitionGameAttributes,
@@ -15,8 +14,6 @@ export type ExhibitionLeagueWithSeasons = {
 	seasonStart: number;
 	seasonEnd: number;
 };
-
-export const corruptedLeagueMessage = copy.exhibition.corruptedLeague;
 
 export type ExhibitionTeamAndSettings = {
 	gameAttributes: ExhibitionGameAttributes;

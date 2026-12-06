@@ -3,7 +3,7 @@ import { copy } from "../../copy.ts";
 import { range } from "../../../common/utils.ts";
 import { showNotification } from "../../util/showNotification.ts";
 import { TeamLogo, TeamSummary, TopPlayers } from "./TeamPreview.tsx";
-import { corruptedLeagueMessage, type ExhibitionLeague } from "./types.ts";
+import type { ExhibitionLeague } from "./types.ts";
 import {
 	useSelectTeamState,
 	type SelectTeamArgs,
@@ -43,7 +43,7 @@ const LeagueSelect = ({
 			if (!loaded) {
 				showNotification({
 					type: "error",
-					text: corruptedLeagueMessage,
+					text: copy.exhibition.corruptedLeague,
 				});
 			}
 		}}
