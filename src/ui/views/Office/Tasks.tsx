@@ -2,11 +2,14 @@ import { useState, type FormEvent } from "react";
 import type { GmTask } from "../../../common/officeTypes.ts";
 import {
 	Button,
-	Icon,
 	SheetSection,
-	TextButton,
-	TextField,
+	TaskAdd,
+	TaskCheck,
+	TaskItem,
+	TaskList,
+	TaskRemove,
 	Text,
+	TextField,
 } from "@fne/ui";
 import { toWorker } from "../../util/toWorker.ts";
 import { useAction } from "../../util/useAction.ts";
@@ -31,8 +34,7 @@ const useAddTask = () => {
 const AddTask = () => {
 	const { text, setText, busy, submit } = useAddTask();
 	return (
-		<form className="ds-add-row" onSubmit={submit}>
-			<Icon name="plus" />
+		<TaskAdd onSubmit={submit}>
 			<TextField
 				label={copy.office.tasks.newTask}
 				placeholder={copy.office.tasks.placeholder}
@@ -45,29 +47,9 @@ const AddTask = () => {
 					{copy.office.tasks.add}
 				</Button>
 			)}
-		</form>
+		</TaskAdd>
 	);
 };
-
-const TaskCheck = ({
-	task,
-	busy,
-	onToggle,
-}: {
-	task: GmTask;
-	busy: boolean;
-	onToggle: (done: boolean) => void;
-}) => (
-	<label className="ds-check">
-		<input
-			type="checkbox"
-			checked={task.done}
-			disabled={busy}
-			onChange={(e) => onToggle(e.target.checked)}
-		/>
-		<span className={task.done ? "ds-done" : undefined}>{task.text}</span>
-	</label>
-);
 
 const useTaskActions = (id: number) => {
 	const { busy, run } = useAction();
@@ -89,27 +71,26 @@ const DoneWhen = ({ task }: { task: GmTask }) =>
 const TaskRow = ({ task }: { task: GmTask }) => {
 	const { busy, toggle, remove } = useTaskActions(task.id);
 	return (
-		<li className="ds-task">
-			<TaskCheck task={task} busy={busy} onToggle={toggle} />
+		<TaskItem>
+			<TaskCheck checked={task.done} disabled={busy} onChange={toggle}>
+				{task.text}
+			</TaskCheck>
 			<DoneWhen task={task} />
-			<TextButton
-				className="ds-task-delete"
-				aria-label={fill(copy.office.tasks.delete, { text: task.text })}
+			<TaskRemove
+				label={fill(copy.office.tasks.delete, { text: task.text })}
 				disabled={busy}
 				onClick={remove}
-			>
-				<Icon name="close" />
-			</TextButton>
-		</li>
+			/>
+		</TaskItem>
 	);
 };
 
-const TaskList = ({ tasks }: { tasks: GmTask[] }) => (
-	<ul className="ds-tasks">
+const OfficeTaskList = ({ tasks }: { tasks: GmTask[] }) => (
+	<TaskList>
 		{tasks.map((task) => (
 			<TaskRow key={task.id} task={task} />
 		))}
-	</ul>
+	</TaskList>
 );
 
 // The GM's own to-do list, kept in the league so it travels with the save
@@ -118,9 +99,9 @@ export const Tasks = ({ tasks }: { tasks: GmTask[] }) => {
 	const done = doneTasks(tasks);
 	return (
 		<SheetSection title={copy.office.tasks.title} meta={openText(tasks)}>
-			{open.length > 0 ? <TaskList tasks={open} /> : null}
+			{open.length > 0 ? <OfficeTaskList tasks={open} /> : null}
 			<AddTask />
-			{done.length > 0 ? <TaskList tasks={done} /> : null}
+			{done.length > 0 ? <OfficeTaskList tasks={done} /> : null}
 		</SheetSection>
 	);
 };

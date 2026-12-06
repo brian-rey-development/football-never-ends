@@ -1,14 +1,14 @@
 import type { Matter, MatterIcon } from "../../../common/officeTypes.ts";
 import {
-	ButtonLink,
+	ActionLink,
+	ActionRow,
+	ActionRows,
 	Cluster,
 	EmptyState,
 	Tag,
 	Icon,
 	SheetSection,
 	type IconName,
-	Text,
-	TextLink,
 } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 import { matterText } from "./matterText.ts";
@@ -27,39 +27,28 @@ const ICON: Record<MatterIcon, IconName> = {
 	mail: "reports",
 };
 
-const MatterAction = ({ matter, action }: { matter: Matter; action: string }) =>
-	matter.urgent ? (
-		<ButtonLink
-			variant="primary"
-			className="ds-matter-go"
-			href={helpers.leagueUrl(matter.link)}
-		>
-			{action}
-			<Icon name="chevronRight" />
-		</ButtonLink>
-	) : (
-		<TextLink className="ds-matter-go" href={helpers.leagueUrl(matter.link)}>
-			{action}
-			<Icon name="chevronRight" />
-		</TextLink>
-	);
-
 const MatterRow = ({ matter }: { matter: Matter }) => {
 	const { title, detail, action } = matterText(matter);
 	return (
-		<li className={matter.urgent ? "ds-matter ds-matter-urgent" : "ds-matter"}>
-			<span className="ds-matter-icon">
+		<ActionRow
+			urgent={matter.urgent}
+			icon={
 				<Icon
 					name={matter.urgent ? "alert" : ICON[matter.icon]}
 					label={matter.urgent ? copy.office.matters.urgent : undefined}
 				/>
-			</span>
-			<span className="ds-matter-text">
-				<strong>{title}</strong>
-				<Text tone="sub">{detail}</Text>
-			</span>
-			<MatterAction matter={matter} action={action} />
-		</li>
+			}
+			title={title}
+			detail={detail}
+			action={
+				<ActionLink
+					href={helpers.leagueUrl(matter.link)}
+					urgent={matter.urgent}
+				>
+					{action}
+				</ActionLink>
+			}
+		/>
 	);
 };
 
@@ -86,11 +75,11 @@ export const Matters = ({ matters }: { matters: Matter[] }) => (
 		{matters.length === 0 ? (
 			<EmptyState>{copy.office.matters.empty}</EmptyState>
 		) : (
-			<ul className="ds-matters">
+			<ActionRows>
 				{matters.map((matter) => (
 					<MatterRow key={matter.key} matter={matter} />
 				))}
-			</ul>
+			</ActionRows>
 		)}
 	</SheetSection>
 );

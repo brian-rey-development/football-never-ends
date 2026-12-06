@@ -15,102 +15,6 @@
 .ds-bleed-row {
 	padding-inline: var(--row-bleed);
 }
-.ds-matters {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-.ds-matter {
-	display: grid;
-	grid-template-columns: 28px minmax(0, 1fr) auto;
-	align-items: center;
-	gap: var(--space-1) var(--space-3);
-	margin: 0 calc(-1 * var(--space-3));
-	padding: var(--space-2) var(--space-3);
-}
-.ds-matter + .ds-matter {
-	border-top: var(--stroke-hairline) solid var(--line-soft);
-}
-.ds-matter-icon {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 28px;
-	height: 28px;
-	border-radius: 50%;
-	color: var(--accent);
-	background: var(--accent-soft);
-}
-.ds-matter-urgent .ds-matter-icon {
-	color: var(--alert);
-	background: none;
-}
-.ds-matter-text > strong {
-	font-size: var(--text-md);
-	line-height: var(--leading-md);
-	color: var(--ink);
-}
-.ds-matter-text {
-	display: flex;
-	flex-direction: column;
-	min-width: 0;
-}
-.ds-matter-go {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-1);
-	white-space: nowrap;
-}
-@media (max-width: 640px) {
-	.ds-matter {
-		align-items: start;
-	}
-	.ds-matter-go {
-		grid-column: 2;
-		justify-self: start;
-	}
-}
-.ds-tasks {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-.ds-task {
-	display: flex;
-	align-items: center;
-	gap: var(--space-3);
-	min-height: var(--row);
-}
-.ds-task > .ds-check {
-	flex: 1;
-	min-width: 0;
-}
-.ds-task .ds-task-delete {
-	display: inline-flex;
-	color: var(--ink-4);
-}
-.ds-task .ds-task-delete:hover {
-	color: var(--alert);
-}
-@media (max-width: 640px) {
-	.ds-task > .ds-sub {
-		display: none;
-	}
-}
-.ds-add-row {
-	display: flex;
-	align-items: center;
-	gap: var(--space-2);
-	min-height: var(--row);
-	color: var(--ink-3);
-}
-.ds-add-row > .ds-field-text {
-	border-color: transparent;
-	background: none;
-}
-.ds-add-row > .ds-field-text:focus-within {
-	border-color: var(--line);
-}
 .ds-asset-list {
 	display: flex;
 	flex-direction: column;
@@ -569,15 +473,6 @@
 .ds-settings-navitem .ds-sub {
 	font-variant-numeric: tabular-nums;
 }
-.ds-sheet-top {
-	display: flex;
-	align-items: center;
-	gap: var(--space-3);
-}
-.ds-sheet-top > .ds-pagehead {
-	flex: 1;
-	align-items: center;
-}
 .ds-settings-list {
 	margin: 0;
 	padding: 0;
@@ -953,25 +848,10 @@
 	flex-direction: column;
 	gap: var(--space-2);
 }
-// One row of a short list with its controls at the end, such as a task with its checkbox and delete
-.ds-line {
-	display: flex;
-	align-items: center;
-	gap: var(--space-3);
-	> :first-child {
-		flex: 1;
-		min-width: 0;
-	}
-}
 // The trailing figure of a line, such as an amount with its term under it
 .ds-line-end {
 	text-align: right;
 	font-variant-numeric: tabular-nums;
-}
-// A finished item stays readable but steps back
-.ds-done {
-	text-decoration: line-through;
-	color: var(--ink-3);
 }
 // A tool or settings form that predates the library, shown as one panel. Its Bootstrap controls already read the tokens through legacy.scss
 .ds-tool {
