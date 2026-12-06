@@ -90,21 +90,18 @@ const COLUMN_LIST: Column<Row>[] = [
 	},
 ];
 
-const GapNote = ({ gap }: { gap: NonNullable<Props["recordGap"]> }) => (
-	<p className="cp-note">
-		{fill(
-			gap.until === undefined
-				? copy.coach.career.gap
-				: copy.coach.career.gapEnded,
-			{
-				team: gap.team,
-				since: gap.since,
-				until: gap.until ?? "",
-				first: gap.firstSeason,
-			},
-		)}
-	</p>
-);
+const gapText = (gap: NonNullable<Props["recordGap"]>) =>
+	fill(
+		gap.until === undefined
+			? copy.coach.career.gap
+			: copy.coach.career.gapEnded,
+		{
+			team: gap.team,
+			since: gap.since,
+			until: gap.until ?? "",
+			first: gap.firstSeason,
+		},
+	);
 
 export const CareerTable = (props: Props) => {
 	const { sort, rows } = useColumnSort(rowsOf(props), COLUMN_LIST, {
@@ -115,8 +112,8 @@ export const CareerTable = (props: Props) => {
 		<Panel
 			title={copy.coach.career.title}
 			span={12}
+			sub={props.recordGap ? gapText(props.recordGap) : undefined}
 			flush={rows.length > 0}
-			className="cp-career"
 		>
 			<Table
 				columns={COLUMN_LIST}
@@ -125,7 +122,6 @@ export const CareerTable = (props: Props) => {
 				sort={sort}
 				empty={copy.coach.career.empty}
 			/>
-			{props.recordGap ? <GapNote gap={props.recordGap} /> : null}
 		</Panel>
 	);
 };

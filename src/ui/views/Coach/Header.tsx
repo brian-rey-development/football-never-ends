@@ -2,6 +2,7 @@ import type { View } from "@fne/contract";
 import {
 	Button,
 	EntityHeader,
+	Portrait,
 	StatGrid,
 	Text,
 	recordText,
@@ -108,12 +109,12 @@ export const Header = (props: Props) => {
 		<EntityHeader
 			brand={brand}
 			media={
-				<div className="ds-portrait">
+				<Portrait>
 					<CoachFace
 						person={{ ...coach, born: { year: coach.born } }}
 						tid={props.team?.tid}
 					/>
-				</div>
+				</Portrait>
 			}
 			context={<Eyebrow {...props} />}
 			title={fullName(coach)}

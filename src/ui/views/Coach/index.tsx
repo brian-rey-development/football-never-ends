@@ -5,7 +5,6 @@ import { MeetingHistory } from "../../components/MeetingHistory.tsx";
 import { Grid, HeaderBackContext, Icon, Page, TextLink } from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
 import { copy } from "../../copy.ts";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { fullName } from "../../util/links.ts";
 import { useLocal } from "../../util/local.ts";
@@ -34,7 +33,6 @@ const historyOf = (props: Props) =>
 const Coach = (props: Props) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	const [meeting, setMeeting] = useState(false);
-	useTitleBar({ title: fullName(props.coach), hideBar: true });
 	const info = props.team ? teamInfoCache[props.team.tid] : undefined;
 	const own = props.meetings !== undefined;
 	const current = props.seasons.find((row) => row.season === props.season);
