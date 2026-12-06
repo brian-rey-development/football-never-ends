@@ -5,6 +5,7 @@ import type { View } from "@fne/contract";
 import { getCols } from "../../util/getCols.ts";
 import {
 	Button,
+	Cluster,
 	EmptyState,
 	EntityHeader,
 	Grid,
@@ -14,18 +15,18 @@ import {
 	Segmented,
 	Select,
 	Slope,
+	Stack,
 	StatGrid,
 	Text,
 	type StatItem,
 } from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { fullName } from "../../util/links.ts";
 import { useLocal } from "../../util/local.ts";
 import { toWorker } from "../../util/toWorker.ts";
-import { GradeRow } from "../Staff/parts.tsx";
+import { GradeBars, gradeRow } from "../Staff/parts.tsx";
 
 type Props = View<"training">;
 
@@ -79,39 +80,39 @@ const Control = ({
 	label: string;
 	children: ReactNode;
 }) => (
-	<div className="st-field">
-		<span className="st-field-label">{label}</span>
+	<Stack gap="xs">
+		<Text tone="sub" as="p">
+			{label}
+		</Text>
 		{children}
-	</div>
+	</Stack>
 );
 
 const PlanControls = ({ plan, foci }: Pick<Props, "plan" | "foci">) => {
 	const ratings = foci.find((f) => f.focus === plan.focus)?.ratings ?? [];
 	return (
 		<>
-			<div className="st-controls">
+			<Cluster gap="lg">
 				<Control label={copy.training.plan.focus}>
 					<FocusSelect plan={plan} foci={foci} />
 				</Control>
 				<Control label={copy.training.plan.intensity}>
 					<IntensityControl plan={plan} />
 				</Control>
-			</div>
-			<div className="st-section">
-				<Pairs
-					rows={[
-						[
-							{
-								label: copy.training.plan.focusRatings,
-								value:
-									ratings.length > 0
-										? ratings.map(ratingName).join(", ")
-										: copy.training.plan.allRatings,
-							},
-						],
-					]}
-				/>
-			</div>
+			</Cluster>
+			<Pairs
+				rows={[
+					[
+						{
+							label: copy.training.plan.focusRatings,
+							value:
+								ratings.length > 0
+									? ratings.map(ratingName).join(", ")
+									: copy.training.plan.allRatings,
+						},
+					],
+				]}
+			/>
 		</>
 	);
 };
@@ -151,57 +152,70 @@ const PlanPanel = (props: Props) => (
 		sub={props.custom ? copy.training.plan.yours : copy.training.plan.coachs}
 		span={7}
 	>
-		<PlanControls plan={props.plan} foci={props.foci} />
-		<div className="st-section">
+		<Stack>
+			<PlanControls plan={props.plan} foci={props.foci} />
 			<StatGrid size="sm" columns={4} items={effectItems(props)} />
-		</div>
-		<Text tone="sub" as="p" className="st-section">
-			{copy.training.plan.applies}
-		</Text>
+			<Text tone="sub" as="p">
+				{copy.training.plan.applies}
+			</Text>
+		</Stack>
 	</Panel>
+);
+
+const SuggestedPlan = ({ suggested }: Pick<Props, "suggested">) => (
+	<Pairs
+		rows={[
+			[
+				{
+					label: copy.training.coach.focus,
+					value: copy.training.foci[suggested.focus],
+				},
+				{
+					label: copy.training.coach.intensity,
+					value: copy.training.intensities[suggested.intensity],
+				},
+			],
+		]}
+	/>
 );
 
 const CoachPanel = ({
 	coach,
 	suggested,
 }: Pick<Props, "coach" | "suggested">) => (
-	<Panel title={copy.training.coach.title} span={5}>
+	<Panel
+		title={copy.training.coach.title}
+		span={5}
+		actions={
+			coach ? (
+				<Button onClick={() => void savePlan(suggested)}>
+					{copy.training.plan.useCoach}
+				</Button>
+			) : null
+		}
+	>
 		{coach ? (
-			<>
-				<p className="st-person-name">
-					<a href={helpers.leagueUrl(["coach", coach.eid])}>
-						{fullName(coach)}
-					</a>
+			<Stack>
+				<p>
+					<strong>
+						<a href={helpers.leagueUrl(["coach", coach.eid])}>
+							{fullName(coach)}
+						</a>
+					</strong>
 				</p>
-				<dl className="st-rows">
-					<GradeRow
-						label={copy.training.coach.development}
-						grade={coach.development}
-						field={coach.gradedAmong}
-					/>
-				</dl>
-				<div className="st-section">
-					<Pairs
-						rows={[
-							[
-								{
-									label: copy.training.coach.focus,
-									value: copy.training.foci[suggested.focus],
-								},
-								{
-									label: copy.training.coach.intensity,
-									value: copy.training.intensities[suggested.intensity],
-								},
-							],
-						]}
-					/>
-				</div>
-				<div className="st-actions">
-					<Button onClick={() => void savePlan(suggested)}>
-						{copy.training.plan.useCoach}
-					</Button>
-				</div>
-			</>
+				<GradeBars
+					label={copy.training.coach.development}
+					rows={[
+						gradeRow(
+							"development",
+							copy.training.coach.development,
+							coach.development,
+							coach.gradedAmong,
+						),
+					]}
+				/>
+				<SuggestedPlan suggested={suggested} />
+			</Stack>
 		) : (
 			<EmptyState>{copy.training.coach.none}</EmptyState>
 		)}
@@ -239,7 +253,6 @@ const CampPanel = ({
 
 const Training = (props: Props) => {
 	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
-	useTitleBar({ title: copy.training.pageTitle, hideBar: true });
 	const info = teamInfoCache[userTid];
 	return (
 		<Page accent={teamAccentVars(info?.colors ?? [])}>

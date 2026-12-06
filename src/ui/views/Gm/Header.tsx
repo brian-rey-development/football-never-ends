@@ -6,6 +6,7 @@ import type { View } from "@fne/contract";
 import {
 	ButtonLink,
 	EntityHeader,
+	Portrait,
 	StatGrid,
 	type DetailPair,
 	type StatItem,
@@ -116,14 +117,14 @@ const assessment = ({ overview, strategy }: Props): StatItem[] => [
 	},
 ];
 
-const Portrait = ({ gm }: Pick<Props, "gm">) => (
-	<div className="ds-portrait">
+const GmFace = ({ gm }: Pick<Props, "gm">) => (
+	<Portrait>
 		<Avatar
 			kind="staff"
 			post="gm"
 			person={{ ...gm, born: { year: gm.born } }}
 		/>
-	</div>
+	</Portrait>
 );
 
 const JobContext = ({ team }: Pick<Props, "team">) =>
@@ -139,7 +140,7 @@ export const Header = (props: Props) => {
 	const { gm, team } = props;
 	return (
 		<EntityHeader
-			media={<Portrait gm={gm} />}
+			media={<GmFace gm={gm} />}
 			context={<JobContext team={team} />}
 			title={fullName(gm)}
 			facts={factsOf(props)}
