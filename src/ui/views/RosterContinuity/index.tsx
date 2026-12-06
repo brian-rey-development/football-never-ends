@@ -10,8 +10,6 @@ import {
 	type ContinuityView,
 	type TeamRow,
 } from "./model.ts";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
-import { frivolitiesMenu } from "../../util/frivolities.ts";
 
 const cellOf =
 	(rows: TeamRow[], seasons: number[]) =>
@@ -24,11 +22,6 @@ const cellOf =
 
 // How much of each team's playing time went to players it already had the season before
 const RosterContinuity = (view: ContinuityView) => {
-	useTitleBar({
-		title: copy.rosterContinuity.pageTitle,
-		customMenu: frivolitiesMenu,
-		hideBar: true,
-	});
 	const { season } = useLocal(["season"]);
 	const rows = teamRows(view);
 	const seasons = Array.from(
@@ -39,7 +32,7 @@ const RosterContinuity = (view: ContinuityView) => {
 		<Page>
 			<FrivolityHeader
 				title={copy.rosterContinuity.title}
-				details={[copy.rosterContinuity.details]}
+				meta={copy.rosterContinuity.details}
 			/>
 			<Panel title={copy.terms.teams.label} sub={copy.rosterContinuity.meta}>
 				{rows.length === 0 ? (

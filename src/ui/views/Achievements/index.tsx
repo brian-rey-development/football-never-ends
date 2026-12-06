@@ -1,29 +1,15 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy, fill } from "../../copy.ts";
 import { useEffect } from "react";
 import type { View } from "@fne/contract";
-import {
-	Table,
-	EntityHeader,
-	Page,
-	Panel,
-	StatGrid,
-	type Column,
-	Text,
-} from "@fne/ui";
+import { Table, Page, PageHeader, Panel, type Column, Text } from "@fne/ui";
 import {
 	DIFFICULTIES,
 	achievementId,
-	completionItems,
+	completionFacts,
 	levelCount,
 	isEarned,
 	type Achievement,
 } from "./model.ts";
-
-const RULES = [
-	copy.achievements.rules.earned,
-	copy.achievements.rules.lowestLevel,
-];
 
 const NameCell = ({ a }: { a: Achievement }) => (
 	<Text tone={isEarned(a) ? undefined : "muted"} id={achievementId(a.slug)}>
@@ -66,19 +52,18 @@ const useLinkedSlug = () => {
 };
 
 const Achievements = ({ achievements }: View<"achievements">) => {
-	useTitleBar({
-		title: copy.achievements.title,
-		hideBar: true,
-	});
 	const linked = useLinkedSlug();
 	return (
 		<Page>
-			<EntityHeader
+			<PageHeader
 				title={copy.achievements.title}
-				details={RULES}
-				summary={<StatGrid items={completionItems(achievements)} size="sm" />}
+				facts={completionFacts(achievements)}
 			/>
-			<Panel title={copy.achievements.panelTitle} flush>
+			<Panel
+				title={copy.achievements.panelTitle}
+				sub={copy.achievements.rules}
+				flush
+			>
 				<Table
 					columns={columns}
 					rows={achievements}

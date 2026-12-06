@@ -1,5 +1,3 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
-import { frivolitiesMenu } from "../../util/frivolities.ts";
 import { copy, fill } from "../../copy.ts";
 import type { View } from "@fne/contract";
 import { last } from "@fne/kernel";
@@ -78,11 +76,6 @@ const PAGE_SIZE = 25;
 
 // Every draft class ranked by what its players produced over their careers
 const FrivolitiesDraftClasses = (view: ClassesView) => {
-	useTitleBar({
-		title: copy.frivolitiesDraftClasses.title,
-		customMenu: frivolitiesMenu,
-		hideBar: true,
-	});
 	const { userTid } = useLocal(["userTid"]);
 	const ranked = view.draftClasses.map((c, i) => ({ ...c, rank: i + 1 }));
 	const { shown, pager } = usePages(ranked, PAGE_SIZE);

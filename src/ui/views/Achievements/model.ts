@@ -1,6 +1,6 @@
 import { copy, fill } from "../../copy.ts";
 import type { View } from "@fne/contract";
-import type { StatItem } from "@fne/ui";
+import type { DetailPair } from "@fne/ui";
 
 export type Achievement = View<"achievements">["achievements"][number];
 
@@ -19,21 +19,18 @@ export const isEarned = (a: Achievement) =>
 const earnedAtLeast = (a: Achievement, index: number) =>
 	DIFFICULTIES.slice(index).some((difficulty) => a[difficulty] > 0);
 
-export const completionItems = (achievements: Achievement[]): StatItem[] => {
-	return DIFFICULTIES.map((difficulty, i) => {
+export const completionFacts = (achievements: Achievement[]): DetailPair[] =>
+	DIFFICULTIES.map((difficulty, i) => {
 		const count = achievements.filter((a) => earnedAtLeast(a, i)).length;
 		const share = achievements.length === 0 ? 0 : count / achievements.length;
 		return {
 			label: copy.achievements.difficulties[difficulty].label,
-			value: fill(copy.achievements.ofTotal, {
+			value: fill(copy.achievements.completion, {
 				count,
 				total: achievements.length,
-			}),
-			note: fill(copy.achievements.complete, {
 				percent: Math.round(share * PERCENT),
 			}),
 		};
 	});
-};
 
 export const achievementId = (slug: string) => `achievement-${slug}`;

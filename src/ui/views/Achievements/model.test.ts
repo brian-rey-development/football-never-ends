@@ -1,5 +1,5 @@
 import { assert, describe, test } from "vitest";
-import { completionItems, levelCount, type Achievement } from "./model.ts";
+import { completionFacts, levelCount, type Achievement } from "./model.ts";
 
 const make = (category: string, normal: number, hard: number, insane: number) =>
 	({
@@ -12,14 +12,14 @@ const make = (category: string, normal: number, hard: number, insane: number) =>
 
 describe("achievements model", () => {
 	test("a harder level counts toward every easier one", () => {
-		const items = completionItems([
+		const items = completionFacts([
 			make("Season", 0, 0, 1),
 			make("Season", 2, 0, 0),
 			make("Season", 0, 0, 0),
 		]);
 		assert.deepEqual(
 			items.map((item) => item.value),
-			["2 of 3", "1 of 3", "1 of 3"],
+			["2 of 3, 67% complete", "1 of 3, 33% complete", "1 of 3, 33% complete"],
 		);
 	});
 

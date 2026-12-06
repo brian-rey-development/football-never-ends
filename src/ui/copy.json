@@ -2568,7 +2568,6 @@
 		}
 	},
 	"rosterContinuity": {
-		"pageTitle": "Roster continuity",
 		"title": "Roster continuity",
 		"details": "Share of snaps played by players on the same team the season before. Under 60% is rebuilt, over 80% stable",
 		"meta": "Most recent seasons first",
@@ -4928,12 +4927,8 @@
 		"panelTitle": "All achievements",
 		"column": "Achievement",
 		"timesEarned": "Times earned at {{difficulty}} difficulty",
-		"complete": "{{percent}}% complete",
-		"ofTotal": "{{count}} of {{total}}",
-		"rules": {
-			"earned": "Earned in any league that never used God Mode or a difficulty below normal",
-			"lowestLevel": "A league that changed difficulty earns at the lowest level it used"
-		},
+		"completion": "{{count}} of {{total}}, {{percent}}% complete",
+		"rules": "Earned in any league that never used God Mode or a difficulty below normal. A league that changed difficulty earns at the lowest level it used",
 		"difficulties": {
 			"normal": {
 				"label": "Normal",
@@ -4951,9 +4946,12 @@
 	},
 	"frivolities": {
 		"title": "Frivolities",
-		"context": "League history",
 		"details": "Built from every season played, so very long leagues load slowly",
 		"allLists": "All lists",
+		"columns": {
+			"list": "List",
+			"shows": "Shows"
+		},
 		"categories": {
 			"playerRankings": "Player rankings",
 			"playerBios": "Player bios"

@@ -56,7 +56,6 @@
 		"src/ui/views/TeamGraphs/index.tsx"
 	],
 	"titleBar": [
-		"src/ui/views/Achievements/index.tsx",
 		"src/ui/views/AdvancedPlayerSearch/index.tsx",
 		"src/ui/views/AllStar.tsx",
 		"src/ui/views/AllStarHistory.tsx",
@@ -99,8 +98,6 @@
 		"src/ui/views/ExportStats.tsx",
 		"src/ui/views/FantasyDraft.tsx",
 		"src/ui/views/FootballAnalytics/index.tsx",
-		"src/ui/views/Frivolities/index.tsx",
-		"src/ui/views/FrivolitiesDraftClasses/index.tsx",
 		"src/ui/views/FrivolitiesTeamSeasons/index.tsx",
 		"src/ui/views/FrivolitiesTrades/index.tsx",
 		"src/ui/views/FrontOffices.tsx",
@@ -150,7 +147,6 @@
 		"src/ui/views/ProtectPlayers.tsx",
 		"src/ui/views/Relatives/index.tsx",
 		"src/ui/views/Roster/useRosterTitleBar.ts",
-		"src/ui/views/RosterContinuity/index.tsx",
 		"src/ui/views/SavedTrades/index.tsx",
 		"src/ui/views/Schedule/ForceAll.tsx",
 		"src/ui/views/ScheduleEditor/index.tsx",
@@ -270,7 +266,6 @@
 		"src/ui/views/ExportPlayers.tsx",
 		"src/ui/views/ExportStats.tsx",
 		"src/ui/views/FantasyDraft.tsx",
-		"src/ui/views/Frivolities/index.tsx",
 		"src/ui/views/FrivolitiesTeamSeasons/index.tsx",
 		"src/ui/views/FrontOffices.tsx",
 		"src/ui/views/GameLog/GameFlow.tsx",
