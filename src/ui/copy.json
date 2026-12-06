@@ -9313,10 +9313,8 @@
 	},
 	"multiTeamMode": {
 		"title": "Multi team mode",
-		"pageTitle": "Multi team mode",
 		"detail": "Control more than one team, switching between them from the team menu",
 		"switchHint": "Switch between teams you control using the menu below:",
-		"error": "Error",
 		"needGodMode": "You cannot switch to a new team now unless you enable {{link}}.",
 		"godMode": "God mode",
 		"resigning": "Changing your teams while re-signing players currently breaks things. Please play until free agency and then you can switch teams.",
@@ -9326,7 +9324,6 @@
 		"enabledLabel": "Multi team mode enabled!",
 		"statusError": "{{label}} Select at least one team!",
 		"errorLabel": "Error!",
-		"intro": "Here you can switch from controlling one team to controlling multiple teams. Why would you want to do this? Here's a few reasons:",
 		"reasons": {
 			"control": "Extreme control - if you want to control how other teams behave",
 			"local": "Live in-person multiplayer - two people sharing one computer can play in the same league together",
@@ -9336,7 +9333,9 @@
 		"disable": "Disable multi team mode",
 		"controlsTitle": "Multi team controls",
 		"controlsIntro": "These actions will apply to all teams controlled by multi team mode.",
-		"autoSort": "Auto sort depth charts"
+		"autoSort": "Auto sort depth charts",
+		"teamsTitle": "Controlled teams",
+		"usesTitle": "Uses"
 	},
 	"manageConfs": {
 		"title": "Conferences and divisions",
