@@ -29,9 +29,6 @@
 	},
 	"coach": {
 		"backToStaff": "Staff",
-		"grades": {
-			"stars": "{{count}} of {{max}} stars"
-		},
 		"header": {
 			"available": "Available",
 			"retired": "Retired",
@@ -1497,8 +1494,7 @@
 			"playoffOdds": "Your playoff odds",
 			"titleNote": "Title {{odds}}",
 			"topTeam": "Top team"
-		},
-		"pageTitle": "Power rankings"
+		}
 	},
 	"standings": {
 		"title": "Standings",
@@ -1563,7 +1559,6 @@
 		}
 	},
 	"seasonPreview": {
-		"pageTitle": "Season preview",
 		"title": "Season preview",
 		"context": "{{season}} season",
 		"none": "None",
@@ -1640,7 +1635,6 @@
 		}
 	},
 	"leagueDashboard": {
-		"title": "Team overview",
 		"ownerGoals": {
 			"title": "Owner goals",
 			"goal": "Goal",
@@ -1713,7 +1707,6 @@
 				"margin": "Margin",
 				"result": "Result"
 			},
-			"list": "Last games",
 			"empty": "No games played this season"
 		},
 		"playoff": {
@@ -1725,8 +1718,6 @@
 			"status": "Status",
 			"inPosition": "In playoff position",
 			"outside": "Outside the playoffs",
-			"cutoff": "Playoff cutoff",
-			"label": "Seeds around your team",
 			"empty": "Standings start with the first game"
 		},
 		"postseason": {
@@ -2308,7 +2299,6 @@
 		"combined": "Combined"
 	},
 	"comparePlayers": {
-		"pageTitle": "Compare players",
 		"title": "Compare players",
 		"comparison": "Comparison",
 		"comparisonMeta": "Best in each row in bold",
@@ -2345,9 +2335,18 @@
 		"context": "Roster",
 		"noteTitle": "Note on the {{season}} season",
 		"past": {
-			"ovr": { "label": "Ovr", "tip": "Overall rating" },
-			"pot": { "label": "Pot", "tip": "Potential rating" },
-			"yearsWithTeam": { "label": "Years", "tip": "Years with the team" },
+			"ovr": {
+				"label": "Ovr",
+				"tip": "Overall rating"
+			},
+			"pot": {
+				"label": "Pot",
+				"tip": "Potential rating"
+			},
+			"yearsWithTeam": {
+				"label": "Years",
+				"tip": "Years with the team"
+			},
 			"country": "Country",
 			"acquired": "Acquired",
 			"context": "{{season}} season",
@@ -2678,9 +2677,7 @@
 		"boxScoreLink": "the bottom of any box score",
 		"infoTeamSeason": "Add notes to team seasons from the {{link}}.",
 		"rosterLink": "Roster page",
-		"addNote": "Add {{type}} note",
-		"editNote": "Edit {{type}} note",
-		"viewAll": "View all"
+		"editNote": "Edit {{type}} note"
 	},
 	"watchList": {
 		"scopes": {
@@ -4121,8 +4118,7 @@
 					}
 				}
 			}
-		},
-		"pageTitle": "News feed"
+		}
 	},
 	"savedTrades": {
 		"pageTitle": "Saved trades",
@@ -5117,7 +5113,6 @@
 		}
 	},
 	"office": {
-		"pageTitle": "Office",
 		"title": "Office",
 		"matters": {
 			"title": "Needs attention",
@@ -6088,15 +6083,12 @@
 			"godModeRequiredNewLeague": "This setting can only be changed in God mode or when creating a new league.",
 			"enabled": "Enabled",
 			"disabled": "Disabled",
-			"showMoreInfo": "Show more information",
 			"restoreDefault": "Restore default",
-			"factorSuffix": "Factor",
 			"hideGodModeSettings": "Hide God mode settings",
 			"showGodModeSettings": "Show God mode settings",
 			"disableGodMode": "Disable God mode",
 			"enableGodMode": "Enable God mode",
 			"filterPlaceholder": "Filter settings...",
-			"jumpTo": "Jump to",
 			"invalidNumber": "\"{{value}}\" is not a valid number",
 			"invalidInteger": "\"{{value}}\" is not a valid integer"
 		},
@@ -6387,7 +6379,7 @@
 			"compare": {
 				"stat": "Stat",
 				"share": "Share of both teams",
-				"shareTip": "Each bar splits the two teams' figures by how much of the total each one has"
+				"shareTip": "Each team's part of the two teams' combined figure"
 			},
 			"back": "College football",
 			"detailNeutral": "Week {{week}}, {{kind}}, neutral site",
@@ -6595,7 +6587,6 @@
 				"schedule": "Schedule"
 			},
 			"tabsLabel": "Program sections",
-			"titleBar": "College program",
 			"notice": {
 				"title": "Program",
 				"off": "The college league is off. Turn it on in the league settings.",
@@ -6866,7 +6857,6 @@
 		}
 	},
 	"staff": {
-		"pageTitle": "Staff",
 		"title": "Staff",
 		"eyebrow": "Football operations",
 		"labels": {
@@ -7184,7 +7174,6 @@
 		}
 	},
 	"training": {
-		"pageTitle": "Training",
 		"title": "Training",
 		"plan": {
 			"title": "Training plan",
@@ -7783,7 +7772,6 @@
 		"league": "League",
 		"keyStats": "Key stats",
 		"details": "Play any two teams from any league or season. Nothing counts",
-		"corruptedLeague": "Unable to load seasons from this league. Its data may be missing or corrupted.",
 		"matchup": "{{away}} vs {{home}}",
 		"newGame": "New exhibition game",
 		"pastSettingsWarning": "Past season game sim settings are currently not saved, so the latest settings in {{league}} will be used.",
@@ -8774,7 +8762,6 @@
 		}
 	},
 	"designWorkspaces": {
-		"roomTitle": "Draft room",
 		"boardTitle": "Your board",
 		"poolTitle": "Prospect pool",
 		"tierOne": "Tier 1",
@@ -8793,21 +8780,18 @@
 			"rank": "Rank",
 			"prospect": "Prospect",
 			"consensus": "Consensus",
-			"consensusTip": "Consensus rank, then places you rank above the league",
-			"pick": "Select"
+			"consensusTip": "Consensus rank, then places you rank above the league"
 		},
 		"picksTitle": "Your picks",
 		"round": "Round {{round}}",
 		"projected": "Projected",
 		"from": "From {{team}}",
-		"deskTitle": "Office",
 		"mattersTitle": "What needs you",
 		"matterTitle": "Roster is over the limit",
 		"matterDetail": "Cut 2 players before the preseason ends",
 		"matterAction": "Open roster",
 		"tasksTitle": "Your tasks",
 		"taskOne": "Call the Dallas agent",
-		"taskTwo": "Review the safety board",
 		"taskDelete": "Delete {{text}}",
 		"watchlistTitle": "Watchlist"
 	},
@@ -9074,7 +9058,6 @@
 	},
 	"allStar": {
 		"title": "All-star game",
-		"context": "Pro Bowl",
 		"teams": {
 			"title": "All-star teams",
 			"text": "See which players made the All-Star teams.",
@@ -9105,7 +9088,6 @@
 	},
 	"allStarTeams": {
 		"title": "All-star teams",
-		"context": "{{season}} Pro Bowl",
 		"injured": "Injured All-Stars",
 		"injuredSuffix": "(Injured)",
 		"update": "Update All-Stars",
@@ -9892,7 +9874,6 @@
 		"title": "Expansion draft",
 		"phaseDisabled": "You can only do an expansion draft during the preseason or draft lottery phases.",
 		"intro": "In an expansion draft, new teams are added to the league. Rather than starting with no players, they draft players from existing teams. However the list of players available to be drafted is limited, each existing team has a chance to protect some of their players.",
-		"teamsHeading": "Expansion teams",
 		"addToMultiTeam": "Add team to multi team mode",
 		"switchToTeam": "Switch to controlling this team",
 		"removeTeam": "Remove team",
@@ -10019,7 +10000,6 @@
 		"imported": "Successfully imported {{count}} games from CSV",
 		"csvFailed": "Failed to read CSV file",
 		"regularSeasonOnly": "You can only edit the schedule during the regular season.",
-		"actions": "Actions",
 		"deleteDay": "Delete {{unit}} {{day}}",
 		"addAbove": "Add {{unit}} above",
 		"addBelow": "Add {{unit}} below",
