@@ -850,4 +850,21 @@ describe("Scoreboard hero", () => {
 		);
 		assert.notInclude(sub?.textContent ?? "", "·");
 	});
+
+	test("shows the full team name in a title, since a long one is cut short", async () => {
+		const el = await render(
+			<Scoreboard
+				size="hero"
+				game={{
+					status: "live",
+					detail: "Q3",
+					sides: [side("Hawks", "8-3"), side("Bears", "5-6")],
+				}}
+			/>,
+		);
+		const titles = [...el.querySelectorAll(".ds-board-name")].map((name) =>
+			name.getAttribute("title"),
+		);
+		assert.deepEqual(titles, ["City Hawks", "City Bears"]);
+	});
 });

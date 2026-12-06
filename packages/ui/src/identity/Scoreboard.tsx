@@ -145,7 +145,7 @@ const BoardTeam = ({
 		style={accentStyle(side.accent)}
 	>
 		<TeamMark team={side} size={MARK_SIZE[size]} />
-		<div className="ds-board-name">
+		<div className="ds-board-name" title={`${side.region} ${side.name}`}>
 			<span className="ds-board-region">
 				{side.href ? <a href={side.href}>{side.region}</a> : side.region}
 			</span>
