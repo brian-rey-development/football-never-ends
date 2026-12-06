@@ -3,7 +3,7 @@ import { POSITION_COUNTS, POSITIONS } from "../../../constants.ts";
 import { playerStats } from "../../../stats/playerStats.ts";
 import { teamStats } from "../../../stats/teamStats.ts";
 import type { Position, PrimaryPosition } from "../../../types.ts";
-import { emptyTeamComposites, playerComposites } from "../../composites.ts";
+import { playerComposites } from "../../composites.ts";
 import { SEASON_STAT_KEYS, zeroStats } from "../../statLines.ts";
 import type { PlayerGameSim, TeamGameSim, TeamStatLine } from "../../types.ts";
 import type { GameSimSettings } from "../settings.ts";
@@ -110,7 +110,6 @@ const makeTeam = (tid: number): TeamGameSim => {
 		pace: 0,
 		stat: teamStat(),
 		player,
-		compositeRating: emptyTeamComposites(),
 		depth: depthChart(player),
 	};
 };

@@ -1,6 +1,7 @@
 import { fourthDownProbabilities, offenseEdge } from "../fourthDownChoice.ts";
 import { teamGoTendency } from "../fourthDownTendency.ts";
 import { type GameSim } from "./GameSim.ts";
+import { startersTalent } from "./lineup.ts";
 import { Play } from "./Play.ts";
 import { timePhaseOf, getFourthDownPlay } from "./playCalling.ts";
 import { makeSeededRandom } from "@fne/kernel";
@@ -74,8 +75,8 @@ describe("getFourthDownPlay", () => {
 			probMakeFieldGoalAverageKicker: probMake,
 			offenseEdge: offenseEdge(
 				3,
-				game.team[0].compositeRating,
-				game.team[1].compositeRating,
+				startersTalent(game).composites.offense,
+				startersTalent(game).composites.defense,
 			),
 			teamTendency: teamGoTendency({
 				lid: game.settings.lid,

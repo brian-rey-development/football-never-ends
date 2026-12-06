@@ -9,12 +9,21 @@ import {
 	getBlockingFactors,
 } from "../getCompositeFactor.ts";
 import { getPlayers } from "../getPlayers.ts";
-import type { Formation, PlayerGameSim, CompositeRating } from "../types.ts";
+import type { OffenseComposites } from "../talentPassOdds.ts";
+import type {
+	Formation,
+	PlayerGameSim,
+	PlayersOnField,
+	TeamGameSim,
+	CompositeRating,
+} from "../types.ts";
 import type { GameSimHost, LineupPlayType } from "./host.ts";
+import type { PlayComposites } from "./PlayState.ts";
 
 export type LineupHost = Pick<
 	GameSimHost,
 	| "compositeScale"
+	| "composites"
 	| "field"
 	| "playersOnField"
 	| "recordStat"
@@ -117,7 +126,7 @@ export const homeCourtAdvantage = (
 };
 
 export const getTopPlayerOnField = (
-	sim: LineupHost,
+	sim: Pick<LineupHost, "playersOnField">,
 	t: TeamNum,
 	pos: Position,
 ) => {
@@ -130,45 +139,44 @@ export const getTopPlayerOnField = (
 	return players[0];
 };
 
-const updateTeamCompositeRatings = (sim: LineupHost) => {
-	sim.team[sim.field.o].compositeRating.receiving = getCompositeFactor(
-		sim.playersOnField[sim.field.o],
-		COMPOSITE_FACTOR_OPTIONS.receiving,
-	);
-	sim.team[sim.field.o].compositeRating.rushing = getCompositeFactor(
-		sim.playersOnField[sim.field.o],
-		COMPOSITE_FACTOR_OPTIONS.rushing,
-	);
-	sim.team[sim.field.d].compositeRating.passRushing = getCompositeFactor(
-		sim.playersOnField[sim.field.d],
-		COMPOSITE_FACTOR_OPTIONS.passRushing,
-	);
-	sim.team[sim.field.d].compositeRating.runStopping = getCompositeFactor(
-		sim.playersOnField[sim.field.d],
-		COMPOSITE_FACTOR_OPTIONS.runStopping,
-	);
-	sim.team[sim.field.d].compositeRating.passCoverage = getCompositeFactor(
-		sim.playersOnField[sim.field.d],
-		COMPOSITE_FACTOR_OPTIONS.passCoverage,
-	);
-	sim.team[sim.field.d].compositeRating.tackling = getCompositeFactor(
-		sim.playersOnField[sim.field.d],
-		COMPOSITE_FACTOR_OPTIONS.tackling,
-	);
-
-	const [passBlocking, runBlocking] = getBlockingFactors(
-		sim.playersOnField[sim.field.o],
-	);
-	sim.team[sim.field.o].compositeRating.passBlocking = passBlocking;
-	sim.team[sim.field.o].compositeRating.runBlocking = runBlocking;
-	/*globalThis.valuesPass ??= [];
-	globalThis.valuesPass.push(sim.team[sim.field.o].compositeRating.passBlocking / sim.team[sim.field.d].compositeRating.passRushing)
-	globalThis.valuesRun ??= [];
-	globalThis.valuesRun.push(sim.team[sim.field.o].compositeRating.runBlocking / sim.team[sim.field.d].compositeRating.runStopping)*/
+const offenseComposites = (players: PlayersOnField): OffenseComposites => {
+	const [passBlocking, runBlocking] = getBlockingFactors(players);
+	return {
+		receiving: getCompositeFactor(players, COMPOSITE_FACTOR_OPTIONS.receiving),
+		rushing: getCompositeFactor(players, COMPOSITE_FACTOR_OPTIONS.rushing),
+		passBlocking,
+		runBlocking,
+	};
 };
 
+const defenseComposites = (
+	players: PlayersOnField,
+): PlayComposites["defense"] => ({
+	passRushing: getCompositeFactor(
+		players,
+		COMPOSITE_FACTOR_OPTIONS.passRushing,
+	),
+	runStopping: getCompositeFactor(
+		players,
+		COMPOSITE_FACTOR_OPTIONS.runStopping,
+	),
+	passCoverage: getCompositeFactor(
+		players,
+		COMPOSITE_FACTOR_OPTIONS.passCoverage,
+	),
+	tackling: getCompositeFactor(players, COMPOSITE_FACTOR_OPTIONS.tackling),
+});
+
+const playComposites = (
+	offense: PlayersOnField,
+	defense: PlayersOnField,
+): PlayComposites => ({
+	offense: offenseComposites(offense),
+	defense: defenseComposites(defense),
+});
+
 const FORMATIONS_BY_PLAY: Record<
-	Exclude<LineupPlayType, "starters" | "startersFake">,
+	Exclude<LineupPlayType, "starters">,
 	Formation[]
 > = {
 	run: formations.normal,
@@ -188,10 +196,14 @@ type Fill = {
 	numPlayers: number;
 };
 
+const STARTING_FORMATION = formations.normal[0]!;
+
 const formationFor = (sim: LineupHost, playType: LineupPlayType) =>
-	playType === "starters" || playType === "startersFake"
-		? formations.normal[0]!
+	playType === "starters"
+		? STARTING_FORMATION
 		: choiceWith(sim.rng, FORMATIONS_BY_PLAY[playType]);
+
+const isHealthy = (p: PlayerGameSim) => !p.injured;
 
 // Walks the depth chart in order, so accept is only asked about players still needed and not already used
 const fillFrom = (
@@ -214,11 +226,10 @@ const fillFrom = (
 const playersAt = (sim: LineupHost, t: TeamNum, pos: Position, fill: Fill) => {
 	const depth = sim.team[t].depth[pos];
 	const modifier = pos === "WR" ? WR_FATIGUE_MODIFIER : 1;
-	const healthy = (p: PlayerGameSim) => !p.injured;
 	const rested = (p: PlayerGameSim) =>
 		!p.injured && sim.rng() < modifier * fatigue(p.energy, p.injured);
-	fillFrom(fill, depth, FATIGUE_POS.has(pos) ? rested : healthy);
-	fillFrom(fill, depth, healthy);
+	fillFrom(fill, depth, FATIGUE_POS.has(pos) ? rested : isHealthy);
+	fillFrom(fill, depth, isHealthy);
 	fillFrom(fill, depth, () => true);
 	return fill.players;
 };
@@ -262,11 +273,40 @@ export const updatePlayersOnField = (
 	const formation = formationFor(sim, playType);
 	lineUpSide(sim, sim.field.o, formation.off, playType);
 	lineUpSide(sim, sim.field.d, formation.def, playType);
-	updateTeamCompositeRatings(sim);
+	sim.composites = playComposites(
+		sim.playersOnField[sim.field.o],
+		sim.playersOnField[sim.field.d],
+	);
+};
+
+// The first healthy players of the depth chart in the starting formation, with no fatigue, no draw and no stat, which makes a team's talent a fact about its roster instead of about who is rested this snap
+const startingSide = (team: TeamGameSim, positions: Formation["off"]) => {
+	const pidsUsed = new Set<number>();
+	const side: PlayersOnField = {};
+	for (const pos of keys(positions)) {
+		const fill = { players: [], pidsUsed, numPlayers: positions[pos]! };
+		fillFrom(fill, team.depth[pos], isHealthy);
+		fillFrom(fill, team.depth[pos], () => true);
+		side[pos] = fill.players;
+	}
+	return side;
+};
+
+export type StartersTalent = {
+	qb: PlayerGameSim | undefined;
+	composites: PlayComposites;
+};
+
+export const startersTalent = (
+	sim: Pick<LineupHost, "field" | "team">,
+): StartersTalent => {
+	const offense = startingSide(sim.team[sim.field.o], STARTING_FORMATION.off);
+	const defense = startingSide(sim.team[sim.field.d], STARTING_FORMATION.def);
+	return { qb: offense.QB?.[0], composites: playComposites(offense, defense) };
 };
 
 export const pickPlayer = (
-	sim: LineupHost,
+	sim: Pick<LineupHost, "playersOnField" | "rng">,
 	t: TeamNum,
 	rating?: CompositeRating,
 	positions: Position[] = POSITIONS,

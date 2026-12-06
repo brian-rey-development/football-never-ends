@@ -29,6 +29,7 @@ export type RunHost = Pick<
 	| "awaitingAfterTouchdown"
 	| "clockState"
 	| "compositeScale"
+	| "composites"
 	| "currentPlay"
 	| "field"
 	| "id"
@@ -47,8 +48,8 @@ export type RunHost = Pick<
 export const scrambleYdsRaw = (sim: RunHost, p: PlayerGameSim) => {
 	const meanYds = scrambleMeanYards(
 		p.compositeRating.rushing,
-		sim.team[sim.field.o].compositeRating.runBlocking,
-		sim.team[sim.field.d].compositeRating.runStopping,
+		sim.composites.offense.runBlocking,
+		sim.composites.defense.runStopping,
 	);
 	let ydsRaw = Math.round(
 		truncGaussWith(
@@ -102,15 +103,14 @@ const logHandoff = (sim: RunHost, p: PlayerGameSim) => {
 };
 
 const drawRunYds = (sim: RunHost, p: PlayerGameSim, qbScramble: boolean) => {
-	const { o, d } = sim.field;
 	const ydsRaw = qbScramble
 		? scrambleYdsRaw(sim, p)
 		: drawRunYards(
 				{
 					yardsToGoal: 100 - sim.field.scrimmage,
 					runnerRushing: p.compositeRating.rushing,
-					blocking: sim.team[o].compositeRating.runBlocking,
-					defense: sim.team[d].compositeRating.runStopping,
+					blocking: sim.composites.offense.runBlocking,
+					defense: sim.composites.defense.runStopping,
 				},
 				sim.rng,
 			);

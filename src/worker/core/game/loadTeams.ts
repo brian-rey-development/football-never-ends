@@ -13,7 +13,6 @@ import {
 	isAllStarTid,
 } from "@fne/football";
 import { PUBLIC_TID } from "@fne/football/scouting";
-import { emptyTeamComposites } from "@fne/football/sim";
 import type {
 	CompositeRating,
 	PlayerGameSim,
@@ -333,7 +332,6 @@ const applyCoachToTeam = (t: LoadedTeam, coach: PlayerLoadContext["coach"]) => {
 // What GameSim fills in as the game goes on
 const emptyGameSimState = () => ({
 	synergy: { off: 0, def: 0, reb: 0 },
-	compositeRating: emptyTeamComposites(),
 });
 
 const buildLoadedTeam = (

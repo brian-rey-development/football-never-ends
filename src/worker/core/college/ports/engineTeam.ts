@@ -11,7 +11,6 @@ import {
 	type TeamGameSim,
 	type TeamStatLine,
 	type CompositeRating,
-	emptyTeamComposites,
 	playerComposites,
 	SEASON_STAT_KEYS,
 	zeroStats,
@@ -170,7 +169,6 @@ export const buildEngineTeam = (input: EngineTeamInput): TeamGameSim => {
 		pace: 0,
 		stat: freshTeamStat(),
 		player: players,
-		compositeRating: emptyTeamComposites(),
 		depth: engineDepth(input.depth, players),
 	};
 };
@@ -204,6 +202,5 @@ const resetPlayer = (p: PlayerGameSim) => {
 // Between games of a season. Ratings and the depth chart stay, and everything a game wrote is cleared.
 export const resetEngineTeam = (t: TeamGameSim) => {
 	t.stat = freshTeamStat();
-	t.compositeRating = emptyTeamComposites();
 	t.player.forEach(resetPlayer);
 };

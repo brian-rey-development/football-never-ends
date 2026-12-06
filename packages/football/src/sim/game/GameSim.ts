@@ -38,6 +38,7 @@ import {
 	overtimeStartsWithKickoff,
 } from "./periods.ts";
 import { Play } from "./Play.ts";
+import { NO_COMPOSITES, type PlayComposites } from "./PlayState.ts";
 import {
 	SCRIMMAGE_EXTRA_POINT,
 	SCRIMMAGE_KICKOFF,
@@ -110,6 +111,7 @@ export class GameSim {
 	playersOnField: [PlayersOnField, PlayersOnField] = [{}, {}];
 	// Home court advantage multiplier applied to each team's composite ratings, kept so reference players are scaled the same way
 	compositeScale: [number, number] = [1, 1];
+	composites: PlayComposites = NO_COMPOSITES;
 	overtimes = 0;
 	shootout = false;
 	/**

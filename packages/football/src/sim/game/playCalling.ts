@@ -27,7 +27,7 @@ import { NEUTRAL_TALENT_PASS_ODDS } from "../talentAnchor.ts";
 import { talentShift, talentPassOdds } from "../talentPassOdds.ts";
 import { getNumKneelsToRunOutClock } from "./goDown.ts";
 import type { GameSimHost, RulesHost } from "./host.ts";
-import { getTopPlayerOnField } from "./lineup.ts";
+import { startersTalent } from "./lineup.ts";
 import { kickoffAfterEndOfPeriod } from "./periods.ts";
 import { chooseTry } from "./specialTeams/twoPoint.ts";
 import { probOnside } from "./specialTeams/kickoff.ts";
@@ -75,9 +75,6 @@ export const probPass = (sim: PlayCallingHost) => {
 	if (desperatePassShare !== undefined) {
 		return scaledPassProb(sim, desperatePassShare);
 	}
-
-	// Hack!! Basically, we want to see what kind of talent we have before picking if it's a run or pass play, so put the starter (minus fatigue) out there and compute these
-	sim.updatePlayersOnField("startersFake");
 
 	const shift = talentShift({
 		talentPassOdds: sim.rules.getTalentPassOdds(),
@@ -139,15 +136,11 @@ export const desperationPassShare = (
 };
 
 export const getTalentPassOdds = (sim: PlayCallingHost) => {
-	const offense = sim.team[sim.field.o].compositeRating;
-	const defense = sim.team[sim.field.d].compositeRating;
-	const hasQuarterback = sim.playersOnField[sim.field.o].QB !== undefined;
+	const { qb, composites } = startersTalent(sim);
 	return talentPassOdds({
-		qbFactor: hasQuarterback
-			? getTopPlayerOnField(sim, sim.field.o, "QB").ovrs.QB / 100
-			: undefined,
-		offense,
-		defense,
+		qbFactor: qb ? qb.ovrs.QB / 100 : undefined,
+		offense: composites.offense,
+		defense: composites.defense,
 		neutral: NEUTRAL_TALENT_PASS_ODDS,
 	});
 };
@@ -180,6 +173,7 @@ export const getFourthDownPlay = (
 	neverPunt: boolean,
 ): "fieldGoal" | "punt" | undefined => {
 	const kicker = sim.team[sim.field.o].depth.K.find((p) => !p.injured);
+	const { composites } = startersTalent(sim);
 	const probs = fourthDownProbabilities({
 		toGo: sim.field.toGo,
 		yardsToGoal: 100 - sim.field.scrimmage,
@@ -195,8 +189,8 @@ export const getFourthDownPlay = (
 			: 0,
 		offenseEdge: offenseEdge(
 			sim.field.toGo,
-			sim.team[sim.field.o].compositeRating,
-			sim.team[sim.field.d].compositeRating,
+			composites.offense,
+			composites.defense,
 		),
 		teamTendency:
 			sim.team[sim.field.o].scheme?.fourthDown ??

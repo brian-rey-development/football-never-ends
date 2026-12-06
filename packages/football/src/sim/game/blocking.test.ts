@@ -1,22 +1,21 @@
 import { assert, describe, test } from "vitest";
 import { drawBlocks, PASS_BLOCK_RULES, RUN_BLOCK_RULES } from "./blocking.ts";
 import type { BlockingHost } from "./blocking.ts";
+import { NO_COMPOSITES } from "./PlayState.ts";
 import { makePlayer, makeTeams } from "./testing/fixtures.ts";
 
 const ALWAYS = 0;
 
 const host = (rng: () => number): BlockingHost => {
 	const team = makeTeams();
-	team[1].compositeRating = {
-		...team[1].compositeRating,
-		passRushing: 1,
-		runStopping: 1,
-	};
 	const rb = makePlayer(1, "RB");
 	return {
+		composites: {
+			...NO_COMPOSITES,
+			defense: { ...NO_COMPOSITES.defense, passRushing: 1, runStopping: 1 },
+		},
 		field: { o: 0, d: 1, scrimmage: 25, down: 1, toGo: 10 },
 		rng,
-		team,
 		playersOnField: [
 			{
 				OL: team[0].depth.OL.slice(0, 5),

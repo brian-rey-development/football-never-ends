@@ -14,11 +14,10 @@ import type { Play } from "./Play.ts";
 import type { PlayByPlayLogger } from "./PlayByPlayLogger.ts";
 import type { GameSimSettings } from "./settings.ts";
 import type { PlayValuer, ValuedPlay } from "./valuation.ts";
-import type { ClockState, FieldState } from "./PlayState.ts";
+import type { ClockState, FieldState, PlayComposites } from "./PlayState.ts";
 
 export type LineupPlayType =
 	| "starters"
-	| "startersFake"
 	| "run"
 	| "pass"
 	| "extraPoint"
@@ -84,6 +83,7 @@ export interface GameSimHost {
 	readonly team: [TeamGameSim, TeamGameSim];
 	readonly playersOnField: [PlayersOnField, PlayersOnField];
 	readonly compositeScale: [number, number];
+	composites: PlayComposites;
 	readonly lngTracker: LngTracker;
 	readonly playByPlay: PlayByPlayLogger;
 	readonly valuer: PlayValuer;

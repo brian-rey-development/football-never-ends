@@ -1,9 +1,6 @@
 import { clamp } from "@fne/kernel";
-import type {
-	CompositeRating,
-	PlayerGameSim,
-	TeamCompositeRating,
-} from "../types.ts";
+import type { DefenseComposites } from "../talentPassOdds.ts";
+import type { CompositeRating, PlayerGameSim } from "../types.ts";
 import type { GameSimHost } from "./host.ts";
 
 export type BlockResult = { type: "OL" | "Other"; won: boolean };
@@ -12,7 +9,7 @@ type HelperRule = { chance: number; baselineRatio: number };
 
 export type BlockRules = {
 	blocking: CompositeRating;
-	rushing: TeamCompositeRating;
+	rushing: keyof DefenseComposites;
 	slope: number;
 	base: number;
 	TE: HelperRule;
@@ -42,7 +39,7 @@ const MAX_BLOCK_WIN = 0.96;
 
 export type BlockingHost = Pick<
 	GameSimHost,
-	"field" | "field" | "playersOnField" | "rng" | "team"
+	"composites" | "field" | "playersOnField" | "rng"
 >;
 
 const blockWon = (
@@ -53,8 +50,7 @@ const blockWon = (
 ) => {
 	// This roughly ranges from 1 to 1.25
 	const ratio =
-		p.compositeRating[rules.blocking] /
-		sim.team[sim.field.d].compositeRating[rules.rushing];
+		p.compositeRating[rules.blocking] / sim.composites.defense[rules.rushing];
 	const probWin = clamp(
 		(ratio - baselineRatio) * rules.slope + rules.base,
 		0,

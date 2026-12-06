@@ -54,7 +54,7 @@ const watchPasses = (
 		push("receiverOpen", t.gettingOpen);
 		push("receiverSpeed", t.speed);
 		push("receiverRushing", t.rushing);
-		const defense = sim.team[sim.field.d].compositeRating;
+		const defense = sim.composites.defense;
 		push(
 			"coverage",
 			0.5 * (defender.compositeRating.passCoverage + defense.passCoverage),
@@ -62,7 +62,7 @@ const watchPasses = (
 		push("teamCoverage", defense.passCoverage);
 		push(
 			"protection",
-			sim.team[sim.field.o].compositeRating.passBlocking / defense.passRushing,
+			sim.composites.offense.passBlocking / defense.passRushing,
 		);
 		return probComplete(qb, target, defender, airYds);
 	};
@@ -76,7 +76,7 @@ const watchPasses = (
 		push(
 			INT_FACTOR,
 			interceptionMatchupFactor(
-				sim.team[sim.field.d].compositeRating.passCoverage,
+				sim.composites.defense.passCoverage,
 				passProtection(sim),
 			),
 		);
@@ -97,8 +97,7 @@ const watchRuns = (
 			push("runnerRushing", runner.compositeRating.rushing);
 			push(
 				"matchup",
-				sim.team[sim.field.o].compositeRating.runBlocking /
-					sim.team[sim.field.d].compositeRating.runStopping,
+				sim.composites.offense.runBlocking / sim.composites.defense.runStopping,
 			);
 		}
 		return checkPenalties(type, info);

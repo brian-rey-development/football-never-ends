@@ -36,6 +36,7 @@ export type PassHost = Pick<
 	| "clockState"
 	| "clockSituation"
 	| "compositeScale"
+	| "composites"
 	| "currentPlay"
 	| "field"
 	| "doRun"
@@ -125,17 +126,16 @@ const doSack = (
 
 export const passProtection = (sim: PassHost) => {
 	return (
-		sim.team[sim.field.o].compositeRating.passBlocking /
-		sim.team[sim.field.d].compositeRating.passRushing
+		sim.composites.offense.passBlocking / sim.composites.defense.passRushing
 	);
 };
 
 export const probSack = (sim: PassHost, qb: PlayerGameSim) => {
 	const p =
-		((0.06 * sim.team[sim.field.d].compositeRating.passRushing) /
+		((0.06 * sim.composites.defense.passRushing) /
 			(0.5 *
 				(qb.compositeRating.avoidingSacks +
-					sim.team[sim.field.o].compositeRating.passBlocking))) *
+					sim.composites.offense.passBlocking))) *
 		sackMatchupFactor(passProtection(sim)) *
 		SACK_NFL_SCALE *
 		sim.settings.sackFactor;
@@ -150,15 +150,15 @@ export const probInt = (
 	state: PassStateEffect = NO_STATE_EFFECT,
 ) => {
 	const p =
-		((((0.004 * sim.team[sim.field.d].compositeRating.passCoverage +
+		((((0.004 * sim.composites.defense.passCoverage +
 			0.022 * defender.compositeRating.passCoverage) /
 			(0.5 *
 				(qb.compositeRating.passingVision +
 					qb.compositeRating.passingAccuracy))) *
-			sim.team[sim.field.d].compositeRating.passRushing) /
-			sim.team[sim.field.o].compositeRating.passBlocking) *
+			sim.composites.defense.passRushing) /
+			sim.composites.offense.passBlocking) *
 		interceptionMatchupFactor(
-			sim.team[sim.field.d].compositeRating.passCoverage,
+			sim.composites.defense.passCoverage,
 			passProtection(sim),
 		) *
 		interceptionMultiplier(airYds) *
@@ -188,7 +188,7 @@ export const probComplete = (
 			coverage:
 				0.5 *
 				(defender.compositeRating.passCoverage +
-					sim.team[sim.field.d].compositeRating.passCoverage),
+					sim.composites.defense.passCoverage),
 			protection: passProtection(sim),
 		}) * sim.settings.completionFactor;
 	return clamp(p, 0, 0.95);

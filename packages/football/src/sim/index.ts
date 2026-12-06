@@ -32,7 +32,7 @@ export type {
 	TimeoutCell,
 	TimeoutClockClass,
 } from "./clockRules.ts";
-export { emptyTeamComposites, playerComposites } from "./composites.ts";
+export { playerComposites } from "./composites.ts";
 export { interpolate, logit } from "./curve.ts";
 export {
 	bucketFourthDownDistance,

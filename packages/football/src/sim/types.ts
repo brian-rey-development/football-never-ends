@@ -25,17 +25,6 @@ export type CompositeRating =
 	| "puntingPower"
 	| "puntingAccuracy";
 
-// The team-level composites the lineup computes for the players on the field, which the pass and run models compare across the line
-export type TeamCompositeRating =
-	| "receiving"
-	| "rushing"
-	| "passRushing"
-	| "runStopping"
-	| "passCoverage"
-	| "tackling"
-	| "passBlocking"
-	| "runBlocking";
-
 type PlayerRawStat = (typeof playerStats.raw)[number];
 type TeamRawStat = (typeof teamStats.raw)[number];
 
@@ -97,7 +86,6 @@ export type TeamGameSim = {
 	pace: number; // mean number of possessions the team likes to have in a game
 	stat: TeamStatLine;
 	player: PlayerGameSim[];
-	compositeRating: Record<TeamCompositeRating, number>;
 	depth: Record<Position, PlayerGameSim[]>;
 	// A college program's offensive family or a pro head coach's scheme leans the play calls, in log-odds of a pass, and sets how readily the team goes for it on fourth down in place of its drawn tendency. Pro teams without a coach drawn from traits have none.
 	scheme?: { passLean: number; fourthDown: number };

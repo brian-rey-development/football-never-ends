@@ -12,6 +12,7 @@ export type TurnoversHost = Pick<
 	| "allStarGame"
 	| "clockState"
 	| "compositeScale"
+	| "composites"
 	| "currentPlay"
 	| "field"
 	| "id"
@@ -29,7 +30,7 @@ export type TurnoversHost = Pick<
 const AVERAGE_TACKLING_COMPOSITE = 0.56;
 
 export const probFumble = (sim: TurnoversHost, p: PlayerGameSim) => {
-	const { d, o } = sim.currentPlay.state.current;
+	const { o } = sim.currentPlay.state.current;
 	const offenseHasBall =
 		sim.playersOnField[o].QB ||
 		sim.playersOnField[o].RB ||
@@ -41,7 +42,7 @@ export const probFumble = (sim: TurnoversHost, p: PlayerGameSim) => {
 		tacklingFactor = 0.5;
 	} else {
 		tacklingFactor =
-			(sim.team[d].compositeRating.tackling / AVERAGE_TACKLING_COMPOSITE) ** 2;
+			(sim.composites.defense.tackling / AVERAGE_TACKLING_COMPOSITE) ** 2;
 	}
 
 	return (

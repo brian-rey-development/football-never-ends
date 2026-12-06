@@ -1,6 +1,10 @@
 import type { OvertimeState } from "../fourthDownRules.ts";
 import type { GameSimSettings, OvertimeType } from "./settings.ts";
 import { type TeamNum } from "../../playByPlay.ts";
+import type {
+	DefenseComposites,
+	OffenseComposites,
+} from "../talentPassOdds.ts";
 
 // Where the ball is and who has it, between plays
 export type FieldState = {
@@ -9,6 +13,17 @@ export type FieldState = {
 	scrimmage: number;
 	down: number;
 	toGo: number;
+};
+
+// What the players on the field are worth across the line, fixed when the lineup is fielded and replaced as a whole by the next one, with the offense being the team that has the ball
+export type PlayComposites = Readonly<{
+	offense: Readonly<OffenseComposites>;
+	defense: Readonly<DefenseComposites & { tackling: number }>;
+}>;
+
+export const NO_COMPOSITES: PlayComposites = {
+	offense: { receiving: 0, rushing: 0, passBlocking: 0, runBlocking: 0 },
+	defense: { passRushing: 0, runStopping: 0, passCoverage: 0, tackling: 0 },
 };
 
 export type ClockState = {

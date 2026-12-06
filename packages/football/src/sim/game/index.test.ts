@@ -14,6 +14,7 @@ import {
 } from "../situation.ts";
 import { type GameSim } from "./GameSim.ts";
 import { Play } from "./Play.ts";
+import { NO_COMPOSITES } from "./PlayState.ts";
 import { boundedYdsBallCarrier } from "./goDown.ts";
 import { drawAirYds, currentPassStateEffect } from "./pass.ts";
 import { probPass, timePhaseOf } from "./playCalling.ts";
@@ -854,9 +855,14 @@ describe("an extreme roster", () => {
 		qb.compositeRating.avoidingSacks = offense;
 		qb.compositeRating.passingVision = offense;
 		qb.compositeRating.passingAccuracy = offense;
-		game.team[0].compositeRating.passBlocking = offense;
-		game.team[1].compositeRating.passRushing = defense;
-		game.team[1].compositeRating.passCoverage = defense;
+		game.composites = {
+			offense: { ...NO_COMPOSITES.offense, passBlocking: offense },
+			defense: {
+				...NO_COMPOSITES.defense,
+				passRushing: defense,
+				passCoverage: defense,
+			},
+		};
 		const defender = game.team[1].depth.CB[0]!;
 		defender.compositeRating.passCoverage = defense;
 		return { game, qb, defender };
