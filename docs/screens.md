@@ -50,7 +50,7 @@ A shared component belongs to the group that uses it most, and that group moves 
 | `MeetingDialog`, `MeetingHistory`, `WatchBlock`, `TeamLogoAndName`, `TeamLogoJerseyInfo`           | G3          |                                                                   |
 | `Rich`, `wrappedLink`, `Height`, `Weight`, `domain/avatar`                                         | G3          |                                                                   |
 | `Controller/LeagueNav`, `PlayMenu`, `DropdownLinks`                                                | coordinator | The app chrome around every screen, done once the groups merge    |
-| `useTitleBar`, `Controller/TitleBar`, `Dropdown`, `useDropdownOptions`, `components/DataTable`     | coordinator | Deleted once no screen uses them                                  |
+| `useTitleBar`, `Controller/TitleBar`, `Dropdown`, `useDropdownOptions`, `components/DataTable`     | coordinator | Deleted once no screen uses them, `components/DataTable` already  |
 | `domain/money`, `domain/empty`, `hooks/useBlocker`                                                 | nobody      | Helpers with no markup                                            |
 
 ## Screens
