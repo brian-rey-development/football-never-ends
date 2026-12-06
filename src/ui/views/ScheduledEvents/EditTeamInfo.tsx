@@ -1,3 +1,4 @@
+import { Field, FormGrid, Select, Stack } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { useState } from "react";
 import type { ScheduledEventTeamInfo } from "../../../common/types/gameAttributes.ts";
@@ -8,7 +9,12 @@ import TeamForm, {
 	getNumTeamsByDid,
 	type TeamFormToggleField,
 } from "../ManageTeams/TeamForm.tsx";
-import { type EditProps, FormButtons, formatTeamOption } from "./common.tsx";
+import {
+	type EditProps,
+	FormButtons,
+	formatTeamOption,
+	TEAM_FORM_GRID_CLASSES,
+} from "./common.tsx";
 import {
 	getTeamFormValues,
 	setTeamFormValue,
@@ -159,48 +165,33 @@ const EditTeamInfo = ({
 				save();
 			}}
 		>
-			<label className="form-label" htmlFor="scheduled-event-tid">
-				{copy.terms.team.label}
-			</label>
-			<select
-				id="scheduled-event-tid"
-				className="form-select"
-				style={{ maxWidth: 400 }}
-				value={selectedTeam?.tid ?? ""}
-				onChange={(event) => {
-					setTid(Number.parseInt(event.target.value));
+			<Stack>
+				<Field label={copy.terms.team.label}>
+					<Select
+						aria-label={copy.terms.team.label}
+						value={selectedTeam?.tid ?? ""}
+						onChange={(event) => {
+							setTid(Number.parseInt(event.target.value));
 
-					// Changes are for a specific team
-					setChanges({});
-				}}
-			>
-				<option value="" disabled>
-					{copy.scheduledEvents.selectTeam}
-				</option>
-				{teamsSorted.map((t) => (
-					<option key={t.tid} value={t.tid}>
-						{formatTeamOption(t)}
-					</option>
-				))}
-			</select>
+							// Changes are for a specific team
+							setChanges({});
+						}}
+					>
+						<option value="" disabled>
+							{copy.scheduledEvents.selectTeam}
+						</option>
+						{teamsSorted.map((t) => (
+							<option key={t.tid} value={t.tid}>
+								{formatTeamOption(t)}
+							</option>
+						))}
+					</Select>
+				</Field>
 
-			{after ? (
-				<>
-					<div className="row mt-3">
+				{after ? (
+					<FormGrid columns={2}>
 						<TeamForm
-							classNamesCol={[
-								"col-6",
-								"col-6",
-								"col-6",
-								"col-6",
-								"col-6",
-								"col-6",
-								"col-6",
-								"col-6",
-								"col-6",
-								"col-6",
-								"d-none",
-							]}
+							classNamesCol={TEAM_FORM_GRID_CLASSES}
 							confs={confs}
 							divs={divs}
 							fieldToggles={{
@@ -254,14 +245,14 @@ const EditTeamInfo = ({
 							numTeamsByDid={numTeamsByDid}
 							t={after}
 						/>
-					</div>
-				</>
-			) : null}
-			<FormButtons
-				disabled={!selectedTeam || seasonPhaseInvalid}
-				onCancel={onCancel}
-				saving={saving}
-			/>
+					</FormGrid>
+				) : null}
+				<FormButtons
+					disabled={!selectedTeam || seasonPhaseInvalid}
+					onCancel={onCancel}
+					saving={saving}
+				/>
+			</Stack>
 		</form>
 	);
 };

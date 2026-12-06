@@ -28,7 +28,19 @@ import EditExpansionDraft from "./EditExpansionDraft.tsx";
 import EditGameAttributes from "./EditGameAttributes.tsx";
 import EditPlayer from "./EditPlayer.tsx";
 import EditTeamInfo from "./EditTeamInfo.tsx";
-import { Dialog } from "@fne/ui";
+import {
+	Button,
+	Dialog,
+	Field,
+	FormGrid,
+	NumberField,
+	Notice,
+	Select,
+	Stack,
+} from "@fne/ui";
+
+// Far enough ahead that no league reaches it, so the field never refuses a real season
+const MAX_SEASON = 9999;
 
 export type Editing = {
 	type: ScheduledEvent["type"];
@@ -226,150 +238,142 @@ const ScheduledEventEditor = ({
 					: copy.scheduledEvents.editor.addTitle,
 				{ type: formatType(type).toLowerCase() },
 			)}
-		>
-			{needsConfirmation ? (
-				<>
-					<p>{copy.scheduledEvents.editor.confirmIntro}</p>
-					<ul>
-						{needsConfirmation.changes.map((change, i) => (
-							<li key={i}>{change}</li>
-						))}
-					</ul>
-					<div className="d-flex gap-2">
-						<button
-							className="btn btn-secondary ms-auto"
-							type="button"
+			footer={
+				needsConfirmation ? (
+					<>
+						<Button
 							disabled={saving}
 							onClick={() => {
 								setNeedsConfirmation(undefined);
 							}}
 						>
 							{copy.scheduledEvents.editor.back}
-						</button>
-						<button
-							className="btn btn-danger"
-							type="button"
+						</Button>
+						<Button
+							variant="danger"
 							disabled={saving}
 							onClick={async () => {
 								await save(needsConfirmation.event, true);
 							}}
 						>
 							{copy.scheduledEvents.editor.saveAnyway}
-						</button>
-					</div>
-				</>
+						</Button>
+					</>
+				) : undefined
+			}
+		>
+			{needsConfirmation ? (
+				<Stack>
+					<p>{copy.scheduledEvents.editor.confirmIntro}</p>
+					<ul>
+						{needsConfirmation.changes.map((change, i) => (
+							<li key={i}>{change}</li>
+						))}
+					</ul>
+				</Stack>
 			) : null}
 
 			{/* Keep the form mounted while confirming, so no state is lost when going back */}
-			<div className={needsConfirmation ? "d-none" : undefined}>
-				<div className="row">
-					<div className="col-6 col-sm-3 mb-3">
-						<label className="form-label" htmlFor="scheduled-event-season">
-							{copy.terms.season.label}
-						</label>
-						<input
-							id="scheduled-event-season"
-							type="text"
-							inputMode="numeric"
-							className="form-control"
-							value={season}
-							onChange={(event) => {
-								setSeason(event.target.value);
-							}}
-						/>
-					</div>
-					<div className="col-6 col-sm-3 mb-3">
-						<label className="form-label" htmlFor="scheduled-event-phase">
-							{copy.terms.phase.label}
-						</label>
-						<select
-							id="scheduled-event-phase"
-							className="form-select"
-							value={phase}
-							onChange={(event) => {
-								setPhase(Number.parseInt(event.target.value) as Phase);
-							}}
-						>
-							{phases.map((phase) => (
-								<option key={phase} value={phase}>
-									{formatPhase(phase)}
-								</option>
-							))}
-						</select>
-					</div>
-				</div>
-				{seasonPhaseError !== undefined ? (
-					<div className="text-danger mb-3">{seasonPhaseError}</div>
-				) : null}
-				{error !== undefined ? (
-					<div className="alert alert-danger">{error}</div>
-				) : null}
-				{replacedBy ? (
-					<div className="text-warning mb-3">
-						{fill(copy.scheduledEvents.editor.replacedBy, {
-							season: replacedBy.season,
-							phase: formatPhase(replacedBy.phase).toLowerCase(),
-							what:
-								type === "awards"
-									? copy.scheduledEvents.editor.awardSettings
-									: copy.scheduledEvents.editor.confsDivs,
-						})}
-					</div>
-				) : null}
+			<div hidden={needsConfirmation !== undefined}>
+				<Stack>
+					<FormGrid columns={2}>
+						<Field label={copy.terms.season.label}>
+							<NumberField
+								label={copy.terms.season.label}
+								value={season}
+								onChange={setSeason}
+								min={current.season}
+								max={MAX_SEASON}
+								step={1}
+							/>
+						</Field>
+						<Field label={copy.terms.phase.label}>
+							<Select
+								aria-label={copy.terms.phase.label}
+								value={phase}
+								onChange={(event) => {
+									setPhase(Number.parseInt(event.target.value) as Phase);
+								}}
+							>
+								{phases.map((phase) => (
+									<option key={phase} value={phase}>
+										{formatPhase(phase)}
+									</option>
+								))}
+							</Select>
+						</Field>
+					</FormGrid>
+					{seasonPhaseError !== undefined ? (
+						<Notice tone="danger">{seasonPhaseError}</Notice>
+					) : null}
+					{error !== undefined ? <Notice tone="danger">{error}</Notice> : null}
+					{replacedBy ? (
+						<Notice tone="warning">
+							{fill(copy.scheduledEvents.editor.replacedBy, {
+								season: replacedBy.season,
+								phase: formatPhase(replacedBy.phase).toLowerCase(),
+								what:
+									type === "awards"
+										? copy.scheduledEvents.editor.awardSettings
+										: copy.scheduledEvents.editor.confsDivs,
+							})}
+						</Notice>
+					) : null}
 
-				{type === "awards" ? (
-					<EditAwardSettings
-						{...commonProps}
-						awards={settingsBefore.awards}
-						event={getEvent(editing, "awards")}
-						numGamesPlayoffSeries={settingsBefore.numGamesPlayoffSeries}
-						playoffsByConf={playoffsByConf}
-					/>
-				) : null}
-				{type === "confsDivs" ? (
-					<EditConfsDivs
-						{...commonProps}
-						event={getEvent(editing, "confsDivs")}
-					/>
-				) : null}
-				{type === "contraction" ? (
-					<EditContraction
-						{...commonProps}
-						event={getEvent(editing, "contraction")}
-					/>
-				) : null}
-				{type === "expansionDraft" ? (
-					<EditExpansionDraft
-						{...commonProps}
-						defaultStadiumCapacity={defaultStadiumCapacity}
-						event={getEvent(editing, "expansionDraft")}
-					/>
-				) : null}
-				{type === "gameAttributes" ? (
-					<EditGameAttributes
-						{...commonProps}
-						event={getEvent(editing, "gameAttributes")}
-						initialSettings={initialSettings}
-						numActiveTeams={
-							getTeamsAtEndOfScheduledEventPhase({
-								current,
-								events: scheduledEvents,
-								target,
-								teams,
-							}).filter((t) => t.active).length
-						}
-					/>
-				) : null}
-				{type === "teamInfo" ? (
-					<EditTeamInfo
-						{...commonProps}
-						defaultStadiumCapacity={defaultStadiumCapacity}
-						event={getEvent(editing, "teamInfo")}
-					/>
-				) : null}
-				{type === "retirePlayer" || type === "unretirePlayer" ? (
-					<EditPlayer {...commonProps} event={getEvent(editing, type)} />
-				) : null}
+					{type === "awards" ? (
+						<EditAwardSettings
+							{...commonProps}
+							awards={settingsBefore.awards}
+							event={getEvent(editing, "awards")}
+							numGamesPlayoffSeries={settingsBefore.numGamesPlayoffSeries}
+							playoffsByConf={playoffsByConf}
+						/>
+					) : null}
+					{type === "confsDivs" ? (
+						<EditConfsDivs
+							{...commonProps}
+							event={getEvent(editing, "confsDivs")}
+						/>
+					) : null}
+					{type === "contraction" ? (
+						<EditContraction
+							{...commonProps}
+							event={getEvent(editing, "contraction")}
+						/>
+					) : null}
+					{type === "expansionDraft" ? (
+						<EditExpansionDraft
+							{...commonProps}
+							defaultStadiumCapacity={defaultStadiumCapacity}
+							event={getEvent(editing, "expansionDraft")}
+						/>
+					) : null}
+					{type === "gameAttributes" ? (
+						<EditGameAttributes
+							{...commonProps}
+							event={getEvent(editing, "gameAttributes")}
+							initialSettings={initialSettings}
+							numActiveTeams={
+								getTeamsAtEndOfScheduledEventPhase({
+									current,
+									events: scheduledEvents,
+									target,
+									teams,
+								}).filter((t) => t.active).length
+							}
+						/>
+					) : null}
+					{type === "teamInfo" ? (
+						<EditTeamInfo
+							{...commonProps}
+							defaultStadiumCapacity={defaultStadiumCapacity}
+							event={getEvent(editing, "teamInfo")}
+						/>
+					) : null}
+					{type === "retirePlayer" || type === "unretirePlayer" ? (
+						<EditPlayer {...commonProps} event={getEvent(editing, type)} />
+					) : null}
+				</Stack>
 			</div>
 		</Dialog>
 	);

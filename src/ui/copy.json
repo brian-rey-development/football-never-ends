@@ -7658,7 +7658,8 @@
 			"invalidCapacity": "Invalid stadium capacity."
 		},
 		"gameAttributes": {
-			"placeholder": "Select a setting to change...",
+			"field": "Setting to change",
+			"placeholder": "Select a setting",
 			"unknownFields": "Unknown fields which cannot be edited here but can be deleted:",
 			"remove": "Remove",
 			"selectOne": "Select at least one setting to change."

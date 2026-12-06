@@ -1,6 +1,15 @@
 import { copy } from "../../copy.ts";
 import { useState } from "react";
-import Select from "react-select";
+import {
+	Button,
+	Cluster,
+	Field,
+	FormGrid,
+	Icon,
+	Select,
+	Stack,
+	Text,
+} from "@fne/ui";
 import type { Settings } from "../../../common/settingsTypes.ts";
 import { helpers } from "../../util/helpers.ts";
 import { getSettingsShown } from "../Settings/getSettingsShown.ts";
@@ -102,49 +111,61 @@ const EditGameAttributes = ({
 	}));
 
 	return (
-		<>
-			<div className="mb-3" style={{ maxWidth: 500 }}>
-				<Select<{
-					label: string;
-					value: Key;
-				}>
-					classNamePrefix="dark-select"
-					onChange={(newValue) => {
-						if (newValue) {
-							setSettingsShown((shown) => [...shown, newValue.value]);
+		<Stack>
+			<FormGrid columns={2}>
+				<Field label={copy.scheduledEvents.gameAttributes.field}>
+					<Select
+						aria-label={copy.scheduledEvents.gameAttributes.field}
+						value=""
+						onChange={(event) => {
+							const setting = supportedSettings.find(
+								(setting) => setting.key === event.target.value,
+							);
+							if (setting) {
+								setSettingsShown((shown) => [...shown, setting.key]);
 
-							// In case the error was about no settings being selected
-							setError(undefined);
-						}
-					}}
-					options={options}
-					placeholder={copy.scheduledEvents.gameAttributes.placeholder}
-					value={null}
-				/>
-			</div>
+								// In case the error was about no settings being selected
+								setError(undefined);
+							}
+						}}
+					>
+						<option value="" disabled>
+							{copy.scheduledEvents.gameAttributes.placeholder}
+						</option>
+						{options.map((group) => (
+							<optgroup key={group.label} label={group.label}>
+								{group.options.map((option) => (
+									<option key={option.value} value={option.value}>
+										{option.label}
+									</option>
+								))}
+							</optgroup>
+						))}
+					</Select>
+				</Field>
+			</FormGrid>
 
 			{otherKeys.length > 0 ? (
-				<div className="mb-3">
-					<div>{copy.scheduledEvents.gameAttributes.unknownFields}</div>
-					<ul className="list-unstyled mb-0">
-						{otherKeys.map((key) => (
-							<li key={key} className="mt-1">
-								{gameAttributeName(key)}
-								<button
-									type="button"
-									className="btn btn-link text-danger p-0 border-0 ms-2"
-									title={copy.scheduledEvents.gameAttributes.remove}
-									aria-label={copy.scheduledEvents.gameAttributes.remove}
-									onClick={() => {
-										setOtherKeys((keys) => keys.filter((key2) => key2 !== key));
-									}}
-								>
-									<span className="glyphicon glyphicon-remove" />
-								</button>
-							</li>
-						))}
-					</ul>
-				</div>
+				<Stack gap="xs">
+					<Text tone="sub">
+						{copy.scheduledEvents.gameAttributes.unknownFields}
+					</Text>
+					{otherKeys.map((key) => (
+						<Cluster key={key}>
+							{gameAttributeName(key)}
+							<Button
+								variant="quiet"
+								title={copy.scheduledEvents.gameAttributes.remove}
+								aria-label={copy.scheduledEvents.gameAttributes.remove}
+								onClick={() => {
+									setOtherKeys((keys) => keys.filter((key2) => key2 !== key));
+								}}
+							>
+								<Icon name="close" />
+							</Button>
+						</Cluster>
+					))}
+				</Stack>
 			) : null}
 
 			<SettingsForm
@@ -176,7 +197,7 @@ const EditGameAttributes = ({
 					setSettingsShown((shown) => shown.filter((key2) => key2 !== key));
 				}}
 				saveDisabled={seasonPhaseInvalid}
-				saveText="Save"
+				saveText={copy.buttons.save}
 				initialSettings={initialSettingsAtEvent}
 				settingsShown={settingsShown}
 				hideShortcuts
@@ -186,7 +207,7 @@ const EditGameAttributes = ({
 				// Only some settings are in the form, so validation needs initialSettings for the rest
 				defaultNewLeagueSettings
 			/>
-		</>
+		</Stack>
 	);
 };
 
