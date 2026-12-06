@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
+import { Tip } from "./Tip.tsx";
 
-export type DetailPair = { label: string; value: ReactNode };
+// A term with a tooltip, such as copy.terms.rosterNeeds, spreads straight into a pair
+export type DetailPair = { label: string; value: ReactNode; tip?: string };
 
 // One line of pairs, or several lines when the first of each must start a new row
 export type PairRows = DetailPair[] | DetailPair[][];
@@ -18,7 +20,9 @@ export const Pairs = ({ rows }: { rows: PairRows }) => (
 			<div key={i} className="ds-pairs-row">
 				{row.map((pair) => (
 					<div key={pair.label} className="ds-pair">
-						<dt>{pair.label}</dt>
+						<dt>
+							{pair.tip ? <Tip tip={pair.tip}>{pair.label}</Tip> : pair.label}
+						</dt>
 						<dd>{pair.value}</dd>
 					</div>
 				))}

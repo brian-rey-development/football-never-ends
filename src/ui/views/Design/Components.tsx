@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
 	BarList,
 	Button,
+	Checkbox,
 	Cluster,
 	Stack,
 	Table,
@@ -237,6 +238,7 @@ const KeyValueDemo = () => (
 
 const Controls = () => {
 	const [split, setSplit] = useState<"career" | "season" | "last4">("season");
+	const [auto, setAuto] = useState(true);
 	return (
 		<Panel
 			title={TEXT.controls.title}
@@ -267,6 +269,11 @@ const Controls = () => {
 				<option value="rb">{TEXT.controls.runningBacks}</option>
 				<option value="wr">{TEXT.controls.wideReceivers}</option>
 			</Select>
+			<Checkbox
+				label={TEXT.controls.autoTicketPrice}
+				checked={auto}
+				onChange={setAuto}
+			/>
 		</Panel>
 	);
 };

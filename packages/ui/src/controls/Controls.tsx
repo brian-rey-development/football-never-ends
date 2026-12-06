@@ -125,7 +125,35 @@ export const TextField = ({
 	</span>
 );
 
+type CheckboxProps = {
+	label: string;
+	checked: boolean;
+	disabled?: boolean;
+	onChange: (checked: boolean) => void;
+};
+
+// One choice that is on or off, such as letting the owner set the ticket price
+export const Checkbox = ({
+	label,
+	checked,
+	disabled,
+	onChange,
+}: CheckboxProps) => (
+	<label className="ds-check">
+		<input
+			type="checkbox"
+			checked={checked}
+			disabled={disabled}
+			onChange={(e) => onChange(e.target.checked)}
+		/>
+		{label}
+	</label>
+);
+
 export type CheckOption = { id: string; label: string; locked?: boolean };
+
+const toggled = (value: string[], id: string, checked: boolean) =>
+	checked ? [...value, id] : value.filter((other) => other !== id);
 
 // Several independent choices, such as the columns of a custom table. Locked options stay on
 export const CheckboxGroup = ({
@@ -142,21 +170,13 @@ export const CheckboxGroup = ({
 	<fieldset className="ds-checks">
 		<legend className="ds-sr-only">{label}</legend>
 		{options.map((option) => (
-			<label key={option.id} className="ds-check">
-				<input
-					type="checkbox"
-					checked={option.locked || value.includes(option.id)}
-					disabled={option.locked}
-					onChange={(e) =>
-						onChange(
-							e.target.checked
-								? [...value, option.id]
-								: value.filter((id) => id !== option.id),
-						)
-					}
-				/>
-				{option.label}
-			</label>
+			<Checkbox
+				key={option.id}
+				label={option.label}
+				checked={option.locked === true || value.includes(option.id)}
+				disabled={option.locked}
+				onChange={(checked) => onChange(toggled(value, option.id, checked))}
+			/>
 		))}
 	</fieldset>
 );

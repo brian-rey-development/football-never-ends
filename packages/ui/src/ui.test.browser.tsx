@@ -5,6 +5,7 @@ import { afterEach, assert, describe, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import {
 	BarList,
+	Checkbox,
 	Bracket,
 	type BracketSeries,
 	CountStrip,
@@ -19,6 +20,7 @@ import {
 	PageHeader,
 	PageTitleContext,
 	type PageTitleReporter,
+	Pairs,
 	Panel,
 	RangeBar,
 	Scoreboard,
@@ -324,6 +326,47 @@ describe("components", () => {
 		assert.deepStrictEqual(labels, ["College", "Drafted"]);
 		assert.strictEqual(el.querySelectorAll(".ds-entity-details").length, 2);
 		assert.notInclude(el.textContent ?? "", "\u00b7");
+	});
+
+	test("Pairs underline a label that has a tip and leave the others plain", async () => {
+		const el = await render(
+			<Pairs
+				rows={[
+					{ label: "Cap space", value: "$12.3M" },
+					{
+						label: "Roster needs",
+						value: "QB, CB",
+						tip: "Unfilled starting spots",
+					},
+				]}
+			/>,
+		);
+		const terms = [...el.querySelectorAll("dt")].map((dt) => [
+			dt.textContent,
+			dt.querySelector(".ds-term button") !== null,
+		]);
+		assert.deepStrictEqual(terms, [
+			["Cap space", false],
+			["Roster needs", true],
+		]);
+	});
+
+	test("Checkbox reports the new state, and a disabled one ignores clicks", async () => {
+		const onChange = vi.fn();
+		const el = await render(
+			<>
+				<Checkbox label="Auto ticket price" checked onChange={onChange} />
+				<Checkbox label="Locked" checked={false} disabled onChange={onChange} />
+			</>,
+		);
+		const [auto, locked] = [...el.querySelectorAll("input")];
+		await act(() => auto?.click());
+		await act(() => locked?.click());
+		assert.deepStrictEqual(onChange.mock.calls, [[false]]);
+		assert.strictEqual(
+			el.querySelector("label")?.textContent,
+			"Auto ticket price",
+		);
 	});
 
 	test("Text signal tones keep their words and take the signal's class", async () => {

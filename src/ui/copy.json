@@ -8490,7 +8490,7 @@
 		},
 		"controls": {
 			"title": "Controls",
-			"meta": "Segmented, Button, Select, TextButton",
+			"meta": "Segmented, Button, Select, Checkbox, TextButton",
 			"showAll": "Show all",
 			"split": "Split",
 			"lastFour": "Last 4 games",
@@ -8502,7 +8502,8 @@
 			"position": "Position",
 			"quarterbacks": "Quarterbacks",
 			"runningBacks": "Running backs",
-			"wideReceivers": "Wide receivers"
+			"wideReceivers": "Wide receivers",
+			"autoTicketPrice": "Set the ticket price automatically"
 		},
 		"tips": {
 			"title": "Explanations",
