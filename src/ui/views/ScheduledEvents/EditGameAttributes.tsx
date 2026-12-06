@@ -200,10 +200,8 @@ const EditGameAttributes = ({
 				saveText={copy.buttons.save}
 				initialSettings={initialSettingsAtEvent}
 				settingsShown={settingsShown}
-				hideShortcuts
 				hideGodModeToggle
 				alwaysShowGodModeSettings
-				isInsideModal
 				// Only some settings are in the form, so validation needs initialSettings for the rest
 				defaultNewLeagueSettings
 			/>

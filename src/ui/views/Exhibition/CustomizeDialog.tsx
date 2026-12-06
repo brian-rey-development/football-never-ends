@@ -43,8 +43,6 @@ export const CustomizeDialog = ({
 					godMode: true,
 				}}
 				settingsShown={EXHIBITION_GAME_SETTINGS}
-				hideShortcuts
-				isInsideModal
 				hideGodModeToggle
 			/>
 		</Dialog>

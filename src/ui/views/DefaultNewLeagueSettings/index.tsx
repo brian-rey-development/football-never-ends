@@ -129,7 +129,6 @@ const DefaultNewLeagueSettings = (props: View<"defaultNewLeagueSettings">) => {
 				saveText={T.saveText}
 				initialSettings={state.initialSettings}
 				settingsShown={state.shown}
-				hideShortcuts
 				alwaysShowGodModeSettings
 				hasPlayers
 				newLeague
