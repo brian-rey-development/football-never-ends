@@ -7784,6 +7784,7 @@
 	"defaultNewLeagueSettings": {
 		"title": "Default new league settings",
 		"details": "Used as the starting values whenever you create a league",
+		"pickerTitle": "Settings to override",
 		"intro": "Here you can override the normal default settings for new leagues.",
 		"introDetail": "If you set a setting here, it will only apply in a new league that does not have that setting specified. So if you are uploading an exported league containing league settings, it will not be changed by whatever you specify here.",
 		"selectPlaceholder": "Select a setting to supply a new default value for...",
@@ -7794,6 +7795,7 @@
 		"godModeRequired": "The following settings require God mode to be enabled to be changed:",
 		"updated": "New league default settings successfully updated.",
 		"saveText": "Save default settings",
+		"import": "Import",
 		"export": "Export",
 		"exportConfirm": "This export will not contain any unsaved changes. Is that okay?",
 		"exportConfirmOk": "Download last saved defaults"
