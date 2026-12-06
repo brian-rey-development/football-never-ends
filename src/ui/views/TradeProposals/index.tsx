@@ -4,7 +4,6 @@ import { Button, EntityHeader, Page, Panel, TeamMark } from "@fne/ui";
 import type { OfferType } from "../../components/TradeOffers/Offer.tsx";
 import { TradeBlockedText } from "../../components/TradeNotAllowed.tsx";
 import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
 import { toWorker } from "../../util/toWorker.ts";
@@ -42,7 +41,6 @@ const RefreshButton = () => {
 // Offers the AI teams would make for your players today, with what each one costs you and does to your team
 const TradeProposals = ({ offers, seed, roster }: Props) => {
 	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
-	useTitleBar({ title: copy.tradeProposals.pageTitle, hideBar: true });
 	const blocked = useBlocked();
 	const dismissed = useDismissed(seed);
 	const info = teamInfoCache[userTid];

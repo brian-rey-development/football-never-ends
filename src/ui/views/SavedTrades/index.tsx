@@ -9,7 +9,6 @@ import {
 } from "@fne/ui";
 import { TradeBlockedText } from "../../components/TradeNotAllowed.tsx";
 import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
 import { markOfInfo } from "../../util/teamMark.ts";
@@ -52,7 +51,6 @@ const clearItems = (offers: Offer[]): MenuItem[] => [
 // Deals the user starred on any trade page, checked against today's rosters and today's mood of the other team
 const SavedTrades = ({ offers, roster }: Props) => {
 	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
-	useTitleBar({ title: copy.savedTrades.pageTitle, hideBar: true });
 	const blocked = useBlocked();
 	const info = teamInfoCache[userTid];
 	return (
