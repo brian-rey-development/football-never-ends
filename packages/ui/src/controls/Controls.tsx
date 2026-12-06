@@ -6,9 +6,11 @@ import {
 	type AnchorHTMLAttributes,
 	type ButtonHTMLAttributes,
 	type InputHTMLAttributes,
+	type ReactNode,
+	type Ref,
 	type SelectHTMLAttributes,
 } from "react";
-import { Icon } from "../text/Icon.tsx";
+import { Icon, type IconName } from "../text/Icon.tsx";
 
 export type ButtonVariant = "primary" | "secondary" | "quiet";
 
@@ -22,6 +24,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 	variant?: ButtonVariant;
 	// Fills the width of its container, for the one request a panel is built around
 	block?: boolean;
+	ref?: Ref<HTMLButtonElement>;
 };
 
 // Starts an action. The label is a domain verb; one primary button per view at most
@@ -42,6 +45,37 @@ export const Button = ({
 		)}
 		{...rest}
 	/>
+);
+
+// An action that is only a glyph, such as watching a player in a sheet's bar. The label is the accessible name and the hover text, so the glyph never carries the meaning alone
+type IconButtonProps = Omit<
+	ButtonHTMLAttributes<HTMLButtonElement>,
+	"children" | "title"
+> & {
+	icon: IconName;
+	label: string;
+	variant?: ButtonVariant;
+	pressed?: boolean;
+};
+
+export const IconButton = ({
+	icon,
+	label,
+	variant = "secondary",
+	type = "button",
+	pressed,
+	...rest
+}: IconButtonProps) => (
+	<button
+		type={type}
+		className={clsx("ds-btn ds-btn-icon", VARIANT_CLASS[variant])}
+		aria-label={label}
+		aria-pressed={pressed}
+		title={label}
+		{...rest}
+	>
+		<Icon name={icon} />
+	</button>
 );
 
 // Navigation styled as a button, for actions that open another page
@@ -82,6 +116,22 @@ export const Select = ({
 	...rest
 }: SelectHTMLAttributes<HTMLSelectElement>) => (
 	<select className={clsx("ds-select", className)} {...rest} />
+);
+
+// Shows its current choice as plain text and opens the native list when clicked, so a grid of them stays quiet. The label names the choice for screen readers
+export const CellSelect = ({
+	label,
+	shown,
+	className,
+	...rest
+}: Omit<SelectHTMLAttributes<HTMLSelectElement>, "aria-label"> & {
+	label: string;
+	shown: ReactNode;
+}) => (
+	<span className={clsx("ds-cell-select", className)}>
+		<span aria-hidden="true">{shown}</span>
+		<select aria-label={label} {...rest} />
+	</span>
 );
 
 type SearchFieldProps = {

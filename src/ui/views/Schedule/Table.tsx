@@ -8,6 +8,7 @@ import {
 	Panel,
 	Segmented,
 	TeamLabel,
+	Text,
 	TextButton,
 	type Column,
 	type RowGroup,
@@ -59,24 +60,17 @@ const keep = (row: ScheduleRow, filter: Filter) =>
 
 const Opponent = ({ row, ctx }: { row: ScheduleRow; ctx: Context }) => {
 	if (!isGame(row)) {
-		return <span className="sc-event">{EVENT_NAME[row.kind]}</span>;
+		return <Text tone="muted">{EVENT_NAME[row.kind]}</Text>;
 	}
 	const opp = ctx.teams[row.oppTid];
-	return (
-		<>
-			<span className="sc-where">
-				{row.home ? copy.gameShared.vs : copy.gameShared.at}
-			</span>
-			{opp ? (
-				<TeamLabel
-					team={{ ...opp, color: opp.colors?.[0] }}
-					name={`${opp.region} ${opp.name}`}
-					href={teamUrl("roster", row.oppTid)}
-				/>
-			) : (
-				copy.schedule.matchup.tbd
-			)}
-		</>
+	return opp ? (
+		<TeamLabel
+			team={{ ...opp, color: opp.colors?.[0] }}
+			name={`${opp.region} ${opp.name}`}
+			href={teamUrl("roster", row.oppTid)}
+		/>
+	) : (
+		copy.schedule.matchup.tbd
 	);
 };
 
@@ -94,21 +88,21 @@ const Result = ({
 			</TextButton>
 		) : null;
 	}
-	if (row.result) {
-		return (
-			<a href={boxScoreUrl(ctx.tid, row)}>
-				<OutcomeLetter outcome={row.result.outcome} />{" "}
-				{scoreText(row.result.pts, row.result.oppPts)}
-			</a>
-		);
-	}
-	return row.winProb === undefined ? null : (
-		<span className="sc-odds">
+	return row.result ? (
+		<a href={boxScoreUrl(ctx.tid, row)}>
+			<OutcomeLetter outcome={row.result.outcome} />{" "}
+			{scoreText(row.result.pts, row.result.oppPts)}
+		</a>
+	) : null;
+};
+
+const WinProbability = ({ row }: { row: ScheduleRow }) =>
+	isGame(row) && !row.result && row.winProb !== undefined ? (
+		<>
 			<Meter value={row.winProb} tone="accent" />
 			{percentText(row.winProb)}
-		</span>
-	);
-};
+		</>
+	) : null;
 
 const columns = (ctx: Context): Column<ScheduleRow>[] => [
 	{
@@ -116,6 +110,17 @@ const columns = (ctx: Context): Column<ScheduleRow>[] => [
 		label: copy.schedule.table.week,
 		align: "left",
 		cell: (row) => (isGame(row) ? row.week : null),
+	},
+	{
+		key: "site",
+		label: copy.schedule.table.site,
+		align: "left",
+		cell: (row) =>
+			isGame(row) ? (
+				<Text tone="muted">
+					{row.home ? copy.gameShared.vs : copy.gameShared.at}
+				</Text>
+			) : null,
 	},
 	{
 		key: "opp",
@@ -139,9 +144,15 @@ const columns = (ctx: Context): Column<ScheduleRow>[] => [
 	{
 		key: "result",
 		label: copy.terms.result.label,
-		tip: copy.schedule.table.resultTip,
 		align: "left",
 		cell: (row) => <Result row={row} ctx={ctx} />,
+	},
+	{
+		key: "winProbability",
+		label: copy.schedule.table.winProbability,
+		tip: copy.schedule.matchup.oddsTip,
+		align: "left",
+		cell: (row) => <WinProbability row={row} />,
 	},
 ];
 
@@ -164,7 +175,7 @@ export const ScheduleTable = ({
 	const [filter, setFilter] = useState<Filter>("all");
 	if (rows.length === 0) {
 		return (
-			<Panel title={copy.schedule.title} span={7}>
+			<Panel title={copy.schedule.title} span={8}>
 				<EmptyState>{copy.schedule.table.empty}</EmptyState>
 			</Panel>
 		);
@@ -172,7 +183,7 @@ export const ScheduleTable = ({
 	return (
 		<Panel
 			title={copy.schedule.title}
-			span={7}
+			span={8}
 			flush
 			actions={
 				<Segmented

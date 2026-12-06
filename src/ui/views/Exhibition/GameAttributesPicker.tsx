@@ -1,8 +1,7 @@
+import { Button, Cluster, Select, Stack, Text } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { gameSimSettingsText } from "./gameSimSettingsText.ts";
 import type { ExhibitionState } from "./useExhibitionState.ts";
-
-const GAME_ATTRIBUTES_SELECT_WIDTH = 200;
 
 const PastSettingsWarning = ({
 	gameAttributesInfo,
@@ -25,11 +24,11 @@ const PastSettingsWarning = ({
 	}
 
 	return (
-		<div className="text-danger mb-2">
+		<Text tone="alert" as="p">
 			{fill(copy.exhibition.pastSettingsWarning, {
 				league: league2.name,
 			})}
-		</div>
+		</Text>
 	);
 };
 
@@ -54,47 +53,39 @@ export const GameAttributesPicker = (state: ExhibitionState) => {
 	const { gameAttributesInfo, simmingGame, loadingTeams } = state;
 
 	return (
-		<>
-			<div className="mb-2" style={{ width: GAME_ATTRIBUTES_SELECT_WIDTH }}>
-				<label htmlFor="gameAttributesSelect" className="form-label h2">
-					{copy.exhibition.gameSimSettings}
-				</label>
-				<div className="input-group">
-					<select
-						id="gameAttributesSelect"
-						className="form-select"
-						value={gameAttributesInfo.type}
-						onChange={(event) => {
-							const type = event.target.value;
+		<Stack gap="sm">
+			<Cluster>
+				<Select
+					aria-label={copy.exhibition.gameSimSettings}
+					value={gameAttributesInfo.type}
+					onChange={(event) => {
+						const type = event.target.value;
 
-							if (type === "t0" || type === "t1" || type === "default") {
-								state.setGameAttributesInfo({ type });
-							} else {
-								throw new Error("Should never happen");
-							}
-						}}
-						disabled={simmingGame || loadingTeams}
-					>
-						<SettingsOptions {...state} />
-					</select>
-					<button
-						className="btn btn-light-bordered"
-						type="button"
-						disabled={simmingGame || loadingTeams}
-						onClick={() => {
-							const custom = state.currentGameAttributes();
-							state.setGameAttributesInfo({
-								type: "custom",
-								custom,
-							});
-							state.setShowCustomizeModal(true);
-						}}
-					>
-						{copy.exhibition.customize}
-					</button>
-				</div>
-			</div>
+						if (type === "t0" || type === "t1" || type === "default") {
+							state.setGameAttributesInfo({ type });
+						} else {
+							throw new Error("Should never happen");
+						}
+					}}
+					disabled={simmingGame || loadingTeams}
+				>
+					<SettingsOptions {...state} />
+				</Select>
+				<Button
+					disabled={simmingGame || loadingTeams}
+					onClick={() => {
+						const custom = state.currentGameAttributes();
+						state.setGameAttributesInfo({
+							type: "custom",
+							custom,
+						});
+						state.setShowCustomizeModal(true);
+					}}
+				>
+					{copy.exhibition.customize}
+				</Button>
+			</Cluster>
 			<PastSettingsWarning {...state} />
-		</>
+		</Stack>
 	);
 };

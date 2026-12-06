@@ -1,5 +1,4 @@
 import { Avatar } from "../../components/domain/avatar/Avatar.tsx";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import {
 	ButtonLink,
 	Table,
@@ -68,14 +67,11 @@ const Actions = () => (
 );
 
 const Portrait = ({ gm }: { gm: GmHistoryView["gm"] }) => (
-	<div className="ds-portrait">
-		<Avatar kind="user" seed={gm.faceSeed} sex={gm.gender} />
-	</div>
+	<Avatar kind="user" seed={gm.faceSeed} sex={gm.gender} frame="lg" />
 );
 
 // The user's whole career as GM: every team, every season and every player who played for them
 const GmHistory = (view: GmHistoryView) => {
-	useTitleBar({ title: copy.gmHistory.pageTitle, hideBar: true });
 	const { season, userTid } = useLocal(["season", "userTid"]);
 	const ctx = { tid: userTid, stats: view.stats, canRetire: false, season };
 	return (

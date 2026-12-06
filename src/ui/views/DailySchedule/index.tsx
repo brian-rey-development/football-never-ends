@@ -1,5 +1,3 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
-import { DAILY_SCHEDULE } from "../../../common/constants.ts";
 import { navigateLeague, teamUrl } from "../../util/links.ts";
 import allowForceTie from "../../../common/allowForceTie.ts";
 import { isTradeDeadline } from "@fne/football";
@@ -10,12 +8,13 @@ import {
 	Table,
 	EmptyState,
 	EntityHeader,
+	OddsBar,
 	Page,
 	Panel,
 	Select,
-	SplitBar,
 	TeamLabel,
 	type Column,
+	type OddsSide,
 	VisuallyHidden,
 	Text,
 } from "@fne/ui";
@@ -134,8 +133,6 @@ const PlayButtons = ({ game, busy }: { game: UpcomingGame; busy: boolean }) => (
 	</Cluster>
 );
 
-type OddsSide = { value: number; label: string; tone: "accent" | "grey" };
-
 const oddsSides = (
 	pick: NonNullable<Pick>,
 	game: UpcomingGame,
@@ -145,24 +142,19 @@ const oddsSides = (
 	return [
 		{
 			value: 1 - pick.homeProb,
+			text: percentText(1 - pick.homeProb),
 			label: abbrevOf(teams, game.teams[1].tid),
 			tone: awayFavored ? "accent" : "grey",
 		},
 		{
 			value: pick.homeProb,
+			text: percentText(pick.homeProb),
 			label: abbrevOf(teams, game.teams[0].tid),
 			tone: awayFavored ? "grey" : "accent",
 		},
 	];
 };
 
-const OddsFigure = ({ side }: { side: OddsSide }) => (
-	<span className={side.tone === "accent" ? "ds-odds-fav" : undefined}>
-		{percentText(side.value)}
-	</span>
-);
-
-// Both sides' chances on one bar, so the favorite and the size of the edge read at a glance
 const OddsCell = ({
 	pick,
 	game,
@@ -175,14 +167,7 @@ const OddsCell = ({
 	if (!pick) {
 		return null;
 	}
-	const sides = oddsSides(pick, game, teams);
-	return (
-		<span className="ds-odds">
-			<OddsFigure side={sides[0]} />
-			<SplitBar segments={sides} />
-			<OddsFigure side={sides[1]} />
-		</span>
-	);
+	return <OddsBar sides={oddsSides(pick, game, teams)} />;
 };
 
 const upcomingColumns = (ctx: UpcomingCtx): Column<UpcomingGame>[] => [
@@ -385,23 +370,6 @@ const CompletedPanel = ({ view }: { view: DayView }) => {
 
 // One week of the league at a glance: the lines before kickoff, the scores after, the user's game on top
 const DailySchedule = (view: DayView) => {
-	useTitleBar({
-		title: DAILY_SCHEDULE,
-		hideBar: true,
-		dropdown: {
-			fields: [
-				{ key: "season", options: { type: "seasons" }, value: view.season },
-				{
-					key: "day",
-					options: view.days,
-					value: view.day,
-					buttons: "forward",
-				},
-				{ key: "cid", options: view.cids, value: view.cid ?? "all" },
-			],
-			view: "dailySchedule",
-		},
-	});
 	const hasUpcoming = view.upcoming.some(
 		(g) => !isEvent(g) || isTradeDeadline(g.teams[0].tid, g.teams[1].tid),
 	);

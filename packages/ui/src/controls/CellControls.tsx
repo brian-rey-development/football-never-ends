@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Icon, type IconName } from "../text/Icon.tsx";
 
 type CellCheckboxProps = {
 	label: string;
@@ -36,30 +35,5 @@ export const OpenName = ({
 }) => (
 	<button type="button" className="ds-open-name" onClick={onClick}>
 		{children}
-	</button>
-);
-
-type IconButtonProps = {
-	icon: IconName;
-	label: string;
-	pressed?: boolean;
-	onClick: () => void;
-};
-
-// An icon alone as a button, such as removing a row. The label names it for screen readers and the tooltip, and pressed marks a toggle
-export const IconButton = ({
-	icon,
-	label,
-	pressed,
-	onClick,
-}: IconButtonProps) => (
-	<button
-		type="button"
-		className="ds-icon-button"
-		aria-pressed={pressed}
-		title={label}
-		onClick={onClick}
-	>
-		<Icon name={icon} label={label} />
 	</button>
 );

@@ -1,0 +1,17 @@
+// Odds bar
+.ds-odds {
+	display: grid;
+	grid-template-columns: 8ch minmax(72px, 1fr) 8ch;
+	gap: var(--space-2);
+	align-items: center;
+	min-width: 220px;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink-3);
+}
+.ds-odds > :last-child {
+	text-align: right;
+}
+.ds-odds-fav {
+	color: var(--ink);
+	font-weight: 600;
+}

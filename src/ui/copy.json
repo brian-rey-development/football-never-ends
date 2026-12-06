@@ -1388,14 +1388,15 @@
 				"completed": "Completed"
 			},
 			"lineTip": "Point spread, fixed at kickoff once played, negative means favored",
-			"resultTip": "Final score, or win probability for upcoming games",
 			"events": {
 				"tradeDeadline": "Trade deadline",
 				"allStar": "All-Star Game"
 			},
 			"simToDeadline": "Sim to deadline",
 			"week": "Wk",
+			"site": "Site",
 			"line": "Line",
+			"winProbability": "Win prob",
 			"empty": "Set when the regular season starts",
 			"gamesShown": "Games shown",
 			"noMatch": "No games match this filter"
@@ -2330,9 +2331,17 @@
 		}
 	},
 	"roster": {
-		"pageTitle": "Roster",
 		"context": "Roster",
 		"noteTitle": "Note on the {{season}} season",
+		"past": {
+			"ovr": { "label": "Ovr", "tip": "Overall rating" },
+			"pot": { "label": "Pot", "tip": "Potential rating" },
+			"yearsWithTeam": { "label": "Years", "tip": "Years with the team" },
+			"country": "Country",
+			"acquired": "Acquired",
+			"context": "{{season}} season",
+			"gamesShown": "Games shown"
+		},
 		"columnsLabel": "Columns",
 		"search": "Search players",
 		"tableLayout": "Table layout",
@@ -7726,10 +7735,9 @@
 	},
 	"exhibition": {
 		"pageTitle": "Exhibition game",
-		"ovr": "ovr",
+		"ovr": "Ovr",
 		"loading": "Loading...",
 		"random": "Random",
-		"teamLogo": "Team logo",
 		"team1": "Team 1",
 		"team2": "Team 2",
 		"home": "Home",
@@ -7738,12 +7746,15 @@
 		"default": "Default",
 		"custom": "Custom",
 		"customize": "Customize",
-		"neutral": "Neutral",
+		"neutral": "Neutral field",
 		"healInjuries": "Heal injuries",
-		"swap": "Swap",
-		"homeAway": "home/away",
+		"swapHomeAway": "Swap home and away",
 		"simGame": "Sim game",
-		"gameTitleLong": "Exhibition game » {{away}} vs {{home}}",
+		"simming": "Simming",
+		"league": "League",
+		"keyStats": "Key stats",
+		"details": "Play any two teams from any league or season. Nothing counts",
+		"corruptedLeague": "Unable to load seasons from this league. Its data may be missing or corrupted.",
 		"matchup": "{{away}} vs {{home}}",
 		"newGame": "New exhibition game",
 		"pastSettingsWarning": "Past season game sim settings are currently not saved, so the latest settings in {{league}} will be used.",
@@ -7832,6 +7843,7 @@
 	},
 	"regenerateSchedule": {
 		"confirm": "Regenerate schedule",
+		"generating": "Generating",
 		"prompt": "Are you sure you want to regenerate the schedule?"
 	},
 	"defaultNewLeagueSettings": {
@@ -8069,7 +8081,11 @@
 		"moreWays": "More ways to play"
 	},
 	"playPauseNext": {
-		"fastForward": "Fast forward"
+		"fastForward": "Fast forward",
+		"play": "Play",
+		"pause": "Pause",
+		"next": "Next",
+		"withShortcut": "{{label}} ({{shortcut}})"
 	},
 	"popText": {
 		"withPop": "Population: {{pop}} million (#{{rank}}, {{size}})",
@@ -8592,6 +8608,10 @@
 			"showAll": "Show all",
 			"split": "Split",
 			"lastFour": "Last 4 games",
+			"watch": "Watch player",
+			"gameCell": "Opponent in week 3",
+			"gameCellShown": "@ BOS",
+			"gameCellHome": "BOS",
 			"offerContract": "Offer contract",
 			"requestReport": "Request scouting report",
 			"compare": "Compare",
@@ -8640,6 +8660,26 @@
 			"meta": "RangeCell with ScaleHead",
 			"attribute": "Attribute",
 			"range": "Scouted range"
+		},
+		"sheetHead": {
+			"title": "Sheet head",
+			"meta": "SheetHead, the actions sit in the sheet's bar",
+			"context": "Atlanta Gold Club",
+			"name": "Jordan Ellis",
+			"position": "Position",
+			"quarterback": "Quarterback",
+			"age": "Age",
+			"injury": "Ankle, out 3 more games"
+		},
+		"oddsBar": {
+			"title": "Game odds",
+			"meta": "OddsBar, the favorite in accent"
+		},
+		"seasonStrip": {
+			"title": "Season",
+			"meta": "SeasonStrip, played games link to their result",
+			"label": "Season timeline",
+			"pick": "Week {{week}} at {{team}}"
 		},
 		"splits": {
 			"title": "Yard share",
@@ -9852,9 +9892,20 @@
 			"beforeAsgDesc": "Before All-Star Game",
 			"afterAsg": "After ASG",
 			"afterAsgDesc": "After All-Star Game",
-			"versus": "vs. {{abbrev}}"
+			"versus": "vs. {{abbrev}}",
+			"rowHeader": "Games",
+			"split": "{{home}} / {{away}}"
 		},
 		"title": "Schedule editor",
+		"scheduleTitle": "Schedule",
+		"dayActions": "Actions for day {{day}}",
+		"moveDay": "Move day {{day}}",
+		"gameOf": "{{abbrev}} on day {{day}}",
+		"awayAt": "@ {{abbrev}}",
+		"homeVersus": "{{abbrev}}",
+		"won": "Won",
+		"lost": "Lost",
+		"tied": "Tied",
 		"placed": "Placed the {{name}} on day {{day}}",
 		"allStarGame": "All-Star Game",
 		"tradeDeadline": "Trade deadline",
@@ -9868,28 +9919,28 @@
 		"deleteGame": "Delete game",
 		"swapHomeAway": "Swap home/away",
 		"versusEllipsis": "{{abbrev}} vs...",
-		"legend": "Home games are shown in normal text and away games are shown in {{faded}}.",
-		"fadedText": "faded text",
+		"legend": "Your team is in {{bold}}. A home game shows the opponent, an away game shows @ before the opponent, and played games are green for a win and red for a loss.",
+		"legendBold": "bold",
 		"godModeOnly": "You can only edit the schedule in {{link}}.",
 		"godMode": "God mode",
 		"clickHint": "Click anywhere in the table to create/update/delete a game.",
 		"middleClickHint": "Middle click on a game to quickly swap the home and away teams.",
 		"statisticsHeading": "Schedule statistics",
-		"statisticsHint": "The numbers in this table show the total number of games for each team/category above (# home games) / (# away games).",
+		"statisticsHint": "Each cell shows the total games, then home games / away games. A total well above or below the rest of its row is green or red.",
 		"showStatistics": "Show summary statistics",
 		"asgHappened": "The All-Star Game already happened this season.",
 		"asgDisabled": "The All-Star Game is disabled. Go to Tools > League Settings if you want to change that.",
 		"asgPlayoffs": "The All-Star Game happens during the playoffs. Go to Tools > League Settings if you want to change that.",
-		"placeAsg": "Place All-Star Game in default position",
+		"placeAsg": "Place All-Star Game",
 		"deadlineHappened": "The trade deadline already happened this season.",
 		"deadlineDisabled": "The trade deadline is disabled. Go to Tools > League Settings if you want to change that.",
-		"placeDeadline": "Place trade deadline in default position",
+		"placeDeadline": "Place trade deadline",
 		"regenerateBlocked": "You can only regenerate the schedule at the start of the regular season, when no games have been played.",
-		"regenerate": "Regenerate schedule",
+		"regenerate": "Regenerate",
 		"clearConfirm": "Are you sure you want to delete the entire schedule?",
 		"clear": "Clear schedule",
-		"exportCsv": "Export schedule to CSV",
-		"importCsv": "Import schedule from CSV",
+		"exportCsv": "Export CSV",
+		"importCsv": "Import CSV",
 		"saveError": "Error saving schedule: {{message}}",
 		"saved": "Saved schedule",
 		"save": "Save schedule"

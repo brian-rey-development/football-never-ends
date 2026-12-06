@@ -1,4 +1,4 @@
-import { signed } from "@fne/kernel";
+import { pct, signed } from "@fne/kernel";
 import { useState } from "react";
 import {
 	BarList,
@@ -16,11 +16,14 @@ import {
 	KeyItem,
 	KeyValues,
 	Meter,
+	OddsBar,
 	Panel,
 	PercentileTrack,
 	Prose,
 	Segmented,
+	SeasonStrip,
 	Select,
+	type StripSlot,
 	SplitBar,
 	StatGrid,
 	Tag,
@@ -34,6 +37,9 @@ import {
 	rangeText,
 	type Column,
 	GLYPHS,
+	CellSelect,
+	IconButton,
+	SheetHead,
 	type GlyphName,
 	type IconName,
 	type SortDir,
@@ -267,6 +273,7 @@ const Controls = () => {
 				<Button variant="primary">{TEXT.controls.offerContract}</Button>
 				<Button>{TEXT.controls.requestReport}</Button>
 				<Button variant="quiet">{TEXT.controls.compare}</Button>
+				<IconButton icon="star" label={TEXT.controls.watch} />
 				<Button disabled title={TEXT.controls.tradeDeadlinePassed}>
 					{TEXT.controls.tradeFor}
 				</Button>
@@ -276,6 +283,14 @@ const Controls = () => {
 				<option value="rb">{TEXT.controls.runningBacks}</option>
 				<option value="wr">{TEXT.controls.wideReceivers}</option>
 			</Select>
+			<CellSelect
+				label={TEXT.controls.gameCell}
+				shown={TEXT.controls.gameCellShown}
+				defaultValue="away"
+			>
+				<option value="away">{TEXT.controls.gameCellShown}</option>
+				<option value="home">{TEXT.controls.gameCellHome}</option>
+			</CellSelect>
 			<Checkbox
 				label={TEXT.controls.autoTicketPrice}
 				checked={auto}
@@ -460,6 +475,10 @@ const ICONS: IconName[] = [
 	"settings",
 	"compare",
 	"injury",
+	"play",
+	"pause",
+	"step",
+	"fastForward",
 ];
 
 const GLYPH_NAMES = Object.keys(GLYPHS) as GlyphName[];
@@ -530,6 +549,81 @@ const TextTones = () => (
 	</Panel>
 );
 
+const STRIP_WEEKS = [
+	{ week: 8, opp: "BOS", won: true },
+	{ week: 9, opp: "NYC", won: false },
+	{ week: 10, opp: "DAL", won: undefined },
+	{ week: 11, opp: "SEA", won: undefined },
+];
+
+const stripSlots = (picked: number): StripSlot[] =>
+	STRIP_WEEKS.map(({ week, opp, won }, i) => ({
+		key: week,
+		kind: "game",
+		top: week,
+		bottom: opp,
+		title: fill(TEXT.seasonStrip.pick, { week, team: opp }),
+		mark:
+			won === undefined
+				? {
+						kind: "pick",
+						label: fill(TEXT.seasonStrip.pick, { week, team: opp }),
+						selected: picked === i,
+						next: i === 2,
+						onPick: () => undefined,
+					}
+				: { kind: "link", href: "#", content: won ? "W" : "L" },
+	}));
+
+const AWAY_CHANCE = 0.38;
+
+const Sheet = () => (
+	<Panel title={TEXT.sheetHead.title} meta={TEXT.sheetHead.meta} span={6}>
+		<SheetHead
+			media={<TeamMark team={TEAMS.atl!} size="xl" />}
+			context={TEXT.sheetHead.context}
+			title={TEXT.sheetHead.name}
+			facts={[
+				{ label: TEXT.sheetHead.position, value: TEXT.sheetHead.quarterback },
+				{ label: TEXT.sheetHead.age, value: 27 },
+			]}
+			notice={
+				<Text tone="loss">
+					<Icon name="injury" />
+					{TEXT.sheetHead.injury}
+				</Text>
+			}
+		/>
+	</Panel>
+);
+
+const Odds = () => (
+	<Panel title={TEXT.oddsBar.title} meta={TEXT.oddsBar.meta} span={6}>
+		<OddsBar
+			sides={[
+				{
+					label: TEAMS.bos!.abbrev,
+					text: pct(AWAY_CHANCE),
+					value: AWAY_CHANCE,
+					tone: "grey",
+				},
+				{
+					label: TEAMS.atl!.abbrev,
+					text: pct(1 - AWAY_CHANCE),
+					value: 1 - AWAY_CHANCE,
+					tone: "accent",
+				},
+			]}
+		/>
+	</Panel>
+);
+
+const Strip = () => (
+	<Panel title={TEXT.seasonStrip.title} meta={TEXT.seasonStrip.meta} span={6}>
+		<SeasonStrip label={TEXT.seasonStrip.label} slots={stripSlots(2)} />
+	</Panel>
+);
+
 export const Components = () => (
 	<Grid>
 		<ScoutingMarks />
@@ -545,6 +639,9 @@ export const Components = () => (
 		<Ranges />
 		<RangeCells />
 		<Splits />
+		<Strip />
+		<Odds />
+		<Sheet />
 		<Identity />
 		<TextTones />
 		<Forms />

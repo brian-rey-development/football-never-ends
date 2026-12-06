@@ -21,7 +21,7 @@
 	text-underline-offset: 3px;
 }
 // A grade letter is a value, and a dotted line one letter wide reads as a glitch, so the column header carries the underline and the letter only answers on hover
-.ds-term button:has(> .ds-grade) {
+.ds-term button:has(> .ds-grade, > strong) {
 	text-decoration: none;
 }
 .ds-info button {

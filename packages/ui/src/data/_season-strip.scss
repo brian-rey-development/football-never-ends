@@ -1,11 +1,5 @@
-// Football schedule. Panels, tables and stats come from the library, so only the season timeline and a few cells live here
-
-.sc-form {
-	display: inline-flex;
-	gap: var(--space-3);
-}
-
-.sc-tl {
+// Season strip
+.ds-season {
 	display: flex;
 	list-style: none;
 	margin: 0;
@@ -13,23 +7,23 @@
 	overflow-x: auto;
 	border-top: var(--stroke-hairline) solid var(--line-soft);
 }
-.sc-tl li {
+.ds-season li {
 	flex: 1 0 40px;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	gap: var(--space-1);
 }
-.sc-tl-wk,
-.sc-tl-opp {
+.ds-season-top,
+.ds-season-bottom {
 	font-size: var(--text-xs);
 	line-height: 1;
 	color: var(--ink-3);
 }
-.sc-tl-opp {
+.ds-season-bottom {
 	color: var(--ink-2);
 }
-.sc-tl-mark {
+.ds-season-mark {
 	width: 26px;
 	height: 26px;
 	display: flex;
@@ -42,40 +36,23 @@
 	font-size: var(--text-sm);
 	cursor: pointer;
 }
-.sc-tl-mark:hover {
+.ds-season-mark:hover {
 	background: var(--surface-sunken);
 }
-.sc-tl-done {
+.ds-season-done {
 	border-color: transparent;
 	text-decoration: none;
 }
-.sc-tl-next {
+.ds-season-next {
 	border: 2px solid var(--accent);
 }
-.sc-tl-selected {
+.ds-season-selected {
 	background: var(--accent-soft);
 	border-color: var(--accent);
 }
-.sc-tl li.sc-tl-event {
+.ds-season li.ds-season-event {
 	flex: 0 0 28px;
 	justify-content: center;
 	font-size: var(--text-xs);
-	color: var(--ink-3);
-}
-
-.sc-where {
-	display: inline-block;
-	width: 22px;
-	color: var(--ink-3);
-}
-.sc-odds {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-2);
-}
-.sc-odds .ds-meter {
-	width: 56px;
-}
-.sc-event {
 	color: var(--ink-3);
 }

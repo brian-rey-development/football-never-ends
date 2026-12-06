@@ -10,6 +10,7 @@ import {
 	VisuallyHidden,
 	type Column,
 	type MenuItem,
+	IconButton,
 } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
@@ -33,7 +34,6 @@ import {
 	DeleteButton,
 	ErrorLine,
 	PageFooter,
-	RowIconButton,
 	WeightField,
 } from "./rowParts.tsx";
 
@@ -387,8 +387,9 @@ const countryColumns = ({
 		cell: ({ index, country }) => (
 			<Cluster gap="xs">
 				<CountryFlag country={country.country} override={country.flag} />
-				<RowIconButton
+				<IconButton
 					icon="copy"
+					variant="quiet"
 					label={T.clone}
 					onClick={() => setInfoState(cloneCountry(index, country))}
 				/>

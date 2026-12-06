@@ -14,6 +14,7 @@ import {
 	Stack,
 	StatGrid,
 	TeamMark,
+	Text,
 	Tip,
 	recordText,
 	type CountItem,
@@ -44,9 +45,7 @@ const capItem = ({ cap }: FootballRoster): StatItem => {
 	const space = cap.salaryCap - cap.payroll;
 	return {
 		label: copy.terms.capSpace.label,
-		value: (
-			<span className={space < 0 ? "ds-loss" : undefined}>{money(space)}</span>
-		),
+		value: <Text tone={space < 0 ? "loss" : undefined}>{money(space)}</Text>,
 		note: fill(
 			cap.hardCap ? copy.roster.header.hardCap : copy.roster.header.softCap,
 			{ amount: money(cap.salaryCap) },
@@ -57,9 +56,9 @@ const capItem = ({ cap }: FootballRoster): StatItem => {
 // Under the salary floor the shortfall is the news, so it takes the alert color and says so in words
 const payrollNote = (payroll: number, floor: number) =>
 	payroll < floor ? (
-		<span className="ds-alert-text">
+		<Text tone="alert">
 			{fill(copy.roster.header.belowFloor, { amount: money(floor - payroll) })}
-		</span>
+		</Text>
 	) : (
 		fill(copy.roster.header.minimum, { amount: money(floor) })
 	);
@@ -167,13 +166,7 @@ export const RosterHeader = ({
 		context={copy.roster.context}
 		title={title}
 		facts={[recordPairs(record)]}
-		extra={
-			note ? (
-				<p className="ds-entity-note">
-					<NoteLine note={note} />
-				</p>
-			) : undefined
-		}
+		details={note ? [<NoteLine key="note" note={note} />] : undefined}
 		actions={actions}
 		summary={
 			<Stack gap="md">

@@ -14,7 +14,6 @@ import { teamAccentVars } from "@fne/ui";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import { TeamSelect } from "../../components/TeamSelect.tsx";
 import { useLocal } from "../../util/local.ts";
-import { useRosterTitleBar } from "./useRosterTitleBar.ts";
 import { playerActions } from "./actions.ts";
 import {
 	AgeProfile,
@@ -258,7 +257,6 @@ const CurrentRoster = (props: Props) => {
 	const [tab, setTab] = useState<RosterTab>("overview");
 	const ctx = useRosterContext(props);
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
-	useRosterTitleBar({ ...props, hideBar: true });
 	const info = teamInfoCache[props.tid];
 	const togglePos = (pos: string) =>
 		ctx.state.setFilters({

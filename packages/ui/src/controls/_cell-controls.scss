@@ -12,22 +12,8 @@
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }
-.ds-open-name:focus-visible,
-.ds-icon-button:focus-visible {
+.ds-open-name:focus-visible {
 	outline: var(--stroke-mark) solid var(--focus);
 	outline-offset: 2px;
 	border-radius: var(--radius-sm);
-}
-.ds-icon-button {
-	display: inline-flex;
-	padding: var(--space-1);
-	border: 0;
-	border-radius: var(--radius-sm);
-	background: transparent;
-	color: var(--ink-3);
-	cursor: pointer;
-}
-.ds-icon-button:hover,
-.ds-icon-button[aria-pressed="true"] {
-	color: var(--ink);
 }

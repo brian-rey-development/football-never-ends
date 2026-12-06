@@ -1,6 +1,4 @@
 import { signed } from "@fne/kernel";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
-import { dropdownOptions } from "../../hooks/useDropdownOptions.tsx";
 import { copy, fill } from "../../copy.ts";
 import { TeamCell } from "../../components/Cells.tsx";
 import { navigateLeague, teamSlug } from "../../util/links.ts";
@@ -11,12 +9,12 @@ import {
 	Panel,
 	Segmented,
 	StatGrid,
-	TREND_CLASS,
 	TeamMark,
 	trendOf,
 	useColumnSort,
 	type Column,
 	Text,
+	type Trend,
 } from "@fne/ui";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import { TeamSelect } from "../../components/TeamSelect.tsx";
@@ -43,11 +41,11 @@ const ALL_SEASONS = [
 const goTo = ({ slug, season, type }: Route) =>
 	navigateLeague(["head2head", slug, season, type]);
 
+const toneOf = (trend: Trend) => (trend === "neutral" ? undefined : trend);
+
 const MarginCell = ({ t }: { t: Parameters<typeof marginOf>[0] }) => {
 	const margin = marginOf(t);
-	return (
-		<span className={TREND_CLASS[trendOf(margin)]}>{signed(margin, 1)}</span>
-	);
+	return <Text tone={toneOf(trendOf(margin))}>{signed(margin, 1)}</Text>;
 };
 
 const playoffColumns = (view: H2HView): Column<Matchup>[] =>
@@ -124,26 +122,6 @@ const columns = (view: H2HView): Column<Matchup>[] => [
 
 // How one team has done against every other, so rivalries and soft spots in the schedule stand out
 const HeadToHead = (view: H2HView) => {
-	useTitleBar({
-		title: copy.headToHeadAll.title,
-		dropdown: {
-			fields: [
-				{ key: "team", options: { type: "teams" }, value: view.tid },
-				{
-					key: "season",
-					options: { type: "seasons", all: true },
-					value: view.season,
-				},
-				{
-					key: "type",
-					options: dropdownOptions.playoffsCombined,
-					value: view.type,
-				},
-			],
-			view: "headToHead",
-		},
-		hideBar: true,
-	});
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	const info = teamInfoCache[view.tid];
 	const cols = columns(view);

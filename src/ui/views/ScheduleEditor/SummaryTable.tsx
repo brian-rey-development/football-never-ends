@@ -1,49 +1,126 @@
+import { Table, Text, Tip, type Column, type TextTone } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
-import type { View } from "@fne/contract";
-import { DataTable } from "../../components/DataTable/index.tsx";
-import { helpers } from "../../util/helpers.ts";
-import type { Col } from "../../components/DataTable/index.tsx";
-import { getGradientStyle } from "./getGradientStyle.ts";
-import { getCol } from "../../util/getCols.ts";
+import { teamLabel, teamTip } from "./columns.tsx";
+import {
+	SUMMARY_KEYS,
+	outlierOf,
+	summarize,
+	totalOf,
+	type Counts,
+	type Summary,
+	type SummaryKey,
+} from "./summaryCounts.ts";
+import type { Schedule, Team } from "./types.ts";
 
-export const getTeamCols = (
-	teams: {
-		tid: number;
-		seasonAttrs: {
-			abbrev: string;
-			name: string;
-			region: string;
-		};
-	}[],
-	userTid: number,
-): Col[] => {
-	return teams.map((t) => {
-		return {
-			classNames: userTid === t.tid ? "table-info" : undefined,
-			desc: `${t.seasonAttrs.region} ${t.seasonAttrs.name}`,
-			title: t.seasonAttrs.abbrev,
-		};
-	});
+type SummaryRow = {
+	key: string;
+	label: string;
+	tip?: string;
+	counts: Counts;
+	tones: Record<number, TextTone | undefined>;
 };
 
-const wrappedAwayHomeSum = (
-	{ away, home }: { away: number; home: number },
-	style: ReturnType<typeof getGradientStyle>,
-) => {
-	const total = away + home;
+const CATEGORY_LABEL: Record<SummaryKey, { label: string; tip?: string }> = {
+	total: { label: copy.scheduleEditor.summary.total },
+	conf: { label: copy.scheduleEditor.summary.conf },
+	div: { label: copy.scheduleEditor.summary.div },
+	beforeAllStarGame: {
+		label: copy.scheduleEditor.summary.beforeAsg,
+		tip: copy.scheduleEditor.summary.beforeAsgDesc,
+	},
+	afterAllStarGame: {
+		label: copy.scheduleEditor.summary.afterAsg,
+		tip: copy.scheduleEditor.summary.afterAsgDesc,
+	},
+};
+
+const hasAllStarGameKeys = (summary: Summary, key: SummaryKey) =>
+	summary.seenAllStarGame ||
+	(key !== "beforeAllStarGame" && key !== "afterAllStarGame");
+
+const withTones = (
+	row: Omit<SummaryRow, "tones">,
+	teams: Team[],
+): SummaryRow => {
+	const toneOf = outlierOf(teams.map((t) => totalOf(row.counts[t.tid]!)));
 	return {
-		value: (
-			<>
-				{total}
-				<br />
-				{home} / {away}
-			</>
+		...row,
+		tones: Object.fromEntries(
+			teams.map((t) => [t.tid, toneOf(totalOf(row.counts[t.tid]!))]),
 		),
-		searchValue: `${total} (${home} / ${away})`,
-		sortValue: total,
-		style: style(total),
 	};
 };
+
+const summaryRows = (summary: Summary, teams: Team[]): SummaryRow[] => [
+	...SUMMARY_KEYS.filter((key) => hasAllStarGameKeys(summary, key)).map((key) =>
+		withTones(
+			{ key, ...CATEGORY_LABEL[key], counts: summary.byCategory[key] },
+			teams,
+		),
+	),
+	...teams.map((team) =>
+		withTones(
+			{
+				key: `vs-${team.tid}`,
+				label: fill(copy.scheduleEditor.summary.versus, {
+					abbrev: team.seasonAttrs.abbrev,
+				}),
+				counts: Object.fromEntries(
+					teams.map((other) => [
+						other.tid,
+						summary.byOpponent[other.tid]![team.tid]!,
+					]),
+				),
+			},
+			teams,
+		),
+	),
+];
+
+const CountCell = ({
+	counts,
+	team,
+	tone,
+}: {
+	counts: Counts;
+	team: Team;
+	tone: TextTone | undefined;
+}) => {
+	const count = counts[team.tid]!;
+	return (
+		<>
+			<Text tone={tone}>{totalOf(count)}</Text>
+			<Text tone="sub">
+				{fill(copy.scheduleEditor.summary.split, {
+					home: count.home,
+					away: count.away,
+				})}
+			</Text>
+		</>
+	);
+};
+
+const summaryColumns = (
+	teams: Team[],
+	userTid: number,
+): Column<SummaryRow>[] => [
+	{
+		key: "label",
+		label: copy.scheduleEditor.summary.rowHeader,
+		align: "left",
+		fill: true,
+		cell: (row) => (row.tip ? <Tip tip={row.tip}>{row.label}</Tip> : row.label),
+	},
+	...teams.map((team): Column<SummaryRow> => ({
+		key: String(team.tid),
+		label: teamLabel(team, userTid),
+		tip: teamTip(team),
+		align: "center",
+		cell: (row) => (
+			<CountCell counts={row.counts} team={team} tone={row.tones[team.tid]} />
+		),
+	})),
+];
 
 export const SummaryTable = ({
 	schedule,
@@ -51,167 +128,15 @@ export const SummaryTable = ({
 	teamsByTid,
 	userTid,
 }: {
-	teamsByTid: Record<number, View<"scheduleEditor">["teams"][number]>;
+	schedule: Schedule;
+	teams: Team[];
+	teamsByTid: Record<number, Team | undefined>;
 	userTid: number;
-} & Pick<View<"scheduleEditor">, "schedule" | "teams">) => {
-	const initialCounts: Record<
-		number,
-		{
-			away: number;
-			home: number;
-		}
-	> = {};
-	for (const t of teams) {
-		initialCounts[t.tid] = { away: 0, home: 0 };
-	}
-
-	const counts = {
-		total: helpers.deepCopy(initialCounts),
-		conf: helpers.deepCopy(initialCounts),
-		div: helpers.deepCopy(initialCounts),
-		beforeAllStarGame: helpers.deepCopy(initialCounts),
-		afterAllStarGame: helpers.deepCopy(initialCounts),
-	};
-
-	const countsByTid: Record<number, typeof initialCounts> = {};
-	for (const t of teams) {
-		countsByTid[t.tid] = helpers.deepCopy(initialCounts);
-	}
-
-	const names = {
-		total: {
-			title: copy.scheduleEditor.summary.total,
-			desc: undefined,
-		},
-		conf: {
-			title: copy.scheduleEditor.summary.conf,
-			desc: undefined,
-		},
-		div: {
-			title: copy.scheduleEditor.summary.div,
-			desc: undefined,
-		},
-		beforeAllStarGame: {
-			title: copy.scheduleEditor.summary.beforeAsg,
-			desc: copy.scheduleEditor.summary.beforeAsgDesc,
-		},
-		afterAllStarGame: {
-			title: copy.scheduleEditor.summary.afterAsg,
-			desc: copy.scheduleEditor.summary.afterAsgDesc,
-		},
-	};
-
-	let seenAllStarGame = false;
-	for (const game of schedule) {
-		if (game.type === "allStarGame") {
-			seenAllStarGame = true;
-			continue;
-		}
-		if (game.type !== "game" && game.type !== "completed") {
-			continue;
-		}
-
-		counts.total[game.awayTid]!.away += 1;
-		counts.total[game.homeTid]!.home += 1;
-
-		const t = teamsByTid[game.homeTid];
-		const t2 = teamsByTid[game.awayTid];
-		if (t && t2) {
-			if (t.seasonAttrs.cid === t2.seasonAttrs.cid) {
-				counts.conf[game.awayTid]!.away += 1;
-				counts.conf[game.homeTid]!.home += 1;
-			}
-			if (t.seasonAttrs.did === t2.seasonAttrs.did) {
-				counts.div[game.awayTid]!.away += 1;
-				counts.div[game.homeTid]!.home += 1;
-			}
-
-			countsByTid[game.awayTid]![game.homeTid]!.away += 1;
-			countsByTid[game.homeTid]![game.awayTid]!.home += 1;
-		}
-
-		if (seenAllStarGame) {
-			counts.afterAllStarGame[game.awayTid]!.away += 1;
-			counts.afterAllStarGame[game.homeTid]!.home += 1;
-		} else {
-			counts.beforeAllStarGame[game.awayTid]!.away += 1;
-			counts.beforeAllStarGame[game.homeTid]!.home += 1;
-		}
-	}
-
-	const cols = [getCol(""), ...getTeamCols(teams, userTid)];
-
-	const rows = [
-		...helpers
-			.keys(counts)
-			.filter((key) => {
-				// Hide before/after ASG if no ASG
-				if (
-					!seenAllStarGame &&
-					(key === "beforeAllStarGame" || key === "afterAllStarGame")
-				) {
-					return false;
-				}
-
-				return true;
-			})
-			.map((key) => {
-				const values = teams.map((t) => {
-					const { away, home } = counts[key][t.tid]!;
-					return away + home;
-				});
-				const gradientStyle = getGradientStyle(values);
-				return {
-					key,
-					data: [
-						{
-							value: names[key].title,
-							classNames: "text-end",
-							header: true,
-							title: names[key].desc,
-						},
-						...teams.map((t) => {
-							return wrappedAwayHomeSum(counts[key][t.tid]!, gradientStyle);
-						}),
-					],
-				};
-			}),
-		...teams.map((t) => {
-			const values = teams.map((t2) => {
-				const { away, home } = countsByTid[t2.tid]![t.tid]!;
-				return away + home;
-			});
-			const gradientStyle = getGradientStyle(values);
-			return {
-				key: t.tid,
-				data: [
-					{
-						value: fill(copy.scheduleEditor.summary.versus, {
-							abbrev: t.seasonAttrs.abbrev,
-						}),
-						classNames: "text-end",
-						header: true,
-					},
-					...teams.map((t2) => {
-						return wrappedAwayHomeSum(
-							countsByTid[t2.tid]![t.tid]!,
-							gradientStyle,
-						);
-					}),
-				],
-			};
-		}),
-	];
-
-	return (
-		<DataTable
-			className="text-center"
-			cols={cols}
-			defaultSort="disableSort"
-			hideAllControls
-			name="ScheduleEditorSummary"
-			rows={rows}
-			stickyHeader
-		/>
-	);
-};
+}) => (
+	<Table
+		columns={summaryColumns(teams, userTid)}
+		rows={summaryRows(summarize(schedule, teams, teamsByTid), teams)}
+		rowKey={(row) => row.key}
+		scroll
+	/>
+);

@@ -78,7 +78,12 @@ type Line = {
 };
 
 const RemoveButton = ({ line }: { line: Line }) => (
-	<IconButton icon="close" label={line.removeLabel} onClick={line.remove} />
+	<IconButton
+		icon="close"
+		variant="quiet"
+		label={line.removeLabel}
+		onClick={line.remove}
+	/>
 );
 
 const playerLine = (

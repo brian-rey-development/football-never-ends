@@ -1,32 +1,16 @@
 import type { ReactNode } from "react";
-import {
-	Button,
-	DialogFooter,
-	Icon,
-	Text,
-	ValueField,
-	type IconName,
-} from "@fne/ui";
+import { Button, DialogFooter, IconButton, Text, ValueField } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { isInvalidWeight } from "./weights.ts";
 
-export const RowIconButton = ({
-	icon,
-	label,
-	onClick,
-}: {
-	icon: IconName;
-	label: string;
-	onClick: () => void;
-}) => (
-	<Button variant="quiet" title={label} aria-label={label} onClick={onClick}>
-		<Icon name={icon} />
-	</Button>
-);
-
 export const DeleteButton = ({ onClick }: { onClick: () => void }) => (
-	<RowIconButton icon="close" label={copy.buttons.delete} onClick={onClick} />
+	<IconButton
+		icon="close"
+		variant="quiet"
+		label={copy.buttons.delete}
+		onClick={onClick}
+	/>
 );
 
 export const WeightField = ({

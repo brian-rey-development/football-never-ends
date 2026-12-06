@@ -132,7 +132,6 @@ $flag-icon-css-path: "/img/flags";
 @import "sidebar";
 @import "matchCenter";
 @import "trade-summary";
-@import "schedule";
 @import "trade-offers";
 @import "trade-center";
 @import "college";
@@ -416,10 +415,6 @@ $jersey-number-width: 15px;
 	vertical-align: 2%;
 	display: inline-block;
 	min-width: $jersey-number-width;
-}
-
-.exhibition-stats {
-	margin-left: $jersey-number-width;
 }
 
 .jersey-number-popover {

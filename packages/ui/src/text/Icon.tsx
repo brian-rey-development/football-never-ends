@@ -113,6 +113,10 @@ const PATHS = {
 	cycle: <path d="M13 8a5 5 0 1 1-1.46-3.54M13 2.75v2.75h-2.75" />,
 	equal: <path d="M3.5 6h9M3.5 10h9" />,
 	undo: <path d="M5.5 3.5 2.75 6.25 5.5 9M3 6.25h6.25a3.5 3.5 0 0 1 0 7H6" />,
+	play: <path d="M5 3.5v9l7.5-4.5z" />,
+	pause: <path d="M5.5 3.5v9M10.5 3.5v9" />,
+	step: <path d="M3.5 3.5v9l6.5-4.5zM12.5 3.5v9" />,
+	fastForward: <path d="M2 3.5v9l5.75-4.5zM8.25 3.5v9L14 8z" />,
 	sun: (
 		<>
 			<circle cx="8" cy="8" r="3" />

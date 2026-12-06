@@ -91,7 +91,12 @@ const Cell = () => (
 		/>
 		<SheetCardActions>
 			<OpenName onClick={NOOP}>{TEXT.open}</OpenName>
-			<IconButton icon="close" label={TEXT.remove} onClick={NOOP} />
+			<IconButton
+				icon="close"
+				variant="quiet"
+				label={TEXT.remove}
+				onClick={NOOP}
+			/>
 		</SheetCardActions>
 	</SheetCard>
 );

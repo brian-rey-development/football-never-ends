@@ -168,6 +168,7 @@ const PlayersTable = ({ props, pos }: { props: RosterProps; pos: string }) => {
 const LockButton = ({ pick, toggle }: { pick: TradePick; toggle: Toggle }) => (
 	<IconButton
 		icon="lock"
+		variant="quiet"
 		pressed={pick.excluded}
 		label={
 			pick.excluded

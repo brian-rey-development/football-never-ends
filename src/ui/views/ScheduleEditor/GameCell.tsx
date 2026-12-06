@@ -1,7 +1,6 @@
-import clsx from "clsx";
-import type { ChangeEvent, Dispatch } from "react";
+import { CellSelect, Text, VisuallyHidden } from "@fne/ui";
+import type { ChangeEvent, Dispatch, MouseEvent } from "react";
 import { copy, fill } from "../../copy.ts";
-import { FancySelect } from "./FancySelect.tsx";
 import type { ActualGame, ScheduleAction, ScheduleDay, Team } from "./types.ts";
 
 type GameCellProps = {
@@ -14,15 +13,20 @@ type GameCellProps = {
 	dispatch: Dispatch<ScheduleAction>;
 };
 
-// Highlight winner/loser of completed game
-const getCompletedClassName = (game: ActualGame | undefined, tid: number) => {
+type Option = { key: string | number; value: string };
+
+const MIDDLE_BUTTON = 1;
+
+const resultOf = (game: ActualGame | undefined, tid: number) => {
 	if (game?.type !== "completed") {
 		return undefined;
 	}
 	if (game.winnerTid === undefined) {
-		return "text-warning";
+		return { tone: "alert", word: copy.scheduleEditor.tied } as const;
 	}
-	return game.winnerTid === tid ? "text-success" : "text-danger";
+	return game.winnerTid === tid
+		? ({ tone: "better", word: copy.scheduleEditor.won } as const)
+		: ({ tone: "worse", word: copy.scheduleEditor.lost } as const);
 };
 
 const getSelectValue = (
@@ -35,21 +39,12 @@ const getSelectValue = (
 	return gameAway ? gameAway.homeTid : "noGame";
 };
 
-const getGameOptions = (game: ActualGame | undefined, team: Team) =>
+const getGameOptions = (game: ActualGame | undefined, team: Team): Option[] =>
 	game
 		? [
-				{
-					key: "summary",
-					value: `${game.awayAbbrev} @ ${game.homeAbbrev}`,
-				},
-				{
-					key: "delete",
-					value: copy.scheduleEditor.deleteGame,
-				},
-				{
-					key: "swapHomeAway",
-					value: copy.scheduleEditor.swapHomeAway,
-				},
+				{ key: "summary", value: `${game.awayAbbrev} @ ${game.homeAbbrev}` },
+				{ key: "delete", value: copy.scheduleEditor.deleteGame },
+				{ key: "swapHomeAway", value: copy.scheduleEditor.swapHomeAway },
 			]
 		: [
 				{
@@ -60,32 +55,37 @@ const getGameOptions = (game: ActualGame | undefined, team: Team) =>
 				},
 			];
 
-const getOpponentOptions = (
-	{ team, row, teams }: GameCellProps,
+const isOpenOpponent = (
+	{ team, row }: GameCellProps,
+	t2: Team,
 	gameHome: ActualGame | undefined,
 	gameAway: ActualGame | undefined,
-) =>
-	teams
-		.filter((t2) => {
-			// Don't show self
-			if (t2.tid === team.tid) {
-				return false;
-			}
+) => {
+	if (t2.tid === team.tid) {
+		return false;
+	}
+	if (gameAway?.homeTid === t2.tid || gameHome?.awayTid === t2.tid) {
+		return true;
+	}
+	return !row.gamesByAwayTid[t2.tid] && !row.gamesByHomeTid[t2.tid];
+};
 
-			// Keep team in list if it's the current opponent
-			if (gameAway?.homeTid === t2.tid || gameHome?.awayTid === t2.tid) {
-				return true;
-			}
-
-			// Hide all teams with other games already
-			return !row.gamesByAwayTid[t2.tid] && !row.gamesByHomeTid[t2.tid];
-		})
-		.map((t2) => {
-			return {
-				key: t2.tid,
-				value: t2.seasonAttrs.abbrev,
-			};
-		});
+const getOpponentOptions = (
+	props: GameCellProps,
+	gameHome: ActualGame | undefined,
+	gameAway: ActualGame | undefined,
+): Option[] =>
+	props.teams
+		.filter((t2) => isOpenOpponent(props, t2, gameHome, gameAway))
+		.map((t2) => ({
+			key: t2.tid,
+			value: fill(
+				gameAway?.homeTid === t2.tid
+					? copy.scheduleEditor.awayAt
+					: copy.scheduleEditor.homeVersus,
+				{ abbrev: t2.seasonAttrs.abbrev },
+			),
+		}));
 
 const dispatchTeamChange = (
 	{ team, row, teamsByTid, dispatch }: GameCellProps,
@@ -93,79 +93,82 @@ const dispatchTeamChange = (
 	gameAway: ActualGame | undefined,
 	value: string,
 ) => {
-	const tid = Number.parseInt(value);
-	const t2 = teamsByTid[tid];
+	const t2 = teamsByTid[Number.parseInt(value)];
 	if (!t2) {
 		return;
 	}
 	if (gameHome) {
-		dispatch({
-			type: "switchAwayTeam",
-			away: t2,
-			game: gameHome,
-		});
+		dispatch({ type: "switchAwayTeam", away: t2, game: gameHome });
 	} else if (gameAway) {
-		dispatch({
-			type: "switchHomeTeam",
-			home: t2,
-			game: gameAway,
-		});
+		dispatch({ type: "switchHomeTeam", home: t2, game: gameAway });
 	} else {
-		dispatch({
-			type: "newGame",
-			away: t2,
-			home: team,
-			day: row.day,
-		});
+		dispatch({ type: "newGame", away: t2, home: team, day: row.day });
 	}
 };
+
+const LockedCell = ({
+	text,
+	result,
+}: {
+	text: string | undefined;
+	result: ReturnType<typeof resultOf>;
+}) => (
+	<Text tone={result?.tone}>
+		{text}
+		{result ? <VisuallyHidden>{result.word}</VisuallyHidden> : null}
+	</Text>
+);
 
 export const GameCell = (props: GameCellProps) => {
 	const { team, row, godMode, maxDayAlreadyPlayed, dispatch } = props;
 	const gameAway = row.gamesByAwayTid[team.tid];
 	const gameHome = row.gamesByHomeTid[team.tid];
 	const game = gameHome ?? gameAway;
-	const completedClassName = getCompletedClassName(game, team.tid);
+	const result = resultOf(game, team.tid);
+	const value = getSelectValue(gameHome, gameAway);
+	const options = [
+		...getGameOptions(game, team),
+		...getOpponentOptions(props, gameHome, gameAway),
+	];
+	const text = options.find((option) => option.key === value)?.value;
+
+	if (!godMode || game?.type === "completed" || row.day < maxDayAlreadyPlayed) {
+		return <LockedCell text={text} result={result} />;
+	}
 
 	const onChange = (event: ChangeEvent<HTMLSelectElement>) => {
-		const value = event.target.value;
-		if (value === "delete" || value === "swapHomeAway") {
+		const next = event.target.value;
+		if (next === "delete" || next === "swapHomeAway") {
 			if (game) {
-				dispatch({ type: value, game });
+				dispatch({ type: next, game });
 			}
-		} else {
-			dispatchTeamChange(props, gameHome, gameAway, value);
+			return;
+		}
+		dispatchTeamChange(props, gameHome, gameAway, next);
+	};
+	const onMiddleClick = (event: MouseEvent<HTMLSelectElement>) => {
+		if (game && event.button === MIDDLE_BUTTON) {
+			event.preventDefault();
+			dispatch({ type: "swapHomeAway", game });
 		}
 	};
 
 	return (
-		<FancySelect
-			disabled={
-				!godMode || game?.type === "completed" || row.day < maxDayAlreadyPlayed
-			}
-			value={getSelectValue(gameHome, gameAway)}
-			className={clsx(
-				"px-1",
-				completedClassName,
-				row.gamesByAwayTid[team.tid] && completedClassName === undefined
-					? "text-body-secondary"
-					: undefined,
-			)}
+		<CellSelect
+			label={fill(copy.scheduleEditor.gameOf, {
+				abbrev: team.seasonAttrs.abbrev,
+				day: row.day,
+			})}
+			shown={text}
+			value={value}
 			onChange={onChange}
-			onMiddleClick={
-				game
-					? () => {
-							dispatch({
-								type: "swapHomeAway",
-								game,
-							});
-						}
-					: undefined
-			}
-			options={[
-				...getGameOptions(game, team),
-				...getOpponentOptions(props, gameHome, gameAway),
-			]}
-		/>
+			onMouseDown={onMiddleClick}
+		>
+			{options.map((option) => (
+				<option key={option.key} value={option.key}>
+					{option.value}
+				</option>
+			))}
+		</CellSelect>
 	);
 };

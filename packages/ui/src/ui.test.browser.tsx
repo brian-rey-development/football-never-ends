@@ -24,12 +24,16 @@ import {
 	Table,
 	Dialog,
 	SideSheet,
+	CellSelect,
+	IconButton,
 	IconText,
+	SheetHead,
 	KeyValues,
 	StateMark,
 	Menu,
 	EntityHeader,
 	Portrait,
+	OddsBar,
 	PageHeader,
 	PageTitleContext,
 	type PageTitleReporter,
@@ -40,6 +44,7 @@ import {
 	RangeCell,
 	ScaleHead,
 	Scoreboard,
+	SeasonStrip,
 	Tabs,
 	TeamMark,
 	Text,
@@ -210,6 +215,123 @@ describe("components", () => {
 			tabs().map((t) => t.tabIndex),
 			[0, -1, -1],
 		);
+	});
+
+	test("SeasonStrip links played games and lets an upcoming game be picked", async () => {
+		const picked: string[] = [];
+		const el = await render(
+			<SeasonStrip
+				label="Season"
+				slots={[
+					{
+						key: 1,
+						kind: "game",
+						top: 1,
+						bottom: "BOS",
+						title: "Week 1 at BOS",
+						mark: { kind: "link", href: "/box/1", content: "W" },
+					},
+					{ key: "tdl", kind: "event", content: "TD" },
+					{
+						key: 2,
+						kind: "game",
+						top: 2,
+						bottom: "NYC",
+						title: "Week 2 at NYC",
+						mark: {
+							kind: "pick",
+							label: "Week 2 at NYC",
+							selected: true,
+							next: true,
+							onPick: () => picked.push("2"),
+						},
+					},
+				]}
+			/>,
+		);
+		const link = el.querySelector<HTMLAnchorElement>("a");
+		assert.strictEqual(link?.getAttribute("href"), "/box/1");
+		const button = el.querySelector<HTMLButtonElement>("button");
+		assert.strictEqual(button?.getAttribute("aria-pressed"), "true");
+		assert.strictEqual(button?.getAttribute("aria-label"), "Week 2 at NYC");
+		await act(() => button?.click());
+		assert.deepEqual(picked, ["2"]);
+		assert.strictEqual(el.querySelectorAll("li").length, 3);
+	});
+
+	test("OddsBar names both sides and marks the favorite", async () => {
+		const el = await render(
+			<OddsBar
+				sides={[
+					{ label: "BOS", text: "38%", value: 0.38, tone: "grey" },
+					{ label: "ATL", text: "62%", value: 0.62, tone: "accent" },
+				]}
+			/>,
+		);
+		assert.strictEqual(
+			el.querySelector(".ds-odds-fav")?.textContent,
+			"ATL 62%",
+		);
+		assert.deepEqual(
+			[...el.querySelectorAll("i")].map((bar) => bar.title),
+			["BOS", "ATL"],
+		);
+	});
+
+	test("IconButton is named by its label and runs its action", async () => {
+		const clicks: string[] = [];
+		const el = await render(
+			<IconButton
+				icon="star"
+				label="Add to watchlist"
+				onClick={() => clicks.push("watch")}
+			/>,
+		);
+		const button = el.querySelector("button");
+		assert.strictEqual(button?.getAttribute("aria-label"), "Add to watchlist");
+		assert.strictEqual(button?.title, "Add to watchlist");
+		await act(() => button?.click());
+		assert.deepEqual(clicks, ["watch"]);
+	});
+
+	test("CellSelect shows its choice as text over a labeled native select", async () => {
+		const picked: string[] = [];
+		const el = await render(
+			<CellSelect
+				label="BOS on day 3"
+				shown="@ NYJ"
+				value="nyj"
+				onChange={(e) => picked.push(e.target.value)}
+			>
+				<option value="nyj">@ NYJ</option>
+				<option value="mia">MIA</option>
+			</CellSelect>,
+		);
+		assert.strictEqual(
+			el.querySelector(".ds-cell-select > span")?.textContent,
+			"@ NYJ",
+		);
+		const select = el.querySelector("select");
+		assert.strictEqual(select?.getAttribute("aria-label"), "BOS on day 3");
+		await userEvent.selectOptions(select!, "mia");
+		assert.deepEqual(picked, ["mia"]);
+	});
+
+	test("SheetHead shows the name, labeled facts and the notice", async () => {
+		const el = await render(
+			<SheetHead
+				title="Jordan Ellis"
+				facts={[{ label: "Age", value: 27 }]}
+				notice="Out 3 games"
+			/>,
+		);
+		assert.strictEqual(el.querySelector("h2")?.textContent, "Jordan Ellis");
+		assert.strictEqual(el.querySelector("dt")?.textContent, "Age");
+		assert.strictEqual(
+			el.querySelector(".ds-sheet-head-notice")?.textContent,
+			"Out 3 games",
+		);
+		assert.strictEqual(el.querySelector(".ds-sheet-head-media"), null);
 	});
 
 	test("TeamMark prefers the small logo and falls back to the abbreviation", async () => {
@@ -586,6 +708,36 @@ describe("Table reorder", () => {
 			[false, true, false],
 		);
 		assert.strictEqual(el.querySelectorAll(".ds-sort").length, 0);
+	});
+});
+
+describe("Table reorder with fixed and full width rows", () => {
+	const renderFixed = () =>
+		render(
+			<Table
+				columns={PERSON_COLUMNS}
+				rows={PEOPLE}
+				rowKey={(p) => p.id}
+				reorder={{
+					onReorder: () => undefined,
+					handleLabel: (p) => `Move ${p.name}`,
+					canMove: (p) => p.name !== "Ann",
+				}}
+				fullWidth={(p) => (p.name === "Cy" ? "Bye week" : undefined)}
+			/>,
+		);
+
+	test("a fixed row has no handle and a full width row spans past its first cell", async () => {
+		const el = await renderFixed();
+		const rows = [...el.querySelectorAll("tbody tr")];
+		assert.strictEqual(rows[0]?.querySelector("button"), null);
+		assert.ok(rows[1]?.querySelector("button"));
+		const last = [...(rows[2]?.querySelectorAll("td") ?? [])].at(-1);
+		assert.strictEqual(last?.textContent, "Bye week");
+		assert.strictEqual(
+			last?.getAttribute("colspan"),
+			String(PERSON_COLUMNS.length - 1),
+		);
 	});
 });
 

@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { Fragment, type KeyboardEvent, type ReactNode } from "react";
 import { EmptyState } from "../text/Feedback.tsx";
 import { Icon } from "../text/Icon.tsx";
+import { MessageCell } from "./MessageCell.tsx";
 import { SortableBody, type Reorder } from "./Sortable.tsx";
 import { Tip } from "../text/Tip.tsx";
 
@@ -91,6 +92,8 @@ type BodyProps<Row> = {
 	groupOf?: (row: Row) => RowGroup;
 	selection?: Selection<Row>;
 	sort?: Sort;
+	// A row that is one message across every column after its first, such as an event between games. Return undefined for an ordinary row
+	fullWidth?: (row: Row) => ReactNode | undefined;
 };
 
 type Selection<Row> = {
@@ -159,15 +162,18 @@ type RowProps<Row> = Omit<BodyProps<Row>, "rows" | "rowKey" | "groupOf"> & {
 	row: Row;
 };
 
-const BodyRow = <Row,>(props: RowProps<Row>) => {
-	const { row, columns, isSubject, selection, sort } = props;
-	const active = activeSelection(row, selection);
+type CellsProps<Row> = {
+	columns: Column<Row>[];
+	row: Row;
+	sort: Sort | undefined;
+	message: ReactNode | undefined;
+};
+
+const RowCells = <Row,>({ columns, row, sort, message }: CellsProps<Row>) => {
+	const shown = message === undefined ? columns : columns.slice(0, 1);
 	return (
-		<tr
-			className={rowClasses(row, active, isSubject)}
-			{...rowProps(row, active)}
-		>
-			{columns.map((col) => (
+		<>
+			{shown.map((col) => (
 				<BodyCell
 					key={col.key}
 					col={col}
@@ -175,6 +181,27 @@ const BodyRow = <Row,>(props: RowProps<Row>) => {
 					sorted={sort?.key === col.key}
 				/>
 			))}
+			{message === undefined ? null : (
+				<MessageCell span={columns.length - 1}>{message}</MessageCell>
+			)}
+		</>
+	);
+};
+
+const BodyRow = <Row,>(props: RowProps<Row>) => {
+	const { row, columns, isSubject, selection, sort, fullWidth } = props;
+	const active = activeSelection(row, selection);
+	return (
+		<tr
+			className={rowClasses(row, active, isSubject)}
+			{...rowProps(row, active)}
+		>
+			<RowCells
+				columns={columns}
+				row={row}
+				sort={sort}
+				message={fullWidth?.(row)}
+			/>
 		</tr>
 	);
 };
@@ -283,6 +310,7 @@ const Body = <Row,>(body: BodyProps<Row> & OrderProps<Row>) =>
 			columns={body.columns}
 			reorder={body.reorder}
 			isSubject={body.isSubject}
+			fullWidth={body.fullWidth}
 		/>
 	) : (
 		<TableBody {...body} />
