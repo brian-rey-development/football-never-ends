@@ -34,14 +34,18 @@ const ContractPlayer = ({ p }: { p: Contract }) => (
 const Room = ({ total, limit }: { total: number; limit: number }) => (
 	<>
 		{moneyMillions(total)}
-		<Text tone="sub" className={total > limit ? "ds-worse" : undefined}>
-			{total > limit
-				? fill(copy.teamFinances.salaries.over, {
+		<Text tone="sub">
+			{total > limit ? (
+				<Text tone="worse">
+					{fill(copy.teamFinances.salaries.over, {
 						amount: moneyMillions(total - limit),
-					})
-				: fill(copy.teamFinances.salaries.left, {
-						amount: moneyMillions(limit - total),
 					})}
+				</Text>
+			) : (
+				fill(copy.teamFinances.salaries.left, {
+					amount: moneyMillions(limit - total),
+				})
+			)}
 		</Text>
 	</>
 );

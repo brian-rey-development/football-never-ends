@@ -436,6 +436,9 @@
 		"scoutRank": {
 			"label": "Rank",
 			"tip": "Your scouts' preference order"
+		},
+		"payroll": {
+			"label": "Payroll"
 		}
 	},
 	"liveGame": {
@@ -4104,7 +4107,6 @@
 			"note": "Cap {{amount}}"
 		},
 		"tiles": {
-			"payroll": "Payroll",
 			"payrollShare": "{{percent}}% of the cap",
 			"fine": "{{amount}} fine",
 			"luxuryLine": {

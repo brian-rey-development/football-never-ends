@@ -7,6 +7,7 @@ import { getAdjustedTicketPrice } from "../../../common/getAdjustedTicketPrice.t
 import type { View } from "@fne/contract";
 import {
 	Button,
+	Checkbox,
 	Cluster,
 	Table,
 	DotStrip,
@@ -55,16 +56,11 @@ type Edit = {
 	locked: boolean;
 };
 
-const TONE_CLASS = { better: "ds-better", worse: "ds-worse" } as const;
-
 const Effects = ({ lines }: { lines: EffectLine[] }) => (
 	<>
 		{lines.map((line) => (
 			<div key={line.text}>
-				<span className={line.tone ? TONE_CLASS[line.tone] : undefined}>
-					{line.value}
-				</span>{" "}
-				{line.text}
+				<Text tone={line.tone}>{line.value}</Text> {line.text}
 			</div>
 		))}
 	</>
@@ -221,25 +217,6 @@ const ticketItems = (
 	...(playoffs ? [playoffItem(price)] : []),
 ];
 
-type CheckProps = {
-	label: string;
-	checked: boolean;
-	disabled: boolean;
-	onChange: (checked: boolean) => void;
-};
-
-const Check = ({ label, checked, disabled, onChange }: CheckProps) => (
-	<label className="ds-check">
-		<input
-			type="checkbox"
-			checked={checked}
-			disabled={disabled}
-			onChange={(e) => onChange(e.target.checked)}
-		/>
-		{label}
-	</label>
-);
-
 const ticketPriceOf = (props: Props, form: BudgetForm) =>
 	form.autoTicketPrice
 		? props.autoTicketPrice
@@ -267,13 +244,13 @@ const PriceField = ({ props, edit }: { props: Props; edit: Edit }) => {
 
 const TicketChecks = ({ edit: { form, set, locked } }: { edit: Edit }) => (
 	<Cluster gap="md">
-		<Check
+		<Checkbox
 			label={copy.teamFinances.budget.tickets.auto}
 			checked={form.autoTicketPrice}
 			disabled={locked}
 			onChange={(checked) => set("autoTicketPrice", checked)}
 		/>
-		<Check
+		<Checkbox
 			label={copy.teamFinances.budget.tickets.inflation}
 			checked={form.adjustForInflation || form.autoTicketPrice}
 			disabled={locked || form.autoTicketPrice}

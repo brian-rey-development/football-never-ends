@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { View } from "@fne/contract";
 import {
 	EntityHeader,
@@ -8,11 +7,11 @@ import {
 	StatGrid,
 	Tabs,
 	TeamMark,
+	Text,
 	type StatItem,
 } from "@fne/ui";
 import { TeamSelect } from "../../components/TeamSelect.tsx";
 import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy, fill } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
 import { navigateLeague, teamSlug } from "../../util/links.ts";
@@ -21,6 +20,7 @@ import { Budget } from "./Budget.tsx";
 import { CapBullet } from "./CapBullet.tsx";
 import { History } from "./History.tsx";
 import { Salaries } from "./Salaries.tsx";
+import { useTeamFinancesState, type Tab } from "./useTeamFinancesState.ts";
 import {
 	money,
 	moneyMillions,
@@ -28,8 +28,6 @@ import {
 } from "../../components/domain/money.ts";
 
 type Props = View<"teamFinances">;
-
-type Tab = "salaries" | "budget" | "history";
 
 const PCT = 100;
 
@@ -53,16 +51,16 @@ const capItem = (payroll: number, salaryCap: number, tip: string): StatItem => {
 		label: room < 0 ? copy.teamFinances.cap.over : copy.terms.capSpace.label,
 		tip,
 		value: (
-			<span className={room < 0 ? "ds-worse" : undefined}>
+			<Text tone={room < 0 ? "worse" : undefined}>
 				{moneyMillions(Math.abs(room))}
-			</span>
+			</Text>
 		),
 		note: fill(copy.teamFinances.cap.note, { amount: money(salaryCap) }),
 	};
 };
 
 const penaltyNote = (amount: number, text: string) =>
-	amount > 0 ? <span className="ds-worse">{text}</span> : undefined;
+	amount > 0 ? <Text tone="worse">{text}</Text> : undefined;
 
 type Rules = {
 	salaryCap: number;
@@ -73,7 +71,7 @@ type Rules = {
 };
 
 const payrollItem = (props: Props, local: Rules): StatItem => ({
-	label: copy.teamFinances.tiles.payroll,
+	label: copy.terms.payroll.label,
 	value: moneyMillions(props.payroll),
 	note:
 		local.salaryCapType === "none"
@@ -144,21 +142,20 @@ const FinanceTeamSelect = ({ props }: { props: Props }) => (
 	<TeamSelect value={props.tid} onChange={(_, next) => go(next, props.show)} />
 );
 
-type HeaderProps = { props: Props; shown: Tab; setTab: (tab: Tab) => void };
+type FinanceState = ReturnType<typeof useTeamFinancesState>;
 
-const FinanceTabs = ({ shown, setTab }: Omit<HeaderProps, "props">) => {
-	const { budget } = useLocal(["budget"]);
-	return (
-		<Tabs
-			label={copy.teamFinances.tabs.label}
-			items={tabsOf(budget)}
-			value={shown}
-			onChange={setTab}
-		/>
-	);
-};
+type HeaderProps = { props: Props; state: FinanceState };
 
-const FinanceHeader = ({ props, shown, setTab }: HeaderProps) => {
+const FinanceTabs = ({ state }: { state: FinanceState }) => (
+	<Tabs
+		label={copy.teamFinances.tabs.label}
+		items={tabsOf(state.budget)}
+		value={state.shown}
+		onChange={state.setTab}
+	/>
+);
+
+const FinanceHeader = ({ props, state }: HeaderProps) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	const info = teamInfoCache[props.tid];
 	const summary = (
@@ -178,7 +175,7 @@ const FinanceHeader = ({ props, shown, setTab }: HeaderProps) => {
 			title={copy.teamFinances.pageTitle}
 			actions={<FinanceTeamSelect props={props} />}
 			summary={summary}
-			tabs={<FinanceTabs shown={shown} setTab={setTab} />}
+			tabs={<FinanceTabs state={state} />}
 		/>
 	);
 };
@@ -201,15 +198,13 @@ const FinanceBody = ({ props, shown }: { props: Props; shown: Tab }) => {
 
 // One team's money: what its contracts commit it to against the cap, how it spends on the club, and how the books have gone
 const TeamFinances = (props: Props) => {
-	const { budget, teamInfoCache } = useLocal(["budget", "teamInfoCache"]);
-	useTitleBar({ title: copy.teamFinances.pageTitle, hideBar: true });
-	const [tab, setTab] = useState<Tab>("salaries");
+	const { teamInfoCache } = useLocal(["teamInfoCache"]);
+	const state = useTeamFinancesState();
 	const colors = teamInfoCache[props.tid]?.colors ?? [];
-	const shown = !budget && tab === "budget" ? "salaries" : tab;
 	return (
 		<Page accent={teamAccentVars(colors)}>
-			<FinanceHeader props={props} shown={shown} setTab={setTab} />
-			<FinanceBody props={props} shown={shown} />
+			<FinanceHeader props={props} state={state} />
+			<FinanceBody props={props} shown={state.shown} />
 		</Page>
 	);
 };

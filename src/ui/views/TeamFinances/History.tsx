@@ -42,9 +42,9 @@ const moneyItems = (row: SeasonRow): StatItem[] => {
 		{
 			label: copy.teamFinances.history.profit,
 			value: (
-				<span className={revenue < expenses ? "ds-worse" : undefined}>
+				<Text tone={revenue < expenses ? "worse" : undefined}>
 					{money(revenue - expenses)}
-				</span>
+				</Text>
 			),
 		},
 		{ label: copy.teamFinances.history.cash, value: moneyMillions(row.cash) },
