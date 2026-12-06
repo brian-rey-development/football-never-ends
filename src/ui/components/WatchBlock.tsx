@@ -26,7 +26,7 @@ type Props = {
 	  }
 );
 
-export const Flag = ({
+const Flag = ({
 	className,
 	watch,
 	onClick,

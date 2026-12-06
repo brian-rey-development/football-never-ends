@@ -302,13 +302,3 @@ export const PlayerNameLabels = (props: Props) => {
 
 	return nameLabelsBlock;
 };
-
-export const wrappedPlayerNameLabels = (props: Props) => {
-	const { firstName, lastName } = getFirstLastNames(props);
-
-	return {
-		value: <PlayerNameLabels {...props} />,
-		sortValue: `${lastName} ${firstName}`,
-		searchValue: `${firstName} ${lastName}`,
-	};
-};

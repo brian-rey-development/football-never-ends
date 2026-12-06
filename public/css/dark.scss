@@ -349,12 +349,6 @@ table.table thead .sorting::after {
 	--gradient-base-success: #{derive-rgb-values-from-hex(darken($success, 25%))};
 }
 
-// For sortable table handles - otherwise it's just black, needs manual override. This breaks hover though :(
-.table-secondary {
-	background-color: $gray-100 !important;
-	--bs-table-bg: $gray-100 !important;
-}
-
 $highlight-leader-color: lighten($yellow, 18%);
 .highlight-leader {
 	color: $highlight-leader-color;

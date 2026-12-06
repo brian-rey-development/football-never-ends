@@ -148,66 +148,6 @@
 	}
 }
 
-// A tool or settings form that predates the library, shown as one panel. Its Bootstrap controls already read the tokens through legacy.scss
-.ds-tool {
-	background: var(--surface);
-	border-radius: var(--radius-lg);
-	padding: var(--space-4) var(--panel-pad) var(--panel-pad);
-	> :first-child {
-		margin-top: 0;
-	}
-	> :last-child {
-		margin-bottom: 0;
-	}
-	h2 {
-		font-size: var(--text-xl);
-		line-height: var(--leading-xl);
-		font-weight: 600;
-		margin: var(--space-5) 0 var(--space-2);
-	}
-	h3 {
-		font-size: var(--text-md);
-		font-weight: 600;
-	}
-	// Bootstrap cards inside the panel read as sunken sections, never as a card in a card
-	.card {
-		background: none !important;
-		border: 0;
-		border-radius: 0;
-	}
-	.card-body {
-		padding: 0;
-	}
-	@media (min-width: 576px) {
-		.card {
-			padding-left: var(--space-6);
-			border-left: var(--stroke-hairline) solid var(--line);
-		}
-	}
-}
-// The page reset zeroes the margins Bootstrap gave paragraphs and card titles, so in a legacy form every line of text sat on the control below it
-.ds-tool {
-	p,
-	dl {
-		margin-bottom: var(--space-3);
-	}
-	p:last-child {
-		margin-bottom: 0;
-	}
-	.card-title,
-	.card h3 {
-		margin-bottom: var(--space-2);
-	}
-	.card-group + .card-group,
-	.card-group > .card + .card {
-		margin-top: var(--space-5);
-	}
-	@media (min-width: 576px) {
-		.card-group > .card + .card {
-			margin-top: 0;
-		}
-	}
-}
 // Notifications on design system pages take the light surface instead of the legacy dark card
 body.ds-canvas .notification {
 	background: var(--surface);

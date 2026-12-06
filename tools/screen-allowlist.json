@@ -8,9 +8,6 @@
 	],
 	"bootstrap": [
 		"src/ui/components/Controller/LeagueNav.tsx",
-		"src/ui/components/DataTable/BulkActions.tsx",
-		"src/ui/components/DataTable/Controls.tsx",
-		"src/ui/components/DataTable/Header.tsx",
 		"src/ui/components/DropdownLinks.tsx",
 		"src/ui/components/PlayMenu.tsx"
 	],

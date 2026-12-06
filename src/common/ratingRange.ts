@@ -20,31 +20,5 @@ export const formatRatingRange = (
 	return `${low}-${high}`;
 };
 
-// Keeps sorting on the estimate while the cell shows the range. An unknown rating has no sort value, so a table sorted high to low lists it after every known one.
-export const ratingRangeCell = (
-	estimate: number | undefined,
-	range: readonly [number, number] | undefined,
-) => ({
-	value: formatRatingRange(estimate, range),
-	sortValue: estimate,
-	searchValue: estimate,
-});
-
 export const formatKnownRating = (rating: number | undefined) =>
 	rating === undefined ? UNKNOWN_RATING_TEXT : String(Math.round(rating));
-
-export type ScoutedRatings = {
-	ovr: number;
-	pot?: number;
-	ovrRange?: readonly [number, number];
-	potRange?: readonly [number, number];
-};
-
-// Football's worker sends the scouts' interval with each estimate, other sports keep the plain estimate
-export const scoutedOvrCell = (ratings: ScoutedRatings) =>
-	ratings.ovrRange
-		? ratingRangeCell(ratings.ovr, ratings.ovrRange)
-		: ratings.ovr;
-
-export const scoutedPotCell = (ratings: ScoutedRatings) =>
-	ratingRangeCell(ratings.pot, ratings.potRange);

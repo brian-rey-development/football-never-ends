@@ -112,25 +112,9 @@ $legacy-tones: (
 		font-size: var(--text-sm);
 		font-weight: 500;
 	}
-	.table > thead th.sorting_asc,
-	.table > thead th.sorting_desc {
-		color: var(--ink);
-		font-weight: 600;
-	}
+
 	table.table .sorting {
 		background-color: var(--surface) !important;
-	}
-	table.table .sorting_highlight {
-		background-color: color-mix(
-			in srgb,
-			var(--ink) 5%,
-			var(--surface)
-		) !important;
-	}
-	.datatable-filter-input {
-		background-color: var(--surface);
-		color: var(--ink);
-		border-color: var(--line);
 	}
 
 	.btn {
