@@ -1,57 +1,35 @@
 import type { PlayerInjury } from "@fne/football";
-import { useId } from "react";
-import { OverlayTrigger, Tooltip } from "react-bootstrap";
+import { Tag, Tip } from "@fne/ui";
 import { timeBetweenGames } from "../../common/timeBetweenGames.ts";
-export const InjuryIcon = ({
-	className = "",
-	injury,
-}: {
-	className?: string;
-	injury?: PlayerInjury & {
-		playingThrough?: boolean;
+import { copy, fill } from "../copy.ts";
+
+type Injury = PlayerInjury & { playingThrough?: boolean };
+
+const BOX_SCORE_GAMES = -1;
+
+const infoOf = (injury: Injury) => {
+	if (injury.gamesRemaining === BOX_SCORE_GAMES) {
+		return { title: injury.type, text: "+" };
+	}
+	if (injury.gamesRemaining <= 0 && injury.type === "Healthy") {
+		return undefined;
+	}
+	const out = fill(copy.injuryIcon.out, {
+		type: injury.type,
+		games: injury.gamesRemaining,
+		unit: timeBetweenGames(injury.gamesRemaining),
+	});
+	return {
+		title: injury.playingThrough ? out + copy.injuryIcon.playedThrough : out,
+		text: injury.gamesRemaining,
 	};
-}) => {
-	const tooltipId = useId();
+};
 
-	if (injury === undefined) {
-		return null;
-	}
-
-	const colorClass = injury.playingThrough ? "warning" : "danger";
-
-	let info;
-	if (injury.gamesRemaining === -1) {
-		// This is used in box scores, where it would be confusing to display "out X more days" in old box scores
-		info = {
-			title: injury.type,
-			text: "+",
-		};
-	} else if (injury.gamesRemaining > 0 || injury.type !== "Healthy") {
-		let title = `${injury.type}, out ${
-			injury.gamesRemaining
-		} more ${timeBetweenGames(injury.gamesRemaining)}`;
-		if (injury.playingThrough) {
-			title += ", played through injury";
-		}
-
-		info = {
-			title,
-			text: injury.gamesRemaining,
-		};
-	}
-
-	if (info) {
-		return (
-			<OverlayTrigger
-				trigger={["hover", "focus", "click"]}
-				overlay={<Tooltip id={tooltipId}>{info.title}</Tooltip>}
-			>
-				<span className={`badge bg-${colorClass} badge-injury ${className}`}>
-					{info.text}
-				</span>
-			</OverlayTrigger>
-		);
-	}
-
-	return null;
+export const InjuryIcon = ({ injury }: { injury?: Injury }) => {
+	const info = injury ? infoOf(injury) : undefined;
+	return info ? (
+		<Tip tip={info.title}>
+			<Tag tone="alert">{info.text}</Tag>
+		</Tip>
+	) : null;
 };

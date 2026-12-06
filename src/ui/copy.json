@@ -2521,6 +2521,10 @@
 		"lineup": "Starting lineup",
 		"lineupPlayer": "{{name}} ({{notes}})"
 	},
+	"injuryIcon": {
+		"out": "{{type}}, out {{games}} more {{unit}}",
+		"playedThrough": ", played through injury"
+	},
 	"injuries": {
 		"pageTitle": "Injuries",
 		"title": "Injuries",
