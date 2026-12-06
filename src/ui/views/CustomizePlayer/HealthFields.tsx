@@ -1,49 +1,51 @@
+import {
+	Button,
+	Cluster,
+	Field,
+	FieldGroup,
+	FormGrid,
+	NumberField,
+	Select,
+} from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { toWorker } from "../../util/toWorker.ts";
+import { bindValue } from "./bindValue.ts";
 import type { SectionProps } from "./formState.ts";
+import { GAMES_OUT } from "./limits.ts";
+import { LockableText } from "./LockableText.tsx";
+
+const NO_PLACEHOLDER = "";
 
 const YearOfDeathField = ({ p, godMode, handleChange }: SectionProps) => (
-	<div className="col-3 mb-3">
-		<label className="form-label" htmlFor="customize-player-year-of-death">
-			{copy.customizePlayer.yearOfDeath}
-		</label>
-		<input
-			id="customize-player-year-of-death"
-			type="text"
-			className="form-control"
-			onChange={handleChange.bind(null, "root", "diedYear")}
-			value={p.diedYear}
-			disabled={!godMode}
+	<Field label={copy.customizePlayer.yearOfDeath}>
+		<LockableText
+			locked={!godMode}
+			label={copy.customizePlayer.yearOfDeath}
+			placeholder={NO_PLACEHOLDER}
+			value={String(p.diedYear ?? "")}
+			onChange={bindValue(handleChange, "root", "diedYear")}
 		/>
-	</div>
+	</Field>
 );
 
 const HallOfFameField = ({ p, godMode, handleChange }: SectionProps) => (
-	<div className="col-3 mb-3">
-		<label className="form-label" htmlFor="customize-player-hall-of-fame">
-			{copy.customizePlayer.hallOfFame}
-		</label>
-		<select
-			id="customize-player-hall-of-fame"
-			className="form-select"
+	<Field label={copy.customizePlayer.hallOfFame}>
+		<Select
 			onChange={handleChange.bind(null, "root", "hof")}
 			value={p.hof ? "yes" : "no"}
 			disabled={!godMode}
 		>
 			<option value="yes">{copy.customizePlayer.yes}</option>
 			<option value="no">{copy.customizePlayer.no}</option>
-		</select>
-	</div>
+		</Select>
+	</Field>
 );
 
 const InjuryButton = ({ p, godMode, updateP }: SectionProps) => {
 	if (p.injury.type !== "Healthy" || p.injury.gamesRemaining !== 0) {
 		return (
-			<button
-				className="btn btn-secondary"
-				type="button"
-				onClick={(event) => {
-					event.preventDefault();
+			<Button
+				onClick={() => {
 					updateP((prev) => ({
 						...prev,
 						injury: {
@@ -55,17 +57,13 @@ const InjuryButton = ({ p, godMode, updateP }: SectionProps) => {
 				disabled={!godMode}
 			>
 				{copy.customizePlayer.heal}
-			</button>
+			</Button>
 		);
 	}
 
 	return (
-		<button
-			className="btn btn-secondary"
-			type="button"
-			onClick={async (event) => {
-				event.preventDefault();
-
+		<Button
+			onClick={async () => {
 				const injury = await toWorker("main", "getRandomInjury", undefined);
 				if (injury.gamesRemaining === 0) {
 					injury.gamesRemaining = 1;
@@ -76,48 +74,42 @@ const InjuryButton = ({ p, godMode, updateP }: SectionProps) => {
 			disabled={!godMode}
 		>
 			{copy.customizePlayer.injure}
-		</button>
+		</Button>
 	);
 };
 
 const InjuryField = (props: SectionProps) => {
 	const { p, godMode, handleChange } = props;
 	return (
-		<div className="col-sm-6 mb-3">
-			<label className="form-label" htmlFor="customize-player-injury">
-				{copy.customizePlayer.injuryAndGames}
-			</label>
-			<div className="input-group">
-				<input
-					id="customize-player-injury"
-					type="text"
-					className="form-control"
-					aria-label={copy.customizePlayer.injury}
-					onChange={handleChange.bind(null, "injury", "type")}
+		<FieldGroup label={copy.customizePlayer.injuryAndGames}>
+			<Cluster>
+				<LockableText
+					locked={!godMode}
+					label={copy.customizePlayer.injury}
+					placeholder={copy.customizePlayer.injury}
 					value={p.injury.type}
-					disabled={!godMode}
+					onChange={bindValue(handleChange, "injury", "type")}
 				/>
-				<input
-					type="text"
-					className="form-control"
-					aria-label={copy.customizePlayer.gamesOut}
-					onChange={handleChange.bind(null, "injury", "gamesRemaining")}
-					value={p.injury.gamesRemaining}
+				<NumberField
+					label={copy.customizePlayer.gamesOut}
+					suffix={copy.customizePlayer.gamesOut}
+					value={String(p.injury.gamesRemaining)}
+					onChange={bindValue(handleChange, "injury", "gamesRemaining")}
 					disabled={!godMode}
-					style={{
-						maxWidth: 70,
-					}}
+					{...GAMES_OUT}
 				/>
 				<InjuryButton {...props} />
-			</div>
-		</div>
+			</Cluster>
+		</FieldGroup>
 	);
 };
 
 export const HealthFields = (props: SectionProps) => (
 	<>
-		<YearOfDeathField {...props} />
-		<HallOfFameField {...props} />
+		<FormGrid columns={2}>
+			<HallOfFameField {...props} />
+			<YearOfDeathField {...props} />
+		</FormGrid>
 		<InjuryField {...props} />
 	</>
 );

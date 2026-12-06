@@ -9143,12 +9143,7 @@
 		"freeAgent": "Free agent",
 		"undrafted": "Undrafted",
 		"height": "Height (in)",
-		"heightTitle": "Height (inches)",
-		"heightHelp": "Height (inches) is just for show. The height rating is what actually gets used in game simulations.",
 		"weight": "Weight (lbs)",
-		"weightHelp": "Weight (lbs) is just for show. The height and strength ratings are what actually gets used in game simulations.",
-		"positionHelpAuto": "Leave this set to Auto and it will automatically determine the player's position based on their ratings. That position can also change in the future as the player's ratings change.",
-		"positionHelpManual": "If you change this to manually specify a position, then the player's position will never change in the future.",
 		"auto": "Auto",
 		"jerseyNumber": "Jersey number",
 		"randomJerseyTip": "Random jersey number, skipping retired numbers and numbers teammates use",
@@ -9194,7 +9189,10 @@
 		"decreaseRatings": "Decrease all ratings",
 		"increaseRatings": "Increase all ratings",
 		"ratingsHeading": "Ratings",
-		"relativesHeading": "Relatives"
+		"relativesHeading": "Relatives",
+		"heightTip": "Display only, the height rating drives game simulation",
+		"weightTip": "Display only, height and strength ratings drive game simulation",
+		"positionTip": "Auto follows the ratings and can change later, a chosen position never does"
 	},
 	"teamGraphs": {
 		"title": "Team graphs",

@@ -1,14 +1,25 @@
+import {
+	Button,
+	Cluster,
+	Field,
+	FieldGroup,
+	FormGrid,
+	Select,
+	Text,
+	TextField,
+	TextLink,
+} from "@fne/ui";
 import { NOT_REAL_POSITIONS, PLAYER } from "../../../common/constants.ts";
 import { POSITIONS } from "@fne/football";
-import { HelpPopover } from "../../components/HelpPopover.tsx";
 import { copy } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { richInline } from "../../util/richText.tsx";
 import { toWorker } from "../../util/toWorker.ts";
+import { bindValue } from "./bindValue.ts";
 import type { SectionProps } from "./formState.ts";
 import { useJerseyNumberConflictInfo } from "./useJerseyNumberConflictInfo.ts";
 
-const RANDOM_SHORT_LENGTH = 4;
+const NO_PLACEHOLDER = "";
 
 type PositionProps = SectionProps & { autoPos: string };
 type JerseyProps = PositionProps & { tid: number };
@@ -19,17 +30,11 @@ const PositionField = ({
 	handleChange,
 	autoPos,
 }: PositionProps) => (
-	<div className="col-3 mb-3">
-		<label className="form-label" htmlFor="customize-player-position">
-			{copy.terms.position.label}{" "}
-			<HelpPopover title={copy.terms.position.label}>
-				<p>{copy.customizePlayer.positionHelpAuto}</p>
-				<p>{copy.customizePlayer.positionHelpManual}</p>
-			</HelpPopover>
-		</label>
-		<select
-			className="form-select"
-			id="customize-player-position"
+	<Field
+		label={copy.terms.position.label}
+		tip={copy.customizePlayer.positionTip}
+	>
+		<Select
 			onChange={handleChange.bind(null, "root", "pos")}
 			value={p.pos ?? "auto"}
 			disabled={!godMode && p.tid !== PLAYER.RETIRED}
@@ -45,29 +50,26 @@ const PositionField = ({
 					</option>
 				);
 			})}
-		</select>
-	</div>
+		</Select>
+	</Field>
 );
 
 type ConflictInfo = ReturnType<typeof useJerseyNumberConflictInfo>;
 
-const JerseyConflict = ({ info }: { info: NonNullable<ConflictInfo> }) => (
-	<span className="form-text text-danger">
-		{info.type === "player" ? (
-			<>
-				{richInline(copy.customizePlayer.conflictsWith, {
-					player: (
-						<a href={helpers.leagueUrl(["player", info.pid])}>{info.name}</a>
-					),
-				})}
-			</>
-		) : info.type === "retiredJerseyNumber" ? (
-			copy.customizePlayer.retiredJersey
-		) : (
-			copy.customizePlayer.conflictsMultiple
-		)}
-	</span>
-);
+const conflictText = (info: NonNullable<ConflictInfo>) => {
+	if (info.type === "player") {
+		return richInline(copy.customizePlayer.conflictsWith, {
+			player: (
+				<TextLink href={helpers.leagueUrl(["player", info.pid])}>
+					{info.name}
+				</TextLink>
+			),
+		});
+	}
+	return info.type === "retiredJerseyNumber"
+		? copy.customizePlayer.retiredJersey
+		: copy.customizePlayer.conflictsMultiple;
+};
 
 const RandomJerseyButton = ({
 	p,
@@ -75,12 +77,8 @@ const RandomJerseyButton = ({
 	autoPos,
 	handleChange,
 }: Omit<JerseyProps, "godMode" | "updateP">) => (
-	<button
-		className="btn btn-secondary"
-		type="button"
-		onClick={async (event) => {
-			event.preventDefault();
-
+	<Button
+		onClick={async () => {
 			const jerseyNumber = await toWorker("main", "getRandomJerseyNumber", {
 				pid: p.pid,
 				tid,
@@ -94,20 +92,13 @@ const RandomJerseyButton = ({
 		}}
 		title={copy.customizePlayer.randomJerseyTip}
 	>
-		{copy.customizePlayer.random.slice(0, RANDOM_SHORT_LENGTH)}
-		<span className="d-inline d-md-none d-lg-inline">
-			{copy.customizePlayer.random.slice(RANDOM_SHORT_LENGTH)}
-		</span>
-	</button>
+		{copy.customizePlayer.random}
+	</Button>
 );
 
 const JerseyField = (props: JerseyProps) => {
 	const { p, handleChange } = props;
-	let jerseyNumber = helpers.getJerseyNumber(p);
-	if (!jerseyNumber) {
-		jerseyNumber = "";
-	}
-
+	const jerseyNumber = helpers.getJerseyNumber(p) || "";
 	const conflictInfo = useJerseyNumberConflictInfo(
 		p.pid,
 		props.tid,
@@ -115,28 +106,32 @@ const JerseyField = (props: JerseyProps) => {
 	);
 
 	return (
-		<div className="col-6 col-sm-3 mb-3">
-			<label className="form-label" htmlFor="customize-player-jersey-number">
-				{copy.customizePlayer.jerseyNumber}
-			</label>
-			<div className="input-group">
-				<input
-					id="customize-player-jersey-number"
-					type="text"
-					className="form-control"
-					onChange={handleChange.bind(null, "root", "jerseyNumber")}
+		<FieldGroup
+			label={copy.customizePlayer.jerseyNumber}
+			hint={
+				conflictInfo ? (
+					<Text tone="alert" as="span">
+						{conflictText(conflictInfo)}
+					</Text>
+				) : undefined
+			}
+		>
+			<Cluster>
+				<TextField
+					label={copy.customizePlayer.jerseyNumber}
+					placeholder={NO_PLACEHOLDER}
 					value={jerseyNumber}
+					onChange={bindValue(handleChange, "root", "jerseyNumber")}
 				/>
 				<RandomJerseyButton {...props} />
-			</div>
-			{conflictInfo ? <JerseyConflict info={conflictInfo} /> : null}
-		</div>
+			</Cluster>
+		</FieldGroup>
 	);
 };
 
 export const PositionJerseyFields = (props: JerseyProps) => (
-	<>
+	<FormGrid columns={2}>
 		<PositionField {...props} />
 		<JerseyField {...props} />
-	</>
+	</FormGrid>
 );

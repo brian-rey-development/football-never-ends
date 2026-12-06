@@ -1,21 +1,22 @@
+import { Cluster, FieldGroup, FormGrid, TextField } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { toWorker } from "../../util/toWorker.ts";
+import { bindValue } from "./bindValue.ts";
 import type { SectionProps } from "./formState.ts";
+import { LockableText } from "./LockableText.tsx";
 import { RandomButton } from "./RandomButton.tsx";
 
+const NO_PLACEHOLDER = "";
+
 const CountryField = ({ p, godMode, handleChange, updateP }: SectionProps) => (
-	<div className="col-6 mb-3">
-		<label className="form-label" htmlFor="customize-player-country">
-			{copy.customizePlayer.country}
-		</label>
-		<div className="input-group">
-			<input
-				id="customize-player-country"
-				type="text"
-				className="form-control"
-				onChange={handleChange.bind(null, "born", "loc")}
+	<FieldGroup label={copy.customizePlayer.country}>
+		<Cluster>
+			<LockableText
+				locked={!godMode}
+				label={copy.customizePlayer.country}
+				placeholder={NO_PLACEHOLDER}
 				value={p.born.loc}
-				disabled={!godMode}
+				onChange={bindValue(handleChange, "born", "loc")}
 			/>
 			<RandomButton
 				disabled={!godMode}
@@ -27,22 +28,18 @@ const CountryField = ({ p, godMode, handleChange, updateP }: SectionProps) => (
 					}));
 				}}
 			/>
-		</div>
-	</div>
+		</Cluster>
+	</FieldGroup>
 );
 
 const CollegeField = ({ p, handleChange, updateP }: SectionProps) => (
-	<div className="col-6 mb-3">
-		<label className="form-label" htmlFor="customize-player-college">
-			{copy.customizePlayer.college}
-		</label>
-		<div className="input-group">
-			<input
-				id="customize-player-college"
-				type="text"
-				className="form-control"
-				onChange={handleChange.bind(null, "root", "college")}
+	<FieldGroup label={copy.customizePlayer.college}>
+		<Cluster>
+			<TextField
+				label={copy.customizePlayer.college}
+				placeholder={NO_PLACEHOLDER}
 				value={p.college}
+				onChange={bindValue(handleChange, "root", "college")}
 			/>
 			<RandomButton
 				onRandom={async () => {
@@ -50,13 +47,13 @@ const CollegeField = ({ p, handleChange, updateP }: SectionProps) => (
 					updateP((prev) => ({ ...prev, college }));
 				}}
 			/>
-		</div>
-	</div>
+		</Cluster>
+	</FieldGroup>
 );
 
 export const OriginFields = (props: SectionProps) => (
-	<>
+	<FormGrid columns={2}>
 		<CountryField {...props} />
 		<CollegeField {...props} />
-	</>
+	</FormGrid>
 );
