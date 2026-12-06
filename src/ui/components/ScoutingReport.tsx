@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PHASE_TEXT } from "../../common/constants.ts";
 import { GRADE_STEP } from "@fne/football";
 import type { Phase } from "../../common/types/phase.ts";
+import { Button, type ButtonVariant } from "@fne/ui";
 import { runAction } from "../util/runAction.ts";
 import { toWorker } from "../util/toWorker.ts";
 
@@ -70,12 +71,14 @@ const useRequest = (pid: number, pending: boolean) => {
 export const ReportButton = ({
 	state,
 	pid,
+	variant,
 	className,
 	short,
 }: {
 	state: RequestState;
 	pid: number;
-	className: string;
+	variant?: ButtonVariant;
+	className?: string;
 	short?: boolean;
 }) => {
 	const { busy, run } = useRequest(pid, state.pending);
@@ -85,14 +88,14 @@ export const ReportButton = ({
 	const blocked = !state.pending && !state.canRequest;
 	const label = reportLabel(state.pending, short);
 	return (
-		<button
-			type="button"
+		<Button
+			variant={variant}
 			className={className}
 			disabled={busy || blocked}
 			title={blocked ? state.blockedReason : undefined}
 			onClick={run}
 		>
 			{label}
-		</button>
+		</Button>
 	);
 };

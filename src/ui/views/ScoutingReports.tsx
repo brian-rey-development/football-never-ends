@@ -1,4 +1,4 @@
-import { copy } from "../copy.ts";
+import { copy, fill } from "../copy.ts";
 import { whereHePlays } from "../../common/whereHePlays.ts";
 import { seasonPhaseFacts } from "../util/seasonPhaseFacts.ts";
 import type { View } from "@fne/contract";
@@ -12,7 +12,8 @@ import {
 	Page,
 	Panel,
 	StatGrid,
-	Ticks,
+	RangeCell,
+	ScaleHead,
 	usePages,
 	type Column,
 	type StatItem,
@@ -27,7 +28,6 @@ import {
 } from "../components/ScoutingReport.tsx";
 import { rangeOf } from "../util/gradeText.ts";
 import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../hooks/useTitleBar.tsx";
 import { helpers } from "../util/helpers.ts";
 import { useLocal } from "../util/local.ts";
 import { RangeTrack } from "../components/domain/RangeTrack.tsx";
@@ -47,9 +47,6 @@ const REPORT_TICKS = [40, 60, 80, 100];
 
 const PRIOR_RANGE = "var(--mark-grey)";
 
-const DISABLED_TEXT =
-	"Scouting reports are off in God Mode, spectator mode and multi team mode.";
-
 const PENDING_STATE = {
 	enabled: true,
 	ownPlayer: false,
@@ -57,13 +54,8 @@ const PENDING_STATE = {
 	canRequest: false,
 };
 
-const ScaleHead = ({ label }: { label: string }) => (
-	<>
-		{label}
-		<span className="ds-head-scale">
-			<Ticks values={REPORT_TICKS} domain={REPORT_DOMAIN} />
-		</span>
-	</>
+const ScaleLabel = ({ label }: { label: string }) => (
+	<ScaleHead label={label} values={REPORT_TICKS} domain={REPORT_DOMAIN} />
 );
 
 const useAbbrevOf = () => {
@@ -79,8 +71,8 @@ const PlayerCell = ({ p, sub }: { p: Pending | Report; sub: string }) => (
 	</>
 );
 
-const playerSub = (p: Pending | Report, abbrev: string) =>
-	`${p.pos}, age ${p.age}, ${abbrev}`;
+const playerSub = (p: Pending | Report, team: string) =>
+	fill(copy.scoutingReports.playerLine, { pos: p.pos, age: p.age, team });
 
 // Reports arrive newest first, so the first one seen for a player is the current read and the rest are history
 const latestPerPlayer = (reports: Report[]): Latest[] => {
@@ -97,9 +89,12 @@ const latestPerPlayer = (reports: Report[]): Latest[] => {
 
 const summaryItems = ({ capacity, pending, reports }: Props): StatItem[] => [
 	{
-		label: copy.player.reports.leftThisWeek,
-		value: `${capacity.remaining} of ${capacity.perWeek}`,
-		note: `${capacity.used} used`,
+		label: copy.scoutingReports.capacityLabel,
+		value: fill(copy.scoutingReports.capacityValue, {
+			remaining: capacity.remaining,
+			perWeek: capacity.perWeek,
+		}),
+		note: fill(copy.scoutingReports.capacityNote, { used: capacity.used }),
 	},
 	{
 		label: copy.scoutingReports.pending,
@@ -124,14 +119,14 @@ const pendingColumns = (
 	},
 	{
 		key: "ovr",
-		label: <ScaleHead label={copy.terms.abilityRange.label} />,
+		label: <ScaleLabel label={copy.terms.abilityRange.label} />,
 		align: "left",
 		cell: (p) =>
 			p.ovrRange ? (
-				<span className="ds-cell-range">
+				<RangeCell>
 					<RangeTrack range={p.ovrRange} domain={REPORT_DOMAIN} />
 					{rangeOf(p.ovrRange)}
-				</span>
+				</RangeCell>
 			) : (
 				rangeOf(p.ovrRange)
 			),
@@ -149,7 +144,7 @@ const pendingColumns = (
 			<ReportButton
 				state={PENDING_STATE}
 				pid={p.pid}
-				className="ds-btn ds-btn-secondary"
+				variant="secondary"
 				short
 			/>
 		),
@@ -165,10 +160,10 @@ const NarrowingCell = ({
 }) =>
 	after ? (
 		<>
-			<span className="ds-cell-range">
+			<RangeCell>
 				<RangeTrack range={after} behind={before} domain={REPORT_DOMAIN} />
 				{rangeOf(after)}
-			</span>
+			</RangeCell>
 			<Text tone="sub">{changeNote(before, after)}</Text>
 		</>
 	) : (
@@ -188,7 +183,7 @@ const deliveredColumns = (
 	},
 	{
 		key: "ovr",
-		label: <ScaleHead label={copy.terms.ability.label} />,
+		label: <ScaleLabel label={copy.terms.ability.label} />,
 		align: "left",
 		cell: ({ report }) => (
 			<NarrowingCell
@@ -199,7 +194,7 @@ const deliveredColumns = (
 	},
 	{
 		key: "pot",
-		label: <ScaleHead label={copy.terms.potential.label} />,
+		label: <ScaleLabel label={copy.terms.potential.label} />,
 		align: "left",
 		cell: ({ report }) => (
 			<NarrowingCell
@@ -243,7 +238,7 @@ const PendingPanel = ({ pending }: { pending: Pending[] }) => {
 				columns={pendingColumns(abbrevOf)}
 				rows={shown}
 				rowKey={(p) => p.pid}
-				empty="No pending reports"
+				empty={copy.scoutingReports.noPending}
 			/>
 			{pager}
 		</Panel>
@@ -263,7 +258,7 @@ const DeliveredPanel = ({ reports }: { reports: Report[] }) => {
 				columns={deliveredColumns(abbrevOf)}
 				rows={shown}
 				rowKey={({ report }) => report.pid}
-				empty="No delivered reports"
+				empty={copy.scoutingReports.noDelivered}
 			/>
 			{pager}
 		</Panel>
@@ -272,11 +267,10 @@ const DeliveredPanel = ({ reports }: { reports: Report[] }) => {
 
 // The scouting department's desk: how much capacity is left this week, what is on order, and how far each report narrowed a player's ranges
 const ScoutingReports = (props: Props) => {
-	useTitleBar({ title: copy.scoutingReports.pageTitle, hideBar: true });
 	if (!props.enabled) {
 		return (
 			<Page>
-				<EmptyState>{DISABLED_TEXT}</EmptyState>
+				<EmptyState>{copy.scoutingReports.disabled}</EmptyState>
 			</Page>
 		);
 	}
