@@ -1,8 +1,11 @@
-import clsx from "clsx";
 import { useRef } from "react";
-import { OverlayTrigger, Tooltip } from "react-bootstrap";
+import { Tooltip } from "@fne/ui";
 import { DEFAULT_TEAM_COLORS } from "../../common/constants.ts";
 import { onEnterOrSpace } from "../util/onEnterOrSpace.ts";
+
+const RETIRED_BORDER = "4px double #ffc107";
+const JERSEY_WIDTH = 55;
+const JERSEY_HEIGHT = 50;
 
 const getValidTeamColors = (t?: { colors: unknown }) => {
 	const colors: [string, string, string] = [...DEFAULT_TEAM_COLORS];
@@ -41,10 +44,8 @@ export const JerseyNumber = ({
 }) => {
 	const colors = getValidTeamColors(t);
 
-	let id = `${number}-${start}-${end}`;
 	let text = "";
 	if (t) {
-		id += `-${t.region}-${t.name}`;
 		text = `${t.region} ${t.name}, `;
 	}
 
@@ -60,9 +61,7 @@ export const JerseyNumber = ({
 		text += ` (${extraText})`;
 	}
 
-	const border = retired
-		? "4px double var(--bs-yellow)"
-		: `2px solid ${colors[2]}`;
+	const border = retired ? RETIRED_BORDER : `2px solid ${colors[2]}`;
 
 	let fontSize = 32;
 	const numDigits = number.length;
@@ -74,33 +73,32 @@ export const JerseyNumber = ({
 		fontSize = 17;
 	}
 
-	// On mobile, we show the jersey number popover on click, because there is no way to hover like on desktop. This means any onClick action (like toggling retirement) should happen only on subsequent clicks, while it's already open from the first click. That gets handled with onToggle, which fires before it opens, and gives us a chance to set preventNextClick.
+	// On mobile, we show the tooltip on tap, because there is no way to hover like on desktop. This means any onClick action (like toggling retirement) should happen only on subsequent taps, while it's already open from the first tap. That gets handled with onShow, which fires before the click that follows the tap, and gives us a chance to set preventNextClick.
 	const preventNextClick = useRef(false);
 
 	return (
-		<OverlayTrigger
-			onToggle={
+		<Tooltip
+			tip={text}
+			onShow={
 				window.mobile
 					? () => {
 							preventNextClick.current = true;
 						}
 					: undefined
 			}
-			overlay={<Tooltip id={id}>{text}</Tooltip>}
-			placement="bottom"
 		>
 			<div
-				className={clsx(
-					"d-flex align-items-center justify-content-center",
-					className,
-					onClick ? "cursor-pointer" : undefined,
-				)}
+				className={className}
 				style={{
-					width: 55,
-					height: 50,
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "center",
+					width: JERSEY_WIDTH,
+					height: JERSEY_HEIGHT,
 					border,
 					backgroundColor: colors[0],
 					color: colors[1],
+					cursor: onClick ? "pointer" : undefined,
 					fontSize,
 				}}
 				role={onClick ? "button" : undefined}
@@ -120,6 +118,6 @@ export const JerseyNumber = ({
 			>
 				{number}
 			</div>
-		</OverlayTrigger>
+		</Tooltip>
 	);
 };
