@@ -18,6 +18,7 @@ import {
 	drawAirYards,
 } from "../passModel.ts";
 import { resolvePass } from "../passOutcome.ts";
+import { drawSackYards } from "../specialTeamsModel.ts";
 import { passStateWindowMinutes } from "../passState.ts";
 import { passStateEffect } from "../passStateEffect.ts";
 import { personnelOf } from "../personnel.ts";
@@ -60,6 +61,9 @@ export type PassHost = Pick<
 		| "probScramble"
 	>;
 
+// The clock runs on after a sack, so nflverse cannot time one and these stay the original's
+export const SACK_SECONDS = { min: 3, max: 8 } as const;
+
 // Track skAlw only if this is a DL/LB sack
 const pickSackBlocker = (
 	sim: PassHost,
@@ -92,8 +96,7 @@ const doSack = (
 	const { d } = sim.currentPlay.state.initial;
 
 	const p = pickPlayer(sim, d, "passRushing", undefined, 5);
-	const ydsRaw = randIntWith(sim.rng, -1, -12);
-	const yds = sim.currentPlay.boundedYds(ydsRaw);
+	const yds = sim.currentPlay.boundedYds(drawSackYards(sim.rng));
 
 	const ol = pickSackBlocker(sim, d, p, pbw);
 
@@ -121,7 +124,7 @@ const doSack = (
 		yds,
 	});
 
-	return randIntWith(sim.rng, 3, 8);
+	return randIntWith(sim.rng, SACK_SECONDS.min, SACK_SECONDS.max);
 };
 
 export const passProtection = (sim: PassHost) => {
@@ -243,7 +246,6 @@ export const probScramble = (sim: PassHost, qb?: PlayerGameSim) => {
 
 const TARGET_BY_CATCHING = 0.2;
 const DEFENDER_CREDITED_ON_INCOMPLETE = 0.28;
-const SACK_RAW_YDS = { max: -1, min: -10 } as const;
 
 type PassBlocks = ReturnType<typeof drawBlocks>;
 
@@ -287,10 +289,8 @@ const pressureOutcome = (
 		sim.rng() < DROPBACK_FUMBLE_CHANCE &&
 		sim.rng() < sim.rules.probFumble(qb)
 	) {
-		const yds = sim.currentPlay.boundedYds(
-			randIntWith(sim.rng, SACK_RAW_YDS.max, SACK_RAW_YDS.min),
-		);
-		return dt + doFumble(sim, qb, yds);
+		const yds = sim.currentPlay.boundedYds(drawSackYards(sim.rng));
+		return dt + doFumble(sim, qb, yds, "dropback");
 	}
 	if (sim.rng() < sim.rules.probSack(qb)) {
 		return doSack(sim, qb, pbw);
@@ -410,7 +410,7 @@ const completePass = (
 			totalRecTD: undefined,
 			...event,
 		});
-		return dt + doFumble(sim, target, 0);
+		return dt + doFumble(sim, target, 0, "catch");
 	}
 	if (td) {
 		sim.currentPlay.addEvent({ type: "pssTD", qb, target });

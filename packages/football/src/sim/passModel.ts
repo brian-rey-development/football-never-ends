@@ -224,6 +224,10 @@ const receiverSkill = (receiver: { speed: number; rushing: number }) =>
 		(rating(receiver.rushing, NEUTRAL.receiverRushing) -
 			NEUTRAL.receiverRushing);
 
+// A runner in the open field, a receiver after the catch or a returner, gains more the faster and better a runner he is
+export const openFieldShift = (runner: { speed: number; rushing: number }) =>
+	YAC_SHIFT * receiverSkill(runner);
+
 export const yacTable = (airYds: number) =>
 	YARDAGE_FIT.pass.yac[yacClass(airYds)]!;
 
@@ -239,7 +243,7 @@ export const drawYardsAfterCatch = (
 			table.quantiles,
 			shiftQuantile(
 				rand(),
-				stateShift + YAC_BASELINE_SHIFT + YAC_SHIFT * receiverSkill(receiver),
+				stateShift + YAC_BASELINE_SHIFT + openFieldShift(receiver),
 			),
 		),
 	);
@@ -254,8 +258,7 @@ const drawGoalLineCatch = (
 	stateShift: number,
 ) => {
 	const table = YARDAGE_FIT.pass.goalPassYards[goal]!;
-	const shift =
-		stateShift + YAC_BASELINE_SHIFT + YAC_SHIFT * receiverSkill(receiver);
+	const shift = stateShift + YAC_BASELINE_SHIFT + openFieldShift(receiver);
 	const total = Math.round(
 		sampleQuantile(table.quantiles, shiftQuantile(rand(), shift)),
 	);

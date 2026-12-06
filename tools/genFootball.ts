@@ -34,6 +34,7 @@ const GENERATORS: readonly Generator[] = [
 		output: "fourthDownRates.ts",
 	},
 	{ script: `${CALIBRATION_DIR}/build-clock-fit.ts`, output: "clockFit.ts" },
+	{ script: `${CALIBRATION_DIR}/build-play-fit.ts`, output: "playFit.ts" },
 	{
 		script: `${CALIBRATION_DIR}/build-match-model.ts`,
 		output: "matchModel.ts",

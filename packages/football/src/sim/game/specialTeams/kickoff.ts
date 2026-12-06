@@ -1,4 +1,12 @@
-import { randIntWith, truncGaussWith } from "@fne/kernel";
+import {
+	drawKickoffLanding,
+	drawKickoffReturnSeconds,
+	drawOnsideLanding,
+	drawOnsideSeconds,
+	drawReturnYards,
+	KICKOFF_TOUCHBACK_RATE,
+	ONSIDE_RECOVERY_RATE,
+} from "../../specialTeamsModel.ts";
 import { boundedYdsBallCarrier } from "../goDown.ts";
 import type { GameSimHost, RulesHost } from "../host.ts";
 import { getTopPlayerOnField, pickPlayer } from "../lineup.ts";
@@ -70,14 +78,12 @@ export const probOnside = (sim: KickoffHost) => {
 
 type Kicker = ReturnType<typeof getTopPlayerOnField>;
 
-const RETURN_YARDS_PER_SECOND = 8;
-const ONSIDE_RECOVERY = 0.1;
-const ONSIDE_LONG_RETURN = 0.003;
-const WEAK_LEG = 0.7;
-const WEAK_LEG_MAX_PENALTY = 30;
-const TOUCHBACK_KICK_TO = -10;
-const TOUCHBACK_TAKEN = 0.8;
-const BREAKAWAY_SCALE = 0.025;
+export const WEAK_LEG = 0.7;
+export const WEAK_LEG_MAX_PENALTY = 30;
+// A free kick after a safety comes from the kicking team's 20, 15 yards behind a kickoff
+const FREE_KICK_YARDS_BEHIND = 15;
+// nflverse logs a touchback as a kick to the goal line
+const TOUCHBACK_KICK_TO = 0;
 
 const tackleOrScore = (sim: KickoffHost, p: Kicker, td: boolean) => {
 	if (td) {
@@ -94,14 +100,12 @@ const onsideRecoveryYds = (sim: KickoffHost) => {
 		subtype: "kickoff",
 		yds: 0,
 	});
-	const rawLength =
-		sim.rng() < ONSIDE_LONG_RETURN ? 100 : randIntWith(sim.rng, 0, 5);
-	return boundedYdsBallCarrier(sim, rawLength);
+	return boundedYdsBallCarrier(sim, drawReturnYards("onside", sim.rng));
 };
 
 const onsideKick = (sim: KickoffHost, kicker: Kicker) => {
-	let dt = randIntWith(sim.rng, 2, 5);
-	const kickTo = randIntWith(sim.rng, 40, 55);
+	const dt = drawOnsideSeconds(sim.rng);
+	const kickTo = drawOnsideLanding(sim.rng);
 	sim.currentPlay.addEvent({ type: "onsideKick", p: kicker, kickTo });
 	sim.playByPlay.logEvent({
 		type: "onsideKick",
@@ -110,15 +114,11 @@ const onsideKick = (sim: KickoffHost, kicker: Kicker) => {
 		t: sim.field.o,
 	});
 	const success =
-		sim.rng() < ONSIDE_RECOVERY * sim.settings.onsideRecoveryFactor;
+		sim.rng() < ONSIDE_RECOVERY_RATE * sim.settings.onsideRecoveryFactor;
 	const p = success
 		? pickPlayer(sim, sim.field.o)
 		: pickPlayer(sim, sim.field.d);
-	let yds = 0;
-	if (!success) {
-		yds = onsideRecoveryYds(sim);
-		dt += Math.abs(yds) / RETURN_YARDS_PER_SECOND;
-	}
+	const yds = success ? 0 : onsideRecoveryYds(sim);
 	const { td } = sim.currentPlay.addEvent({
 		type: "onsideKickRecovery",
 		success,
@@ -138,46 +138,38 @@ const onsideKick = (sim: KickoffHost, kicker: Kicker) => {
 	return dt;
 };
 
-// The deepest the short end of the range may be: 25 gives -15, 35 gives -5, then 2 more for every 5, up to 10
-const touchbackFloor = (scrimmageTouchbackKickoff: number) => {
-	const floor =
-		scrimmageTouchbackKickoff < 35
-			? -15 + (scrimmageTouchbackKickoff - 25)
-			: -5 + ((scrimmageTouchbackKickoff - 35) * 2) / 5;
-	return Math.min(Math.round(floor), 10);
+const weakLegYards = (kicker: Kicker) => {
+	const power = kicker.compositeRating.kickingPower;
+	return power < WEAK_LEG
+		? Math.round(WEAK_LEG_MAX_PENALTY * (WEAK_LEG - power))
+		: 0;
 };
 
-// A weak leg costs up to 30 yards, and a later touchback spot makes a touchback less worth kicking for
-const kickToRange = (sim: KickoffHost, kicker: Kicker): [number, number] => {
-	const power = kicker.compositeRating.kickingPower;
-	const adjust =
-		power < WEAK_LEG
-			? Math.round(WEAK_LEG_MAX_PENALTY * (WEAK_LEG - power))
-			: 0;
+// A weak leg lands the kick shorter, and only a kickoff, not a free kick from the 20, is kicked through the end zone at the NFL rate
+const drawDeepKick = (sim: KickoffHost, kicker: Kicker) => {
+	const short = weakLegYards(kicker);
 	if (sim.awaitingAfterSafety) {
-		return [15 + adjust, 35 + adjust];
+		const kickTo = drawKickoffLanding(sim.rng) + FREE_KICK_YARDS_BEHIND;
+		return { kickTo: kickTo + short, touchback: false };
 	}
-	const range: [number, number] = [-15 + adjust, 5 + adjust];
-	const touchbackSpot = sim.settings.scrimmageTouchbackKickoff;
-	const floor = touchbackSpot > 25 ? touchbackFloor(touchbackSpot) : -Infinity;
-	const shift = floor > range[0] ? floor - range[0] : 0;
-	return [range[0] + shift, range[1] + shift];
+	if (sim.rng() < KICKOFF_TOUCHBACK_RATE) {
+		return { kickTo: TOUCHBACK_KICK_TO, touchback: true };
+	}
+	return { kickTo: drawKickoffLanding(sim.rng) + short, touchback: false };
 };
 
 // The returner always gets out of the end zone, or it would have been a touchback
 const returnLengthOf = (sim: KickoffHost, returner: Kicker, kickTo: number) => {
-	const meanYds = 15 + 10 * returner.compositeRating.rushing;
-	let ydsRaw = Math.round(truncGaussWith(sim.rng, meanYds, 5, -10, 109));
-	if (sim.rng() < returner.compositeRating.speed ** 3 * BREAKAWAY_SCALE) {
-		ydsRaw += randIntWith(sim.rng, 0, 109);
-	}
-	const returnLength = boundedYdsBallCarrier(sim, ydsRaw);
+	const returnLength = boundedYdsBallCarrier(
+		sim,
+		drawReturnYards("kickoff", sim.rng, returner.compositeRating),
+	);
 	return kickTo + returnLength < 1 ? 1 - kickTo : returnLength;
 };
 
 const kickReturn = (sim: KickoffHost, returner: Kicker, kickTo: number) => {
 	const returnLength = returnLengthOf(sim, returner, kickTo);
-	const dt = Math.abs(returnLength) / RETURN_YARDS_PER_SECOND;
+	const dt = drawKickoffReturnSeconds(returnLength, sim.rng);
 	sim.rules.checkPenalties("kickoffReturn", {
 		ballCarrier: returner,
 		playYds: returnLength,
@@ -203,11 +195,8 @@ const kickReturn = (sim: KickoffHost, returner: Kicker, kickTo: number) => {
 };
 
 const deepKick = (sim: KickoffHost, kicker: Kicker) => {
-	const range = kickToRange(sim, kicker);
 	const kickReturner = getTopPlayerOnField(sim, sim.field.d, "KR");
-	const kickTo = randIntWith(sim.rng, ...range);
-	const touchback =
-		kickTo <= TOUCHBACK_KICK_TO || (kickTo < 0 && sim.rng() < TOUCHBACK_TAKEN);
+	const { kickTo, touchback } = drawDeepKick(sim, kicker);
 	sim.currentPlay.addEvent({ type: "k", p: kicker, kickTo });
 	sim.playByPlay.logEvent({
 		type: "kickoff",

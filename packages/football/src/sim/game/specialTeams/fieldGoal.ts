@@ -1,4 +1,5 @@
-import { randIntWith, clamp } from "@fne/kernel";
+import { clamp } from "@fne/kernel";
+import { drawFieldGoalSeconds } from "../../specialTeamsModel.ts";
 import type { TeamNum } from "../../../playByPlay.ts";
 import type { PlayerGameSim } from "../../types.ts";
 import type { GameSimHost, RulesHost } from "../host.ts";
@@ -136,7 +137,7 @@ export const doFieldGoal = (
 	}
 
 	const made = sim.rng() < sim.rules.probMadeFieldGoal(kicker);
-	const dt = extraPoint ? 0 : randIntWith(sim.rng, 4, 6);
+	const dt = extraPoint ? 0 : drawFieldGoalSeconds(sim.rng);
 	if (!extraPoint) {
 		sim.rules.checkPenalties("fieldGoal");
 	}

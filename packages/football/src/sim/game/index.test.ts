@@ -1,9 +1,5 @@
 import { DESPERATION_PASS_SHARES } from "../../generated/clockFit.ts";
-import {
-	SCRAMBLE_MAX_BREAKAWAY_EXTRA,
-	SCRAMBLE_MAX_YARDS,
-	SCRAMBLE_MIN_YARDS,
-} from "../dropbackRates.ts";
+import { PLAY_FIT } from "../../generated/playFit.ts";
 import { KNEEL_TIMEOUT_LEAD_LIMIT } from "../kneelRules.ts";
 import { MAX_INT_PROB, MAX_SACK_PROB, NO_STATE_EFFECT } from "../passModel.ts";
 import {
@@ -801,13 +797,13 @@ describe("seeded snaps near the goal lines", () => {
 		assert.strictEqual(boundedYdsBallCarrier(own, -40), -5);
 	});
 
-	test("scramble yards stay in the formula's bounds", () => {
+	test("scramble yards stay inside the NFL table", () => {
 		const game = setUp(60);
-		const runner = game.team[0].depth.QB[0]!;
+		const { quantiles } = PLAY_FIT.scrambleYards;
 		for (let i = 0; i < SNAPS; i += 1) {
-			const yds = scrambleYdsRaw(game, runner);
-			assert.isAtLeast(yds, SCRAMBLE_MIN_YARDS);
-			assert.isAtMost(yds, SCRAMBLE_MAX_YARDS + SCRAMBLE_MAX_BREAKAWAY_EXTRA);
+			const yds = scrambleYdsRaw(game);
+			assert.isAtLeast(yds, Math.floor(quantiles[0]));
+			assert.isAtMost(yds, Math.ceil(quantiles.at(-1)!));
 		}
 	});
 });
