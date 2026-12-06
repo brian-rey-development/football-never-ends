@@ -123,6 +123,7 @@ type Signing = ReturnType<typeof useSigning>;
 const SignRookies = ({ signing }: { signing: Signing }) => (
 	<Button
 		disabled={isOverHardCap(signing.rookies, signing.rules.space, signing.hard)}
+		reason={copy.negotiationList.unavailable.overHardCap}
 		onClick={() =>
 			void signAll(
 				signing.rookies,
@@ -143,6 +144,11 @@ const SignWilling = ({ signing }: { signing: Signing }) => {
 		<Button
 			variant="primary"
 			disabled={willing.length === 0 || over}
+			reason={
+				willing.length === 0
+					? copy.negotiationList.unavailable.noneWilling
+					: copy.negotiationList.unavailable.overHardCap
+			}
 			onClick={() =>
 				void signAll(
 					willing,

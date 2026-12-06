@@ -87,13 +87,26 @@ export const FooterButtons = ({
 				disabled={modalOpen}
 				items={resetItems(resetClear, resetDefault)}
 			/>
-			<Button disabled={modalOpen} onClick={onRandomize}>
+			<Button
+				disabled={modalOpen}
+				reason={copy.customizeTeams.unavailable.modalOpen}
+				onClick={onRandomize}
+			>
 				{copy.customizeTeams.randomize}
 			</Button>
-			<Button disabled={modalOpen} onClick={onCancel}>
+			<Button
+				disabled={modalOpen}
+				reason={copy.customizeTeams.unavailable.modalOpen}
+				onClick={onCancel}
+			>
 				{copy.buttons.cancel}
 			</Button>
-			<Button variant="primary" type="submit" disabled={modalOpen}>
+			<Button
+				variant="primary"
+				type="submit"
+				disabled={modalOpen}
+				reason={copy.customizeTeams.unavailable.modalOpen}
+			>
 				{copy.customizeTeams.saveTeams}
 			</Button>
 		</SaveBar>

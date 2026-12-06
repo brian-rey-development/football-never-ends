@@ -327,8 +327,13 @@ const SaveButton = ({
 }) => (
 	<Button
 		variant="primary"
-		title={simming ? copy.teamFinances.budget.stopSim : undefined}
-		disabled={simming || budget.saving || !budget.dirty}
+		busy={budget.saving}
+		disabled={simming || !budget.dirty}
+		reason={
+			simming
+				? copy.teamFinances.budget.stopSim
+				: copy.teamFinances.unavailable.noChanges
+		}
 		onClick={() => void budget.save()}
 	>
 		{budget.dirty

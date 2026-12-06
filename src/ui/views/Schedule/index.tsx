@@ -74,7 +74,7 @@ const ActionButton = ({
 	return (
 		<Button
 			variant="primary"
-			disabled={gameSimInProgress}
+			busy={gameSimInProgress}
 			onClick={() =>
 				toWorker("actions", watch ? "liveGame" : "simToGame", game.gid)
 			}

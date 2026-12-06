@@ -78,7 +78,7 @@ const TeamSlot = ({
 const SimButton = ({ state }: { state: ExhibitionState }) => (
 	<Button
 		variant="primary"
-		disabled={state.loadingTeams || state.simmingGame}
+		busy={state.loadingTeams || state.simmingGame}
 		onClick={() => void state.simulate()}
 	>
 		{state.simmingGame ? copy.exhibition.simming : copy.exhibition.simGame}

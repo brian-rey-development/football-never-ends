@@ -15,7 +15,9 @@ export const RandomizeContracts = ({ godMode }: { godMode: boolean }) => {
 				<div>
 					<Button
 						variant="danger"
-						disabled={busy || !godMode}
+						busy={busy}
+						disabled={!godMode}
+						reason={copy.terms.unavailable.godMode}
 						onClick={() =>
 							run(async () => {
 								await toWorker("main", "randomizeContracts", undefined);

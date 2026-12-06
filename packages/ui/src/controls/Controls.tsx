@@ -11,6 +11,11 @@ import {
 	type SelectHTMLAttributes,
 } from "react";
 import { Icon, type IconName } from "../text/Icon.tsx";
+import {
+	BusyButton,
+	UnavailableButton,
+	type Availability,
+} from "./Unavailable.tsx";
 
 export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger";
 
@@ -21,32 +26,40 @@ const VARIANT_CLASS: Record<ButtonVariant, string> = {
 	danger: "ds-btn-danger",
 };
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-	variant?: ButtonVariant;
-	// Fills the width of its container, for the one request a panel is built around
-	block?: boolean;
-	ref?: Ref<HTMLButtonElement>;
-};
+type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled"> &
+	Availability & {
+		variant?: ButtonVariant;
+		// Fills the width of its container, for the one request a panel is built around
+		block?: boolean;
+		ref?: Ref<HTMLButtonElement>;
+	};
 
-// Starts an action. The label is a domain verb; one primary button per view at most
-export const Button = ({
-	variant = "secondary",
-	block,
-	className,
-	type = "button",
-	...rest
-}: ButtonProps) => (
-	<button
-		type={type}
-		className={clsx(
-			"ds-btn",
-			VARIANT_CLASS[variant],
-			block && "ds-btn-block",
-			className,
-		)}
-		{...rest}
-	/>
-);
+// Starts an action. The label is a domain verb; one primary button per view at most. A button that cannot run says why, through disabled and its reason, and one that is running says so through busy
+export const Button = (props: ButtonProps) => {
+	const { variant, block, className, reason, disabled, busy, ...native } =
+		props;
+	const type = native.type ?? "button";
+	const cls = clsx(
+		"ds-btn",
+		VARIANT_CLASS[variant ?? "secondary"],
+		block && "ds-btn-block",
+		className,
+	);
+	if (busy) {
+		return <BusyButton {...native} type={type} className={cls} />;
+	}
+	if (disabled && reason !== undefined) {
+		return (
+			<UnavailableButton
+				{...native}
+				type={type}
+				className={cls}
+				reason={reason}
+			/>
+		);
+	}
+	return <button {...native} type={type} className={cls} />;
+};
 
 // An action that is only a glyph, such as watching a player in a sheet's bar. The label is the accessible name and the hover text, so the glyph never carries the meaning alone
 type IconButtonProps = Omit<

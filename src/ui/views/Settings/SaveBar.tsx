@@ -8,7 +8,9 @@ type ModelProps = { page: SettingsPageModel };
 const DiscardButton = ({ page }: ModelProps) => (
 	<Button
 		variant="quiet"
-		disabled={page.view.unsaved === 0 || page.submitting}
+		busy={page.submitting}
+		disabled={page.view.unsaved === 0}
+		reason={copy.settings.unavailable.noChangesToDiscard}
 		onClick={page.draft.discard}
 	>
 		{copy.settings.discard}
@@ -17,7 +19,7 @@ const DiscardButton = ({ page }: ModelProps) => (
 
 const BackButton = ({ page }: ModelProps) =>
 	page.back ? (
-		<Button disabled={page.submitting} onClick={page.back}>
+		<Button busy={page.submitting} onClick={page.back}>
 			{copy.settings.newLeague.back}
 		</Button>
 	) : null;
@@ -27,7 +29,9 @@ const SubmitButton = ({ page }: ModelProps) => (
 	<Button
 		variant="primary"
 		type="submit"
-		disabled={page.submitting || (!page.isNewLeague && page.view.unsaved === 0)}
+		busy={page.submitting}
+		disabled={!page.isNewLeague && page.view.unsaved === 0}
+		reason={copy.terms.unavailable.noChanges}
 	>
 		{page.saveText}
 	</Button>

@@ -34,6 +34,7 @@ export const SkipAhead = ({ godMode }: { godMode: boolean }) => (
 						key={label}
 						variant="danger"
 						disabled={!godMode}
+						reason={copy.terms.unavailable.godMode}
 						onClick={() => {
 							run();
 						}}

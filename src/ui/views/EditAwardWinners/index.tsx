@@ -56,12 +56,7 @@ const EditAwardWinners = (view: View<"editAwardWinners">) => {
 							range={range}
 							onChange={(next) => navigateLeague(["edit_award_winners", next])}
 						/>
-						<Button
-							type="submit"
-							form={formId}
-							variant="primary"
-							disabled={saving}
-						>
+						<Button type="submit" form={formId} variant="primary" busy={saving}>
 							{saving ? COPY.saving : COPY.save}
 						</Button>
 					</>

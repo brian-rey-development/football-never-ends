@@ -120,6 +120,7 @@ const CustomMoodItemsForm = ({
 							title={copy.buttons.delete}
 							aria-label={copy.buttons.delete}
 							disabled={!godMode}
+							reason={copy.terms.unavailable.godMode}
 						>
 							<Icon name="trash" />
 						</Button>
@@ -132,6 +133,7 @@ const CustomMoodItemsForm = ({
 						handleCustomMoodItemsChange(-1, "add");
 					}}
 					disabled={!godMode}
+					reason={copy.terms.unavailable.godMode}
 				>
 					{copy.customizePlayer.add}
 				</Button>

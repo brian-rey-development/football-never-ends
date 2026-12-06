@@ -41,12 +41,12 @@ export const RegenerateScheduleModal = ({
 			label={copy.dialogLabels.regenerateSchedule}
 			footer={
 				<>
-					<Button disabled={regeneratingSchedule} onClick={onCancel}>
+					<Button busy={regeneratingSchedule} onClick={onCancel}>
 						{copy.buttons.cancel}
 					</Button>
 					<Button
 						variant="primary"
-						disabled={regeneratingSchedule}
+						busy={regeneratingSchedule}
 						onClick={onSubmit}
 						ref={focusOnMount}
 					>

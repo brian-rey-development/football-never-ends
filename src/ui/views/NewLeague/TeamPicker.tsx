@@ -62,7 +62,7 @@ const RandomTeamButton = ({
 	dispatch,
 }: Pick<TeamPickerProps, "displayedTeams" | "disabled" | "dispatch">) => (
 	<Button
-		disabled={disabled}
+		busy={disabled}
 		onClick={() => {
 			const t = choice(displayedTeams);
 			dispatch({ type: "setTid", tid: t.tid });
@@ -99,7 +99,7 @@ const TeamSelect = ({
 			/>
 		</Select>
 		{canEditTeams ? (
-			<Button disabled={disabled} onClick={() => setCurrentScreen("teams")}>
+			<Button busy={disabled} onClick={() => setCurrentScreen("teams")}>
 				{copy.newLeague.editTeams}
 			</Button>
 		) : null}

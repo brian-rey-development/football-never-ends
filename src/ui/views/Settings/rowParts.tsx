@@ -42,16 +42,21 @@ export const PageFooter = ({
 	onCancel,
 	onSave,
 	saveLabel,
-	disabled,
+	empty = false,
 }: {
 	onCancel: () => void;
 	onSave: (event: SaveEvent) => void;
 	saveLabel: string;
-	disabled?: boolean;
+	empty?: boolean;
 }) => (
 	<DialogFooter>
 		<Button onClick={onCancel}>{copy.buttons.cancel}</Button>
-		<Button variant="primary" onClick={onSave} disabled={disabled}>
+		<Button
+			variant="primary"
+			onClick={onSave}
+			disabled={empty}
+			reason={copy.settings.unavailable.noRows}
+		>
 			{saveLabel}
 		</Button>
 	</DialogFooter>

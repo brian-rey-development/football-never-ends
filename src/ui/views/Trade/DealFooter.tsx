@@ -91,18 +91,24 @@ const Response = ({ gm, state, actions }: FooterProps) =>
 		</Stack>
 	) : null;
 
+const blockedReason = (props: FooterProps) =>
+	props.canAsk
+		? copy.trade.unavailable.emptyDeal
+		: copy.trade.unavailable.closed;
+
 const DealButtons = (props: FooterProps) => (
 	<Cluster gap="sm">
 		<Button
-			disabled={
-				!props.canAsk || props.status.kind === "empty" || props.state.asking
-			}
+			busy={props.state.asking}
+			disabled={!props.canAsk || props.status.kind === "empty"}
+			reason={blockedReason(props)}
 			onClick={props.actions.ask}
 		>
 			{copy.trade.deal.counter}
 		</Button>
 		<Button
-			disabled={props.saveItem.disabled}
+			disabled={props.saveItem.disabled ?? false}
+			reason={copy.trade.unavailable.emptyDeal}
 			onClick={props.saveItem.onSelect}
 		>
 			{props.saveItem.label}
@@ -110,6 +116,11 @@ const DealButtons = (props: FooterProps) => (
 		<Button
 			variant="primary"
 			disabled={!props.canPropose}
+			reason={
+				props.canAsk && props.status.kind !== "empty"
+					? copy.trade.unavailable.dealProblems
+					: blockedReason(props)
+			}
 			onClick={props.actions.propose}
 		>
 			{copy.trade.deal.propose}

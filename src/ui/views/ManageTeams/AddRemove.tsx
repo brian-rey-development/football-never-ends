@@ -49,7 +49,9 @@ const AddRemove = ({ dispatch, phase, saving }: Props) => {
 				actions={
 					<Button
 						variant="primary"
-						disabled={phaseDisabled || saving}
+						busy={saving}
+						disabled={phaseDisabled}
+						reason={copy.manageTeams.unavailable.phase}
 						onClick={addTeam}
 					>
 						{text.addButton}

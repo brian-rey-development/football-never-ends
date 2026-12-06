@@ -57,12 +57,12 @@ const FormToolbar = (props: ToolbarProps) => (
 	<Split>
 		<Cluster>
 			{props.onToggleGodMode ? (
-				<Button disabled={props.submitting} onClick={props.onToggleGodMode}>
+				<Button busy={props.submitting} onClick={props.onToggleGodMode}>
 					{props.godMode ? T.disableGodMode : T.enableGodMode}
 				</Button>
 			) : null}
 			{props.onToggleGodMode && props.onToggleLocked ? (
-				<Button disabled={props.submitting} onClick={props.onToggleLocked}>
+				<Button busy={props.submitting} onClick={props.onToggleLocked}>
 					{props.showLocked ? T.hideGodModeSettings : T.showGodModeSettings}
 				</Button>
 			) : null}
@@ -236,7 +236,7 @@ const SettingsForm = ({
 				<SaveBar status={undefined}>
 					{onBack ? (
 						<Button
-							disabled={submitting}
+							busy={submitting}
 							onClick={() => {
 								void submitWith(onBack, { onlyValidateChanged: true });
 							}}
@@ -245,14 +245,16 @@ const SettingsForm = ({
 						</Button>
 					) : null}
 					{onCancel ? (
-						<Button disabled={submitting} onClick={onCancel}>
+						<Button busy={submitting} onClick={onCancel}>
 							{copy.buttons.cancel}
 						</Button>
 					) : null}
 					<Button
 						variant="primary"
 						type="submit"
-						disabled={submitting || saveDisabled}
+						busy={submitting}
+						disabled={saveDisabled ?? false}
+						reason={copy.settings.unavailable.saveBlocked}
 					>
 						{saveText}
 					</Button>

@@ -98,11 +98,31 @@ const UI_STRINGS = {
 		label: "Pages",
 		previous: "Previous",
 		next: "Next",
-		page: "Page {{page}} of {{pages}}",
-		range: "{{from}} to {{to}} of {{total}}",
+		page: "{{page}} of {{pages}}",
+		range: "{{from}}–{{to}} of {{total}}",
+		atFirst: "Already on the first page",
+		atLast: "Already on the last page",
 	},
 	table: {
 		order: "Order",
+		columns: "Columns",
+		columnsLabel: "Columns shown",
+		check: "Select {{name}}",
+		checkAll: "Select all rows",
+		actions: "Actions",
+	},
+	button: {
+		busy: "In progress",
+	},
+	undo: {
+		undo: "Undo",
+		undone: "{{action}} undone",
+		failed: "Could not undo {{action}}",
+	},
+	metric: {
+		rank: "{{rank}} of {{count}}",
+		vsAverage: "{{diff}} vs. league average",
+		atAverage: "Level with the league average",
 	},
 	tip: {
 		about: "About {{label}}",
@@ -113,6 +133,8 @@ const UI_STRINGS = {
 	scoreStrip: {
 		back: "Earlier games in the strip",
 		forward: "More games",
+		atStart: "No earlier games",
+		atEnd: "No later games",
 	},
 	scatter: {
 		dotMenu: "Actions for {{name}}",

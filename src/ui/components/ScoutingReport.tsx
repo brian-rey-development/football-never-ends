@@ -7,6 +7,7 @@ import type { Phase } from "../../common/types/phase.ts";
 import { Button, type ButtonVariant } from "@fne/ui";
 import { runAction } from "../util/runAction.ts";
 import { toWorker } from "../util/toWorker.ts";
+import { whenBlocked } from "../util/whenBlocked.ts";
 
 export { UNKNOWN_POT_TITLE } from "./ScoutedRange.tsx";
 
@@ -88,8 +89,8 @@ export const ReportButton = ({
 	return (
 		<Button
 			variant={variant}
-			disabled={busy || blocked}
-			title={blocked ? state.blockedReason : undefined}
+			busy={busy}
+			{...whenBlocked(blocked ? state.blockedReason : undefined)}
 			onClick={run}
 		>
 			{label}

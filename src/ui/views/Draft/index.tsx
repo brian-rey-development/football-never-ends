@@ -21,6 +21,7 @@ import { useLocal } from "../../util/local.ts";
 import { markOfInfo, type TeamInfo } from "../../util/teamMark.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import { useAction } from "../../util/useAction.ts";
+import { whenBlocked } from "../../util/whenBlocked.ts";
 import { ALL_POSITIONS } from "../FreeAgents/model.ts";
 import { Positions } from "../FreeAgents/Positions.tsx";
 import { DraftTabs } from "./DraftTabs.tsx";
@@ -61,25 +62,34 @@ type SimProps = {
 const simActions = (onClock: boolean, userRemaining: boolean) => [
 	{
 		label: copy.draft.sim.onePick,
-		disabled: onClock,
+		blocked: onClock ? copy.draft.unavailable.onClock : undefined,
 		act: () => toWorker("playMenu", "onePick", undefined),
 	},
 	{
 		label: copy.draft.sim.toYourNext,
-		disabled: onClock || !userRemaining,
+		blocked: onClock
+			? copy.draft.unavailable.onClock
+			: userRemaining
+				? undefined
+				: copy.draft.unavailable.noPicksLeft,
 		act: () => toWorker("playMenu", "untilYourNextPick", undefined),
 	},
 	{
 		label: copy.draft.sim.toEnd,
-		disabled: false,
+		blocked: undefined,
 		act: () => finishDraft(userRemaining),
 	},
 ];
 
 const SimButtons = ({ onClock, userRemaining, busy, run }: SimProps) => (
 	<Cluster gap="sm">
-		{simActions(onClock, userRemaining).map(({ label, disabled, act }) => (
-			<Button key={label} disabled={disabled || busy} onClick={() => run(act)}>
+		{simActions(onClock, userRemaining).map(({ label, blocked, act }) => (
+			<Button
+				key={label}
+				busy={busy}
+				{...whenBlocked(blocked)}
+				onClick={() => run(act)}
+			>
 				{label}
 			</Button>
 		))}

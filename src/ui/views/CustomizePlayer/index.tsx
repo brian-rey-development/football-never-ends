@@ -152,11 +152,7 @@ const CustomizePlayer = (props: View<"customizePlayer">) => {
 						</GridColumn>
 					</Grid>
 					<Cluster>
-						<Button
-							type="submit"
-							variant="primary"
-							disabled={form.state.saving}
-						>
+						<Button type="submit" variant="primary" busy={form.state.saving}>
 							{title}
 						</Button>
 					</Cluster>

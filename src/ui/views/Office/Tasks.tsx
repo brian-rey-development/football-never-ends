@@ -43,7 +43,7 @@ const AddTask = () => {
 				onChange={setText}
 			/>
 			{text.trim() === "" ? null : (
-				<Button type="submit" disabled={busy}>
+				<Button type="submit" busy={busy}>
 					{copy.office.tasks.add}
 				</Button>
 			)}

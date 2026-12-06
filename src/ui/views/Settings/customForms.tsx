@@ -6,6 +6,7 @@ import RowsEditor from "./RowsEditor.tsx";
 import PlayerBioInfo2 from "./PlayerBioInfo.tsx";
 import { JerseyNumbersEditor } from "./JerseyNumbersEditor.tsx";
 import { GmPortraitSetting } from "./GmPortraitEditor.tsx";
+import { godModeRequiredMessage } from "./godModeMessage.ts";
 
 const T = copy.settings.customForms;
 
@@ -59,10 +60,16 @@ const jerseyNumbersForm: CustomForm = ({
 	);
 };
 
-const gmFaceSeedForm: CustomForm = ({ disabled, handleChangeRaw, state }) => (
+const gmFaceSeedForm: CustomForm = ({
+	disabled,
+	godModeRequired,
+	handleChangeRaw,
+	state,
+}) => (
 	<GmPortraitSetting
 		state={state}
 		disabled={disabled}
+		reason={godModeRequiredMessage(godModeRequired)}
 		onChange={(key, value) => handleChangeRaw(key)(value)}
 	/>
 );

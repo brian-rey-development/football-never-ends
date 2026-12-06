@@ -91,7 +91,7 @@ const DownloadActions = ({ state }: StateProps) => (
 		) : null}
 		<Button
 			variant="primary"
-			disabled={state.running}
+			busy={state.running}
 			onClick={() => void state.download()}
 		>
 			{copy.exportLeague.download}

@@ -51,6 +51,7 @@ const KeyboardShortcuts = ({
 					<Button
 						variant="danger"
 						disabled={Object.keys(edits).length === 0}
+						reason={copy.keyboardShortcuts.unavailable.noEdits}
 						onClick={() => change({})}
 					>
 						{copy.keyboardShortcuts.resetAll}

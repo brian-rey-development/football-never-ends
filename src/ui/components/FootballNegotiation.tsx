@@ -6,6 +6,7 @@ import { copy, fill } from "../copy.ts";
 import { helpers } from "../util/helpers.ts";
 import { showNotification } from "../util/showNotification.ts";
 import { toWorker } from "../util/toWorker.ts";
+import { whenBlocked } from "../util/whenBlocked.ts";
 import {
 	Button,
 	Table,
@@ -74,8 +75,7 @@ const optionColumns = (
 		label: <VisuallyHidden>{copy.negotiation.columns.sign}</VisuallyHidden>,
 		cell: (option) => (
 			<Button
-				disabled={option.disabledReason !== undefined}
-				title={option.disabledReason}
+				{...whenBlocked(option.disabledReason)}
 				onClick={() => void sign(props.p, option, close)}
 			>
 				{copy.negotiation.columns.sign}

@@ -55,6 +55,7 @@ const InjuryButton = ({ p, godMode, updateP }: SectionProps) => {
 					}));
 				}}
 				disabled={!godMode}
+				reason={copy.terms.unavailable.godMode}
 			>
 				{copy.customizePlayer.heal}
 			</Button>
@@ -72,6 +73,7 @@ const InjuryButton = ({ p, godMode, updateP }: SectionProps) => {
 				updateP((prev) => ({ ...prev, injury }));
 			}}
 			disabled={!godMode}
+			reason={copy.terms.unavailable.godMode}
 		>
 			{copy.customizePlayer.injure}
 		</Button>

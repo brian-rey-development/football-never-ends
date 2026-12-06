@@ -39,7 +39,14 @@ const ScheduledEvents = (props: View<"scheduledEvents">) => {
 	const columns = scheduledEventColumns({
 		all: scheduledEvents,
 		// Events not in the future will never be processed, so there's no point in editing them
-		canEdit: (event) => godMode && isFutureScheduledEvent(event, current),
+		editBlock: (event) => {
+			if (!godMode) {
+				return copy.terms.unavailable.godMode;
+			}
+			return isFutureScheduledEvent(event, current)
+				? undefined
+				: copy.scheduledEvents.unavailable.past;
+		},
 		onDelete: (id) => {
 			void state.requestDelete(id);
 		},

@@ -165,7 +165,7 @@ const EditAwardSettings = ({
 						disabled={seasonPhaseInvalid}
 					>
 						<Button
-							disabled={saving}
+							busy={saving}
 							onClick={() => {
 								setRows((prev) => {
 									const existingShortNames = new Set(
@@ -196,7 +196,7 @@ const EditAwardSettings = ({
 							{copy.scheduledEvents.awards.add}
 						</Button>
 						<Button
-							disabled={saving}
+							busy={saving}
 							onClick={() => {
 								setRows(toRows(defaultGameAttributes.awards));
 							}}

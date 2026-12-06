@@ -24,7 +24,6 @@ const AutoSave = ({
 }) => {
 	const { busy, run } = useAction();
 	const [enabled, setEnabled] = useState(autoSave);
-	const disabled = busy || !godMode;
 
 	const change = (next: boolean, discard?: true) =>
 		run(async () => {
@@ -44,21 +43,30 @@ const AutoSave = ({
 				<Status enabled={enabled} />
 				<Cluster>
 					{enabled ? (
-						<Button disabled={disabled} onClick={() => change(false)}>
+						<Button
+							busy={busy}
+							disabled={!godMode}
+							reason={copy.terms.unavailable.godMode}
+							onClick={() => change(false)}
+						>
 							{COPY.disable}
 						</Button>
 					) : (
 						<>
 							<Button
 								variant="primary"
-								disabled={disabled}
+								busy={busy}
+								disabled={!godMode}
+								reason={copy.terms.unavailable.godMode}
 								onClick={() => change(true)}
 							>
 								{COPY.saveAndEnable}
 							</Button>
 							<Button
 								variant="danger"
-								disabled={disabled}
+								busy={busy}
+								disabled={!godMode}
+								reason={copy.terms.unavailable.godMode}
 								onClick={() => change(false, true)}
 							>
 								{COPY.discard}

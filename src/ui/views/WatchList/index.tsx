@@ -248,7 +248,7 @@ const ClearButton = ({ list }: { list: string }) => {
 	return (
 		<Button
 			variant="quiet"
-			disabled={busy}
+			busy={busy}
 			onClick={() => run(() => clearList(target))}
 		>
 			{target === "all"

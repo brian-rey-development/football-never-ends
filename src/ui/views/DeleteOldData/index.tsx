@@ -88,7 +88,7 @@ const DeleteOldData = () => {
 					<div>
 						<Button
 							variant="danger"
-							disabled={state.deleting}
+							busy={state.deleting}
 							onClick={() => void state.submit()}
 						>
 							{state.deleting

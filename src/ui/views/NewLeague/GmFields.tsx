@@ -86,7 +86,7 @@ const NameRow = (props: Props) => (
 		<NameInput field="gmFirstName" props={props} />
 		<NameInput field="gmLastName" props={props} />
 		<Button
-			disabled={props.disabled}
+			busy={props.disabled}
 			onClick={() => {
 				props.onChange({ typed: false });
 				void drawName(props.gm.gmGender, props.onChange);
@@ -129,6 +129,7 @@ const Identity = (props: Props) => (
 			seed={props.gm.gmFaceSeed}
 			sex={props.gm.gmGender}
 			disabled={props.disabled}
+			reason={copy.newLeague.unavailable.loadingFile}
 			onChange={(gmFaceSeed) => props.onChange({ gmFaceSeed })}
 		/>
 		<Grow>

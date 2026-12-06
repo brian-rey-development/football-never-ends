@@ -254,7 +254,7 @@ const PlayerBioInfo2 = ({
 		});
 	};
 
-	const title = disabled ? godModeRequiredMessage(godModeRequired) : undefined;
+	const reason = godModeRequiredMessage(godModeRequired);
 
 	let modal = null;
 	if (infoState && defaults && defaultsState) {
@@ -430,7 +430,7 @@ const PlayerBioInfo2 = ({
 
 	return (
 		<>
-			<Button disabled={disabled} title={title} onClick={handleShow}>
+			<Button disabled={disabled} reason={reason} onClick={handleShow}>
 				{copy.settings.editors.common.customize}
 			</Button>
 

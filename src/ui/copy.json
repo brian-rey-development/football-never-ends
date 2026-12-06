@@ -178,6 +178,13 @@
 		"dismissAll": "Dismiss all notifications"
 	},
 	"terms": {
+		"unavailable": {
+			"godMode": "Turn on God mode to change this",
+			"pickTeam": "Pick a team first",
+			"alreadyFirst": "Already first in the list",
+			"alreadyLast": "Already last in the list",
+			"noChanges": "No changes to save"
+		},
 		"player": {
 			"label": "Player"
 		},
@@ -1426,6 +1433,10 @@
 		}
 	},
 	"dailySchedule": {
+		"unavailable": {
+			"firstWeek": "No earlier week",
+			"lastWeek": "No later week"
+		},
 		"lineTip": "Point spread from team ratings and home field, injuries included",
 		"watch": "Watch",
 		"sim": "Sim",
@@ -1849,6 +1860,9 @@
 		}
 	},
 	"player": {
+		"unavailable": {
+			"unwilling": "Refuses to negotiate with this team"
+		},
 		"tabs": {
 			"overview": "Overview",
 			"scouting": "Scouting",
@@ -2299,6 +2313,9 @@
 		"combined": "Combined"
 	},
 	"comparePlayers": {
+		"unavailable": {
+			"minPlayers": "Compare needs at least two players"
+		},
 		"title": "Compare players",
 		"comparison": "Comparison",
 		"comparisonMeta": "Best in each row in bold",
@@ -2765,6 +2782,10 @@
 		}
 	},
 	"draft": {
+		"unavailable": {
+			"onClock": "Your pick is on the clock",
+			"noPicksLeft": "No picks left for your team"
+		},
 		"seasonDraft": "{{season}} draft",
 		"filteredTeams": "Players from {{abbrevs}} are no longer available to be selected, because those teams have reached the draft limit of {{limit}}.",
 		"via": "Via {{abbrev}}",
@@ -2968,6 +2989,9 @@
 		}
 	},
 	"draftBoard": {
+		"unavailable": {
+			"maxTiers": "Tier limit reached"
+		},
 		"pageTitle": "Draft room",
 		"stageLabel": "Stage",
 		"inCollege": "Prospects still in college",
@@ -3735,6 +3759,10 @@
 		"empty": "No offers the player would accept"
 	},
 	"negotiationList": {
+		"unavailable": {
+			"overHardCap": "Asks exceed cap space under the hard cap",
+			"noneWilling": "No players are willing to sign"
+		},
 		"pageTitle": "Re-sign players",
 		"rookieTitle": "Rookies and re-signs",
 		"context": "Re-signing",
@@ -4129,6 +4157,9 @@
 		"empty": "No saved trades"
 	},
 	"teamFinances": {
+		"unavailable": {
+			"noChanges": "No budget changes to save"
+		},
 		"pageTitle": "Contracts & cap",
 		"tabs": {
 			"label": "Finance pages",
@@ -4280,6 +4311,13 @@
 		}
 	},
 	"trade": {
+		"unavailable": {
+			"closed": "Trades are not allowed right now",
+			"emptyDeal": "Add players or picks to the deal first",
+			"dealProblems": "Resolve the deal problems first",
+			"firstTeam": "Already on the first team",
+			"lastTeam": "Already on the last team"
+		},
 		"pageTitle": "Trade",
 		"header": {
 			"tradeWith": "Trade with",
@@ -4494,6 +4532,9 @@
 		}
 	},
 	"tradingBlock": {
+		"unavailable": {
+			"empty": "Add players or picks to the block first"
+		},
 		"offers": {
 			"title": "Offers",
 			"empty": "No team made an offer"
@@ -5073,11 +5114,31 @@
 			"label": "Pages",
 			"previous": "Previous",
 			"next": "Next",
-			"page": "Page {{page}} of {{pages}}",
-			"range": "{{from}} to {{to}} of {{total}}"
+			"page": "{{page}} of {{pages}}",
+			"range": "{{from}}–{{to}} of {{total}}",
+			"atFirst": "Already on the first page",
+			"atLast": "Already on the last page"
 		},
 		"table": {
-			"order": "Order"
+			"order": "Order",
+			"columns": "Columns",
+			"columnsLabel": "Columns shown",
+			"check": "Select {{name}}",
+			"checkAll": "Select all rows",
+			"actions": "Actions"
+		},
+		"button": {
+			"busy": "In progress"
+		},
+		"undo": {
+			"undo": "Undo",
+			"undone": "{{action}} undone",
+			"failed": "Could not undo {{action}}"
+		},
+		"metric": {
+			"rank": "{{rank}} of {{count}}",
+			"vsAverage": "{{diff}} vs. league average",
+			"atAverage": "Level with the league average"
 		},
 		"tip": {
 			"about": "About {{label}}"
@@ -5087,7 +5148,9 @@
 		},
 		"scoreStrip": {
 			"back": "Earlier games in the strip",
-			"forward": "More games"
+			"forward": "More games",
+			"atStart": "No earlier games",
+			"atEnd": "No later games"
 		}
 	},
 	"viz": {
@@ -5251,6 +5314,12 @@
 		}
 	},
 	"settings": {
+		"unavailable": {
+			"invalidRange": "Enter a valid number range",
+			"noRows": "Add at least one row first",
+			"noChangesToDiscard": "No changes to discard",
+			"saveBlocked": "Resolve the form errors first"
+		},
 		"items": {
 			"randomization": {
 				"name": "Randomization",
@@ -6940,6 +7009,11 @@
 		}
 	},
 	"meetings": {
+		"unavailable": {
+			"noTopic": "Pick a topic first",
+			"topicClosed": "This topic is closed for now",
+			"incomplete": "Finish the meeting details first"
+		},
 		"meetWith": {
 			"owner": "Meet with owner",
 			"coach": "Meet with head coach",
@@ -7635,6 +7709,10 @@
 		"stat:fgoe": "Field Goals Over Expected, made minus expected in tracked games"
 	},
 	"scheduledEvents": {
+		"unavailable": {
+			"incomplete": "Complete the event details first",
+			"past": "Only events still ahead can be edited"
+		},
 		"pageTitle": "Scheduled events",
 		"panelTitle": "Events",
 		"columns": {
@@ -7750,6 +7828,9 @@
 		"detail": "Changes queued to happen at a set season and phase"
 	},
 	"exhibition": {
+		"unavailable": {
+			"noLeague": "Pick a league first"
+		},
 		"pageTitle": "Exhibition game",
 		"ovr": "Ovr",
 		"loading": "Loading...",
@@ -7780,6 +7861,9 @@
 		"createNewLeague": "create a new league"
 	},
 	"keyboardShortcuts": {
+		"unavailable": {
+			"noEdits": "No custom shortcuts to reset"
+		},
 		"pageTitle": "Keyboard shortcuts",
 		"pressKeys": "Press the desired key combination and then press ENTER",
 		"clear": "Clear shortcut",
@@ -8160,10 +8244,7 @@
 		"watchList": "Watch list"
 	},
 	"undoNotification": {
-		"defaultAction": "action",
-		"undone": "{{action}} undone",
-		"failed": "Failed to undo {{action}}",
-		"undo": "Undo"
+		"defaultAction": "action"
 	},
 	"watchBlock": {
 		"cycle": "Cycle watch list",
@@ -8373,7 +8454,8 @@
 		"charts": "Charts",
 		"patterns": "Patterns",
 		"editorial": "Editorial",
-		"screen": "Screen"
+		"screen": "Screen",
+		"archetypes": "Archetypes"
 	},
 	"designEditorial": {
 		"injury": "Injury report",
@@ -9057,6 +9139,9 @@
 		"save": "Save award winners"
 	},
 	"awardSettings": {
+		"unavailable": {
+			"noneSelected": "No awards selected"
+		},
 		"importModal": {
 			"title": "Import award settings",
 			"import": "Import",
@@ -9354,6 +9439,9 @@
 		"proceed": "Proceed to the expansion draft"
 	},
 	"newLeague": {
+		"unavailable": {
+			"loadingFile": "League file is still loading"
+		},
 		"importTitle": "Import league",
 		"newTitle": "New league",
 		"randomTitle": "New random players league",
@@ -9407,6 +9495,9 @@
 		"hidePreview": "Hide preview"
 	},
 	"manageTeams": {
+		"unavailable": {
+			"phase": "Teams can only be added in the preseason, after the draft, in re-signing or in free agency"
+		},
 		"title": "Manage teams",
 		"nextSeasonWarning": "Because the regular season is already over, changes will not be fully applied until next season.",
 		"duplicateOne": "{{count}} teams have the same abbrev {{abbrev}} which can cause problems in the UI.",
@@ -9459,6 +9550,9 @@
 		"usesTitle": "Uses"
 	},
 	"manageConfs": {
+		"unavailable": {
+			"empty": "Add at least one conference and division"
+		},
 		"title": "Conferences and divisions",
 		"editTeam": "Edit team",
 		"saveTeam": "Save team",
@@ -9468,6 +9562,10 @@
 		"save": "Save conferences"
 	},
 	"customizeTeams": {
+		"unavailable": {
+			"lastOne": "The last one cannot be deleted",
+			"modalOpen": "Close the team editor first"
+		},
 		"topPlayer": "{{name}} - {{ovr}} ovr, {{pot}} pot",
 		"addTeam": "Add team",
 		"addDivision": "Add division",
@@ -9526,6 +9624,9 @@
 		"selectAll": "Select all"
 	},
 	"upsertTeam": {
+		"unavailable": {
+			"noLeague": "Pick a league first"
+		},
 		"popOver": "a region's population over {{limit}} million",
 		"popIsOver": "a region's population is over {{limit}} million",
 		"capacityOver": "a team's stadium capacity over {{limit}}",
@@ -9545,6 +9646,9 @@
 		"leagueLabel": "League"
 	},
 	"dangerZone": {
+		"unavailable": {
+			"regularSeasonOnly": "Only available during the regular season"
+		},
 		"title": "Danger zone",
 		"details": "Settings and actions that can break a league. Export a backup first",
 		"godModeOnly": "These features are only available in {{link}}.",
@@ -9629,6 +9733,11 @@
 		"deleted": "Data successfully deleted."
 	},
 	"exportPlayers": {
+		"unavailable": {
+			"noneSelected": "No players selected",
+			"noneChosen": "No players chosen",
+			"alreadyChosen": "Already chosen for export"
+		},
 		"title": "Export players",
 		"panels": {
 			"available": "Available players",
@@ -9682,6 +9791,9 @@
 		"error": "Error: {{message}}"
 	},
 	"importPlayers": {
+		"unavailable": {
+			"nonePicked": "No players selected"
+		},
 		"title": "Import players",
 		"details": "Bring players in from a league file",
 		"draftProspect": "Draft prospect",
@@ -9764,6 +9876,9 @@
 		}
 	},
 	"advancedPlayerSearch": {
+		"unavailable": {
+			"filterErrors": "Fix the filter errors first"
+		},
 		"title": "Advanced player search",
 		"criteria": "Criteria",
 		"fromSeason": "From season",
@@ -9810,6 +9925,10 @@
 		"mustBeNumber": "Must be a number"
 	},
 	"expansionDraft": {
+		"unavailable": {
+			"noTeams": "Add an expansion team first",
+			"teamWarnings": "Fix the team warnings first"
+		},
 		"title": "Expansion draft",
 		"phaseDisabled": "You can only do an expansion draft during the preseason or draft lottery phases.",
 		"intro": "In an expansion draft, new teams are added to the league. Rather than starting with no players, they draft players from existing teams. However the list of players available to be drafted is limited, each existing team has a chance to protect some of their players.",
@@ -9877,6 +9996,9 @@
 		"bestOf": "Best of {{games}}"
 	},
 	"protectPlayers": {
+		"unavailable": {
+			"overProtected": "Too many players protected"
+		},
 		"title": "Protect players",
 		"instructions": "Check the box to the left of a player to protect {{pronoun}}. Any players who are not protected may be selected in the expansion draft.",
 		"players": "Your players",
@@ -10014,6 +10136,228 @@
 			"title": "Growing beside fixed marks",
 			"meta": "A field takes the room left beside a mark",
 			"label": "Team name"
+		}
+	},
+	"designArchetypes": {
+		"heading": "Screen archetypes",
+		"kinds": {
+			"overview": "Overview",
+			"explorer": "Explorer",
+			"workspace": "Workspace",
+			"profile": "Entity profile",
+			"analytics": "Analytics",
+			"decisionFlow": "Decision flow"
+		},
+		"jobs": {
+			"overview": "Understand a domain. Team office, league overview, finances.",
+			"explorer": "Find and compare many players or teams. Roster, free agents, prospects.",
+			"workspace": "Do continuous work in two panes that scroll on their own. Draft room, trade builder.",
+			"profile": "Understand one player, coach, team or program.",
+			"analytics": "Follow a measure over time, then read the same numbers in a table.",
+			"decisionFlow": "Make one decision, with its consequence shown before the button."
+		},
+		"overview": {
+			"title": "Office",
+			"context": "Green Bay Packers / 2026 regular season, week 14",
+			"teams": "teams",
+			"record": "Record",
+			"division": "Division",
+			"divisionValue": "2nd in NFC North",
+			"pointsFor": "Points per game",
+			"pointsAgainst": "Points allowed per game",
+			"capSpace": "Cap space",
+			"playoffOdds": "Playoff odds",
+			"money": "${{m}}M",
+			"needs": "Roster needs",
+			"needsSub": "Gap between your starter and the league's average starter, in Overall points",
+			"position": "Position",
+			"gapBar": "Gap to an average starter",
+			"gap": "Gap",
+			"points": "{{n}} pts",
+			"todayTitle": "Your tasks",
+			"allTasks": "All tasks",
+			"today": {
+				"contractWhen": "Today",
+				"contract": "James Carter's contract ends after this season. Decide before week 17.",
+				"injuryWhen": "Today",
+				"injury": "Robert Davis is out 2 to 4 weeks. Set the depth chart for week 15.",
+				"scoutsWhen": "Friday",
+				"scouts": "Your scouts deliver 6 reports on CB prospects."
+			},
+			"note": "Figures rank you among the 32 teams. Green and red repeat what the sign already says."
+		},
+		"explorer": {
+			"title": "Roster",
+			"context": "Green Bay Packers / 2026",
+			"panel": "Active roster",
+			"count": "{{count}} players",
+			"find": "Find player",
+			"pos": "Pos",
+			"allPositions": "All positions",
+			"player": "Player",
+			"age": "Age",
+			"capHit": "Cap hit",
+			"capHitTip": "What the contract counts against this season's salary cap",
+			"years": "Yrs",
+			"yearsTip": "Seasons left on the contract, this one included",
+			"money": "${{m}}M",
+			"compare": "Compare {{count}}",
+			"noneChecked": "Select two or more players to compare them",
+			"extend": "Extend",
+			"sheetTitle": "Player"
+		},
+		"workspace": {
+			"title": "Draft room",
+			"context": "Green Bay Packers / 2026 draft",
+			"tabs": {
+				"prospects": "Prospects",
+				"board": "Board",
+				"picks": "Picks",
+				"order": "Order",
+				"history": "History"
+			},
+			"capital": "Draft capital",
+			"round": "Rd {{round}}",
+			"board": "Your board",
+			"boardCount": "{{count}} ranked",
+			"rank": "Rk",
+			"prospect": "Prospect",
+			"consensus": "Consensus rank",
+			"consensusTip": "Where the league's scouts rank him, averaged across all 32 teams",
+			"diff": "Vs consensus",
+			"diffTip": "How many spots above (+) or below (−) the consensus rank you have him",
+			"tier": "Tier {{n}}",
+			"tierCount": "{{count}} prospects",
+			"coverage": "Position coverage",
+			"coverageCount": "On board",
+			"pool": "Prospect pool",
+			"poolCount": "{{count}} prospects",
+			"search": "Find prospect",
+			"position": "Position",
+			"allPositions": "All positions",
+			"onBoard": "Board",
+			"placed": "On your board",
+			"add": "Add {{name}} to your board",
+			"posSchool": "{{pos}}, {{school}}"
+		},
+		"sheet": {
+			"title": "Prospect",
+			"position": "Position",
+			"school": "School",
+			"classOf": "Class",
+			"yourRank": "Your rank",
+			"unranked": "Not ranked",
+			"consensus": "Consensus rank",
+			"projection": "Projected pick",
+			"round": "Round {{round}}",
+			"above": "{{n}} spots above consensus",
+			"below": "{{n}} spots below consensus",
+			"assessment": "Scouting assessment",
+			"role": "Estimated current role",
+			"roleValue": "Quality reserve",
+			"roleLabel": "Current role, from fringe player to elite starter",
+			"fringe": "Fringe player",
+			"elite": "Elite starter",
+			"potential": "Potential",
+			"estimatedRange": "Estimated range",
+			"confidence": "Moderate confidence",
+			"fullReport": "Full scouting report",
+			"board": "Your board",
+			"onBoard": "On board",
+			"tier": "Tier",
+			"tierName": "Tier {{n}}",
+			"notes": "Notes",
+			"addNote": "Add note",
+			"noNotes": "No notes yet",
+			"remove": "Remove from board"
+		},
+		"profile": {
+			"position": "Position",
+			"age": "Age",
+			"college": "College",
+			"drafted": "Drafted",
+			"draftedValue": "{{season}}, pick {{pick}}",
+			"extend": "Offer extension",
+			"tabsLabel": "Player sections",
+			"tabs": {
+				"overview": "Overview",
+				"stats": "Stats",
+				"ratings": "Ratings",
+				"contract": "Contract"
+			},
+			"contract": "Contract",
+			"capHit": "Cap hit",
+			"years": "Signed",
+			"through": "Through {{season}}",
+			"deadMoney": "Dead money",
+			"money": "${{m}}M",
+			"percentiles": "Percentile rankings",
+			"percentilesSub": "Against every QB with 200 or more dropbacks, 2026",
+			"pctl": {
+				"epa": "EPA per dropback",
+				"cpoe": "Completion over expected",
+				"adot": "aDOT",
+				"sack": "Sack rate",
+				"pressure": "Completion under pressure"
+			},
+			"pctlHead": "Percentile",
+			"pctlTip": "Share of qualified QBs he is better than",
+			"value": "2026",
+			"median": "QB median",
+			"medianTip": "The middle value among qualified QBs",
+			"poor": "Poor",
+			"average": "Average",
+			"great": "Great"
+		},
+		"analytics": {
+			"title": "Team trends",
+			"context": "Green Bay Packers / 2019 to 2025",
+			"measure": "Measure",
+			"measures": {
+				"passing": "Passing yards",
+				"rushing": "Rushing yards",
+				"points": "Points"
+			},
+			"chartTitle": "Passing yards per game",
+			"chartSub": "Your team against the league average, by season",
+			"team": "Packers",
+			"leagueAverage": "League average",
+			"tip": "{{season}}, {{yds}} yards per game",
+			"tableTitle": "By season",
+			"season": "Season",
+			"yardsPerGame": "Yards per game",
+			"vsAverage": "Vs average",
+			"rank": "Rank",
+			"rankOf": "{{rank}} of 32"
+		},
+		"flow": {
+			"title": "Contract offer",
+			"context": "James Carter, CB / contract ends after 2026",
+			"panel": "Offer terms",
+			"steps": {
+				"terms": "Terms",
+				"review": "Review",
+				"answer": "Answer"
+			},
+			"salary": "Salary per season",
+			"asking": "Asking ${{m}}M per season",
+			"years": "Seasons",
+			"kind": "Structure",
+			"kinds": {
+				"standard": "Even",
+				"standardHint": "The same cap hit every season",
+				"frontLoaded": "Front-loaded",
+				"frontLoadedHint": "More now, less dead money if you release him later",
+				"backLoaded": "Back-loaded",
+				"backLoadedHint": "Less now, more dead money if you release him later"
+			},
+			"capHit": "Cap hit, 2027",
+			"capAfter": "Cap space after",
+			"total": "Total value",
+			"money": "${{m}}M",
+			"belowAsking": "Below his asking salary, so he is likely to turn it down and test free agency.",
+			"cancel": "Cancel",
+			"offer": "Make offer"
 		}
 	}
 }
