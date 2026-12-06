@@ -28,11 +28,7 @@
 		"src/ui/views/NewLeague/CustomizeTeams/FooterButtons.tsx",
 		"src/ui/views/ScheduleEditor/DayCell.tsx",
 		"src/ui/views/ScheduleEditor/EditorButtons.tsx",
-		"src/ui/views/ScheduledEvents/index.tsx",
-		"src/ui/views/Settings/PlayerBioInfoCountries.tsx",
-		"src/ui/views/Settings/RowsEditor.tsx",
-		"src/ui/views/Settings/SortButton.tsx",
-		"src/ui/views/Settings/WeightedRowsEditor.tsx"
+		"src/ui/views/ScheduledEvents/index.tsx"
 	],
 	"dataTable": [
 		"src/ui/views/AdvancedPlayerSearch/buildRows.tsx",
@@ -397,14 +393,6 @@
 		"src/ui/views/ScheduledEvents/index.tsx",
 		"src/ui/views/ScoutingReports.tsx",
 		"src/ui/views/Settings/GmPortraitEditor.tsx",
-		"src/ui/views/Settings/JerseyNumbersEditor.tsx",
-		"src/ui/views/Settings/PlayerBioInfo.tsx",
-		"src/ui/views/Settings/PlayerBioInfoCountries.tsx",
-		"src/ui/views/Settings/PlayerBioInfoEditors.tsx",
-		"src/ui/views/Settings/RowsEditor.tsx",
-		"src/ui/views/Settings/SortButton.tsx",
-		"src/ui/views/Settings/WeightedRowsEditor.tsx",
-		"src/ui/views/Settings/customForms.tsx",
 		"src/ui/views/Staff/Coach.tsx",
 		"src/ui/views/Staff/Objectives.tsx",
 		"src/ui/views/Staff/Owner.tsx",

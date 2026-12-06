@@ -1,18 +1,22 @@
-import { type ChangeEvent, useRef, useState } from "react";
-import { DialogFooter } from "@fne/ui";
+import { useRef, useState } from "react";
+import {
+	FormField,
+	FormTable,
+	Stack,
+	Table,
+	Tabs,
+	Text,
+	TextField,
+	ValueField,
+	type Column,
+} from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { showNotification } from "../../util/showNotification.ts";
-import clsx from "clsx";
 import type { PlayerBioInfoState } from "./playerBioInfoState.ts";
-import {
-	getPercentages,
-	isInvalidWeight,
-	PERCENTAGE_HEADER,
-	PercentageText,
-	validateWeights,
-	WeightedRowsEditor,
-} from "./WeightedRowsEditor.tsx";
+import { getPercentages, validateWeights } from "./weights.ts";
+import { WeightedRowsEditor } from "./WeightedRowsEditor.tsx";
+import { PageFooter, WeightField } from "./rowParts.tsx";
 
 const T = copy.settings.editors.bio;
 const C = copy.settings.editors.common;
@@ -32,6 +36,40 @@ const parseAndValidateRaces = (races: RaceRow[]) => {
 
 	validateWeights(races, (row) => row.race, T.raceDescription);
 };
+
+type RaceItem = {
+	index: number;
+	row: RaceRow;
+	percentage: string | undefined;
+};
+
+const raceColumns = (
+	edit: (index: number, frequency: string) => void,
+): Column<RaceItem>[] => [
+	{
+		key: "race",
+		label: T.race,
+		align: "left",
+		fill: true,
+		cell: ({ row }) =>
+			RACE_NAMES[row.race] ?? helpers.upperCaseFirstLetter(row.race),
+	},
+	{
+		key: "weight",
+		label: C.weight,
+		cell: ({ index, row }) => (
+			<WeightField
+				value={row.frequency}
+				onChange={(frequency) => edit(index, frequency)}
+			/>
+		),
+	},
+	{
+		key: "probability",
+		label: C.probability,
+		cell: ({ percentage }) => percentage,
+	},
+];
 
 export const RacesEditor = ({
 	defaults,
@@ -82,75 +120,44 @@ export const RacesEditor = ({
 		onSave(rowsEdited);
 	};
 
-	const handleChange =
-		(field: "frequency", i: number) =>
-		(event: ChangeEvent<HTMLInputElement>) => {
-			setRowsEdited((rows) =>
-				rows.map((row, j) => {
-					if (i !== j) {
-						return row;
-					}
+	const edit = (index: number, frequency: string) => {
+		setRowsEdited((rows) =>
+			rows.map((row, j) => (index === j ? { ...row, frequency } : row)),
+		);
+	};
 
-					return {
-						...row,
-						[field]: event.target.value,
-					};
-				}),
-			);
-		};
+	const items = rowsEdited.map((row, index) => ({
+		index,
+		row,
+		percentage: percentages[index],
+	}));
 
 	return (
 		<>
-			<div>
+			<Stack gap="sm">
 				{defaults ? (
-					<p className="alert alert-warning">{T.defaultRacesWarning}</p>
+					<Text tone="alert" as="p">
+						{T.defaultRacesWarning}
+					</Text>
 				) : null}
 
-				<form
-					onSubmit={handleSave}
-					style={{
-						maxWidth: 270,
-					}}
-				>
-					<input type="submit" className="d-none" />
-					<div className="row g-2 fw-bold">
-						<div className="col-4">{T.race}</div>
-						<div className="col-4">{C.weight}</div>
-						<div className="col-4 text-end">{PERCENTAGE_HEADER}</div>
-					</div>
-					{rowsEdited.map((rows, i) => (
-						<div key={rows.race} className="row g-2 align-items-center mt-0">
-							<div className="col-4">
-								{RACE_NAMES[rows.race] ??
-									helpers.upperCaseFirstLetter(rows.race)}
-							</div>
-							<div className="col-4">
-								<input
-									type="text"
-									className={clsx("form-control", {
-										"is-invalid": isInvalidWeight(
-											helpers.localeParseFloat(rows.frequency),
-										),
-									})}
-									value={rows.frequency}
-									onChange={handleChange("frequency", i)}
-								/>
-							</div>
-							<div className="col-4">
-								<PercentageText value={percentages[i]!} />
-							</div>
-						</div>
-					))}
+				<form onSubmit={handleSave}>
+					<input type="submit" hidden />
+					<FormTable>
+						<Table
+							dense
+							rows={items}
+							rowKey={(item) => item.row.race}
+							columns={raceColumns(edit)}
+						/>
+					</FormTable>
 				</form>
-			</div>
-			<DialogFooter>
-				<button className="btn btn-secondary" onClick={handleCancel}>
-					{copy.buttons.cancel}
-				</button>
-				<button className="btn btn-primary" onClick={handleSave}>
-					{T.saveRaces}
-				</button>
-			</DialogFooter>
+			</Stack>
+			<PageFooter
+				onCancel={handleCancel}
+				onSave={handleSave}
+				saveLabel={T.saveRaces}
+			/>
 		</>
 	);
 };
@@ -263,38 +270,36 @@ export const CollegesEditor = ({
 
 	return (
 		<>
-			<div>
+			<Stack gap="md">
 				<form onSubmit={handleSave}>
-					<div className="mb-3">
-						<label className="form-label" htmlFor="fractionSkipCollege">
-							{T.fractionSkipCollege}
-						</label>
-						<input
-							type="text"
-							className={clsx("form-control", {
-								"is-invalid": isInvalidFraction,
-							})}
-							style={{ maxWidth: 100 }}
+					<FormField
+						label={T.fractionSkipCollege}
+						htmlFor="fractionSkipCollege"
+						hint={
+							isInvalidFraction ? (
+								<Text tone="worse">
+									{defaults ? T.fractionErrorDefaults : T.fractionErrorBlank}
+								</Text>
+							) : defaults ? (
+								T.fractionHelpDefaults
+							) : (
+								fill(T.fractionHelpBlank, {
+									value: defaultFractionSkipCollege,
+								})
+							)
+						}
+					>
+						<ValueField
+							label={T.fractionSkipCollege}
 							id="fractionSkipCollege"
+							inputMode="decimal"
 							value={fractionSkipCollegeEdited}
+							aria-invalid={isInvalidFraction}
 							onChange={(event) => {
 								setFractionSkipCollegeEdited(event.target.value);
 							}}
 						/>
-						{isInvalidFraction ? (
-							<span className="form-text text-danger">
-								{defaults ? T.fractionErrorDefaults : T.fractionErrorBlank}
-							</span>
-						) : (
-							<span className="form-text text-body-secondary">
-								{defaults
-									? T.fractionHelpDefaults
-									: fill(T.fractionHelpBlank, {
-											value: defaultFractionSkipCollege,
-										})}
-							</span>
-						)}
-					</div>
+					</FormField>
 				</form>
 
 				<WeightedRowsEditor
@@ -306,18 +311,17 @@ export const CollegesEditor = ({
 					onChange={setRowsEdited}
 					onSubmit={handleSave}
 				/>
-			</div>
-			<DialogFooter>
-				<button className="btn btn-secondary" onClick={handleCancel}>
-					{copy.buttons.cancel}
-				</button>
-				<button className="btn btn-primary" onClick={handleSave}>
-					{T.saveColleges}
-				</button>
-			</DialogFooter>
+			</Stack>
+			<PageFooter
+				onCancel={handleCancel}
+				onSave={handleSave}
+				saveLabel={T.saveColleges}
+			/>
 		</>
 	);
 };
+
+const NAME_TABS = ["first", "last"] as const;
 
 type NameRows = PlayerBioInfoState["countries"][number]["names"];
 
@@ -387,25 +391,13 @@ export const NamesEditor = ({
 
 	return (
 		<>
-			<div>
-				<ul className="nav nav-tabs mb-3">
-					{(["first", "last"] as const).map((type) => (
-						<li key={type} className="nav-item">
-							<button
-								type="button"
-								className={clsx("nav-link", {
-									active: type === firstOrLast,
-								})}
-								aria-current={type === firstOrLast ? true : undefined}
-								onClick={() => {
-									setFirstOrLast(type);
-								}}
-							>
-								{T.nameTabs[type]}
-							</button>
-						</li>
-					))}
-				</ul>
+			<Stack gap="md">
+				<Tabs
+					label={T.nameTabsLabel}
+					items={NAME_TABS.map((id) => ({ id, label: T.nameTabs[id] }))}
+					value={firstOrLast}
+					onChange={setFirstOrLast}
+				/>
 
 				<WeightedRowsEditor
 					defaultRows={defaultRows?.[firstOrLast]}
@@ -426,19 +418,13 @@ export const NamesEditor = ({
 					}}
 					onSubmit={handleSave}
 				/>
-			</div>
-			<DialogFooter>
-				<button className="btn btn-secondary" onClick={handleCancel}>
-					{copy.buttons.cancel}
-				</button>
-				<button
-					className="btn btn-primary"
-					onClick={handleSave}
-					disabled={rowsEdited[firstOrLast].length === 0}
-				>
-					{T.saveNames}
-				</button>
-			</DialogFooter>
+			</Stack>
+			<PageFooter
+				onCancel={handleCancel}
+				onSave={handleSave}
+				saveLabel={T.saveNames}
+				disabled={rowsEdited[firstOrLast].length === 0}
+			/>
 		</>
 	);
 };
@@ -480,33 +466,25 @@ export const FlagEditor = ({
 
 	return (
 		<>
-			<div>
-				<form onSubmit={handleSave}>
-					<div className="mb-3">
-						<label className="form-label" htmlFor="playerBioInfoFlag">
-							{T.flagUrl}
-						</label>
-						<input
-							type="text"
-							className="form-control"
-							id="playerBioInfoFlag"
-							value={flagEdited}
-							onChange={(event) => {
-								setFlagEdited(event.target.value);
-							}}
-						/>
-						<span className="form-text text-body-secondary">{T.flagHelp}</span>
-					</div>
-				</form>
-			</div>
-			<DialogFooter>
-				<button className="btn btn-secondary" onClick={handleCancel}>
-					{copy.buttons.cancel}
-				</button>
-				<button className="btn btn-primary" onClick={handleSave}>
-					{T.saveFlag}
-				</button>
-			</DialogFooter>
+			<form onSubmit={handleSave}>
+				<FormField
+					label={T.flagUrl}
+					htmlFor="playerBioInfoFlag"
+					hint={T.flagHelp}
+				>
+					<TextField
+						label={T.flagUrl}
+						id="playerBioInfoFlag"
+						value={flagEdited}
+						onChange={setFlagEdited}
+					/>
+				</FormField>
+			</form>
+			<PageFooter
+				onCancel={handleCancel}
+				onSave={handleSave}
+				saveLabel={T.saveFlag}
+			/>
 		</>
 	);
 };

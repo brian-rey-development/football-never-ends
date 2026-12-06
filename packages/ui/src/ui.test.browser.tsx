@@ -7,6 +7,7 @@ import {
 	BarList,
 	Checkbox,
 	FormField,
+	FormTable,
 	FormGrid,
 	InputGroup,
 	Addon,
@@ -1066,5 +1067,28 @@ describe("popover", () => {
 			document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
 		});
 		assert.isNull(document.querySelector(".ds-popover"));
+	});
+});
+
+describe("form table", () => {
+	test("wraps a table of fields and marks an invalid field", async () => {
+		const el = await render(
+			<FormTable>
+				<table className="ds-table">
+					<tbody>
+						<tr>
+							<td>
+								<ValueField label="Weight" value="x" aria-invalid readOnly />
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</FormTable>,
+		);
+		assert.ok(el.querySelector(".ds-formtable .ds-table td .ds-field"));
+		assert.strictEqual(
+			el.querySelector("input")?.getAttribute("aria-invalid"),
+			"true",
+		);
 	});
 });
