@@ -1,7 +1,6 @@
 import { useState } from "react";
 import allowForceTie from "../../../common/allowForceTie.ts";
 import type { View } from "@fne/contract";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { useLocal } from "../../util/local.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import { Menu } from "@fne/ui";
@@ -13,10 +12,8 @@ type ForceType = "win" | "lose" | "tie" | "none";
 export const ForceAll = ({
 	tid,
 	ties,
-	className,
 	onForced,
 }: Pick<View<"schedule">, "tid" | "ties"> & {
-	className?: string;
 	onForced: () => void;
 }) => {
 	const { phase } = useLocal(["phase"]);
@@ -75,15 +72,4 @@ export const ForceAll = ({
 			]}
 		/>
 	);
-};
-
-export const useScheduleTitleBar = (tid: number) => {
-	useTitleBar({
-		title: copy.schedule.title,
-		hideBar: true,
-		dropdown: {
-			fields: [{ key: "team", options: { type: "teams" }, value: tid }],
-			view: "schedule",
-		},
-	});
 };

@@ -1386,14 +1386,15 @@
 				"completed": "Completed"
 			},
 			"lineTip": "Point spread, fixed at kickoff once played, negative means favored",
-			"resultTip": "Final score, or win probability for upcoming games",
 			"events": {
 				"tradeDeadline": "Trade deadline",
 				"allStar": "All-Star Game"
 			},
 			"simToDeadline": "Sim to deadline",
 			"week": "Wk",
+			"site": "Site",
 			"line": "Line",
+			"winProbability": "Win prob",
 			"empty": "Set when the regular season starts",
 			"gamesShown": "Games shown",
 			"noMatch": "No games match this filter"
@@ -8533,6 +8534,12 @@
 			"meta": "BarList with RangeTrack and Ticks",
 			"label": "Scouted attribute ranges",
 			"average": "Average starting QB"
+		},
+		"seasonStrip": {
+			"title": "Season",
+			"meta": "SeasonStrip, played games link to their result",
+			"label": "Season timeline",
+			"pick": "Week {{week}} at {{team}}"
 		},
 		"splits": {
 			"title": "Yard share",

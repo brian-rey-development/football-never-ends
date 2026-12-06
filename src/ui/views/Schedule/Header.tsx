@@ -4,6 +4,7 @@ import type { ScheduleSummary } from "@fne/football";
 import { PHASE } from "../../../common/constants.ts";
 import type { Phase } from "../../../common/types/phase.ts";
 import {
+	Cluster,
 	EntityHeader,
 	Stack,
 	StatGrid,
@@ -20,11 +21,11 @@ const LastFive = ({ summary }: { summary: ScheduleSummary }) =>
 	summary.lastFive.length === 0 ? (
 		copy.schedule.header.none
 	) : (
-		<span className="sc-form">
+		<Cluster gap="sm">
 			{summary.lastFive.map((outcome, i) => (
 				<OutcomeLetter key={i} outcome={outcome} />
 			))}
-		</span>
+		</Cluster>
 	);
 
 const kpis = (summary: ScheduleSummary): StatItem[] => {

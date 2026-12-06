@@ -18,7 +18,9 @@ import {
 	Panel,
 	PercentileTrack,
 	Segmented,
+	SeasonStrip,
 	Select,
+	type StripSlot,
 	SplitBar,
 	StatGrid,
 	Tag,
@@ -465,6 +467,38 @@ const TextTones = () => (
 	</Panel>
 );
 
+const STRIP_WEEKS = [
+	{ week: 8, opp: "BOS", won: true },
+	{ week: 9, opp: "NYC", won: false },
+	{ week: 10, opp: "DAL", won: undefined },
+	{ week: 11, opp: "SEA", won: undefined },
+];
+
+const stripSlots = (picked: number): StripSlot[] =>
+	STRIP_WEEKS.map(({ week, opp, won }, i) => ({
+		key: week,
+		kind: "game",
+		top: week,
+		bottom: opp,
+		title: fill(TEXT.seasonStrip.pick, { week, team: opp }),
+		mark:
+			won === undefined
+				? {
+						kind: "pick",
+						label: fill(TEXT.seasonStrip.pick, { week, team: opp }),
+						selected: picked === i,
+						next: i === 2,
+						onPick: () => undefined,
+					}
+				: { kind: "link", href: "#", content: won ? "W" : "L" },
+	}));
+
+const Strip = () => (
+	<Panel title={TEXT.seasonStrip.title} meta={TEXT.seasonStrip.meta} span={6}>
+		<SeasonStrip label={TEXT.seasonStrip.label} slots={stripSlots(2)} />
+	</Panel>
+);
+
 export const Components = () => (
 	<Grid>
 		<Stats />
@@ -478,6 +512,7 @@ export const Components = () => (
 		<Salaries />
 		<Ranges />
 		<Splits />
+		<Strip />
 		<Identity />
 		<TextTones />
 	</Grid>

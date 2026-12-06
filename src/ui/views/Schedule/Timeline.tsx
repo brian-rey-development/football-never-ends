@@ -1,6 +1,5 @@
-import clsx from "clsx";
 import type { ScheduleGame, ScheduleRow } from "@fne/football";
-import { Tip } from "@fne/ui";
+import { SeasonStrip, Tip, type StripSlot } from "@fne/ui";
 import { boxScoreUrl, scoreText, weekLabel } from "./format.ts";
 import { OutcomeLetter } from "./Outcome.tsx";
 import type { TeamInfo } from "../../util/teamMark.ts";
@@ -30,38 +29,49 @@ const gameTitle = (game: ScheduleGame, opp: TeamInfo | undefined) => {
 	});
 };
 
-const Marker = ({ game, pick }: { game: ScheduleGame; pick: Picking }) =>
-	game.result ? (
-		<a className="sc-tl-mark sc-tl-done" href={boxScoreUrl(pick.tid, game)}>
-			<OutcomeLetter outcome={game.result.outcome} />
-		</a>
-	) : (
-		<button
-			type="button"
-			className={clsx(
-				"sc-tl-mark",
-				game.gid === pick.nextGid && "sc-tl-next",
-				game.gid === pick.selectedGid && "sc-tl-selected",
-			)}
-			aria-pressed={game.gid === pick.selectedGid}
-			onClick={() => pick.onSelect(game.gid)}
-		/>
-	);
+const markOf = (game: ScheduleGame, title: string, pick: Picking) =>
+	game.result
+		? {
+				kind: "link" as const,
+				href: boxScoreUrl(pick.tid, game),
+				content: <OutcomeLetter outcome={game.result.outcome} />,
+			}
+		: {
+				kind: "pick" as const,
+				label: title,
+				selected: game.gid === pick.selectedGid,
+				next: game.gid === pick.nextGid,
+				onPick: () => pick.onSelect(game.gid),
+			};
 
-const GameCell = ({ game, pick }: { game: ScheduleGame; pick: Picking }) => {
+const gameSlot = (game: ScheduleGame, pick: Picking): StripSlot => {
 	const opp = pick.teams[game.oppTid];
-	return (
-		<li title={gameTitle(game, opp)}>
-			<span className="sc-tl-wk">
-				{game.week ?? copy.schedule.timeline.playoffsShort}
-			</span>
-			<Marker game={game} pick={pick} />
-			<span className="sc-tl-opp">
-				{game.home ? "" : "@"}
-				{opp?.abbrev}
-			</span>
-		</li>
-	);
+	const title = gameTitle(game, opp);
+	return {
+		key: game.gid,
+		kind: "game",
+		top: game.week ?? copy.schedule.timeline.playoffsShort,
+		bottom: `${game.home ? "" : "@"}${opp?.abbrev ?? ""}`,
+		title,
+		mark: markOf(game, title, pick),
+	};
+};
+
+const slotOf = (row: ScheduleRow, pick: Picking): StripSlot | null => {
+	if (row.kind === "game") {
+		return gameSlot(row, pick);
+	}
+	return row.kind === "tradeDeadline"
+		? {
+				key: row.gid,
+				kind: "event",
+				content: (
+					<Tip tip={copy.schedule.table.events.tradeDeadline}>
+						{copy.schedule.timeline.tradeDeadlineShort}
+					</Tip>
+				),
+			}
+		: null;
 };
 
 // The whole season on one line: played weeks show the result and open the box score, upcoming ones pick the matchup beside the table
@@ -69,17 +79,8 @@ export const Timeline = ({
 	rows,
 	...pick
 }: Picking & { rows: readonly ScheduleRow[] }) => (
-	<ol className="sc-tl" aria-label={copy.schedule.timeline.label}>
-		{rows.map((row) =>
-			row.kind === "game" ? (
-				<GameCell key={row.gid} game={row} pick={pick} />
-			) : row.kind === "tradeDeadline" ? (
-				<li key={row.gid} className="sc-tl-event">
-					<Tip tip={copy.schedule.table.events.tradeDeadline}>
-						{copy.schedule.timeline.tradeDeadlineShort}
-					</Tip>
-				</li>
-			) : null,
-		)}
-	</ol>
+	<SeasonStrip
+		label={copy.schedule.timeline.label}
+		slots={rows.flatMap((row) => slotOf(row, pick) ?? [])}
+	/>
 );

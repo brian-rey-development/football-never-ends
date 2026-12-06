@@ -1,11 +1,14 @@
 import type { Outcome } from "@fne/football";
+import { Text, type TextTone } from "@fne/ui";
 
-const OUTCOME_CLASS: Record<Outcome, string | undefined> = {
-	W: "ds-win",
-	L: "ds-loss",
+const OUTCOME_TONE: Record<Outcome, TextTone | undefined> = {
+	W: "win",
+	L: "loss",
 	T: undefined,
 };
 
 export const OutcomeLetter = ({ outcome }: { outcome: Outcome }) => (
-	<b className={OUTCOME_CLASS[outcome]}>{outcome}</b>
+	<Text tone={OUTCOME_TONE[outcome]}>
+		<strong>{outcome}</strong>
+	</Text>
 );

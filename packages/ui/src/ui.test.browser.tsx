@@ -24,6 +24,7 @@ import {
 	Panel,
 	RangeBar,
 	Scoreboard,
+	SeasonStrip,
 	Tabs,
 	TeamMark,
 	Text,
@@ -194,6 +195,48 @@ describe("components", () => {
 			tabs().map((t) => t.tabIndex),
 			[0, -1, -1],
 		);
+	});
+
+	test("SeasonStrip links played games and lets an upcoming game be picked", async () => {
+		const picked: string[] = [];
+		const el = await render(
+			<SeasonStrip
+				label="Season"
+				slots={[
+					{
+						key: 1,
+						kind: "game",
+						top: 1,
+						bottom: "BOS",
+						title: "Week 1 at BOS",
+						mark: { kind: "link", href: "/box/1", content: "W" },
+					},
+					{ key: "tdl", kind: "event", content: "TD" },
+					{
+						key: 2,
+						kind: "game",
+						top: 2,
+						bottom: "NYC",
+						title: "Week 2 at NYC",
+						mark: {
+							kind: "pick",
+							label: "Week 2 at NYC",
+							selected: true,
+							next: true,
+							onPick: () => picked.push("2"),
+						},
+					},
+				]}
+			/>,
+		);
+		const link = el.querySelector<HTMLAnchorElement>("a");
+		assert.strictEqual(link?.getAttribute("href"), "/box/1");
+		const button = el.querySelector<HTMLButtonElement>("button");
+		assert.strictEqual(button?.getAttribute("aria-pressed"), "true");
+		assert.strictEqual(button?.getAttribute("aria-label"), "Week 2 at NYC");
+		await act(() => button?.click());
+		assert.deepEqual(picked, ["2"]);
+		assert.strictEqual(el.querySelectorAll("li").length, 3);
 	});
 
 	test("TeamMark prefers the small logo and falls back to the abbreviation", async () => {

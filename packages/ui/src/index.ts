@@ -34,6 +34,7 @@ export * from "./data/GradeSegments.tsx";
 export * from "./data/PercentileBars.tsx";
 export * from "./data/Progression.tsx";
 export * from "./data/RankList.tsx";
+export * from "./data/SeasonStrip.tsx";
 export * from "./data/Sortable.tsx";
 export * from "./data/Stat.tsx";
 export * from "./data/StatLine.tsx";

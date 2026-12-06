@@ -15,7 +15,7 @@ import { teamAccentVars } from "@fne/ui";
 import { usePredictionSettings } from "../../hooks/usePredictionSettings.ts";
 import { useLocal } from "../../util/local.ts";
 import { toWorker } from "../../util/toWorker.ts";
-import { ForceAll, useScheduleTitleBar } from "./ForceAll.tsx";
+import { ForceAll } from "./ForceAll.tsx";
 import { TeamSelect } from "../../components/TeamSelect.tsx";
 import { MarginBlock, RemainingBlock } from "./Charts.tsx";
 import { recordText } from "./format.ts";
@@ -175,7 +175,6 @@ const HeaderActions = ({
 };
 
 const Schedule = (props: View<"schedule">) => {
-	useScheduleTitleBar(props.tid);
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	const { summary, season, phase } = useSummary(props);
 	const [picked, setPicked] = useState<number>();
