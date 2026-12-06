@@ -46,7 +46,7 @@ const Most = (view: MostView) => {
 		key: "rank",
 		dir: "asc",
 	});
-	const { shown, pager } = usePages(rows, PAGE);
+	const { shown, pager } = usePages(rows, PAGE, view.type);
 	return (
 		<Page>
 			<FrivolityHeader
