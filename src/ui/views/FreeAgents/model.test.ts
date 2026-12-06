@@ -1,6 +1,12 @@
 import { describe, expect, test } from "vitest";
 import type { RosterSlot } from "@fne/football";
-import { canAfford, rosterNeeds, type CapRules } from "./model.ts";
+import {
+	INITIAL_FILTERS,
+	canAfford,
+	matchesSearch,
+	rosterNeeds,
+	type CapRules,
+} from "./model.ts";
 
 const RULES: CapRules = {
 	space: 5000,
@@ -54,5 +60,25 @@ describe("rosterNeeds", () => {
 			slot("WR", { ownStarterOvr: 58 }),
 		];
 		expect(rosterNeeds(slots)).toEqual(["OL", "QB", "CB"]);
+	});
+});
+
+describe("matchesSearch", () => {
+	const player = { pos: "QB", name: "Marcus Hale" };
+
+	test("matches a name part in any case, ignoring outer spaces", () => {
+		expect(matchesSearch(player, { ...INITIAL_FILTERS, query: " hale " })).toBe(
+			true,
+		);
+		expect(matchesSearch(player, { ...INITIAL_FILTERS, query: "smith" })).toBe(
+			false,
+		);
+	});
+
+	test("a position filter keeps only that position", () => {
+		expect(matchesSearch(player, { ...INITIAL_FILTERS, pos: "QB" })).toBe(true);
+		expect(matchesSearch(player, { ...INITIAL_FILTERS, pos: "WR" })).toBe(
+			false,
+		);
 	});
 });

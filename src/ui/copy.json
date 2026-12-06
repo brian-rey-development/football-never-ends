@@ -3112,22 +3112,15 @@
 		}
 	},
 	"freeAgents": {
-		"pageTitle": "Free agents",
-		"signingsPageTitle": "Free agent signings",
-		"header": {
-			"title": "Free agents",
-			"signingsTitle": "Free agent signings",
-			"allSignings": "All signings"
-		},
+		"title": "Free agents",
+		"signingsTitle": "Free agent signings",
+		"allSignings": "All signings",
 		"restrictions": {
 			"spectator": "The AI signs free agents in spectator mode",
 			"closed": "Signing opens after you re-sign your own players",
 			"challenge": "Challenge mode, minimum contracts only"
 		},
-		"tiles": {
-			"available": {
-				"label": "Available"
-			},
+		"facts": {
 			"none": "None",
 			"moreNeeds": "+{{count}} more",
 			"noCap": "No cap",
@@ -3142,13 +3135,15 @@
 		},
 		"filters": {
 			"label": "Filters",
-			"affordable": "Affordable now"
+			"affordable": "Affordable now",
+			"search": "Search players"
 		},
 		"panels": {
 			"available": "Available",
 			"roster": "Your roster",
 			"signedThisOffseason": "Signed this offseason",
-			"recentSignings": "Recent signings"
+			"recentSignings": "Recent signings",
+			"shownOfTotal": "{{shown}} of {{total}} players"
 		},
 		"empty": {
 			"signings": "No signings yet"
@@ -3166,8 +3161,7 @@
 		"contractTip": "Per season, as signed",
 		"links": {
 			"freeAgents": "Free agents"
-		},
-		"current": "Current"
+		}
 	},
 	"gm": {
 		"tabs": {

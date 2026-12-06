@@ -33,14 +33,28 @@ export const canAfford = (asking: number, rules: CapRules) => {
 	return rules.noCap || asking <= rules.space + SLACK;
 };
 
-export type MarketFilters = { pos: string; affordable: boolean };
+export type MarketFilters = { pos: string; affordable: boolean; query: string };
+
+export const INITIAL_FILTERS: MarketFilters = {
+	pos: ALL_POSITIONS,
+	affordable: false,
+	query: "",
+};
+
+// Position and name, the filters every list of free agents shares
+export const matchesSearch = (
+	p: Pick<MarketPlayer, "pos" | "name">,
+	filters: MarketFilters,
+) =>
+	(filters.pos === ALL_POSITIONS || p.pos === filters.pos) &&
+	p.name.toLowerCase().includes(filters.query.trim().toLowerCase());
 
 export const matchesFilters = (
 	p: MarketPlayer,
 	filters: MarketFilters,
 	rules: CapRules,
 ) =>
-	(filters.pos === ALL_POSITIONS || p.pos === filters.pos) &&
+	matchesSearch(p, filters) &&
 	(!filters.affordable || canAfford(p.asking, rules));
 
 // From the playoffs through the preseason the market is an offseason one; in the regular season it also holds the pickups since

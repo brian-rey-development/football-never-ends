@@ -1,113 +1,46 @@
-import { PHASE } from "../../../common/constants.ts";
-import { useLocal } from "../../util/local.ts";
 import type { View } from "@fne/contract";
-import { range } from "../../../common/utils.ts";
-import type { DropdownOption } from "../../../common/dropdownTypes.ts";
-import { useState, type ReactNode } from "react";
 import type { FootballMarket } from "../../../common/footballMarket.ts";
-import { canSignFreeAgentsInPhase } from "../../../common/transactionPhases.ts";
 import {
 	CheckboxGroup,
-	Cluster,
-	EntityHeader,
+	FilterBar,
 	Grid,
 	GridColumn,
 	Page,
+	PageHeader,
 	Panel,
-	StatGrid,
-	TeamMark,
-	type StatItem,
+	SearchField,
+	teamAccentVars,
+	type DetailPair,
 } from "@fne/ui";
 import {
 	NegotiationModal,
 	useNegotiationModal,
 } from "../../components/NegotiationModal.tsx";
-import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
+import { EMPTY } from "../../components/domain/empty.ts";
+import { money, moneyMillions } from "../../components/domain/money.ts";
 import { copy, fill } from "../../copy.ts";
-import { markOfInfo } from "../../util/teamMark.ts";
+import { useLocal } from "../../util/local.ts";
 import { signingActions, viewingActions } from "./actions.ts";
-import {
-	actionsColumn,
-	contractColumns,
-	moodColumn,
-	playerColumns,
-	type MarketColumn,
-} from "./columns.tsx";
+import { marketColumns } from "./columns.tsx";
+import { PositionSelect, useMarketTable } from "./MarketTable.tsx";
 import {
 	ALL_POSITIONS,
 	matchesFilters,
 	rosterNeeds,
 	type CapRules,
-	type MarketFilters,
 } from "./model.ts";
-import { PositionSelect, useMarketTable } from "./MarketTable.tsx";
 import { Positions } from "./Positions.tsx";
 import { RecentSignings } from "./RecentSignings.tsx";
 import { Signings } from "./Signings.tsx";
-import { EMPTY } from "../../components/domain/empty.ts";
 import {
-	money,
-	moneyMillions,
-	THOUSANDS_PER_MILLION,
-} from "../../components/domain/money.ts";
-
-const useSeasonsFreeAgents = () => {
-	const { phase, season, startingSeason } = useLocal([
-		"phase",
-		"season",
-		"startingSeason",
-	]);
-
-	// Decrease season by 1, since "free agent season" starts in the previous calendar year
-	const minFreeAgencySeason = startingSeason - 1;
-
-	// These are 1 lower than you'd expect, because there's also a "current" entry added below
-	const maxFreeAgencySeason = phase >= PHASE.PLAYOFFS ? season - 1 : season - 2;
-
-	const options: DropdownOption[] = range(
-		minFreeAgencySeason,
-		maxFreeAgencySeason + 1,
-	).map((freeAgencySeason) => {
-		let label;
-		if (freeAgencySeason >= -10 && freeAgencySeason < 10) {
-			label = `${freeAgencySeason}-${freeAgencySeason + 1}`;
-		} else {
-			label = `${freeAgencySeason}-${String((freeAgencySeason + 1) % 100).padStart(2, "0")}`;
-		}
-
-		return {
-			key: freeAgencySeason,
-			label,
-		};
-	});
-
-	options.push({
-		key: "current",
-		label: copy.freeAgents.current,
-	});
-
-	options.reverse();
-
-	return options;
-};
+	useCapRules,
+	useFreeAgentsState,
+	type FreeAgentsState,
+} from "./useFreeAgentsState.ts";
 
 type Props = View<"freeAgents"> & { market: FootballMarket };
 
-const AFFORDABLE = "affordable";
-
-const useCapRules = (props: Props): CapRules => {
-	const { minContract, salaryCapType } = useLocal([
-		"minContract",
-		"salaryCapType",
-	]);
-	return {
-		space: props.capSpace * THOUSANDS_PER_MILLION,
-		minContract,
-		noCap: salaryCapType === "none",
-		minimumOnly: props.challengeNoFreeAgents,
-	};
-};
+type ScreenProps = { props: Props; state: FreeAgentsState };
 
 const useRestrictions = (props: Props, open: boolean) => {
 	const { spectator, gameSimInProgress } = useLocal([
@@ -128,229 +61,167 @@ const useRestrictions = (props: Props, open: boolean) => {
 	];
 };
 
-const availableItems = (props: Props): StatItem[] => {
-	const available = props.market.players.filter((p) => p.mood);
-	return [
-		{
-			label: copy.freeAgents.tiles.available.label,
-			value: String(available.length),
-		},
-	];
-};
-
 const MAX_NEEDS_SHOWN = 3;
 
-const needsItem = (slots: Props["market"]["positions"]): StatItem => {
+const needsText = (slots: Props["market"]["positions"]) => {
 	const needs = rosterNeeds(slots);
 	const hidden = needs.length - MAX_NEEDS_SHOWN;
-	return {
-		...copy.terms.rosterNeeds,
-		value:
-			needs.length === 0
-				? copy.freeAgents.tiles.none
-				: needs.slice(0, MAX_NEEDS_SHOWN).join(", "),
-		note:
-			hidden > 0
-				? fill(copy.freeAgents.tiles.moreNeeds, { count: hidden })
-				: undefined,
-	};
+	if (needs.length === 0) {
+		return copy.freeAgents.facts.none;
+	}
+	const shown = needs.slice(0, MAX_NEEDS_SHOWN).join(", ");
+	return hidden > 0
+		? `${shown} ${fill(copy.freeAgents.facts.moreNeeds, { count: hidden })}`
+		: shown;
 };
 
-const summaryItems = (props: Props, rules: CapRules): StatItem[] => [
+const factsOf = (props: Props, rules: CapRules): DetailPair[] => [
 	{
 		label: copy.terms.capSpace.label,
-		value: rules.noCap ? copy.freeAgents.tiles.noCap : money(rules.space),
-		note: fill(copy.market.tiles.payroll, {
-			amount: moneyMillions(props.payroll),
-		}),
+		value: rules.noCap ? copy.freeAgents.facts.noCap : money(rules.space),
 	},
-	{
-		label: copy.market.tiles.openSpots,
-		value: String(props.numRosterSpots),
-	},
-	needsItem(props.market.positions),
-	...availableItems(props),
+	{ label: copy.terms.payroll.label, value: moneyMillions(props.payroll) },
+	{ label: copy.market.tiles.openSpots, value: props.numRosterSpots },
+	{ ...copy.terms.rosterNeeds, value: needsText(props.market.positions) },
 ];
 
-type HeaderProps = { props: Props; rules: CapRules; open: boolean };
-
-const Header = ({ props, rules, open }: HeaderProps) => {
-	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
+const Header = ({ props, state }: ScreenProps) => {
+	const restrictions = useRestrictions(props, state.open);
 	return (
-		<EntityHeader
-			media={<TeamMark team={markOfInfo(teamInfoCache[userTid])} size="xl" />}
-			title={copy.freeAgents.header.title}
-			details={useRestrictions(props, open)}
-			summary={<StatGrid items={summaryItems(props, rules)} size="sm" />}
+		<PageHeader
+			title={copy.freeAgents.title}
+			meta={restrictions.length > 0 ? restrictions.join(". ") : undefined}
+			facts={factsOf(props, useCapRules(props))}
 		/>
 	);
 };
 
 type Negotiate = (pid: number) => Promise<void>;
 
-const useActionItems = (props: Props, open: boolean, negotiate: Negotiate) => {
+const useItemsFor = (props: Props, open: boolean, negotiate: Negotiate) => {
 	const { gameSimInProgress, spectator, season } = useLocal([
 		"gameSimInProgress",
 		"spectator",
 		"season",
 	]);
 	const rules = useCapRules(props);
-	const canSign = open && !spectator;
-	return canSign
+	return open && !spectator
 		? signingActions({ rules, busy: gameSimInProgress, season, negotiate })
 		: viewingActions(season);
 };
 
-const useColumns = (
-	props: Props,
-	open: boolean,
-	negotiate: Negotiate,
-): MarketColumn[] => {
-	const references = Object.fromEntries(
-		props.market.positions.map((slot) => [slot.pos, slot.starterOvr]),
-	);
-	const items = useActionItems(props, open, negotiate);
-	return [
-		...playerColumns(references),
-		moodColumn,
-		...contractColumns(copy.market.columns.asking.label),
-		actionsColumn(items),
-	];
-};
+const AFFORDABLE = "affordable";
 
-type FilterProps = {
-	filters: MarketFilters;
-	setFilters: (filters: MarketFilters) => void;
-};
-
-const AffordableFilter = ({ filters, setFilters }: FilterProps) => (
-	<CheckboxGroup
-		label={copy.freeAgents.filters.label}
-		options={[{ id: AFFORDABLE, label: copy.freeAgents.filters.affordable }]}
-		value={filters.affordable ? [AFFORDABLE] : []}
-		onChange={(next) =>
-			setFilters({ ...filters, affordable: next.includes(AFFORDABLE) })
-		}
+const NameSearch = ({ state }: { state: FreeAgentsState }) => (
+	<SearchField
+		label={copy.freeAgents.filters.search}
+		placeholder={copy.freeAgents.filters.search}
+		value={state.filters.query}
+		onChange={(query) => state.setFilters({ ...state.filters, query })}
 	/>
 );
 
-const FilterBar = ({
-	props,
-	filters,
-	setFilters,
-}: FilterProps & { props: Props }) => (
-	<Cluster gap="sm">
-		<AffordableFilter filters={filters} setFilters={setFilters} />
-		<PositionSelect
-			value={filters.pos}
-			onChange={(pos) => setFilters({ ...filters, pos })}
-			positions={props.market.positions.map((slot) => slot.pos)}
-		/>
-	</Cluster>
-);
-
-type MarketPanelProps = FilterProps & {
-	props: Props;
-	open: boolean;
-	negotiate: Negotiate;
-};
-
-const useMarketPanelTable = (panel: MarketPanelProps) => {
-	const { props, filters } = panel;
-	const rules = useCapRules(props);
-	const { table } = useMarketTable({
-		players: props.market.players.filter(
-			(p) => !p.signing && matchesFilters(p, filters, rules),
-		),
-		columns: useColumns(props, panel.open, panel.negotiate),
-		empty:
-			filters.pos === ALL_POSITIONS && !filters.affordable
-				? EMPTY.players
-				: EMPTY.filtered("players"),
-		resetKey: JSON.stringify(filters),
-	});
-	return table;
-};
-
-const MarketPanel = (panel: MarketPanelProps) => {
-	const { props, filters, setFilters } = panel;
-	const table = useMarketPanelTable(panel);
-	const actions = (
-		<FilterBar props={props} filters={filters} setFilters={setFilters} />
-	);
-	return (
-		<Panel title={copy.freeAgents.panels.available} flush actions={actions}>
-			{table}
-		</Panel>
-	);
-};
-
-const PositionRail = ({
-	props,
-	filters,
-	setFilters,
-}: FilterProps & { props: Props }) => (
-	<Positions
-		slots={props.market.positions}
-		active={filters.pos}
-		onSelect={(pos) =>
-			setFilters({
-				...filters,
-				pos: pos === filters.pos ? ALL_POSITIONS : pos,
+const AffordableFilter = ({ state }: { state: FreeAgentsState }) => (
+	<CheckboxGroup
+		label={copy.freeAgents.filters.label}
+		options={[{ id: AFFORDABLE, label: copy.freeAgents.filters.affordable }]}
+		value={state.filters.affordable ? [AFFORDABLE] : []}
+		onChange={(next) =>
+			state.setFilters({
+				...state.filters,
+				affordable: next.includes(AFFORDABLE),
 			})
 		}
 	/>
 );
 
-type LayoutProps = FilterProps & { props: Props; children: ReactNode };
+const MarketFilters = ({ props, state }: ScreenProps) => (
+	<FilterBar search={<NameSearch state={state} />}>
+		<AffordableFilter state={state} />
+		<PositionSelect
+			value={state.filters.pos}
+			onChange={(pos) => state.setFilters({ ...state.filters, pos })}
+			positions={props.market.positions.map((slot) => slot.pos)}
+		/>
+	</FilterBar>
+);
 
-const MarketLayout = ({
-	props,
-	filters,
-	setFilters,
-	children,
-}: LayoutProps) => (
+const isFiltered = ({ filters }: FreeAgentsState) =>
+	filters.pos !== ALL_POSITIONS || filters.affordable || filters.query !== "";
+
+const references = (props: Props) =>
+	Object.fromEntries(
+		props.market.positions.map((slot) => [slot.pos, slot.starterOvr]),
+	);
+
+type MarketProps = ScreenProps & { negotiate: Negotiate };
+
+const useMarket = ({ props, state, negotiate }: MarketProps) => {
+	const rules = useCapRules(props);
+	const available = props.market.players.filter((p) => !p.signing);
+	const shown = available.filter((p) =>
+		matchesFilters(p, state.filters, rules),
+	);
+	const { table } = useMarketTable({
+		players: shown,
+		columns: marketColumns(
+			references(props),
+			useItemsFor(props, state.open, negotiate),
+		),
+		empty: isFiltered(state) ? EMPTY.filtered("players") : EMPTY.players,
+		resetKey: state.resetKey,
+	});
+	return { table, shown: shown.length, total: available.length };
+};
+
+const MarketPanel = (market: MarketProps) => {
+	const { table, shown, total } = useMarket(market);
+	return (
+		<Panel
+			title={copy.freeAgents.panels.available}
+			meta={fill(copy.freeAgents.panels.shownOfTotal, { shown, total })}
+			flush
+		>
+			<MarketFilters props={market.props} state={market.state} />
+			{table}
+		</Panel>
+	);
+};
+
+const RosterPanel = ({ props, state }: ScreenProps) => (
+	<Positions
+		slots={props.market.positions}
+		active={state.filters.pos}
+		onSelect={(pos) =>
+			state.setFilters({
+				...state.filters,
+				pos: pos === state.filters.pos ? ALL_POSITIONS : pos,
+			})
+		}
+	/>
+);
+
+const MarketGrid = ({ props, state, negotiate }: MarketProps) => (
 	<Grid>
-		<GridColumn span={9}>{children}</GridColumn>
+		<GridColumn span={9}>
+			<MarketPanel props={props} state={state} negotiate={negotiate} />
+		</GridColumn>
 		<GridColumn span={3}>
-			<PositionRail props={props} filters={filters} setFilters={setFilters} />
+			<RosterPanel props={props} state={state} />
 			<RecentSignings players={props.market.players} />
 		</GridColumn>
 	</Grid>
 );
 
-const INITIAL_FILTERS: MarketFilters = {
-	pos: ALL_POSITIONS,
-	affordable: false,
-};
-
-const useDesk = () => {
-	const { teamInfoCache, userTid, phase } = useLocal([
-		"teamInfoCache",
-		"userTid",
-		"phase",
-	]);
-	const [filters, setFilters] = useState(INITIAL_FILTERS);
-	const colors = teamInfoCache[userTid]?.colors ?? [];
-	const open = canSignFreeAgentsInPhase(phase);
-	return { filters, setFilters, accent: teamAccentVars(colors), open };
-};
-
 // The free agent market as a general manager shops it: who is worth signing, who will talk, and what fits under the cap
 const MarketPage = ({ props }: { props: Props }) => {
-	useTitleBar({ title: copy.freeAgents.pageTitle, hideBar: true });
-	const { filters, setFilters, accent, open } = useDesk();
+	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
+	const state = useFreeAgentsState();
 	const modal = useNegotiationModal();
-	const rules = useCapRules(props);
 	return (
-		<Page accent={accent}>
-			<Header props={props} rules={rules} open={open} />
-			<MarketLayout props={props} filters={filters} setFilters={setFilters}>
-				<MarketPanel
-					{...{ props, open, filters, setFilters }}
-					negotiate={modal.negotiate}
-				/>
-			</MarketLayout>
+		<Page accent={teamAccentVars(teamInfoCache[userTid]?.colors ?? [])}>
+			<Header props={props} state={state} />
+			<MarketGrid props={props} state={state} negotiate={modal.negotiate} />
 			<NegotiationModal {...modal.props} />
 		</Page>
 	);
@@ -358,13 +229,9 @@ const MarketPage = ({ props }: { props: Props }) => {
 
 // Past free agencies and the full list of this one's deals live on their own page, so the market only shows who can still be signed
 const FreeAgents = (view: View<"freeAgents">) => {
-	const seasons = useSeasonsFreeAgents().map((option) => ({
-		key: option.key === "current" ? ("current" as const) : Number(option.key),
-		label: typeof option.label === "string" ? option.label : "",
-	}));
 	const props = { ...view, market: view.footballMarket };
 	return props.type === "signed" || props.season !== "current" ? (
-		<Signings props={props} seasons={seasons} />
+		<Signings props={props} />
 	) : (
 		<MarketPage props={props} />
 	);

@@ -1,65 +1,56 @@
-import { useState } from "react";
 import { PHASE } from "../../../common/constants.ts";
 import type { MarketPlayer } from "../../../common/footballMarket.ts";
 import type { View } from "@fne/contract";
 import {
 	Cluster,
-	EntityHeader,
+	FilterBar,
 	Page,
+	PageHeader,
 	Panel,
 	Select,
-	StatGrid,
-	TeamMark,
+	Text,
 	TextLink,
-	type StatItem,
+	teamAccentVars,
+	type DetailPair,
 } from "@fne/ui";
-import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { navigateLeague } from "../../util/links.ts";
 import { useLocal } from "../../util/local.ts";
-import { markOfInfo } from "../../util/teamMark.ts";
 import { viewingActions } from "./actions.ts";
-import {
-	actionsColumn,
-	contractColumns,
-	playerColumns,
-	signedColumn,
-	type MarketColumn,
-} from "./columns.tsx";
+import { signingColumns } from "./columns.tsx";
 import { PositionSelect, useMarketTable } from "./MarketTable.tsx";
-import { ALL_POSITIONS, signingsLabel } from "./model.ts";
+import { ALL_POSITIONS, matchesSearch, signingsLabel } from "./model.ts";
+import { useFreeAgencySeasons, type SeasonOption } from "./seasons.ts";
+import {
+	useFreeAgentsState,
+	type FreeAgentsState,
+} from "./useFreeAgentsState.ts";
 import { EMPTY } from "../../components/domain/empty.ts";
 import { money } from "../../components/domain/money.ts";
 
 type Props = View<"freeAgents"> & { market: { players: MarketPlayer[] } };
-
-type SeasonOption = { key: Props["season"]; label: string };
 
 const parseSeason = (value: string): Props["season"] =>
 	value === "current" ? "current" : Number(value);
 
 type PickerProps = { value: Props["season"]; options: SeasonOption[] };
 
-const SeasonPicker = ({ value, options }: PickerProps) => {
-	const { phase } = useLocal(["phase"]);
-	return (
-		<Select
-			aria-label={copy.freeAgents.seasonPicker.label}
-			value={value}
-			onChange={(e) =>
-				navigateLeague(["free_agents", "signed", parseSeason(e.target.value)])
-			}
-		>
-			{options.map((option) => (
-				<option key={option.key} value={option.key}>
-					{option.key === "current" ? signingsLabel(phase) : option.label}
-				</option>
-			))}
-		</Select>
-	);
-};
+const SeasonPicker = ({ value, options }: PickerProps) => (
+	<Select
+		aria-label={copy.freeAgents.seasonPicker.label}
+		value={value}
+		onChange={(e) =>
+			navigateLeague(["free_agents", "signed", parseSeason(e.target.value)])
+		}
+	>
+		{options.map((option) => (
+			<option key={option.key} value={option.key}>
+				{option.label}
+			</option>
+		))}
+	</Select>
+);
 
 // A free agency runs from the playoffs of one season to the next one's, so before the playoffs the current market is last year's
 const useOffseasonLabel = (props: Props, options: SeasonOption[]) => {
@@ -78,106 +69,97 @@ const useOffseasonLabel = (props: Props, options: SeasonOption[]) => {
 	);
 };
 
-const summaryItems = (signings: readonly MarketPlayer[]): StatItem[] => {
-	const biggest = signings.toSorted((a, b) => b.asking - a.asking)[0];
-	const total = signings.reduce((sum, p) => sum + p.asking, 0);
-	return [
-		{ label: copy.terms.signings.label, value: String(signings.length) },
-		{
-			...copy.freeAgents.tiles.totalSalary,
-			value: money(total),
-		},
-		{
-			label: copy.freeAgents.tiles.biggestDeal.label,
-			value: biggest ? money(biggest.asking) : copy.freeAgents.tiles.none,
-			note: biggest
-				? fill(copy.freeAgents.tiles.biggestDeal.note, {
-						name: biggest.name,
-						pos: biggest.pos,
-					})
-				: undefined,
-		},
-	];
-};
+const biggestDeal = (biggest: MarketPlayer | undefined) =>
+	biggest ? (
+		<>
+			{money(biggest.asking)}{" "}
+			<Text tone="muted">
+				{fill(copy.freeAgents.facts.biggestDeal.note, {
+					name: biggest.name,
+					pos: biggest.pos,
+				})}
+			</Text>
+		</>
+	) : (
+		copy.freeAgents.facts.none
+	);
 
-type PageProps = { props: Props; seasons: SeasonOption[] };
+const factsOf = (signings: readonly MarketPlayer[]): DetailPair[] => [
+	{ label: copy.terms.signings.label, value: signings.length },
+	{
+		...copy.freeAgents.facts.totalSalary,
+		value: money(signings.reduce((sum, p) => sum + p.asking, 0)),
+	},
+	{
+		label: copy.freeAgents.facts.biggestDeal.label,
+		value: biggestDeal(signings.toSorted((a, b) => b.asking - a.asking)[0]),
+	},
+];
 
-const HeaderActions = ({ props, seasons }: PageProps) => (
-	<Cluster gap="md">
-		<TextLink href={helpers.leagueUrl(["free_agents"])}>
-			{copy.freeAgents.links.freeAgents}
-		</TextLink>
-		<SeasonPicker value={props.season} options={seasons} />
-	</Cluster>
-);
+const signed = (props: Props) => props.market.players.filter((p) => p.signing);
 
-const Header = ({ props, seasons }: PageProps) => {
-	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
+const Header = ({ props }: { props: Props }) => {
+	const seasons = useFreeAgencySeasons();
 	return (
-		<EntityHeader
-			media={<TeamMark team={markOfInfo(teamInfoCache[userTid])} size="xl" />}
-			context={useOffseasonLabel(props, seasons)}
-			title={copy.freeAgents.header.signingsTitle}
-			actions={<HeaderActions props={props} seasons={seasons} />}
-			summary={<StatGrid items={summaryItems(signed(props))} size="sm" />}
+		<PageHeader
+			title={copy.freeAgents.signingsTitle}
+			meta={useOffseasonLabel(props, seasons)}
+			facts={factsOf(signed(props))}
+			actions={
+				<Cluster gap="md">
+					<SeasonPicker value={props.season} options={seasons} />
+					<TextLink href={helpers.leagueUrl(["free_agents"])}>
+						{copy.freeAgents.links.freeAgents}
+					</TextLink>
+				</Cluster>
+			}
 		/>
 	);
 };
 
-const signed = (props: Props) => props.market.players.filter((p) => p.signing);
+type PanelProps = { props: Props; state: FreeAgentsState };
 
-const useColumns = (): MarketColumn[] => {
+const SigningsFilters = ({ props, state }: PanelProps) => (
+	<FilterBar>
+		<PositionSelect
+			value={state.filters.pos}
+			onChange={(pos) => state.setFilters({ ...state.filters, pos })}
+			positions={[...new Set(signed(props).map((p) => p.pos))]}
+		/>
+	</FilterBar>
+);
+
+const useSigningsTable = ({ props, state }: PanelProps) => {
 	const { season } = useLocal(["season"]);
-	return [
-		...playerColumns({}),
-		...contractColumns(copy.terms.salary.label, copy.freeAgents.contractTip),
-		signedColumn,
-		actionsColumn(viewingActions(season)),
-	];
-};
-
-const useSigningsTable = (players: MarketPlayer[], pos: string) =>
-	useMarketTable({
-		players: players.filter((p) => pos === ALL_POSITIONS || p.pos === pos),
-		columns: useColumns(),
-		empty:
-			pos === ALL_POSITIONS
-				? copy.freeAgents.empty.signings
-				: EMPTY.filtered("players"),
+	const all = state.filters.pos === ALL_POSITIONS;
+	return useMarketTable({
+		players: signed(props).filter((p) => matchesSearch(p, state.filters)),
+		columns: signingColumns(viewingActions(season)),
+		empty: all ? copy.freeAgents.empty.signings : EMPTY.filtered("players"),
 		initialSort: "asking",
 		initialDir: "desc",
-		resetKey: pos,
+		resetKey: state.resetKey,
 	}).table;
+};
 
-const SigningsPanel = ({ props }: { props: Props }) => {
-	const [pos, setPos] = useState(ALL_POSITIONS);
-	const players = signed(props);
-	const table = useSigningsTable(players, pos);
-	const positions = [...new Set(players.map((p) => p.pos))];
+const SigningsPanel = (panel: PanelProps) => {
+	const table = useSigningsTable(panel);
 	return (
-		<Panel
-			title={copy.terms.signings.label}
-			flush
-			actions={
-				<PositionSelect value={pos} onChange={setPos} positions={positions} />
-			}
-		>
+		<Panel title={copy.terms.signings.label} flush>
+			<SigningsFilters {...panel} />
 			{table}
 		</Panel>
 	);
 };
 
 // Every contract signed in one free agency, biggest first, the going rate by position and age
-export const Signings = ({ props, seasons }: PageProps) => {
-	useTitleBar({
-		title: copy.freeAgents.signingsPageTitle,
-		hideBar: true,
-	});
+export const Signings = ({ props }: { props: Props }) => {
 	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
+	const state = useFreeAgentsState();
 	return (
 		<Page accent={teamAccentVars(teamInfoCache[userTid]?.colors ?? [])}>
-			<Header props={props} seasons={seasons} />
-			<SigningsPanel props={props} />
+			<Header props={props} />
+			<SigningsPanel props={props} state={state} />
 		</Page>
 	);
 };

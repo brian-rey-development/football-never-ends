@@ -1,5 +1,5 @@
 import { type RosterSlot, rangeLabel } from "@fne/football";
-import { Table, Panel, type Column } from "@fne/ui";
+import { Table, Panel, Text, type Column } from "@fne/ui";
 import { Bullet } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { isNeed, missingStarters, starterGrade } from "./model.ts";
@@ -44,9 +44,9 @@ const columnsOf = (slots: readonly RosterSlot[]): Column<RosterSlot>[] => {
 			key: "starters",
 			...copy.terms.starters,
 			cell: (slot) => (
-				<span className={isNeed(slot) ? "ds-loss" : undefined}>
+				<Text tone={isNeed(slot) ? "loss" : undefined}>
 					{starterCell(slot)}
-				</span>
+				</Text>
 			),
 		},
 		{

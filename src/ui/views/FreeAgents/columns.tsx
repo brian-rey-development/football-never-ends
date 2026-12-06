@@ -14,6 +14,7 @@ import {
 } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
+import { useLocal } from "../../util/local.ts";
 import type { RankedColumn } from "./MarketTable.tsx";
 import { PlayerCell, TeamCell } from "../../components/Cells.tsx";
 import { RoleCell, UNKNOWN_POT_TITLE } from "../../components/ScoutedRange.tsx";
@@ -64,7 +65,7 @@ const MoodCell = ({ mood, traits }: { mood: MarketMood; traits: boolean }) => (
 		{mood.willing ? (
 			copy.market.mood.willing
 		) : (
-			<span className="ds-loss">{copy.market.mood.refuses}</span>
+			<Text tone="loss">{copy.market.mood.refuses}</Text>
 		)}
 		{traits && mood.traits.length > 0 ? (
 			<Text tone="sub">{traitsText(mood)}</Text>
@@ -265,3 +266,48 @@ export const actionsColumn = (
 		/>
 	),
 });
+
+type ItemsFor = (p: MarketPlayer) => MenuItem[];
+
+export const marketColumns = (
+	references: Record<string, number | undefined>,
+	itemsFor: ItemsFor,
+): MarketColumn[] => [
+	...playerColumns(references),
+	moodColumn,
+	...contractColumns(copy.market.columns.asking.label),
+	actionsColumn(itemsFor),
+];
+
+export const signingColumns = (itemsFor: ItemsFor): MarketColumn[] => [
+	...playerColumns({}),
+	...contractColumns(copy.terms.salary.label, copy.freeAgents.contractTip),
+	signedColumn,
+	actionsColumn(itemsFor),
+];
+
+const SignedPlayerCell = ({ p }: { p: MarketPlayer }) => {
+	const { teamInfoCache } = useLocal(["teamInfoCache"]);
+	const team = p.signing ? teamInfoCache[p.signing.tid]?.abbrev : undefined;
+	return <PlayerCell pid={p.pid} name={p.name} sub={[p.pos, team]} />;
+};
+
+// The short list beside the market: who signed, with whom, and for how much
+export const recentSigningColumns: MarketColumn[] = [
+	{
+		key: "player",
+		...copy.terms.player,
+		align: "left",
+		cell: (p) => <SignedPlayerCell p={p} />,
+	},
+	{
+		key: "salary",
+		...copy.terms.salary,
+		cell: (p) => (
+			<>
+				{money(p.asking)}
+				<Text tone="sub">{fill(copy.market.through, { exp: p.exp })}</Text>
+			</>
+		),
+	},
+];
