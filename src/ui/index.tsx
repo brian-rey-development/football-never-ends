@@ -32,6 +32,7 @@ configureUiNavigation((href) => void realtimeUpdate([], href));
 configureUiGuards(__NODE_ENV !== "production");
 
 // Browser translation (like Google Translate) modifies the DOM in ways that crash React or prevent text from updating, so this repairs the DOM when that happens. The events are logged so an error on a translated page can be told apart. Only log each message once, since some can happen many times and would push other breadcrumbs out.
+const ERROR_TITLE = copy.errorBoundary.title;
 const seenTranslationEvents = new Set<string>();
 installTranslationResilience({
 	onEvent: (message) => {
@@ -176,13 +177,7 @@ const setupRoutes = async () => {
 						)}
 					</>
 				);
-				const errorPage = genStaticPage(
-					"error",
-					copy.errorBoundary.title,
-					ErrorPage,
-					false,
-				);
-				errorPage(context);
+				genStaticPage("error", ERROR_TITLE, ErrorPage, false)(context);
 			}
 		},
 		routes,

@@ -36,25 +36,24 @@ type PageHeaderProps = {
 	actions?: ReactNode;
 };
 
+const PageHead = ({ title, meta, facts, actions }: PageHeaderProps) => (
+	<header className="ds-pagehead">
+		<div>
+			<h1 className="ds-pagehead-title">{title}</h1>
+			{meta ? <p className="ds-pagehead-meta">{meta}</p> : null}
+			{facts && facts.length > 0 ? <Pairs rows={facts} /> : null}
+		</div>
+		{actions ? <div className="ds-entity-actions">{actions}</div> : null}
+	</header>
+);
+
 // The page title row for list and settings pages, which have no identity block. Actions hold the team and season selectors first, then the buttons
-export const PageHeader = ({
-	title,
-	meta,
-	facts,
-	actions,
-}: PageHeaderProps) => {
-	usePageTitle(title);
+export const PageHeader = (props: PageHeaderProps) => {
+	usePageTitle(props.title);
 	return (
 		<>
 			<HeaderBack />
-			<header className="ds-pagehead">
-				<div>
-					<h1 className="ds-pagehead-title">{title}</h1>
-					{meta ? <p className="ds-pagehead-meta">{meta}</p> : null}
-					{facts && facts.length > 0 ? <Pairs rows={facts} /> : null}
-				</div>
-				{actions ? <div className="ds-entity-actions">{actions}</div> : null}
-			</header>
+			<PageHead {...props} />
 		</>
 	);
 };

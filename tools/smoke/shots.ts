@@ -1,4 +1,3 @@
-/* global indexedDB, IDBDatabase -- these run inside the page through page.evaluate */
 import fs from "node:fs";
 import path from "node:path";
 import type { Page } from "playwright";
@@ -30,41 +29,24 @@ const shotName = (route: string) => {
 	return `${name === "" ? "home" : name}.png`;
 };
 
-// Opening a database that does not exist would create an empty one under the app's name, so the list of databases is read first
-const readLeagueIdsInPage = async () => {
-	const names = (await indexedDB.databases()).map((db) => db.name);
-	if (!names.includes("meta")) {
-		return [];
+const LEAGUE_LINK = 'a[href^="/l/"]';
+
+// The league list links every league as /l/<lid>, so the first link is the league the last run made
+const existingLeague = async (page: Page, base: string) => {
+	await page.goto(`${base}/`);
+	await waitUntilSettled(page);
+	const links = page.locator(LEAGUE_LINK);
+	if ((await links.count()) === 0) {
+		return undefined;
 	}
-	return new Promise<number[]>((resolve, reject) => {
-		const open = indexedDB.open("meta");
-		open.onerror = () => reject(open.error);
-		open.onsuccess = () => {
-			const db: IDBDatabase = open.result;
-			const keys = db
-				.transaction("leagues")
-				.objectStore("leagues")
-				.getAllKeys();
-			keys.onsuccess = () => {
-				db.close();
-				resolve(keys.result.map(Number));
-			};
-			keys.onerror = () => reject(keys.error);
-		};
-	});
+	const href = await links.first().getAttribute("href");
+	return /^\/l\/(\d+)/.exec(href ?? "")?.[1];
 };
 
 // With --reuse the league of the last run stays, so shots taken before and after a change show the same players
-const leagueFor = async (page: Page, base: string, reuse: boolean) => {
-	if (reuse) {
-		await page.goto(`${base}/`);
-		const [lid] = await page.evaluate(readLeagueIdsInPage);
-		if (lid !== undefined) {
-			return String(lid);
-		}
-	}
-	return createLeague(page, base);
-};
+const leagueFor = async (page: Page, base: string, reuse: boolean) =>
+	(reuse ? await existingLeague(page, base) : undefined) ??
+	createLeague(page, base);
 
 const shoot = async (page: Page, base: string, route: string, out: string) => {
 	await page.goto(base + route);
