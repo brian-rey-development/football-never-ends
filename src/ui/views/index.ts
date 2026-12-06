@@ -55,7 +55,7 @@ export const viewLoaders: Record<Capitalize<ViewId>, () => Promise<unknown>> = {
 	Exhibition: async () => (await import("./Exhibition/index.tsx")).default,
 	ExhibitionGame: async () => (await import("./ExhibitionGame.tsx")).default,
 	ExpansionDraft: async () => (await import("./ExpansionDraft.tsx")).default,
-	ExportLeague: async () => (await import("./ExportLeague.tsx")).default,
+	ExportLeague: async () => (await import("./ExportLeague/index.tsx")).default,
 	ExportPlayers: async () => (await import("./ExportPlayers.tsx")).default,
 	ExportStats: async () => (await import("./ExportStats/index.tsx")).default,
 	FantasyDraft: async () => (await import("./FantasyDraft.tsx")).default,
