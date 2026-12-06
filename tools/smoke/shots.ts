@@ -18,7 +18,7 @@ import {
 const PROFILE_DIR = path.resolve("tools/smoke/.profile-shots");
 const VIEWPORT = { width: 1440, height: 900 };
 const USAGE =
-	"pnpm shots --port <n> --out <dir> [--only <route substring>] [--reuse]";
+	"pnpm shots --port <n> --out <dir> [--only <part of a route pattern, such as free_agents>] [--reuse]";
 
 // The file name keeps the route readable: /l/3/roster/BOS_0 becomes league_roster_BOS_0.png
 const shotName = (route: string) => {

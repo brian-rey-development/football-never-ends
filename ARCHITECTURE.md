@@ -297,7 +297,104 @@ Every word a player reads lives in `src/ui/copy.json`, read through `copy` and `
 
 ## The design system
 
-`@fne/ui` is the design system, made of components that render only their props, chart marks and the tokens in `packages/ui/src/tokens.scss`, which name roles such as `--canvas`, `--surface`, `--ink` and `--line` once for both themes. Each component keeps its SCSS partial beside it, `packages/ui/src/index.scss` lists the partials in cascade order, and `public/css/light.scss` imports that list, with `public/css/dark.scss` compiling the same rules to the night values. The app's screen styles stay in `public/css/` and use the same tokens, and product components that know FNE data, such as the one `Avatar`, live in `src/ui/components/domain/`. The `/design` route, present only in development builds, shows every component.
+`@fne/ui` is the design system, made of components that render only their props, chart marks and the tokens in `packages/ui/src/tokens.scss`, which name roles such as `--canvas`, `--surface`, `--ink` and `--line` once for both themes. Each component keeps its SCSS partial beside it, `packages/ui/src/index.scss` lists the partials in cascade order, and `public/css/light.scss` imports that list, with `public/css/dark.scss` compiling the same rules to the night values. The styles of the screens not yet on the pattern of Screens stay in `public/css/` and use the same tokens, and product components that know FNE data, such as the one `Avatar`, live in `src/ui/components/domain/`. The `/design` route, present only in development builds, shows every component.
+
+## Screens
+
+Every screen is built one way, so whoever has read one screen can read them all, and moving an old screen onto the pattern is mechanical work instead of a redesign. A screen is a `PageHeader`, then its sections as `Panel`s in the `Grid`, then one `Table` per list, all from `@fne/ui`, and no file in `src/ui/views` sets `className`, because a screen that styles itself drifts away from the system the first time someone tweaks it. The screens built from the user's mockups (College, CollegePrograms, CollegeProgram, CollegeDraftClass, Office, Settings, DraftBoard, the match center and Player) are the reference, Free agents and Team finances are the two worked migrations, and the Screen tab of `/design` shows the anatomy with fixture data. `docs/screens.md` lists every route with its status and splits the remaining work.
+
+The header comes first. `PageHeader` takes the title, a `meta` line for the one state that limits the page, such as free agency being closed, the facts as labeled pairs through `facts`, and the `actions`, where the team and season selectors (`TeamSelect`, `SeasonSelect`) come first and buttons follow. A page about one player, team, program, coach or game uses `EntityHeader` instead, because it carries the portrait or logo, a summary and the tabs. Both headers report their title through `PageTitleContext`, and the app turns it into the browser tab's title and the label of the back link that returns to the page, so a screen states its title once. A screen with no header at all, such as the league list, calls `usePageTitle` itself.
+
+The sections follow. Each is a `Panel` titled in the domain's words of `docs/ux-writing.md`, with its content starting under the title, `flush` when it holds a table, and its width from `span` or a `GridColumn`. An action that changes one panel sits in that panel's `actions`, beside what it changes. A list is one `Table`, whose columns sort when they have a `sortValue` and `useColumnSort` orders the rows, with the pager from `usePages` once the list can pass about 50 rows. When the list filters, a `FilterBar` sits inside the same panel above the table, with a `SearchField` in its `search` slot and `Select`, `Segmented` or `CheckboxGroup` after it. Charts and marks come from `@fne/ui` too, and a color that carries meaning repeats words that already say it, as `Text` with the `worse` tone does around "Over the cap by $3.1M".
+
+| File           | Holds                                                                             |
+| -------------- | --------------------------------------------------------------------------------- |
+| `index.tsx`    | The default export the view loader imports, and the composition of the page       |
+| `useXState.ts` | The screen's local state, such as its filters or its open tab, when it has any    |
+| `columns.tsx`  | The columns of its tables, or `columns.ts` when no cell renders a component       |
+| other `.tsx`   | One file per large section or second page, such as `Signings.tsx` or `Budget.tsx` |
+
+The words of a screen live in its own section of `src/ui/copy.json`, named after it, and a concept shown on several screens is spread from `terms`, tooltip included. This is the market page of Free agents, trimmed to its anatomy.
+
+```tsx
+const MarketPage = ({ props }: { props: Props }) => {
+	// Filters live in useFreeAgentsState.ts, the one hook for the screen's local state
+	const state = useFreeAgentsState();
+	const { table, shown, total } = useMarket({ props, state });
+	return (
+		<Page>
+			{/* The title also names the tab and the back link; facts are labeled pairs, tips included */}
+			<PageHeader
+				title={copy.freeAgents.title}
+				facts={[
+					{
+						...copy.terms.rosterNeeds,
+						value: needsText(props.market.positions),
+					},
+				]}
+			/>
+			<Grid>
+				<GridColumn span={9}>
+					{/* One panel per section, flush around its table */}
+					<Panel
+						title={copy.freeAgents.panels.available}
+						meta={fill(copy.freeAgents.panels.shownOfTotal, { shown, total })}
+						flush
+					>
+						{/* Filters sit above the list they narrow, search first */}
+						<FilterBar search={<NameSearch state={state} />}>
+							<AffordableFilter state={state} />
+						</FilterBar>
+						{/* Table with sortable columns from columns.tsx, then the pager */}
+						{table}
+					</Panel>
+				</GridColumn>
+				<GridColumn span={3}>
+					<RecentSignings players={props.market.players} />
+				</GridColumn>
+			</Grid>
+		</Page>
+	);
+};
+```
+
+The old title bar (`useTitleBar`) and the old `DataTable` have no place in the pattern. Every feature either found a home in the header, the panel or the table, or was dropped for the reason given.
+
+| `useTitleBar` feature                     | Where it went                                                                                                                                                           |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`                                   | The header's title, which also names the tab and the back link                                                                                                          |
+| `hideBar` (119 of 122 screens)            | Gone with the bar                                                                                                                                                       |
+| `dropdown` (team, season and view fields) | `TeamSelect`, `SeasonSelect` or `Select` first in the header's `actions`, and a switch between views as `Tabs` or `Segmented`. The previous and next arrows are dropped |
+| `jumpTo`, `jumpToSeason`                  | Dropped, because every screen with a bar to show them hid it, and the sidebar holds the same destinations                                                               |
+| `moreInfoSeason`, `moreInfoTid`           | Dropped for the same reason, and because the UI rules reject "more" menus on a full page                                                                                |
+| `customMenu`                              | Dropped for the same reason                                                                                                                                             |
+| `hideNewWindow` and the new window link   | Dropped, never visible, and the browser opens any link in a new window                                                                                                  |
+| `titleLong` (1 use)                       | Dropped, the header's title is the tab's title                                                                                                                          |
+| Dropdown labels in the tab title          | Dropped, the header shows the selections beside its title                                                                                                               |
+
+The counts below are of the 13 tables in the 18 files that import `DataTable`, 5 of which hide its controls.
+
+| `DataTable` feature                                          | Tables | Where it went                                                                                                                                             |
+| ------------------------------------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sorting                                                      | 13     | `Table` with `sortValue` and `useColumnSort`                                                                                                              |
+| Row tints through `classNames`                               | 7      | `isSubject` for the user's own row and `selection` for the chosen one. Other tints are dropped, since color alone may not carry meaning                   |
+| Title above the table                                        | 7      | The `Panel` title                                                                                                                                         |
+| Search box                                                   | 8      | The `search` slot of `FilterBar`, on lists long enough to search                                                                                          |
+| Column filters with a query syntax (`>50`, `!CHI`, `QB\|WR`) | 8      | Dropped, a syntax that needs a help page. A screen offers the filters its list needs in its `FilterBar`, and Advanced player search keeps its own builder |
+| Customize columns                                            | 8      | Dropped, a screen chooses its columns, and `hideEmptyColumns` removes the ones with nothing to show                                                       |
+| Download spreadsheet (CSV)                                   | 8      | Dropped from tables, since the Tools menu exports players and leagues                                                                                     |
+| Reset table and the saved table settings                     | 8      | Dropped with the settings they reset                                                                                                                      |
+| Sticky header and first column                               | 9      | Built into `Table`                                                                                                                                        |
+| Pagination                                                   | 5      | `usePages` and the pager at 50 rows, with no rows-per-page choice                                                                                         |
+| Drag to reorder                                              | 2      | The `reorder` prop of `Table`                                                                                                                             |
+| Bulk select and bulk actions                                 | 2      | A column of `Checkbox`es in the screen's `columns.tsx`, with the action in the panel's `actions`                                                          |
+| Footer and totals row                                        | 1      | `total` on a column                                                                                                                                       |
+| `small`, `striped`, `nonfluid`                               | 6      | `dense`, while stripes give way to the thin separators of the system                                                                                      |
+| `rankCol`, `superCols`, `showRowLabels`, `hideHeader`        | 0      | Dropped                                                                                                                                                   |
+
+ESLint holds the line. `eslint.config.js` runs the `fne/screen-pattern` rule of `tools/lib/screenLintRules.js` over `src/ui`, which bans imports of `react-bootstrap`, the old `DataTable` and `useTitleBar`, and `className` in `src/ui/views` except on the SVG elements of the art files listed under `svgArt`, such as the field diagram of the match center. `tools/screen-allowlist.json` lists, per rule, the files not yet migrated. A listed file that no longer breaks its rule fails lint, and so does a missing, unsorted or repeated entry when the config loads, so the list can only shrink, and moving a screen means deleting its lines from the list.
+
+`pnpm shots --port <n> --out <dir>` photographs the result. It serves `build/` the way smoke does, creates the same league and saves one full-page PNG at 1440 px per route, with `--only` and part of a route pattern from `routeInfos`, such as `free_agents` or `/l/:lid/player/`, to narrow the routes, and `--reuse` to keep the league of the last run, so shots taken before and after a change show the same players. It builds nothing, so `pnpm run build` comes first, and it shares its browser and league code with smoke through `tools/smoke/browser.ts`. A long run can catch the sidebar drawn over the page on a few routes, so a shot that differs only there is taken again with `--only`.
 
 ## Testing
 
@@ -311,6 +408,7 @@ Tests live beside the code as `*.test.ts`, and browser tests as `*.test.browser.
 | `pnpm golden`    | The three-season league fingerprint                                                                                                                                |
 | `pnpm bench`     | The calibration bench, 400 games judged rate by rate against nflverse (`--full` for 2,000)                                                                         |
 | `pnpm smoke`     | A production build in headless Chromium, creating a league and visiting every route in `routeInfos`, failing on any error not in `tools/smoke/known-failures.json` |
+| `pnpm shots`     | One full-page PNG at 1440 px per route of the current build, for before and after comparisons                                                                      |
 | `pnpm perf`      | Three seeded one-season runs and the gzipped size of what `index.html` preloads                                                                                    |
 
 A test file that takes more than about ten seconds is renamed `*.sim.test.ts`. Test files share a worker (`isolate: false`), so `src/test/isolation.ts` runs `resetTestState` from `src/test/resetState.ts` before and after each file, which restores `g`, `local`, the IndexedDB globals, `Math.random`, spies, timers, promise queues and every module memo, and package tests get the same through `src/test/isolatePure.ts`. A module that keeps state between calls must add its reset there. `g` is restored per module instance, because a file that calls `vi.resetModules` gives every later file in the worker a new copy of it. The fast tier shuffles files and tests with a printed seed, so a missing reset fails loudly, and `--sequence.seed=n` replays the order. `TEST_RANDOM_SEED=n` gives every file the same seeded `Math.random`, which finds tests that depend on unseeded draws. Shared fixture builders live in `src/test/fixtures/`, such as `teamOf`, `standingOf`, `gameOf` and `seasonDocOf` in `college.ts`, and helpers such as `withSeededRandom` live in `src/test/helpers.ts`.
@@ -336,7 +434,7 @@ The check fails when any gated number rises. `pnpm health --update` writes the c
 1. Add the route to `packages/contract/src/routeInfos.ts`, mapping each URL pattern to a new view id such as `"/l/:lid/depth_report": "depthReport"`.
 2. Write the worker view in `src/worker/views/depthReport.ts` as `export default defineView({ id: "depthReport", processInputs, load })`, where `processInputs` turns `RouteParams<"depthReport">` into inputs and `load` returns the payload, or nothing when the update events do not concern it.
 3. Export the view under its id from the worker view registry that `src/worker/views/viewPayloads.ts` and `src/worker/api/session.ts` read, after which `ViewPayloads` includes its payload type with no further step.
-4. Write the screen in `src/ui/views/DepthReport/index.tsx`, typed with `View<"depthReport">` from `@fne/contract`, built from `@fne/ui` components, and add its loader to `viewLoaders` in `src/ui/views/index.ts`, whose type fails to compile until every view id has one.
+4. Write the screen in `src/ui/views/DepthReport/index.tsx` the way Screens describes, typed with `View<"depthReport">` from `@fne/contract`, and add its loader to `viewLoaders` in `src/ui/views/index.ts`, whose type fails to compile until every view id has one.
 5. Put its words in `src/ui/copy.json` under a key named after the screen, and add a menu entry in `src/ui/util/menuItems.tsx` if the screen belongs in a menu.
 6. Run `pnpm smoke`, which visits the new route. A route parameter that smoke cannot fill gets a value in `VIEW_PARAMS` in `tools/smoke/leagueIds.ts`.
 

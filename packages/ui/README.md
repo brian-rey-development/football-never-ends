@@ -2,6 +2,23 @@
 
 `@fne/ui` is the design system of FNE, made of presentational React components, chart marks and the design tokens they share, and every component renders only its props. Nothing here reads the worker, the router or app state, so a screen in `src/ui/views` loads its data from the worker and hands it down, and the same component looks the same on every screen.
 
+## Design rules
+
+These rules come from the user's reviews of past screens, and every component and screen follows them. The pattern that puts the components together into a screen is under Screens in `ARCHITECTURE.md`.
+
+- The look is a sober front-office workstation with the editorial sense of a sports publication, close to the dense live-sports apps. One typeface in three weights with tabular numerals, neutral surfaces with one team accent, thin separators instead of boxes, a radius of 3 to 6 px, and shadows only on menus and dialogs. Compact rows win over cards, icons appear only for actions and meaningful states, and badges only for exceptional conditions.
+- Color never carries meaning alone, so a signal in color repeats what its words already say.
+- Some things read as generated filler and are never built, namely tinted square chips with icons in panel headers, colored badges everywhere, a card inside a card (any tinted or sunken box, band or footer inside a panel), cute section titles, gradient heroes with KPI tiles, colored insight boxes, and verdict prose that interprets the game for the player.
+- A screen never shows what the user's organization could not know, such as another team's ratings or interest.
+- Header facts are labeled pairs, such as "College USC" and "Drafted 2024 round 1", made with `Pairs` and never joined by dots.
+- Actions live where they act. On a full page each action sits beside the content it changes, with no "more" menu. On a sheet or card, one primary action and at most one or two toggles sit in the header, and the rest go into a `Menu` with the destructive one last.
+- Content inside a `Panel` starts at the same left edge as the panel's title. Rows whose tint means something, such as selected or live, bleed with `--row-bleed`, and plain list rows mark hover with the text color only.
+- Every number and mark is named. Two numbers in a row get column names, a bar sits under the name of what it measures, every chart axis has a title, a key says whose data a mark is, and one cell holds one scale.
+- A list past about 50 rows paginates with `usePages` and the pager, never with a scroller inside the page.
+- Hidden scores, such as prestige, show as 1 to 5 stars with a rank and never as a decimal. Percentiles use the one `PercentileTrack`, red for poor through green for great.
+- A page that compares two teams does it in one surface, with one panel per question, both teams side by side at equal width, marked with their logos, and saying whether the values are from that time or current.
+- Words are plain, such as "Notes", "Watchlist" and "Your tasks", with no jargon a screen has to explain, and labels that are unclear get written out while labels that do not matter get dropped. All copy lives in `src/ui/copy.json` and follows `docs/ux-writing.md`.
+
 ## Entry and folders
 
 The package has one entry, `@fne/ui` (`src/index.ts`), which exports the components and the host setters. Each component keeps its styles beside it as an SCSS partial, as `_panel.scss` sits next to `Panel.tsx`.
@@ -9,8 +26,8 @@ The package has one entry, `@fne/ui` (`src/index.ts`), which exports the compone
 | Folder      | Holds                                                                                                                                        |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `layout/`   | `Page` and the grid in `Layout.tsx`, `Panel`, `Dialog`, `PageHeader`, `PageLoading`                                                          |
-| `text/`     | `Text`, `Icon`, `Tip`, `Pairs`, `VisuallyHidden`, `Toast`, empty and tag feedback, value formatters                                          |
-| `controls/` | Buttons and fields in `Controls.tsx`, `Menu`, `Tabs`, `Pages` (the pager), `FilterBar`, `CountStrip`                                         |
+| `text/`     | `Text` and its tones, `Icon`, `Tip`, `Pairs`, `VisuallyHidden`, `Toast`, empty and tag feedback, value formatters                            |
+| `controls/` | Buttons, fields and `Checkbox` in `Controls.tsx`, `Menu`, `Tabs`, `Pages` (the pager), `FilterBar`, `CountStrip`                             |
 | `data/`     | `Table`, `StatLine`, bars, ranked lists, percentile bars, tier and grade marks, timelines                                                    |
 | `charts/`   | The chart frame and axes, lines, columns, scatter, histogram, heatmap and the other marks, with the math of each in a tested `*Math.ts` file |
 | `identity/` | `TeamMark`, `EntityHeader`, `Scoreboard`, `ScoreboardRow`, `Pregame`, `Bracket`                                                              |
@@ -65,4 +82,4 @@ The example lives in a screen under `src/ui/views/`, and its labels come from th
 
 ## Tests
 
-The chart math has `*.test.ts` files that run in the `packages` project of `vitest.config.ts`, and `src/ui.test.browser.tsx` renders the components in headless Chromium in the `browser` project. The `/design` route, which exists only in development builds, shows every component in one catalog.
+The chart math has `*.test.ts` files that run in the `packages` project of `vitest.config.ts`, and `src/ui.test.browser.tsx` renders the components in headless Chromium in the `browser` project. The `/design` route, which exists only in development builds, shows every component in one catalog, and its Screen tab shows the screen pattern with fixture data.
