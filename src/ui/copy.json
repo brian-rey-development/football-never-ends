@@ -8535,6 +8535,10 @@
 			"label": "Scouted attribute ranges",
 			"average": "Average starting QB"
 		},
+		"oddsBar": {
+			"title": "Game odds",
+			"meta": "OddsBar, the favorite in accent"
+		},
 		"seasonStrip": {
 			"title": "Season",
 			"meta": "SeasonStrip, played games link to their result",

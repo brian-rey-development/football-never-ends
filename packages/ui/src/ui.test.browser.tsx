@@ -17,6 +17,7 @@ import {
 	StateMark,
 	Menu,
 	EntityHeader,
+	OddsBar,
 	PageHeader,
 	PageTitleContext,
 	type PageTitleReporter,
@@ -237,6 +238,25 @@ describe("components", () => {
 		await act(() => button?.click());
 		assert.deepEqual(picked, ["2"]);
 		assert.strictEqual(el.querySelectorAll("li").length, 3);
+	});
+
+	test("OddsBar names both sides and marks the favorite", async () => {
+		const el = await render(
+			<OddsBar
+				sides={[
+					{ label: "BOS", text: "38%", value: 0.38, tone: "grey" },
+					{ label: "ATL", text: "62%", value: 0.62, tone: "accent" },
+				]}
+			/>,
+		);
+		assert.strictEqual(
+			el.querySelector(".ds-odds-fav")?.textContent,
+			"ATL 62%",
+		);
+		assert.deepEqual(
+			[...el.querySelectorAll("i")].map((bar) => bar.title),
+			["BOS", "ATL"],
+		);
 	});
 
 	test("TeamMark prefers the small logo and falls back to the abbreviation", async () => {

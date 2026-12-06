@@ -31,6 +31,7 @@ export * from "./data/BarList.tsx";
 export * from "./data/Bars.tsx";
 export * from "./data/DotStrip.tsx";
 export * from "./data/GradeSegments.tsx";
+export * from "./data/OddsBar.tsx";
 export * from "./data/PercentileBars.tsx";
 export * from "./data/Progression.tsx";
 export * from "./data/RankList.tsx";

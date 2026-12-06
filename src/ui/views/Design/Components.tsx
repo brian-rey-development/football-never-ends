@@ -1,4 +1,4 @@
-import { signed } from "@fne/kernel";
+import { pct, signed } from "@fne/kernel";
 import { useState } from "react";
 import {
 	BarList,
@@ -15,6 +15,7 @@ import {
 	KeyItem,
 	KeyValues,
 	Meter,
+	OddsBar,
 	Panel,
 	PercentileTrack,
 	Segmented,
@@ -493,6 +494,29 @@ const stripSlots = (picked: number): StripSlot[] =>
 				: { kind: "link", href: "#", content: won ? "W" : "L" },
 	}));
 
+const AWAY_CHANCE = 0.38;
+
+const Odds = () => (
+	<Panel title={TEXT.oddsBar.title} meta={TEXT.oddsBar.meta} span={6}>
+		<OddsBar
+			sides={[
+				{
+					label: TEAMS.bos!.abbrev,
+					text: pct(AWAY_CHANCE),
+					value: AWAY_CHANCE,
+					tone: "grey",
+				},
+				{
+					label: TEAMS.atl!.abbrev,
+					text: pct(1 - AWAY_CHANCE),
+					value: 1 - AWAY_CHANCE,
+					tone: "accent",
+				},
+			]}
+		/>
+	</Panel>
+);
+
 const Strip = () => (
 	<Panel title={TEXT.seasonStrip.title} meta={TEXT.seasonStrip.meta} span={6}>
 		<SeasonStrip label={TEXT.seasonStrip.label} slots={stripSlots(2)} />
@@ -513,6 +537,7 @@ export const Components = () => (
 		<Ranges />
 		<Splits />
 		<Strip />
+		<Odds />
 		<Identity />
 		<TextTones />
 	</Grid>
