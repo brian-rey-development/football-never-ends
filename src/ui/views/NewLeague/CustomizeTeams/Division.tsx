@@ -46,9 +46,9 @@ const TeamRow = ({
 }) => {
 	const name = `${t.region} ${t.name}`;
 	return (
-		<Cluster gap="sm" spread>
+		<Cluster gap="sm" spread nowrap>
 			<TeamName t={t} duplicate={abbrevsUsedMultipleTimes.includes(t.abbrev)} />
-			<Cluster gap="xs">
+			<Cluster gap="xs" nowrap>
 				{t.players ? (
 					<PlayersButton
 						name={name}

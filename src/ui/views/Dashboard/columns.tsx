@@ -30,7 +30,7 @@ const openLeague = (l: League, ctx: Ctx) => (e: MouseEvent) => {
 };
 
 const LeagueName = ({ l, ctx }: { l: League; ctx: Ctx }) => (
-	<Cluster gap="sm">
+	<Cluster gap="sm" nowrap>
 		<TeamMark team={markOf(l)} size="lg" />
 		<a href={`/l/${l.lid}`} onClick={openLeague(l, ctx)}>
 			{l.name}
@@ -49,7 +49,7 @@ const LastPlayed = ({ l }: { l: League }) =>
 	) : null;
 
 const LeagueActions = ({ l, ctx }: { l: League; ctx: Ctx }) => (
-	<Cluster gap="xs">
+	<Cluster gap="xs" nowrap>
 		<ButtonLink
 			variant="primary"
 			href={`/l/${l.lid}`}

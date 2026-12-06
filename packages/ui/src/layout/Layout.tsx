@@ -113,19 +113,23 @@ export const Split = ({
 	<div className={flow ? "ds-split-flow" : "ds-split-cols"}>{children}</div>
 );
 
-// A wrapping row of controls, marks or tags
-export const Cluster = ({
-	gap = "sm",
-	spread,
-	children,
-}: {
+type ClusterProps = {
 	gap?: Gap;
 	spread?: boolean;
+	nowrap?: boolean;
 	children: ReactNode;
-}) => (
-	<div className={clsx(CLUSTER_GAP[gap], spread && "ds-cluster-spread")}>
-		{children}
-	</div>
+};
+
+const clusterClass = ({ gap = "sm", spread, nowrap }: ClusterProps) =>
+	clsx(
+		CLUSTER_GAP[gap],
+		spread && "ds-cluster-spread",
+		nowrap && "ds-cluster-nowrap",
+	);
+
+// A wrapping row of controls, marks or tags. With nowrap the row keeps one line and its text wraps inside instead, for a name beside the icons that act on it
+export const Cluster = (props: ClusterProps) => (
+	<div className={clusterClass(props)}>{props.children}</div>
 );
 
 const SurfaceContext = createContext<string | undefined>(undefined);

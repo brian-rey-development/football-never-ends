@@ -6,6 +6,7 @@ import { userEvent } from "vitest/browser";
 import {
 	BarList,
 	Checkbox,
+	Cluster,
 	FormField,
 	FormTable,
 	FormGrid,
@@ -1091,6 +1092,24 @@ describe("form table", () => {
 			el.querySelector("input")?.getAttribute("aria-invalid"),
 			"true",
 		);
+	});
+});
+
+describe("cluster nowrap", () => {
+	test("keeps one line when asked and wraps otherwise", async () => {
+		const el = await render(
+			<>
+				<Cluster nowrap>
+					<span>One</span>
+				</Cluster>
+				<Cluster>
+					<span>Two</span>
+				</Cluster>
+			</>,
+		);
+		const [kept, free] = Array.from(el.querySelectorAll(".ds-cluster"));
+		assert.isTrue(kept?.classList.contains("ds-cluster-nowrap"));
+		assert.isFalse(free?.classList.contains("ds-cluster-nowrap"));
 	});
 });
 

@@ -3,15 +3,16 @@
 .ds-formgroup {
 	display: flex;
 	flex-direction: column;
-	align-items: flex-start;
+	align-items: stretch;
 	gap: var(--space-1);
 	min-width: 0;
 	margin: 0;
 	padding: 0;
 	border: 0;
 }
-.ds-formfield > :is(.ds-select, .ds-field-text, .ds-inputgroup, .ds-textarea) {
-	align-self: stretch;
+.ds-formfield
+	> :is(.ds-field:not(.ds-field-text), .ds-switch, .ds-check, .ds-btn) {
+	align-self: flex-start;
 }
 .ds-formlabel {
 	margin: 0 0 var(--space-1);
@@ -86,7 +87,7 @@
 .ds-inputgroup > .ds-field > input {
 	width: 100%;
 }
-.ds-inputgroup > * + * {
+.ds-inputgroup > * + :is(.ds-field, .ds-field-text, .ds-select, .ds-addon) {
 	border-left: var(--stroke-hairline) solid var(--line);
 }
 .ds-inputgroup > .ds-btn {

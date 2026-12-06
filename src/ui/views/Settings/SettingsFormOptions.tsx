@@ -58,26 +58,27 @@ const FormRow = (props: RowProps) => {
 };
 
 // The settings of the form, one section per category
-const SettingsFormOptions = (props: FormProps) => (
-	<Sheet>
-		{props.visibleCategories.map((category) => (
-			<CategorySection
-				key={category.name}
-				category={category.name}
-				count={category.settings.length}
-				playoffTeams={props.numPlayoffTeamsInfo.value}
-			>
-				{category.settings.map((setting) => (
-					<FormRow
-						key={setting.key}
-						{...props}
-						setting={setting}
-						category={category.name}
-					/>
-				))}
-			</CategorySection>
-		))}
-	</Sheet>
-);
+const SettingsFormOptions = (props: FormProps) =>
+	props.visibleCategories.length === 0 ? null : (
+		<Sheet>
+			{props.visibleCategories.map((category) => (
+				<CategorySection
+					key={category.name}
+					category={category.name}
+					count={category.settings.length}
+					playoffTeams={props.numPlayoffTeamsInfo.value}
+				>
+					{category.settings.map((setting) => (
+						<FormRow
+							key={setting.key}
+							{...props}
+							setting={setting}
+							category={category.name}
+						/>
+					))}
+				</CategorySection>
+			))}
+		</Sheet>
+	);
 
 export default SettingsFormOptions;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Stack, Text, type TextTone } from "@fne/ui";
+import { Button, Cluster, Stack, Text, type TextTone } from "@fne/ui";
 import { GAME_NAME } from "../../../common/constants.ts";
 import { copy, fill } from "../../copy.ts";
 
@@ -64,9 +64,11 @@ const Storage = () => {
 				<p>{fill(T.failedHelp, { game: GAME_NAME })}</p>
 			) : null}
 			{SHOWS_ENABLE.has(status) ? (
-				<Button disabled={status === "loading"} onClick={enable}>
-					{T.enable}
-				</Button>
+				<Cluster>
+					<Button disabled={status === "loading"} onClick={enable}>
+						{T.enable}
+					</Button>
+				</Cluster>
 			) : null}
 		</Stack>
 	);
