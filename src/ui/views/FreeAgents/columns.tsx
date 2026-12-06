@@ -245,7 +245,7 @@ export const contractColumns = (
 	},
 ];
 
-export const signedColumn: MarketColumn = {
+const signedColumn: MarketColumn = {
 	key: "signed",
 	...copy.market.columns.signedWith,
 	align: "left",
