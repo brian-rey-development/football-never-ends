@@ -1,125 +1,131 @@
-import { copy } from "../../copy.ts";
-import { useRef, useState } from "react";
-import { ActionButton } from "../../components/ActionButton.tsx";
-import { showNotification } from "../../util/showNotification.ts";
-import { copyToClipboard } from "../../util/copyToClipboard.ts";
-import { toWorker } from "../../util/toWorker.ts";
+import { useState } from "react";
 import useLocalStorageState from "use-local-storage-state";
+import {
+	Button,
+	Cluster,
+	Field,
+	Notice,
+	Panel,
+	Stack,
+	Text,
+	TextArea,
+} from "@fne/ui";
+import { ActionButton } from "../../components/ActionButton.tsx";
+import { copy } from "../../copy.ts";
+import { copyToClipboard } from "../../util/copyToClipboard.ts";
+import { richInline } from "../../util/richText.tsx";
+import { showNotification } from "../../util/showNotification.ts";
+import { toWorker } from "../../util/toWorker.ts";
+
+const COPY = copy.dangerZone.workerConsole;
+
+const CODE_ROWS = 10;
+const OUTPUT_ROWS = 8;
+
+type Status =
+	| { type: "init" | "running" | "done" }
+	| { type: "error"; error: Error };
 
 const LogOutput = ({ value }: { value: string }) => {
-	const textareaRef = useRef<HTMLTextAreaElement>(null);
-
+	const [text, setText] = useState(value);
+	const copyOutput = async () => {
+		if (await copyToClipboard(text)) {
+			showNotification({ text: COPY.copied, type: "info" });
+		}
+	};
 	return (
-		<div>
-			<textarea
-				className="form-control"
-				style={{
-					height: 200,
-				}}
-				ref={textareaRef}
-				defaultValue={value}
-			/>
-			<button
-				className="btn btn-secondary mt-2"
-				onClick={async () => {
-					if (textareaRef.current) {
-						const success = await copyToClipboard(textareaRef.current.value);
-						if (success) {
-							showNotification({
-								text: copy.dangerZone.workerConsole.copied,
-								type: "info",
-							});
-						}
-					}
-				}}
-				type="button"
-			>
-				{copy.dangerZone.workerConsole.copy}
-			</button>
-		</div>
+		<Stack gap="sm">
+			<Field label={COPY.output}>
+				<TextArea
+					label={COPY.output}
+					value={text}
+					onChange={setText}
+					rows={OUTPUT_ROWS}
+					mono
+				/>
+			</Field>
+			<div>
+				<Button onClick={copyOutput}>{COPY.copy}</Button>
+			</div>
+		</Stack>
 	);
+};
+
+const Outcome = ({ status }: { status: Status }) => {
+	if (status.type === "error") {
+		return <Text tone="alert">{COPY.error}</Text>;
+	}
+	return status.type === "done" ? <Text tone="win">{COPY.done}</Text> : null;
 };
 
 const WorkerConsole = ({ godMode }: { godMode: boolean }) => {
 	const [logOutput, setLogOutput] = useState<undefined | string>();
-	const [status, setStatus] = useState<
-		| {
-				type: "init" | "running" | "done";
-		  }
-		| {
-				type: "error";
-				error: Error;
-		  }
-	>({
-		type: "init",
-	});
+	const [status, setStatus] = useState<Status>({ type: "init" });
 	const [code, setCode] = useLocalStorageState("worker-console-code", {
 		defaultValue: "",
 	});
-
 	const disabled = status.type === "running" || !godMode;
 
-	return (
-		<>
-			<form
-				onSubmit={async (event) => {
-					event.preventDefault();
+	const runCode = async () => {
+		setStatus({ type: "running" });
+		setLogOutput(undefined);
+		try {
+			setLogOutput(await toWorker("main", "evalOnWorker", code));
+		} catch (error) {
+			console.error(error);
+			setStatus({ type: "error", error });
+			return;
+		}
+		setStatus({ type: "done" });
+	};
 
-					setStatus({ type: "running" });
-					setLogOutput(undefined);
-					try {
-						const output = await toWorker("main", "evalOnWorker", code);
-						setLogOutput(output);
-					} catch (error) {
-						console.error(error);
-						setStatus({ type: "error", error });
-						return;
-					}
-					setStatus({ type: "done" });
+	const edit = (next: string) => {
+		setCode(next);
+		if (status.type === "done") {
+			setStatus({ type: "init" });
+		}
+	};
+
+	return (
+		<Panel title={COPY.title}>
+			<form
+				onSubmit={(event) => {
+					event.preventDefault();
+					runCode();
 				}}
 			>
-				<textarea
-					className="form-control font-monospace mb-2"
-					disabled={disabled}
-					rows={10}
-					onChange={(event) => {
-						setCode(event.target.value);
-						if (status.type === "done") {
-							setStatus({ type: "init" });
-						}
-					}}
-					value={code}
-				/>
-
-				<div className="d-flex align-items-center">
-					<ActionButton
-						type="submit"
-						disabled={disabled}
-						processing={status.type === "running"}
-					>
-						{copy.dangerZone.workerConsole.run}
-					</ActionButton>
+				<Stack>
+					<p>{COPY.desc}</p>
+					<Notice tone="danger">{richInline(COPY.warning)}</Notice>
+					<Field label={COPY.code}>
+						<TextArea
+							label={COPY.code}
+							value={code}
+							onChange={edit}
+							rows={CODE_ROWS}
+							disabled={disabled}
+							mono
+						/>
+					</Field>
+					<Cluster>
+						<ActionButton
+							type="submit"
+							disabled={disabled}
+							processing={status.type === "running"}
+						>
+							{COPY.run}
+						</ActionButton>
+						<Outcome status={status} />
+					</Cluster>
 					{status.type === "error" ? (
-						<div className="text-danger ms-3 fw-bold">
-							{copy.dangerZone.workerConsole.error}
-						</div>
+						<Text tone="alert" as="p">
+							{status.error.message}
+						</Text>
 					) : null}
-					{status.type === "done" ? (
-						<div className="text-success ms-3">
-							{copy.dangerZone.workerConsole.done}
-						</div>
-					) : null}
-				</div>
-				{status.type === "error" ? (
-					<p className="text-danger mt-2">{status.error.message}</p>
-				) : null}
-				{logOutput !== undefined ? (
-					<div className="mt-2">
-						<LogOutput value={logOutput} />
-					</div>
-				) : null}
+					{logOutput === undefined ? null : <LogOutput value={logOutput} />}
+				</Stack>
 			</form>
-		</>
+		</Panel>
 	);
 };
 

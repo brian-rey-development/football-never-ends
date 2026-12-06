@@ -9412,7 +9412,7 @@
 		"godModeLink": "God mode",
 		"regularSeasonOnly": "This only works during the regular season.",
 		"skip": {
-			"title": "Skip to...",
+			"title": "Skip ahead",
 			"warning": "**Warning!** Skipping ahead might break your league! It's only here in case your league is already broken, in which case sometimes these drastic measures might save it.",
 			"playoffs": "Playoffs",
 			"beforeDraft": "Before draft",
@@ -9456,6 +9456,8 @@
 			"title": "Worker console",
 			"desc": "If all the God Mode settings aren't enough for you, you can do more advanced customization by running some code that modifies your league.",
 			"warning": "**Warning!** Please make sure the code you enter here comes from a trusted source. Malicious code could edit or delete any of your leagues.",
+			"code": "Code",
+			"output": "Output",
 			"copied": "Copied output to clipboard.",
 			"copy": "Copy to clipboard",
 			"run": "Run code",
