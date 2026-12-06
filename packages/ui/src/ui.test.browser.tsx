@@ -5,6 +5,7 @@ import { afterEach, assert, describe, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import {
 	BarList,
+	Button,
 	Checkbox,
 	Cluster,
 	FormField,
@@ -59,6 +60,20 @@ import {
 	roundRangeTo,
 	trendOf,
 	configureUiStrings,
+	AnalyticsLayout,
+	DecisionFlowLayout,
+	ExplorerLayout,
+	Metric,
+	OverviewLayout,
+	ProfileLayout,
+	RangeEstimate,
+	UndoToast,
+	ViewStateRoute,
+	WorkspaceLayout,
+	WorkspacePane,
+	useColumnChoice,
+	usePages,
+	useViewState,
 	type Column,
 	type UiStrings,
 } from "./index.ts";
@@ -1239,9 +1254,9 @@ describe("Escape in a menu inside an overlay", () => {
 		await openMenu();
 		await userEvent.keyboard("[Escape]");
 		assert.isNull(document.querySelector("[role=menu]"));
-		assert.isTrue(document.querySelector("dialog")?.open);
+		assert.isNotNull(document.querySelector("[role=dialog]"));
 		await userEvent.keyboard("[Escape]");
-		assert.isFalse(document.querySelector("dialog")?.open);
+		assert.isNull(document.querySelector("[role=dialog]"));
 	});
 });
 
@@ -1469,5 +1484,804 @@ describe("grow", () => {
 			</Grow>,
 		);
 		assert.strictEqual(el.querySelector(".ds-grow")?.textContent, "Team menu");
+	});
+});
+
+const injected: HTMLStyleElement[] = [];
+
+afterEach(() => {
+	injected.splice(0).forEach((style) => style.remove());
+});
+
+const STYLE_MODULE = "./index.scss?inline";
+
+const loadStyles = async () => {
+	const mod: unknown = await import(/* @vite-ignore */ STYLE_MODULE);
+	if (
+		typeof mod !== "object" ||
+		mod === null ||
+		!("default" in mod) ||
+		typeof mod.default !== "string"
+	) {
+		throw new Error("The component styles did not load");
+	}
+	const style = document.createElement("style");
+	style.textContent = mod.default;
+	document.head.append(style);
+	injected.push(style);
+};
+
+const remount = async (node: ReactNode) => {
+	await act(() => root?.render(null));
+	await act(() => root?.render(node));
+};
+
+const must = <T,>(value: T | null | undefined): T => {
+	if (value === null || value === undefined) {
+		throw new Error("Expected a value");
+	}
+	return value;
+};
+
+const HEADER = { title: "Prospects" };
+
+describe("archetype layouts", () => {
+	const layouts: [string, string, ReactNode][] = [
+		[
+			"overview",
+			".ds-pagehead-title",
+			<OverviewLayout
+				key="overview"
+				header={HEADER}
+				figures={<span>One</span>}
+				main={<span>Main</span>}
+				side={<span>Side</span>}
+			/>,
+		],
+		[
+			"explorer",
+			".ds-pagehead-title",
+			<ExplorerLayout key="explorer" header={HEADER}>
+				<span>List</span>
+			</ExplorerLayout>,
+		],
+		[
+			"workspace",
+			".ds-pagehead-title",
+			<WorkspaceLayout
+				key="workspace"
+				header={HEADER}
+				primary={<WorkspacePane title="Pool">Rows</WorkspacePane>}
+				secondary={<WorkspacePane title="Board">Rows</WorkspacePane>}
+			/>,
+		],
+		[
+			"profile",
+			".ds-entity-title",
+			<ProfileLayout
+				key="profile"
+				identity={{ name: HEADER.title }}
+				side={<span>Side</span>}
+				main={<span>Main</span>}
+			/>,
+		],
+		[
+			"analytics",
+			".ds-pagehead-title",
+			<AnalyticsLayout
+				key="analytics"
+				header={HEADER}
+				chart={<span>Chart</span>}
+			>
+				<span>Table</span>
+			</AnalyticsLayout>,
+		],
+		[
+			"decisionFlow",
+			".ds-pagehead-title",
+			<DecisionFlowLayout
+				key="flow"
+				header={HEADER}
+				actions={<button type="button">Confirm</button>}
+			>
+				<span>Form</span>
+			</DecisionFlowLayout>,
+		],
+	];
+
+	test.each(layouts)(
+		"%s renders its title as the h1 and names its archetype",
+		async (kind, titleSelector, node) => {
+			const el = await render(node);
+			const title = el.querySelector(titleSelector);
+			assert.strictEqual(title?.tagName, "H1");
+			assert.strictEqual(title?.textContent, HEADER.title);
+			assert.strictEqual(el.querySelectorAll("h1").length, 1);
+			assert.strictEqual(
+				el.querySelector("[data-archetype]")?.getAttribute("data-archetype"),
+				kind,
+			);
+		},
+	);
+
+	test("a decision flow puts its actions last inside its panel", async () => {
+		const el = await render(
+			<DecisionFlowLayout
+				header={HEADER}
+				title="Offer"
+				steps={{ labels: ["Terms", "Review"], current: 0 }}
+				actions={<button type="button">Confirm</button>}
+			>
+				<span id="form">Form</span>
+			</DecisionFlowLayout>,
+		);
+		const panel = must(el.querySelector(".ds-flow .ds-panel"));
+		const actions = must(panel.querySelector(".ds-flow-actions"));
+		assert.strictEqual(actions.textContent, "Confirm");
+		assert.strictEqual(actions.parentElement?.lastElementChild, actions);
+		const form = must(panel.querySelector("#form"));
+		assert.isTrue(
+			Boolean(
+				form.compareDocumentPosition(actions) &
+				Node.DOCUMENT_POSITION_FOLLOWING,
+			),
+		);
+	});
+
+	test("a workspace sets the height of its panes and each pane body scrolls on its own", async () => {
+		await loadStyles();
+		const rows = Array.from({ length: 200 }, (_, i) => (
+			<div key={i} style={{ height: 24 }}>
+				Row {i}
+			</div>
+		));
+		const el = await render(
+			<WorkspaceLayout
+				header={HEADER}
+				primary={<WorkspacePane title="Pool">{rows}</WorkspacePane>}
+				secondary={<WorkspacePane title="Board">{rows}</WorkspacePane>}
+			/>,
+		);
+		const panes = must(el.querySelector<HTMLElement>(".ds-panes"));
+		assert.match(panes.style.height, /100dvh/);
+		const bodies = [...el.querySelectorAll<HTMLElement>(".ds-pane-body")];
+		assert.strictEqual(bodies.length, 2);
+		for (const body of bodies) {
+			assert.strictEqual(getComputedStyle(body).overflowY, "auto");
+			assert.isAbove(body.scrollHeight, body.clientHeight);
+		}
+		const [first, second] = bodies;
+		first!.scrollTop = 120;
+		assert.strictEqual(first!.scrollTop, 120);
+		assert.strictEqual(second!.scrollTop, 0);
+	});
+});
+
+const ITEMS = ["Ann", "Bo"] as const;
+
+const SheetFlow = ({
+	onClose,
+	closeOnEscape = true,
+}: {
+	onClose?: () => void;
+	closeOnEscape?: boolean;
+}) => {
+	const [open, setOpen] = useState(false);
+	const [item, setItem] = useState(0);
+	return (
+		<>
+			<button type="button" id="opener" onClick={() => setOpen(true)}>
+				Open
+			</button>
+			<button
+				type="button"
+				id="next"
+				onClick={() => setItem((i) => (i + 1) % ITEMS.length)}
+			>
+				Next
+			</button>
+			<SideSheet
+				open={open}
+				label="Player"
+				onClose={() => {
+					onClose?.();
+					if (closeOnEscape) {
+						setOpen(false);
+					}
+				}}
+				returnFocus={() => document.querySelector<HTMLElement>("#opener")}
+			>
+				<p id="content">{ITEMS[item]}</p>
+			</SideSheet>
+		</>
+	);
+};
+
+describe("SideSheet behaviour", () => {
+	const sheet = () => document.querySelector<HTMLElement>("[role=dialog]");
+
+	test("renders nothing while closed", async () => {
+		await render(
+			<SideSheet open={false} label="Player" onClose={() => {}}>
+				x
+			</SideSheet>,
+		);
+		assert.isNull(sheet());
+	});
+
+	test("is non-modal, takes focus when opened and leaves the page behind clickable", async () => {
+		const el = await render(<SheetFlow />);
+		await userEvent.click(must(el.querySelector("#opener")));
+		const open = must(sheet());
+		assert.strictEqual(document.activeElement, open);
+		assert.isNull(document.querySelector("dialog"));
+		assert.isNull(document.querySelector("[aria-modal=true]"));
+		assert.isNull(document.querySelector("[class*=backdrop]"));
+		assert.isNull(el.closest("[inert]"));
+		await userEvent.click(must(el.querySelector("#next")));
+		assert.strictEqual(sheet()?.querySelector("#content")?.textContent, "Bo");
+	});
+
+	test("Escape calls onClose and focus goes back to the returnFocus element", async () => {
+		let closed = 0;
+		const el = await render(<SheetFlow onClose={() => (closed += 1)} />);
+		await userEvent.click(must(el.querySelector("#opener")));
+		await userEvent.keyboard("[Escape]");
+		assert.strictEqual(closed, 1);
+		assert.isNull(sheet());
+		assert.strictEqual(document.activeElement, el.querySelector("#opener"));
+	});
+
+	test("changing the children updates the content without remounting or stealing focus", async () => {
+		const el = await render(<SheetFlow />);
+		await userEvent.click(must(el.querySelector("#opener")));
+		const before = must(sheet());
+		const content = before.querySelector("#content");
+		assert.strictEqual(content?.textContent, "Ann");
+		const next = must(el.querySelector<HTMLElement>("#next"));
+		await userEvent.click(next);
+		assert.strictEqual(sheet(), before);
+		assert.strictEqual(before.querySelector("#content"), content);
+		assert.strictEqual(content?.textContent, "Bo");
+		assert.strictEqual(document.activeElement, next);
+	});
+});
+
+const Counter = () => {
+	const [count, setCount] = useViewState("count", 0);
+	return (
+		<button type="button" onClick={() => setCount((n) => n + 1)}>
+			{count}
+		</button>
+	);
+};
+
+describe("useViewState", () => {
+	const shown = (el: HTMLElement) => el.querySelector("button")?.textContent;
+
+	test("keeps its value across unmount and remount under one route", async () => {
+		const tree = (
+			<ViewStateRoute value="t89a-remount">
+				<Counter />
+			</ViewStateRoute>
+		);
+		const el = await render(tree);
+		await act(() => el.querySelector("button")?.click());
+		await act(() => el.querySelector("button")?.click());
+		assert.strictEqual(shown(el), "2");
+		await act(() => root?.render(null));
+		assert.isNull(el.querySelector("button"));
+		await remount(tree);
+		assert.strictEqual(shown(el), "2");
+	});
+
+	test("keeps separate values under different routes", async () => {
+		const at = (route: string) => (
+			<ViewStateRoute value={route}>
+				<Counter />
+			</ViewStateRoute>
+		);
+		const el = await render(at("t89a-route-a"));
+		await act(() => el.querySelector("button")?.click());
+		await remount(at("t89a-route-b"));
+		assert.strictEqual(shown(el), "0");
+		await act(() => el.querySelector("button")?.click());
+		await act(() => el.querySelector("button")?.click());
+		await remount(at("t89a-route-a"));
+		assert.strictEqual(shown(el), "1");
+		await remount(at("t89a-route-b"));
+		assert.strictEqual(shown(el), "2");
+	});
+});
+
+describe("Button with a reason", () => {
+	const tooltipOf = (button: Element | null | undefined) => {
+		const id = button?.getAttribute("aria-describedby");
+		return id ? document.getElementById(id) : null;
+	};
+
+	test("is aria-disabled, swallows clicks and shows its reason on hover", async () => {
+		let clicks = 0;
+		const el = await render(
+			<Button disabled reason="Over the cap" onClick={() => (clicks += 1)}>
+				Sign
+			</Button>,
+		);
+		const button = must(el.querySelector("button"));
+		assert.strictEqual(button.getAttribute("aria-disabled"), "true");
+		assert.isFalse(button.disabled);
+		await act(() => button.click());
+		assert.strictEqual(clicks, 0);
+		const tip = must(tooltipOf(button));
+		assert.strictEqual(tip.textContent, "Over the cap");
+		assert.isFalse(tip.classList.contains("ds-tip-on"));
+		await userEvent.hover(button);
+		assert.isTrue(tip.classList.contains("ds-tip-on"));
+	});
+
+	test("shows its reason on keyboard focus", async () => {
+		const el = await render(
+			<Button disabled reason="Over the cap">
+				Sign
+			</Button>,
+		);
+		const button = must(el.querySelector("button"));
+		await userEvent.tab();
+		assert.strictEqual(document.activeElement, button);
+		assert.isTrue(tooltipOf(button)?.classList.contains("ds-tip-on"));
+	});
+
+	test("links to the fix when the reason has one", async () => {
+		const el = await render(
+			<Button
+				disabled
+				reason={{
+					text: "Over the cap",
+					fix: { href: "/cap", label: "Open the cap page" },
+				}}
+			>
+				Sign
+			</Button>,
+		);
+		const link = must(el.querySelector("a"));
+		assert.strictEqual(link.getAttribute("href"), "/cap");
+		assert.strictEqual(link.textContent, "Open the cap page");
+		assert.strictEqual(
+			tooltipOf(el.querySelector("button"))?.textContent,
+			"Over the cap",
+		);
+	});
+
+	test("busy sets aria-busy and swallows clicks", async () => {
+		let clicks = 0;
+		const el = await render(
+			<Button busy onClick={() => (clicks += 1)}>
+				Save
+			</Button>,
+		);
+		const button = must(el.querySelector("button"));
+		assert.strictEqual(button.getAttribute("aria-busy"), "true");
+		await act(() => button.click());
+		assert.strictEqual(clicks, 0);
+	});
+
+	test("an enabled button has neither", async () => {
+		let clicks = 0;
+		const el = await render(<Button onClick={() => (clicks += 1)}>Go</Button>);
+		const button = must(el.querySelector("button"));
+		assert.isNull(button.getAttribute("aria-disabled"));
+		assert.isNull(button.getAttribute("aria-busy"));
+		await userEvent.click(button);
+		assert.strictEqual(clicks, 1);
+	});
+});
+
+type Prospect = { id: number; name: string; grade: number };
+
+const PROSPECTS: Prospect[] = [
+	{ id: 1, name: "Ann", grade: 71 },
+	{ id: 2, name: "Bo", grade: 64 },
+];
+
+const PROSPECT_COLUMNS: Column<Prospect>[] = [
+	{
+		key: "name",
+		label: "Name",
+		align: "left",
+		sortable: true,
+		cell: (p) => p.name,
+	},
+	{ key: "grade", label: "Grade", sortable: true, cell: (p) => p.grade },
+];
+
+type TableCalls = { checked: string[]; inspected: string[]; acted: string[] };
+
+const InspectTable = ({
+	calls,
+	sort,
+}: {
+	calls: TableCalls;
+	sort?: { key: string; dir: "asc" | "desc" };
+}) => {
+	const [open, setOpen] = useState<number>();
+	return (
+		<Table
+			columns={PROSPECT_COLUMNS}
+			rows={PROSPECTS}
+			rowKey={(p) => p.id}
+			sort={sort ? { ...sort, onSort: () => undefined } : undefined}
+			check={{
+				isChecked: () => false,
+				onCheck: (p, on) => calls.checked.push(`${p.name}:${on}`),
+				allChecked: false,
+				onCheckAll: () => undefined,
+				name: (p) => p.name,
+			}}
+			inspect={{
+				isOpen: (p) => p.id === open,
+				onInspect: (p) => {
+					calls.inspected.push(p.name);
+					setOpen(p.id);
+				},
+				name: (p) => p.name,
+			}}
+			rowActions={(p) => (
+				<button
+					type="button"
+					aria-label={`Watch ${p.name}`}
+					onClick={() => calls.acted.push(p.name)}
+				>
+					Watch
+				</button>
+			)}
+		/>
+	);
+};
+
+describe("Table with check, inspect and row actions", () => {
+	const newCalls = (): TableCalls => ({
+		checked: [],
+		inspected: [],
+		acted: [],
+	});
+
+	test("a checkbox click checks without inspecting", async () => {
+		const calls = newCalls();
+		const el = await render(<InspectTable calls={calls} />);
+		await userEvent.click(must(el.querySelector("[aria-label='Select Ann']")));
+		assert.deepEqual(calls, {
+			checked: ["Ann:true"],
+			inspected: [],
+			acted: [],
+		});
+	});
+
+	test("a row click inspects it and marks it with aria-current", async () => {
+		const calls = newCalls();
+		const el = await render(<InspectTable calls={calls} />);
+		const rows = el.querySelectorAll("tbody tr");
+		await userEvent.click(must(rows[1]?.querySelector("td:nth-child(2)")));
+		assert.deepEqual(calls, { checked: [], inspected: ["Bo"], acted: [] });
+		assert.strictEqual(rows[1]?.getAttribute("aria-current"), "true");
+		assert.strictEqual(rows[0]?.getAttribute("aria-current"), "false");
+	});
+
+	test("a row action click reaches neither the check nor the inspect handler", async () => {
+		const calls = newCalls();
+		const el = await render(<InspectTable calls={calls} />);
+		await userEvent.click(must(el.querySelector("[aria-label='Watch Ann']")));
+		assert.deepEqual(calls, { checked: [], inspected: [], acted: ["Ann"] });
+		assert.isNull(el.querySelector("[aria-current=true]"));
+	});
+
+	test("numeric columns are right-aligned and text columns left-aligned", async () => {
+		await loadStyles();
+		const el = await render(<InspectTable calls={newCalls()} />);
+		const cells = el.querySelectorAll("tbody tr:first-child td");
+		const aligns = [...cells].map((td) => getComputedStyle(td).textAlign);
+		assert.deepEqual(aligns.slice(1, 3), ["left", "right"]);
+		const heads = [...el.querySelectorAll("thead th")].map(
+			(th) => getComputedStyle(th).textAlign,
+		);
+		assert.deepEqual(heads.slice(1, 3), ["left", "right"]);
+	});
+
+	test("the sort header shows its direction", async () => {
+		const el = await render(
+			<InspectTable calls={newCalls()} sort={{ key: "grade", dir: "desc" }} />,
+		);
+		const heads = el.querySelectorAll("thead th");
+		assert.isNull(heads[1]?.getAttribute("aria-sort"));
+		assert.strictEqual(heads[2]?.getAttribute("aria-sort"), "descending");
+		await remount(
+			<InspectTable calls={newCalls()} sort={{ key: "grade", dir: "asc" }} />,
+		);
+		assert.strictEqual(
+			el.querySelectorAll("thead th")[2]?.getAttribute("aria-sort"),
+			"ascending",
+		);
+	});
+});
+
+const WIDE_COLUMNS: Column<Prospect>[] = [
+	{ key: "name", label: "Name", align: "left", cell: (p) => p.name },
+	{ key: "grade", label: "Grade", cell: (p) => p.grade },
+	{ key: "id", label: "Number", cell: (p) => p.id },
+];
+
+const COLUMNS_KEY = "fne:columns:t89a";
+
+const ChoiceTable = () => {
+	const choice = useColumnChoice(WIDE_COLUMNS, { name: "t89a" });
+	return (
+		<>
+			{choice.control}
+			<Table columns={choice.columns} rows={PROSPECTS} rowKey={(p) => p.id} />
+		</>
+	);
+};
+
+describe("useColumnChoice", () => {
+	const heads = (el: HTMLElement) =>
+		[...el.querySelectorAll("thead th")].map((th) => th.textContent);
+	const box = (label: string) =>
+		must(
+			[...document.querySelectorAll<HTMLInputElement>(".ds-check input")].find(
+				(input) => input.parentElement?.textContent === label,
+			),
+		);
+
+	afterEach(() => localStorage.removeItem(COLUMNS_KEY));
+
+	test("hiding a column removes it and the first column cannot be hidden", async () => {
+		localStorage.removeItem(COLUMNS_KEY);
+		const el = await render(<ChoiceTable />);
+		assert.deepEqual(heads(el), ["Name", "Grade", "Number"]);
+		await userEvent.click(must(el.querySelector("button")));
+		assert.isTrue(box("Name").disabled);
+		assert.isTrue(box("Name").checked);
+		await userEvent.click(box("Grade"));
+		assert.deepEqual(heads(el), ["Name", "Number"]);
+		assert.isFalse(box("Grade").checked);
+	});
+
+	test("the choice survives a remount through localStorage", async () => {
+		localStorage.removeItem(COLUMNS_KEY);
+		const el = await render(<ChoiceTable />);
+		await userEvent.click(must(el.querySelector("button")));
+		await userEvent.click(box("Number"));
+		assert.deepEqual(heads(el), ["Name", "Grade"]);
+		assert.strictEqual(localStorage.getItem(COLUMNS_KEY), '["id"]');
+		await act(() => root?.render(null));
+		await remount(<ChoiceTable />);
+		assert.deepEqual(heads(el), ["Name", "Grade"]);
+	});
+
+	test("ignores a saved value that is not a list of column keys", async () => {
+		localStorage.setItem(COLUMNS_KEY, '{"grade":true}');
+		const el = await render(<ChoiceTable />);
+		assert.deepEqual(heads(el), ["Name", "Grade", "Number"]);
+	});
+});
+
+describe("Metric", () => {
+	const metric = (
+		average: { diff: number; text: string; higherIsBetter: boolean },
+		rank = { rank: 8, count: 32, group: "teams" },
+	) => <Metric label="Points" value="27.1" rank={rank} average={average} />;
+
+	test("names the rank among its peers", async () => {
+		const el = await render(
+			metric({ diff: 1, text: "+1.0", higherIsBetter: true }),
+		);
+		assert.strictEqual(
+			el.querySelector(".ds-metric-rank")?.textContent,
+			"8th of 32 teams",
+		);
+	});
+
+	test("a positive difference on a higher-is-better measure is the better tone", async () => {
+		const el = await render(
+			metric({ diff: 3.2, text: "+3.2", higherIsBetter: true }),
+		);
+		const line = must(el.querySelector(".ds-metric-avg > span"));
+		assert.isTrue(line.classList.contains("ds-better"));
+		assert.strictEqual(line.textContent, "+3.2 vs. league average");
+	});
+
+	test("a negative difference on a higher-is-better measure is the worse tone", async () => {
+		const el = await render(
+			metric({ diff: -3.2, text: "−3.2", higherIsBetter: true }),
+		);
+		const line = must(el.querySelector(".ds-metric-avg > span"));
+		assert.isTrue(line.classList.contains("ds-worse"));
+		assert.isFalse(line.classList.contains("ds-better"));
+	});
+
+	test("a negative difference on a lower-is-better measure is the better tone", async () => {
+		const el = await render(
+			metric({ diff: -1.5, text: "−1.5", higherIsBetter: false }),
+		);
+		assert.isTrue(
+			must(el.querySelector(".ds-metric-avg > span")).classList.contains(
+				"ds-better",
+			),
+		);
+	});
+
+	test("no difference reads as level with the league average", async () => {
+		const el = await render(
+			metric({ diff: 0, text: "0.0", higherIsBetter: true }),
+		);
+		const line = must(el.querySelector(".ds-metric-avg > span"));
+		assert.strictEqual(line.textContent, "Level with the league average");
+		assert.isFalse(line.classList.contains("ds-better"));
+		assert.isFalse(line.classList.contains("ds-worse"));
+	});
+});
+
+describe("UndoToast", () => {
+	type Outcome = (worked: boolean) => void;
+
+	const setup = async (onUndo: () => Promise<boolean>) => {
+		const el = await render(
+			<UndoToast action="add to board" onUndo={onUndo}>
+				Added Ann to the board
+			</UndoToast>,
+		);
+		return { el, button: must(el.querySelector("button")) };
+	};
+
+	test("Undo runs onUndo, shows busy, then the undone text with the action capitalised", async () => {
+		let settle: Outcome = () => undefined;
+		let calls = 0;
+		const { el, button } = await setup(() => {
+			calls += 1;
+			return new Promise<boolean>((resolve) => {
+				settle = resolve;
+			});
+		});
+		assert.include(el.textContent, "Added Ann to the board");
+		await act(() => button.click());
+		assert.strictEqual(calls, 1);
+		assert.strictEqual(
+			el.querySelector("button")?.getAttribute("aria-busy"),
+			"true",
+		);
+		await act(() => {
+			settle(true);
+			return Promise.resolve();
+		});
+		assert.strictEqual(el.textContent, "Add to board undone");
+		assert.isNull(el.querySelector("button"));
+	});
+
+	test("a reversal that resolves false shows the failed text", async () => {
+		const { el, button } = await setup(() => Promise.resolve(false));
+		await act(() => {
+			button.click();
+			return Promise.resolve();
+		});
+		assert.strictEqual(el.textContent, "Could not undo add to board");
+	});
+
+	test("a reversal that rejects shows the failed text", async () => {
+		const { el, button } = await setup(() => Promise.reject(new Error("down")));
+		await act(() => {
+			button.click();
+			return Promise.resolve();
+		});
+		assert.strictEqual(el.textContent, "Could not undo add to board");
+	});
+});
+
+describe("range estimate", () => {
+	const bandOf = (el: HTMLElement) => {
+		const band = must(el.querySelector<HTMLElement>(".ds-range > i"));
+		const left = Number.parseFloat(band.style.left);
+		return { left, right: left + Number.parseFloat(band.style.width) };
+	};
+
+	test("RangeEstimate shows confidence, the likely value, the label and the rounded range", async () => {
+		const el = await render(
+			<RangeEstimate
+				range={[62, 71]}
+				likely={66}
+				step={5}
+				domain={[40, 100]}
+				ticks={[40, 70, 100]}
+				rangeLabel="Estimated range"
+				confidence="Moderate confidence"
+			/>,
+		);
+		assert.strictEqual(
+			el.querySelector(".ds-estimate-confidence")?.textContent,
+			"Moderate confidence",
+		);
+		assert.strictEqual(
+			el.querySelector(".ds-estimate-likely")?.textContent,
+			"66",
+		);
+		assert.strictEqual(
+			el.querySelector(".ds-estimate-foot > span")?.textContent,
+			"Estimated range",
+		);
+		assert.strictEqual(
+			el.querySelector(".ds-estimate-foot strong")?.textContent,
+			"60–75",
+		);
+		assert.strictEqual(
+			el.querySelector(".ds-range")?.getAttribute("aria-label"),
+			"60–75",
+		);
+	});
+
+	test("the likely marker sits inside the band", async () => {
+		const el = await render(
+			<RangeBar range={[62, 71]} likely={66} step={5} domain={[40, 100]} />,
+		);
+		const { left, right } = bandOf(el);
+		const marker = Number.parseFloat(
+			must(el.querySelector<HTMLElement>(".ds-range-likely")).style.left,
+		);
+		assert.isAtLeast(marker, left);
+		assert.isAtMost(marker, right);
+		assert.isAbove(left, 0);
+	});
+
+	test("RangeBar draws no likely marker unless given one", async () => {
+		const el = await render(<RangeBar range={[62, 71]} step={5} />);
+		assert.isNull(el.querySelector(".ds-range-likely"));
+	});
+});
+
+const PagedList = () => {
+	const items = Array.from({ length: 53 }, (_, i) => i);
+	const { shown, pager } = usePages(items, 25, "", "t89a");
+	return (
+		<ViewStateRoute value="t89a-pager">
+			<span id="count">{shown.length}</span>
+			{pager}
+		</ViewStateRoute>
+	);
+};
+
+describe("pager", () => {
+	const tooltipOf = (button: Element | null | undefined) => {
+		const id = button?.getAttribute("aria-describedby");
+		return id ? document.getElementById(id) : null;
+	};
+
+	test("shows the range and disables its edge buttons with a reason", async () => {
+		const el = await render(
+			<ViewStateRoute value="t89a-pager-run">
+				<PagedList />
+			</ViewStateRoute>,
+		);
+		const nav = must(el.querySelector(".ds-pager"));
+		assert.include(nav.textContent, "1–25 of 53");
+		const previous = must(nav.querySelector("[aria-label=Previous]"));
+		const next = must(nav.querySelector("[aria-label=Next]"));
+		assert.strictEqual(previous.getAttribute("aria-disabled"), "true");
+		assert.isNull(next.getAttribute("aria-disabled"));
+		assert.strictEqual(
+			tooltipOf(previous)?.textContent,
+			"Already on the first page",
+		);
+		await act(() =>
+			next.dispatchEvent(new MouseEvent("click", { bubbles: true })),
+		);
+		assert.include(nav.textContent, "26–50 of 53");
+		await userEvent.click(must(nav.querySelector("[aria-label=Next]")));
+		assert.include(nav.textContent, "51–53 of 53");
+		assert.strictEqual(
+			nav.querySelector("[aria-label=Next]")?.getAttribute("aria-disabled"),
+			"true",
+		);
+		assert.strictEqual(
+			tooltipOf(nav.querySelector("[aria-label=Next]"))?.textContent,
+			"Already on the last page",
+		);
+		assert.strictEqual(el.querySelector("#count")?.textContent, "3");
 	});
 });
