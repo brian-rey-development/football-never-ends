@@ -2,8 +2,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 
-// docs/ux-writing.md. Paths are relative to the repo root, where vitest runs
+// docs/ux-writing.md and docs/glossary.md. Paths are relative to the repo root, where vitest runs
 const CATALOG = "src/ui/copy.json";
+const GLOSSARY = "docs/glossary.md";
 const MAX_TIP_WORDS = 15;
 const FILLER = [
 	/this (metric|chart|table|value) shows/i,
@@ -12,6 +13,23 @@ const FILLER = [
 	/\bgain (valuable )?insights?\b/i,
 ];
 const PLAYER_PRONOUN = /\b(he|his|him|she|her)\b/i;
+const PLACEHOLDER = /{{[^}]*}}/g;
+const NEVER_HEADER = "never call it";
+const TERM_HEADER = "term";
+const NO_SYNONYMS = "none";
+const EXACT_PHRASE = /^`(.+)`$/;
+const REGEX_SPECIALS = /[$()*+.?[\\\]^{|}]/g;
+const MIN_BANNED_PHRASES = 100;
+// Rule 12 and the generic voice rules of docs/ux-writing.md
+const GENERIC_BANNED: readonly { name: string; pattern: RegExp }[] = [
+	{ name: "N/A", pattern: /\bn\/a\b/i },
+	{ name: "Oops", pattern: /\boops\b/i },
+	{ name: "Something went wrong", pattern: /something went wrong/i },
+	{
+		name: "Unknown for a scouted value",
+		pattern: /\bunknown (ability|overall|potential|rating|grade|role)\b/i,
+	},
+];
 
 type Entry = { path: string; text: string };
 
@@ -93,7 +111,84 @@ const isRead = (keyPath: string, chains: Set<string>) => {
 	);
 };
 
+type Banned = { term: string; phrase: string; pattern: RegExp };
+type Table = { head: string[]; rows: string[][] };
+
+const tableCells = (line: string) =>
+	line
+		.trim()
+		.replace(/^\||\|$/g, "")
+		.split("|")
+		.map((cell) => cell.trim());
+
+const isDivider = (cells: string[]) => cells.every((c) => /^:?-+:?$/.test(c));
+
+const markdownTables = (text: string): Table[] =>
+	text.split("\n").reduce<Table[]>(
+		(tables, line) => {
+			if (!line.trim().startsWith("|")) {
+				return tables.at(-1)?.head.length
+					? [...tables, { head: [], rows: [] }]
+					: tables;
+			}
+			const cells = tableCells(line);
+			const current = tables.at(-1);
+			if (!current || isDivider(cells)) {
+				return tables;
+			}
+			if (current.head.length === 0) {
+				return [
+					...tables.slice(0, -1),
+					{ head: cells.map((c) => c.toLowerCase()), rows: [] },
+				];
+			}
+			return [
+				...tables.slice(0, -1),
+				{ ...current, rows: [...current.rows, cells] },
+			];
+		},
+		[{ head: [], rows: [] }],
+	);
+
+const phrasePattern = (phrase: string) => {
+	const exact = EXACT_PHRASE.exec(phrase);
+	const source = (exact?.[1] ?? phrase).replace(
+		REGEX_SPECIALS,
+		String.raw`\$&`,
+	);
+	return new RegExp(
+		String.raw`(?<![\p{L}\p{N}_])${source}(?![\p{L}\p{N}_])`,
+		exact ? "u" : "iu",
+	);
+};
+
+const bannedIn = ({ head, rows }: Table): Banned[] => {
+	const never = head.indexOf(NEVER_HEADER);
+	const term = head.indexOf(TERM_HEADER);
+	if (never < 0 || term < 0) {
+		return [];
+	}
+	return rows.flatMap((cells) =>
+		(cells[never] ?? "")
+			.split(",")
+			.map((phrase) => phrase.trim())
+			.filter((phrase) => phrase && phrase.toLowerCase() !== NO_SYNONYMS)
+			.map((phrase) => ({
+				term: cells[term] ?? "",
+				phrase,
+				pattern: phrasePattern(phrase),
+			})),
+	);
+};
+
+const glossaryTables = markdownTables(readFileSync(GLOSSARY, "utf8"));
+const banned = glossaryTables.flatMap(bannedIn);
+const glossaryTerms = glossaryTables.flatMap(({ head, rows }) =>
+	head.includes(NEVER_HEADER) ? rows.map((cells) => cells[0] ?? "") : [],
+);
+
 const catalog = entries(JSON.parse(readFileSync(CATALOG, "utf8")));
+const visible = ({ text }: Entry) => text.replace(PLACEHOLDER, " ");
 const isTip = ({ path }: Entry) => /(^|\.)tip$|Tip$/.test(path);
 const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
 const show = (list: Entry[]) => list.map((e) => `${e.path}: ${e.text}`);
@@ -116,6 +211,15 @@ describe("copy catalog", () => {
 		expect(show(filler)).toEqual([]);
 	});
 
+	test("no generic banned phrases", () => {
+		const hits = GENERIC_BANNED.flatMap(({ name, pattern }) =>
+			catalog
+				.filter((e) => pattern.test(visible(e)))
+				.map((e) => `${name} in ${e.path}`),
+		);
+		expect(hits).toEqual([]);
+	});
+
 	test("players are never he or she", () => {
 		expect(show(catalog.filter((e) => PLAYER_PRONOUN.test(e.text)))).toEqual(
 			[],
@@ -127,5 +231,29 @@ describe("copy catalog", () => {
 		expect(
 			catalog.map((e) => e.path).filter((key) => !isRead(key, chains)),
 		).toEqual([]);
+	});
+
+	test("every glossary term lists its banned synonyms", () => {
+		expect(banned.length).toBeGreaterThanOrEqual(MIN_BANNED_PHRASES);
+	});
+
+	test("banned synonyms never appear in the catalog", () => {
+		const hits = banned.flatMap(({ term, phrase, pattern }) =>
+			catalog
+				.filter((e) => pattern.test(visible(e)))
+				.map((e) => `"${phrase}" (use ${term}) in ${e.path}: ${e.text}`),
+		);
+		expect(hits).toEqual([]);
+	});
+
+	test("a glossary term is never banned in another row", () => {
+		const clashes = banned.filter(({ term, phrase }) =>
+			glossaryTerms.some(
+				(name) => name !== term && phrasePattern(phrase).test(name),
+			),
+		);
+		expect(clashes.map(({ term, phrase }) => `${term} bans ${phrase}`)).toEqual(
+			[],
+		);
 	});
 });

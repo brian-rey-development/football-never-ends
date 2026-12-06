@@ -380,17 +380,17 @@
 			"label": "Win probability"
 		},
 		"ability": {
-			"label": "Ability"
+			"label": "Overall"
 		},
 		"abilityRange": {
-			"label": "Ability range"
+			"label": "Overall range"
 		},
 		"currentRole": {
-			"label": "Current ability",
+			"label": "Overall",
 			"tip": "Your scouts' grade today, against starters at the position"
 		},
 		"potentialRole": {
-			"label": "Projected ability",
+			"label": "Potential",
 			"tip": "What your scouts expect the player to develop into"
 		},
 		"potential": {
@@ -458,7 +458,7 @@
 			"label": "Trade AV"
 		},
 		"scoutRank": {
-			"label": "Rank",
+			"label": "Your rank",
 			"tip": "Your scouts' preference order"
 		},
 		"payroll": {
@@ -641,7 +641,7 @@
 		},
 		"passing": {
 			"title": "Passing chart",
-			"mapLabel": "Pass map by side of the field and air yards",
+			"mapLabel": "Passing chart by side of the field and air yards",
 			"noAttempts": "No pass attempts",
 			"byDepth": "By depth",
 			"depth": "Depth",
@@ -1176,7 +1176,7 @@
 			},
 			"startingFieldPosition": {
 				"title": "Starting field position",
-				"tip": "Points per drive by start. Touchdown drives count 7, extra points are not tracked"
+				"tip": "Points per drive from each start. Touchdown drives count 7, extra points are not tracked"
 			},
 			"offensiveEpa": {
 				"title": "Offensive EPA",
@@ -1213,7 +1213,7 @@
 				"title": "Side by side",
 				"meta": "Best value in bold. Targets and attempts are volume, so they are not ranked",
 				"metric": "Metric",
-				"pct": "Pct",
+				"pct": "Pctl",
 				"pctTip": "Percentile among qualified players at the position, 100 at the best"
 			},
 			"distributionTip": "{{metric}} of every qualified player at the position, with {{player}} marked",
@@ -1581,7 +1581,7 @@
 			"biggestChanges": "Biggest changes",
 			"biggestChangesMeta": "Team rating against the end of last season",
 			"development": "Development",
-			"developmentMeta": "Biggest jumps and drops in ability",
+			"developmentMeta": "Biggest jumps and drops in Overall",
 			"onTheMove": "Players on the move",
 			"onTheMoveMeta": "Best players with a new team"
 		},
@@ -1798,7 +1798,7 @@
 			"allPositions": "All positions",
 			"injury": "Injury",
 			"addToTradingBlock": "Add to trading block",
-			"potentialRange": "Potential range",
+			"potentialRange": "Potential",
 			"slotTip": "Graded against the league's average starter at the position, so backups show their gap",
 			"gradeTip": "{{grade}} for the position. {{range}}",
 			"sides": {
@@ -1961,7 +1961,7 @@
 			},
 			"nonPosition": "Other attributes ({{count}})",
 			"keyRange": "Estimated range, {{source}}",
-			"keyStarter": "Average starter",
+			"keyStarter": "Starter average",
 			"source": {
 				"consensus": "League consensus",
 				"internal": "Your scouts"
@@ -1970,8 +1970,8 @@
 				"consensus": "league consensus",
 				"internal": "your scouts"
 			},
-			"estimatedAbility": "Ability",
-			"estimatedCurrentAbility": "Ability",
+			"estimatedAbility": "Overall",
+			"estimatedCurrentAbility": "Overall",
 			"assessment": "Scouting assessment",
 			"estimatedPotential": "Potential",
 			"lastReport": "Last report {{when}}",
@@ -2047,9 +2047,9 @@
 			"contractExpires": "Contract expires",
 			"askingThrough": "Asking through",
 			"empty": "No ratings on record yet",
-			"scoutedRange": "Scouted ability",
+			"scoutedRange": "Scouted Overall",
 			"positionMiddle": "Middle half of {{pos}}s",
-			"positionMedian": "Typical {{pos}}",
+			"positionMedian": "{{pos}} median",
 			"bandTip": "Middle half of {{pos}}s, {{lo}} to {{hi}}",
 			"pointLabel": "{{season}}, age {{age}}",
 			"ratingHistory": "Rating history"
@@ -2070,7 +2070,7 @@
 			"capAllocation": "Cap allocation",
 			"ledger": {
 				"title": "Money by season",
-				"chartLabel": "Salary by season for {{name}}, split into paid, guaranteed, not guaranteed and dead money",
+				"chartLabel": "Salary history for {{name}}, split into paid, guaranteed, not guaranteed and dead money",
 				"empty": "No contract signed yet",
 				"kinds": {
 					"paid": "Paid",
@@ -2147,7 +2147,7 @@
 			"awards": "Awards",
 			"awardsTotal": "{{count}} total",
 			"noAwards": "No awards yet",
-			"abilityLost": "Ability lost",
+			"abilityLost": "Overall lost",
 			"potentialLost": "Potential lost",
 			"injuries": "Injuries",
 			"severity": "Severity"
@@ -2303,7 +2303,7 @@
 			"tied": "Ties"
 		},
 		"statTip": "{{title}}, {{desc}}",
-		"posAbility": "{{pos}} ability",
+		"posAbility": "{{pos}} Overall",
 		"posPotential": "{{pos}} potential"
 	},
 	"playerStats": {
@@ -2353,12 +2353,12 @@
 		"noteTitle": "Note on the {{season}} season",
 		"past": {
 			"ovr": {
-				"label": "Ovr",
-				"tip": "Overall rating"
+				"label": "OVR",
+				"tip": "Overall"
 			},
 			"pot": {
-				"label": "Pot",
-				"tip": "Potential rating"
+				"label": "POT",
+				"tip": "Potential"
 			},
 			"yearsWithTeam": {
 				"label": "Years",
@@ -2430,8 +2430,8 @@
 			"playersByAge": "Players by age",
 			"selectedPlayer": "Selected player",
 			"talentAllocation": "Talent allocation",
-			"allocationTip": "{{pos}}, {{salary}}, ability {{range}}",
-			"abilityAgainstSalary": "Ability range against salary",
+			"allocationTip": "{{pos}}, {{salary}}, Overall {{range}}",
+			"abilityAgainstSalary": "Overall range against salary",
 			"positionalSpending": "Positional spending",
 			"payrollShare": "{{group}} {{share}} of payroll",
 			"yourPayroll": "Your payroll",
@@ -2463,7 +2463,7 @@
 			"statusOut": "{{type}}, out {{games}}",
 			"abilityTip": "The role your scouts see the player filling now, against starters at the position",
 			"trendName": "Trend",
-			"trendTip": "Ability change since last season, under three points reads as steady",
+			"trendTip": "Overall change since last season, under three points reads as steady",
 			"salaryName": "Salary",
 			"shareOfCap": "Share of cap",
 			"capPct": "Cap %",
@@ -2577,8 +2577,8 @@
 	"injuries": {
 		"title": "Injuries",
 		"rightNow": "Right now",
-		"cost": "Ability -{{ovr}}, potential -{{pot}}",
-		"costAbility": "Ability -{{ovr}}",
+		"cost": "Overall -{{ovr}}, Potential -{{pot}}",
+		"costAbility": "Overall -{{ovr}}",
 		"playerSub": "{{pos}}, Hall of Fame",
 		"playingThrough": "playing through it",
 		"remainingOf": "{{left}} of {{total}}",
@@ -2683,8 +2683,8 @@
 			"pts": "PTS",
 			"ptsPct": "PTS%",
 			"winp": "Win %",
-			"ovr": "Ovr",
-			"pot": "Pot"
+			"ovr": "OVR",
+			"pot": "POT"
 		},
 		"details": "Everything you have written on players, teams, games and picks",
 		"infoPlayer": "Add notes to players at the top of the player profile page.",
@@ -2985,7 +2985,7 @@
 			"round": "Round",
 			"pick": "Pick",
 			"avgAge": "Avg age",
-			"teamOvr": "Team ovr"
+			"teamOvr": "Team rating"
 		}
 	},
 	"draftBoard": {
@@ -3042,11 +3042,11 @@
 				"label": "Tier"
 			},
 			"role": {
-				"label": "Current ability",
+				"label": "Current role",
 				"tip": "Your scouts' grade today, against starters at the position"
 			},
 			"potential": {
-				"label": "Projected ability",
+				"label": "Potential",
 				"tip": "What your scouts expect the player to develop into"
 			},
 			"yourBoard": {
@@ -3081,7 +3081,7 @@
 			},
 			"tagTips": {
 				"must": "A player you would take at your next pick if still available",
-				"sleeper": "A player you rate well above the league's expected pick",
+				"sleeper": "A player you rate well above the league's projected pick",
 				"avoid": "A player you would not draft, wherever the board puts them"
 			}
 		},
@@ -3090,7 +3090,7 @@
 		},
 		"pool": {
 			"title": "Prospect pool",
-			"sub": "Consensus order",
+			"sub": "Consensus rank order",
 			"search": {
 				"label": "Search prospects",
 				"placeholder": "Search prospects"
@@ -3123,7 +3123,7 @@
 			"notRanked": "Not on your board",
 			"assessment": "Scouting assessment",
 			"current": "Estimated current role",
-			"potential": "Estimated potential role",
+			"potential": "Potential",
 			"profile": "View full scouting profile",
 			"placement": "Draft board placement",
 			"assignTier": "Assign tier",
@@ -3161,12 +3161,12 @@
 		"classLabel": "Draft class",
 		"classTitle": "{{season}} class",
 		"spread": {
-			"title": "Class ability",
+			"title": "Class Overall",
 			"meta": "Scouted estimate, rounded to five",
-			"xTitle": "Scouted estimate of current ability",
+			"xTitle": "Scouted Overall",
 			"yTitle": "Players",
 			"subject": "Top ranked prospect",
-			"chartLabel": "Scouted estimate of current ability for the {{season}} class, with the top ranked prospect marked"
+			"chartLabel": "Scouted Overall for the {{season}} class, with the top ranked prospect marked"
 		},
 		"keptTitle": "Prospects kept from before the college league",
 		"columns": {
@@ -3410,7 +3410,7 @@
 			},
 			"capRoom": {
 				"label": "Cap space",
-				"tip": "Remaining cap room after current commitments"
+				"tip": "Remaining room under the cap after current commitments"
 			},
 			"commitNext3": {
 				"label": "Future commitments",
@@ -3501,8 +3501,8 @@
 			},
 			"pick": "{{season}} round {{round}} pick",
 			"title": "Shared history",
-			"empty": "No history with your team yet",
-			"timelineLabel": "History with your team",
+			"empty": "No shared history yet",
+			"timelineLabel": "Shared history",
 			"together": "Together"
 		},
 		"strategy": {
@@ -4198,7 +4198,7 @@
 			},
 			"chart": {
 				"title": "Cap commitments",
-				"label": "Committed salary by season, split by position group and released players",
+				"label": "Committed salary each season, split by position group and released players",
 				"yTitle": "Committed salary",
 				"xTitle": "Season",
 				"cap": "Salary cap",
@@ -4921,8 +4921,8 @@
 			"undrafted": "Undrafted {{year}}"
 		},
 		"columns": {
-			"peakAbility": "Peak ability",
-			"peakTip": "Career-best ability, shown once the player retires"
+			"peakAbility": "Peak Overall",
+			"peakTip": "Career-best Overall, shown once the player retires"
 		}
 	},
 	"goatFormula": {
@@ -5068,7 +5068,7 @@
 		"none": "Nobody has died yet",
 		"columns": {
 			"died": "Died",
-			"peakTip": "Career-best ability",
+			"peakTip": "Career-best Overall",
 			"whatHappened": "What happened"
 		}
 	},
@@ -5339,7 +5339,7 @@
 			},
 			"giveMeWorstRoster": {
 				"name": "Give Me The Worst Roster",
-				"description": "This swaps your roster with the roster of the worst team in the league, based on team ovr rating."
+				"description": "This swaps your roster with the roster of the worst team in the league, based on team rating."
 			},
 			"numGames": {
 				"name": "# Games Per Season"
@@ -5460,7 +5460,7 @@
 				"name": "Salary Cap"
 			},
 			"minPayroll": {
-				"name": "Minimum Payroll"
+				"name": "Salary Floor"
 			},
 			"luxuryPayroll": {
 				"name": "Luxury Tax Threshold"
@@ -5918,7 +5918,7 @@
 				"long": "This will hide inactive teams from dropdown menus at the top of many pages, such as the roster page."
 			},
 			"numWatchColors": {
-				"name": "# Watch List Colors",
+				"name": "# Watchlist Colors",
 				"description": "If this is more than 1, you can cycle through the colors by clicking a player's watch flag. Maximum possible value is 8."
 			},
 			"alwaysShowCountry": {
@@ -6765,7 +6765,7 @@
 						"tip": "Place on the public board of the coming draft"
 					},
 					"projection": {
-						"label": "Projection",
+						"label": "Projected pick",
 						"tip": "Where the public board of the draft places the player"
 					}
 				}
@@ -6804,10 +6804,10 @@
 					"Senior": "Sr"
 				},
 				"pos": "POS",
-				"role": "Pro ability",
-				"potentialRole": "Pro projection",
+				"role": "Current role",
+				"potentialRole": "Potential",
 				"noRoleTip": "The league has no starter at the position to compare with",
-				"projection": "Projection",
+				"projection": "Projected pick",
 				"season": "Season production",
 				"statSeparator": " · ",
 				"statUnits": {
@@ -7295,10 +7295,10 @@
 		},
 		"camp": {
 			"title": "Last training camp",
-			"sub": "{{season}} camp, average ovr of current players",
+			"sub": "{{season}} camp, average Overall of current players",
 			"before": "Before",
 			"after": "After",
-			"label": "Average ovr by position group before and after camp",
+			"label": "Average Overall by position group before and after camp",
 			"empty": "No camp on record for the current roster",
 			"groups": {
 				"QB": "QB",
@@ -7445,17 +7445,17 @@
 		"L": "Losses",
 		"Last Season": "Last Season with Team",
 		"Health": "Health Level",
-		"Ovr": "Overall Rating",
-		"Ovr Drop": "Decrease in Overall Rating",
+		"Ovr": "Overall",
+		"Ovr Drop": "Decrease in Overall",
 		"Pick": "Draft Pick",
 		"Pop": "Region Population",
 		"Pos": "Position",
-		"Pot": "Potential Rating",
+		"Pot": "Potential",
 		"Prog": "Progression From Previous Season",
 		"PTS": "Points",
 		"PTS%": "Points Divided By Maximum Points",
 		"Record": "Record",
-		"Rookie Ovr": "Rookie Overall Rating",
+		"Rookie Ovr": "Rookie Overall",
 		"Rounds Won": "Playoff Rounds Won",
 		"Scouting": "Scouting Level",
 		"Seed": "Playoff Seed",
@@ -7504,32 +7504,32 @@
 		"rating:kac": "Kicking Accuracy",
 		"rating:ppw": "Punting Power",
 		"rating:pac": "Punting Accuracy",
-		"rating:ovrQB": "Overall Rating (QB)",
-		"rating:ovrRB": "Overall Rating (RB)",
-		"rating:ovrWR": "Overall Rating (WR)",
-		"rating:ovrTE": "Overall Rating (TE)",
-		"rating:ovrOL": "Overall Rating (OL)",
-		"rating:ovrDL": "Overall Rating (DL)",
-		"rating:ovrLB": "Overall Rating (LB)",
-		"rating:ovrCB": "Overall Rating (CB)",
-		"rating:ovrS": "Overall Rating (S)",
-		"rating:ovrK": "Overall Rating (K)",
-		"rating:ovrP": "Overall Rating (P)",
-		"rating:ovrKR": "Overall Rating (KR)",
-		"rating:ovrPR": "Overall Rating (PR)",
-		"rating:potQB": "Potential Rating (QB)",
-		"rating:potRB": "Potential Rating (RB)",
-		"rating:potWR": "Potential Rating (WR)",
-		"rating:potTE": "Potential Rating (TE)",
-		"rating:potOL": "Potential Rating (OL)",
-		"rating:potDL": "Potential Rating (DL)",
-		"rating:potLB": "Potential Rating (LB)",
-		"rating:potCB": "Potential Rating (CB)",
-		"rating:potS": "Potential Rating (S)",
-		"rating:potK": "Potential Rating (K)",
-		"rating:potP": "Potential Rating (P)",
-		"rating:potKR": "Potential Rating (KR)",
-		"rating:potPR": "Potential Rating (PR)",
+		"rating:ovrQB": "Overall (QB)",
+		"rating:ovrRB": "Overall (RB)",
+		"rating:ovrWR": "Overall (WR)",
+		"rating:ovrTE": "Overall (TE)",
+		"rating:ovrOL": "Overall (OL)",
+		"rating:ovrDL": "Overall (DL)",
+		"rating:ovrLB": "Overall (LB)",
+		"rating:ovrCB": "Overall (CB)",
+		"rating:ovrS": "Overall (S)",
+		"rating:ovrK": "Overall (K)",
+		"rating:ovrP": "Overall (P)",
+		"rating:ovrKR": "Overall (KR)",
+		"rating:ovrPR": "Overall (PR)",
+		"rating:potQB": "Potential (QB)",
+		"rating:potRB": "Potential (RB)",
+		"rating:potWR": "Potential (WR)",
+		"rating:potTE": "Potential (TE)",
+		"rating:potOL": "Potential (OL)",
+		"rating:potDL": "Potential (DL)",
+		"rating:potLB": "Potential (LB)",
+		"rating:potCB": "Potential (CB)",
+		"rating:potS": "Potential (S)",
+		"rating:potK": "Potential (K)",
+		"rating:potP": "Potential (P)",
+		"rating:potKR": "Potential (KR)",
+		"rating:potPR": "Potential (PR)",
 		"stat:fmb": "Fumbles",
 		"stat:fmbLost": "Fumbles Lost",
 		"stat:fp": "Fantasy Points",
@@ -7832,7 +7832,7 @@
 			"noLeague": "Pick a league first"
 		},
 		"pageTitle": "Exhibition game",
-		"ovr": "Ovr",
+		"ovr": "OVR",
 		"loading": "Loading...",
 		"random": "Random",
 		"team1": "Team 1",
@@ -8049,7 +8049,7 @@
 			"draftProspects": "Draft prospects",
 			"draftRoom": "Draft room",
 			"scoutingReports": "Scouting reports",
-			"watchList": "Watch list"
+			"watchList": "Watchlist"
 		},
 		"transactions": {
 			"tradeProposals": "Trade proposals",
@@ -8198,11 +8198,11 @@
 		"careerStats": "Career stats",
 		"seasonStats": "{{season}} stats",
 		"ovr": {
-			"abbrev": "Ovr",
+			"abbrev": "OVR",
 			"title": "Overall"
 		},
 		"pot": {
-			"abbrev": "Pot",
+			"abbrev": "POT",
 			"title": "Potential"
 		},
 		"hgt": {
@@ -8241,15 +8241,15 @@
 	},
 	"teamSelect": {
 		"playoffTeams": "Playoff teams",
-		"watchList": "Watch list"
+		"watchList": "Watchlist"
 	},
 	"undoNotification": {
 		"defaultAction": "action"
 	},
 	"watchBlock": {
-		"cycle": "Cycle watch list",
-		"remove": "Remove from watch list",
-		"add": "Add to watch list",
+		"cycle": "Cycle watchlist",
+		"remove": "Remove from watchlist",
+		"add": "Add to watchlist",
 		"watching": "Watching",
 		"watch": "Watch"
 	},
@@ -8510,7 +8510,7 @@
 			},
 			"xl": {
 				"role": "Block title",
-				"sample": "Development curve"
+				"sample": "Career outlook"
 			},
 			"2xl": {
 				"role": "Large label",
@@ -8631,7 +8631,7 @@
 			"yearsLeftNote": "Through 2029",
 			"deadMoney": "Dead money",
 			"deadMoneyNote": "If released before June 1",
-			"deadMoneyTip": "Cap charge that stays on the books after a release"
+			"deadMoneyTip": "Cap hit that stays on the books after a release"
 		},
 		"record": {
 			"title": "Team record",
@@ -8832,9 +8832,9 @@
 			"watch": "Watch",
 			"compare": "Compare",
 			"addToBlock": "Add to trading block",
-			"projection": "Projection",
+			"projection": "Potential",
 			"starterAverage": "Starter average {{value}}",
-			"potential": "Potential 80–90",
+			"potential": "Range 80–90",
 			"perYear": "Per year through 2029",
 			"mood": "Mood: content"
 		},
@@ -9566,7 +9566,7 @@
 			"lastOne": "The last one cannot be deleted",
 			"modalOpen": "Close the team editor first"
 		},
-		"topPlayer": "{{name}} - {{ovr}} ovr, {{pot}} pot",
+		"topPlayer": "{{name}} - {{ovr}} OVR, {{pot}} POT",
 		"addTeam": "Add team",
 		"addDivision": "Add division",
 		"addConference": "Add conference",
@@ -9745,8 +9745,8 @@
 		},
 		"columns": {
 			"number": "#",
-			"ovr": "Ability range",
-			"pot": "Potential range"
+			"ovr": "Overall range",
+			"pot": "Potential"
 		},
 		"filters": {
 			"search": "Search players",
@@ -9759,7 +9759,7 @@
 		"remove": "Remove",
 		"intro": "Here you can export any number of players to a JSON file which can be imported into another league.",
 		"seasonMenu": "Players can be selected from any season with the season selector above.",
-		"seasons": "When you export a player, it includes all of their seasons. Then when you import, you will be able to select whichever season you want, including the ability to select multiple seasons from the same player.",
+		"seasons": "When you export a player, it includes all of their seasons. Then when you import, you will be able to select whichever season you want, including the option to select multiple seasons from the same player.",
 		"addSelected": "Add {{count}} selected",
 		"selectAll": "Select all {{count}}",
 		"clearSelection": "Clear selection",
@@ -9807,8 +9807,8 @@
 		},
 		"columns": {
 			"number": "#",
-			"ovr": "Ovr",
-			"pot": "Pot",
+			"ovr": "OVR",
+			"pot": "POT",
 			"draftYear": "Draft year"
 		},
 		"rowLabel": "{{field}} of {{name}}",
@@ -10146,7 +10146,8 @@
 			"workspace": "Workspace",
 			"profile": "Entity profile",
 			"analytics": "Analytics",
-			"decisionFlow": "Decision flow"
+			"decisionFlow": "Decision flow",
+			"pieces": "Shared pieces"
 		},
 		"jobs": {
 			"overview": "Understand a domain. Team office, league overview, finances.",
@@ -10154,7 +10155,8 @@
 			"workspace": "Do continuous work in two panes that scroll on their own. Draft room, trade builder.",
 			"profile": "Understand one player, coach, team or program.",
 			"analytics": "Follow a measure over time, then read the same numbers in a table.",
-			"decisionFlow": "Make one decision, with its consequence shown before the button."
+			"decisionFlow": "Make one decision, with its consequence shown before the button.",
+			"pieces": "The context, doubt and feedback every archetype uses."
 		},
 		"overview": {
 			"title": "Office",
@@ -10201,7 +10203,10 @@
 			"years": "Yrs",
 			"yearsTip": "Seasons left on the contract, this one included",
 			"money": "${{m}}M",
-			"compare": "Compare {{count}}",
+			"compare": "Compare",
+			"compareCount": "Compare {{count}}",
+			"ovr": "OVR",
+			"ovrTip": "Overall, how good the player is today on a 0 to 100 scale",
 			"noneChecked": "Select two or more players to compare them",
 			"extend": "Extend",
 			"sheetTitle": "Player"
@@ -10217,15 +10222,16 @@
 				"history": "History"
 			},
 			"capital": "Draft capital",
+			"mock": "Mock draft",
 			"round": "Rd {{round}}",
 			"board": "Your board",
 			"boardCount": "{{count}} ranked",
 			"rank": "Rk",
 			"prospect": "Prospect",
 			"consensus": "Consensus rank",
-			"consensusTip": "Where the league's scouts rank him, averaged across all 32 teams",
+			"consensusTip": "Where the league's scouts rank the player, averaged across all 32 teams",
 			"diff": "Vs consensus",
-			"diffTip": "How many spots above (+) or below (−) the consensus rank you have him",
+			"diffTip": "How many spots above (+) or below (−) the consensus rank you place the player",
 			"tier": "Tier {{n}}",
 			"tierCount": "{{count}} prospects",
 			"coverage": "Position coverage",
@@ -10278,6 +10284,7 @@
 			"drafted": "Drafted",
 			"draftedValue": "{{season}}, pick {{pick}}",
 			"extend": "Offer extension",
+			"context": "Green Bay Packers / #12",
 			"tabsLabel": "Player sections",
 			"tabs": {
 				"overview": "Overview",
@@ -10301,7 +10308,7 @@
 				"pressure": "Completion under pressure"
 			},
 			"pctlHead": "Percentile",
-			"pctlTip": "Share of qualified QBs he is better than",
+			"pctlTip": "Share of qualified QBs the player is better than",
 			"value": "2026",
 			"median": "QB median",
 			"medianTip": "The middle value among qualified QBs",
@@ -10347,17 +10354,31 @@
 				"standard": "Even",
 				"standardHint": "The same cap hit every season",
 				"frontLoaded": "Front-loaded",
-				"frontLoadedHint": "More now, less dead money if you release him later",
+				"frontLoadedHint": "More now, less dead money if you release the player later",
 				"backLoaded": "Back-loaded",
-				"backLoadedHint": "Less now, more dead money if you release him later"
+				"backLoadedHint": "Less now, more dead money if you release the player later"
 			},
 			"capHit": "Cap hit, 2027",
 			"capAfter": "Cap space after",
 			"total": "Total value",
 			"money": "${{m}}M",
-			"belowAsking": "Below his asking salary, so he is likely to turn it down and test free agency.",
+			"belowAsking": "Below the asking salary, so the player is likely to turn it down and test free agency.",
 			"cancel": "Cancel",
 			"offer": "Make offer"
+		},
+		"pieces": {
+			"metric": "Metric with context",
+			"passing": "Passing yards per game",
+			"teams": "teams",
+			"estimate": "Estimate with its doubt",
+			"estimatedRange": "Estimated range",
+			"confidence": "Moderate confidence",
+			"actions": "Actions",
+			"noCap": "Insufficient cap space, $2.8M short",
+			"reviewCap": "Review cap flexibility",
+			"submit": "Submit offer",
+			"addAction": "add to board",
+			"added": "Kalen Morris added to your board"
 		}
 	}
 }
