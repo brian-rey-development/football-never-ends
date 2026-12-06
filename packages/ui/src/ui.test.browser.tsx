@@ -9,6 +9,7 @@ import {
 	Bracket,
 	type BracketSeries,
 	CountStrip,
+	FieldRow,
 	Table,
 	Dialog,
 	SideSheet,
@@ -22,7 +23,10 @@ import {
 	type PageTitleReporter,
 	Pairs,
 	Panel,
+	Prose,
 	RangeBar,
+	RangeCell,
+	ScaleHead,
 	Scoreboard,
 	Tabs,
 	TeamMark,
@@ -283,6 +287,24 @@ describe("components", () => {
 		);
 	});
 
+	test("ScaleHead puts tick labels under the column title", async () => {
+		const el = await render(
+			<ScaleHead label="Ability" values={[40, 100]} domain={[40, 100]} />,
+		);
+		assert.include(el.textContent, "Ability");
+		assert.strictEqual(el.querySelectorAll(".ds-ticks > span").length, 2);
+	});
+
+	test("RangeCell holds a bar and its label", async () => {
+		const el = await render(
+			<RangeCell>
+				<RangeBar range={[62, 71]} step={5} />
+				60 to 75
+			</RangeCell>,
+		);
+		assert.isNotNull(el.querySelector(".ds-cell-range .ds-range"));
+	});
+
 	test("a surface inside another surface throws", async () => {
 		const original = console.error;
 		console.error = () => undefined;
@@ -384,6 +406,32 @@ describe("components", () => {
 			["ds-worse", "Over the cap"],
 			["ds-alert-text", "Below the salary floor"],
 		]);
+	});
+
+	test("Text clamp, Prose and FieldRow take their layout classes", async () => {
+		const el = await render(
+			<>
+				<Text tone="sub" clamp={1}>
+					One line
+				</Text>
+				<Text tone={undefined} clamp={2}>
+					Two lines
+				</Text>
+				<Prose>
+					<p>Letter</p>
+				</Prose>
+				<FieldRow>
+					<select />
+					<select />
+				</FieldRow>
+			</>,
+		);
+		assert.deepStrictEqual(
+			[...el.querySelectorAll("span")].map((span) => span.className),
+			["ds-sub ds-clamp-1", "ds-clamp"],
+		);
+		assert.strictEqual(el.querySelector(".ds-prose p")?.textContent, "Letter");
+		assert.strictEqual(el.querySelector(".ds-field-row")?.children.length, 2);
 	});
 
 	test("BarList keeps label, bar and value in order and marks the subject", async () => {

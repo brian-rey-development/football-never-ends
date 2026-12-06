@@ -8,6 +8,7 @@ import {
 	Stack,
 	Table,
 	EmptyState,
+	FieldRow,
 	Grid,
 	Icon,
 	InfoTip,
@@ -17,6 +18,7 @@ import {
 	Meter,
 	Panel,
 	PercentileTrack,
+	Prose,
 	Segmented,
 	Select,
 	SplitBar,
@@ -26,6 +28,8 @@ import {
 	Text,
 	TextButton,
 	Ticks,
+	RangeCell,
+	ScaleHead,
 	Tip,
 	rangeText,
 	type Column,
@@ -373,6 +377,50 @@ const Ranges = () => (
 	</Panel>
 );
 
+const RANGE_CELL_TICKS = [20, 60, 100];
+
+const RANGE_CELL_COLUMNS: Column<(typeof GRADES)[number]>[] = [
+	{
+		key: "attr",
+		label: TEXT.rangeCells.attribute,
+		align: "left",
+		cell: (row) => row.attr,
+	},
+	{
+		key: "range",
+		label: (
+			<ScaleHead
+				label={TEXT.rangeCells.range}
+				values={RANGE_CELL_TICKS}
+				domain={RANGE_DOMAIN}
+			/>
+		),
+		align: "left",
+		cell: (row) => (
+			<RangeCell>
+				<RangeTrack range={row.range} domain={RANGE_DOMAIN} />
+				{rangeText(...roundRange(row.range))}
+			</RangeCell>
+		),
+	},
+];
+
+const RangeCells = () => (
+	<Panel
+		title={TEXT.rangeCells.title}
+		meta={TEXT.rangeCells.meta}
+		span={6}
+		flush
+	>
+		<Table
+			dense
+			columns={RANGE_CELL_COLUMNS}
+			rows={GRADES}
+			rowKey={(row) => row.attr}
+		/>
+	</Panel>
+);
+
 const Splits = () => (
 	<Panel title={TEXT.splits.title} meta={TEXT.splits.meta} span={6}>
 		<Stack gap="sm">
@@ -461,6 +509,20 @@ const TextTones = () => (
 				<Text tone="worse">{TONES.worse}</Text>
 				<Text tone="alert">{TONES.alert}</Text>
 			</Cluster>
+			<Text tone="sub" clamp={1}>
+				{TONES.clamped}
+			</Text>
+			<Prose>
+				<p>{TONES.prose}</p>
+			</Prose>
+			<FieldRow>
+				<Select aria-label={TONES.fieldPlayer}>
+					<option>{TONES.name}</option>
+				</Select>
+				<Select aria-label={TONES.fieldSeason}>
+					<option>{CURRENT_SEASON}</option>
+				</Select>
+			</FieldRow>
 		</Stack>
 	</Panel>
 );
@@ -477,6 +539,7 @@ export const Components = () => (
 		<Percentiles />
 		<Salaries />
 		<Ranges />
+		<RangeCells />
 		<Splits />
 		<Identity />
 		<TextTones />
