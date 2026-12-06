@@ -1,5 +1,13 @@
+import { PersonLabel } from "../../components/PersonLabel.tsx";
 import { Avatar } from "../../components/domain/avatar/Avatar.tsx";
-import { EmptyState, Meter, Panel, TextLink } from "@fne/ui";
+import {
+	EmptyState,
+	Meter,
+	Panel,
+	Table,
+	TextLink,
+	type Column,
+} from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import { copy, fill } from "../../copy.ts";
@@ -24,15 +32,6 @@ const noteOf = (team: Leader, league: LeagueLeader | undefined) => {
 			});
 };
 
-const LeaderHead = ({ team }: { team: Leader }) => (
-	<span className="ds-leader-row">
-		<a className="ds-ink-link" href={helpers.leagueUrl(["player", team.pid])}>
-			{team.firstNameShort} {team.lastName}
-		</a>
-		<span className="ds-leader-value">{yards(team.value)}</span>
-	</span>
-);
-
 const LeaderFace = ({ team }: { team: Leader }) => {
 	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
 	return (
@@ -47,58 +46,80 @@ const LeaderFace = ({ team }: { team: Leader }) => {
 	);
 };
 
-// The face beside the stat, the player and the figure, then the bar against the league leader
-const LeaderItem = ({
-	team,
-	league,
-}: {
-	team: Leader;
-	league: LeagueLeader | undefined;
-}) => (
-	<li className="ds-leader">
-		<LeaderFace team={team} />
-		<div className="ds-leader-body">
-			<span className="ds-leader-stat">
-				{STAT_NAME[team.stat] ?? team.stat}
-			</span>
-			<LeaderHead team={team} />
+type Row = { team: Leader; league: LeagueLeader | undefined };
+
+const LEADERS = copy.leagueDashboard.leaders;
+
+const COLUMNS: Column<Row>[] = [
+	{
+		key: "stat",
+		label: LEADERS.columns.stat,
+		align: "left",
+		cell: ({ team }) => STAT_NAME[team.stat] ?? team.stat,
+	},
+	{
+		key: "player",
+		label: LEADERS.columns.player,
+		align: "left",
+		fill: true,
+		cell: ({ team }) => (
+			<PersonLabel face={<LeaderFace team={team} />}>
+				<a href={helpers.leagueUrl(["player", team.pid])}>
+					{team.firstNameShort} {team.lastName}
+				</a>
+			</PersonLabel>
+		),
+	},
+	{
+		key: "yards",
+		label: LEADERS.columns.yards,
+		cell: ({ team }) => yards(team.value),
+	},
+	{
+		key: "bar",
+		label: LEADERS.columns.bar,
+		align: "left",
+		cell: ({ team, league }) => (
 			<Meter
 				value={team.value}
 				domain={[0, Math.max(team.value, league?.value ?? 0)]}
 				tone="accent"
 			/>
-			<span className="ds-leader-note">{noteOf(team, league)}</span>
-		</div>
-	</li>
-);
+		),
+	},
+	{
+		key: "league",
+		label: LEADERS.columns.league,
+		align: "left",
+		cell: ({ team, league }) => noteOf(team, league),
+	},
+];
 
 // Before the first snap every leader is a zero, which says nothing, so the panel waits for real numbers
 export const hasLeaders = (props: Props) =>
 	props.teamLeaders.some((team) => team.value > 0);
 
-const LeaderList = ({ props }: { props: Props }) => (
-	<ul className="ds-leaders" aria-label={copy.leagueDashboard.leaders.label}>
-		{props.teamLeaders.map((team) => (
-			<LeaderItem
-				key={team.stat}
-				team={team}
-				league={props.leagueLeaders.find((l) => l.stat === team.stat)}
-			/>
-		))}
-	</ul>
-);
+const rowsOf = (props: Props): Row[] =>
+	props.teamLeaders.map((team) => ({
+		team,
+		league: props.leagueLeaders.find((l) => l.stat === team.stat),
+	}));
 
 export const LeadersPanel = ({ props }: { props: Props }) => (
 	<Panel
-		title={copy.leagueDashboard.leaders.title}
+		title={LEADERS.title}
+		flush
 		actions={
-			<TextLink href={helpers.leagueUrl(["leaders"])}>
-				{copy.leagueDashboard.leaders.link}
-			</TextLink>
+			<TextLink href={helpers.leagueUrl(["leaders"])}>{LEADERS.link}</TextLink>
 		}
 	>
 		{hasLeaders(props) ? (
-			<LeaderList props={props} />
+			<Table
+				dense
+				columns={COLUMNS}
+				rows={rowsOf(props)}
+				rowKey={({ team }) => team.stat}
+			/>
 		) : (
 			<EmptyState>{copy.ds.empty.gamesYet}</EmptyState>
 		)}
