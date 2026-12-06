@@ -1,0 +1,26 @@
+.ds-formtable .ds-table :is(th, td):first-child {
+	padding-left: 0;
+}
+.ds-formtable .ds-table :is(th, td):last-child {
+	padding-right: 0;
+}
+.ds-formtable .ds-table td {
+	padding-block: var(--space-1);
+}
+.ds-formtable .ds-table td > :is(.ds-field-text, .ds-select) {
+	display: flex;
+	width: 100%;
+	min-width: 12ch;
+}
+.ds-formtable .ds-table td > .ds-field-value {
+	width: 12ch;
+}
+.ds-formtable .ds-table td > .ds-field-value > input {
+	width: 100%;
+}
+.ds-formtable .ds-table tbody tr:hover td {
+	background: var(--surface);
+}
+.ds-field:has(input[aria-invalid="true"]) {
+	border-color: var(--alert);
+}
