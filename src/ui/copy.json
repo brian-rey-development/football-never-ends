@@ -9691,5 +9691,36 @@
 		"saveError": "Error saving schedule: {{message}}",
 		"saved": "Saved schedule",
 		"save": "Save schedule"
+	},
+	"designForms": {
+		"fields": {
+			"title": "Form fields",
+			"meta": "Field, group, grid and joined controls",
+			"team": "Team",
+			"teamHint": "The team you will manage",
+			"atlanta": "Atlanta",
+			"boston": "Boston",
+			"name": "Name",
+			"random": "Random name",
+			"alerts": "Alerts",
+			"trades": "Trades and signings",
+			"cap": "Salary cap",
+			"notes": "Notes"
+		},
+		"settings": {
+			"title": "Settings rows",
+			"meta": "Name and notes left, control on the shared right edge",
+			"intensity": "Injury rate",
+			"intensityNote": "How often players get hurt compared with the default",
+			"locked": "Games per season"
+		},
+		"progress": {
+			"title": "Progress and help",
+			"meta": "A bar for slow work and a help popover",
+			"label": "Creating league",
+			"help": "Help",
+			"helpTitle": "Creating a league",
+			"helpBody": "Large rosters take longer to build."
+		}
 	}
 }
