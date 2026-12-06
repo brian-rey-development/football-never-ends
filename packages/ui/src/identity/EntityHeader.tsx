@@ -13,6 +13,11 @@ export type EntityBrand = {
 	watermark: string;
 };
 
+// A person's face as the header's media. The header makes room for the portrait's shape and washes it with the team band
+export const Portrait = ({ children }: { children: ReactNode }) => (
+	<div className="ds-portrait">{children}</div>
+);
+
 type EntityProps = {
 	media?: ReactNode;
 	context?: ReactNode;
