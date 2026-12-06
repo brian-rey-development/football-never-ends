@@ -8179,6 +8179,7 @@
 		"backup": "In cases where the data has been deleted from your browser profile, the only way to get it back is if you have a backup. Sorry :("
 	},
 	"ratingsStats": {
+		"label": "Ratings and stats",
 		"ratings": "Ratings",
 		"peakRatings": "Peak ratings",
 		"seasonRatings": "{{season}} ratings",

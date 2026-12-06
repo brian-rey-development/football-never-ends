@@ -1,4 +1,4 @@
-// Form fields, grids and the popover
+// Form fields and grids
 .ds-formfield {
 	display: flex;
 	flex-direction: column;
@@ -106,18 +106,4 @@
 }
 .ds-btn-danger:hover:not(:disabled) {
 	background: color-mix(in srgb, var(--alert) 10%, transparent);
-}
-.ds-popover-anchor {
-	display: inline-flex;
-}
-.ds-popover {
-	position: fixed;
-	z-index: 1060;
-	padding: var(--space-3);
-	border-radius: var(--radius-md);
-	background: var(--surface-raised);
-	box-shadow: var(--shadow-menu);
-	font-family: var(--font-sans);
-	font-size: var(--text-base);
-	color: var(--ink);
 }

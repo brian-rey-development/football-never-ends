@@ -2,13 +2,14 @@ import { type ReactNode, useState } from "react";
 import { Dialog, Popover } from "@fne/ui";
 
 export const ResponsivePopover = ({
+	label,
 	modalHeader,
 	modalBody,
 	popoverContent,
 	renderTarget,
 	toggle,
 }: {
-	id: string;
+	label: string;
 	modalHeader: ReactNode;
 	modalBody: ReactNode;
 	popoverContent: ReactNode;
@@ -44,6 +45,7 @@ export const ResponsivePopover = ({
 
 	return (
 		<Popover
+			label={label}
 			trigger={({ onClick }) => renderTarget({ onClick })}
 			onOpen={toggle}
 		>

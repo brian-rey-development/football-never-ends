@@ -761,7 +761,10 @@ describe("forms", () => {
 	test("Popover opens on its trigger and closes on Escape or an outside click", async () => {
 		const el = await render(
 			<>
-				<Popover trigger={(props) => <button {...props}>Pick</button>}>
+				<Popover
+					label="Colors"
+					trigger={(props) => <button {...props}>Pick</button>}
+				>
 					<span>Hex value</span>
 				</Popover>
 				<p>Elsewhere</p>

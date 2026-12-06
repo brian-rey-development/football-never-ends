@@ -79,28 +79,45 @@ const useDismiss = (
 	);
 };
 
-const useOpenPopover = () => {
+const focusTrigger = (anchor: HTMLElement | null) =>
+	anchor?.querySelector<HTMLElement>("button, a, [tabindex]")?.focus();
+
+const useOpenPopover = (onOpen: (() => void) | undefined) => {
 	const [open, setOpen] = useState(false);
 	const [style, setStyle] = useState<CSSProperties>();
-	const triggerRef = useRef<HTMLButtonElement>(null);
+	const anchorRef = useRef<HTMLSpanElement>(null);
 	const contentRef = useRef<HTMLDivElement>(null);
-	const [refs] = useState(() => [triggerRef, contentRef]);
+	const [refs] = useState(() => [anchorRef, contentRef]);
 	const close = useCallback(() => setOpen(false), []);
-	const returnFocus = useCallback(() => triggerRef.current?.focus(), []);
+	const returnFocus = useCallback(() => focusTrigger(anchorRef.current), []);
 	useLayoutEffect(() => {
-		const [trigger, content] = [triggerRef.current, contentRef.current];
-		setStyle(open && trigger && content ? place(trigger, content) : undefined);
+		const [anchor, content] = [anchorRef.current, contentRef.current];
+		setStyle(open && anchor && content ? place(anchor, content) : undefined);
 	}, [open]);
 	useDismiss(open, close, refs, returnFocus);
-	return { open, setOpen, style, triggerRef, contentRef };
+	const toggle = () => {
+		if (!open) {
+			onOpen?.();
+		}
+		setOpen(!open);
+	};
+	return { open, toggle, style, anchorRef, contentRef };
+};
+
+export type PopoverTriggerProps = {
+	onClick: () => void;
+	"aria-haspopup": "dialog";
+	"aria-expanded": boolean;
+	"aria-controls": string | undefined;
 };
 
 type PopoverProps = {
-	// Names the trigger for screen readers when it is an icon
+	// Names the panel, and the trigger for screen readers when it is an icon
 	label: string;
-	// The words of the trigger. Without them the trigger is a question mark that opens help
-	trigger?: ReactNode;
+	// The words of the trigger, or a render function for any control of the caller's own, such as a color swatch. Without it the trigger is an icon that opens help
+	trigger?: ReactNode | ((props: PopoverTriggerProps) => ReactNode);
 	title?: ReactNode;
+	onOpen?: () => void;
 	children: ReactNode;
 };
 
@@ -128,27 +145,24 @@ const PopoverPanel = (props: PanelProps) => (
 );
 
 type TriggerProps = {
-	id: string;
 	label: string;
-	open: boolean;
-	words: ReactNode;
-	triggerRef: RefObject<HTMLButtonElement | null>;
-	onToggle: () => void;
+	trigger: PopoverProps["trigger"];
+	props: PopoverTriggerProps;
 };
 
-const PopoverTrigger = (props: TriggerProps) => (
-	<button
-		type="button"
-		ref={props.triggerRef}
-		className={props.words ? "ds-link" : "ds-help"}
-		aria-label={props.words ? undefined : props.label}
-		aria-expanded={props.open}
-		aria-controls={props.open ? props.id : undefined}
-		onClick={props.onToggle}
-	>
-		{props.words ?? <Icon name="info" />}
-	</button>
-);
+const PopoverTrigger = ({ label, trigger, props }: TriggerProps) =>
+	typeof trigger === "function" ? (
+		trigger(props)
+	) : (
+		<button
+			type="button"
+			className={trigger ? "ds-link" : "ds-help"}
+			aria-label={trigger ? undefined : label}
+			{...props}
+		>
+			{trigger ?? <Icon name="info" />}
+		</button>
+	);
 
 type PortalProps = Omit<PanelProps, "panelRef" | "style"> & {
 	pop: ReturnType<typeof useOpenPopover>;
@@ -164,22 +178,26 @@ const PopoverPortal = ({ pop, ...panel }: PortalProps) => {
 		: null;
 };
 
-// A small panel opened by a click and closed by a click elsewhere or Escape, for help or a short list that a page would not otherwise have room for. Hover tips explain terms, while this holds text the user reads on purpose
-export const Popover = ({ label, trigger, title, children }: PopoverProps) => {
-	const pop = useOpenPopover();
+// A small panel opened by a click and closed by a click elsewhere or Escape, for help, a short list or a picker that a page would not otherwise have room for. Hover tips explain terms, while this holds what the user opens on purpose
+export const Popover = (props: PopoverProps) => {
+	const pop = useOpenPopover(props.onOpen);
 	const id = useId();
 	return (
 		<>
-			<PopoverTrigger
-				id={id}
-				label={label}
-				open={pop.open}
-				words={trigger}
-				triggerRef={pop.triggerRef}
-				onToggle={() => pop.setOpen(!pop.open)}
-			/>
-			<PopoverPortal pop={pop} id={id} label={label} title={title}>
-				{children}
+			<span className="ds-popover-anchor" ref={pop.anchorRef}>
+				<PopoverTrigger
+					label={props.label}
+					trigger={props.trigger}
+					props={{
+						onClick: pop.toggle,
+						"aria-haspopup": "dialog",
+						"aria-expanded": pop.open,
+						"aria-controls": pop.open ? id : undefined,
+					}}
+				/>
+			</span>
+			<PopoverPortal pop={pop} id={id} label={props.label} title={props.title}>
+				{props.children}
 			</PopoverPortal>
 		</>
 	);

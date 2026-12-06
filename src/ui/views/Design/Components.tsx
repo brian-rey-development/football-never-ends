@@ -341,6 +341,7 @@ const Forms = () => {
 				</Field>
 				<Field label={TEXT.forms.colors}>
 					<Popover
+						label={TEXT.forms.colors}
 						trigger={(props) => <Button {...props}>{TEXT.forms.pick}</Button>}
 					>
 						<Text tone="sub">{TEXT.forms.hex}</Text>

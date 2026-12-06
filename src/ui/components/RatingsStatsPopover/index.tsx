@@ -169,8 +169,6 @@ export const RatingsStatsPopover = ({
 		);
 	}
 
-	const id = `ratings-stats-popover-${player.pid}`;
-
 	const modalHeader = nameBlock;
 	const details = (
 		<Stack gap="sm">
@@ -195,7 +193,7 @@ export const RatingsStatsPopover = ({
 
 	return (
 		<ResponsivePopover
-			id={id}
+			label={copy.ratingsStats.label}
 			modalHeader={modalHeader}
 			modalBody={modalBody}
 			popoverContent={popoverContent}

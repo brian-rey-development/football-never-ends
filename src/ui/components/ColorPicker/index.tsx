@@ -39,6 +39,7 @@ export const ColorPicker = ({
 
 	return (
 		<Popover
+			label={copy.colorPicker.pick}
 			trigger={(props) => (
 				<button
 					{...props}
