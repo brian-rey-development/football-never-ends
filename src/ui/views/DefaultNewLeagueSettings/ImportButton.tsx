@@ -33,7 +33,7 @@ export const ImportButton = ({
 	<ImportFileButton
 		label={copy.defaultNewLeagueSettings.import}
 		accept=".json,.gz,application/json,application/gzip"
-		variant="light-bordered"
+		variant="secondary"
 		withFile={async (file) => {
 			onBeforeImport();
 

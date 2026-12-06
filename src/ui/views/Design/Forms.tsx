@@ -7,6 +7,12 @@ import {
 	FieldGroup,
 	FormField,
 	FormGrid,
+	FormTable,
+	Grow,
+	Cluster,
+	TeamMark,
+	Table,
+	type Column,
 	InputGroup,
 	Panel,
 	Popover,
@@ -119,6 +125,56 @@ const Settings = () => {
 	);
 };
 
+type WeightRow = { id: string; name: string; weight: string };
+
+const WEIGHT_ROWS: WeightRow[] = [
+	{ id: "a", name: "Hale", weight: "40" },
+	{ id: "b", name: "Okafor", weight: "60" },
+];
+
+const WEIGHT_COLUMNS: Column<WeightRow>[] = [
+	{
+		key: "name",
+		label: TEXT.table.name,
+		fill: true,
+		cell: (row) => (
+			<TextInput label={TEXT.table.rowName} defaultValue={row.name} />
+		),
+	},
+	{
+		key: "weight",
+		label: TEXT.table.weight,
+		align: "right",
+		cell: (row) => (
+			<ValueField label={TEXT.table.rowWeight} defaultValue={row.weight} />
+		),
+	},
+];
+
+const FieldTable = () => (
+	<Panel title={TEXT.table.title} meta={TEXT.table.meta} span={6} flush>
+		<FormTable>
+			<Table
+				columns={WEIGHT_COLUMNS}
+				rows={WEIGHT_ROWS}
+				rowKey={(row) => row.id}
+				dense
+			/>
+		</FormTable>
+	</Panel>
+);
+
+const GrowRow = () => (
+	<Panel title={TEXT.grow.title} meta={TEXT.grow.meta} span={6}>
+		<Cluster>
+			<TeamMark team={{ abbrev: "ATL", color: "#a71930" }} size="lg" />
+			<Grow>
+				<TextInput label={TEXT.grow.label} defaultValue="Atlanta" />
+			</Grow>
+		</Cluster>
+	</Panel>
+);
+
 const Progress = () => (
 	<Panel title={TEXT.progress.title} meta={TEXT.progress.meta} span={6}>
 		<ProgressBar label={TEXT.progress.label} percent={60} active />
@@ -133,5 +189,7 @@ export const Forms = () => (
 		<Fields />
 		<Settings />
 		<Progress />
+		<FieldTable />
+		<GrowRow />
 	</>
 );

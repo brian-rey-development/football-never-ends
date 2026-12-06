@@ -25,11 +25,11 @@ export const ImportFileButton = ({
 }: {
 	accept: string;
 	label?: string;
-	variant?: "primary" | "secondary" | "god-mode" | "danger" | "light-bordered";
+	variant?: "primary" | "secondary";
 	withFile: (file: File) => void;
 }) => {
 	return (
-		<button className={`btn btn-${variant}`} style={IMPORT_BUTTON_STYLE}>
+		<button className={`ds-btn ds-btn-${variant}`} style={IMPORT_BUTTON_STYLE}>
 			{label}
 			<input
 				className="cursor-pointer"

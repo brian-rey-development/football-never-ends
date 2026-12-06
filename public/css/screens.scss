@@ -187,35 +187,6 @@
 	width: 80px;
 	height: 96px;
 }
-// The user's portrait beside the button that redraws it, used in the new league form and in settings
-.ds-gm-portrait {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-4);
-}
-.ds-gm-fields {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--space-4) var(--space-6);
-	margin: var(--space-3) 0 var(--space-4);
-}
-.ds-gm-identity {
-	display: flex;
-	flex: 1 1 320px;
-	flex-direction: column;
-	gap: var(--space-4);
-}
-.ds-gm-field {
-	display: flex;
-	align-items: center;
-	gap: var(--space-3);
-	color: var(--ink-2);
-}
-.ds-gm-field > .form-select {
-	width: auto;
-	min-width: 8rem;
-}
 .ds-person {
 	display: flex;
 	align-items: center;
@@ -571,15 +542,6 @@
 			border-left: var(--stroke-hairline) solid var(--line);
 		}
 	}
-	.ds-team-pick {
-		display: flex;
-		align-items: center;
-		gap: var(--space-3);
-		> .input-group {
-			flex: 1;
-			margin-bottom: 0 !important;
-		}
-	}
 	.list-group-item {
 		background: none !important;
 		border-color: var(--line-soft);
@@ -675,15 +637,6 @@
 		.card {
 			padding-left: var(--space-6);
 			border-left: var(--stroke-hairline) solid var(--line);
-		}
-	}
-	.ds-team-pick {
-		display: flex;
-		align-items: center;
-		gap: var(--space-3);
-		> .input-group {
-			flex: 1;
-			margin-bottom: 0 !important;
 		}
 	}
 }

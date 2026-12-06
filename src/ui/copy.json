@@ -9754,6 +9754,19 @@
 			"help": "Help",
 			"helpTitle": "Creating a league",
 			"helpBody": "Large rosters take longer to build."
+		},
+		"table": {
+			"title": "Fields in a table",
+			"meta": "Rows of names and weights that stay editable",
+			"name": "Name",
+			"weight": "Weight",
+			"rowName": "Row name",
+			"rowWeight": "Row weight"
+		},
+		"grow": {
+			"title": "Growing beside fixed marks",
+			"meta": "A field takes the room left beside a mark",
+			"label": "Team name"
 		}
 	}
 }
