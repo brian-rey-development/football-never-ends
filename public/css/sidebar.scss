@@ -24,35 +24,6 @@ $theme-dark: false !default;
 	margin-top: 2px;
 }
 
-.sidebar-inner .nav {
-	padding: 0 var(--space-2);
-	gap: 1px;
-}
-
-.sidebar-inner .nav-link {
-	font-size: var(--text-md);
-	font-weight: 400;
-	line-height: var(--leading-md);
-	color: var(--ink-2);
-	padding: 6px var(--space-3);
-	border-radius: var(--radius-lg);
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-
-.sidebar-inner .nav-link:hover {
-	background: var(--surface-sunken);
-	color: var(--ink);
-	text-decoration: none;
-}
-
-.sidebar-inner .nav-link.active {
-	background: var(--surface-strong);
-	color: var(--ink);
-	font-weight: 600;
-}
-
 .sidebar-heading {
 	display: flex;
 	align-items: center;
@@ -101,7 +72,7 @@ $theme-dark: false !default;
 	transform: rotate(-90deg);
 }
 
-@include media-breakpoint-up(xl) {
+@media (min-width: 1200px) {
 	.sidebar {
 		transition: width 0.3s ease-in-out;
 		width: 0;
@@ -140,15 +111,11 @@ $theme-dark: false !default;
 	opacity: 0;
 }
 
-@include media-breakpoint-down(xl) {
+@media (max-width: 1199.98px) {
 	.sidebar-inner {
 		left: -$sidebar-mobile-width;
 		top: 0;
 		width: $sidebar-mobile-width;
-	}
-	.sidebar-inner .nav-link {
-		font-size: var(--text-lg);
-		padding: var(--space-2) var(--space-3);
 	}
 	.sidebar-open .sidebar-inner {
 		left: 0;
@@ -162,7 +129,7 @@ $theme-dark: false !default;
 		left: 0;
 		width: 0;
 		z-index: -1040;
-		background-color: $black;
+		background-color: var(--ink);
 		opacity: 0;
 		transition: opacity 0.3s ease-in-out; // Keep time in sync with SideBar setTimeout
 	}
@@ -473,7 +440,7 @@ $theme-dark: false !default;
 	--sh-tint: var(--surface);
 }
 
-@include media-breakpoint-down(md) {
+@media (max-width: 767.98px) {
 	.shell-brand,
 	.shell-divider {
 		display: none;

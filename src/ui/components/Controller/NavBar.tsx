@@ -67,14 +67,14 @@ const ShellBar = ({ updating }: { updating: boolean }) => {
 		"workerBusy",
 	]);
 	return (
-		<header className="shell-bar fixed-top" style={accent}>
+		<header className="shell-bar" style={accent}>
 			<SidebarToggle />
 			<a className="shell-brand" href="/" title={GAME_NAME}>
 				<BrandBadge busy={updating || workerBusy} />
 			</a>
 			<span className="shell-divider" />
 			<ShellPhase />
-			<div className="flex-grow-1" />
+			<div className="shell-spacer" />
 			<ShellActions inLeague />
 			<ContinueMenu options={playMenuOptions} spectator={spectator} />
 		</header>
@@ -141,12 +141,12 @@ const SidebarToggle = () => {
 const HomeBar = ({ updating }: { updating: boolean }) => {
 	const { workerBusy } = useLocal(["workerBusy"]);
 	return (
-		<header className="shell-bar shell-bar-home fixed-top">
+		<header className="shell-bar shell-bar-home">
 			<SidebarToggle />
 			<a className="shell-brand" href="/" title={GAME_NAME}>
 				<BrandBadge busy={updating || workerBusy} />
 			</a>
-			<div className="flex-grow-1" />
+			<div className="shell-spacer" />
 			<ShellActions inLeague={false} />
 		</header>
 	);

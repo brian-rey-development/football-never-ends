@@ -5,28 +5,19 @@ import {
 	type ReactNode,
 	type Ref,
 } from "react";
+import { Button, type ButtonVariant } from "@fne/ui";
 
 const ProcessingSpinner = ({ text = "Processing" }: { text?: string }) => {
 	return (
 		<>
-			<span
-				className="spinner-border spinner-border-sm"
-				role="status"
-				aria-hidden="true"
-			></span>{" "}
+			<span className="app-spinner" role="status" aria-hidden="true"></span>{" "}
 			{text}
 		</>
 	);
 };
 
-const styleGrid11 = {
-	gridColumn: 1,
-	gridRow: 1,
-};
-
 export const ActionButton = ({
 	children,
-	className,
 	disabled,
 	form,
 	maintainWidth = true,
@@ -34,32 +25,25 @@ export const ActionButton = ({
 	processing,
 	processingText,
 	ref,
-	size,
 	type,
 	variant = "primary",
 }: {
 	children: ReactNode;
-	className?: string;
 	disabled?: boolean;
 	maintainWidth?: boolean;
 	onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
 	processing: boolean;
 	processingText?: string;
 	ref?: Ref<HTMLButtonElement>;
-	size?: "lg";
-	variant?: "primary" | "secondary" | "god-mode" | "danger" | "light-bordered";
+	variant?: ButtonVariant;
 } & Pick<ButtonHTMLAttributes<HTMLButtonElement>, "form" | "type">) => {
-	// maintainWidth d-inline-grid stuff is from https://x.com/wesbos/status/1834242925401694490
+	// maintainWidth stacks both states in one grid cell, so the button keeps the width of the wider one (https://x.com/wesbos/status/1834242925401694490)
 	return (
-		<button
+		<Button
 			form={form}
-			type={type}
-			className={clsx(
-				`btn btn-${variant}`,
-				size ? `btn-${size}` : undefined,
-				maintainWidth ? "d-inline-grid" : undefined,
-				className,
-			)}
+			type={type ?? "submit"}
+			variant={variant}
+			className={maintainWidth ? "app-action-grid" : undefined}
 			disabled={disabled || processing}
 			onClick={onClick}
 			ref={ref}
@@ -67,14 +51,12 @@ export const ActionButton = ({
 			{maintainWidth ? (
 				<>
 					<span
-						style={styleGrid11}
-						className={processing ? "opacity-0" : "opacity-100"}
+						className={clsx("app-action-layer", processing && "app-hidden")}
 					>
 						{children}
 					</span>
 					<span
-						style={styleGrid11}
-						className={processing ? "opacity-100" : "opacity-0"}
+						className={clsx("app-action-layer", !processing && "app-hidden")}
 					>
 						<ProcessingSpinner text={processingText} />
 					</span>
@@ -84,6 +66,6 @@ export const ActionButton = ({
 			) : (
 				children
 			)}
-		</button>
+		</Button>
 	);
 };

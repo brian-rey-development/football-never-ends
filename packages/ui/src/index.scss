@@ -1,5 +1,6 @@
 // Component library styles. Every value is a token from tokens.scss, so both themes come from the same rules. Class names stay literal in the components because PurgeCSS reads the bundle. The order of these imports is the cascade, so a new partial goes where its rules must win or lose against the ones around it
 @import "tokens";
+@import "base";
 @import "text/text";
 @import "layout/layout";
 @import "layout/page-loading";
@@ -62,3 +63,4 @@
 @import "charts/scatter";
 @import "layout/deal";
 @import "controls/cell-controls";
+@import "text/brief";

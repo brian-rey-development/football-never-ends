@@ -3,7 +3,3 @@
 export const focusOnMount = (element: HTMLElement | null) => {
 	element?.focus();
 };
-
-export const selectOnMount = (element: HTMLInputElement | null) => {
-	element?.select();
-};

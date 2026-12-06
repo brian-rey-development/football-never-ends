@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Text } from "@fne/ui";
 import type { PlayByPlayEventScore } from "@fne/football";
 import { formatClock } from "../../common/formatClock.ts";
 import { getField } from "../../common/utils.ts";
@@ -6,7 +7,7 @@ import { helpers } from "./helpers.ts";
 import { getText } from "./playback/getText.ts";
 import { getScoreInfo, getScoreInfoOld } from "./playback/scoreInfo.ts";
 
-const MissSymbol = () => <span className="text-danger">✕ </span>;
+const MissSymbol = () => <Text tone="alert">✕ </Text>;
 
 // Condenses TD + XP/2P into one event rather than two, and normalizes scoring summary events into consistent format (old style format had the text in it already, new one is just raw metadata from game sim)
 export const processEvents = (
@@ -74,10 +75,10 @@ export const processEvents = (
 					<>
 						{prevEvent.text}
 						<br />
-						<span className="text-body-secondary">
+						<Text tone="muted">
 							{pts === 0 ? <MissSymbol /> : null}
 							{text}
-						</span>
+						</Text>
 					</>
 				);
 			} else {

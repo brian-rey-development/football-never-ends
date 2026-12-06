@@ -1,13 +1,5 @@
 // Rules for the screens of the app, set on the design tokens so both themes come from the same rules. The components' own styles sit beside them in packages/ui. Class names stay literal in the views because PurgeCSS reads the bundle
 
-// Page and layout
-// The shell's content column and title bar share one gutter, so every view, legacy or new, starts and ends on the same lines
-.ds-view.container-fluid,
-.title-bar.navbar {
-	padding-left: var(--view-gutter);
-	padding-right: var(--view-gutter);
-}
-
 // Radar and trend marks drawn by the chart components in components/domain
 .ds-radar-grid polygon,
 .ds-radar-grid line {
@@ -85,67 +77,12 @@
 .ds-hit {
 	cursor: pointer;
 }
-// Settings keeps the Bootstrap form it shares with new leagues, so on a library page this skin turns each category into a panel and each setting into a ruled row. The custom editors of the football settings page carry the same rules through .ds-setting-legacy
-.ds-setting-legacy {
-	.settings-wrapper {
-		gap: var(--space-4);
-	}
-	.settings-category {
-		background: var(--surface);
-		border-radius: var(--radius-lg);
-		padding: var(--space-4) var(--panel-pad) var(--space-2);
-		margin-bottom: var(--space-4);
-	}
-	.settings-category > h2 {
-		font-size: var(--text-xl);
-		line-height: var(--leading-xl);
-		font-weight: 600;
-		margin-bottom: var(--space-2) !important;
-		scroll-margin-top: calc(var(--topbar) + var(--space-4));
-	}
-	.settings-category > .row {
-		margin-bottom: 0 !important;
-	}
-	.settings-striped-bg-alt {
-		background: none;
-		border-radius: 0 !important;
-		margin-bottom: 0;
-		padding: var(--space-3) 0;
-		border-bottom: var(--stroke-hairline) solid var(--line-soft);
-	}
-	.form-label {
-		color: var(--ink);
-		font-weight: 500;
-	}
-	.settings-description {
-		font-size: var(--text-sm);
-		line-height: var(--leading-sm);
-		color: var(--ink-3) !important;
-	}
-	.legend-square.god-mode {
-		width: 8px;
-		height: 8px;
-		bottom: 1px;
-		border-radius: var(--radius-sm);
-	}
-	.settings-shortcuts {
-		background: var(--surface);
-		border-radius: var(--radius-lg);
-		padding: var(--space-4);
-		min-width: 180px;
-		font-size: var(--text-base);
-		li:first-child {
-			color: var(--ink-3);
-			margin-bottom: var(--space-2);
-		}
-	}
-	.settings-buttons {
-		background: var(--surface);
-		border-top: var(--stroke-hairline) solid var(--line);
-		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-		box-shadow: var(--shadow-menu);
-		padding: var(--space-3) var(--space-4) !important;
-	}
+// The settings shell marks God Mode entries with a small swatch
+.ds-setting-legacy .legend-square.god-mode {
+	width: 8px;
+	height: 8px;
+	bottom: 1px;
+	border-radius: var(--radius-sm);
 }
 
 // Notifications on design system pages take the light surface instead of the legacy dark card

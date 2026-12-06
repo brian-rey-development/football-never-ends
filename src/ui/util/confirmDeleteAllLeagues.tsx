@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { confirmable, createConfirmation } from "react-confirm";
 import { focusOnMount } from "./refCallbacks.ts";
-import { Dialog } from "@fne/ui";
+import { Button, Checkbox, Dialog, Stack } from "@fne/ui";
 import { copy } from "../copy.ts";
 
 const Confirm = confirmable<unknown, "all" | "unstarred" | null>(
@@ -19,42 +19,30 @@ const Confirm = confirmable<unknown, "all" | "unstarred" | null>(
 				label={copy.dialogLabels.deleteAllLeagues}
 				footer={
 					<>
-						<button
-							className="btn btn-secondary"
-							onClick={cancel}
-							ref={focusOnMount}
-						>
+						<Button onClick={cancel} ref={focusOnMount}>
 							{copy.buttons.cancel}
-						</button>
-						<button className="btn btn-danger" onClick={ok}>
+						</Button>
+						<Button variant="danger" onClick={ok}>
 							{copy.confirmDeleteAllLeagues.delete}
-						</button>
+						</Button>
 					</>
 				}
 			>
-				{copy.confirmDeleteAllLeagues.prompt}
-				<form
-					className="mt-3"
-					onSubmit={(event) => {
-						event.preventDefault();
-						ok();
-					}}
-				>
-					<div className="form-check">
-						<input
-							className="form-check-input"
-							type="checkbox"
+				<Stack>
+					{copy.confirmDeleteAllLeagues.prompt}
+					<form
+						onSubmit={(event) => {
+							event.preventDefault();
+							ok();
+						}}
+					>
+						<Checkbox
+							label={copy.confirmDeleteAllLeagues.unstarredOnly}
 							checked={unstarredOnly}
-							id="deleteAllLeaguesType"
-							onChange={() => {
-								setUnstarredOnly((checked) => !checked);
-							}}
+							onChange={setUnstarredOnly}
 						/>
-						<label className="form-check-label" htmlFor="deleteAllLeaguesType">
-							{copy.confirmDeleteAllLeagues.unstarredOnly}
-						</label>
-					</div>
-				</form>
+					</form>
+				</Stack>
 			</Dialog>
 		);
 	},

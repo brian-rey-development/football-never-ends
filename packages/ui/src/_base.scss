@@ -1,0 +1,220 @@
+// The element defaults every page starts from, so a bare heading, link, table or button already reads in the system's type and ink before any component styles it
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+html {
+	scroll-padding-top: 60px;
+	-webkit-text-size-adjust: 100%;
+}
+body {
+	margin: 0;
+	font-family: var(--font-sans);
+	font-size: var(--text-base);
+	font-weight: 400;
+	line-height: 1.5;
+	color: var(--ink);
+	background: var(--canvas);
+	-webkit-font-smoothing: antialiased;
+	-webkit-tap-highlight-color: transparent;
+}
+hr {
+	margin: var(--space-4) 0;
+	border: 0;
+	border-top: var(--stroke-hairline) solid var(--line);
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	margin-top: 0;
+	margin-bottom: 0.5rem;
+	font-weight: 600;
+	line-height: 1.2;
+	color: var(--ink);
+}
+h1 {
+	font-size: 24px;
+}
+h2 {
+	font-size: 20px;
+}
+h3 {
+	font-size: 16px;
+}
+h4,
+h6 {
+	font-size: 14px;
+}
+h5 {
+	font-size: 12px;
+}
+h5,
+h6 {
+	font-weight: 500;
+}
+p,
+ol,
+ul,
+dl,
+blockquote,
+figure {
+	margin-top: 0;
+	margin-bottom: 1rem;
+}
+blockquote,
+figure {
+	margin-left: 0;
+	margin-right: 0;
+}
+ol,
+ul {
+	padding-left: 2rem;
+}
+ol ol,
+ul ul,
+ol ul,
+ul ol {
+	margin-bottom: 0;
+}
+dt {
+	font-weight: 700;
+}
+dd {
+	margin-bottom: 0.5rem;
+	margin-left: 0;
+}
+b,
+strong {
+	font-weight: bolder;
+}
+small {
+	font-size: 0.875em;
+}
+sub,
+sup {
+	position: relative;
+	font-size: 0.75em;
+	line-height: 0;
+	vertical-align: baseline;
+}
+sub {
+	bottom: -0.25em;
+}
+sup {
+	top: -0.5em;
+}
+a {
+	color: var(--link);
+	text-decoration: none;
+}
+a:hover {
+	text-decoration: underline;
+}
+a:not([href]):not([class]),
+a:not([href]):not([class]):hover {
+	color: inherit;
+	text-decoration: none;
+}
+abbr[title] {
+	text-decoration: underline dotted;
+	cursor: help;
+}
+code,
+kbd,
+pre,
+samp {
+	font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-size: 1em;
+}
+pre {
+	display: block;
+	margin-top: 0;
+	margin-bottom: 1rem;
+	overflow: auto;
+}
+img,
+svg {
+	vertical-align: middle;
+}
+table {
+	caption-side: bottom;
+	border-collapse: collapse;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+th {
+	text-align: inherit;
+	text-align: -webkit-match-parent;
+}
+thead,
+tbody,
+tfoot,
+tr,
+td,
+th {
+	border: 0 solid;
+	border-color: inherit;
+}
+label {
+	display: inline-block;
+}
+button {
+	border-radius: 0;
+}
+button:focus:not(:focus-visible) {
+	outline: 0;
+}
+input,
+button,
+select,
+optgroup,
+textarea {
+	margin: 0;
+	font-family: inherit;
+	font-size: inherit;
+	line-height: inherit;
+}
+button,
+select {
+	text-transform: none;
+}
+[role="button"],
+button:not(:disabled),
+[type="button"]:not(:disabled),
+[type="submit"]:not(:disabled) {
+	cursor: pointer;
+}
+select {
+	word-wrap: normal;
+}
+textarea {
+	resize: vertical;
+}
+fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+legend {
+	float: left;
+	width: 100%;
+	margin-bottom: 0.5rem;
+	padding: 0;
+	font-size: inherit;
+	line-height: inherit;
+}
+legend + * {
+	clear: left;
+}
+summary {
+	display: list-item;
+	cursor: pointer;
+}
+[hidden] {
+	display: none !important;
+}
