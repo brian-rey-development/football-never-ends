@@ -1,6 +1,4 @@
 import { signed } from "@fne/kernel";
-import { dropdownOptions } from "../../hooks/useDropdownOptions.tsx";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { navigateLeague } from "../../util/links.ts";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import { PHASE_TEXT, TIEBREAKERS } from "../../../common/constants.ts";
@@ -243,23 +241,6 @@ const TiebreakersPanel = ({ view }: { view: StandingsView }) => (
 const raceSpan = (races: Race[]) => (races.length === 2 ? 6 : 12);
 
 const Standings = (view: StandingsView) => {
-	useTitleBar({
-		title: copy.standings.title,
-		hideBar: true,
-		jumpTo: true,
-		jumpToSeason: view.season,
-		dropdown: {
-			fields: [
-				{ key: "season", options: { type: "seasons" }, value: view.season },
-				{
-					key: "type",
-					options: dropdownOptions.standingsType,
-					value: view.type,
-				},
-			],
-			view: "standings",
-		},
-	});
 	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
 	const markOf = useMarkOf();
 	const races = racesFor(view);

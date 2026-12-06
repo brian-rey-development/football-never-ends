@@ -32,7 +32,6 @@ import {
 	type RankingsView,
 } from "./model.ts";
 import { copy, fill } from "../../copy.ts";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 
 const HEALTH: { id: Health; label: string }[] = [
 	{ id: "healthy", label: copy.powerRankings.health.healthy },
@@ -183,16 +182,6 @@ const RatingPanel = ({ view }: { view: RankingsView }) => {
 
 // Where each team stands on results and on paper, then which units carry it, so a GM sees whether a hot start has the roster behind it
 const PowerRankings = (view: RankingsView) => {
-	useTitleBar({
-		title: copy.powerRankings.pageTitle,
-		hideBar: true,
-		dropdown: {
-			view: "powerRankings",
-			fields: [
-				{ key: "season", options: { type: "seasons" }, value: view.season },
-			],
-		},
-	});
 	const { userTid, season, challengeNoRatings } = useLocal([
 		"userTid",
 		"season",

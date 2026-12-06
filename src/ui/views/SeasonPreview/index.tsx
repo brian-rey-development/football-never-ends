@@ -27,7 +27,6 @@ import {
 	type PreviewView,
 } from "./model.ts";
 import { copy, fill } from "../../copy.ts";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 
 const goTo = (season: number) => navigateLeague(["season_preview", season]);
 
@@ -136,16 +135,6 @@ const MoverPanels = ({ view, ctx }: PanelsProps) => (
 
 // Who to watch before a season starts, read from the scouts' view of every roster
 const SeasonPreview = (view: PreviewView) => {
-	useTitleBar({
-		title: copy.seasonPreview.pageTitle,
-		dropdown: {
-			fields: [
-				{ key: "season", options: { type: "seasons" }, value: view.season },
-			],
-			view: "seasonPreview",
-		},
-		hideBar: true,
-	});
 	const ctx = useCtx(view);
 	return (
 		<Page>
