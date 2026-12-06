@@ -1,208 +1,144 @@
-import { copy } from "../copy.ts";
-import { toolPage } from "../components/ToolFrame.tsx";
-import { DataTable } from "../components/DataTable/index.tsx";
-import { MoreLinks } from "../components/MoreLinks.tsx";
-import useTitleBar from "../hooks/useTitleBar.tsx";
-import { helpers } from "../util/helpers.ts";
-import { getCols } from "../util/getCols.ts";
-import type { ColTable } from "../../common/cols/types.ts";
 import type { View } from "@fne/contract";
-import { wrappedPlayerNameLabels } from "../components/PlayerNameLabels.tsx";
-import { wrappedTeamAbbrevLink } from "../components/TeamAbbrevLink.tsx";
-import { useLocal } from "../util/local.ts";
-import { wrappedActionCell } from "../components/wrappedActionCell.ts";
+import {
+	Page,
+	PageHeader,
+	Panel,
+	Table,
+	TextLink,
+	VisuallyHidden,
+	useColumnSort,
+	usePages,
+	type Column,
+} from "@fne/ui";
+import { PlayerCell, TeamCell } from "../components/Cells.tsx";
+import { EMPTY } from "../components/domain/empty.ts";
+import { copy, fill } from "../copy.ts";
+import { helpers } from "../util/helpers.ts";
 
-const allStarHistoryCols = {
-	"Captain 1": {},
-	"Captain 2": {},
-	Links: { noSearch: true, sortSequence: [] },
-	Result: {},
-} as const satisfies ColTable;
+type Row = View<"allStarHistory">["allAllStars"][number];
+type Chosen = NonNullable<Row["mvp"]>;
 
-const playerName = (p?: { pid: number; name: string; count: number }) => {
-	if (!p) {
-		return {
-			value: "",
-			sortValue: undefined,
-		};
-	}
+const PAGE_SIZE = 50;
 
-	return wrappedPlayerNameLabels({
-		pid: p.pid,
-		legacyName: p.name,
-		count: p.count,
-	});
+const overtimeSuffix = (overtimes: number) => {
+	const text = helpers.overtimeText(overtimes, undefined);
+	return text === "" ? "" : ` (${text})`;
 };
 
-// Player name and team cells, highlighted if the player is on the user's team
-const playerAndTeamCells = (
-	p: View<"allStarHistory">["allAllStars"][number]["mvp"],
-	season: number,
-	userTid: number,
-) => {
-	const classNames = p && p.tid === userTid ? "table-info" : "";
+const points = (score: number, shootout?: number) =>
+	shootout === undefined ? String(score) : `${score} (${shootout})`;
 
-	return [
-		{
-			...playerName(p),
-			classNames,
-		},
-		{
-			...wrappedTeamAbbrevLink({
-				tid: p?.tid,
-				abbrev: p?.abbrev,
-				season,
-			}),
-			classNames,
-		},
-	];
-};
-
-const getOvertimeText = (overtimes: number) => {
-	const overtimeText = helpers.overtimeText(overtimes, undefined);
-	return overtimeText === "" ? "" : ` (${overtimeText})`;
-};
-
-const resultText = ({
-	gid,
-	overtimes,
-	score,
-	sPts,
-	teamNames,
-}: {
-	gid?: number;
-	overtimes?: number;
-	score?: [number, number];
-	sPts?: [number, number];
-	season: number;
-	teamNames: [string, string];
-}) => {
+const ResultCell = ({ row }: { row: Row }) => {
+	const { gid, overtimes, score, sPts, teamNames } = row;
 	if (gid === undefined || overtimes === undefined || score === undefined) {
-		return "???";
+		return copy.allStarHistory.noResult;
 	}
-
-	const tw = score[0] >= score[1] ? 0 : 1;
-	const tl = tw === 0 ? 1 : 0;
-
-	return `${teamNames[tw]} ${score[tw]}${sPts ? ` (${sPts[tw]})` : ""}, ${teamNames[tl]} ${score[tl]}${sPts ? ` (${sPts[tl]})` : ""}${getOvertimeText(overtimes)}`;
-};
-const ResultText = ({
-	gid,
-	overtimes,
-	score,
-	season,
-	sPts,
-	teamNames,
-}: {
-	gid?: number;
-	overtimes?: number;
-	score?: [number, number];
-	season: number;
-	sPts?: [number, number];
-	teamNames: [string, string];
-}) => {
-	if (gid === undefined || overtimes === undefined || score === undefined) {
-		return "???";
-	}
-
-	const tw = score[0] >= score[1] ? 0 : 1;
-	const tl = tw === 0 ? 1 : 0;
-
+	const winner = score[0] >= score[1] ? 0 : 1;
+	const loser = winner === 0 ? 1 : 0;
 	return (
 		<>
-			<a href={helpers.leagueUrl(["game_log", "special", season, gid])}>
-				{teamNames[tw]} {score[tw]}
-				{sPts ? ` (${sPts[tw]})` : ""}, {teamNames[tl]} {score[tl]}
-				{sPts ? ` (${sPts[tl]})` : ""}
+			<a href={helpers.leagueUrl(["game_log", "special", row.season, gid])}>
+				{teamNames[winner]} {points(score[winner], sPts?.[winner])},{" "}
+				{teamNames[loser]} {points(score[loser], sPts?.[loser])}
 			</a>
-			{getOvertimeText(overtimes)}
+			{overtimeSuffix(overtimes)}
 		</>
 	);
 };
 
-const AllStarHistory = ({ allAllStars }: View<"allStarHistory">) => {
-	useTitleBar({
-		hideBar: true,
-		title: copy.allStarHistory.title,
-	});
+const PickCell = ({
+	pick,
+	season,
+}: {
+	pick: Chosen | undefined;
+	season: number;
+}) =>
+	pick ? (
+		<PlayerCell
+			pid={pick.pid}
+			name={pick.name}
+			sub={[
+				pick.count > 1
+					? fill(copy.allStarHistory.times, { count: pick.count })
+					: undefined,
+			]}
+			detail={<TeamCell tid={pick.tid} name="abbrev" season={season} />}
+		/>
+	) : null;
 
-	const { userTid } = useLocal(["userTid"]);
+const pickColumn = (
+	key: string,
+	label: string,
+	pickOf: (row: Row) => Chosen | undefined,
+	tip?: string,
+): Column<Row> => ({
+	key,
+	label,
+	tip,
+	align: "left",
+	ascendingFirst: true,
+	sortValue: (row) => pickOf(row)?.name,
+	cell: (row) => <PickCell pick={pickOf(row)} season={row.season} />,
+});
 
-	const cols = getCols(
-		[
-			"Season",
-			"Result",
-			"Captain 1",
-			"Team",
-			"Captain 2",
-			"Team",
-			{
-				title: copy.allStarHistory.mvp,
-				desc: copy.allStarHistory.mvpDesc,
-				sortType: "name",
-			},
-			"Team",
-			"Links",
-		],
-		{},
-		allStarHistoryCols,
-	);
+const columns: Column<Row>[] = [
+	{
+		key: "season",
+		...copy.terms.season,
+		align: "left",
+		sortValue: (row) => row.season,
+		cell: (row) => row.season,
+	},
+	{
+		key: "result",
+		...copy.terms.result,
+		align: "left",
+		fill: true,
+		cell: (row) => <ResultCell row={row} />,
+	},
+	pickColumn("captain1", copy.allStarHistory.captain1, (row) => row.captain1),
+	pickColumn("captain2", copy.allStarHistory.captain2, (row) => row.captain2),
+	pickColumn(
+		"mvp",
+		copy.allStarHistory.mvp,
+		(row) => row.mvp,
+		copy.allStarHistory.mvpDesc,
+	),
+	{
+		key: "teams",
+		label: <VisuallyHidden>{copy.allStarHistory.teams}</VisuallyHidden>,
+		cell: (row) => (
+			<TextLink href={helpers.leagueUrl(["all_star", "teams", row.season])}>
+				{copy.allStarHistory.viewTeams}
+			</TextLink>
+		),
+	},
+];
 
-	const rows = allAllStars.map((row) => {
-		const rowResultText = resultText(row);
-
-		return {
-			key: row.season,
-			data: [
-				row.season,
-				{
-					searchValue: rowResultText,
-					sortValue: rowResultText,
-					value: (
-						<ResultText
-							gid={row.gid}
-							overtimes={row.overtimes}
-							score={row.score}
-							season={row.season}
-							sPts={row.sPts}
-							teamNames={row.teamNames}
-						/>
-					),
-				},
-				...playerAndTeamCells(row.captain1, row.season, userTid),
-				...playerAndTeamCells(row.captain2, row.season, userTid),
-				...playerAndTeamCells(row.mvp, row.season, userTid),
-				wrappedActionCell(
-					<>
-						<a href={helpers.leagueUrl(["all_star", "teams", row.season])}>
-							{copy.allStarHistory.viewTeams}
-						</a>
-					</>,
-				),
-			],
-		};
-	});
-
-	const pagination = rows.length > 100;
-
+const AllStarHistoryTable = ({ rows }: { rows: Row[] }) => {
+	const sorted = useColumnSort(rows, columns, { key: "season", dir: "desc" });
+	const { shown, pager } = usePages(sorted.rows, PAGE_SIZE);
 	return (
 		<>
-			<MoreLinks type="league" page="all_star_history" />
-
-			<DataTable
-				cols={cols}
-				defaultSort={[0, "desc"]}
-				defaultStickyCols={window.mobile ? 0 : 1}
-				name="AllStarHistory"
-				pagination={pagination}
-				rows={rows}
+			<Table
+				columns={columns}
+				rows={shown}
+				rowKey={(row) => row.season}
+				sort={sorted.sort}
+				empty={EMPTY.seasonsYet}
 			/>
+			{pager}
 		</>
 	);
 };
 
-export default toolPage(AllStarHistory, {
-	context: copy.allStar.context,
-	title: copy.allStarHistory.title,
-	details: [copy.allStarHistory.details],
-});
+const AllStarHistory = ({ allAllStars }: View<"allStarHistory">) => (
+	<Page>
+		<PageHeader title={copy.allStarHistory.title} />
+		<Panel flush>
+			<AllStarHistoryTable rows={allAllStars} />
+		</Panel>
+	</Page>
+);
+
+export default AllStarHistory;
