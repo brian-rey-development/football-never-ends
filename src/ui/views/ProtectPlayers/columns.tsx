@@ -23,6 +23,8 @@ export const rowsOf = (players: Props["players"]): ProtectRow[] =>
 		watch: Boolean(p.watch),
 	}));
 
+type Stat = keyof Props["players"][number]["stats"];
+
 type Selection = {
 	protectedPids: number[];
 	canAdd: boolean;
@@ -65,29 +67,32 @@ const ratingColumns = (): Column<ProtectRow>[] => [
 	},
 ];
 
+const statValue = (p: ProtectRow, stat: Stat, totals = false) =>
+	helpers.roundStat(p.stats[stat], stat, totals);
+
 const statColumns = (): Column<ProtectRow>[] => [
 	{
 		key: "years",
 		...copy.protectPlayers.columns.years,
-		cell: (p) => helpers.roundStat(p.stats.yearsWithTeam, "yearsWithTeam"),
+		cell: (p) => statValue(p, "yearsWithTeam"),
 		sortValue: (p) => p.stats.yearsWithTeam,
 	},
 	{
 		key: "gp",
 		...copy.terms.gamesPlayed,
-		cell: (p) => helpers.roundStat(p.stats.gp, "gp", true),
+		cell: (p) => statValue(p, "gp", true),
 		sortValue: (p) => p.stats.gp,
 	},
 	{
 		key: "keyStats",
 		label: copy.protectPlayers.columns.keyStats,
 		align: "left",
-		cell: (p) => helpers.roundStat(p.stats.keyStats, "keyStats"),
+		cell: (p) => statValue(p, "keyStats"),
 	},
 	{
 		key: "av",
 		...copy.terms.av,
-		cell: (p) => helpers.roundStat(p.stats.av, "av"),
+		cell: (p) => statValue(p, "av"),
 		sortValue: (p) => p.stats.av,
 	},
 ];

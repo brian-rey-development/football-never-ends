@@ -28,14 +28,9 @@ const otherTeamHasUnused = (
 				0,
 	);
 
-export const useProtectPlayersState = (props: Props) => {
-	const { expansionDraft, players, nextPhase } = props;
-	const [saving, setSaving] = useState(false);
-	const { spectator, userTid, userTids } = useLocal([
-		"spectator",
-		"userTid",
-		"userTids",
-	]);
+const useProtections = (props: Props) => {
+	const { expansionDraft, players } = props;
+	const { userTid } = useLocal(["userTid"]);
 	const protectedPids = expansionDraft.protectedPids[userTid] ?? [];
 	const maxCanProtect = Math.max(
 		Math.min(
@@ -44,53 +39,77 @@ export const useProtectPlayersState = (props: Props) => {
 		),
 		0,
 	);
-	const numRemaining = maxCanProtect - protectedPids.length;
-	const confirmedStart = () => {
+	return {
+		userTid,
+		protectedPids,
+		numRemaining: maxCanProtect - protectedPids.length,
+	};
+};
+
+type Protections = ReturnType<typeof useProtections>;
+
+const useConfirmedStart = (props: Props, held: Protections) => {
+	const { spectator, userTids } = useLocal(["spectator", "userTids"]);
+	const { numRemaining, protectedPids } = held;
+	return () => {
 		if (
 			numRemaining > 0 &&
-			protectedPids.length < players.length &&
+			protectedPids.length < props.players.length &&
 			!spectator
 		) {
 			return askToStart(copy.protectPlayers.confirmUnused);
 		}
-		if (userTids.length > 1 && otherTeamHasUnused(expansionDraft, userTids)) {
+		if (
+			userTids.length > 1 &&
+			otherTeamHasUnused(props.expansionDraft, userTids)
+		) {
 			return askToStart(copy.protectPlayers.confirmUnusedMulti);
 		}
 		return Promise.resolve(true);
 	};
+};
+
+const startDraft = async () => {
+	await toWorker("main", "startExpansionDraft", undefined);
+	realtimeUpdate([], helpers.leagueUrl(["draft"]));
+};
+
+const cancelDraft = async () => {
+	await toWorker("main", "cancelExpansionDraft", undefined);
+	realtimeUpdate([], helpers.leagueUrl([]));
+};
+
+export const useProtectPlayersState = (props: Props) => {
+	const [saving, setSaving] = useState(false);
+	const { spectator } = useLocal(["spectator"]);
+	const held = useProtections(props);
+	const confirmedStart = useConfirmedStart(props, held);
 	const start = async () => {
 		if (saving) {
 			return;
 		}
 		setSaving(true);
-		if (!(await confirmedStart())) {
+		if (await confirmedStart()) {
+			await startDraft();
+		} else {
 			setSaving(false);
-			return;
 		}
-		await toWorker("main", "startExpansionDraft", undefined);
-		realtimeUpdate([], helpers.leagueUrl(["draft"]));
-	};
-	const cancel = async () => {
-		await toWorker("main", "cancelExpansionDraft", undefined);
-		realtimeUpdate([], helpers.leagueUrl([]));
 	};
 	const protect = (pids: number[]) =>
 		toWorker("main", "updateProtectedPlayers", {
-			tid: userTid,
+			tid: held.userTid,
 			protectedPids: pids,
 		});
-	const autoProtect = () => toWorker("main", "autoProtect", userTid);
 	return {
+		...held,
 		saving,
 		spectator,
-		userTid,
-		protectedPids,
-		numRemaining,
-		upcomingFreeAgents: nextPhase !== undefined && nextPhase > PHASE.PLAYOFFS,
+		upcomingFreeAgents:
+			props.nextPhase !== undefined && props.nextPhase > PHASE.PLAYOFFS,
 		start,
-		cancel,
+		cancel: cancelDraft,
 		protect,
-		autoProtect,
+		autoProtect: () => toWorker("main", "autoProtect", held.userTid),
 	};
 };
 

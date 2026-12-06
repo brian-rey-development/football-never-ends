@@ -33,46 +33,7 @@ const FreeAgentNote = ({ shown }: { shown: boolean }) =>
 		/>
 	) : null;
 
-const PlayersPanel = ({
-	props,
-	state,
-}: {
-	props: Props;
-	state: ProtectState;
-}) => {
-	const { challengeNoRatings, gender } = useLocal([
-		"challengeNoRatings",
-		"gender",
-	]);
-	const columns = protectColumns(
-		{
-			protectedPids: state.protectedPids,
-			canAdd: state.numRemaining > 0,
-			onChange: state.protect,
-		},
-		!challengeNoRatings,
-	);
-	const rows = rowsOf(props.players);
-	const sorted = useColumnSort(rows, columns, { key: "pot", dir: "desc" });
-	return (
-		<Panel
-			title={copy.protectPlayers.players}
-			sub={fill(copy.protectPlayers.instructions, {
-				pronoun: helpers.pronoun(gender, "him"),
-			})}
-			flush
-			actions={<PlayerActions state={state} />}
-		>
-			<Table
-				dense
-				columns={columns}
-				rows={sorted.rows}
-				rowKey={(p) => p.pid}
-				sort={sorted.sort}
-			/>
-		</Panel>
-	);
-};
+type StateProps = { props: Props; state: ProtectState };
 
 const PlayerActions = ({ state }: { state: ProtectState }) => (
 	<>
@@ -85,23 +46,68 @@ const PlayerActions = ({ state }: { state: ProtectState }) => (
 	</>
 );
 
-const Body = ({ props, state }: { props: Props; state: ProtectState }) => {
-	const { expansionDraft, expansionTeam } = props;
-	if (expansionTeam) {
+const usePlayersTable = ({ props, state }: StateProps) => {
+	const { challengeNoRatings } = useLocal(["challengeNoRatings"]);
+	const columns = protectColumns(
+		{
+			protectedPids: state.protectedPids,
+			canAdd: state.numRemaining > 0,
+			onChange: state.protect,
+		},
+		!challengeNoRatings,
+	);
+	const sorted = useColumnSort(rowsOf(props.players), columns, {
+		key: "pot",
+		dir: "desc",
+	});
+	return { columns, ...sorted };
+};
+
+const PlayersPanel = (panel: StateProps) => {
+	const { gender } = useLocal(["gender"]);
+	const { columns, rows, sort } = usePlayersTable(panel);
+	const instructions = fill(copy.protectPlayers.instructions, {
+		pronoun: helpers.pronoun(gender, "him"),
+	});
+	return (
+		<Panel
+			title={copy.protectPlayers.players}
+			sub={instructions}
+			flush
+			actions={<PlayerActions state={panel.state} />}
+		>
+			<Table
+				dense
+				columns={columns}
+				rows={rows}
+				rowKey={(p) => p.pid}
+				sort={sort}
+			/>
+		</Panel>
+	);
+};
+
+const StatusPanel = ({
+	text,
+	state,
+}: {
+	text: string;
+	state: ProtectState;
+}) => (
+	<Panel title={copy.protectPlayers.status}>
+		<Note text={text} />
+		<FreeAgentNote shown={state.upcomingFreeAgents} />
+	</Panel>
+);
+
+const Body = ({ props, state }: StateProps) => {
+	if (props.expansionTeam) {
 		return (
-			<Panel title={copy.protectPlayers.status}>
-				<Note text={copy.protectPlayers.expansionTeam} />
-				<FreeAgentNote shown={state.upcomingFreeAgents} />
-			</Panel>
+			<StatusPanel text={copy.protectPlayers.expansionTeam} state={state} />
 		);
 	}
-	if (expansionDraft.numProtectedPlayers <= 0) {
-		return (
-			<Panel title={copy.protectPlayers.status}>
-				<Note text={copy.protectPlayers.noProtected} />
-				<FreeAgentNote shown={state.upcomingFreeAgents} />
-			</Panel>
-		);
+	if (props.expansionDraft.numProtectedPlayers <= 0) {
+		return <StatusPanel text={copy.protectPlayers.noProtected} state={state} />;
 	}
 	if (state.spectator) {
 		return (
@@ -113,24 +119,34 @@ const Body = ({ props, state }: { props: Props; state: ProtectState }) => {
 	return <PlayersPanel props={props} state={state} />;
 };
 
-const factsOf = (props: Props, state: ProtectState) =>
-	props.expansionTeam
-		? [
-				{
-					label: copy.protectPlayers.facts.maxTaken,
-					value: props.expansionDraft.numPerTeam ?? "???",
-				},
-			]
-		: [
-				{
-					label: copy.protectPlayers.facts.remaining,
-					value: state.numRemaining,
-				},
-				{
-					label: copy.protectPlayers.facts.maxTaken,
-					value: props.expansionDraft.numPerTeam ?? "???",
-				},
-			];
+const factsOf = ({ props, state }: StateProps) => {
+	const maxTaken = {
+		label: copy.protectPlayers.facts.maxTaken,
+		value: props.expansionDraft.numPerTeam ?? "???",
+	};
+	const remaining = {
+		label: copy.protectPlayers.facts.remaining,
+		value: state.numRemaining,
+	};
+	return props.expansionTeam ? [maxTaken] : [remaining, maxTaken];
+};
+
+const HeaderActions = ({ props, state }: StateProps) => (
+	<>
+		<Button
+			variant="primary"
+			disabled={
+				(!props.expansionTeam && state.numRemaining < 0) || state.saving
+			}
+			onClick={() => void state.start()}
+		>
+			{copy.protectPlayers.startExpansionDraft}
+		</Button>
+		<Button disabled={state.saving} onClick={() => void state.cancel()}>
+			{copy.protectPlayers.cancelExpansionDraft}
+		</Button>
+	</>
+);
 
 const ProtectPlayers = (props: Props) => {
 	const state = useProtectPlayersState(props);
@@ -139,23 +155,8 @@ const ProtectPlayers = (props: Props) => {
 			<PageHeader
 				title={copy.protectPlayers.title}
 				meta={copy.protectPlayers.detail}
-				facts={factsOf(props, state)}
-				actions={
-					<>
-						<Button
-							variant="primary"
-							disabled={
-								(!props.expansionTeam && state.numRemaining < 0) || state.saving
-							}
-							onClick={() => void state.start()}
-						>
-							{copy.protectPlayers.startExpansionDraft}
-						</Button>
-						<Button disabled={state.saving} onClick={() => void state.cancel()}>
-							{copy.protectPlayers.cancelExpansionDraft}
-						</Button>
-					</>
-				}
+				facts={factsOf({ props, state })}
+				actions={<HeaderActions props={props} state={state} />}
 			/>
 			<Grid>
 				<Body props={props} state={state} />

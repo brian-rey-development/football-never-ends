@@ -35,113 +35,134 @@ const optionLabel = (t: { region: string; name: string; tid?: number }) => {
 		: fill(copy.expansionDraft.inactiveTeam, { team });
 };
 
-const AddTeamPanel = ({
-	props,
-	state,
-}: {
-	props: Props;
-	state: ExpansionDraftState;
-}) => {
+type StateProps = { props: Props; state: ExpansionDraftState };
+
+const BuiltInOptions = ({ props, state }: StateProps) => {
 	const used = state.teams.map((t) => t.abbrev);
 	return (
-		<Panel title={copy.expansionDraft.addTeam} span={4}>
-			<Stack gap="md">
-				<Select
-					aria-label={copy.expansionDraft.addTeam}
-					value={state.addAbbrev}
-					onChange={(e) => state.setAddAbbrev(e.target.value)}
-				>
-					<option value={BLANK_TEAM}>{copy.expansionDraft.blankTeam}</option>
-					<TeamsSplitNorthAmericaWorld
-						teams={props.builtInTeams.filter((t) => !used.includes(t.abbrev))}
-						option={(t) => (
-							<option key={t.abbrev} value={t.abbrev}>
-								{optionLabel(t)}
-							</option>
-						)}
-					/>
-				</Select>
-				<Button variant="primary" onClick={() => void state.add()}>
-					{copy.expansionDraft.addTeam}
-				</Button>
-			</Stack>
-		</Panel>
+		<TeamsSplitNorthAmericaWorld
+			teams={props.builtInTeams.filter((t) => !used.includes(t.abbrev))}
+			option={(t) => (
+				<option key={t.abbrev} value={t.abbrev}>
+					{optionLabel(t)}
+				</option>
+			)}
+		/>
 	);
 };
 
-const SettingsPanel = ({ state }: { state: ExpansionDraftState }) => (
-	<Panel title={copy.expansionDraft.settingsHeading} span={6}>
+const AddTeamPanel = (panel: StateProps) => (
+	<Panel title={copy.expansionDraft.addTeam} span={4}>
 		<Stack gap="md">
-			<LabeledField label={copy.expansionDraft.numProtected}>
-				<NumberField
-					label={copy.expansionDraft.numProtected}
-					value={state.numProtected}
-					onChange={(v) => void state.changeProtected(v)}
-					min={0}
-					max={MAX_PLAYERS}
-					disabled={state.locked}
-				/>
-			</LabeledField>
-			<LabeledField label={copy.expansionDraft.numPerTeam}>
-				<NumberField
-					label={copy.expansionDraft.numPerTeam}
-					value={state.numPerTeam}
-					onChange={(v) => void state.changePerTeam(v)}
-					min={0}
-					max={MAX_PLAYERS}
-					disabled={state.locked}
-				/>
-			</LabeledField>
-			{state.locked ? (
-				<Text tone="sub" as="p">
-					{richInline(copy.expansionDraft.settingsLocked, {
-						link: <GodModeLink />,
-					})}
-				</Text>
-			) : null}
+			<Select
+				aria-label={copy.expansionDraft.addTeam}
+				value={panel.state.addAbbrev}
+				onChange={(e) => panel.state.setAddAbbrev(e.target.value)}
+			>
+				<option value={BLANK_TEAM}>{copy.expansionDraft.blankTeam}</option>
+				<BuiltInOptions {...panel} />
+			</Select>
+			<Button variant="primary" onClick={() => void panel.state.add()}>
+				{copy.expansionDraft.addTeam}
+			</Button>
 		</Stack>
 	</Panel>
 );
 
-const Setup = ({ props }: { props: Props }) => {
-	const state = useExpansionDraftState(props);
-	const numTeamsByDid = getNumTeamsByDid([
+type SettingProps = {
+	label: string;
+	value: string;
+	onChange: (value: string) => void;
+	disabled: boolean;
+};
+
+const SettingField = ({ label, value, onChange, disabled }: SettingProps) => (
+	<LabeledField label={label}>
+		<NumberField
+			label={label}
+			value={value}
+			onChange={onChange}
+			min={0}
+			max={MAX_PLAYERS}
+			disabled={disabled}
+		/>
+	</LabeledField>
+);
+
+const SettingsPanel = ({ state }: { state: ExpansionDraftState }) => (
+	<Panel title={copy.expansionDraft.settingsHeading} span={6}>
+		<Stack gap="md">
+			<SettingField
+				label={copy.expansionDraft.numProtected}
+				value={state.numProtected}
+				onChange={(v) => void state.changeProtected(v)}
+				disabled={state.locked}
+			/>
+			<SettingField
+				label={copy.expansionDraft.numPerTeam}
+				value={state.numPerTeam}
+				onChange={(v) => void state.changePerTeam(v)}
+				disabled={state.locked}
+			/>
+			{state.locked ? <LockedNote /> : null}
+		</Stack>
+	</Panel>
+);
+
+const LockedNote = () => (
+	<Text tone="sub" as="p">
+		{richInline(copy.expansionDraft.settingsLocked, { link: <GodModeLink /> })}
+	</Text>
+);
+
+const numTeamsOf = (props: Props, state: ExpansionDraftState) =>
+	getNumTeamsByDid([
 		...props.activeTeamDids,
 		...state.teams.map((t) => Number.parseInt(t.did)),
 	]);
+
+const TeamPanels = ({ props, state }: StateProps) =>
+	state.teams.map((team, i) => (
+		<TeamPanel
+			key={i}
+			index={i}
+			team={team}
+			props={props}
+			numTeamsByDid={numTeamsOf(props, state)}
+			multiTeamMode={state.multiTeamMode}
+			godMode={state.godMode}
+			edit={state.edit}
+			toggleControl={state.toggleControl}
+			remove={state.remove}
+		/>
+	));
+
+const AdvanceButton = ({ props, state }: StateProps) => {
 	const blocked = state.teams.some(
 		(t) => godModeWarningsOf(t, props, state.godMode).length > 0,
 	);
+	return (
+		<Button
+			variant="primary"
+			disabled={state.busy || state.teams.length === 0 || blocked}
+			onClick={() => void state.advance()}
+		>
+			{copy.expansionDraft.advance}
+		</Button>
+	);
+};
+
+const Setup = ({ props }: { props: Props }) => {
+	const state = useExpansionDraftState(props);
 	return (
 		<Page>
 			<PageHeader
 				title={copy.expansionDraft.title}
 				meta={copy.expansionDraft.intro}
-				actions={
-					<Button
-						variant="primary"
-						disabled={state.busy || state.teams.length === 0 || blocked}
-						onClick={() => void state.advance()}
-					>
-						{copy.expansionDraft.advance}
-					</Button>
-				}
+				actions={<AdvanceButton props={props} state={state} />}
 			/>
 			<Grid>
-				{state.teams.map((team, i) => (
-					<TeamPanel
-						key={i}
-						index={i}
-						team={team}
-						props={props}
-						numTeamsByDid={numTeamsByDid}
-						multiTeamMode={state.multiTeamMode}
-						godMode={state.godMode}
-						edit={(j, field, value) => void state.edit(j, field, value)}
-						toggleControl={(j, checked) => void state.toggleControl(j, checked)}
-						remove={(j) => void state.remove(j)}
-					/>
-				))}
+				<TeamPanels props={props} state={state} />
 				<AddTeamPanel props={props} state={state} />
 				<SettingsPanel state={state} />
 			</Grid>
