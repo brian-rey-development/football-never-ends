@@ -187,19 +187,6 @@ a.god-mode.active {
 	color: $primary;
 }
 
-.play-button-success {
-	background-color: darken($green, 20);
-
-	&:hover,
-	&:active,
-	&:focus {
-		background-color: shade-color(
-			darken($green, 20),
-			$btn-hover-bg-shade-amount
-		);
-	}
-}
-
 .btn-success {
 	border-color: darken($green, 20);
 	background-color: darken($green, 20);
@@ -240,10 +227,6 @@ a.god-mode.active {
 	&:not(:disabled):hover {
 		color: $black !important;
 	}
-}
-
-.alert-god-mode {
-	background-color: darken($purple, 45) !important;
 }
 
 @keyframes oscillate-bg {
@@ -364,12 +347,6 @@ table.table thead .sorting::after {
 :root {
 	--gradient-base-danger: #{derive-rgb-values-from-hex(darken($danger, 25%))};
 	--gradient-base-success: #{derive-rgb-values-from-hex(darken($success, 25%))};
-}
-
-// For sortable table handles - otherwise it's just black, needs manual override. This breaks hover though :(
-.table-secondary {
-	background-color: $gray-100 !important;
-	--bs-table-bg: $gray-100 !important;
 }
 
 $highlight-leader-color: lighten($yellow, 18%);

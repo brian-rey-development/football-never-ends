@@ -4,8 +4,6 @@ import type { View } from "@fne/contract";
 import { EntityHeader, Page, Panel, Tabs, domainOf } from "@fne/ui";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import { DistTable, statLabel, type DistRow } from "./shared.tsx";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
-import { dropdownOptions } from "../../hooks/useDropdownOptions.tsx";
 
 type StatDistsView = View<"playerStatDists">;
 
@@ -36,21 +34,6 @@ const rowsOf = (view: StatDistsView): DistRow[] =>
 
 // How one stat family is spread across the players who recorded it this season
 const PlayerStatDists = (view: StatDistsView) => {
-	useTitleBar({
-		title: copy.playerStatDists.pageTitle,
-		dropdown: {
-			fields: [
-				{ key: "season", options: { type: "seasons" }, value: view.season },
-				{
-					key: "statType",
-					options: dropdownOptions.statTypesDists,
-					value: view.statType,
-				},
-			],
-			view: "playerStatDists",
-		},
-		hideBar: true,
-	});
 	return (
 		<Page>
 			<EntityHeader

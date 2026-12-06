@@ -1,4 +1,3 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy, fill } from "../../copy.ts";
 import { TeamCell } from "../../components/Cells.tsx";
 import { navigateLeague } from "../../util/links.ts";
@@ -26,6 +25,7 @@ import {
 	isTeamAward,
 	pickText,
 	playerName,
+	recordText,
 	scoreOf,
 	sharesWithMvp,
 	statsLine,
@@ -40,11 +40,6 @@ const goTo = (season: number) => navigateLeague(["award_races", season]);
 const playerLink = (p: Candidate) => (
 	<a href={helpers.leagueUrl(["player", p.pid])}>{playerName(p)}</a>
 );
-
-const recordText = (view: RacesView, p: Candidate) => {
-	const t = view.teams[p.currentStats.tid];
-	return t ? helpers.formatRecord(t.seasonAttrs) : undefined;
-};
 
 const metaText = (view: RacesView, award: InputAward, p: Candidate) =>
 	[
@@ -163,18 +158,6 @@ const RacePanel = ({ view, award }: { view: RacesView; award: InputAward }) => {
 
 // Every race at once, leader first, so a GM sees which of his players are in contention and how far behind
 const AwardRaces = (view: RacesView) => {
-	useTitleBar({
-		title: copy.awardRaces.title,
-		hideBar: true,
-		jumpTo: true,
-		jumpToSeason: view.season,
-		dropdown: {
-			fields: [
-				{ key: "season", options: { type: "seasons" }, value: view.season },
-			],
-			view: "awardRaces",
-		},
-	});
 	const { userTid } = useLocal(["userTid"]);
 	// Playoff awards have no candidates until the playoffs start, so they stay hidden until then
 	const open = view.awardCandidates.filter((award) => award.players.length > 0);

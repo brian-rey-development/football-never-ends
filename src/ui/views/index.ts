@@ -38,7 +38,8 @@ export const viewLoaders: Record<Capitalize<ViewId>, () => Promise<unknown>> = {
 	Dashboard: async () => (await import("./Dashboard/index.tsx")).default,
 	DefaultNewLeagueSettings: async () =>
 		(await import("./DefaultNewLeagueSettings/index.tsx")).default,
-	DeleteOldData: async () => (await import("./DeleteOldData.tsx")).default,
+	DeleteOldData: async () =>
+		(await import("./DeleteOldData/index.tsx")).default,
 	Depth: async () => (await import("./Depth/index.tsx")).default,
 	Draft: async () => (await import("./Draft/index.tsx")).default,
 	DraftBoard: async () => (await import("./DraftBoard/index.tsx")).default,
@@ -50,14 +51,15 @@ export const viewLoaders: Record<Capitalize<ViewId>, () => Promise<unknown>> = {
 	DraftTeamHistory: async () =>
 		(await import("./DraftTeamHistory/index.tsx")).default,
 	EditAwardWinners: async () =>
-		(await import("./EditAwardWinners.tsx")).default,
+		(await import("./EditAwardWinners/index.tsx")).default,
 	Exhibition: async () => (await import("./Exhibition/index.tsx")).default,
 	ExhibitionGame: async () => (await import("./ExhibitionGame.tsx")).default,
 	ExpansionDraft: async () =>
 		(await import("./ExpansionDraft/index.tsx")).default,
-	ExportLeague: async () => (await import("./ExportLeague.tsx")).default,
-	ExportPlayers: async () => (await import("./ExportPlayers.tsx")).default,
-	ExportStats: async () => (await import("./ExportStats.tsx")).default,
+	ExportLeague: async () => (await import("./ExportLeague/index.tsx")).default,
+	ExportPlayers: async () =>
+		(await import("./ExportPlayers/index.tsx")).default,
+	ExportStats: async () => (await import("./ExportStats/index.tsx")).default,
 	FantasyDraft: async () => (await import("./FantasyDraft/index.tsx")).default,
 	FootballAnalytics: async () =>
 		(await import("./FootballAnalytics/index.tsx")).default,
@@ -86,11 +88,12 @@ export const viewLoaders: Record<Capitalize<ViewId>, () => Promise<unknown>> = {
 		(await import("./HeadToHeadAll/index.tsx")).default,
 	History: async () => (await import("./History/index.tsx")).default,
 	HistoryAll: async () => (await import("./HistoryAll/index.tsx")).default,
-	ImportPlayers: async () => (await import("./ImportPlayers.tsx")).default,
+	ImportPlayers: async () =>
+		(await import("./ImportPlayers/index.tsx")).default,
 	Inbox: async () => (await import("./Inbox/index.tsx")).default,
 	Injuries: async () => (await import("./Injuries/index.tsx")).default,
 	KeyboardShortcuts: async () =>
-		(await import("./KeyboardShortcuts.tsx")).default,
+		(await import("./KeyboardShortcuts/index.tsx")).default,
 	Leaders: async () => (await import("./Leaders/index.tsx")).default,
 	LeadersProgressive: async () =>
 		(await import("./LeadersProgressive/index.tsx")).default,
@@ -101,7 +104,7 @@ export const viewLoaders: Record<Capitalize<ViewId>, () => Promise<unknown>> = {
 		(await import("./LeagueFinances/index.tsx")).default,
 	LeagueStats: async () => (await import("./LeagueStats/index.tsx")).default,
 	LiveGame: async () => (await import("./LiveGame/index.tsx")).default,
-	ManageConfs: async () => (await import("./ManageConfs.tsx")).default,
+	ManageConfs: async () => (await import("./ManageConfs/index.tsx")).default,
 	ManageTeams: async () => (await import("./ManageTeams/index.tsx")).default,
 	Message: async () => (await import("./Message/index.tsx")).default,
 	Most: async () => (await import("./Most/index.tsx")).default,

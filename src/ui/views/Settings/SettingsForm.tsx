@@ -103,11 +103,8 @@ const SettingsForm = ({
 	saveDisabled?: boolean;
 	saveText?: string;
 	initialSettings: Settings;
-	// The jump list and the modal layout no longer exist, callers outside this group still pass these
-	hideShortcuts?: boolean;
 	defaultNewLeagueSettings?: boolean;
 	alwaysShowGodModeSettings?: boolean;
-	isInsideModal?: boolean;
 	hideGodModeToggle?: boolean;
 
 	// Used to filter displayed settings, for the DefaultSettings page

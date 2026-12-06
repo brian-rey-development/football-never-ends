@@ -29,9 +29,6 @@
 	},
 	"coach": {
 		"backToStaff": "Staff",
-		"grades": {
-			"stars": "{{count}} of {{max}} stars"
-		},
 		"header": {
 			"available": "Available",
 			"retired": "Retired",
@@ -195,6 +192,24 @@
 		},
 		"yourTeam": {
 			"label": "Your team"
+		},
+		"axes": {
+			"label": "Axes"
+		},
+		"xAxis": {
+			"label": "X axis"
+		},
+		"yAxis": {
+			"label": "Y axis"
+		},
+		"swapAxes": {
+			"label": "Swap axes"
+		},
+		"randomStat": {
+			"label": "Random stat"
+		},
+		"trendLine": {
+			"label": "Trend line"
 		},
 		"opponent": {
 			"label": "Opponent"
@@ -1031,7 +1046,6 @@
 		"away": "Away"
 	},
 	"footballAnalytics": {
-		"title": "Analytics",
 		"context": "Analytics, {{season}}",
 		"viewsLabel": "Analytics views",
 		"tabs": {
@@ -1285,9 +1299,7 @@
 		}
 	},
 	"gameLog": {
-		"title": "Game Log",
 		"pageTitle": "Game log",
-		"context": "{{season}} season",
 		"columns": {
 			"opponent": "Opp",
 			"score": "Score"
@@ -1315,7 +1327,11 @@
 			"when": "{{quarter}} {{time}}",
 			"kickoff": "Kickoff"
 		},
-		"quarters": "Points by quarter",
+		"scoring": {
+			"quarter": "Qtr",
+			"play": "Play",
+			"score": "{{away}}–{{home}}"
+		},
 		"teamStats": "Team stats",
 		"stats": {
 			"stat": "Stat",
@@ -1478,8 +1494,7 @@
 			"playoffOdds": "Your playoff odds",
 			"titleNote": "Title {{odds}}",
 			"topTeam": "Top team"
-		},
-		"pageTitle": "Power rankings"
+		}
 	},
 	"standings": {
 		"title": "Standings",
@@ -1544,7 +1559,6 @@
 		}
 	},
 	"seasonPreview": {
-		"pageTitle": "Season preview",
 		"title": "Season preview",
 		"context": "{{season}} season",
 		"none": "None",
@@ -1621,7 +1635,6 @@
 		}
 	},
 	"leagueDashboard": {
-		"title": "Team overview",
 		"ownerGoals": {
 			"title": "Owner goals",
 			"goal": "Goal",
@@ -1694,7 +1707,6 @@
 				"margin": "Margin",
 				"result": "Result"
 			},
-			"list": "Last games",
 			"empty": "No games played this season"
 		},
 		"playoff": {
@@ -1706,8 +1718,6 @@
 			"status": "Status",
 			"inPosition": "In playoff position",
 			"outside": "Outside the playoffs",
-			"cutoff": "Playoff cutoff",
-			"label": "Seeds around your team",
 			"empty": "Standings start with the first game"
 		},
 		"postseason": {
@@ -2197,7 +2207,6 @@
 		}
 	},
 	"playerBios": {
-		"pageTitle": "Player bios",
 		"title": "Player bios",
 		"playoffTeams": "Playoff teams",
 		"columns": {
@@ -2212,7 +2221,6 @@
 		"undrafted": "{{year}}, undrafted"
 	},
 	"playerFeats": {
-		"pageTitle": "Statistical feats",
 		"title": "Statistical feats",
 		"details": "Single games with standout stat lines",
 		"panelTitle": "Feats",
@@ -2233,27 +2241,23 @@
 		}
 	},
 	"playerGraphs": {
-		"pageTitle": "Player graphs",
 		"title": "Player graphs",
-		"details": "Compare any two stats, your players in color",
 		"empty": "No player has both stats with these options",
 		"undrafted": "Undrafted",
 		"bio": "Bio",
-		"axis": "-axis",
-		"randomStat": "Random stat",
-		"randomStatShort": "Rand",
-		"swap": "Swap x and y",
-		"swapSuffix": " axes",
-		"minGames": "Minimum games played"
+		"plotTitle": "{{y}} by {{x}}",
+		"minGames": "Minimum games played",
+		"key": {
+			"subject": "Your players",
+			"others": "Other players"
+		}
 	},
 	"playerRatingDists": {
-		"pageTitle": "Player rating distributions",
 		"title": "Rating distributions",
 		"details": "Active players' ratings on a 0 to 100 scale, per your scouts",
 		"panelTitle": "Ratings"
 	},
 	"playerRatings": {
-		"pageTitle": "Player ratings",
 		"title": "Player ratings",
 		"details": "Ranges are your scouts' estimates, rounded to 5",
 		"all": "All",
@@ -2267,7 +2271,6 @@
 		}
 	},
 	"playerStatDists": {
-		"pageTitle": "Player stat distributions",
 		"title": "Player stat distributions",
 		"details": "Players with at least one stat in the category",
 		"columns": {
@@ -2290,14 +2293,12 @@
 		"posPotential": "{{pos}} potential"
 	},
 	"playerStats": {
-		"pageTitle": "Player stats",
 		"title": "Player stats",
 		"everySeason": "Every season",
 		"empty": "No players with these stats",
 		"combined": "Combined"
 	},
 	"comparePlayers": {
-		"pageTitle": "Compare players",
 		"title": "Compare players",
 		"comparison": "Comparison",
 		"comparisonMeta": "Best in each row in bold",
@@ -2334,9 +2335,18 @@
 		"context": "Roster",
 		"noteTitle": "Note on the {{season}} season",
 		"past": {
-			"ovr": { "label": "Ovr", "tip": "Overall rating" },
-			"pot": { "label": "Pot", "tip": "Potential rating" },
-			"yearsWithTeam": { "label": "Years", "tip": "Years with the team" },
+			"ovr": {
+				"label": "Ovr",
+				"tip": "Overall rating"
+			},
+			"pot": {
+				"label": "Pot",
+				"tip": "Potential rating"
+			},
+			"yearsWithTeam": {
+				"label": "Years",
+				"tip": "Years with the team"
+			},
 			"country": "Country",
 			"acquired": "Acquired",
 			"context": "{{season}} season",
@@ -2543,8 +2553,11 @@
 		"lineup": "Starting lineup",
 		"lineupPlayer": "{{name}} ({{notes}})"
 	},
+	"injuryIcon": {
+		"out": "{{type}}, out {{games}} more {{unit}}",
+		"playedThrough": ", played through injury"
+	},
 	"injuries": {
-		"pageTitle": "Injuries",
 		"title": "Injuries",
 		"rightNow": "Right now",
 		"cost": "Ability -{{ovr}}, potential -{{pot}}",
@@ -2574,7 +2587,9 @@
 		}
 	},
 	"relatives": {
-		"pageTitle": "Relatives",
+		"description": "Players with a father, brother or son in the league",
+		"familyMeta": "Everyone related to this player",
+		"members": "Players",
 		"family": "Family",
 		"familyTitle": "{{name}}'s family",
 		"relatives": "Relatives",
@@ -2590,7 +2605,6 @@
 		}
 	},
 	"rosterContinuity": {
-		"pageTitle": "Roster continuity",
 		"title": "Roster continuity",
 		"details": "Share of snaps played by players on the same team the season before. Under 60% is rebuilt, over 80% stable",
 		"meta": "Most recent seasons first",
@@ -2663,9 +2677,7 @@
 		"boxScoreLink": "the bottom of any box score",
 		"infoTeamSeason": "Add notes to team seasons from the {{link}}.",
 		"rosterLink": "Roster page",
-		"addNote": "Add {{type}} note",
-		"editNote": "Edit {{type}} note",
-		"viewAll": "View all"
+		"editNote": "Edit {{type}} note"
 	},
 	"watchList": {
 		"scopes": {
@@ -2714,12 +2726,13 @@
 		"empty": "Watch a player from a profile or menu to list them here"
 	},
 	"colleges": {
-		"pageTitles": {
-			"college": "Colleges",
-			"country": "Countries",
-			"draftPosition": "Best Player at Every Pick",
-			"jerseyNumbers": "Jersey Numbers"
+		"descriptions": {
+			"college": "Colleges ranked by what their pro players produced",
+			"country": "Countries ranked by what their pro players produced",
+			"draftPosition": "The best player ever drafted at each pick",
+			"jerseyNumbers": "Jersey numbers ranked by what their wearers produced"
 		},
+		"rankedBy": "Ranked by",
 		"titles": {
 			"college": "Colleges",
 			"country": "Countries",
@@ -3162,7 +3175,6 @@
 			"aria": "Total AV by draft year"
 		},
 		"yourTeams": "Your teams",
-		"pageTitle": "{{title}} draft picks",
 		"tiles": {
 			"since": "Since {{year}}",
 			"onRoster": "On the roster"
@@ -3755,7 +3767,6 @@
 		"released": "Released {{name}}"
 	},
 	"newTeam": {
-		"context": "Front office",
 		"teamLabel": "Team",
 		"upcomingPicks": "Upcoming draft picks",
 		"noPicks": "No picks",
@@ -4107,8 +4118,7 @@
 					}
 				}
 			}
-		},
-		"pageTitle": "News feed"
+		}
 	},
 	"savedTrades": {
 		"pageTitle": "Saved trades",
@@ -4613,8 +4623,7 @@
 		"summary": {
 			"mostTimesFirst": "Most times first",
 			"yourTeamLeads": "Your team leads"
-		},
-		"pageTitle": "Yearly leaders"
+		}
 	},
 	"leadersProgressive": {
 		"chart": {
@@ -4641,8 +4650,7 @@
 				"label": "Season record",
 				"tip": "Best single season ever, as of that season"
 			}
-		},
-		"pageTitle": "Progressive leaders"
+		}
 	},
 	"leagueStats": {
 		"chart": {
@@ -4716,51 +4724,37 @@
 			"alsoKnownAs": "Also known as"
 		},
 		"retiredJerseys": {
-			"sectionTitle": "Retired jersey numbers",
-			"retiredPrefix": "Retired",
-			"jerseysShort": "jerseys",
-			"jerseyNumbers": "jersey numbers",
 			"add": "Add retired jersey number",
 			"edit": "Edit retired jersey number",
+			"columns": {
+				"number": "Number",
+				"note": "Note",
+				"retired": "Retired"
+			},
 			"fields": {
 				"number": "Jersey number",
 				"seasonRetired": "Season of jersey retirement",
 				"seasonTeamInfo": "Season of displayed jersey",
 				"seasonTeamInfoHelp": "Sets the team region, name and colors shown on the jersey.",
 				"text": "Optional text description",
-				"linkToPlayer": "Link to player?",
+				"linkToPlayer": "Link to a player",
 				"selectPlayer": "Select player",
 				"playerId": "Player ID number"
 			},
 			"linkHelp": "Select a past player or enter the ID of any player, including players on other teams. The ID is at the end of the player page URL.",
-			"yes": "Yes",
-			"no": "No",
 			"other": "Other",
 			"save": "Save",
 			"cancel": "Cancel",
 			"editRow": "Edit",
 			"deleteRow": "Delete",
-			"previous": "Previous",
-			"next": "Next",
 			"unretireConfirm": "Are you sure you want to un-retire jersey number {{number}}?",
 			"unretire": "Un-retire",
-			"championship": "championship",
-			"sort": "Sort",
-			"sortBy": "by",
-			"sortAscending": "Sort ascending",
-			"sortDescending": "Sort descending",
-			"sortOptions": {
-				"lastSeasonWithTeam": "Last season with team",
-				"jerseyRetirementYear": "Jersey retirement year",
-				"jerseyNumber": "Jersey number",
-				"name": "Name"
-			},
 			"dialog": {
 				"title": "Retire {{name}}'s jersey number",
+				"numberLabel": "Jersey number",
 				"submit": "Retire jersey number"
 			}
-		},
-		"pageTitle": "Team history"
+		}
 	},
 	"teamRecords": {
 		"title": "Team records",
@@ -4875,6 +4869,7 @@
 	},
 	"most": {
 		"formula": "Formula",
+		"rankedBy": "Ranked by",
 		"none": "Nobody qualifies yet",
 		"statTip": "{{desc}}, {{scope}}",
 		"thatSeason": "that season",
@@ -4936,8 +4931,7 @@
 			"allLeaguePicks": "Your all-league picks"
 		},
 		"compare": "Compare",
-		"noCandidates": "No candidates yet...",
-		"exceptionalQbs": "* Exceptional QBs can win both MVP and {{award}}"
+		"noCandidates": "No candidates yet"
 	},
 	"awardsRecords": {
 		"context": "Award records",
@@ -4948,20 +4942,15 @@
 		"columns": {
 			"won": "Won",
 			"last": "Last"
-		},
-		"pageTitle": "Awards records"
+		}
 	},
 	"achievements": {
 		"title": "Achievements",
 		"panelTitle": "All achievements",
 		"column": "Achievement",
 		"timesEarned": "Times earned at {{difficulty}} difficulty",
-		"complete": "{{percent}}% complete",
-		"ofTotal": "{{count}} of {{total}}",
-		"rules": {
-			"earned": "Earned in any league that never used God Mode or a difficulty below normal",
-			"lowestLevel": "A league that changed difficulty earns at the lowest level it used"
-		},
+		"completion": "{{count}} of {{total}}, {{percent}}% complete",
+		"rules": "Earned in any league that never used God Mode or a difficulty below normal. A league that changed difficulty earns at the lowest level it used",
 		"difficulties": {
 			"normal": {
 				"label": "Normal",
@@ -4979,9 +4968,12 @@
 	},
 	"frivolities": {
 		"title": "Frivolities",
-		"context": "League history",
 		"details": "Built from every season played, so very long leagues load slowly",
 		"allLists": "All lists",
+		"columns": {
+			"list": "List",
+			"shows": "Shows"
+		},
 		"categories": {
 			"playerRankings": "Player rankings",
 			"playerBios": "Player bios"
@@ -5011,7 +5003,7 @@
 		"panelMeta": "Your team's seasons are tinted",
 		"none": "No seasons qualify yet",
 		"columns": {
-			"diff": "Diff",
+			"diff": "Point diff",
 			"rating": "Rating",
 			"ratingTip": "Team rating at the end of the season"
 		}
@@ -5030,6 +5022,8 @@
 	},
 	"tragicDeaths": {
 		"title": "Tragic deaths",
+		"description": "Players who died during their careers, newest first",
+		"deaths": "Deaths",
 		"none": "Nobody has died yet",
 		"columns": {
 			"died": "Died",
@@ -5119,7 +5113,6 @@
 		}
 	},
 	"office": {
-		"pageTitle": "Office",
 		"title": "Office",
 		"matters": {
 			"title": "Needs attention",
@@ -6090,15 +6083,12 @@
 			"godModeRequiredNewLeague": "This setting can only be changed in God mode or when creating a new league.",
 			"enabled": "Enabled",
 			"disabled": "Disabled",
-			"showMoreInfo": "Show more information",
 			"restoreDefault": "Restore default",
-			"factorSuffix": "Factor",
 			"hideGodModeSettings": "Hide God mode settings",
 			"showGodModeSettings": "Show God mode settings",
 			"disableGodMode": "Disable God mode",
 			"enableGodMode": "Enable God mode",
 			"filterPlaceholder": "Filter settings...",
-			"jumpTo": "Jump to",
 			"invalidNumber": "\"{{value}}\" is not a valid number",
 			"invalidInteger": "\"{{value}}\" is not a valid integer"
 		},
@@ -6389,7 +6379,7 @@
 			"compare": {
 				"stat": "Stat",
 				"share": "Share of both teams",
-				"shareTip": "Each bar splits the two teams' figures by how much of the total each one has"
+				"shareTip": "Each team's part of the two teams' combined figure"
 			},
 			"back": "College football",
 			"detailNeutral": "Week {{week}}, {{kind}}, neutral site",
@@ -6597,7 +6587,6 @@
 				"schedule": "Schedule"
 			},
 			"tabsLabel": "Program sections",
-			"titleBar": "College program",
 			"notice": {
 				"title": "Program",
 				"off": "The college league is off. Turn it on in the league settings.",
@@ -6868,7 +6857,6 @@
 		}
 	},
 	"staff": {
-		"pageTitle": "Staff",
 		"title": "Staff",
 		"eyebrow": "Football operations",
 		"labels": {
@@ -7186,7 +7174,6 @@
 		}
 	},
 	"training": {
-		"pageTitle": "Training",
 		"title": "Training",
 		"plan": {
 			"title": "Training plan",
@@ -7299,13 +7286,23 @@
 			}
 		},
 		"pageTitle": "Export league",
+		"panels": {
+			"data": "Data to export"
+		},
+		"columns": {
+			"data": "Data",
+			"includes": "Includes"
+		},
+		"presets": {
+			"label": "Preset"
+		},
 		"error": "Error:",
 		"bulk": {
 			"default": "Default",
 			"none": "None",
 			"all": "All",
 			"teamsOnly": "Teams only",
-			"settingsOnly": "Settings only"
+			"leagueSettingsOnly": "Settings only"
 		},
 		"options": "Export options",
 		"compress": "Compress (no extra whitespace)",
@@ -7314,7 +7311,6 @@
 		"streamingSupported": "Keep this enabled unless you're having trouble getting your browser to download an export.",
 		"streamingUnsupported": "This works better for large leagues, but is not supported well in your browser so it might fail.",
 		"download": "Download file",
-		"details": "Save the whole league, or parts of it, to a file",
 		"intro": "Here you can export your entire league data to a single League File. A League File can serve many purposes. You can use it as a **backup**, to **copy a league from one computer to another**, or to use as the base for a **custom roster file** to share with others. Select as much or as little information as you want to export, since any missing information will be filled in with default values when it is used.",
 		"firefoxWarning": "**Firefox sometimes fails at streaming data to disk.** If the progress bar gets stuck and it never prompts you to save a file, please reload and try again.",
 		"processing": "Processing...",
@@ -7349,8 +7345,6 @@
 	},
 	"dialogLabels": {
 		"commandPalette": "Command palette",
-		"exportPlayers": "Exporting players",
-		"watchList": "Add to watch list",
 		"autoPlay": "Auto play",
 		"deleteAllLeagues": "Delete all leagues",
 		"customizeGame": "Customize game settings",
@@ -7642,12 +7636,33 @@
 	},
 	"scheduledEvents": {
 		"pageTitle": "Scheduled events",
-		"teamId": "Team ID:",
+		"panelTitle": "Events",
+		"columns": {
+			"season": "Season",
+			"phase": "Phase",
+			"type": "Type",
+			"details": "Details",
+			"actions": "Actions"
+		},
+		"teamId": "Team ID {{tid}}",
+		"teamInfoFields": {
+			"region": "Region",
+			"name": "Name",
+			"pop": "Population",
+			"cid": "Conference",
+			"did": "Division",
+			"abbrev": "Abbrev",
+			"imgURL": "Logo URL",
+			"imgURLSmall": "Small logo",
+			"jersey": "Jersey",
+			"stadiumCapacity": "Stadium capacity",
+			"colors": "Colors"
+		},
 		"futureExpansionTeam": "(future expansion team)",
 		"invalidTeam": "Invalid team",
 		"addEvent": "Add event",
 		"bulkDelete": "Bulk delete",
-		"none": "No scheduled events found!",
+		"none": "No scheduled events",
 		"deletingChanges": "Deleting this will also change other scheduled events that would no longer be possible:",
 		"bulk": {
 			"all": "All scheduled events",
@@ -7698,7 +7713,8 @@
 			"invalidCapacity": "Invalid stadium capacity."
 		},
 		"gameAttributes": {
-			"placeholder": "Select a setting to change...",
+			"field": "Setting to change",
+			"placeholder": "Select a setting",
 			"unknownFields": "Unknown fields which cannot be edited here but can be deleted:",
 			"remove": "Remove",
 			"selectOne": "Select at least one setting to change."
@@ -7718,8 +7734,8 @@
 		"editor": {
 			"invalidSeason": "Invalid season.",
 			"mustBeFuture": "Scheduled events must be in the future.",
-			"editTitle": "Edit scheduled event: {{type}}",
-			"addTitle": "Add scheduled event: {{type}}",
+			"editTitle": "Edit {{type}}",
+			"addTitle": "Add {{type}}",
 			"confirmIntro": "Saving this will also change other scheduled events that would no longer be possible:",
 			"back": "Back",
 			"saveAnyway": "Save anyway",
@@ -7769,7 +7785,21 @@
 		"clear": "Clear shortcut",
 		"none": "None",
 		"reset": "Reset",
-		"resetAll": "Reset all"
+		"resetAll": "Reset all",
+		"conflict": "Conflict",
+		"changed": "Changed",
+		"columns": {
+			"action": "Action",
+			"shortcut": "Shortcut",
+			"status": "Status",
+			"actions": "Actions"
+		},
+		"categories": {
+			"playMenu": "Play menu",
+			"playPauseNext": "Play/pause/next",
+			"commandPallete": "Command palette",
+			"boxScore": "Box score"
+		}
 	},
 	"scoutingReports": {
 		"pageTitle": "Scouting reports",
@@ -7807,20 +7837,6 @@
 		"pages": "pages",
 		"noResults": "No results found."
 	},
-	"bulkActions": {
-		"exporting": "Exporting players...",
-		"compare": "Compare",
-		"watch": "Watch",
-		"setWatchList": "Set watch list",
-		"toggleWatchList": "Toggle watch list",
-		"title": "Bulk actions",
-		"selected": "selected"
-	},
-	"watchListDialog": {
-		"clear": "Clear",
-		"question": "Which watch list do you want to add this player to?",
-		"questionMany": "Which watch list do you want to add these {{count}} players to?"
-	},
 	"autoPlay": {
 		"simulate": "Simulate!",
 		"prompt": "During auto play, the AI will manage your team. How long to you want to simulate until?"
@@ -7831,9 +7847,10 @@
 		"unstarredOnly": "Unstarred leagues only"
 	},
 	"moveTeam": {
-		"population": "Population:",
+		"population": "Population",
 		"million": "million",
-		"rebrand": "Rebrand team"
+		"rebrand": "Rebrand team",
+		"region": "Region"
 	},
 	"leaguePartPicker": {
 		"useFrom": "Use from selected league:",
@@ -8000,50 +8017,9 @@
 		"openInNewWindow": "Open in new window"
 	},
 	"colorPicker": {
-		"hex": "Hex"
-	},
-	"dataTable": {
-		"controls": {
-			"filtering": {
-				"title": "Filtering",
-				"body": [
-					"The main search box looks in all columns, but you can filter on the values in specific columns by clicking the \"Filter\" button {{icon}} and entering text below the column headers.",
-					"For numeric columns, you can enter `>50` to show values greater than or equal to 50 and `<50` for the opposite.",
-					"You can find all rows not matching a string, like `!CHI` will show all players except those on Chicago.",
-					"You can make a search exact (searches for the full string) by putting it in quotes. For example, `2` will search for any value containing a 2, while `\"2\"` will search only for the number 2 exactly.",
-					"You can filter on multiple values at once using logical \"or\" or \"and\" operators. For example, enter `WR|TE` under a Position column to display wide receivers and tight ends, or `!\"DP\"&!\"FA\"` to remove draft prospects and free agents from the Player Ratings table."
-				]
-			},
-			"filter": "Filter",
-			"search": "Search",
-			"actions": "Actions",
-			"bulkSelect": "Bulk select",
-			"hideBulkSelect": "Hide bulk select",
-			"bulkSelectActions": "Bulk select actions",
-			"hideBulkSelectActions": "Hide bulk select actions",
-			"customizeColumns": "Customize columns",
-			"downloadSpreadsheet": "Download spreadsheet",
-			"resetTable": "Reset table"
-		},
-		"customizeColumns": {
-			"title": "Customize columns",
-			"noTitle": "No title",
-			"notAvailable": "Not currently available",
-			"reset": "Reset",
-			"close": "Close",
-			"stickyColumns": "Number of sticky columns:",
-			"instructions": "Click and drag to reorder columns, or use the checkboxes to show/hide columns.",
-			"superColsNote": "This table has two header rows. That means you can enable/disable columns, but not reorder them."
-		},
-		"filterColumn": "Filter {{title}}",
-		"selectAll": "Select all",
-		"selectAllPage": "Select all (this page only)",
-		"clearAll": "Clear all",
-		"range": "{{start}} to {{end}} of {{total}}",
-		"rangeFiltered": "{{start}} to {{end}} of {{total}} (filtered from {{unfiltered}})",
-		"previousPage": "← Prev",
-		"nextPage": "Next →",
-		"perPage": "per page"
+		"hex": "Hex",
+		"pick": "Pick a color",
+		"eyedropper": "Pick a color from the screen"
 	},
 	"ageAtDeath": {
 		"title": "Died at age {{age}}"
@@ -8061,13 +8037,6 @@
 	"helpPopover": {
 		"label": "Help",
 		"labelWithTitle": "Help: {{title}}"
-	},
-	"hideableSection": {
-		"hide": "Hide",
-		"show": "Show"
-	},
-	"moreLinks": {
-		"label": "More:"
 	},
 	"negotiationModal": {
 		"label": "Contract negotiation"
@@ -8137,6 +8106,7 @@
 		"backup": "In cases where the data has been deleted from your browser profile, the only way to get it back is if you have a backup. Sorry :("
 	},
 	"ratingsStats": {
+		"label": "Ratings and stats",
 		"ratings": "Ratings",
 		"peakRatings": "Peak ratings",
 		"seasonRatings": "{{season}} ratings",
@@ -8531,7 +8501,7 @@
 		},
 		"dealParts": {
 			"title": "Deal parts",
-			"meta": "Halves, figures and the sheet card",
+			"meta": "Halves, figures and the name that opens a player",
 			"receive": "receive",
 			"count": "2 players",
 			"list": "Each list sits under its head and lines up with the other half",
@@ -8542,11 +8512,7 @@
 			"worse": "-3 steps",
 			"answer": "The front office answered",
 			"propose": "Propose",
-			"name": "Ann Lee",
-			"team": "Chicago Bears",
-			"injury": "Out 3 games",
-			"open": "Open the player",
-			"remove": "Remove"
+			"name": "Ann Lee"
 		},
 		"career": "Career",
 		"range": "Range",
@@ -8623,9 +8589,25 @@
 			"wideReceivers": "Wide receivers",
 			"autoTicketPrice": "Set the ticket price automatically"
 		},
+		"forms": {
+			"title": "Choices and warnings",
+			"meta": "Field error, RadioGroup, Popover with its own trigger, Notice, danger Button",
+			"capacity": "Stadium capacity",
+			"capacityError": "Capacity cannot be below 10,000",
+			"mode": "Mode",
+			"modeOne": "Single team",
+			"modeOneHint": "You control one team and the rest are run by the league",
+			"modeMany": "Multiple teams",
+			"modeManyHint": "You control several teams and switch between them",
+			"warning": "Deleting a league removes its players, teams and history",
+			"delete": "Delete league",
+			"colors": "Colors",
+			"pick": "Pick a color",
+			"hex": "Hex value"
+		},
 		"tips": {
 			"title": "Explanations",
-			"meta": "Tip and InfoTip",
+			"meta": "Tip, InfoTip and Tooltip",
 			"panelTip": "Panel titles can carry a definition too",
 			"winProbability": "win probability",
 			"winProbabilityTip": "Chance to win from this game state, from the league's play-by-play model",
@@ -8634,6 +8616,8 @@
 			"epaTip": "Expected points added per dropback",
 			"cpoeTerm": "CPOE",
 			"cpoeTip": "Completion percentage over expected, given depth and pressure",
+			"tooltipTarget": "Jersey 12",
+			"tooltipTip": "Hale, 2019 to 2024",
 			"keyHale": "Hale",
 			"keyLeague": "League average",
 			"keyOthers": "Other starters",
@@ -8717,7 +8701,6 @@
 		}
 	},
 	"designWorkspaces": {
-		"roomTitle": "Draft room",
 		"boardTitle": "Your board",
 		"poolTitle": "Prospect pool",
 		"tierOne": "Tier 1",
@@ -8736,21 +8719,18 @@
 			"rank": "Rank",
 			"prospect": "Prospect",
 			"consensus": "Consensus",
-			"consensusTip": "Consensus rank, then places you rank above the league",
-			"pick": "Select"
+			"consensusTip": "Consensus rank, then places you rank above the league"
 		},
 		"picksTitle": "Your picks",
 		"round": "Round {{round}}",
 		"projected": "Projected",
 		"from": "From {{team}}",
-		"deskTitle": "Office",
 		"mattersTitle": "What needs you",
 		"matterTitle": "Roster is over the limit",
 		"matterDetail": "Cut 2 players before the preseason ends",
 		"matterAction": "Open roster",
 		"tasksTitle": "Your tasks",
 		"taskOne": "Call the Dallas agent",
-		"taskTwo": "Review the safety board",
 		"taskDelete": "Delete {{text}}",
 		"watchlistTitle": "Watchlist"
 	},
@@ -9017,7 +8997,6 @@
 	},
 	"allStar": {
 		"title": "All-star game",
-		"context": "Pro Bowl",
 		"teams": {
 			"title": "All-star teams",
 			"text": "See which players made the All-Star teams.",
@@ -9040,11 +9019,14 @@
 		"mvp": "MVP",
 		"mvpDesc": "All-Star MVP",
 		"viewTeams": "View teams",
-		"details": "Every all-star game, its captains and its MVP"
+		"teams": "Teams",
+		"captain1": "Captain 1",
+		"captain2": "Captain 2",
+		"noResult": "No result",
+		"times": "{{count}} times"
 	},
 	"allStarTeams": {
 		"title": "All-star teams",
-		"context": "{{season}} Pro Bowl",
 		"injured": "Injured All-Stars",
 		"injuredSuffix": "(Injured)",
 		"update": "Update All-Stars",
@@ -9068,8 +9050,9 @@
 	},
 	"editAwardWinners": {
 		"title": "Edit award winners",
-		"context": "Tools",
 		"addPlayer": "Add player",
+		"player": "Player {{n}}",
+		"position": "Position",
 		"saving": "Saving",
 		"save": "Save award winners"
 	},
@@ -9082,11 +9065,7 @@
 			"deleteExisting": "Delete existing awards"
 		},
 		"title": "Award settings",
-		"context": "Tools",
-		"unknownConf": "Unknown conf",
-		"unknownDiv": "Unknown div",
 		"addAward": "Add award",
-		"actions": "Actions",
 		"resetToDefault": "Reset to default",
 		"clearSettings": "Clear settings",
 		"exportSettings": "Export settings",
@@ -9112,6 +9091,9 @@
 				]
 			},
 			"deletePositionFormula": "Delete {{pos}} formula",
+			"moveUp": "Move up",
+			"moveDown": "Move down",
+			"awardType": "Award type",
 			"grouping": {
 				"label": "Grouping",
 				"help": [
@@ -9182,6 +9164,7 @@
 			}
 		},
 		"documentation": {
+			"title": "Documentation",
 			"show": "Show documentation",
 			"hide": "Hide documentation",
 			"stats": {
@@ -9248,7 +9231,7 @@
 				"physical": "Physical",
 				"rushRec": "Rush/Rec"
 			},
-			"overall": "Overall:",
+			"overall": "Overall",
 			"error": "error",
 			"lock": "Lock ratings (ratings will not change as player ages)"
 		},
@@ -9256,17 +9239,13 @@
 			"type": "Type",
 			"done": "Done!",
 			"loadRetired": "Load retired players",
-			"helpDefault": "By default, only active players are shown as selectable options in the relatives form. This is for performance reasons, to handle leagues where people have played many seasons.",
-			"helpLoad": "If you press the \"{{button}}\" button and wait for it to load, then retired players will be available to select as well."
+			"loadHint": "Only active players are listed, load retired players to pick them as well"
 		},
-		"context": "Tools",
 		"createTitle": "Create player",
 		"editTitle": "Edit player",
 		"godModeWarning": "Enable {{link}} to edit all of these fields.",
 		"godModeLink": "God mode",
-		"intro": "Here, you can {{action}} whatever attributes and ratings you want. If you want to make a whole league of custom players, you should probably create a custom league file.",
-		"introCreate": "create a custom player with",
-		"introEdit": "edit a player to have",
+		"intro": "Set any attribute and rating. To make a whole league of custom players, use a custom league file instead",
 		"attributes": "Attributes",
 		"name": "Name",
 		"firstName": "First name",
@@ -9278,12 +9257,7 @@
 		"freeAgent": "Free agent",
 		"undrafted": "Undrafted",
 		"height": "Height (in)",
-		"heightTitle": "Height (inches)",
-		"heightHelp": "Height (inches) is just for show. The height rating is what actually gets used in game simulations.",
 		"weight": "Weight (lbs)",
-		"weightHelp": "Weight (lbs) is just for show. The height and strength ratings are what actually gets used in game simulations.",
-		"positionHelpAuto": "Leave this set to Auto and it will automatically determine the player's position based on their ratings. That position can also change in the future as the player's ratings change.",
-		"positionHelpManual": "If you change this to manually specify a position, then the player's position will never change in the future.",
 		"auto": "Auto",
 		"jerseyNumber": "Jersey number",
 		"randomJerseyTip": "Random jersey number, skipping retired numbers and numbers teammates use",
@@ -9313,14 +9287,11 @@
 		"removeLast": "Remove last season",
 		"remove": "Remove",
 		"addSeason": "Add season",
-		"contractAmount": "Contract amount",
-		"thru": "thru",
-		"contractExp": "Contract expiration",
+		"contractAmount": "Amount",
+		"contractExp": "Expiration",
 		"moodTraits": "Mood traits",
 		"customMoodItems": "Custom mood items",
-		"customMoodHelp": "Add custom entries to a player's mood calculation. By default you see things like \"+2 Enjoys playing in a large market\", and with this setting you can add custom text with any numeric value to alter a player's mood towards a specific team or towards all teams.",
 		"appearance": "Appearance",
-		"appearanceHint": "You can either create a cartoon face or specify the URL to an image.",
 		"cartoonFace": "Cartoon face",
 		"imageUrl": "Image URL",
 		"imageHint": "Your image must be hosted externally. If you need to upload an image, try using {{link}}.",
@@ -9329,20 +9300,26 @@
 		"decreaseRatings": "Decrease all ratings",
 		"increaseRatings": "Increase all ratings",
 		"ratingsHeading": "Ratings",
-		"relativesHeading": "Relatives"
+		"relativesHeading": "Relatives",
+		"heightTip": "Display only, the height rating drives game simulation",
+		"weightTip": "Display only, height and strength ratings drive game simulation",
+		"positionTip": "Auto follows the ratings and can change later, a chosen position never does",
+		"mood": "Mood",
+		"customMoodHint": "Extra lines in the mood calculation, with any amount, for one team or all teams",
+		"appearanceSource": "Source"
 	},
 	"teamGraphs": {
 		"title": "Team graphs",
-		"details": "Plot any two team stats against each other. Your team is in color",
 		"empty": "No team has both stats for these seasons",
 		"standings": "Standings",
 		"powerRankings": "Power rankings",
 		"finances": "Finances",
-		"axis": "-axis",
-		"randomStat": "Random stat",
-		"randomStatShort": "Rand",
-		"swap": "Swap x and y",
-		"swapSuffix": " axes"
+		"plotTitle": "{{y}} by {{x}}",
+		"statsOf": "{{name}} Stats",
+		"key": {
+			"subject": "Your team",
+			"others": "Other teams"
+		}
 	},
 	"leagueVote": {
 		"title": "Vote",
@@ -9416,6 +9393,8 @@
 		"division": "Division",
 		"population": "Population (millions)",
 		"stadiumCapacity": "Stadium capacity",
+		"populationShort": "Population",
+		"capacityShort": "Capacity",
 		"logoUrl": "Logo URL",
 		"smallLogo": "Small logo",
 		"colors": "Colors",
@@ -9425,13 +9404,10 @@
 		"active": "Active",
 		"inactive": "Inactive",
 		"includePlayers": "Include players",
-		"enabled": "Enabled",
-		"disabled": "Disabled"
+		"hidePreview": "Hide preview"
 	},
 	"manageTeams": {
-		"context": "Tools",
 		"title": "Manage teams",
-		"pageTitle": "Manage teams",
 		"nextSeasonWarning": "Because the regular season is already over, changes will not be fully applied until next season.",
 		"duplicateOne": "{{count}} teams have the same abbrev {{abbrev}} which can cause problems in the UI.",
 		"duplicateMany": "Some teams have the same abbrev ({{list}}) which can cause problems in the UI.",
@@ -9440,12 +9416,7 @@
 		"relocationVote": "team relocation vote",
 		"godModeHint": "Enable {{link}} to access additional features, such as creating new teams and activating/inactivating existing teams.",
 		"godMode": "God mode",
-		"editTitle": "Edit teams",
-		"populationHead": "Population",
-		"millionsHead": "(millions)",
-		"stadiumHead": "Stadium",
-		"capacityHead": "capacity",
-		"warning": "Warning:",
+		"editTitle": "Teams",
 		"update": "Update team info",
 		"addRemove": {
 			"added": "Added new team.",
@@ -9463,10 +9434,8 @@
 	},
 	"multiTeamMode": {
 		"title": "Multi team mode",
-		"pageTitle": "Multi team mode",
 		"detail": "Control more than one team, switching between them from the team menu",
 		"switchHint": "Switch between teams you control using the menu below:",
-		"error": "Error",
 		"needGodMode": "You cannot switch to a new team now unless you enable {{link}}.",
 		"godMode": "God mode",
 		"resigning": "Changing your teams while re-signing players currently breaks things. Please play until free agency and then you can switch teams.",
@@ -9476,7 +9445,6 @@
 		"enabledLabel": "Multi team mode enabled!",
 		"statusError": "{{label}} Select at least one team!",
 		"errorLabel": "Error!",
-		"intro": "Here you can switch from controlling one team to controlling multiple teams. Why would you want to do this? Here's a few reasons:",
 		"reasons": {
 			"control": "Extreme control - if you want to control how other teams behave",
 			"local": "Live in-person multiplayer - two people sharing one computer can play in the same league together",
@@ -9486,11 +9454,12 @@
 		"disable": "Disable multi team mode",
 		"controlsTitle": "Multi team controls",
 		"controlsIntro": "These actions will apply to all teams controlled by multi team mode.",
-		"autoSort": "Auto sort depth charts"
+		"autoSort": "Auto sort depth charts",
+		"teamsTitle": "Controlled teams",
+		"usesTitle": "Uses"
 	},
 	"manageConfs": {
 		"title": "Conferences and divisions",
-		"pageTitle": "Manage conferences",
 		"editTeam": "Edit team",
 		"saveTeam": "Save team",
 		"relocationPending": "You cannot edit conferences/divisions while a {{link}} is pending.",
@@ -9582,7 +9551,7 @@
 		"godModeLink": "God mode",
 		"regularSeasonOnly": "This only works during the regular season.",
 		"skip": {
-			"title": "Skip to...",
+			"title": "Skip ahead",
 			"warning": "**Warning!** Skipping ahead might break your league! It's only here in case your league is already broken, in which case sometimes these drastic measures might save it.",
 			"playoffs": "Playoffs",
 			"beforeDraft": "Before draft",
@@ -9626,6 +9595,8 @@
 			"title": "Worker console",
 			"desc": "If all the God Mode settings aren't enough for you, you can do more advanced customization by running some code that modifies your league.",
 			"warning": "**Warning!** Please make sure the code you enter here comes from a trusted source. Malicious code could edit or delete any of your leagues.",
+			"code": "Code",
+			"output": "Output",
 			"copied": "Copied output to clipboard.",
 			"copy": "Copy to clipboard",
 			"run": "Run code",
@@ -9636,19 +9607,22 @@
 	"deleteOldData": {
 		"title": "Delete old data",
 		"details": "Shrinks a long league so it loads and saves faster",
+		"panel": "Old data",
 		"intro": "As you play multiple seasons in a league, the database can grow quite large. This used to slow down performance, but doesn't much anymore. However it does still use up hard drive space, which you can reclaim here by deleting old data from this league.",
 		"selectAll": "Select all",
 		"clear": "Clear",
-		"boxScores": "Delete old box scores {{link}}",
-		"boxScoresLink": "(done automatically by default)",
-		"teamStats": "Delete old team stats",
-		"teamHistory": "Delete old team history (stuff like W/L, finances, etc)",
-		"retiredPlayersUnnotable": "Delete unnotable retired players",
+		"choices": {
+			"boxScores": "Delete old box scores",
+			"teamStats": "Delete old team stats",
+			"teamHistory": "Delete old team history (stuff like W/L, finances, etc)",
+			"retiredPlayersUnnotable": "Delete unnotable retired players",
+			"retiredPlayers": "Delete all retired players",
+			"playerStatsUnnotable": "Delete unnotable player info (stats, ratings, salaries, injuries)",
+			"playerStats": "Delete old player info (stats, ratings, salaries, injuries)",
+			"events": "Delete all news feed entries"
+		},
+		"boxScoresLink": "Done automatically by default, see League settings",
 		"keepNotable": "Won't delete your past players or players who have won awards",
-		"retiredPlayers": "Delete all retired players",
-		"playerStatsUnnotable": "Delete unnotable player info (stats, ratings, salaries, injuries)",
-		"playerStats": "Delete old player info (stats, ratings, salaries, injuries)",
-		"events": "Delete all news feed entries",
 		"warning": "**Warning!** Once you delete old data, it's completely gone! There's no going back! This can impact your players making the Hall of Fame and the completion of in-progress achievements!",
 		"deleting": "Deleting",
 		"submit": "Delete old data",
@@ -9656,27 +9630,43 @@
 	},
 	"exportPlayers": {
 		"title": "Export players",
-		"details": "Pick players to save to a file you can import into another league",
+		"panels": {
+			"available": "Available players",
+			"chosen": "Players to export"
+		},
+		"columns": {
+			"number": "#",
+			"ovr": "Ability range",
+			"pot": "Potential range"
+		},
+		"filters": {
+			"search": "Search players",
+			"allPositions": "All positions"
+		},
+		"noMatches": "No players match",
 		"addTip": "Add player to export",
 		"add": "Add",
 		"removeTip": "Remove player from export",
 		"remove": "Remove",
 		"intro": "Here you can export any number of players to a JSON file which can be imported into another league.",
-		"seasonMenu": "Players can be selected from any season using the menu above.",
+		"seasonMenu": "Players can be selected from any season with the season selector above.",
 		"seasons": "When you export a player, it includes all of their seasons. Then when you import, you will be able to select whichever season you want, including the ability to select multiple seasons from the same player.",
-		"addSelected": "Add {{count}} selected player to export",
-		"addSelectedPlural": "Add {{count}} selected players to export",
+		"addSelected": "Add {{count}} selected",
+		"selectAll": "Select all {{count}}",
+		"clearSelection": "Clear selection",
 		"none": "No players selected",
 		"exporting": "Exporting",
-		"export": "Export",
 		"exportCount": "Export {{count}} player",
 		"exportCountPlural": "Export {{count}} players",
 		"clearTip": "Clear players to export",
 		"clear": "Clear",
-		"removeSelected": "Remove selected",
-		"removeSelectedCount": "Remove {{count}} selected player from export",
-		"removeSelectedCountPlural": "Remove {{count}} selected players from export",
+		"removeSelected": "Remove {{count}} selected",
 		"error": "Error exporting players: {{message}}"
+	},
+	"importExport": {
+		"importPlayers": "Import players",
+		"exportPlayers": "Export players",
+		"exportLeague": "Export league"
 	},
 	"exportStats": {
 		"title": "Export stats",
@@ -9685,8 +9675,10 @@
 		"libreOffice": "LibreOffice Calc",
 		"playerStats": "Player stats",
 		"seasonAverages": "Season averages",
+		"grouping": "Grouping",
+		"season": "Season",
 		"submit": "Export stats",
-		"invalidGrouping": "Invalid grouping selected",
+		"exporting": "Exporting",
 		"error": "Error: {{message}}"
 	},
 	"importPlayers": {
@@ -9696,6 +9688,18 @@
 		"freeAgent": "Free agent",
 		"godModeOnly": "You can only import players in {{link}}.",
 		"godModeLink": "God mode",
+		"panels": {
+			"godMode": "God mode",
+			"file": "Players file",
+			"players": "Players to import"
+		},
+		"columns": {
+			"number": "#",
+			"ovr": "Ovr",
+			"pot": "Pot",
+			"draftYear": "Draft year"
+		},
+		"rowLabel": "{{field}} of {{name}}",
 		"clone": "Clone",
 		"intro": "Upload an exported players file or a league file below. You will be able to select the specific players you want from that file before actually importing them.",
 		"includeStats": "Include stats",
@@ -9708,8 +9712,10 @@
 	"godMode": {
 		"title": "God mode",
 		"details": "Edit anything in the league. Using it marks the league as God mode",
-		"intro": "God mode is a collection of powerful customization features that give you more control over your league. These features show up in the UI in {{purple}}.",
-		"purple": "purple",
+		"intro": "God mode is a collection of powerful customization features that give you more control over your league. These features show up in the UI in purple.",
+		"status": "Status",
+		"enabled": "Enabled",
+		"disabled": "Disabled",
 		"achievementsWarning": "If you enable God mode within a league, you will not get credit for any {{link}}. This persists even if you disable God mode. You can only get achievements in a league where God mode has never been enabled.",
 		"achievementsLink": "achievements",
 		"enable": "Enable God mode",
@@ -9759,7 +9765,29 @@
 	},
 	"advancedPlayerSearch": {
 		"title": "Advanced player search",
-		"detail": "Filter every player by any combination of bio, stats and scouted ability",
+		"criteria": "Criteria",
+		"fromSeason": "From season",
+		"toSeason": "To season",
+		"period": "Stats period",
+		"combined": "Combined",
+		"category": "Category",
+		"field": "Stat",
+		"operator": "Operator",
+		"value": "Value",
+		"jersey": "No. {{number}}",
+		"count": "{{count}} players",
+		"operators": {
+			">": "greater than",
+			"<": "less than",
+			">=": "greater than or equal to",
+			"<=": "less than or equal to",
+			"=": "equals",
+			"!=": "does not equal",
+			"contains": "contains",
+			"does not contain": "does not contain",
+			"is exactly": "is exactly",
+			"is not exactly": "is not exactly"
+		},
 		"teams": {
 			"all": "All teams",
 			"draftProspects": "Draft prospects",
@@ -9775,7 +9803,7 @@
 		"singleSeason": "Single season",
 		"totals": "Totals",
 		"filters": "Filters",
-		"additionalColumns": "Additional columns to show",
+		"additionalColumns": "Extra columns",
 		"loading": "Loading",
 		"search": "Search",
 		"noPlayers": "No players found",
@@ -9785,7 +9813,6 @@
 		"title": "Expansion draft",
 		"phaseDisabled": "You can only do an expansion draft during the preseason or draft lottery phases.",
 		"intro": "In an expansion draft, new teams are added to the league. Rather than starting with no players, they draft players from existing teams. However the list of players available to be drafted is limited, each existing team has a chance to protect some of their players.",
-		"teamsHeading": "Expansion teams",
 		"addToMultiTeam": "Add team to multi team mode",
 		"switchToTeam": "Switch to controlling this team",
 		"removeTeam": "Remove team",
@@ -9912,7 +9939,6 @@
 		"imported": "Successfully imported {{count}} games from CSV",
 		"csvFailed": "Failed to read CSV file",
 		"regularSeasonOnly": "You can only edit the schedule during the regular season.",
-		"actions": "Actions",
 		"deleteDay": "Delete {{unit}} {{day}}",
 		"addAbove": "Add {{unit}} above",
 		"addBelow": "Add {{unit}} below",

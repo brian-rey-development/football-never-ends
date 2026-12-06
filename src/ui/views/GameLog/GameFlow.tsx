@@ -19,6 +19,15 @@ const SIDE_INSET = 8;
 const SIDE_HEIGHT = 14;
 const DOT_R = 3.5;
 const F = copy.gameLog.flow;
+const TEAM = ["var(--mc-t0)", "var(--mc-t1)"] as const;
+const GRIDLINE = {
+	stroke: "var(--line-soft)",
+	strokeWidth: "var(--stroke-hairline)",
+};
+const AXIS = { stroke: "var(--line)", strokeWidth: "var(--stroke-hairline)" };
+const AREA_OPACITY = 0.16;
+const DOT_STROKE = 1.5;
+const SIDE_WEIGHT = 600;
 
 // The away team is listed first everywhere on the page, so its lead is drawn above the line
 const leadOf = (p: FlowPoint) => p.score[1] - p.score[0];
@@ -69,15 +78,9 @@ const Periods = ({
 			return (
 				<g key={i}>
 					{i > 0 ? (
-						<line
-							className="ds-gridline"
-							x1={x(start)}
-							x2={x(start)}
-							y2={height}
-						/>
+						<line style={GRIDLINE} x1={x(start)} x2={x(start)} y2={height} />
 					) : null}
 					<text
-						className="ds-tick"
 						x={x(start + flow.periodSeconds / 2)}
 						y={height + AXIS_GAP}
 						textAnchor="middle"
@@ -113,27 +116,44 @@ const Lead = ({
 	return (
 		<g>
 			{halves.map((half) => (
-				<g key={half.side} className={`t${half.side}`}>
+				<g key={half.side}>
 					<clipPath id={`${id}${half.side}`}>
 						<rect y={half.y} width={width} height={half.height} />
 					</clipPath>
 					<g clipPath={`url(#${id}${half.side})`}>
-						<path className="area" d={area} />
-						<path className="line" d={line} />
+						<path
+							d={area}
+							style={{ fill: TEAM[half.side], opacity: AREA_OPACITY }}
+						/>
+						<path
+							d={line}
+							style={{
+								fill: "none",
+								stroke: TEAM[half.side],
+								strokeWidth: "var(--stroke-mark)",
+								strokeLinejoin: "round",
+							}}
+						/>
 					</g>
 				</g>
 			))}
-			<line className="ds-axis" x2={width} y1={zero} y2={zero} />
+			<line style={AXIS} x2={width} y1={zero} y2={zero} />
 		</g>
 	);
 };
 
+const sideStyle = (side: Side) => ({
+	fill: TEAM[side],
+	fontSize: "var(--text-sm)",
+	fontWeight: SIDE_WEIGHT,
+});
+
 const Sides = ({ teams, height }: { teams: Teams; height: number }) => (
 	<g>
-		<text className="side t1" x={SIDE_INSET} y={SIDE_HEIGHT}>
+		<text style={sideStyle(1)} x={SIDE_INSET} y={SIDE_HEIGHT}>
 			{fill(F.ahead, { team: teams[1].abbrev })}
 		</text>
-		<text className="side t0" x={SIDE_INSET} y={height - SIDE_INSET}>
+		<text style={sideStyle(0)} x={SIDE_INSET} y={height - SIDE_INSET}>
 			{fill(F.ahead, { team: teams[0].abbrev })}
 		</text>
 	</g>
@@ -189,59 +209,61 @@ export const GameFlow = ({
 	const ceiling = ceilingOf(flow.points);
 	const hover = useFlowTip(flow, teams);
 	return (
-		<div className="mc-flow">
-			<Frame
-				height={HEIGHT}
-				margin={MARGIN}
-				label={fill(F.label, { away: teams[1].abbrev, home: teams[0].abbrev })}
-				overlay={<ChartTooltip tip={hover.tip} />}
-			>
-				{({ inner }) => {
-					const scales = {
-						x: linear([0, flow.periods * flow.periodSeconds], [0, inner.width]),
-						y: linear([-ceiling, ceiling], [inner.height, 0]),
-					};
-					return (
-						<>
-							<YGrid
-								values={ticksTo(ceiling)}
-								y={scales.y}
-								width={inner.width}
-								format={(v) => String(Math.abs(v))}
+		<Frame
+			height={HEIGHT}
+			margin={MARGIN}
+			label={fill(F.label, { away: teams[1].abbrev, home: teams[0].abbrev })}
+			overlay={<ChartTooltip tip={hover.tip} />}
+		>
+			{({ inner }) => {
+				const scales = {
+					x: linear([0, flow.periods * flow.periodSeconds], [0, inner.width]),
+					y: linear([-ceiling, ceiling], [inner.height, 0]),
+				};
+				return (
+					<>
+						<YGrid
+							values={ticksTo(ceiling)}
+							y={scales.y}
+							width={inner.width}
+							format={(v) => String(Math.abs(v))}
+						/>
+						<Periods
+							flow={flow}
+							numPeriods={numPeriods}
+							x={scales.x}
+							height={inner.height}
+						/>
+						<Lead
+							flow={flow}
+							scales={scales}
+							width={inner.width}
+							height={inner.height}
+						/>
+						<Sides teams={teams} height={inner.height} />
+						{scores(flow.points).map(({ point, side }) => (
+							<circle
+								key={point.seconds}
+								style={{
+									fill: TEAM[side],
+									stroke: "var(--surface)",
+									strokeWidth: DOT_STROKE,
+								}}
+								cx={scales.x(point.seconds)}
+								cy={scales.y(leadOf(point))}
+								r={DOT_R}
 							/>
-							<Periods
-								flow={flow}
-								numPeriods={numPeriods}
-								x={scales.x}
-								height={inner.height}
-							/>
-							<Lead
-								flow={flow}
-								scales={scales}
-								width={inner.width}
-								height={inner.height}
-							/>
-							<Sides teams={teams} height={inner.height} />
-							{scores(flow.points).map(({ point, side }) => (
-								<circle
-									key={point.seconds}
-									className={`dot t${side}`}
-									cx={scales.x(point.seconds)}
-									cy={scales.y(leadOf(point))}
-									r={DOT_R}
-								/>
-							))}
-							<rect
-								className="hit"
-								width={inner.width}
-								height={inner.height}
-								onMouseMove={(e) => hover.onMove(e, scales)}
-								onMouseLeave={hover.clear}
-							/>
-						</>
-					);
-				}}
-			</Frame>
-		</div>
+						))}
+						<rect
+							fill="transparent"
+							width={inner.width}
+							height={inner.height}
+							onMouseMove={(e) => hover.onMove(e, scales)}
+							onMouseLeave={hover.clear}
+						/>
+					</>
+				);
+			}}
+		</Frame>
 	);
 };

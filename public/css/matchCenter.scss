@@ -273,10 +273,6 @@
 	background: var(--surface-sunken);
 	color: var(--ink);
 }
-.mc-focus-btn .shell-icon {
-	width: 14px;
-	height: 14px;
-}
 
 // Focus mode drops the app chrome, so the match center takes the window with an even margin on every side
 body.focus-mode .mc {
@@ -848,55 +844,9 @@ body.focus-mode .mc-notice {
 		max-width: 640px;
 	}
 }
-// Points by quarter between the two final scores of a finished game
-.mc-quarters {
-	margin-top: var(--space-2);
-	border-collapse: collapse;
-	font-size: var(--text-sm);
-	font-variant-numeric: tabular-nums;
-	color: var(--ink-2);
-}
-.mc-quarters :is(th, td) {
-	padding: 2px var(--space-2);
-	text-align: right;
-	font-weight: 400;
-}
-.mc-quarters thead th {
-	color: var(--ink-3);
-	font-size: var(--text-xs);
-}
-.mc-quarters tbody th {
-	padding-left: 0;
-	text-align: left;
-	font-weight: 600;
-	color: var(--ink);
-}
 // A stat line cut with an ellipsis hides the interception count, so in the narrower page column it wraps
 .mc-embedded .mc-leaders .who small {
 	white-space: normal;
-}
-.mc-flow .line {
-	fill: none;
-	stroke: var(--mc-team);
-	stroke-width: var(--stroke-mark);
-	stroke-linejoin: round;
-}
-.mc-flow .area {
-	fill: var(--mc-team);
-	opacity: 0.16;
-}
-.mc-flow .dot {
-	fill: var(--mc-team);
-	stroke: var(--surface);
-	stroke-width: 1.5;
-}
-.mc-flow .side {
-	fill: var(--mc-team);
-	font-size: var(--text-sm);
-	font-weight: 600;
-}
-.mc-flow .hit {
-	fill: transparent;
 }
 
 // Box score
@@ -1292,12 +1242,7 @@ body.focus-mode .mc-notice {
 	gap: 24px;
 	padding: 0 24px 22px;
 }
-.mc-pair {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 32px;
-	padding: 4px 24px 18px;
-}
+
 // Explanations. Tables scroll inside overflow boxes, so the tooltip is fixed to the viewport and drawn in inverse ink to stand apart from every surface
 .mc-term button,
 .mc-info button {
@@ -1499,13 +1444,7 @@ body.focus-mode .mc-notice {
 .mc-mod .mc-h3 {
 	margin-bottom: 8px;
 }
-.mc-mod-split {
-	display: grid;
-	grid-template-columns: minmax(0, 1.65fr) minmax(170px, 1fr);
-	gap: 28px;
-	align-items: start;
-}
-.mc-mod-tables,
+
 .mc-mod-pair {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1960,11 +1899,8 @@ body.focus-mode .mc-notice {
 @media (max-width: 860px) {
 	.mc-grid,
 	.mc-split,
-	.mc-pair,
 	.mc-box-top,
 	.mc-box-pair,
-	.mc-mod-split,
-	.mc-mod-tables,
 	.mc-mod-pair {
 		grid-template-columns: minmax(0, 1fr);
 	}

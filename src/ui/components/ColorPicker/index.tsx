@@ -1,7 +1,19 @@
 import { useState, type CSSProperties } from "react";
-import { OverlayTrigger, Popover } from "react-bootstrap";
-import { useOverlayRoot } from "@fne/ui";
+import { Popover } from "@fne/ui";
+import { copy } from "../../copy.ts";
 import { Sketch } from "./Sketch.tsx";
+
+const SWATCH_SIZE = 38;
+
+const swatchStyle = (hex: string, style?: CSSProperties): CSSProperties => ({
+	width: SWATCH_SIZE,
+	height: SWATCH_SIZE,
+	border: "var(--stroke-hairline) solid var(--line)",
+	borderRadius: "var(--radius-md)",
+	cursor: "pointer",
+	...style,
+	backgroundColor: hex,
+});
 
 export const ColorPicker = ({
 	disabled,
@@ -25,36 +37,30 @@ export const ColorPicker = ({
 		setHex(value);
 	}
 
-	const container = useOverlayRoot();
-
 	return (
-		<OverlayTrigger
-			trigger="click"
-			placement="auto"
-			overlay={
-				<Popover>
-					<Sketch
-						color={hex}
-						onChange={(color) => {
-							setHex(color.hex);
-							onChange(color.hex);
-						}}
-					/>
-				</Popover>
-			}
-			rootClose
-			container={container}
+		<Popover
+			label={copy.colorPicker.pick}
+			trigger={(props) => (
+				<button
+					{...props}
+					type="button"
+					aria-label={copy.colorPicker.pick}
+					disabled={disabled}
+					onClick={() => {
+						onClick?.();
+						props.onClick();
+					}}
+					style={swatchStyle(hex, style)}
+				/>
+			)}
 		>
-			<button
-				className="btn btn-link"
-				disabled={disabled}
-				onClick={onClick}
-				style={{
-					...style,
-					backgroundColor: hex,
+			<Sketch
+				color={hex}
+				onChange={(color) => {
+					setHex(color.hex);
+					onChange(color.hex);
 				}}
-				type="button"
 			/>
-		</OverlayTrigger>
+		</Popover>
 	);
 };

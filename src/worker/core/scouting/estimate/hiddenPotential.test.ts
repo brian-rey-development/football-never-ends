@@ -3,10 +3,7 @@ import { setScoutingLevels } from "../../../../test/setScoutingLevels.ts";
 import { DEFAULT_LEVEL } from "@fne/football";
 import { estimateRatings } from "./liveEstimator.ts";
 import { PHASE, PLAYER } from "../../../../common/constants.ts";
-import {
-	formatRatingRange,
-	ratingRangeCell,
-} from "../../../../common/ratingRange.ts";
+import { formatRatingRange } from "../../../../common/ratingRange.ts";
 import type { Player } from "../../../../common/types/player.ts";
 import { last } from "@fne/kernel";
 import {
@@ -169,11 +166,8 @@ describe("hidden potential", () => {
 });
 
 describe("unknown rating formatting", () => {
-	test("shows ? and sorts without a value", () => {
+	test("shows ? for an unknown rating", () => {
 		assert.strictEqual(formatRatingRange(undefined, undefined), "?");
-		const cell = ratingRangeCell(undefined, undefined);
-		assert.strictEqual(cell.value, "?");
-		assert.isUndefined(cell.sortValue);
 	});
 
 	test("known ratings format as before", () => {

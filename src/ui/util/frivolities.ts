@@ -1,8 +1,3 @@
-import type {
-	MenuItemHeader,
-	MenuItemLink,
-	MenuItemText,
-} from "../../common/types/ui.ts";
 import { GAME_NAME } from "../../common/constants.ts";
 import type { LeagueUrlParts } from "@fne/contract";
 
@@ -256,29 +251,4 @@ export const frivolities: Record<Category, FrivolityInfo[]> = {
 				"Players who experienced the largest ovr declines due to injuries.",
 		},
 	],
-};
-
-const children: (MenuItemLink | MenuItemText)[] = [];
-for (const [name, array] of Object.entries(frivolities)) {
-	children.push({
-		type: "text",
-		text: name,
-	});
-
-	for (const frivolitiy of array) {
-		children.push({
-			type: "link",
-			league: true,
-			path: ["frivolities", ...frivolitiy.urlParts],
-			text: frivolitiy.name,
-		});
-	}
-}
-
-export const frivolitiesMenu: MenuItemHeader = {
-	type: "header",
-	long: "Frivolities",
-	short: "Frivolities",
-	league: true,
-	children,
 };

@@ -1,5 +1,5 @@
 import { fill, uiStrings } from "../host.ts";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "./Icon.tsx";
 import { useOverlayRoot } from "../layout/overlayRoot.ts";
@@ -18,12 +18,33 @@ const place = (el: Element): Pos => {
 	return { x, y: r.top };
 };
 
-const useTip = () => {
+type TipOptions = {
+	anchorOf?: (el: Element) => Element;
+	onShow?: () => void;
+};
+
+type SetPos = (pos: Pos | undefined) => void;
+
+const useReveal = ({ anchorOf, onShow }: TipOptions, setPos: SetPos) => {
+	const visible = useRef(false);
+	const show = (e: { currentTarget: Element }) => {
+		if (!visible.current) {
+			visible.current = true;
+			onShow?.();
+		}
+		setPos(place(anchorOf ? anchorOf(e.currentTarget) : e.currentTarget));
+	};
+	const hide = () => {
+		visible.current = false;
+		setPos(undefined);
+	};
+	return { show, hide };
+};
+
+const useTip = (options: TipOptions = {}) => {
 	const id = useId();
 	const [pos, setPos] = useState<Pos | undefined>();
-	const show = (e: { currentTarget: Element }) =>
-		setPos(place(e.currentTarget));
-	const hide = () => setPos(undefined);
+	const { show, hide } = useReveal(options, setPos);
 	const handlers = {
 		"aria-describedby": id,
 		onMouseEnter: show,
@@ -86,6 +107,27 @@ export const InfoTip = ({ tip, label }: { tip: ReactNode; label: string }) => {
 			>
 				<Icon name="info" />
 			</button>
+			<Bubble id={id} pos={pos} text={tip} />
+		</span>
+	);
+};
+
+const firstChildOf = (el: Element) => el.firstElementChild ?? el;
+
+// A tooltip around something that is not a term, such as a jersey or a swatch. It adds no button and no box of its own, so the child keeps its place in the layout, and onShow runs once each time the bubble opens
+export const Tooltip = ({
+	children,
+	tip,
+	onShow,
+}: {
+	children: ReactNode;
+	tip: ReactNode;
+	onShow?: () => void;
+}) => {
+	const { id, pos, handlers } = useTip({ anchorOf: firstChildOf, onShow });
+	return (
+		<span className="ds-tooltip" {...handlers}>
+			{children}
 			<Bubble id={id} pos={pos} text={tip} />
 		</span>
 	);

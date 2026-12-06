@@ -1,7 +1,9 @@
 import { Avatar } from "../../components/domain/avatar/Avatar.tsx";
 import { useState } from "react";
-import clsx from "clsx";
+import { Button, Cluster, Stack, Text, TextArea } from "@fne/ui";
 import { copy } from "../../copy.ts";
+
+const JSON_ROWS = 10;
 
 export const Face = ({
 	face,
@@ -20,49 +22,35 @@ export const Face = ({
 	const [editJson, setEditJson] = useState(false);
 
 	return (
-		<div className="d-flex gap-3">
-			<div style={{ height: 225, width: 150 }}>
+		<Stack>
+			<Cluster gap="md">
 				{parsedFace ? (
-					<Avatar kind="player" face={parsedFace} />
+					<Avatar kind="player" face={parsedFace} frame="lg" />
 				) : (
-					copy.customizePlayer.face.invalidJson
+					<Text tone="alert" as="span">
+						{copy.customizePlayer.face.invalidJson}
+					</Text>
 				)}
-			</div>
-			<div className="flex-grow-1">
-				<div
-					className={clsx(
-						"d-flex gap-2",
-						editJson ? undefined : "mt-4 flex-column align-items-start",
-					)}
+				<Button onClick={randomizeFace}>
+					{copy.customizePlayer.randomize}
+				</Button>
+				<Button
+					onClick={() => {
+						setEditJson((value) => !value);
+					}}
 				>
-					<button
-						type="button"
-						className="btn btn-secondary"
-						onClick={randomizeFace}
-					>
-						{copy.customizePlayer.randomize}
-					</button>
-					<button
-						type="button"
-						className="btn btn-secondary"
-						onClick={() => {
-							setEditJson((value) => !value);
-						}}
-					>
-						{copy.customizePlayer.face.editJson}
-					</button>
-				</div>
-				{editJson ? (
-					<textarea
-						className="form-control mt-2"
-						onChange={(event) => {
-							onChange(event.target.value);
-						}}
-						rows={10}
-						value={face}
-					/>
-				) : null}
-			</div>
-		</div>
+					{copy.customizePlayer.face.editJson}
+				</Button>
+			</Cluster>
+			{editJson ? (
+				<TextArea
+					label={copy.customizePlayer.face.editJson}
+					value={face}
+					onChange={(event) => onChange(event.target.value)}
+					rows={JSON_ROWS}
+					mono
+				/>
+			) : null}
+		</Stack>
 	);
 };

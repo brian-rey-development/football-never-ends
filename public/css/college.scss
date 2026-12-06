@@ -7,15 +7,3 @@
 .ds-table td:has(> .col-leader) {
 	width: 100%;
 }
-// Narrow screens drop the long form of a cell for its short one, as team names do
-.col-brief {
-	display: none;
-}
-@media (max-width: 600px) {
-	.col-full {
-		display: none;
-	}
-	.col-brief {
-		display: inline;
-	}
-}

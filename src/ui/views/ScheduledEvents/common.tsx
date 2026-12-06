@@ -1,3 +1,4 @@
+import { Button, Cluster, Notice } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import type { ReactNode } from "react";
 import { getField } from "../../../common/utils.ts";
@@ -115,17 +116,12 @@ export const ReloadSettingsBefore = ({
 	text: string;
 }) => {
 	return (
-		<div className="d-flex align-items-center gap-2 mb-3">
-			<div className="text-warning">{text}</div>
-			<button
-				className="btn btn-secondary flex-shrink-0"
-				type="button"
-				disabled={saving}
-				onClick={onReload}
-			>
+		<Cluster>
+			<Notice tone="warning">{text}</Notice>
+			<Button disabled={saving} onClick={onReload}>
 				{copy.scheduledEvents.startOver}
-			</button>
-		</div>
+			</Button>
+		</Cluster>
 	);
 };
 
@@ -141,23 +137,16 @@ export const FormButtons = ({
 	saving: boolean;
 }) => {
 	return (
-		<div className="d-flex align-items-center gap-2 mt-3">
-			{children}
-			<button
-				className="btn btn-secondary ms-auto"
-				type="button"
-				disabled={saving}
-				onClick={onCancel}
-			>
-				{copy.buttons.cancel}
-			</button>
-			<button
-				className="btn btn-primary"
-				type="submit"
-				disabled={disabled || saving}
-			>
-				{copy.buttons.save}
-			</button>
-		</div>
+		<Cluster spread>
+			<Cluster>{children}</Cluster>
+			<Cluster>
+				<Button disabled={saving} onClick={onCancel}>
+					{copy.buttons.cancel}
+				</Button>
+				<Button type="submit" variant="primary" disabled={disabled || saving}>
+					{copy.buttons.save}
+				</Button>
+			</Cluster>
+		</Cluster>
 	);
 };

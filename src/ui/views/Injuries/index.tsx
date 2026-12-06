@@ -1,4 +1,3 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy, fill } from "../../copy.ts";
 import { PlayerCell, TeamCell } from "../../components/Cells.tsx";
 import { navigateLeague } from "../../util/links.ts";
@@ -216,30 +215,6 @@ const InjuryTable = ({ view }: { view: InjuriesView }) => {
 
 // Who is out across the league and for how long, with the user's own players tinted, so an opponent's missing starters are as easy to find as your own
 const Injuries = (view: InjuriesView) => {
-	useTitleBar({
-		title: copy.injuries.pageTitle,
-		hideBar: true,
-		dropdown: {
-			fields: [
-				{
-					key: "team",
-					options: {
-						type: "teams",
-						all: true,
-						remainingPlayoffTeams: true,
-						watch: true,
-					},
-					value: view.team,
-				},
-				{
-					key: "season",
-					options: { type: "seasons", current: true },
-					value: view.season,
-				},
-			],
-			view: "injuries",
-		},
-	});
 	const { userTid, season } = useLocal(["userTid", "season"]);
 	const empty = view.injuries.length === 0;
 	return (

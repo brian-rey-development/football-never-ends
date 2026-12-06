@@ -16,7 +16,6 @@ import { TeamSelect } from "../../components/TeamSelect.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import { featText, gameTypeText, type Feat, type FeatsView } from "./model.ts";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 
 const PAGE = 50;
 const TEAM_CHOICES = [
@@ -82,25 +81,6 @@ const columns = (stats: readonly string[]): Column<Feat>[] => [
 
 // The biggest single-game lines, newest first: 400 passing yards, 200 rushing yards, four sacks
 const PlayerFeats = (view: FeatsView) => {
-	useTitleBar({
-		title: copy.playerFeats.pageTitle,
-		dropdown: {
-			fields: [
-				{
-					key: "team",
-					options: { type: "teams", all: true, watch: true },
-					value: view.team,
-				},
-				{
-					key: "season",
-					options: { type: "seasons", all: true },
-					value: view.season,
-				},
-			],
-			view: "playerFeats",
-		},
-		hideBar: true,
-	});
 	const { userTid } = useLocal(["userTid"]);
 	const { shown, pager } = usePages(view.feats, PAGE);
 	return (

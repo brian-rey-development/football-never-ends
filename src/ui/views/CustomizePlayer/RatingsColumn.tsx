@@ -1,57 +1,26 @@
 import type { MouseEvent } from "react";
+import { Button, Cluster, Icon, Panel } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import type { SectionProps } from "./formState.ts";
 import RatingsForm from "./RatingsForm.tsx";
-import RelativesForm from "./RelativesForm.tsx";
-import type { PlayerInfoForName } from "./RelativesForm.tsx";
 
-type RatingsColumnProps = SectionProps & {
+type RatingsPanelProps = SectionProps & {
 	autoPos: string;
-	playersRelativesList: PlayerInfoForName[];
 	adjustRatings: (amount: number) => (event: MouseEvent) => void;
 };
 
-const AdjustButtons = ({
-	godMode,
-	adjustRatings,
-}: Pick<RatingsColumnProps, "godMode" | "adjustRatings">) => (
-	<div className="ms-1 btn-group">
-		<button
-			type="button"
-			className="btn btn-secondary btn-sm"
-			onClick={adjustRatings(-1)}
-			disabled={!godMode}
-			aria-label={copy.customizePlayer.decreaseRatings}
-		>
-			<span className="glyphicon glyphicon-minus" />
-		</button>
-		<button
-			type="button"
-			className="btn btn-secondary btn-sm"
-			onClick={adjustRatings(1)}
-			disabled={!godMode}
-			aria-label={copy.customizePlayer.increaseRatings}
-		>
-			<span className="glyphicon glyphicon-plus" />
-		</button>
-	</div>
-);
-
-const RatingsToolbar = ({
+const RatingsActions = ({
 	p,
 	godMode,
 	autoPos,
 	updateP,
 	adjustRatings,
-}: RatingsColumnProps) => (
-	<div className="float-end d-flex flex-column">
-		<button
-			type="button"
-			className="btn btn-secondary btn-sm mb-1"
+}: RatingsPanelProps) => (
+	<Cluster>
+		<Button
 			title={copy.customizePlayer.randomizeRatingsTip}
-			onClick={async (event) => {
-				event.preventDefault();
+			onClick={async () => {
 				const { hgt, ratings } = await toWorker("main", "getRandomRatings", {
 					age: Number.parseInt(String(p.age)),
 					pos: p.pos ?? autoPos,
@@ -67,33 +36,38 @@ const RatingsToolbar = ({
 			disabled={!godMode}
 		>
 			{copy.customizePlayer.randomize}
-		</button>
-
-		<AdjustButtons godMode={godMode} adjustRatings={adjustRatings} />
-	</div>
+		</Button>
+		<Button
+			onClick={adjustRatings(-1)}
+			disabled={!godMode}
+			title={copy.customizePlayer.decreaseRatings}
+			aria-label={copy.customizePlayer.decreaseRatings}
+		>
+			<Icon name="minus" />
+		</Button>
+		<Button
+			onClick={adjustRatings(1)}
+			disabled={!godMode}
+			title={copy.customizePlayer.increaseRatings}
+			aria-label={copy.customizePlayer.increaseRatings}
+		>
+			<Icon name="plus" />
+		</Button>
+	</Cluster>
 );
 
-export const RatingsColumn = (props: RatingsColumnProps) => {
-	const { p, handleChange, autoPos, playersRelativesList } = props;
+export const RatingsPanel = (props: RatingsPanelProps) => {
+	const { p, handleChange, autoPos } = props;
 	return (
-		<>
-			<RatingsToolbar {...props} />
-
-			<h2>{copy.customizePlayer.ratingsHeading}</h2>
-
+		<Panel
+			title={copy.customizePlayer.ratingsHeading}
+			actions={<RatingsActions {...props} />}
+		>
 			<RatingsForm
 				handleChange={handleChange}
 				pos={p.pos ?? autoPos}
 				ratingsRow={p.ratings.at(-1)!}
 			/>
-
-			<h2>{copy.customizePlayer.relativesHeading}</h2>
-
-			<RelativesForm
-				handleChange={handleChange}
-				initialPlayers={playersRelativesList}
-				relatives={p.relatives}
-			/>
-		</>
+		</Panel>
 	);
 };

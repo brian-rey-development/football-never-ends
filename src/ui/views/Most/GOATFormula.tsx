@@ -1,199 +1,184 @@
+import type { ReactNode } from "react";
 import { copy, fill } from "../../copy.ts";
-import { useState } from "react";
-import { toWorker } from "../../util/toWorker.ts";
 import { getCols, hasCol } from "../../util/getCols.ts";
 import { ActionButton } from "../../components/ActionButton.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { FunctionDocs } from "../AwardSettings/Documentation.tsx";
+import { Cluster, FormField, Notice, Split, Stack, TextArea } from "@fne/ui";
+import {
+	useGoatFormulaState,
+	type FormulaKind,
+} from "./useGoatFormulaState.ts";
 
-const GOATFormula = ({
-	customAwards,
-	formula,
-	oldAwards,
-	simpleAwards,
-	stats,
-	type,
-}: {
-	customAwards: Record<string, string>;
+type Awards = Record<string, string>;
+
+type Props = {
+	customAwards: Awards;
 	formula: string;
-	oldAwards: Record<string, string>;
-	simpleAwards: Record<string, string>;
+	oldAwards: Awards;
+	simpleAwards: Awards;
 	stats: string[];
-	type: "career" | "season";
-}) => {
-	const [goatFormula, setGoatFormula] = useState(formula);
-	const [errorMessage, setErrorMessage] = useState<string | undefined>();
-	const [submitting, setSubmitting] = useState(false);
+	type: FormulaKind;
+};
 
-	// Tracking-only stats can be used in a formula but have no column to describe them
-	const descOf = (stat: string) =>
-		hasCol(`stat:${stat}`) ? getCols([`stat:${stat}`])[0]!.desc : undefined;
+const EXAMPLE_STAT = "pssYds";
 
-	const exampleStat = "pssYds";
+// Tracking-only stats can be used in a formula but have no column to describe them
+const descOf = (stat: string) =>
+	hasCol(`stat:${stat}`) ? getCols([`stat:${stat}`])[0]!.desc : undefined;
 
+const Variables = ({
+	items,
+	label,
+}: {
+	items: [string, string | undefined][];
+	label?: (short: string) => string;
+}) => (
+	<Cluster>
+		{items.map(([short, long]) => (
+			<abbr key={short} title={long}>
+				<code>{label ? label(short) : short}</code>
+			</abbr>
+		))}
+	</Cluster>
+);
+
+const AwardVariables = ({ simpleAwards, customAwards, oldAwards }: Props) => (
+	<details>
+		<summary>{copy.goatFormula.awardVariables}</summary>
+		<Stack gap="sm">
+			<Variables items={Object.entries(simpleAwards)} />
+			<p>
+				{copy.goatFormula.awardSettingsBefore}{" "}
+				<a href={helpers.leagueUrl(["award_settings"])}>
+					{copy.goatFormula.awardSettingsLink}
+				</a>
+				. {copy.goatFormula.awardSettingsAfter} <code>award.ABBREV</code>.
+			</p>
+			<Variables
+				items={Object.entries(customAwards)}
+				label={(short) => fill(copy.goatFormula.awardVariable, { short })}
+			/>
+			<p>{copy.goatFormula.originalAwards}</p>
+			<Variables items={Object.entries(oldAwards)} />
+		</Stack>
+	</details>
+);
+
+const SuffixItem = ({
+	suffix,
+	children,
+}: {
+	suffix: string;
+	children: ReactNode;
+}) => (
+	<li>
+		<code>{suffix}</code> - {children}
+	</li>
+);
+
+const Suffixes = ({ type }: { type: FormulaKind }) => (
+	<ul>
+		<SuffixItem suffix="PerGame">
+			{copy.goatFormula.suffixes.perGame}
+		</SuffixItem>
+		<SuffixItem suffix="Playoffs">
+			{copy.goatFormula.suffixes.playoffs}
+		</SuffixItem>
+		<SuffixItem suffix="PlayoffsPerGame">
+			{copy.goatFormula.suffixes.playoffsPerGame}
+		</SuffixItem>
+		{type === "career" ? (
+			<>
+				<SuffixItem suffix="Peak">{copy.goatFormula.suffixes.peak}</SuffixItem>
+				<SuffixItem suffix="PeakPerGame">
+					{copy.goatFormula.suffixes.peakPerGame}
+				</SuffixItem>
+			</>
+		) : null}
+	</ul>
+);
+
+const IgnoredGames = ({ type }: { type: FormulaKind }) =>
+	type === "career" ? (
+		<p>
+			{copy.goatFormula.ignoredCareerBefore} <code>Peak</code>{" "}
+			{copy.goatFormula.and} <code>PeakPerGame</code>{" "}
+			{copy.goatFormula.ignoredCareerAfter}
+		</p>
+	) : (
+		<p>{copy.goatFormula.ignoredSeason}</p>
+	);
+
+const StatVariables = ({ stats, type }: Props) => (
+	<details>
+		<summary>{copy.goatFormula.statVariables}</summary>
+		<Stack gap="sm">
+			<Variables
+				items={stats.map((stat): [string, string | undefined] => [
+					stat,
+					descOf(stat),
+				])}
+			/>
+			<p>
+				{fill(copy.goatFormula.totalsBefore, {
+					kind: copy.goatFormula.kinds[type],
+				})}{" "}
+				<code>{EXAMPLE_STAT}PerGame</code>.
+			</p>
+			<Suffixes type={type} />
+			<IgnoredGames type={type} />
+		</Stack>
+	</details>
+);
+
+const Reference = (props: Props) => (
+	<Stack>
+		<p>{copy.goatFormula.intro}</p>
+		<AwardVariables {...props} />
+		<StatVariables {...props} />
+		<details>
+			<summary>{copy.goatFormula.functions}</summary>
+			<FunctionDocs />
+		</details>
+	</Stack>
+);
+
+const GOATFormula = (props: Props) => {
+	const { formula, setFormula, errorMessage, submitting, save } =
+		useGoatFormulaState(props.formula, props.type);
 	return (
-		<div className="row">
+		<Split>
 			<form
-				className="col-md-6 mb-3"
-				onSubmit={async (event) => {
+				onSubmit={(event) => {
 					event.preventDefault();
-
-					setErrorMessage(undefined);
-					setSubmitting(true);
-
-					try {
-						await toWorker("main", "setGOATFormula", {
-							formula: goatFormula,
-							type,
-						});
-					} catch (error) {
-						setErrorMessage(error.message);
-					}
-					setSubmitting(false);
+					void save();
 				}}
 			>
-				<div className="mb-2 overflow-auto small-scrollbar">
-					<label className="form-label" htmlFor="goat-formula">
-						{copy.goatFormula.label}
-					</label>
-					<textarea
-						className="form-control"
-						id="goat-formula"
-						rows={5}
-						value={goatFormula}
-						onChange={(event) => {
-							setGoatFormula(event.target.value);
-						}}
-					/>
-				</div>
-				<ActionButton
-					type="submit"
-					processing={submitting}
-					processingText={copy.goatFormula.updating}
-				>
-					{copy.goatFormula.save}
-				</ActionButton>
-				{errorMessage ? (
-					<p className="text-danger mt-2 mb-0">{errorMessage}</p>
-				) : null}
+				<Stack>
+					<FormField label={copy.goatFormula.label}>
+						<TextArea
+							label={copy.goatFormula.label}
+							value={formula}
+							onChange={(event) => setFormula(event.target.value)}
+							rows={5}
+							mono
+						/>
+					</FormField>
+					<div>
+						<ActionButton
+							type="submit"
+							processing={submitting}
+							processingText={copy.goatFormula.updating}
+						>
+							{copy.goatFormula.save}
+						</ActionButton>
+					</div>
+					{errorMessage ? <Notice tone="danger">{errorMessage}</Notice> : null}
+				</Stack>
 			</form>
-			<div className="col-md-6">
-				<p>{copy.goatFormula.intro}</p>
-				<details className="mb-3">
-					<summary>{copy.goatFormula.awardVariables}</summary>
-					<ul
-						className="list-unstyled"
-						style={{
-							columnWidth: 100,
-						}}
-					>
-						{Object.entries(simpleAwards).map(([short, long]) => (
-							<li key={short}>
-								<abbr className="font-monospace" title={long}>
-									{short}
-								</abbr>
-							</li>
-						))}
-					</ul>
-					<p>
-						{copy.goatFormula.awardSettingsBefore}{" "}
-						<a href={helpers.leagueUrl(["award_settings"])}>
-							{copy.goatFormula.awardSettingsLink}
-						</a>
-						. {copy.goatFormula.awardSettingsAfter} <code>award.ABBREV</code>.
-					</p>
-					<ul
-						className="list-unstyled"
-						style={{
-							columnWidth: 100,
-						}}
-					>
-						{Object.entries(customAwards).map(([short, long]) => (
-							<li key={short}>
-								<abbr className="font-monospace" title={long}>
-									{fill(copy.goatFormula.awardVariable, { short })}
-								</abbr>
-							</li>
-						))}
-					</ul>
-					<p>{copy.goatFormula.originalAwards}</p>
-					<ul
-						className="list-unstyled mb-0"
-						style={{
-							columnWidth: 100,
-						}}
-					>
-						{Object.entries(oldAwards).map(([short, long]) => (
-							<li key={short}>
-								<abbr className="font-monospace" title={long}>
-									{short}
-								</abbr>
-							</li>
-						))}
-					</ul>
-				</details>
-				<details className="mb-3">
-					<summary>{copy.goatFormula.statVariables}</summary>
-					<ul
-						className="list-unstyled"
-						style={{
-							columnWidth: 100,
-						}}
-					>
-						{stats.map((stat) => (
-							<li key={stat}>
-								<abbr className="font-monospace" title={descOf(stat)}>
-									{stat}
-								</abbr>
-							</li>
-						))}
-					</ul>
-					<p>
-						{fill(copy.goatFormula.totalsBefore, {
-							kind: copy.goatFormula.kinds[type],
-						})}{" "}
-						<code>{exampleStat}PerGame</code>.
-					</p>
-					<ul className="list-unstyled">
-						<li>
-							<code>PerGame</code> - {copy.goatFormula.suffixes.perGame}
-						</li>
-						<li>
-							<code>Playoffs</code> - {copy.goatFormula.suffixes.playoffs}
-						</li>
-						<li>
-							<code>PlayoffsPerGame</code> -{" "}
-							{copy.goatFormula.suffixes.playoffsPerGame}
-						</li>
-						{type === "career" ? (
-							<>
-								<li>
-									<code>Peak</code> - {copy.goatFormula.suffixes.peak}
-								</li>
-								<li>
-									<code>PeakPerGame</code> -{" "}
-									{copy.goatFormula.suffixes.peakPerGame}
-								</li>
-							</>
-						) : null}
-					</ul>
-					{type === "career" ? (
-						<p>
-							{copy.goatFormula.ignoredCareerBefore} <code>Peak</code>{" "}
-							{copy.goatFormula.and} <code>PeakPerGame</code>{" "}
-							{copy.goatFormula.ignoredCareerAfter}
-						</p>
-					) : (
-						<p>{copy.goatFormula.ignoredSeason}</p>
-					)}
-				</details>
-				<details className="mb-3">
-					<summary>{copy.goatFormula.functions}</summary>
-
-					<FunctionDocs />
-				</details>
-			</div>
-		</div>
+			<Reference {...props} />
+		</Split>
 	);
 };
 

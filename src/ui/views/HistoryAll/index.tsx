@@ -1,4 +1,3 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy } from "../../copy.ts";
 import { teamUrl } from "../../util/links.ts";
 import { PlayerCell } from "../../components/Cells.tsx";
@@ -114,7 +113,6 @@ const PAGE_SIZE = 25;
 
 // Every season on one row, champion first, then the awards, so dynasties and repeat winners show down each column
 const HistoryAll = (view: HistoryView) => {
-	useTitleBar({ title: copy.historyAll.title, hideBar: true });
 	const { userTid, teamInfoCache } = useLocal(["userTid", "teamInfoCache"]);
 	const rows = view.seasons.toSorted((a, b) => b.season - a.season);
 	const { shown, pager } = usePages(rows, PAGE_SIZE);

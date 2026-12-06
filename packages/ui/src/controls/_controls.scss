@@ -284,3 +284,11 @@
 .ds-check > input {
 	accent-color: var(--accent);
 }
+.ds-btn-danger {
+	background: none;
+	border-color: var(--alert);
+	color: var(--alert);
+}
+.ds-btn-danger:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--alert) 10%, transparent);
+}

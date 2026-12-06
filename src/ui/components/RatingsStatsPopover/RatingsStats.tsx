@@ -1,5 +1,5 @@
 import { formatKnownRating } from "../../../common/ratingRange.ts";
-import { Fragment } from "react";
+import { FormGrid, KeyValues, Stack, type StatItem } from "@fne/ui";
 import { posRatings } from "../../../common/posRatings.ts";
 import { getCols } from "../../util/getCols.ts";
 import type { RatingKey } from "@fne/football";
@@ -22,6 +22,68 @@ type Props = {
 	type?: "career" | "current" | "draft" | number;
 };
 
+const rating = (
+	label: string,
+	tip: string | undefined,
+	value: number | string,
+	score: number | undefined,
+): StatItem => ({
+	label,
+	tip,
+	value: (
+		<span style={score === undefined ? undefined : ratingsGradientStyle(score)}>
+			{value}
+		</span>
+	),
+});
+
+const overallRatings = (ratings: PopoverRatings): StatItem[] => [
+	rating(T.ovr.abbrev, T.ovr.title, ratings.ovr, ratings.ovr),
+	rating(
+		T.pot.abbrev,
+		T.pot.title,
+		formatKnownRating(ratings.pot),
+		ratings.pot,
+	),
+];
+
+const physicalRatings = (ratings: PopoverRatings): StatItem[] => [
+	rating(T.hgt.abbrev, T.hgt.title, ratings.hgt, ratings.hgt),
+	rating(T.stre.abbrev, T.stre.title, ratings.stre, ratings.stre),
+	rating(T.spd.abbrev, T.spd.title, ratings.spd, ratings.spd),
+	rating(T.endu.abbrev, T.endu.title, ratings.endu, ratings.endu),
+];
+
+const positionRatings = (ratings: PopoverRatings): StatItem[] => {
+	const extraRatings = posRatings(ratings.pos);
+	const cols = getCols(extraRatings.map((key) => `rating:${key}`));
+	return extraRatings.map((key, i) =>
+		rating(cols[i]!.title, cols[i]!.desc, ratings[key], ratings[key]),
+	);
+};
+
+const RatingsBlock = ({
+	ratings,
+	title,
+}: {
+	ratings: PopoverRatings | undefined;
+	title: string;
+}) => {
+	if (!ratings) {
+		return <b>{title}</b>;
+	}
+	return (
+		<Stack gap="xs">
+			<b>{title}</b>
+			<FormGrid columns={3}>
+				<KeyValues items={overallRatings(ratings)} />
+				<KeyValues items={physicalRatings(ratings)} />
+				<KeyValues items={positionRatings(ratings)} />
+			</FormGrid>
+		</Stack>
+	);
+};
+
 export const RatingsStats = ({ ratings, stats, type }: Props) => {
 	const { challengeNoRatings } = useLocal(["challengeNoRatings"]);
 	const ratingsTitle =
@@ -36,99 +98,19 @@ export const RatingsStats = ({ ratings, stats, type }: Props) => {
 			: typeof type === "number"
 				? fill(T.seasonStats, { season: type })
 				: T.stats;
-
-	let ratingsBlock;
-
-	if (challengeNoRatings) {
-		ratingsBlock = null;
-	} else if (ratings) {
-		const extraRatings = posRatings(ratings.pos);
-		const cols = getCols(extraRatings.map((rating) => `rating:${rating}`));
-		ratingsBlock = (
-			<div className="row">
-				<div className="col-4">
-					<div className="fw-bold mb-1">{ratingsTitle}</div>
-					<span style={ratingsGradientStyle(ratings.ovr)}>
-						<span title={T.ovr.title}>{T.ovr.abbrev}</span>: {ratings.ovr}
-					</span>
-					<br />
-					<span
-						style={
-							ratings.pot === undefined
-								? undefined
-								: ratingsGradientStyle(ratings.pot)
-						}
-					>
-						<span title={T.pot.title}>{T.pot.abbrev}</span>:{" "}
-						{formatKnownRating(ratings.pot)}
-					</span>
-				</div>
-				<div className="col-4 mt-1">
-					<br />
-					<span style={ratingsGradientStyle(ratings.hgt)}>
-						<span title={T.hgt.title}>{T.hgt.abbrev}</span>: {ratings.hgt}
-					</span>
-					<br />
-					<span style={ratingsGradientStyle(ratings.stre)}>
-						<span title={T.stre.title}>{T.stre.abbrev}</span>: {ratings.stre}
-					</span>
-					<br />
-					<span style={ratingsGradientStyle(ratings.spd)}>
-						<span title={T.spd.title}>{T.spd.abbrev}</span>: {ratings.spd}
-					</span>
-					<br />
-					<span style={ratingsGradientStyle(ratings.endu)}>
-						<span title={T.endu.title}>{T.endu.abbrev}</span>: {ratings.endu}
-					</span>
-				</div>
-				<div className="col-4 mt-1">
-					{extraRatings.map((rating, i) => (
-						<Fragment key={rating}>
-							<br />
-							<span style={ratingsGradientStyle(ratings[rating])}>
-								<span title={cols[i]!.desc}>{cols[i]!.title}</span>:{" "}
-								{ratings[rating]}
-							</span>
-						</Fragment>
-					))}
-				</div>
-			</div>
-		);
-	} else {
-		ratingsBlock = (
-			<div className="row">
-				<div className="col-12">
-					<b>{ratingsTitle}</b>
-					<br />
-					<br />
-					<br />
-					<br />
-					<br />
-				</div>
-			</div>
-		);
-	}
-
-	let statsBlock;
-	if (stats && stats.keyStats !== "") {
-		statsBlock = (
-			<div
-				style={{
-					whiteSpace: "normal",
-				}}
-			>
-				<div className="fw-bold mb-1">{statsTitle}</div>
-				{stats.keyStats}
-			</div>
-		);
-	} else {
-		statsBlock = null;
-	}
+	const showStats = stats && stats.keyStats !== "";
 
 	return (
-		<>
-			{ratingsBlock}
-			{statsBlock}
-		</>
+		<Stack gap="sm">
+			{challengeNoRatings ? null : (
+				<RatingsBlock ratings={ratings} title={ratingsTitle} />
+			)}
+			{showStats ? (
+				<Stack gap="xs">
+					<b>{statsTitle}</b>
+					<div>{stats.keyStats}</div>
+				</Stack>
+			) : null}
+		</Stack>
 	);
 };

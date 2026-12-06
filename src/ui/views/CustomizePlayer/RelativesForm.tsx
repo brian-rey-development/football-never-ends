@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
-import { copy, fill } from "../../copy.ts";
+import { Button, Cluster, FormField, Icon, Select, Stack, Text } from "@fne/ui";
+import { copy } from "../../copy.ts";
 import { groupByUnique } from "../../../common/utils.ts";
 import { ActionButton } from "../../components/ActionButton.tsx";
 import SelectMultiple from "../../components/SelectMultiple/index.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import { RatingsStatsPopover } from "../../components/RatingsStatsPopover/index.tsx";
-import { HelpPopover } from "../../components/HelpPopover.tsx";
 import { useLocal } from "../../util/local.ts";
 
 export type PlayerInfoForName = {
@@ -95,21 +95,14 @@ const RelativesForm = ({
 	};
 
 	return (
-		<>
+		<Stack>
 			{relatives.map(({ pid, type }, i) => {
 				const pidInt = Number.parseInt(String(pid));
 
 				return (
-					<div className="d-flex align-items-end mb-3" key={i}>
-						<div className="me-3 flex-shrink-0">
-							{i === 0 ? (
-								<div className="form-label">
-									{copy.customizePlayer.relatives.type}
-								</div>
-							) : null}
-							<select
-								aria-label={copy.customizePlayer.relatives.type}
-								className="form-select"
+					<Cluster key={i}>
+						<FormField label={copy.customizePlayer.relatives.type}>
+							<Select
 								onChange={(event) => {
 									handleRelativesChange(i, "type", event.target.value);
 								}}
@@ -125,12 +118,9 @@ const RelativesForm = ({
 								<option value="son">
 									{helpers.getRelativeType(gender, "son")}
 								</option>
-							</select>
-						</div>
-						<div className="me-2 flex-grow-1">
-							{i === 0 ? (
-								<div className="form-label">{copy.terms.player.label}</div>
-							) : null}
+							</Select>
+						</FormField>
+						<FormField label={copy.terms.player.label}>
 							<SelectMultiple
 								ariaLabel={copy.terms.player.label}
 								value={playersByPid[pid]}
@@ -144,39 +134,32 @@ const RelativesForm = ({
 								loading={allPlayersState === "loading"}
 								isClearable={false}
 							/>
-						</div>
-						<div className="flex-shrink-0" style={{ fontSize: 20 }}>
-							<RatingsStatsPopover pid={pidInt} />
-							<button
-								className="ms-3 text-danger btn btn-link p-0 border-0"
-								onClick={() => {
-									handleRelativesChange(i, "delete");
-								}}
-								title={copy.buttons.delete}
-								aria-label={copy.buttons.delete}
-								style={{ fontSize: 20 }}
-								disabled={!godMode}
-								type="button"
-							>
-								<span className="glyphicon glyphicon-remove" />
-							</button>
-						</div>
-					</div>
+						</FormField>
+						<RatingsStatsPopover pid={pidInt} />
+						<Button
+							variant="quiet"
+							onClick={() => {
+								handleRelativesChange(i, "delete");
+							}}
+							title={copy.buttons.delete}
+							aria-label={copy.buttons.delete}
+							disabled={!godMode}
+						>
+							<Icon name="trash" />
+						</Button>
+					</Cluster>
 				);
 			})}
-			<div className="d-flex align-items-center">
-				<button
-					type="button"
-					className="btn btn-secondary"
+			<Cluster>
+				<Button
 					onClick={() => {
 						handleRelativesChange(-1, "add");
 					}}
 					disabled={!godMode}
 				>
 					{copy.customizePlayer.add}
-				</button>
+				</Button>
 				<ActionButton
-					className="ms-3 me-2"
 					processing={allPlayersState === "loading"}
 					disabled={allPlayersState === "done" || !godMode}
 					onClick={async () => {
@@ -201,16 +184,11 @@ const RelativesForm = ({
 						? copy.customizePlayer.relatives.done
 						: copy.customizePlayer.relatives.loadRetired}
 				</ActionButton>
-				<HelpPopover title={copy.customizePlayer.relatives.loadRetired}>
-					<p>{copy.customizePlayer.relatives.helpDefault}</p>
-					<p>
-						{fill(copy.customizePlayer.relatives.helpLoad, {
-							button: copy.customizePlayer.relatives.loadRetired,
-						})}
-					</p>
-				</HelpPopover>
-			</div>
-		</>
+			</Cluster>
+			<Text tone="sub" as="p">
+				{copy.customizePlayer.relatives.loadHint}
+			</Text>
+		</Stack>
 	);
 };
 

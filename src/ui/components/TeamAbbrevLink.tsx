@@ -24,7 +24,7 @@ type Props = {
 		  }
 	);
 
-// Shared by TeamAbbrevLink and wrappedTeamAbbrevLink, so the rendered text and the sort/search text can't get out of sync. undefined means render nothing, and no href means render plain text.
+// undefined means render nothing, and no href means render plain text
 const getTeamAbbrevLinkInfo = (
 	props: Props,
 ):
@@ -116,14 +116,4 @@ export const TeamAbbrevLink = (props: Props) => {
 			{info.text}
 		</a>
 	);
-};
-
-export const wrappedTeamAbbrevLink = (props: Props) => {
-	const text = getTeamAbbrevLinkInfo(props)?.text;
-
-	return {
-		value: <TeamAbbrevLink {...props} />,
-		sortValue: text,
-		searchValue: text,
-	};
 };

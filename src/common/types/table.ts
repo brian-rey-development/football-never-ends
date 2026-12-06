@@ -1,9 +1,9 @@
 import type { ClassValue } from "clsx";
 import type { ReactNode } from "react";
 
-export type SortOrder = "asc" | "desc";
+type SortOrder = "asc" | "desc";
 
-export type SortType =
+type SortType =
 	| "country"
 	| "draftPick"
 	| "lastTen"

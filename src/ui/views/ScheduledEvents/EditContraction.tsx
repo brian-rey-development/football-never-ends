@@ -1,3 +1,4 @@
+import { FormField, Select, Stack } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { useState } from "react";
 import { orderBy } from "../../../common/utils.ts";
@@ -30,33 +31,34 @@ const EditContraction = ({
 				}
 			}}
 		>
-			<label className="form-label" htmlFor="scheduled-event-tid">
-				{copy.terms.team.label}
-			</label>
-			<select
-				id="scheduled-event-tid"
-				className="form-select"
-				style={{ maxWidth: 400 }}
-				value={selectedTeam?.tid ?? ""}
-				onChange={(event) => {
-					setTid(Number.parseInt(event.target.value));
-				}}
-			>
-				<option value="" disabled>
-					{copy.scheduledEvents.selectTeam}
-				</option>
-				{activeTeams.map((t) => (
-					<option key={t.tid} value={t.tid}>
-						{formatTeamOption(t)}
-					</option>
-				))}
-			</select>
-			<div className="form-text">{copy.scheduledEvents.contraction.note}</div>
-			<FormButtons
-				disabled={!selectedTeam || seasonPhaseInvalid}
-				onCancel={onCancel}
-				saving={saving}
-			/>
+			<Stack>
+				<FormField
+					label={copy.terms.team.label}
+					hint={copy.scheduledEvents.contraction.note}
+				>
+					<Select
+						aria-label={copy.terms.team.label}
+						value={selectedTeam?.tid ?? ""}
+						onChange={(event) => {
+							setTid(Number.parseInt(event.target.value));
+						}}
+					>
+						<option value="" disabled>
+							{copy.scheduledEvents.selectTeam}
+						</option>
+						{activeTeams.map((t) => (
+							<option key={t.tid} value={t.tid}>
+								{formatTeamOption(t)}
+							</option>
+						))}
+					</Select>
+				</FormField>
+				<FormButtons
+					disabled={!selectedTeam || seasonPhaseInvalid}
+					onCancel={onCancel}
+					saving={saving}
+				/>
+			</Stack>
 		</form>
 	);
 };

@@ -1,23 +1,53 @@
-import { useId, useState } from "react";
+import { useState } from "react";
+import { Button, Checkbox, Cluster, Dialog, Stack, TextButton } from "@fne/ui";
 import type { GameAttributesLeague } from "../../../common/types/gameAttributes.ts";
 import { copy } from "../../copy.ts";
-import { Dialog } from "@fne/ui";
 
-// After loading a file, let the user pick which awards to import, and whether to delete the existing awards first
-export const ImportModal = ({
-	awards,
-	onCancel,
-	onImport,
-	show,
-}: {
-	awards: GameAttributesLeague["awards"];
+type Awards = GameAttributesLeague["awards"];
+
+type Props = {
+	awards: Awards;
 	onCancel: () => void;
 	onImport: (info: {
-		awards: GameAttributesLeague["awards"];
+		awards: Awards;
 		deleteExisting: boolean;
 	}) => Promise<void>;
 	show: boolean;
-}) => {
+};
+
+const Choices = ({
+	awards,
+	selected,
+	setSelected,
+}: {
+	awards: Awards;
+	selected: boolean[];
+	setSelected: (selected: boolean[]) => void;
+}) => (
+	<Stack gap="xs">
+		<Cluster>
+			<TextButton onClick={() => setSelected(awards.map(() => true))}>
+				{copy.awardSettings.importModal.selectAll}
+			</TextButton>
+			<TextButton onClick={() => setSelected(awards.map(() => false))}>
+				{copy.awardSettings.importModal.selectNone}
+			</TextButton>
+		</Cluster>
+		{awards.map((award, i) => (
+			<Checkbox
+				key={i}
+				label={`${award.name} (${award.shortName})`}
+				checked={selected[i] ?? false}
+				onChange={(checked) =>
+					setSelected(selected.map((on, j) => (i === j ? checked : on)))
+				}
+			/>
+		))}
+	</Stack>
+);
+
+// After loading a file, let the user pick which awards to import, and whether to delete the existing awards first
+export const ImportModal = ({ awards, onCancel, onImport, show }: Props) => {
 	const [selected, setSelected] = useState(() => awards.map(() => true));
 	const [deleteExisting, setDeleteExisting] = useState(true);
 
@@ -29,9 +59,19 @@ export const ImportModal = ({
 		setDeleteExisting(true);
 	}
 	const [processing, setProcessing] = useState(false);
-	const id = useId();
-
 	const numSelected = selected.filter(Boolean).length;
+
+	const submit = async () => {
+		setProcessing(true);
+		try {
+			await onImport({
+				awards: awards.filter((_, i) => selected[i]),
+				deleteExisting,
+			});
+		} finally {
+			setProcessing(false);
+		}
+	};
 
 	return (
 		<Dialog
@@ -40,88 +80,31 @@ export const ImportModal = ({
 			title={copy.awardSettings.importModal.title}
 			footer={
 				<>
-					<button
-						className="btn btn-secondary"
-						type="button"
-						disabled={processing}
-						onClick={onCancel}
-					>
+					<Button disabled={processing} onClick={onCancel}>
 						{copy.buttons.cancel}
-					</button>
-					<button
-						className="btn btn-primary"
-						type="button"
+					</Button>
+					<Button
+						variant="primary"
 						disabled={numSelected === 0 || processing}
-						onClick={async () => {
-							setProcessing(true);
-							try {
-								await onImport({
-									awards: awards.filter((award, i) => selected[i]),
-									deleteExisting,
-								});
-							} finally {
-								setProcessing(false);
-							}
-						}}
+						onClick={() => void submit()}
 					>
 						{copy.awardSettings.importModal.import}
-					</button>
+					</Button>
 				</>
 			}
 		>
-			<div className="mb-2">
-				<button
-					className="btn btn-link p-0"
-					type="button"
-					onClick={() => {
-						setSelected(awards.map(() => true));
-					}}
-				>
-					{copy.awardSettings.importModal.selectAll}
-				</button>{" "}
-				|{" "}
-				<button
-					className="btn btn-link p-0"
-					type="button"
-					onClick={() => {
-						setSelected(awards.map(() => false));
-					}}
-				>
-					{copy.awardSettings.importModal.selectNone}
-				</button>
-			</div>
-			{awards.map((award, i) => (
-				<div className="form-check" key={i}>
-					<input
-						type="checkbox"
-						className="form-check-input"
-						id={`${id}-${i}`}
-						checked={selected[i]}
-						onChange={() => {
-							setSelected((oldSelected) =>
-								oldSelected.map((checked, j) => (i === j ? !checked : checked)),
-							);
-						}}
-					/>
-					<label className="form-check-label" htmlFor={`${id}-${i}`}>
-						{award.name} ({award.shortName})
-					</label>
-				</div>
-			))}
-			<div className="form-check mt-3">
-				<input
-					type="checkbox"
-					className="form-check-input"
-					id={`${id}-delete`}
-					checked={deleteExisting}
-					onChange={() => {
-						setDeleteExisting((checked) => !checked);
-					}}
+			<Stack>
+				<Choices
+					awards={awards}
+					selected={selected}
+					setSelected={setSelected}
 				/>
-				<label className="form-check-label" htmlFor={`${id}-delete`}>
-					{copy.awardSettings.importModal.deleteExisting}
-				</label>
-			</div>
+				<Checkbox
+					label={copy.awardSettings.importModal.deleteExisting}
+					checked={deleteExisting}
+					onChange={setDeleteExisting}
+				/>
+			</Stack>
 		</Dialog>
 	);
 };

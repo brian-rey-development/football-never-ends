@@ -1,8 +1,10 @@
-import clsx from "clsx";
+import { FormField, FormGrid, NumberField, Select } from "@fne/ui";
 import { PHASE, PLAYER } from "../../../common/constants.ts";
 import type { Phase } from "../../../common/types/phase.ts";
 import { copy } from "../../copy.ts";
+import { bindValue } from "./bindValue.ts";
 import type { SectionProps } from "./formState.ts";
+import { DRAFT_SLOT, YEAR } from "./limits.ts";
 import { TeamOptions } from "./TeamOptions.tsx";
 import type { FormPlayer } from "./types.ts";
 
@@ -38,6 +40,11 @@ type DraftProps = SectionProps & {
 	phase: Phase;
 };
 
+const INVALID_DRAFT_YEAR_COPY = {
+	activeBeforeDraftClass: copy.customizePlayer.draftClassFuture,
+	statsBeforeDraftClass: copy.customizePlayer.draftClassStats,
+};
+
 const DraftClassField = ({
 	p,
 	godMode,
@@ -47,31 +54,20 @@ const DraftClassField = ({
 }: DraftProps) => {
 	const invalidDraftYear = getInvalidDraftYear(p, season, phase);
 	return (
-		<div className="col-3 mb-3">
-			<label className="form-label" htmlFor="customize-player-draft-class">
-				{copy.customizePlayer.draftClass}
-			</label>
-			<input
-				id="customize-player-draft-class"
-				type="text"
-				className={clsx(
-					"form-control",
-					invalidDraftYear !== undefined ? "is-invalid" : undefined,
-				)}
-				onChange={handleChange.bind(null, "draft", "year")}
-				value={p.draft.year}
+		<FormField
+			label={copy.customizePlayer.draftClass}
+			error={
+				invalidDraftYear ? INVALID_DRAFT_YEAR_COPY[invalidDraftYear] : undefined
+			}
+		>
+			<NumberField
+				label={copy.customizePlayer.draftClass}
+				value={String(p.draft.year)}
+				onChange={bindValue(handleChange, "draft", "year")}
 				disabled={!godMode}
+				{...YEAR}
 			/>
-			{invalidDraftYear === "activeBeforeDraftClass" ? (
-				<div className="invalid-feedback">
-					{copy.customizePlayer.draftClassFuture}
-				</div>
-			) : invalidDraftYear === "statsBeforeDraftClass" ? (
-				<div className="invalid-feedback">
-					{copy.customizePlayer.draftClassStats}
-				</div>
-			) : null}
-		</div>
+		</FormField>
 	);
 };
 
@@ -84,42 +80,33 @@ const DraftNumberField = ({
 }: SectionProps & { field: "round" | "pick"; label: string }) => {
 	const undrafted = String(p.draft.tid) === String(PLAYER.UNDRAFTED);
 	return (
-		<div className="col-3 mb-3">
-			<label className="form-label" htmlFor={`customize-player-draft-${field}`}>
-				{label}
-			</label>
-			<input
-				id={`customize-player-draft-${field}`}
-				type="text"
-				className="form-control"
-				onChange={handleChange.bind(null, "draft", field)}
-				value={undrafted ? 0 : p.draft[field]}
+		<FormField label={label}>
+			<NumberField
+				label={label}
+				value={String(undrafted ? 0 : p.draft[field])}
+				onChange={bindValue(handleChange, "draft", field)}
 				disabled={!godMode || undrafted}
+				{...DRAFT_SLOT}
 			/>
-		</div>
+		</FormField>
 	);
 };
 
 const DraftTeamField = ({ p, godMode, handleChange, teams }: DraftProps) => (
-	<div className="col-3 mb-3">
-		<label className="form-label" htmlFor="customize-player-draft-team">
-			{copy.customizePlayer.draftTeam}
-		</label>
-		<select
-			id="customize-player-draft-team"
-			className="form-select"
+	<FormField label={copy.customizePlayer.draftTeam}>
+		<Select
 			onChange={handleChange.bind(null, "draft", "tid")}
 			value={p.draft.tid}
 			disabled={!godMode}
 		>
 			<option value={PLAYER.UNDRAFTED}>{copy.customizePlayer.undrafted}</option>
 			<TeamOptions teams={teams} />
-		</select>
-	</div>
+		</Select>
+	</FormField>
 );
 
 export const DraftFields = (props: DraftProps) => (
-	<>
+	<FormGrid columns={4}>
 		<DraftClassField {...props} />
 		<DraftNumberField
 			{...props}
@@ -132,5 +119,5 @@ export const DraftFields = (props: DraftProps) => (
 			label={copy.customizePlayer.draftPick}
 		/>
 		<DraftTeamField {...props} />
-	</>
+	</FormGrid>
 );

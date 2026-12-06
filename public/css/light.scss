@@ -22,9 +22,6 @@ $form-select-bg-position: right 0.15rem center;
 // Default is 1.5rem, but this saves a bit of space
 $grid-gutter-width: 1rem; // Needs to decrease too, or it overflows
 
-.form-check-inline {
-	margin-right: 0.75rem !important;
-}
 .form-switch .form-check-input {
 	width: 1.75rem !important;
 	height: 1rem !important;
@@ -131,14 +128,10 @@ $flag-icon-css-path: "/img/flags";
 @import "designCatalog";
 @import "sidebar";
 @import "matchCenter";
-@import "trade-summary";
-@import "trade-offers";
-@import "trade-center";
 @import "college";
 @import "college-program";
 @import "college-scores";
 @import "staff";
-@import "roster-card";
 @import "legacy";
 
 @each $color, $value in $table-variants {
@@ -180,10 +173,6 @@ h5 {
 	.logo-spinner {
 		vertical-align: -3px;
 	}
-
-	.logo-text {
-		padding-left: 5px;
-	}
 }
 
 .god-mode,
@@ -209,45 +198,12 @@ a.god-mode.active {
 	color: lighten($primary, 30);
 }
 
-.god-mode-text {
-	padding: 0 3px;
-}
-
 .btn-god-mode {
 	@include button-variant($purple, $purple);
 }
 
 .btn-outline-god-mode {
 	@include button-variant($purple, $gray-400);
-}
-
-.alert-god-mode {
-	background-color: lighten($purple, 40) !important;
-}
-
-.play-button {
-	font-size: 1.01562rem;
-	padding: 14px !important;
-	color: #fff !important; // white in light and dark
-	height: 51px;
-}
-.play-button-success {
-	background-color: $green;
-
-	&:hover,
-	&:active,
-	&:focus {
-		background-color: shade-color($green, $btn-hover-bg-shade-amount);
-	}
-}
-.play-button-danger {
-	background-color: $red;
-
-	&:hover,
-	&:active,
-	&:focus {
-		background-color: shade-color($red, $btn-hover-bg-shade-amount);
-	}
 }
 
 .dropdown-item {
@@ -268,10 +224,6 @@ a.god-mode.active {
 		right: $dropdown-item-padding-x;
 		top: $dropdown-item-padding-y;
 	}
-}
-
-.dashboard-play-loading {
-	animation: oscillate-bg 1.5s infinite;
 }
 
 @keyframes oscillate-bg {
@@ -296,11 +248,6 @@ a.god-mode.active {
 	color: inherit;
 }
 
-.help-icon {
-	cursor: pointer;
-	font-size: 13px;
-}
-
 table {
 	white-space: nowrap;
 }
@@ -310,10 +257,6 @@ table {
 	vertical-align: middle;
 }
 
-.align-top-all td {
-	vertical-align: top;
-}
-
 .table:not(.table-bordered) {
 	border-top: $table-border-width solid $table-border-color;
 }
@@ -321,19 +264,6 @@ table {
 // .table is so this doesn't apply to a floating row while dragging
 .table tr.separator td {
 	border-bottom: 1px solid $gray-700;
-}
-
-.roster-handle {
-	max-width: 36px;
-	min-width: 36px;
-	width: 36px;
-
-	// This is necessary (I think) because the overflow of the scrollable table parent div makes the normal focus ring appear hidden, since the button is 100% width/height of td.
-	button:focus-visible {
-		outline: none;
-		box-shadow: inset 0 0 0 var(--bs-focus-ring-width)
-			var(--bs-focus-ring-color);
-	}
 }
 
 .game-log-list {
@@ -349,30 +279,9 @@ table {
 	}
 }
 
-.game-log-list tbody tr:hover td.game-log-cell,
-.messages-table tbody tr:hover td {
+.game-log-list tbody tr:hover td.game-log-cell {
 	@extend .table-active;
 	text-decoration: none;
-}
-
-@include media-breakpoint-down(sm) {
-	.mx-xs-auto {
-		margin-left: auto !important;
-		margin-right: auto !important;
-	}
-}
-
-// Make table not stretch to 100% width automatically
-.table-nonfluid {
-	max-width: 100%;
-	width: unset;
-	.table {
-		width: 1px;
-	}
-}
-
-.select-team {
-	max-width: 203px;
 }
 
 .player-picture {
@@ -386,28 +295,6 @@ table {
 	white-space: normal;
 }
 
-.team-picture {
-	display: none; // Hide by default, shown in views/roster.js
-	background-position: center center;
-	background-repeat: no-repeat;
-	background-size: contain;
-	width: 128px;
-	height: 128px;
-}
-
-.skill {
-	cursor: default;
-	font-size: 10px;
-	line-height: 18px;
-	margin-left: 4px;
-	vertical-align: 2%;
-}
-
-.skills-alone {
-	margin-left: -4px;
-	vertical-align: 2%;
-}
-
 $jersey-number-width: 15px;
 .jersey-number-name {
 	font-size: 10px;
@@ -415,11 +302,6 @@ $jersey-number-width: 15px;
 	vertical-align: 2%;
 	display: inline-block;
 	min-width: $jersey-number-width;
-}
-
-.jersey-number-popover {
-	font-size: 10px;
-	line-height: 16px;
 }
 
 .watch,
@@ -464,83 +346,6 @@ $jersey-number-width: 15px;
 	color: $orange;
 }
 
-.pt-modifier-select {
-	margin: 0;
-	padding: 0 0.25rem;
-	height: 20px;
-	padding-right: 0.1rem;
-	background-position: right 0.1em center;
-}
-
-// These colors are duplicated from Roster.js
-.pt-modifier-select {
-	option[value="1"] {
-		background-color: $gray-400;
-		color: $black;
-	}
-
-	option[value="1.5"] {
-		background-color: $blue;
-		color: $white;
-	}
-
-	option[value="1.25"] {
-		background-color: $cyan;
-		color: $white;
-	}
-
-	option[value="0.75"] {
-		background-color: $warning;
-		color: $black;
-	}
-
-	option[value="0"] {
-		background-color: $danger;
-		color: $white;
-	}
-}
-
-.bar-graph-small {
-	height: 40px;
-}
-
-.bar-graph-medium {
-	height: 60px;
-}
-
-.bar-graph-large {
-	height: 100px;
-}
-
-.bar-graph-1 {
-	background-color: $blue;
-}
-.bar-graph-2 {
-	background-color: $red;
-}
-.bar-graph-3 {
-	background-color: $green;
-}
-.bar-graph-4 {
-	background-color: $yellow;
-}
-.bar-graph-5 {
-	background-color: $indigo;
-}
-.bar-graph-6 {
-	background-color: $pink;
-}
-.bar-graph-7 {
-	background-color: $cyan;
-}
-.bar-graph-8 {
-	background-color: $orange;
-}
-
-.icon-question-sign {
-	cursor: pointer;
-}
-
 // Stupid fix for popover in h4
 .popover-body {
 	font-size: 13px;
@@ -549,12 +354,6 @@ $jersey-number-width: 15px;
 	p:last-child {
 		margin-bottom: 0;
 	}
-}
-
-.badge-injury {
-	cursor: default;
-	margin-left: 4px;
-	vertical-align: 20%;
 }
 
 #messages-table {
@@ -603,47 +402,6 @@ $jersey-number-width: 15px;
 	margin-bottom: 0;
 }
 
-// HACK so that other table classes can be overriden in teamHistory (and possibly elsewhere).
-tr.table-warning > td {
-	@extend .table-warning;
-}
-tr.table-warning:hover > td {
-	@extend .table-warning, :hover;
-}
-
-// Keep in sync with setPlayByPlayDivHeight
-.live-game-affix {
-	margin-top: 1em;
-}
-@include media-breakpoint-up(md) {
-	.live-game-affix {
-		position: sticky;
-		margin-top: 0;
-		top: var(--topbar);
-	}
-	.live-game-playbyplay {
-		overflow: auto;
-	}
-}
-.live-game-sticky {
-	position: sticky;
-	top: var(--topbar);
-
-	// Puts it over sticky column headers
-	z-index: 1;
-}
-
-// Keep in sync with trade/index.tsx
-@include media-breakpoint-up(md) {
-	.trade-affix {
-		position: sticky;
-		top: 60px;
-	}
-	.trade-items {
-		overflow: auto;
-	}
-}
-
 .multi-team-menu {
 	background-color: $white;
 	opacity: 0.9;
@@ -656,15 +414,6 @@ tr.table-warning:hover > td {
 
 .dropdown-toggle {
 	cursor: pointer;
-}
-
-.user-select-none {
-	-webkit-touch-callout: none;
-	-webkit-user-select: none;
-	-khtml-user-select: none;
-	-moz-user-select: none;
-	-ms-user-select: none;
-	user-select: none;
 }
 
 .btn-xs {
@@ -699,20 +448,11 @@ tr.table-warning:hover > td {
 }
 
 .dropdown-links .nav-item,
-#top-user-block .nav-item,
-.play-button-wrapper {
+#top-user-block .nav-item {
 	margin: -8px 0;
 	height: 51px;
 }
-.dropdown-mobile {
-	.dropdown-item {
-		padding-top: 0.75rem !important;
-		padding-bottom: 0.75rem !important;
-	}
-	.kbd {
-		display: none;
-	}
-}
+
 .dropdown-links .dropdown.show.nav-item {
 	background-color: $gray-200;
 }
@@ -788,98 +528,8 @@ tr.table-warning:hover > td {
 	min-height: 30px;
 }
 
-.table-responsive {
-	margin-bottom: 1rem;
-
-	// https://github.com/twbs/bootstrap/issues/29313#issuecomment-589969379
-	-webkit-overflow-scrolling: auto;
-
-	width: 100%;
-
-	.table {
-		margin-bottom: 0;
-	}
-}
-
-.table-accent {
-	background-color: var(--bs-table-hover-bg) !important;
-}
-
-.playoff-matchup {
-	list-style-type: none;
-	margin: 0;
-	padding: 0;
-	text-indent: 0;
-	max-width: 200px;
-
-	li {
-		height: 40px;
-		display: flex;
-		align-items: center;
-	}
-
-	li:last-child {
-		border: none;
-	}
-}
-.playoff-matchup-logo {
-	width: 40px;
-	height: 40px;
-}
-
-@media (min-width: 1600px) {
-	.d-xxl-none {
-		display: none !important;
-	}
-	.d-xxl-inline {
-		display: inline !important;
-	}
-	.col-xxl-4 {
-		flex: 0 0 33.33333%;
-		max-width: 33.33333%;
-	}
-	/*.d-xxl-inline-block {
-	display: inline-block !important; }
-  .d-xxl-block {
-	display: block !important; }
-  .d-xxl-table {
-	display: table !important; }
-  .d-xxl-table-row {
-	display: table-row !important; }
-  .d-xxl-table-cell {
-	display: table-cell !important; }
-  .d-xxl-flex {
-	display: flex !important; }
-  .d-xxl-inline-flex {
-	display: inline-flex !important; } }*/
-}
-
-.chart-legend {
-	background-color: rgba($white, 0.75);
-	position: absolute;
-	top: 42px;
-	left: 20px;
-}
-
-// Text drawn inside charts (stars, labels, axes) is not selectable, which also stops the cursor from turning into a text cursor over it
-.ts-chart-host svg text {
-	-webkit-user-select: none;
-	user-select: none;
-}
-
-// No focus outline when clicking a chart, only when reaching it with the keyboard
-.ts-chart-host svg:focus:not(:focus-visible) {
-	outline: none;
-}
-
 .cursor-pointer {
 	cursor: pointer;
-}
-.cursor-grab {
-	cursor: grab;
-}
-.cursor-grabbing {
-	cursor: grabbing;
 }
 
 .title-bar {
@@ -1010,45 +660,6 @@ $small-scrollbar-thumb-hover-color: darken($gray-500, 10%) !default;
 	}
 }
 
-.score-box-deadline {
-	height: 94px;
-}
-.score-box-deadline-small {
-	height: 54px;
-}
-
-.score-box-all-star {
-	height: 47px;
-}
-
-.score-box-score {
-	min-width: 44px;
-}
-
-.score-box-action {
-	height: 96px;
-
-	.btn {
-		border-bottom-left-radius: 0px !important;
-		border-top-left-radius: 0px !important;
-		padding-top: 0 !important;
-		padding-bottom: 0 !important;
-	}
-
-	.btn:not(:first-child) {
-		border-top: 1px solid $gray-300;
-	}
-}
-
-.score-box-left-wrapper {
-	flex-grow: 1;
-}
-@include media-breakpoint-up(sm) {
-	.score-box-left-wrapper {
-		flex-grow: 0;
-	}
-}
-
 .border-light {
 	border: 1px solid;
 	border-color: $gray-300 !important;
@@ -1063,10 +674,6 @@ $small-scrollbar-thumb-hover-color: darken($gray-500, 10%) !default;
 	color: darken($yellow, 10%) !important;
 }
 
-.badge-news {
-	font-size: inherit;
-	font-weight: inherit;
-}
 .bg-darkblue {
 	background-color: #007bff;
 }
@@ -1092,11 +699,6 @@ $small-scrollbar-thumb-hover-color: darken($gray-500, 10%) !default;
 $bg-secondary-very-subtle: $gray-100;
 .bg-secondary-very-subtle {
 	background-color: $bg-secondary-very-subtle !important;
-}
-
-.touch-action-none {
-	// This is needed for draggable handles on mobile https://docs.dndkit.com/api-documentation/sensors/pointer#touch-action
-	touch-action: none;
 }
 
 button.fast-forward {
@@ -1128,16 +730,6 @@ button.fast-forward {
 	}
 }
 
-@include media-breakpoint-up(sm) {
-	.table-separator-right {
-		border-right: 2px solid $table-border-color;
-		padding-right: 1em !important;
-	}
-	.table-separator-left {
-		padding-left: 1em !important;
-	}
-}
-
 .text-yellow {
 	color: $yellow;
 }
@@ -1155,46 +747,16 @@ button.fast-forward {
 	}
 }
 
-.ratings-overview {
-	width: 100%;
-}
-@include media-breakpoint-up(sm) {
-	.ratings-overview {
-		display: inline-block;
-		width: inherit;
-	}
-}
-.ratings-overview-title-underline {
-	background-color: var(--bs-border-color);
-}
-
 .settings-description > p:last-child {
 	margin-bottom: 0 !important;
 }
 
-.fake-list-group-item {
-	background-color: $table-striped-bg;
-	padding: 0.5rem 1rem;
-	width: 100%;
-}
 .settings-striped-bg-alt {
 	background-color: inherit;
 }
 @include media-breakpoint-up(md) {
 	.settings-striped-bg-alt {
 		background-color: $table-striped-bg;
-	}
-	.fake-list-group-item {
-		margin-bottom: 30px;
-	}
-}
-@include media-breakpoint-down(sm) {
-	.fake-list-group-item {
-		padding-right: 0;
-		padding-left: 0;
-		border-right: 0 !important;
-		border-left: 0 !important;
-		border-radius: 0 !important;
 	}
 }
 
@@ -1203,10 +765,6 @@ button.fast-forward {
 	.settings-col {
 		padding-left: 0;
 		padding-right: 0;
-	}
-	.fake-list-group-item {
-		padding-left: 15px;
-		padding-right: 15px;
 	}
 }
 
@@ -1297,12 +855,6 @@ button.fast-forward {
 	--gradient-base-success: #{derive-rgb-values-from-hex(lighten($success, 20%))};
 }
 
-@include media-breakpoint-up(sm) {
-	.play-through-injuries {
-		width: 200px;
-	}
-}
-
 .border-top-light {
 	border-top: 1px solid $table-border-color !important;
 }
@@ -1320,28 +872,11 @@ code {
 	transition: none !important;
 }
 
-hr.my-hr {
-	background-color: $black;
-	opacity: 0.1;
-}
-
 // Add !important to bg color so they can be used in table on achievements page
 @each $state, $value in $theme-colors {
 	$list-group-variant-bg: shift-color($value, $list-group-item-bg-scale);
 	.list-group-item-#{$state} {
 		background-color: $list-group-variant-bg !important;
-	}
-}
-
-.default-settings-select {
-	max-width: 400px;
-
-	.dark-select__placeholder {
-		color: $black;
-	}
-
-	.dark-select__group-heading {
-		font-size: 90%;
 	}
 }
 
@@ -1468,21 +1003,6 @@ table.sticky-iv {
 		top: 0;
 		z-index: 12;
 	}
-
-	tr.table-warning,
-	tr.table-primary,
-	tr.table-secondary,
-	tr.table-success,
-	tr.table-danger,
-	tr.table-warning,
-	tr.table-info,
-	tr.table-light,
-	tr.table-dark {
-		td,
-		td.sorting_highlight {
-			background-color: inherit !important;
-		}
-	}
 }
 
 // Table cell containing a .stretched-link. :where() keeps the specificity low, so sticky columns still get position: sticky, which also contains the stretched link.
@@ -1490,38 +1010,8 @@ table.sticky-iv {
 	position: relative;
 }
 
-.standings-name {
-	min-width: 100px;
-}
-
-@include media-breakpoint-up(sm) {
-	.standings-name {
-		// Wide enough that Philadelphia Cheesesteaks still fits after clinching playoffs
-		min-width: 228px;
-	}
-}
-
-.baseball-base {
-	width: 20px;
-	height: 20px;
-	transform: rotate(45deg);
-}
-
-// Without this, text-body-secondary doesn't apply to striped rows. That's used for hasTot
-.table-striped > tbody > tr:nth-of-type(odd) > * {
-	color: inherit;
-}
-
 .highlight-leader {
 	font-weight: bold;
-}
-
-.row-gap-0 {
-	row-gap: 0 !important;
-}
-
-.row-gap-3 {
-	row-gap: 1rem !important;
 }
 
 // Without these, then applying this to a table row (like for TOT stat rows) does not override the color from the striped table class. th is so it works in header/footer too
@@ -1532,51 +1022,14 @@ tr.text-body-secondary {
 	}
 }
 
-.compare-players-heading {
-	font-size: 0.75rem;
-	text-transform: uppercase;
-	padding: 4px;
-	cursor: pointer;
-
-	display: block;
-	width: 100%;
-	background: none;
-	border: 0;
-	font-weight: 500;
-	color: $black;
-
-	&:hover {
-		text-decoration: none;
-	}
-}
-
 // https://github.com/uiwjs/react-color?tab=readme-ov-file#support-darknight-theme
 .w-color-editable-input {
 	--editable-input-color: #000 !important;
 	--editable-input-label-color: #555 !important;
 }
 
-@include media-breakpoint-down(md) {
-	.filter-wrapper {
-		flex-direction: column !important;
-	}
-}
-
 .bg-secondary {
 	color: $white !important;
-}
-
-.trading-block-buttons {
-	text-align: center;
-}
-@include media-breakpoint-up(md) {
-	.trading-block-draft-picks-wrapper {
-		padding-top: 35px;
-	}
-
-	.trading-block-buttons {
-		text-align: unset;
-	}
 }
 
 .link-secondary {
@@ -1587,27 +1040,6 @@ tr.text-body-secondary {
 	&:focus {
 		color: $body-secondary-color !important;
 		text-decoration-color: inherit !important;
-	}
-}
-
-@include media-breakpoint-down(md) {
-	.live-game-score-wrapper {
-		background-color: $white !important;
-	}
-	.live-game-score-actual {
-		width: 100%;
-	}
-
-	.live-game-score-actual-stuck {
-		background-color: $white;
-	}
-}
-
-@include media-breakpoint-up(md) {
-	.live-game-score-actual-stuck {
-		background-color: $bg-secondary-very-subtle;
-		border: $border-width $border-style $border-color;
-		border-top: 0;
 	}
 }
 

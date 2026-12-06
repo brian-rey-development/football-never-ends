@@ -24,6 +24,7 @@ export type ChangeLike =
 	| {
 			target: {
 				value: unknown;
+				checked?: boolean;
 			};
 	  };
 

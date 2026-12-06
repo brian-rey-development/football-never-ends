@@ -1,8 +1,12 @@
 import type { ChangeEvent } from "react";
+import { FormField, Select, Stack, TextField, TextLink } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { richInline } from "../../util/richText.tsx";
+import { bindValue } from "./bindValue.ts";
 import { Face } from "./Face.tsx";
 import type { SectionProps } from "./formState.ts";
+
+const NO_PLACEHOLDER = "";
 
 type AppearanceProps = SectionProps & {
 	appearanceOption: string;
@@ -11,48 +15,33 @@ type AppearanceProps = SectionProps & {
 };
 
 const ImageUrlInput = ({ p, handleChange }: SectionProps) => (
-	<div className="my-3">
-		<label className="form-label" htmlFor="customize-player-img-url">
-			{copy.customizePlayer.imageUrl}
-		</label>
-		<input
-			id="customize-player-img-url"
-			type="text"
-			className="form-control"
-			onChange={handleChange.bind(null, "root", "imgURL")}
+	<FormField
+		label={copy.customizePlayer.imageUrl}
+		hint={richInline(copy.customizePlayer.imageHint, {
+			link: (
+				<TextLink href="http://imgur.com/" target="_blank">
+					{copy.customizePlayer.imgurLink}
+				</TextLink>
+			),
+		})}
+	>
+		<TextField
+			label={copy.customizePlayer.imageUrl}
+			placeholder={NO_PLACEHOLDER}
 			value={p.imgURL}
+			onChange={bindValue(handleChange, "root", "imgURL")}
 		/>
-		<span className="text-body-secondary">
-			{richInline(copy.customizePlayer.imageHint, {
-				link: (
-					<a href="http://imgur.com/" target="_blank">
-						{copy.customizePlayer.imgurLink}
-					</a>
-				),
-			})}
-		</span>
-	</div>
+	</FormField>
 );
 
 export const AppearanceSection = (props: AppearanceProps) => (
-	<>
-		<h2>{copy.customizePlayer.appearance}</h2>
-
-		<div>
-			<label className="form-label" htmlFor="customize-player-appearance">
-				{copy.customizePlayer.appearanceHint}
-			</label>
-			<select
-				id="customize-player-appearance"
-				className="form-select"
-				onChange={props.onChangeOption}
-				style={{ maxWidth: "150px" }}
-				value={props.appearanceOption}
-			>
+	<Stack>
+		<FormField label={copy.customizePlayer.appearanceSource}>
+			<Select onChange={props.onChangeOption} value={props.appearanceOption}>
 				<option value="Cartoon Face">{copy.customizePlayer.cartoonFace}</option>
 				<option value="Image URL">{copy.customizePlayer.imageUrl}</option>
-			</select>
-		</div>
+			</Select>
+		</FormField>
 
 		{props.appearanceOption === "Cartoon Face" ? (
 			<Face
@@ -65,5 +54,5 @@ export const AppearanceSection = (props: AppearanceProps) => (
 		) : (
 			<ImageUrlInput {...props} />
 		)}
-	</>
+	</Stack>
 );

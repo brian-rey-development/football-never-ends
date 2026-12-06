@@ -1,33 +1,37 @@
+import {
+	Cluster,
+	FormField,
+	FieldGroup,
+	FormGrid,
+	NumberField,
+	Select,
+	TextField,
+} from "@fne/ui";
 import { PLAYER } from "../../../common/constants.ts";
-import { HelpPopover } from "../../components/HelpPopover.tsx";
 import { copy } from "../../copy.ts";
 import { toWorker } from "../../util/toWorker.ts";
+import { bindValue } from "./bindValue.ts";
 import type { SectionProps } from "./formState.ts";
+import { AGE, HEIGHT_INCHES, WEIGHT_POUNDS } from "./limits.ts";
 import { RandomButton } from "./RandomButton.tsx";
 import { TeamOptions } from "./TeamOptions.tsx";
 
 type Team = { tid: number; text: string };
 
 const NameField = ({ p, handleChange, updateP }: SectionProps) => (
-	<div className="col-sm-6 mb-3">
-		<label className="form-label" htmlFor="customize-player-name">
-			{copy.customizePlayer.name}
-		</label>
-		<div className="input-group">
-			<input
-				id="customize-player-name"
-				type="text"
-				className="form-control"
-				aria-label={copy.customizePlayer.firstName}
-				onChange={handleChange.bind(null, "root", "firstName")}
+	<FieldGroup label={copy.customizePlayer.name}>
+		<Cluster>
+			<TextField
+				label={copy.customizePlayer.firstName}
+				placeholder={copy.customizePlayer.firstName}
 				value={p.firstName}
+				onChange={bindValue(handleChange, "root", "firstName")}
 			/>
-			<input
-				type="text"
-				className="form-control"
-				aria-label={copy.customizePlayer.lastName}
-				onChange={handleChange.bind(null, "root", "lastName")}
+			<TextField
+				label={copy.customizePlayer.lastName}
+				placeholder={copy.customizePlayer.lastName}
 				value={p.lastName}
+				onChange={bindValue(handleChange, "root", "lastName")}
 			/>
 			<RandomButton
 				onRandom={async () => {
@@ -39,24 +43,8 @@ const NameField = ({ p, handleChange, updateP }: SectionProps) => (
 					updateP((prev) => ({ ...prev, firstName, lastName }));
 				}}
 			/>
-		</div>
-	</div>
-);
-
-const AgeField = ({ p, godMode, handleChange }: SectionProps) => (
-	<div className="col-3 mb-3">
-		<label className="form-label" htmlFor="customize-player-age">
-			{copy.terms.age.label}
-		</label>
-		<input
-			id="customize-player-age"
-			type="text"
-			className="form-control"
-			onChange={handleChange.bind(null, "root", "age")}
-			value={p.age}
-			disabled={!godMode}
-		/>
-	</div>
+		</Cluster>
+	</FieldGroup>
 );
 
 const TeamField = ({
@@ -65,13 +53,8 @@ const TeamField = ({
 	handleChange,
 	teams,
 }: SectionProps & { teams: Team[] }) => (
-	<div className="col-3 mb-3">
-		<label className="form-label" htmlFor="customize-player-team">
-			{copy.terms.team.label}
-		</label>
-		<select
-			id="customize-player-team"
-			className="form-select"
+	<FormField label={copy.terms.team.label}>
+		<Select
 			onChange={handleChange.bind(null, "root", "tid")}
 			value={p.tid}
 			disabled={!godMode}
@@ -84,52 +67,52 @@ const TeamField = ({
 				{copy.customizePlayer.freeAgent}
 			</option>
 			<TeamOptions teams={teams} />
-		</select>
-	</div>
+		</Select>
+	</FormField>
 );
 
-const HeightField = ({ p, handleChange }: SectionProps) => (
-	<div className="col-3 mb-3">
-		<label className="form-label" htmlFor="customize-player-height">
-			{copy.customizePlayer.height}{" "}
-			<HelpPopover title={copy.customizePlayer.heightTitle}>
-				{copy.customizePlayer.heightHelp}
-			</HelpPopover>
-		</label>
-		<input
-			type="text"
-			className="form-control"
-			id="customize-player-height"
-			onChange={handleChange.bind(null, "root", "hgt")}
-			value={p.hgt}
-		/>
-	</div>
-);
-
-const WeightField = ({ p, handleChange }: SectionProps) => (
-	<div className="col-3 mb-3">
-		<label className="form-label" htmlFor="customize-player-weight">
-			{copy.customizePlayer.weight}{" "}
-			<HelpPopover title={copy.customizePlayer.weight}>
-				{copy.customizePlayer.weightHelp}
-			</HelpPopover>
-		</label>
-		<input
-			type="text"
-			className="form-control"
-			id="customize-player-weight"
-			onChange={handleChange.bind(null, "root", "weight")}
-			value={p.weight}
-		/>
-	</div>
+const BodyFields = ({ p, godMode, handleChange }: SectionProps) => (
+	<FormGrid columns={3}>
+		<FormField label={copy.terms.age.label}>
+			<NumberField
+				label={copy.terms.age.label}
+				value={String(p.age)}
+				onChange={bindValue(handleChange, "root", "age")}
+				disabled={!godMode}
+				{...AGE}
+			/>
+		</FormField>
+		<FormField
+			label={copy.customizePlayer.height}
+			tip={copy.customizePlayer.heightTip}
+		>
+			<NumberField
+				label={copy.customizePlayer.height}
+				value={String(p.hgt)}
+				onChange={bindValue(handleChange, "root", "hgt")}
+				{...HEIGHT_INCHES}
+			/>
+		</FormField>
+		<FormField
+			label={copy.customizePlayer.weight}
+			tip={copy.customizePlayer.weightTip}
+		>
+			<NumberField
+				label={copy.customizePlayer.weight}
+				value={String(p.weight)}
+				onChange={bindValue(handleChange, "root", "weight")}
+				{...WEIGHT_POUNDS}
+			/>
+		</FormField>
+	</FormGrid>
 );
 
 export const NameFields = (props: SectionProps & { teams: Team[] }) => (
 	<>
-		<NameField {...props} />
-		<AgeField {...props} />
-		<TeamField {...props} />
-		<HeightField {...props} />
-		<WeightField {...props} />
+		<FormGrid columns={2}>
+			<NameField {...props} />
+			<TeamField {...props} />
+		</FormGrid>
+		<BodyFields {...props} />
 	</>
 );

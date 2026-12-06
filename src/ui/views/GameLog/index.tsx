@@ -1,25 +1,25 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { navigateLeague } from "../../util/links.ts";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
 	ButtonLink,
 	Cluster,
 	Table,
 	EmptyState,
-	EntityHeader,
 	Grid,
 	GridColumn,
 	Icon,
 	Page,
+	PageHeader,
 	Panel,
 	ScoreboardRow,
 	Scoreboard,
 	Tabs,
+	Text,
 	type Column,
 } from "@fne/ui";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import { TeamSelect } from "../../components/TeamSelect.tsx";
-import { matchAccentVars } from "@fne/ui";
+import { MatchScope } from "../../components/MatchScope.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import { BoxScore } from "../LiveGame/BoxScore.tsx";
@@ -37,9 +37,9 @@ import {
 } from "./model.ts";
 import { Overview } from "./Overview.tsx";
 import { QuarterLines } from "./QuarterLines.tsx";
-import { copy, fill } from "../../copy.ts";
+import { copy } from "../../copy.ts";
 
-const RESULT_CLASS = { W: "ds-win", L: "ds-loss", T: "ds-muted" } as const;
+const RESULT_TONE = { W: "win", L: "loss", T: "muted" } as const;
 
 const teamPart = (view: LogView) =>
 	view.team === "special" ? view.team : helpers.getTeamUrlPart(view.team);
@@ -65,9 +65,7 @@ const gameColumns = (view: LogView): Column<LogRow>[] => [
 	{
 		key: "result",
 		label: copy.terms.result.label,
-		cell: (row) => (
-			<span className={RESULT_CLASS[row.result]}>{row.result}</span>
-		),
+		cell: (row) => <Text tone={RESULT_TONE[row.result]}>{row.result}</Text>,
 	},
 	{ key: "score", label: copy.gameLog.columns.score, cell: (row) => row.score },
 ];
@@ -171,12 +169,9 @@ const FULL = 12;
 // The tabs take the full row so the report and the games list start on the same line below them. The box score takes the whole width, because two team tables side by side do not fit beside the list
 const GameReport = ({ view, game }: { view: LogView; game: SavedGame }) => {
 	const [section, setSection] = useState<Section>("overview");
-	const style = useMemo(
-		() => matchAccentVars([game.teams[0].colors, game.teams[1].colors]),
-		[game.teams],
-	);
+	const colors = [game.teams[0].colors, game.teams[1].colors] as const;
 	return (
-		<div className="mc mc-embedded" style={style}>
+		<MatchScope colors={colors}>
 			<Grid>
 				<GridColumn span={12}>
 					<Board view={view} game={game} />
@@ -198,7 +193,7 @@ const GameReport = ({ view, game }: { view: LogView; game: SavedGame }) => {
 					games={scoreGames({ ...view.extras, season: view.season })}
 				/>
 			) : null}
-		</div>
+		</MatchScope>
 	);
 };
 
@@ -232,28 +227,11 @@ const GameBody = ({ view }: { view: LogView }) => {
 
 // One team's season game by game, with the selected game's overview and box score beside the list
 const GameLog = (view: LogView) => {
-	useTitleBar({
-		title: copy.gameLog.title,
-		hideBar: true,
-		dropdown: {
-			fields: [
-				{
-					key: "team",
-					options: { type: "teams" },
-					value: view.team,
-				},
-				{ key: "season", options: { type: "seasons" }, value: view.season },
-			],
-			view: "gameLog",
-			params: { gid: view.boxScore.gid },
-		},
-	});
 	const { season: currentSeason } = useLocal(["season"]);
 	const tid = view.team === "special" ? undefined : view.team;
 	return (
 		<Page>
-			<EntityHeader
-				context={fill(copy.gameLog.context, { season: view.season })}
+			<PageHeader
 				title={copy.gameLog.pageTitle}
 				actions={
 					<>

@@ -10,7 +10,6 @@ import {
 	type StatItem,
 } from "@fne/ui";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy, fill } from "../../copy.ts";
 import { navigateLeague } from "../../util/links.ts";
 import { DraftTabs } from "../Draft/DraftTabs.tsx";
@@ -51,10 +50,6 @@ const DraftHistory = ({
 	draftSeasons,
 	starterOvrs,
 }: View<"draftHistory">) => {
-	useTitleBar({
-		title: fill(copy.draft.seasonDraft, { season }),
-		hideBar: true,
-	});
 	const players = football ?? [];
 	return (
 		<Page>

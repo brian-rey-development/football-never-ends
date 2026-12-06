@@ -10,7 +10,7 @@ import {
 	FormButtons,
 	ReloadSettingsBefore,
 } from "./common.tsx";
-import { Dialog } from "@fne/ui";
+import { Button, Dialog, FormField, Select, Stack } from "@fne/ui";
 
 // Team tids never change here
 const reducer = makeReducer(false);
@@ -65,33 +65,27 @@ const MoveTeamModal = ({
 				team: `${t?.region ?? ""} ${t?.name ?? ""}`,
 			})}
 			footer={
-				<>
-					<button className="btn btn-secondary" type="button" onClick={onHide}>
-						{copy.scheduledEvents.confsDivs.close}
-					</button>
-				</>
+				<Button onClick={onHide}>{copy.scheduledEvents.confsDivs.close}</Button>
 			}
 		>
-			<label className="form-label" htmlFor="scheduled-event-move-team">
-				{copy.scheduledEvents.confsDivs.division}
-			</label>
-			<select
-				id="scheduled-event-move-team"
-				className="form-select"
-				value={t?.did}
-				onChange={(event) => {
-					onMove(Number.parseInt(event.target.value));
-				}}
-			>
-				{divs.map((div) => {
-					const conf = confs.find((conf) => conf.cid === div.cid);
-					return (
-						<option key={div.did} value={div.did}>
-							{conf ? `${div.name} (${conf.name})` : div.name}
-						</option>
-					);
-				})}
-			</select>
+			<FormField label={copy.scheduledEvents.confsDivs.division}>
+				<Select
+					aria-label={copy.scheduledEvents.confsDivs.division}
+					value={t?.did}
+					onChange={(event) => {
+						onMove(Number.parseInt(event.target.value));
+					}}
+				>
+					{divs.map((div) => {
+						const conf = confs.find((conf) => conf.cid === div.cid);
+						return (
+							<option key={div.did} value={div.did}>
+								{conf ? `${div.name} (${conf.name})` : div.name}
+							</option>
+						);
+					})}
+				</Select>
+			</FormField>
 		</Dialog>
 	);
 };
@@ -216,7 +210,7 @@ const EditConfsDivs = ({
 	};
 
 	return (
-		<>
+		<Stack>
 			{beforeChanged ? (
 				<ReloadSettingsBefore
 					onReload={() => {
@@ -278,7 +272,7 @@ const EditConfsDivs = ({
 				}}
 				t={movingTeam}
 			/>
-		</>
+		</Stack>
 	);
 };
 

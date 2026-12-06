@@ -1,10 +1,11 @@
 import type { View } from "@fne/contract";
-import { Icon, StateMark, Tag, Text, type Column } from "@fne/ui";
+import { Icon, Tag, Text, type Column } from "@fne/ui";
 import { PHASE, PLAYER } from "../../../common/constants.ts";
 import { formatKnownRating } from "../../../common/ratingRange.ts";
 import type { Phase } from "../../../common/types/phase.ts";
 import { PlayerCell } from "../../components/Cells.tsx";
 import { TeamAbbrevLink } from "../../components/TeamAbbrevLink.tsx";
+import { WatchBlock } from "../../components/WatchBlock.tsx";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { deleteColumn, noteColumn } from "./noteColumns.tsx";
@@ -28,22 +29,23 @@ const posOf = (row: PlayerNote) =>
 
 const PlayerMarks = ({ row }: { row: PlayerNote }) => {
 	const injury = row.kind === "pro" ? row.p.injury : undefined;
-	return (
+	return injury && injury.gamesRemaining > 0 ? (
 		<>
-			{row.p.watch > 0 ? (
-				<StateMark icon="starFilled" label={copy.market.marks.watching} />
-			) : null}
-			{injury && injury.gamesRemaining > 0 ? (
-				<>
-					{" "}
-					<Tag tone="alert">
-						<Icon name="injury" />
-						{fill(copy.market.marks.out, { games: injury.gamesRemaining })}
-					</Tag>
-				</>
-			) : null}
+			{" "}
+			<Tag tone="alert">
+				<Icon name="injury" />
+				{fill(copy.market.marks.out, { games: injury.gamesRemaining })}
+			</Tag>
 		</>
-	);
+	) : null;
+};
+
+// The flag toggles the player on and off the watch list, and cycles its colors when there are several
+const watchColumn: Column<PlayerNote> = {
+	key: "watch",
+	label: copy.watchBlock.watch,
+	cell: (row) => <WatchBlock pid={row.p.pid} defaultWatch={row.p.watch} />,
+	sortValue: (row) => row.p.watch,
 };
 
 const identityColumn: Column<PlayerNote> = {
@@ -170,6 +172,7 @@ const noteInfoOf = (row: PlayerNote) =>
 	({ type: "player", pid: row.p.pid }) as const;
 
 export const playerColumns = (context: Context): Column<PlayerNote>[] => [
+	watchColumn,
 	identityColumn,
 	ageColumn,
 	teamColumn,

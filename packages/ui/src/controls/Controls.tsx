@@ -12,12 +12,13 @@ import {
 } from "react";
 import { Icon, type IconName } from "../text/Icon.tsx";
 
-export type ButtonVariant = "primary" | "secondary" | "quiet";
+export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger";
 
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
 	primary: "ds-btn-primary",
 	secondary: "ds-btn-secondary",
 	quiet: "ds-btn-quiet",
+	danger: "ds-btn-danger",
 };
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -170,11 +171,21 @@ type TextFieldProps = {
 	disabled?: boolean;
 	title?: string;
 	inputMode?: InputHTMLAttributes<HTMLInputElement>["inputMode"];
+	// A least width in characters, for a field in a table cell where nothing else gives it room
+	width?: number;
 };
 
+const minWidthStyle = (width: number | undefined) =>
+	width ? { minWidth: `${width}ch` } : undefined;
+
 // One line of free text, sized to fill its row
-export const TextField = ({ onChange, label, ...rest }: TextFieldProps) => (
-	<span className="ds-field ds-field-text">
+export const TextField = ({
+	onChange,
+	label,
+	width,
+	...rest
+}: TextFieldProps) => (
+	<span className="ds-field ds-field-text" style={minWidthStyle(width)}>
 		<input
 			type="text"
 			aria-label={label}

@@ -39,19 +39,3 @@ export const RatingCell = (rating: Rating) => (
 
 export const ratingSortValue = ({ rating, change = 0 }: Rating) =>
 	rating === undefined ? undefined : rating + (change + 500) / 1000;
-
-export const wrappedRatingWithChange = (
-	rating: number | undefined,
-	change: number | undefined = 0,
-	range?: readonly [number, number],
-) => {
-	const shown = shownRating({ rating, range });
-	const formatted = `${shown} ${change !== 0 ? `(${change > 0 ? "+" : ""}${change})` : ""}`;
-
-	return {
-		value: <RatingCell rating={rating} change={change} range={range} />,
-		exportValue: shown,
-		sortValue: ratingSortValue({ rating, change }),
-		searchValue: formatted,
-	};
-};

@@ -1,11 +1,5 @@
 import { copy, fill } from "../../copy.ts";
-import {
-	useCallback,
-	useEffect,
-	useEffectEvent,
-	useState,
-	type ComponentProps,
-} from "react";
+import { useCallback, useEffect, useEffectEvent, useState } from "react";
 import { applyRealTeamInfos } from "./applyRealTeamInfos.ts";
 import {
 	DEFAULT_JERSEY,
@@ -21,10 +15,7 @@ import type { View } from "@fne/contract";
 import { helpers } from "../../util/helpers.ts";
 import { showNotification } from "../../util/showNotification.ts";
 import { toWorker } from "../../util/toWorker.ts";
-import {
-	corruptedLeagueMessage,
-	type ExhibitionLeagueWithSeasons,
-} from "../Exhibition/types.ts";
+import type { ExhibitionLeagueWithSeasons } from "../Exhibition/types.ts";
 import TeamForm, { getNumTeamsByDid } from "../ManageTeams/TeamForm.tsx";
 import type { AddEditTeamInfo } from "./CustomizeTeams/addEditTeamInfo.ts";
 import type { NewLeagueTeamWithoutRank } from "../../../common/newLeagueTypes.ts";
@@ -44,20 +35,6 @@ import {
 	Stack,
 	Text,
 } from "@fne/ui";
-
-const NO_COLUMN_CLASSES: ComponentProps<typeof TeamForm>["classNamesCol"] = [
-	"",
-	"",
-	"",
-	"",
-	"",
-	"",
-	"",
-	"",
-	"",
-	"",
-	"",
-];
 
 export const getGodModeWarnings = ({
 	is,
@@ -362,7 +339,7 @@ const SelectTeam = ({
 								if (!league) {
 									showNotification({
 										type: "error",
-										text: corruptedLeagueMessage,
+										text: copy.exhibition.corruptedLeague,
 									});
 									return;
 								}
@@ -689,7 +666,6 @@ const UpsertTeamModal = ({
 					>
 						<FormGrid columns={2}>
 							<TeamForm
-								classNamesCol={NO_COLUMN_CLASSES}
 								confs={confs}
 								divs={divs}
 								handleInputChange={(field, event) => {

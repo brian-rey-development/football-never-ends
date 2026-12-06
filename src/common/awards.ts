@@ -7,8 +7,7 @@ import type {
 } from "./types/awards.ts";
 import type { PlayerStatAttr } from "./types/playerFormat.ts";
 
-export const formatTeamNumber = (rank: number) =>
-	`${helpers.ordinal(rank)} Team`;
+const formatTeamNumber = (rank: number) => `${helpers.ordinal(rank)} Team`;
 
 export const formatPlayerAwardName = (
 	// This is like PlayerAward but with only the required field specified so it can be used elsewhere easily

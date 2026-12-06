@@ -1,5 +1,3 @@
-import { dropdownOptions } from "../../hooks/useDropdownOptions.tsx";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy, fill } from "../../copy.ts";
 import { navigateLeague } from "../../util/links.ts";
 import { getCols } from "../../util/getCols.ts";
@@ -143,30 +141,6 @@ const scopeText = (
 
 // One stat family across the league's history, for the average team or one franchise
 const LeagueStats = (view: LeagueStatsView) => {
-	useTitleBar({
-		title: copy.leagueStats.title,
-		dropdown: {
-			fields: [
-				{
-					key: "team",
-					options: { type: "teams", all: true },
-					value: view.team,
-				},
-				{
-					key: "teamOpponent",
-					options: dropdownOptions.teamAdvanced,
-					value: view.teamOpponent,
-				},
-				{
-					key: "playoffs",
-					options: dropdownOptions.playoffs,
-					value: view.playoffs,
-				},
-			],
-			view: "leagueStats",
-		},
-		hideBar: true,
-	});
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	const category = categoryOf(view.teamOpponent);
 	const side = sideOf(view.teamOpponent);

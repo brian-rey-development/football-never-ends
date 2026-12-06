@@ -3,17 +3,17 @@ import { pct } from "@fne/kernel";
 import type { TradePlayer } from "@fne/football";
 import {
 	Button,
-	ButtonLink,
 	Icon,
+	IconButton,
+	Menu,
 	Meter,
-	Pairs,
 	SectionHeading,
-	SheetCard,
-	SheetCardActions,
-	SheetCardHead,
+	SheetHead,
 	SideSheet,
+	Stack,
 	StatGrid,
 	TeamMark,
+	type DetailPair,
 	type MarkTeam,
 	type StatItem,
 	Text,
@@ -56,11 +56,23 @@ const injuryText = (p: TradePlayer) =>
 			)
 		: undefined;
 
+const factsOf = (p: TradePlayer): DetailPair[] => [
+	{ label: copy.terms.position.label, value: p.pos },
+	{ label: copy.terms.age.label, value: p.age },
+];
+
+const InjuryNotice = ({ text }: { text: string }) => (
+	<Text tone="loss">
+		<Icon name="injury" />
+		{text}
+	</Text>
+);
+
 const Head = ({ p, team }: { p: TradePlayer; team: SheetTeam }) => {
 	const injury = injuryText(p);
 	return (
-		<SheetCardHead
-			face={
+		<SheetHead
+			media={
 				<Avatar
 					kind="player"
 					imgURL={p.imgURL}
@@ -69,31 +81,18 @@ const Head = ({ p, team }: { p: TradePlayer; team: SheetTeam }) => {
 					number={p.jerseyNumber}
 				/>
 			}
-			title={<a href={helpers.leagueUrl(["player", p.pid])}>{p.name}</a>}
-			sub={
+			context={
 				<>
 					<TeamMark team={team.mark} size="sm" />
 					{team.name}
 				</>
 			}
-			alert={
-				injury ? (
-					<>
-						<Icon name="injury" />
-						{injury}
-					</>
-				) : undefined
-			}
+			title={<a href={helpers.leagueUrl(["player", p.pid])}>{p.name}</a>}
+			facts={factsOf(p)}
+			notice={injury ? <InjuryNotice text={injury} /> : undefined}
 		/>
 	);
 };
-
-const identity = (p: TradePlayer) => [
-	[
-		{ label: copy.terms.position.label, value: p.pos },
-		{ label: copy.terms.age.label, value: p.age },
-	],
-];
 
 const roles = (p: TradePlayer, starterOvr: number | undefined): StatItem[] => [
 	{
@@ -151,47 +150,44 @@ const Season = ({ p }: { p: TradePlayer }) => (
 	</>
 );
 
-const Actions = ({
+// The bar holds adding or removing the player, the one action of the sheet, and keeping him out of counter offers, a toggle. Comparing him sits in the menu
+const BarActions = ({
 	p,
 	toggle,
 	season,
-}: Pick<SheetProps, "toggle" | "season"> & { p: TradePlayer }) => {
-	const compare = compareItem(p, season);
-	return (
-		<SheetCardActions>
-			<Button
-				variant={p.included ? "secondary" : "primary"}
-				disabled={p.untradable !== undefined}
-				title={p.untradable}
-				onClick={() => toggle("pids", p.pid)}
-			>
-				<Icon name={p.included ? "close" : "plus"} />
-				{p.included ? S.remove : S.add}
-			</Button>
-			<Button
-				variant="quiet"
-				onClick={() => toggle("pidsExcluded", p.pid)}
-				title={copy.trade.assets.excludeTip}
-			>
-				<Icon name="lock" />
-				{p.excluded
+}: Pick<SheetProps, "toggle" | "season"> & { p: TradePlayer }) => (
+	<>
+		<Button
+			variant={p.included ? "secondary" : "primary"}
+			disabled={p.untradable !== undefined}
+			title={p.untradable}
+			onClick={() => toggle("pids", p.pid)}
+		>
+			<Icon name={p.included ? "close" : "plus"} />
+			{p.included ? S.remove : S.add}
+		</Button>
+		<IconButton
+			icon="lock"
+			pressed={p.excluded}
+			label={
+				p.excluded
 					? copy.trade.assets.allowInCounters
-					: copy.trade.assets.keepOutOfCounters}
-			</Button>
-			<ButtonLink variant="quiet" href={compare.href}>
-				<Icon name="compare" />
-				{compare.label}
-			</ButtonLink>
-		</SheetCardActions>
-	);
-};
+					: copy.trade.assets.keepOutOfCounters
+			}
+			onClick={() => toggle("pidsExcluded", p.pid)}
+		/>
+		<Menu
+			label={fill(copy.players.shared.actionsFor, { name: p.name })}
+			items={[compareItem(p, season)]}
+		/>
+	</>
+);
 
 const Card = (props: SheetProps & { player: TradePlayer }) => {
 	const p = props.player;
 	return (
-		<SheetCard>
+		<Stack gap="md">
 			<Head p={p} team={props.team} />
-			<Pairs rows={identity(p)} />
 			{p.untradable ? (
 				<Text tone="loss" as="p">
 					{p.untradable}
@@ -205,8 +201,7 @@ const Card = (props: SheetProps & { player: TradePlayer }) => {
 				size="sm"
 				columns={2}
 			/>
-			<Actions p={p} toggle={props.toggle} season={props.season} />
-		</SheetCard>
+		</Stack>
 	);
 };
 
@@ -216,6 +211,15 @@ export const TradeSheet = (props: SheetProps) => (
 		open={props.player !== undefined}
 		onClose={props.onClose}
 		label={props.player?.name ?? copy.terms.player.label}
+		actions={
+			props.player ? (
+				<BarActions
+					p={props.player}
+					toggle={props.toggle}
+					season={props.season}
+				/>
+			) : undefined
+		}
 	>
 		{props.player ? <Card {...props} player={props.player} /> : null}
 	</SideSheet>

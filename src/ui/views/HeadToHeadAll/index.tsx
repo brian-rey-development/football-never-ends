@@ -1,6 +1,4 @@
 import { pct } from "@fne/kernel";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
-import { dropdownOptions } from "../../hooks/useDropdownOptions.tsx";
 import { copy, fill } from "../../copy.ts";
 import { navigateLeague } from "../../util/links.ts";
 import { useState } from "react";
@@ -76,25 +74,6 @@ const colsOf = (teams: MatrixTeam[]) =>
 
 // Every team's record against every other, read across a row
 const HeadToHeadAll = (view: MatrixView) => {
-	useTitleBar({
-		title: copy.headToHeadAll.title,
-		dropdown: {
-			fields: [
-				{
-					key: "season",
-					options: { type: "seasons", all: true },
-					value: view.season,
-				},
-				{
-					key: "type",
-					options: dropdownOptions.playoffsCombined,
-					value: view.type,
-				},
-			],
-			view: "headToHeadAll",
-		},
-		hideBar: true,
-	});
 	const { userTid } = useLocal(["userTid"]);
 	const [showInactive, setShowInactive] = useState(false);
 	const hasInactive =

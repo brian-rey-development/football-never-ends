@@ -5,7 +5,7 @@ const IMPORT_BUTTON_STYLE: CSSProperties = {
 	position: "relative",
 	overflow: "hidden",
 };
-export const IMPORT_FILE_STYLE: CSSProperties = {
+const IMPORT_FILE_STYLE: CSSProperties = {
 	position: "absolute",
 	top: 0,
 	right: 0,

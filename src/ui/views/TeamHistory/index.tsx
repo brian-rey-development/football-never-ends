@@ -7,7 +7,6 @@ import {
 	Button,
 	Table,
 	Divider,
-	EmptyState,
 	EntityHeader,
 	Grid,
 	KeyValues,
@@ -27,12 +26,13 @@ import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import { markOfInfo } from "../../util/teamMark.ts";
 import { retireJersey } from "./Players.tsx";
-import RetiredJerseyNumbers from "./RetiredJerseyNumbers.tsx";
+import { RetiredNumbers } from "./RetiredNumbers.tsx";
 import {
 	careerStat,
 	franchiseDetails,
 	franchiseStats,
 	isTitle,
+	retiredRows,
 	seasonsFor,
 	statusOf,
 	summaryItems,
@@ -44,7 +44,6 @@ import {
 	type TeamHistoryView,
 } from "./model.ts";
 import { WinChart } from "./WinChart.tsx";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 
 const PLAYER_PAGE = 50;
 const SEASON_PAGE = 25;
@@ -241,14 +240,6 @@ const FranchisePanel = ({
 
 // A franchise's whole story on one page: totals, every season, the players who made it and the numbers it retired
 const TeamHistory = (view: TeamHistoryView) => {
-	useTitleBar({
-		title: copy.teamHistory.pageTitle,
-		hideBar: true,
-		dropdown: {
-			fields: [{ key: "team", options: { type: "teams" }, value: view.tid }],
-			view: "teamHistory",
-		},
-	});
 	const { teamInfoCache, godMode, season, userTid } = useLocal([
 		"teamInfoCache",
 		"godMode",
@@ -310,21 +301,13 @@ const TeamHistory = (view: TeamHistoryView) => {
 					players={players as FranchisePlayer[]}
 					meta={copy.teamHistory.careerTotalsMeta}
 				/>
-				<Panel title={copy.teamHistory.retiredNumbers} span={12}>
-					{view.retiredJerseyNumbers.length === 0 && !canEdit ? (
-						<EmptyState>{copy.teamHistory.noNumbersRetired}</EmptyState>
-					) : (
-						<RetiredJerseyNumbers
-							bare
-							godMode={godMode}
-							players={view.players}
-							retiredJerseyNumbers={view.retiredJerseyNumbers}
-							season={season}
-							tid={view.tid}
-							userTid={userTid}
-						/>
-					)}
-				</Panel>
+				<RetiredNumbers
+					rows={retiredRows(view)}
+					players={view.players}
+					tid={view.tid}
+					season={season}
+					canEdit={canEdit}
+				/>
 			</Grid>
 		</Page>
 	);

@@ -8,7 +8,6 @@ import {
 	statLabel,
 	type DistRow,
 } from "../PlayerStatDists/shared.tsx";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 
 type TeamDistsView = View<"teamStatDists">;
 
@@ -23,16 +22,6 @@ const rowsOf = (view: TeamDistsView): DistRow[] =>
 
 // How every team's season totals are spread, so a team can see where it sits against the league
 const TeamStatDists = (view: TeamDistsView) => {
-	useTitleBar({
-		title: copy.teamStatDists.title,
-		dropdown: {
-			fields: [
-				{ key: "season", options: { type: "seasons" }, value: view.season },
-			],
-			view: "teamStatDists",
-		},
-		hideBar: true,
-	});
 	return (
 		<Page>
 			<EntityHeader

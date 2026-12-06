@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react";
+import { Button } from "@fne/ui";
 import { copy } from "../../copy.ts";
 
 export const RandomButton = ({
@@ -8,15 +8,12 @@ export const RandomButton = ({
 	onRandom: () => Promise<void>;
 	disabled?: boolean;
 }) => (
-	<button
-		className="btn btn-secondary"
-		type="button"
+	<Button
 		disabled={disabled}
-		onClick={async (event: MouseEvent) => {
-			event.preventDefault();
+		onClick={async () => {
 			await onRandom();
 		}}
 	>
 		{copy.customizePlayer.random}
-	</button>
+	</Button>
 );
