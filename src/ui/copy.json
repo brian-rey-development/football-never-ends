@@ -194,6 +194,24 @@
 		"yourTeam": {
 			"label": "Your team"
 		},
+		"axes": {
+			"label": "Axes"
+		},
+		"xAxis": {
+			"label": "X axis"
+		},
+		"yAxis": {
+			"label": "Y axis"
+		},
+		"swapAxes": {
+			"label": "Swap axes"
+		},
+		"randomStat": {
+			"label": "Random stat"
+		},
+		"trendLine": {
+			"label": "Trend line"
+		},
 		"opponent": {
 			"label": "Opponent"
 		},
@@ -1029,7 +1047,6 @@
 		"away": "Away"
 	},
 	"footballAnalytics": {
-		"title": "Analytics",
 		"context": "Analytics, {{season}}",
 		"viewsLabel": "Analytics views",
 		"tabs": {
@@ -1283,9 +1300,7 @@
 		}
 	},
 	"gameLog": {
-		"title": "Game Log",
 		"pageTitle": "Game log",
-		"context": "{{season}} season",
 		"columns": {
 			"opponent": "Opp",
 			"score": "Score"
@@ -1313,7 +1328,11 @@
 			"when": "{{quarter}} {{time}}",
 			"kickoff": "Kickoff"
 		},
-		"quarters": "Points by quarter",
+		"scoring": {
+			"quarter": "Qtr",
+			"play": "Play",
+			"score": "{{away}}–{{home}}"
+		},
 		"teamStats": "Team stats",
 		"stats": {
 			"stat": "Stat",
@@ -2184,7 +2203,6 @@
 		}
 	},
 	"playerBios": {
-		"pageTitle": "Player bios",
 		"title": "Player bios",
 		"playoffTeams": "Playoff teams",
 		"columns": {
@@ -2199,7 +2217,6 @@
 		"undrafted": "{{year}}, undrafted"
 	},
 	"playerFeats": {
-		"pageTitle": "Statistical feats",
 		"title": "Statistical feats",
 		"details": "Single games with standout stat lines",
 		"panelTitle": "Feats",
@@ -2220,27 +2237,23 @@
 		}
 	},
 	"playerGraphs": {
-		"pageTitle": "Player graphs",
 		"title": "Player graphs",
-		"details": "Compare any two stats, your players in color",
 		"empty": "No player has both stats with these options",
 		"undrafted": "Undrafted",
 		"bio": "Bio",
-		"axis": "-axis",
-		"randomStat": "Random stat",
-		"randomStatShort": "Rand",
-		"swap": "Swap x and y",
-		"swapSuffix": " axes",
-		"minGames": "Minimum games played"
+		"plotTitle": "{{y}} by {{x}}",
+		"minGames": "Minimum games played",
+		"key": {
+			"subject": "Your players",
+			"others": "Other players"
+		}
 	},
 	"playerRatingDists": {
-		"pageTitle": "Player rating distributions",
 		"title": "Rating distributions",
 		"details": "Active players' ratings on a 0 to 100 scale, per your scouts",
 		"panelTitle": "Ratings"
 	},
 	"playerRatings": {
-		"pageTitle": "Player ratings",
 		"title": "Player ratings",
 		"details": "Ranges are your scouts' estimates, rounded to 5",
 		"all": "All",
@@ -2254,7 +2267,6 @@
 		}
 	},
 	"playerStatDists": {
-		"pageTitle": "Player stat distributions",
 		"title": "Player stat distributions",
 		"details": "Players with at least one stat in the category",
 		"columns": {
@@ -2277,7 +2289,6 @@
 		"posPotential": "{{pos}} potential"
 	},
 	"playerStats": {
-		"pageTitle": "Player stats",
 		"title": "Player stats",
 		"everySeason": "Every season",
 		"empty": "No players with these stats",
@@ -2526,7 +2537,6 @@
 		"playedThrough": ", played through injury"
 	},
 	"injuries": {
-		"pageTitle": "Injuries",
 		"title": "Injuries",
 		"rightNow": "Right now",
 		"cost": "Ability -{{ovr}}, potential -{{pot}}",
@@ -3109,7 +3119,6 @@
 			"aria": "Total AV by draft year"
 		},
 		"yourTeams": "Your teams",
-		"pageTitle": "{{title}} draft picks",
 		"tiles": {
 			"since": "Since {{year}}",
 			"onRoster": "On the roster"
@@ -4589,8 +4598,7 @@
 		"summary": {
 			"mostTimesFirst": "Most times first",
 			"yourTeamLeads": "Your team leads"
-		},
-		"pageTitle": "Yearly leaders"
+		}
 	},
 	"leadersProgressive": {
 		"chart": {
@@ -4617,8 +4625,7 @@
 				"label": "Season record",
 				"tip": "Best single season ever, as of that season"
 			}
-		},
-		"pageTitle": "Progressive leaders"
+		}
 	},
 	"leagueStats": {
 		"chart": {
@@ -4899,8 +4906,7 @@
 			"allLeaguePicks": "Your all-league picks"
 		},
 		"compare": "Compare",
-		"noCandidates": "No candidates yet...",
-		"exceptionalQbs": "* Exceptional QBs can win both MVP and {{award}}"
+		"noCandidates": "No candidates yet"
 	},
 	"awardsRecords": {
 		"context": "Award records",
@@ -4911,8 +4917,7 @@
 		"columns": {
 			"won": "Won",
 			"last": "Last"
-		},
-		"pageTitle": "Awards records"
+		}
 	},
 	"achievements": {
 		"title": "Achievements",
@@ -7231,13 +7236,23 @@
 			}
 		},
 		"pageTitle": "Export league",
+		"panels": {
+			"data": "Data to export"
+		},
+		"columns": {
+			"data": "Data",
+			"includes": "Includes"
+		},
+		"presets": {
+			"label": "Preset"
+		},
 		"error": "Error:",
 		"bulk": {
 			"default": "Default",
 			"none": "None",
 			"all": "All",
 			"teamsOnly": "Teams only",
-			"settingsOnly": "Settings only"
+			"leagueSettingsOnly": "Settings only"
 		},
 		"options": "Export options",
 		"compress": "Compress (no extra whitespace)",
@@ -7246,7 +7261,6 @@
 		"streamingSupported": "Keep this enabled unless you're having trouble getting your browser to download an export.",
 		"streamingUnsupported": "This works better for large leagues, but is not supported well in your browser so it might fail.",
 		"download": "Download file",
-		"details": "Save the whole league, or parts of it, to a file",
 		"intro": "Here you can export your entire league data to a single League File. A League File can serve many purposes. You can use it as a **backup**, to **copy a league from one computer to another**, or to use as the base for a **custom roster file** to share with others. Select as much or as little information as you want to export, since any missing information will be filled in with default values when it is used.",
 		"firefoxWarning": "**Firefox sometimes fails at streaming data to disk.** If the progress bar gets stuck and it never prompts you to save a file, please reload and try again.",
 		"processing": "Processing...",
@@ -8838,7 +8852,11 @@
 		"mvp": "MVP",
 		"mvpDesc": "All-Star MVP",
 		"viewTeams": "View teams",
-		"details": "Every all-star game, its captains and its MVP"
+		"teams": "Teams",
+		"captain1": "Captain 1",
+		"captain2": "Captain 2",
+		"noResult": "No result",
+		"times": "{{count}} times"
 	},
 	"allStarTeams": {
 		"title": "All-star teams",
@@ -8869,11 +8887,7 @@
 			"deleteExisting": "Delete existing awards"
 		},
 		"title": "Award settings",
-		"context": "Tools",
-		"unknownConf": "Unknown conf",
-		"unknownDiv": "Unknown div",
 		"addAward": "Add award",
-		"actions": "Actions",
 		"resetToDefault": "Reset to default",
 		"clearSettings": "Clear settings",
 		"exportSettings": "Export settings",
@@ -8899,6 +8913,9 @@
 				]
 			},
 			"deletePositionFormula": "Delete {{pos}} formula",
+			"moveUp": "Move up",
+			"moveDown": "Move down",
+			"awardType": "Award type",
 			"grouping": {
 				"label": "Grouping",
 				"help": [
@@ -8969,6 +8986,7 @@
 			}
 		},
 		"documentation": {
+			"title": "Documentation",
 			"show": "Show documentation",
 			"hide": "Hide documentation",
 			"stats": {
@@ -9120,16 +9138,16 @@
 	},
 	"teamGraphs": {
 		"title": "Team graphs",
-		"details": "Plot any two team stats against each other. Your team is in color",
 		"empty": "No team has both stats for these seasons",
 		"standings": "Standings",
 		"powerRankings": "Power rankings",
 		"finances": "Finances",
-		"axis": "-axis",
-		"randomStat": "Random stat",
-		"randomStatShort": "Rand",
-		"swap": "Swap x and y",
-		"swapSuffix": " axes"
+		"plotTitle": "{{y}} by {{x}}",
+		"statsOf": "{{name}} Stats",
+		"key": {
+			"subject": "Your team",
+			"others": "Other teams"
+		}
 	},
 	"autoRelocate": {
 		"context": "League vote",
@@ -9403,19 +9421,22 @@
 	"deleteOldData": {
 		"title": "Delete old data",
 		"details": "Shrinks a long league so it loads and saves faster",
+		"panel": "Old data",
 		"intro": "As you play multiple seasons in a league, the database can grow quite large. This used to slow down performance, but doesn't much anymore. However it does still use up hard drive space, which you can reclaim here by deleting old data from this league.",
 		"selectAll": "Select all",
 		"clear": "Clear",
-		"boxScores": "Delete old box scores {{link}}",
-		"boxScoresLink": "(done automatically by default)",
-		"teamStats": "Delete old team stats",
-		"teamHistory": "Delete old team history (stuff like W/L, finances, etc)",
-		"retiredPlayersUnnotable": "Delete unnotable retired players",
+		"choices": {
+			"boxScores": "Delete old box scores",
+			"teamStats": "Delete old team stats",
+			"teamHistory": "Delete old team history (stuff like W/L, finances, etc)",
+			"retiredPlayersUnnotable": "Delete unnotable retired players",
+			"retiredPlayers": "Delete all retired players",
+			"playerStatsUnnotable": "Delete unnotable player info (stats, ratings, salaries, injuries)",
+			"playerStats": "Delete old player info (stats, ratings, salaries, injuries)",
+			"events": "Delete all news feed entries"
+		},
+		"boxScoresLink": "Done automatically by default, see League settings",
 		"keepNotable": "Won't delete your past players or players who have won awards",
-		"retiredPlayers": "Delete all retired players",
-		"playerStatsUnnotable": "Delete unnotable player info (stats, ratings, salaries, injuries)",
-		"playerStats": "Delete old player info (stats, ratings, salaries, injuries)",
-		"events": "Delete all news feed entries",
 		"warning": "**Warning!** Once you delete old data, it's completely gone! There's no going back! This can impact your players making the Hall of Fame and the completion of in-progress achievements!",
 		"deleting": "Deleting",
 		"submit": "Delete old data",
@@ -9423,27 +9444,43 @@
 	},
 	"exportPlayers": {
 		"title": "Export players",
-		"details": "Pick players to save to a file you can import into another league",
+		"panels": {
+			"available": "Available players",
+			"chosen": "Players to export"
+		},
+		"columns": {
+			"number": "#",
+			"ovr": "Ability range",
+			"pot": "Potential range"
+		},
+		"filters": {
+			"search": "Search players",
+			"allPositions": "All positions"
+		},
+		"noMatches": "No players match",
 		"addTip": "Add player to export",
 		"add": "Add",
 		"removeTip": "Remove player from export",
 		"remove": "Remove",
 		"intro": "Here you can export any number of players to a JSON file which can be imported into another league.",
-		"seasonMenu": "Players can be selected from any season using the menu above.",
+		"seasonMenu": "Players can be selected from any season with the season selector above.",
 		"seasons": "When you export a player, it includes all of their seasons. Then when you import, you will be able to select whichever season you want, including the ability to select multiple seasons from the same player.",
-		"addSelected": "Add {{count}} selected player to export",
-		"addSelectedPlural": "Add {{count}} selected players to export",
+		"addSelected": "Add {{count}} selected",
+		"selectAll": "Select all {{count}}",
+		"clearSelection": "Clear selection",
 		"none": "No players selected",
 		"exporting": "Exporting",
-		"export": "Export",
 		"exportCount": "Export {{count}} player",
 		"exportCountPlural": "Export {{count}} players",
 		"clearTip": "Clear players to export",
 		"clear": "Clear",
-		"removeSelected": "Remove selected",
-		"removeSelectedCount": "Remove {{count}} selected player from export",
-		"removeSelectedCountPlural": "Remove {{count}} selected players from export",
+		"removeSelected": "Remove {{count}} selected",
 		"error": "Error exporting players: {{message}}"
+	},
+	"importExport": {
+		"importPlayers": "Import players",
+		"exportPlayers": "Export players",
+		"exportLeague": "Export league"
 	},
 	"exportStats": {
 		"title": "Export stats",
@@ -9452,8 +9489,10 @@
 		"libreOffice": "LibreOffice Calc",
 		"playerStats": "Player stats",
 		"seasonAverages": "Season averages",
+		"grouping": "Grouping",
+		"season": "Season",
 		"submit": "Export stats",
-		"invalidGrouping": "Invalid grouping selected",
+		"exporting": "Exporting",
 		"error": "Error: {{message}}"
 	},
 	"importPlayers": {
@@ -9463,6 +9502,18 @@
 		"freeAgent": "Free agent",
 		"godModeOnly": "You can only import players in {{link}}.",
 		"godModeLink": "God mode",
+		"panels": {
+			"godMode": "God mode",
+			"file": "Players file",
+			"players": "Players to import"
+		},
+		"columns": {
+			"number": "#",
+			"ovr": "Ovr",
+			"pot": "Pot",
+			"draftYear": "Draft year"
+		},
+		"rowLabel": "{{field}} of {{name}}",
 		"clone": "Clone",
 		"intro": "Upload an exported players file or a league file below. You will be able to select the specific players you want from that file before actually importing them.",
 		"includeStats": "Include stats",
@@ -9526,7 +9577,29 @@
 	},
 	"advancedPlayerSearch": {
 		"title": "Advanced player search",
-		"detail": "Filter every player by any combination of bio, stats and scouted ability",
+		"criteria": "Criteria",
+		"fromSeason": "From season",
+		"toSeason": "To season",
+		"period": "Stats period",
+		"combined": "Combined",
+		"category": "Category",
+		"field": "Stat",
+		"operator": "Operator",
+		"value": "Value",
+		"jersey": "No. {{number}}",
+		"count": "{{count}} players",
+		"operators": {
+			">": "greater than",
+			"<": "less than",
+			">=": "greater than or equal to",
+			"<=": "less than or equal to",
+			"=": "equals",
+			"!=": "does not equal",
+			"contains": "contains",
+			"does not contain": "does not contain",
+			"is exactly": "is exactly",
+			"is not exactly": "is not exactly"
+		},
 		"teams": {
 			"all": "All teams",
 			"draftProspects": "Draft prospects",
@@ -9542,7 +9615,7 @@
 		"singleSeason": "Single season",
 		"totals": "Totals",
 		"filters": "Filters",
-		"additionalColumns": "Additional columns to show",
+		"additionalColumns": "Extra columns",
 		"loading": "Loading",
 		"search": "Search",
 		"noPlayers": "No players found",
