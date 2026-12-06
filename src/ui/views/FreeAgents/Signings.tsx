@@ -21,7 +21,11 @@ import { viewingActions } from "./actions.ts";
 import { signingColumns } from "./columns.tsx";
 import { PositionSelect, useMarketTable } from "./MarketTable.tsx";
 import { ALL_POSITIONS, matchesSearch, signingsLabel } from "./model.ts";
-import { useFreeAgencySeasons, type SeasonOption } from "./seasons.ts";
+import {
+	seasonLabel,
+	useFreeAgencySeasons,
+	type SeasonOption,
+} from "./seasons.ts";
 import {
 	useFreeAgentsState,
 	type FreeAgentsState,
@@ -53,11 +57,11 @@ const SeasonPicker = ({ value, options }: PickerProps) => (
 );
 
 // A free agency runs from the playoffs of one season to the next one's, so before the playoffs the current market is last year's
-const useOffseasonLabel = (props: Props, options: SeasonOption[]) => {
+const useOffseasonLabel = (props: Props) => {
 	const { season, phase } = useLocal(["season", "phase"]);
 	if (props.season !== "current") {
 		return fill(copy.freeAgents.offseason.seasonLabel, {
-			label: options.find((o) => o.key === props.season)?.label ?? "",
+			label: seasonLabel(props.season),
 		});
 	}
 	const year = phase >= PHASE.PLAYOFFS ? season : season - 1;
@@ -103,7 +107,7 @@ const Header = ({ props }: { props: Props }) => {
 	return (
 		<PageHeader
 			title={copy.freeAgents.signingsTitle}
-			meta={useOffseasonLabel(props, seasons)}
+			meta={useOffseasonLabel(props)}
 			facts={factsOf(signed(props))}
 			actions={
 				<Cluster gap="md">

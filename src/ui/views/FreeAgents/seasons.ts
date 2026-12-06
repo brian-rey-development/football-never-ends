@@ -8,7 +8,7 @@ export type SeasonOption = { key: number | "current"; label: string };
 const SMALL_SEASON = 10;
 const TWO_DIGITS = 100;
 
-const seasonLabel = (season: number) =>
+export const seasonLabel = (season: number) =>
 	Math.abs(season) < SMALL_SEASON
 		? `${season}-${season + 1}`
 		: `${season}-${String((season + 1) % TWO_DIGITS).padStart(2, "0")}`;
