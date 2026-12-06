@@ -109,28 +109,20 @@ type TextFieldProps = {
 	width?: number;
 };
 
+const minWidthStyle = (width: number | undefined) =>
+	width ? { minWidth: `${width}ch` } : undefined;
+
 // One line of free text, sized to fill its row
-export const TextField = ({
-	value,
-	onChange,
-	label,
-	placeholder,
-	maxLength,
-	disabled,
-	width,
-}: TextFieldProps) => (
-	<span
-		className="ds-field ds-field-text"
-		style={width ? { minWidth: `${width}ch` } : undefined}
-	>
+export const TextField = (props: TextFieldProps) => (
+	<span className="ds-field ds-field-text" style={minWidthStyle(props.width)}>
 		<input
 			type="text"
-			value={value}
-			aria-label={label}
-			placeholder={placeholder}
-			maxLength={maxLength}
-			disabled={disabled}
-			onChange={(e) => onChange(e.target.value)}
+			value={props.value}
+			aria-label={props.label}
+			placeholder={props.placeholder}
+			maxLength={props.maxLength}
+			disabled={props.disabled}
+			onChange={(e) => props.onChange(e.target.value)}
 		/>
 	</span>
 );
