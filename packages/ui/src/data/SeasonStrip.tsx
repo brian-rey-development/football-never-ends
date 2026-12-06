@@ -24,16 +24,16 @@ export type StripSlot =
 
 const Mark = ({ mark }: { mark: StripMark }) =>
 	mark.kind === "link" ? (
-		<a className="ds-strip-mark ds-strip-done" href={mark.href}>
+		<a className="ds-season-mark ds-season-done" href={mark.href}>
 			{mark.content}
 		</a>
 	) : (
 		<button
 			type="button"
 			className={clsx(
-				"ds-strip-mark",
-				mark.next && "ds-strip-next",
-				mark.selected && "ds-strip-selected",
+				"ds-season-mark",
+				mark.next && "ds-season-next",
+				mark.selected && "ds-season-selected",
 			)}
 			aria-label={mark.label}
 			aria-pressed={mark.selected}
@@ -43,12 +43,12 @@ const Mark = ({ mark }: { mark: StripMark }) =>
 
 const Slot = ({ slot }: { slot: StripSlot }) =>
 	slot.kind === "event" ? (
-		<li className="ds-strip-event">{slot.content}</li>
+		<li className="ds-season-event">{slot.content}</li>
 	) : (
 		<li title={slot.title}>
-			<span className="ds-strip-top">{slot.top}</span>
+			<span className="ds-season-top">{slot.top}</span>
 			<Mark mark={slot.mark} />
-			<span className="ds-strip-bottom">{slot.bottom}</span>
+			<span className="ds-season-bottom">{slot.bottom}</span>
 		</li>
 	);
 
@@ -60,7 +60,7 @@ export const SeasonStrip = ({
 	slots: StripSlot[];
 	label: string;
 }) => (
-	<ol className="ds-strip" aria-label={label}>
+	<ol className="ds-season" aria-label={label}>
 		{slots.map((slot) => (
 			<Slot key={slot.key} slot={slot} />
 		))}

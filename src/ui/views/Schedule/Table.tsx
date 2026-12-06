@@ -175,7 +175,7 @@ export const ScheduleTable = ({
 	const [filter, setFilter] = useState<Filter>("all");
 	if (rows.length === 0) {
 		return (
-			<Panel title={copy.schedule.title} span={7}>
+			<Panel title={copy.schedule.title} span={8}>
 				<EmptyState>{copy.schedule.table.empty}</EmptyState>
 			</Panel>
 		);
@@ -183,7 +183,7 @@ export const ScheduleTable = ({
 	return (
 		<Panel
 			title={copy.schedule.title}
-			span={7}
+			span={8}
 			flush
 			actions={
 				<Segmented

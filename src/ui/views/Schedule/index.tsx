@@ -210,7 +210,7 @@ const Schedule = (props: View<"schedule">) => {
 					onSelect={setPicked}
 					onSimTo={(gid) => toWorker("actions", "simToGame", gid)}
 				/>
-				<GridColumn span={5}>
+				<GridColumn span={4}>
 					{selected ? (
 						<Matchup
 							props={props}
