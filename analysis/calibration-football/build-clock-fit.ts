@@ -2,6 +2,8 @@
 import { meanOr } from "@fne/kernel";
 import { fileURLToPath } from "node:url";
 import {
+	CHASE_DEFICIT_EDGES,
+	CHASE_MINUTE_EDGES,
 	CLOCK_PHASE_EDGES,
 	DESPERATION_TIER_BOUNDS,
 	TIMEOUT_BUCKET_EDGES,
@@ -9,6 +11,7 @@ import {
 } from "@fne/football/sim";
 import {
 	MIN_CELL_SAMPLE,
+	fitChasePace,
 	fitClockKeeperPace,
 	fitClockKeeperRunning,
 	fitClockRunning,
@@ -103,6 +106,13 @@ export const STEADY_PACE = ${JSON.stringify(fitSteadyPace(snaps, draws))};
 
 // The pace of the offense that leads in the final period, see isClockKeeper in clockRules.ts, which lets the play clock run down
 export const CLOCK_KEEPER_PACE = ${JSON.stringify(fitClockKeeperPace(snaps, draws, keeperRunning))};
+
+// The pace of the offense that trails in the final period before the hurry-up window, indexed [deficit][minutes-left bucket] by CHASE_DEFICIT_EDGES and CHASE_MINUTE_EDGES in clockRules.ts, which a test holds equal to the edges below
+/** @internal read by the tests that hold it equal to the rules using it */
+export const FITTED_CHASE_DEFICIT_EDGES = ${JSON.stringify(CHASE_DEFICIT_EDGES)};
+/** @internal read by the tests that hold it equal to the rules using it */
+export const FITTED_CHASE_MINUTE_EDGES = ${JSON.stringify(CHASE_MINUTE_EDGES)};
+export const CHASE_PACE = ${JSON.stringify(fitChasePace(snaps, draws, windowMinutes))};
 
 // The chance a team calls a timeout after a snap, at the NFL's 15 minute quarters. It is flat in the order of TIMEOUT_TABLE_SHAPE, which is role (offense, defense), period (before the half, final, other), clock class (running, stopped after the play by an incomplete pass, a spike, going out of bounds when the next snap comes within ten seconds, a penalty or a turnover), margin (trailing, tied, leading, blowout), minutes-left bucket (see TIMEOUT_BUCKET_EDGES in clockRules.ts), timeouts left (1, 2, 3). It is conditional on the team having a timeout left, so it already includes the earlier timeouts of a half, challenges and the icing of kickers.
 /** @internal read by the tests that hold it equal to the rules using it */

@@ -1,5 +1,8 @@
 import { meanOr, sampleSd } from "@fne/kernel";
 import {
+	CHASE_BUCKETS,
+	CHASE_DEFICITS,
+	chaseCell,
 	DESPERATION_MAX_SCRIMMAGE,
 	isClockKeeper,
 	CLOCK_PHASES,
@@ -457,6 +460,32 @@ export const fitClockKeeperPace = (
 		"clock keeper",
 		{ ...draws, run: [...keeperRunning] },
 		minSample,
+	);
+};
+
+// An offense that trails in the final period shortens its gap before the hurry-up window, by how far it trails and how little time is left, see CHASE_DEFICIT_EDGES in clockRules.ts. Runs and dropbacks are fitted together, because a team down two scores runs too seldom in a minute for a fit of its own, and the mean is divided by the all-team draw of the snaps in the cell like the steady pace.
+export const fitChasePace = (
+	snaps: readonly ClockSnap[],
+	draws: ClockRunning,
+	windowMinutes: HurryWindow,
+	minSample = MIN_CELL_SAMPLE,
+) => {
+	const clear = clearOfWarning(warningReachMinutes(snaps));
+	const chasing = timedSnaps(snaps).filter(clear);
+	const cellOf = (s: ClockSnap) => chaseCell(situationOf(s), windowMinutes);
+	const inCell = (deficit: number, bucket: number) =>
+		chasing.filter((s) => {
+			const cell = cellOf(s);
+			return cell?.deficit === deficit && cell.bucket === bucket;
+		});
+	return Array.from({ length: CHASE_DEFICITS }, (_, deficit) =>
+		Array.from({ length: CHASE_BUCKETS }, (_, bucket) =>
+			fitPace(
+				inCell(deficit, bucket),
+				{ label: `chase deficit ${deficit} bucket ${bucket}`, min: minSample },
+				draws,
+			),
+		),
 	);
 };
 
