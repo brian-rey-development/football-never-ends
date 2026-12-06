@@ -7802,9 +7802,10 @@
 		"unstarredOnly": "Unstarred leagues only"
 	},
 	"moveTeam": {
-		"population": "Population:",
+		"population": "Population",
 		"million": "million",
-		"rebrand": "Rebrand team"
+		"rebrand": "Rebrand team",
+		"region": "Region"
 	},
 	"leaguePartPicker": {
 		"useFrom": "Use from selected league:",
@@ -9280,8 +9281,7 @@
 		"active": "Active",
 		"inactive": "Inactive",
 		"includePlayers": "Include players",
-		"enabled": "Enabled",
-		"disabled": "Disabled"
+		"hidePreview": "Hide preview"
 	},
 	"manageTeams": {
 		"context": "Tools",
@@ -9295,12 +9295,7 @@
 		"relocationVote": "team relocation vote",
 		"godModeHint": "Enable {{link}} to access additional features, such as creating new teams and activating/inactivating existing teams.",
 		"godMode": "God mode",
-		"editTitle": "Edit teams",
-		"populationHead": "Population",
-		"millionsHead": "(millions)",
-		"stadiumHead": "Stadium",
-		"capacityHead": "capacity",
-		"warning": "Warning:",
+		"editTitle": "Teams",
 		"update": "Update team info",
 		"addRemove": {
 			"added": "Added new team.",

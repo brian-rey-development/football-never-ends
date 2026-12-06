@@ -4,7 +4,16 @@ import getTeamInfos from "../../../common/getTeamInfos.ts";
 import { TeamsSplitNorthAmericaWorld } from "../../components/TeamsSplitNorthAmericaWorld.tsx";
 import { TeamLogoJerseyInfo } from "../../components/TeamLogoJerseyInfo.tsx";
 import { orderBy } from "../../../common/utils.ts";
-import { Dialog } from "@fne/ui";
+import {
+	Button,
+	Checkbox,
+	Dialog,
+	Field,
+	Pairs,
+	Select,
+	Split,
+	Stack,
+} from "@fne/ui";
 import { copy } from "../../copy.ts";
 
 type MoveModalTeam = {
@@ -59,29 +68,24 @@ const MoveModal = ({
 		<Dialog
 			open={show}
 			onClose={onHide}
-			size="sm"
-			label={copy.dialogLabels.moveTeam}
+			size="md"
+			title={copy.dialogLabels.moveTeam}
 			footer={
 				<>
-					<button className="btn btn-secondary" onClick={onHide}>
-						{copy.buttons.cancel}
-					</button>
-					<button
-						className="btn btn-primary"
-						onClick={() => {
-							onSave(selectedTeam, rebrandTeam);
-						}}
+					<Button onClick={onHide}>{copy.buttons.cancel}</Button>
+					<Button
+						variant="primary"
+						onClick={() => onSave(selectedTeam, rebrandTeam)}
 					>
 						{copy.buttons.save}
-					</button>
+					</Button>
 				</>
 			}
 		>
-			<div className="d-sm-flex">
-				<div style={{ width: 150 }}>
-					<div className="mb-3">
-						<select
-							className="form-select"
+			<Split>
+				<Stack>
+					<Field label={copy.moveTeam.region}>
+						<Select
 							onChange={(event) => {
 								setSelectedRegion(Number.parseInt(event.target.value));
 							}}
@@ -95,34 +99,27 @@ const MoveModal = ({
 									</option>
 								)}
 							/>
-						</select>
-						<div className="mt-2">
-							{copy.moveTeam.population} {selectedTeam.pop}{" "}
-							{copy.moveTeam.million}
-						</div>
-					</div>
-					<div className="form-check">
-						<input
-							type="checkbox"
-							className="form-check-input"
-							id="move-modal-reband"
-							checked={rebrandTeam}
-							onChange={() => {
-								setRebrandTeam((checked) => !checked);
-							}}
-						/>
-						<label className="form-check-label" htmlFor="move-modal-reband">
-							{copy.moveTeam.rebrand}
-						</label>
-					</div>
-				</div>
-				<div className="mt-4 mt-sm-0 ms-sm-5">
-					<TeamLogoJerseyInfo
-						brandedTeam={brandedTeam}
-						selectedTeam={selectedTeam}
+						</Select>
+					</Field>
+					<Pairs
+						rows={[
+							{
+								label: copy.moveTeam.population,
+								value: `${selectedTeam.pop} ${copy.moveTeam.million}`,
+							},
+						]}
 					/>
-				</div>
-			</div>
+					<Checkbox
+						label={copy.moveTeam.rebrand}
+						checked={rebrandTeam}
+						onChange={setRebrandTeam}
+					/>
+				</Stack>
+				<TeamLogoJerseyInfo
+					brandedTeam={brandedTeam}
+					selectedTeam={selectedTeam}
+				/>
+			</Split>
 		</Dialog>
 	);
 };
