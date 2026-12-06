@@ -78,7 +78,9 @@ export const MAX_INT_PROB = 0.5;
 export const AIR_BASELINE_SHIFT = -0.02;
 export const YAC_SHIFT = 3;
 export const YAC_BASELINE_SHIFT = 0;
-export const COMPLETION_BASELINE = -0.015;
+// The NFL completion curve is an average over passers, receivers and coverages, and the rating terms spread the game's passes around it the same way, which flattens the curve and moves it. These undo that: the NFL log-odds are stretched by the scale and the baseline removes the mean of the rating terms, both measured by check-completion-spread.ts, so that the average over the game's own passes is the NFL curve
+export const COMPLETION_SPREAD_SCALE = 1.056;
+export const COMPLETION_BASELINE = 0.045;
 // Strong deep arms also throw deeper, so the rating terms double count against the NFL averages the base curve comes from
 export const DEEP_THROW_OFFSET = -0.15;
 export const DEEP_ARM_SHORT_SHARE = 0.4;
@@ -163,15 +165,22 @@ export const goalCompletionShift = (yardsToGoal: number) => {
 	return goal === undefined ? 0 : YARDAGE_FIT.pass.goalCompletionShift[goal]!;
 };
 
+// What the NFL curve says before any rating, the part the spread of the rating terms flattens
+export const nflCompletionLogit = (
+	airYds: number,
+	yardsToGoal: number,
+	stateShift = 0,
+) =>
+	stateShift + baseCompletionLogit(airYds) + goalCompletionShift(yardsToGoal);
+
 const ratingTerm = (weight: number, x: number, neutral: number) =>
 	weight * (rating(x, neutral) - neutral);
 
 export const completionProbability = (input: CompletionInput) => {
 	const w = COMPLETION_WEIGHTS;
 	const logOdds =
-		(input.stateShift ?? 0) +
-		baseCompletionLogit(input.airYds) +
-		goalCompletionShift(input.yardsToGoal) +
+		COMPLETION_SPREAD_SCALE *
+			nflCompletionLogit(input.airYds, input.yardsToGoal, input.stateShift) +
 		COMPLETION_BASELINE +
 		DEEP_THROW_OFFSET * deepShare(input.airYds) +
 		ratingTerm(w.qbAccuracy, input.qbAccuracy, NEUTRAL.qbAccuracy) +

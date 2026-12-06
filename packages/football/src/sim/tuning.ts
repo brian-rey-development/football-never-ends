@@ -19,6 +19,7 @@ import {
 	AIR_BASELINE_SHIFT,
 	AIR_SHIFT,
 	COMPLETION_BASELINE,
+	COMPLETION_SPREAD_SCALE,
 	COMPLETION_WEIGHTS,
 	DEEP_ARM_SHORT_SHARE,
 	DEEP_THROW_FULL,
@@ -111,11 +112,12 @@ export const TUNING: readonly TunedConstant[] = [
 		how: "Powers of protection and team coverage over their NEUTRAL values that multiply the original sack and interception formulas. Set by hand with the group shifts of src/test/harness/ratingToPoints.test.ts so each group delivers about its weight in team/ovr.ts. Together with the original formulas the effective exponents are, for the line ratio, -1.75 on the interception chance (-1 from pass rushing over pass blocking and -0.75 here) and about -1.25 on pass blocking and +1.75 on pass rushing in the sack chance (about -0.5 and +1 from the original formula, -0.75 and +0.75 here), and for team pass coverage about +1.95 on the interception chance (about 0.15 from the original formula and 1.8 here). Each factor is held to MATCHUP_FACTOR_RANGE [0.5, 2] and the chances to MAX_SACK_PROB and MAX_INT_PROB (0.5), so an extreme roster cannot multiply a chance by thousands. neutral.test.ts checks that the factors average one over the dropbacks and passes they apply to.",
 	},
 	{
-		name: "COMPLETION_BASELINE",
-		value: COMPLETION_BASELINE,
-		method: "fitted",
-		target: "late_pass_outside_state_comp_pct",
-		how: "Offset on the NFL completion curve, fitted so the simulated completion rate of the passes outside the last two minutes of a half equals the nflverse rate of the same passes (65.90%, bench target late_pass_outside_state_comp_pct). passStateEndToEnd.test.ts with PASS_STATE_REPORT=1 prints the Newton step to the value that hits the target, from the simulated passes' completion rate by air yards, and its standard error, and the test fails when the simulated rate leaves the target by more than 4 standard errors of both. Two changes moved it down from 0.03. The completion curve is now fitted without the passes of the last two minutes, which complete less and which passStateFit.ts models by themselves, and that took it to 0.02, where the step at 3000 games was -0.001 with a standard error of 0.022. The coverage and protection weights of COMPLETION_WEIGHTS then went up to 1.4 and 1.2, which raised the simulated rate to 66.74% at 0.02. One report of 3000 games moves with the random stream by about as much as its standard error of 0.023, so the step was read at three values, -0.040 at 0.02, +0.020 at -0.02 and -0.018 at -0.01, which put the target at -0.021, -0.001 and -0.028, and the value is their mean of -0.016 rounded to the nearest 0.005. At -0.015 the report at 3000 games gives a step of +0.006 with a standard error of 0.023, the simulated rate being 65.78% against 65.90%, so the value stays, because moving it by a step of a quarter of its standard error would only follow the noise.",
+		name: "COMPLETION_BASELINE, COMPLETION_SPREAD_SCALE",
+		value: { COMPLETION_BASELINE, COMPLETION_SPREAD_SCALE },
+		method: "measured",
+		target:
+			"comp_pct_all and the completion rate at every depth, late_pass_outside_state_comp_pct",
+		how: "The NFL completion curve is an average over passers, receivers and coverages, and the game's rating terms spread its passes around the curve the same way, which flattened it and pulled it 2 to 4 points under the NFL at every depth. analysis/calibration-football/check-completion-spread.ts plays the full bench and fits a logistic regression of the open field passes outside the last two minutes on the NFL log-odds, which gives the mean (-0.045) and the spread (1.056) of the rating terms. The NFL log-odds are stretched by the spread and the baseline removes the mean, so the average over the game's own passes is the NFL curve. The first measurement, on the old -0.015 baseline, gave 0.035 and 1.07, and a second one with those in place gave 0.045 and 1.056, inside its standard error of about 0.01, so the second is used and the loop stops there.",
 	},
 	{
 		name: "DEEP_THROW_OFFSET, DEEP_ARM_SHORT_SHARE, DEEP_THROW_START, DEEP_THROW_FULL",

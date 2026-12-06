@@ -384,3 +384,43 @@ describe("shiftQuantile", () => {
 		assert.isBelow(shiftQuantile(0.5, -1), 0.5);
 	});
 });
+
+describe("the completion spread", () => {
+	const SPREAD_DRAWS = 100_000;
+	const RATING_SD = 0.2;
+	const SPREAD_TOLERANCE = 0.015;
+
+	const gauss = (rand: () => number) =>
+		Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+
+	// Ratings spread around the league's neutral values as much as the game's passers, receivers and coverages, about 0.6 log-odds in all
+	const spreadPass = (rand: () => number, airYds: number): CompletionInput => {
+		const around = (neutral: number) => neutral + RATING_SD * gauss(rand);
+		const ratio = (neutral: number) =>
+			neutral * Math.exp(RATING_SD * gauss(rand));
+		return {
+			...neutralPass,
+			airYds,
+			qbAccuracy: around(NEUTRAL.qbAccuracy),
+			qbDeep: around(NEUTRAL.qbDeep),
+			qbVision: around(NEUTRAL.qbVision),
+			receiverCatching: around(NEUTRAL.receiverCatching),
+			receiverOpen: around(NEUTRAL.receiverOpen),
+			coverage: ratio(NEUTRAL.coverage),
+			protection: ratio(NEUTRAL.protection),
+		};
+	};
+
+	test("averaged over a league's spread of ratings, a pass completes at the NFL rate of its depth", () => {
+		const knots: readonly number[] = YARDAGE_FIT.pass.completionRate.knots;
+		const { rates } = YARDAGE_FIT.pass.completionRate;
+		const rand = makeSeededRandom(SEED);
+		for (const knot of [-4, 1, 7, 13]) {
+			const draws = Array.from({ length: SPREAD_DRAWS }, () =>
+				completionProbability(spreadPass(rand, knot)),
+			);
+			const nfl = rates[knots.indexOf(knot)]!;
+			assert.approximately(mean(draws), nfl, SPREAD_TOLERANCE, `${knot}`);
+		}
+	});
+});
