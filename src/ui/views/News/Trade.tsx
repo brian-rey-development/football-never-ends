@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import { TeamMark } from "@fne/ui";
+import { Pairs, Text } from "@fne/ui";
 import { Rich } from "../../components/Rich.tsx";
 import { copy, fill } from "../../copy.ts";
 import { playerUrl } from "../../util/links.ts";
@@ -127,9 +127,7 @@ const ledeOf = ({ story, teams }: DealProps, first: Side, second: Side) => {
 // The deal in one sentence, who got whom and for what, with the names and picks in bold
 export const TradeLede = (props: DealProps) => {
 	const [first, second] = props.story.wire?.trade ?? [];
-	return first && second ? (
-		<p className="news-trade-lede">{ledeOf(props, first, second)}</p>
-	) : null;
+	return first && second ? <p>{ledeOf(props, first, second)}</p> : null;
 };
 
 const shortPick = (pick: Pick, sender: number, teams: WireTeam[]) =>
@@ -138,52 +136,30 @@ const shortPick = (pick: Pick, sender: number, teams: WireTeam[]) =>
 		team: teams[pick.originalTid]?.abbrev ?? "",
 	});
 
-const SheetItem = ({
-	asset,
-	sender,
-	teams,
-}: {
-	asset: Asset;
-	sender: number;
-	teams: WireTeam[];
-}) =>
+const sheetAsset = (asset: Asset, sender: number, teams: WireTeam[]) =>
 	"pid" in asset ? (
-		<li>
+		<>
 			<a href={playerUrl(asset.pid)}>{asset.name}</a>
-			{asset.pos ? <span className="news-trade-pos">{asset.pos}</span> : null}
-		</li>
+			{asset.pos ? <Text tone="sub">{` ${asset.pos}`}</Text> : null}
+		</>
 	) : (
-		<li>{shortPick(asset, sender, teams)}</li>
+		shortPick(asset, sender, teams)
 	);
 
-const SideTitle = ({ team }: { team: WireTeam | undefined }) => (
-	<p className="news-trade-team">
-		{team ? (
-			<TeamMark team={{ ...team, color: team.colors[0] }} size="sm" />
-		) : null}
-		{fill(T.sideTitle, { team: team?.name ?? "" })}
-	</p>
-);
-
-const SheetSide = ({ story, side, teams }: DealProps & { side: Side }) => {
-	const sender = senderOf(story, side);
-	return (
-		<div className="news-trade-side">
-			<SideTitle team={teams[side.tid]} />
-			<ul>
-				{side.assets.map((asset, i) => (
-					<SheetItem key={i} asset={asset} sender={sender} teams={teams} />
-				))}
-			</ul>
-		</div>
-	);
-};
-
-// What each team took home, side by side, so the terms scan at a glance under the sentence
+// What each team took home, so the terms scan at a glance under the sentence
 export const TradeSheet = ({ story, teams }: DealProps) => (
-	<div className="news-trade-sheet">
-		{story.wire?.trade?.map((side) => (
-			<SheetSide key={side.tid} story={story} side={side} teams={teams} />
-		))}
-	</div>
+	<Pairs
+		rows={(story.wire?.trade ?? []).map((side) => [
+			{
+				label: fill(T.sideTitle, { team: teams[side.tid]?.name ?? "" }),
+				value: (
+					<Series
+						items={side.assets.map((asset) =>
+							sheetAsset(asset, senderOf(story, side), teams),
+						)}
+					/>
+				),
+			},
+		])}
+	/>
 );

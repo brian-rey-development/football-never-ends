@@ -23,7 +23,7 @@ const NAMES_SHOWN = 4;
 const choose = (options: readonly string[], key: string) =>
 	options[hashString31(key) % options.length]!;
 
-export const ranked = ({ name, rank }: { name: string; rank?: number }) =>
+const ranked = ({ name, rank }: { name: string; rank?: number }) =>
 	rank === undefined ? name : fill(C.ranked, { rank, name });
 
 const capitalize = (text: string) =>

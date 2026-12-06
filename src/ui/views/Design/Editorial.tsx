@@ -1,7 +1,7 @@
 import { generate } from "facesjs";
 import { useMemo } from "react";
 import { Grid, Panel } from "@fne/ui";
-import { compositionOf, WireArt } from "../News/Art.tsx";
+import { StoryList } from "../News/Story.tsx";
 import { copy } from "../../copy.ts";
 import type { Story, WireTeam } from "../News/model.ts";
 
@@ -122,10 +122,10 @@ const PLAYERS = [
 	{ name: "Marcus Hale", pos: "WR" },
 ];
 
-// Development catalog of the wire's broadcast graphics, one composition per kind of story, filled from simulated stories
+// Development catalog of the wire's stories, one block per kind of story, filled from simulated stories
 export const Editorial = () => {
 	const faces = useMemo(() => PLAYERS.map(() => generate()), []);
-	const ctx = { teams: TEAMS };
+	const ctx = { teams: TEAMS, events: [] };
 	return (
 		<Grid>
 			{EXAMPLES.map(({ id, label, stories }, i) => {
@@ -139,10 +139,9 @@ export const Editorial = () => {
 						}),
 					),
 				};
-				const c = compositionOf(item, ctx, label);
 				return (
 					<Panel key={id} title={label} span={6}>
-						{c ? <WireArt c={c} story={item.stories[0]!} /> : null}
+						<StoryList items={[item]} ctx={ctx} lead />
 					</Panel>
 				);
 			})}
