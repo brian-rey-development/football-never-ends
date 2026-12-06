@@ -1,11 +1,5 @@
 import { copy, fill } from "../../copy.ts";
-import {
-	useCallback,
-	useEffect,
-	useEffectEvent,
-	useState,
-	type ComponentProps,
-} from "react";
+import { useCallback, useEffect, useEffectEvent, useState } from "react";
 import { applyRealTeamInfos } from "./applyRealTeamInfos.ts";
 import {
 	DEFAULT_JERSEY,
@@ -44,20 +38,6 @@ import {
 	Stack,
 	Text,
 } from "@fne/ui";
-
-const NO_COLUMN_CLASSES: ComponentProps<typeof TeamForm>["classNamesCol"] = [
-	"",
-	"",
-	"",
-	"",
-	"",
-	"",
-	"",
-	"",
-	"",
-	"",
-	"",
-];
 
 export const getGodModeWarnings = ({
 	is,
@@ -689,7 +669,6 @@ const UpsertTeamModal = ({
 					>
 						<FormGrid columns={2}>
 							<TeamForm
-								classNamesCol={NO_COLUMN_CLASSES}
 								confs={confs}
 								divs={divs}
 								handleInputChange={(field, event) => {

@@ -80,9 +80,6 @@ type TeamFormTeam = (
 ) & { usePlayers?: boolean };
 
 type TeamFormProps = {
-	// Screens that still lay the form out with Bootstrap columns pass these. They are ignored, and can go once those screens use the form kit
-	classNamesCol?: readonly string[];
-	classNameLabel?: string;
 	columns?: FormColumns;
 	confs: View<"manageTeams">["confs"];
 	disablePop?: boolean;
