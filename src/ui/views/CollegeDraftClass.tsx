@@ -13,7 +13,6 @@ import {
 	type Sort,
 } from "@fne/ui";
 import { copy, fill } from "../copy.ts";
-import useTitleBar from "../hooks/useTitleBar.tsx";
 import {
 	BOARD_COLUMNS,
 	BOARD_KEYS,
@@ -162,7 +161,6 @@ const BoardBody = (view: Ready) => {
 };
 
 const CollegeDraftClass = (props: View<"collegeDraftClass">) => {
-	useTitleBar({ title: TITLE, hideBar: true });
 	if (!props.enabled) {
 		return <Notice title={TITLE}>{shared.off}</Notice>;
 	}

@@ -115,11 +115,7 @@ const Actions = ({ page }: { page: Page }) => (
 	<>
 		<WatchBlock pid={page.pid} defaultWatch={page.watch} labeled />
 		{page.scoutingReport ? (
-			<ReportButton
-				state={page.scoutingReport}
-				pid={page.pid}
-				className="ds-btn"
-			/>
+			<ReportButton state={page.scoutingReport} pid={page.pid} />
 		) : null}
 	</>
 );

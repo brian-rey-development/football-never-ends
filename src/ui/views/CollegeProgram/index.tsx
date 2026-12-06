@@ -14,7 +14,6 @@ import {
 } from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { realtimeUpdate } from "../../util/realtimeUpdate.ts";
 import { OverviewTab } from "./Overview.tsx";
 import { markOf, NoProgram, Notice, programUrl, Stars } from "./parts.tsx";
@@ -233,7 +232,6 @@ const ProgramBody = ({
 );
 
 const CollegeProgram = (props: View<"collegeProgram">) => {
-	useTitleBar({ title: PROGRAM.titleBar, hideBar: true });
 	if (!props.enabled) {
 		return <Notice title={PROGRAM.notice.title}>{PROGRAM.notice.off}</Notice>;
 	}

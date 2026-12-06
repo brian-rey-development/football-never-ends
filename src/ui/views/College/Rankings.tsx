@@ -3,9 +3,7 @@ import {
 	Table,
 	Grid,
 	Meter,
-	OUTCOME_CLASS,
 	Panel,
-	TREND_CLASS,
 	Text,
 	recordText,
 	scoreText,
@@ -41,9 +39,9 @@ const MoveCell = ({ move }: { move: Row["move"] }) => {
 	}
 	const up = move.kind === "up";
 	return (
-		<span className={TREND_CLASS[up ? "better" : "worse"]}>
+		<Text tone={up ? "better" : "worse"}>
 			{signed(up ? move.places : -move.places, 0)}
-		</span>
+		</Text>
 	);
 };
 
@@ -54,7 +52,7 @@ const LastCell = ({ last }: { last: Row["last"] }) => {
 	const result = last.won ? shared.win : shared.loss;
 	return (
 		<>
-			<span className={OUTCOME_CLASS[last.won ? "win" : "loss"]}>{result}</span>{" "}
+			<Text tone={last.won ? "win" : "loss"}>{result}</Text>{" "}
 			{scoreText(last.pts, last.oppPts)} {shared.versus} {last.opponent}
 		</>
 	);
@@ -66,9 +64,7 @@ const ratingColumn = (top: number): Column<Row> => ({
 	cell: ({ rating }) =>
 		rating === undefined ? null : (
 			<>
-				<span className="col-full">
-					<Meter value={rating} domain={[0, top]} tone="accent" />
-				</span>
+				<Meter value={rating} domain={[0, top]} tone="accent" />
 				{numberText(rating, RATING_DIGITS)}
 			</>
 		),
@@ -94,13 +90,9 @@ const columnsFor = (top: number, showRating: boolean): Column<Row>[] => [
 	},
 	{
 		key: "conference",
-		label: <span className="col-full">{shared.conference}</span>,
+		label: shared.conference,
 		align: "left",
-		cell: (row) => (
-			<Text tone="muted" className="col-full">
-				{row.conference}
-			</Text>
-		),
+		cell: (row) => <Text tone="muted">{row.conference}</Text>,
 	},
 	{
 		key: "record",

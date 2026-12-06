@@ -2,7 +2,6 @@ import type { View } from "@fne/contract";
 import { copy, fill } from "../../copy.ts";
 import {
 	Table,
-	OUTCOME_CLASS,
 	Panel,
 	recordText,
 	scoreText,
@@ -67,10 +66,10 @@ const PLAYED_COLUMNS: Column<Played>[] = [
 		...SCHEDULE.result,
 		align: "left",
 		cell: (row) => (
-			<span className={OUTCOME_CLASS[row.won ? "win" : "loss"]}>
+			<Text tone={row.won ? "win" : "loss"}>
 				{row.won ? SCHEDULE.won : SCHEDULE.lost}{" "}
 				{scoreText(row.pts, row.oppPts)}
-			</span>
+			</Text>
 		),
 	},
 	{

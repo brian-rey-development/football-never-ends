@@ -3,10 +3,11 @@ import {
 	Table,
 	Grid,
 	Panel,
+	Text,
 	recordText,
 	trendOf,
-	TREND_CLASS,
 	type Column,
+	type TextTone,
 } from "@fne/ui";
 import { ProgramLabel } from "./Parts.tsx";
 import { copy } from "../../copy.ts";
@@ -17,6 +18,12 @@ type Group = Standings["groups"][number];
 type Row = Group["teams"][number] & { division: string };
 
 const DIFF_DIGITS = 1;
+
+const TREND_TONE: Record<ReturnType<typeof trendOf>, TextTone | undefined> = {
+	better: "better",
+	worse: "worse",
+	neutral: undefined,
+};
 
 const perGame = (row: Pick<Row, "won" | "lost" | "pf" | "pa">) => {
 	const games = row.won + row.lost;
@@ -56,9 +63,9 @@ const COLUMNS: Column<Row>[] = [
 		label: text.diff.label,
 		tip: text.diff.tip,
 		cell: (row) => (
-			<span className={TREND_CLASS[trendOf(perGame(row))]}>
+			<Text tone={TREND_TONE[trendOf(perGame(row))]}>
 				{signed(perGame(row), DIFF_DIGITS)}
-			</span>
+			</Text>
 		),
 	},
 ];
