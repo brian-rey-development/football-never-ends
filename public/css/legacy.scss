@@ -288,19 +288,7 @@ $legacy-tones: (
 		--bs-nav-link-color: var(--ink-3);
 		--bs-nav-link-hover-color: var(--ink);
 	}
-	.nav-tabs {
-		--bs-nav-tabs-border-color: var(--line);
-		--bs-nav-tabs-link-hover-border-color: var(--line-soft) var(--line-soft)
-			var(--line);
-		--bs-nav-tabs-link-active-color: var(--ink);
-		--bs-nav-tabs-link-active-bg: var(--surface);
-		--bs-nav-tabs-link-active-border-color: var(--line) var(--line)
-			var(--surface);
-	}
-	.nav-pills {
-		--bs-nav-pills-link-active-color: var(--ink);
-		--bs-nav-pills-link-active-bg: var(--surface-strong);
-	}
+
 	.badge {
 		font-weight: 600;
 	}

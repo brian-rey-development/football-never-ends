@@ -187,19 +187,6 @@ a.god-mode.active {
 	color: $primary;
 }
 
-.play-button-success {
-	background-color: darken($green, 20);
-
-	&:hover,
-	&:active,
-	&:focus {
-		background-color: shade-color(
-			darken($green, 20),
-			$btn-hover-bg-shade-amount
-		);
-	}
-}
-
 .btn-success {
 	border-color: darken($green, 20);
 	background-color: darken($green, 20);
@@ -240,10 +227,6 @@ a.god-mode.active {
 	&:not(:disabled):hover {
 		color: $black !important;
 	}
-}
-
-.alert-god-mode {
-	background-color: darken($purple, 45) !important;
 }
 
 @keyframes oscillate-bg {

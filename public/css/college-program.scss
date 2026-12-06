@@ -1,8 +1,3 @@
-// The prestige bar shares a row with other columns, so it is shorter than the 120 pixels a bar takes in a table cell
-.ds-table .cp-prestige .ds-meter {
-	width: 64px;
-	margin-right: var(--space-2);
-}
 // A watch flag or a school's mark beside a name, in one table cell
 .cp-name {
 	display: inline-flex;
@@ -65,12 +60,4 @@
 // A line under a program's name starts where the name does, past its mark
 .ds-table .cp-under-mark {
 	padding-left: calc(22px + var(--space-2));
-}
-
-// A wide table names a program by its abbreviation at every width, as the design system does on a narrow screen
-.cp-team-short .ds-team-full {
-	display: none;
-}
-.cp-team-short .ds-team-short {
-	display: inline;
 }
