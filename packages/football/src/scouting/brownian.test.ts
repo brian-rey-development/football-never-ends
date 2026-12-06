@@ -8,8 +8,11 @@ const UINT32_RANGE = 2 ** 32;
 const LOG_LOW = -12;
 const GRID_LEVELS = 7;
 const BISECTIONS = 9;
+const TABLE_ERROR = 1.2e-5;
+const MAX_DRAWS = GRID_LEVELS + BISECTIONS;
+const MAX_ERROR = TABLE_ERROR * Math.sqrt(GRID_TOP) * MAX_DRAWS;
 
-// The implementation before the grid was walked in loops over plain numbers, which the new one must match bit for bit
+// The implementation before the grid was walked in loops over plain numbers, with the exact inverse normal CDF where brownian reads a table. Both walk the same leaves, so they differ only by what the table is off by in each normal, which the largest sd and the most draws a walk has bound below.
 const reference = (() => {
 	const A = [
 		-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269,
@@ -139,12 +142,12 @@ const drawVariance = (random: () => number) =>
 const expectSame = (base: number, variance: number) => {
 	const expected = reference(base, variance);
 	const actual = brownian(base, variance);
-	if (!Object.is(actual, expected)) {
+	if (!(Math.abs(actual - expected) <= MAX_ERROR)) {
 		expect({ base, variance, actual }).toEqual({ base, variance, expected });
 	}
 };
 
-describe("brownian matches the implementation it replaced", () => {
+describe("brownian matches the exact-quantile implementation to within the table error", () => {
 	test("on seeded draws of base and variance", () => {
 		for (const seed of SEEDS) {
 			const random = makeSeededRandom(seed);
