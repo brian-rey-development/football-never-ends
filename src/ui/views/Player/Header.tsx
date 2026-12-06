@@ -200,12 +200,7 @@ const PrimaryAction = ({
 // Watching is a state worth seeing at a glance and the primary action is the reason to open the page. Every other action sits beside what it acts on
 const Actions = ({ p, willingToSign }: { p: P; willingToSign: boolean }) => (
 	<>
-		<WatchBlock
-			pid={p.pid}
-			defaultWatch={p.watch}
-			className="ds-btn ds-btn-quiet"
-			labeled
-		/>
+		<WatchBlock pid={p.pid} defaultWatch={p.watch} labeled />
 		<PrimaryAction p={p} willingToSign={willingToSign} />
 	</>
 );

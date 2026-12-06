@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Button } from "@fne/ui";
+import { Button, type ButtonVariant } from "@fne/ui";
 import { memo, useEffect, useState, type SyntheticEvent } from "react";
 import { toWorker } from "../util/toWorker.ts";
 import { crossTabEmitter } from "../util/crossTabEmitter.ts";
@@ -7,11 +7,11 @@ import { useLocal } from "../util/local.ts";
 import { copy } from "../copy.ts";
 
 type Props = {
-	className?: string;
 	pid: number;
 
 	// Render a text button ("Watch" / "Watching") with the flag inside, for pages where a bare flag icon is unclear
 	labeled?: boolean;
+	variant?: ButtonVariant;
 } & (
 	| {
 			// Do we want to make this controlled or not? Similar to defaultValue vs value in React, except "uncontrolled" means it's actually controlled by crossTabEmitter. Because of crossTabEmitter onChange is not required (since some reaction to state change will happen automatically) but it is required if you want this to work in exhibition games or if you want to respond a tick faster than waiting for crossTabEmitter.
@@ -59,7 +59,14 @@ export const Flag = ({
 };
 
 export const WatchBlock = memo(
-	({ className, defaultWatch, labeled, onChange, pid, watch }: Props) => {
+	({
+		defaultWatch,
+		labeled,
+		onChange,
+		pid,
+		variant = "quiet",
+		watch,
+	}: Props) => {
 		const { numWatchColors } = useLocal(["numWatchColors"]);
 
 		const [localWatch, setLocalWatch] = useState(defaultWatch ?? 0);
@@ -101,8 +108,7 @@ export const WatchBlock = memo(
 		if (labeled) {
 			return (
 				<Button
-					variant="quiet"
-					className={clsx(className, actualWatch > 0 && "on")}
+					variant={variant}
 					onClick={handleClick}
 					title={title}
 					aria-pressed={actualWatch > 0}
@@ -113,13 +119,6 @@ export const WatchBlock = memo(
 			);
 		}
 
-		return (
-			<Flag
-				className={className}
-				onClick={handleClick}
-				title={title}
-				watch={actualWatch}
-			/>
-		);
+		return <Flag onClick={handleClick} title={title} watch={actualWatch} />;
 	},
 );

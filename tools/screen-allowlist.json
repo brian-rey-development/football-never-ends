@@ -50,7 +50,6 @@
 		"src/ui/views/LiveGame/TeamToggle.tsx",
 		"src/ui/views/LiveGame/WinChart.tsx",
 		"src/ui/views/LiveGame/index.tsx",
-		"src/ui/views/LiveGame/matchScoreboard.tsx",
-		"src/ui/views/Player/Header.tsx"
+		"src/ui/views/LiveGame/matchScoreboard.tsx"
 	]
 }
