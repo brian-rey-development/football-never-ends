@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import globals from "globals";
 import nkzw from "@nkzw/eslint-config";
@@ -6,6 +6,11 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import pluginJsxA11y from "eslint-plugin-jsx-a11y";
 import importZod from "eslint-plugin-import-zod";
 import { inlineCopy } from "./tools/lib/copyLintRules.js";
+import {
+	ALLOWLIST_FILE,
+	checkAllowlist,
+	screenPlugin,
+} from "./tools/lib/screenLintRules.js";
 
 // We want to manually specify our own globals for different folders
 let found = false;
@@ -170,6 +175,26 @@ const boundaryConfigs = [
 		rules: restrict(inlineCopy),
 	},
 ];
+
+const screenAllowlist = checkAllowlist(
+	JSON.parse(
+		readFileSync(path.join(import.meta.dirname, ALLOWLIST_FILE), "utf8"),
+	),
+	import.meta.dirname,
+);
+
+// One way to build a screen, described under Screens in ARCHITECTURE.md. The allowlist names the files still on the old pattern and only shrinks
+const screenPattern = {
+	files: ["src/ui/**/*.{ts,tsx}"],
+	ignores: TEST_FILES,
+	plugins: { fne: screenPlugin },
+	rules: {
+		"fne/screen-pattern": [
+			"error",
+			{ root: import.meta.dirname, ...screenAllowlist },
+		],
+	},
+};
 
 export default defineConfig(
 	globalIgnores(["analysis/", "build/", "tools/playoff-seed-odds-winning.js"]),
@@ -364,5 +389,6 @@ export default defineConfig(
 	},
 	...packageTestConfigs,
 	...boundaryConfigs,
+	screenPattern,
 	{ files: [FACE_ADAPTER], rules: { "no-restricted-syntax": "off" } },
 );
