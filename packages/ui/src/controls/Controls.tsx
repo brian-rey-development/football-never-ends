@@ -134,24 +134,6 @@ export const TextField = ({ onChange, label, ...rest }: TextFieldProps) => (
 	</span>
 );
 
-type TextAreaProps = {
-	value: string;
-	onChange: (value: string) => void;
-	label: string;
-	rows: number;
-};
-
-// Several lines of free text, such as a private note
-export const TextArea = ({ value, onChange, label, rows }: TextAreaProps) => (
-	<textarea
-		className="ds-textarea"
-		aria-label={label}
-		rows={rows}
-		value={value}
-		onChange={(e) => onChange(e.target.value)}
-	/>
-);
-
 type CheckboxProps = {
 	label: string;
 	checked: boolean;

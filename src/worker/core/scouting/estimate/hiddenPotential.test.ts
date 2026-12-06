@@ -5,7 +5,6 @@ import { estimateRatings } from "./liveEstimator.ts";
 import { PHASE, PLAYER } from "../../../../common/constants.ts";
 import {
 	formatRatingRange,
-	knownRatingCell,
 	ratingRangeCell,
 } from "../../../../common/ratingRange.ts";
 import type { Player } from "../../../../common/types/player.ts";
@@ -175,16 +174,10 @@ describe("unknown rating formatting", () => {
 		const cell = ratingRangeCell(undefined, undefined);
 		assert.strictEqual(cell.value, "?");
 		assert.isUndefined(cell.sortValue);
-		assert.deepStrictEqual(knownRatingCell(undefined), {
-			value: "?",
-			sortValue: undefined,
-			searchValue: undefined,
-		});
 	});
 
 	test("known ratings format as before", () => {
 		assert.strictEqual(formatRatingRange(50, [40, 60]), "40-60");
 		assert.strictEqual(formatRatingRange(50, [48, 52]), "50");
-		assert.strictEqual(knownRatingCell(50), 50);
 	});
 });

@@ -22,8 +22,6 @@ import { DraftTabs } from "../Draft/DraftTabs.tsx";
 import { pickColumns } from "./columns.tsx";
 import { draftYears } from "./model.ts";
 
-export { getDraftPicksColsAndRows } from "./notesRows.tsx";
-
 type Props = View<"draftPicks">;
 
 const TREND_TONE: Record<Trend, "better" | "worse" | undefined> = {

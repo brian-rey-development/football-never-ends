@@ -33,16 +33,6 @@ export const ratingRangeCell = (
 export const formatKnownRating = (rating: number | undefined) =>
 	rating === undefined ? UNKNOWN_RATING_TEXT : String(Math.round(rating));
 
-// For plain table cells. Known ratings stay numbers so they sort and search as before.
-export const knownRatingCell = (rating: number | undefined) =>
-	rating === undefined
-		? {
-				value: UNKNOWN_RATING_TEXT,
-				sortValue: undefined,
-				searchValue: undefined,
-			}
-		: rating;
-
 export type ScoutedRatings = {
 	ovr: number;
 	pot?: number;

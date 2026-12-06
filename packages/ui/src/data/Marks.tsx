@@ -118,11 +118,6 @@ export const Tint = ({
 	children: ReactNode;
 }) => <span className={clsx("ds-tint", TINT_CLASS[step])}>{children}</span>;
 
-// The frame a header gives a player's portrait, so a flat cut-out bust sits on the panel with no tile behind it
-export const Portrait = ({ children }: { children: ReactNode }) => (
-	<div className="ds-portrait">{children}</div>
-);
-
 // The note under a header, with the link that edits it beside it
 export const EntityNote = ({ children }: { children: ReactNode }) => (
 	<p className="ds-entity-note">{children}</p>
