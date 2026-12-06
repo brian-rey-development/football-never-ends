@@ -13,6 +13,11 @@
 	white-space: nowrap;
 	cursor: pointer;
 }
+.ds-btn-icon {
+	justify-content: center;
+	width: var(--row);
+	padding: 0;
+}
 .ds-btn-primary {
 	background: var(--accent);
 	color: var(--on-accent);

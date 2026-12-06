@@ -1,0 +1,49 @@
+.ds-sheet-head-grid {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-4);
+}
+.ds-sheet-head-media {
+	flex: none;
+	width: 72px;
+	aspect-ratio: 2 / 3;
+	overflow: hidden;
+	line-height: 0;
+}
+.ds-sheet-head-media > img {
+	width: 100%;
+}
+.ds-sheet-head-id {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	padding-top: var(--space-2);
+}
+.ds-sheet-head-id p {
+	margin: 0;
+}
+.ds-sheet-head-context {
+	color: var(--ink-3);
+}
+.ds-sheet-head-title {
+	margin: 0;
+	font-size: var(--text-xl);
+	line-height: 1.2;
+	font-weight: 700;
+}
+.ds-sheet-head-title a {
+	color: var(--ink);
+	text-decoration: none;
+}
+.ds-sheet-head-title a:hover {
+	color: var(--accent);
+}
+.ds-sheet-head-notice {
+	display: flex;
+	align-items: center;
+	gap: var(--space-1);
+	margin-top: var(--space-2) !important;
+	font-size: var(--text-sm);
+	font-weight: 600;
+}

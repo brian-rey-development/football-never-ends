@@ -12,7 +12,9 @@ import {
 	Table,
 	Dialog,
 	SideSheet,
+	IconButton,
 	IconText,
+	SheetHead,
 	KeyValues,
 	StateMark,
 	Menu,
@@ -257,6 +259,39 @@ describe("components", () => {
 			[...el.querySelectorAll("i")].map((bar) => bar.title),
 			["BOS", "ATL"],
 		);
+	});
+
+	test("IconButton is named by its label and runs its action", async () => {
+		const clicks: string[] = [];
+		const el = await render(
+			<IconButton
+				icon="star"
+				label="Add to watchlist"
+				onClick={() => clicks.push("watch")}
+			/>,
+		);
+		const button = el.querySelector("button");
+		assert.strictEqual(button?.getAttribute("aria-label"), "Add to watchlist");
+		assert.strictEqual(button?.title, "Add to watchlist");
+		await act(() => button?.click());
+		assert.deepEqual(clicks, ["watch"]);
+	});
+
+	test("SheetHead shows the name, labeled facts and the notice", async () => {
+		const el = await render(
+			<SheetHead
+				title="Jordan Ellis"
+				facts={[{ label: "Age", value: 27 }]}
+				notice="Out 3 games"
+			/>,
+		);
+		assert.strictEqual(el.querySelector("h2")?.textContent, "Jordan Ellis");
+		assert.strictEqual(el.querySelector("dt")?.textContent, "Age");
+		assert.strictEqual(
+			el.querySelector(".ds-sheet-head-notice")?.textContent,
+			"Out 3 games",
+		);
+		assert.strictEqual(el.querySelector(".ds-sheet-head-media"), null);
 	});
 
 	test("TeamMark prefers the small logo and falls back to the abbreviation", async () => {

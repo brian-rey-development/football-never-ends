@@ -2318,9 +2318,17 @@
 		}
 	},
 	"roster": {
-		"pageTitle": "Roster",
 		"context": "Roster",
 		"noteTitle": "Note on the {{season}} season",
+		"past": {
+			"ovr": { "label": "Ovr", "tip": "Overall rating" },
+			"pot": { "label": "Pot", "tip": "Potential rating" },
+			"yearsWithTeam": { "label": "Years", "tip": "Years with the team" },
+			"country": "Country",
+			"acquired": "Acquired",
+			"context": "{{season}} season",
+			"gamesShown": "Games shown"
+		},
 		"columnsLabel": "Columns",
 		"search": "Search players",
 		"tableLayout": "Table layout",
@@ -8494,6 +8502,7 @@
 			"showAll": "Show all",
 			"split": "Split",
 			"lastFour": "Last 4 games",
+			"watch": "Watch player",
 			"offerContract": "Offer contract",
 			"requestReport": "Request scouting report",
 			"compare": "Compare",
@@ -8536,6 +8545,16 @@
 			"meta": "BarList with RangeTrack and Ticks",
 			"label": "Scouted attribute ranges",
 			"average": "Average starting QB"
+		},
+		"sheetHead": {
+			"title": "Sheet head",
+			"meta": "SheetHead, the actions sit in the sheet's bar",
+			"context": "Atlanta Gold Club",
+			"name": "Jordan Ellis",
+			"position": "Position",
+			"quarterback": "Quarterback",
+			"age": "Age",
+			"injury": "Ankle, out 3 more games"
 		},
 		"oddsBar": {
 			"title": "Game odds",

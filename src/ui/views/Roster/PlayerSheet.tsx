@@ -7,15 +7,17 @@ import {
 	formatProfileValue,
 } from "@fne/football";
 import {
-	Button,
 	ButtonLink,
 	Icon,
+	IconButton,
 	Menu,
 	Meter,
-	Pairs,
 	SectionHeading,
+	SheetHead,
 	SideSheet,
+	Stack,
 	StatGrid,
+	Text,
 	type DetailPair,
 	type MenuItem,
 	type StatItem,
@@ -89,57 +91,55 @@ const injuryText = (p: RosterPlayer) =>
 			})
 		: undefined;
 
-// The sheet's head carries the two actions used most, opening the player page and the watchlist, and every other action sits behind the more button, with release last
-const HEAD_ACTIONS = new Set(["view", "watch"]);
+// The sheet's bar carries the two actions used most, opening the player page and the watchlist, and every other action sits behind the more button, with release last
+const BAR_ACTIONS = new Set(["view", "watch"]);
 
-const WatchButton = ({ item }: { item: MenuItem }) => (
-	<Button
-		variant="secondary"
-		className="roster-card-icon"
-		aria-label={item.label}
-		title={item.label}
-		onClick={item.onSelect}
-	>
-		<Icon name={item.icon} />
-	</Button>
-);
-
-const HeadActions = ({ p, items }: { p: RosterPlayer; items: MenuItem[] }) => {
+const BarActions = ({ p, items }: { p: RosterPlayer; items: MenuItem[] }) => {
 	const view = items.find((item) => item.id === "view");
 	const watch = items.find((item) => item.id === "watch");
-	const rest = items.filter((item) => !HEAD_ACTIONS.has(item.id));
+	const rest = items.filter((item) => !BAR_ACTIONS.has(item.id));
 	return (
-		<div className="roster-card-actions">
+		<>
 			{view?.href ? (
 				<ButtonLink variant="primary" href={view.href}>
 					{view.label}
 				</ButtonLink>
 			) : null}
-			{watch ? <WatchButton item={watch} /> : null}
+			{watch ? (
+				<IconButton
+					icon={watch.icon}
+					label={watch.label}
+					onClick={watch.onSelect}
+				/>
+			) : null}
 			{rest.length > 0 ? (
 				<Menu
 					label={fill(copy.players.shared.actionsFor, { name: p.name })}
 					items={rest}
 				/>
 			) : null}
-		</div>
+		</>
 	);
 };
 
-// The player as the sheet's head: face, name and number, an injury when there is one, and the actions
+const InjuryNotice = ({ text }: { text: string }) => (
+	<Text tone="loss">
+		<Icon name="injury" />
+		{text}
+	</Text>
+);
+
 const Head = ({
 	p,
 	colors,
-	actions,
 }: {
 	p: RosterPlayer;
 	colors: [string, string, string] | undefined;
-	actions: MenuItem[];
 }) => {
 	const injury = injuryText(p);
 	return (
-		<div className="roster-card-head">
-			<div className="roster-card-face">
+		<SheetHead
+			media={
 				<Avatar
 					kind="player"
 					imgURL={p.imgURL}
@@ -147,21 +147,11 @@ const Head = ({
 					colors={colors}
 					number={p.jerseyNumber}
 				/>
-			</div>
-			<div className="roster-card-id">
-				<h2 className="roster-card-name">
-					<a href={helpers.leagueUrl(["player", p.pid])}>{p.name}</a>
-				</h2>
-				<Pairs rows={factsOf(p)} />
-				{injury ? (
-					<p className="roster-card-injury ds-loss">
-						<Icon name="injury" />
-						{injury}
-					</p>
-				) : null}
-				<HeadActions p={p} items={actions} />
-			</div>
-		</div>
+			}
+			title={<a href={helpers.leagueUrl(["player", p.pid])}>{p.name}</a>}
+			facts={factsOf(p)}
+			notice={injury ? <InjuryNotice text={injury} /> : undefined}
+		/>
 	);
 };
 
@@ -169,18 +159,17 @@ type CardProps = {
 	p: RosterPlayer;
 	roster: FootballRoster;
 	colors: [string, string, string] | undefined;
-	actions: MenuItem[];
 };
 
-const PlayerCard = ({ p, roster, colors, actions }: CardProps) => (
-	<div className="roster-card">
-		<Head p={p} colors={colors} actions={actions} />
+const PlayerCard = ({ p, roster, colors }: CardProps) => (
+	<Stack gap="md">
+		<Head p={p} colors={colors} />
 		<StatGrid items={roles(p, roster)} size="sm" columns={2} />
 		<SectionHeading>{I.thisSeason}</SectionHeading>
 		<StatGrid items={seasonItems(p, roster)} size="sm" columns={3} />
 		<SectionHeading>{copy.terms.contract.label}</SectionHeading>
 		<StatGrid items={contractItems(p, roster)} size="sm" columns={2} />
-	</div>
+	</Stack>
 );
 
 // The clicked player in a side sheet over the roster, so the table keeps the full width and one player opens in depth without leaving the page
@@ -201,9 +190,8 @@ export const PlayerSheet = ({
 		open={p !== undefined}
 		onClose={onClose}
 		label={p?.name ?? copy.terms.player.label}
+		actions={p ? <BarActions p={p} items={actions(p)} /> : undefined}
 	>
-		{p ? (
-			<PlayerCard p={p} roster={roster} colors={colors} actions={actions(p)} />
-		) : null}
+		{p ? <PlayerCard p={p} roster={roster} colors={colors} /> : null}
 	</SideSheet>
 );

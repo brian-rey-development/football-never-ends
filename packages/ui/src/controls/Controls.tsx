@@ -7,7 +7,7 @@ import {
 	type ButtonHTMLAttributes,
 	type SelectHTMLAttributes,
 } from "react";
-import { Icon } from "../text/Icon.tsx";
+import { Icon, type IconName } from "../text/Icon.tsx";
 
 export type ButtonVariant = "primary" | "secondary" | "quiet";
 
@@ -29,6 +29,29 @@ export const Button = ({
 		className={clsx("ds-btn", VARIANT_CLASS[variant], className)}
 		{...rest}
 	/>
+);
+
+// An action that is only a glyph, such as watching a player in a sheet's bar. The label is the accessible name and the hover text, so the glyph never carries the meaning alone
+export const IconButton = ({
+	icon,
+	label,
+	variant = "secondary",
+	type = "button",
+	...rest
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "title"> & {
+	icon: IconName;
+	label: string;
+	variant?: ButtonVariant;
+}) => (
+	<button
+		type={type}
+		className={clsx("ds-btn ds-btn-icon", VARIANT_CLASS[variant])}
+		aria-label={label}
+		title={label}
+		{...rest}
+	>
+		<Icon name={icon} />
+	</button>
 );
 
 // Navigation styled as a button, for actions that open another page

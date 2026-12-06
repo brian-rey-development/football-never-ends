@@ -33,6 +33,8 @@ import {
 	rangeText,
 	type Column,
 	GLYPHS,
+	IconButton,
+	SheetHead,
 	type GlyphName,
 	type IconName,
 	type SortDir,
@@ -263,6 +265,7 @@ const Controls = () => {
 				<Button variant="primary">{TEXT.controls.offerContract}</Button>
 				<Button>{TEXT.controls.requestReport}</Button>
 				<Button variant="quiet">{TEXT.controls.compare}</Button>
+				<IconButton icon="star" label={TEXT.controls.watch} />
 				<Button disabled title={TEXT.controls.tradeDeadlinePassed}>
 					{TEXT.controls.tradeFor}
 				</Button>
@@ -412,6 +415,10 @@ const ICONS: IconName[] = [
 	"settings",
 	"compare",
 	"injury",
+	"play",
+	"pause",
+	"step",
+	"fastForward",
 ];
 
 const GLYPH_NAMES = Object.keys(GLYPHS) as GlyphName[];
@@ -496,6 +503,26 @@ const stripSlots = (picked: number): StripSlot[] =>
 
 const AWAY_CHANCE = 0.38;
 
+const Sheet = () => (
+	<Panel title={TEXT.sheetHead.title} meta={TEXT.sheetHead.meta} span={6}>
+		<SheetHead
+			media={<TeamMark team={TEAMS.atl!} size="xl" />}
+			context={TEXT.sheetHead.context}
+			title={TEXT.sheetHead.name}
+			facts={[
+				{ label: TEXT.sheetHead.position, value: TEXT.sheetHead.quarterback },
+				{ label: TEXT.sheetHead.age, value: 27 },
+			]}
+			notice={
+				<Text tone="loss">
+					<Icon name="injury" />
+					{TEXT.sheetHead.injury}
+				</Text>
+			}
+		/>
+	</Panel>
+);
+
 const Odds = () => (
 	<Panel title={TEXT.oddsBar.title} meta={TEXT.oddsBar.meta} span={6}>
 		<OddsBar
@@ -538,6 +565,7 @@ export const Components = () => (
 		<Splits />
 		<Strip />
 		<Odds />
+		<Sheet />
 		<Identity />
 		<TextTones />
 	</Grid>

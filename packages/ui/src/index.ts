@@ -69,5 +69,6 @@ export * from "./identity/Bracket.tsx";
 export * from "./identity/EntityHeader.tsx";
 export * from "./identity/Pregame.tsx";
 export * from "./identity/Scoreboard.tsx";
+export * from "./identity/SheetHead.tsx";
 export * from "./identity/ScoreboardRow.tsx";
 export * from "./identity/TeamMark.tsx";

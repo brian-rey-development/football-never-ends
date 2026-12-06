@@ -2,6 +2,7 @@ import { copy, fill } from "../../copy.ts";
 import { showUndoNotification } from "../../components/UndoNotification.tsx";
 import { showNotification } from "../../util/showNotification.ts";
 import { toWorker } from "../../util/toWorker.ts";
+import { Text } from "@fne/ui";
 import { money } from "../../components/domain/money.ts";
 
 export type Releasable = {
@@ -17,29 +18,25 @@ export type Releasable = {
 
 const OwedLines = ({ deadMoney, capSavings, exp }: Releasable) => {
 	if (deadMoney === undefined || capSavings === undefined) {
-		return (
-			<span className="text-danger">
-				{fill(copy.roster.actions.owed, { exp })}
-			</span>
-		);
+		return <Text tone="worse">{fill(copy.roster.actions.owed, { exp })}</Text>;
 	}
 	return (
 		<>
 			{deadMoney > 0 ? (
-				<span className="text-danger">
+				<Text tone="worse">
 					{fill(copy.roster.actions.deadMoney, { amount: money(deadMoney) })}
-				</span>
+				</Text>
 			) : (
-				<span className="text-success">{copy.roster.actions.nothingOwed}</span>
+				<Text tone="better">{copy.roster.actions.nothingOwed}</Text>
 			)}
 			{capSavings > 0 ? (
 				<>
 					<br />
-					<span className="text-success">
+					<Text tone="better">
 						{fill(copy.roster.actions.capSavings, {
 							amount: money(capSavings),
 						})}
-					</span>
+					</Text>
 				</>
 			) : null}
 		</>
@@ -63,9 +60,7 @@ export const releasePlayer = async (player: Releasable) => {
 					{fill(copy.roster.actions.released, { name })}
 					<br />
 					{justDrafted ? (
-						<span className="text-success">
-							{copy.roster.actions.rookieContract}
-						</span>
+						<Text tone="better">{copy.roster.actions.rookieContract}</Text>
 					) : (
 						<OwedLines {...player} />
 					)}
