@@ -5004,6 +5004,8 @@
 	},
 	"tragicDeaths": {
 		"title": "Tragic deaths",
+		"description": "Players who died during their careers, newest first",
+		"deaths": "Deaths",
 		"none": "Nobody has died yet",
 		"columns": {
 			"died": "Died",
