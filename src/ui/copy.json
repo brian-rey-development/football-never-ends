@@ -1592,7 +1592,11 @@
 		"play": "Play",
 		"actionsFor": "Actions for {{name}}",
 		"starred": "Starred",
-		"played": "Played {{when}}",
+		"columns": {
+			"league": "League",
+			"lastPlayed": "Last played",
+			"actions": "Actions"
+		},
 		"exhibition": "Exhibition game",
 		"newLeague": "New league",
 		"empty": "No leagues yet, start one with New league",
