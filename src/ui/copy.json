@@ -4985,7 +4985,7 @@
 		"panelMeta": "Your team's seasons are tinted",
 		"none": "No seasons qualify yet",
 		"columns": {
-			"diff": "Diff",
+			"diff": "Point diff",
 			"rating": "Rating",
 			"ratingTip": "Team rating at the end of the season"
 		}
