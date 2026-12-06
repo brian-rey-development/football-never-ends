@@ -114,7 +114,6 @@ const fitFieldOffsets = (plays: PassPlay[], table: Table) =>
 const render = async (
 	table: Table,
 	offsets: number[],
-	overall: number,
 ) => `${await generatedHeader("build-pass-rates.ts")}
 import { clamp } from "@fne/kernel";
 import {
@@ -125,13 +124,11 @@ import {
 	type GameSituation,
 } from "../sim/situation.ts";
 
-export const OVERALL_PASS_RATE = ${overall};
-
 // Indexed [down - 1][distance bucket][score bucket][time phase], see situation.ts
 export const PASS_RATES: number[][][][] = ${JSON.stringify(table)};
 
 // Log-odds added to the table rate by field bucket, see situation.ts
-export const PASS_FIELD_OFFSETS: number[] = ${JSON.stringify(offsets)};
+const PASS_FIELD_OFFSETS: number[] = ${JSON.stringify(offsets)};
 
 const defined = <T>(value: T | undefined, label: string): T => {
 	if (value === undefined) {
@@ -177,8 +174,7 @@ const main = async () => {
 	});
 	const offsets = fitFieldOffsets(plays, table);
 	console.log(`Field offsets ${offsets.join(", ")}`);
-	const overall = Number((passes / plays.length).toFixed(DECIMALS));
-	await writeGenerated(OUTPUT, await render(table, offsets, overall));
+	await writeGenerated(OUTPUT, await render(table, offsets));
 	console.log(`Wrote ${fileURLToPath(OUTPUT)}`);
 };
 
