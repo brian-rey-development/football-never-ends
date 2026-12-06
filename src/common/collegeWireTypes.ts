@@ -2,7 +2,7 @@ export type Program = { ctid: number; abbrev: string; name: string };
 
 export type Ranked = Program & { rank?: number };
 
-export type WireSide = Ranked & { pts: number; record?: string };
+type WireSide = Ranked & { pts: number; record?: string };
 
 export type WireGame = { winner: WireSide; loser: WireSide };
 

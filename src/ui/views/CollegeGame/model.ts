@@ -8,7 +8,7 @@ export type Game = Ready["game"];
 export type Team = Game["home"];
 export type Category = keyof Team["groups"];
 export type BoxPlayer = Team["groups"][Category][number];
-export type Side = "away" | "home";
+type Side = "away" | "home";
 
 const S = copy.college.box.stats;
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useColumnSort, usePages, type Column, type SortState } from "@fne/ui";
 
-export const PAGE_SIZE = 50;
+const PAGE_SIZE = 50;
 
 // A search box only earns its place once the list needs a second page
 export const useNotesList = <Row>({

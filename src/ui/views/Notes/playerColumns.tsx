@@ -10,8 +10,8 @@ import { helpers } from "../../util/helpers.ts";
 import { deleteColumn, noteColumn } from "./noteColumns.tsx";
 
 type PlayerNotes = Extract<View<"notes">, { type: "player" }>;
-export type ProNote = PlayerNotes["players"][number];
-export type CollegeNote = PlayerNotes["collegePlayers"][number];
+type ProNote = PlayerNotes["players"][number];
+type CollegeNote = PlayerNotes["collegePlayers"][number];
 
 export type PlayerNote =
 	| { kind: "pro"; p: ProNote }

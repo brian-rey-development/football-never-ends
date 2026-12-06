@@ -1,45 +1,4 @@
-// The coach profile: the assessment as rows of segments, the philosophy beside its formation, and the note under the career table
-.cp-assess {
-	display: grid;
-	grid-template-columns: minmax(max-content, 1fr) max-content 64px 80px;
-	column-gap: var(--space-4);
-	row-gap: var(--space-4);
-	align-items: center;
-}
-.cp-assess-head {
-	font-size: var(--text-xs);
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-	color: var(--ink-3);
-	text-align: right;
-}
-.cp-assess-row {
-	display: contents;
-}
-.cp-assess-num {
-	font-weight: 600;
-	text-align: right;
-}
-.cp-philosophy {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 220px);
-	gap: var(--space-5);
-	align-items: center;
-}
-.cp-scheme + .cp-scheme {
-	margin-top: var(--space-4);
-}
-.cp-scheme-name {
-	margin: var(--space-1) 0 0;
-	font-size: var(--text-lg);
-	font-weight: 600;
-	color: var(--ink);
-}
-.cp-scheme-note {
-	margin: var(--space-1) 0 0;
-	font-size: var(--text-sm);
-	color: var(--ink-3);
-}
+// The coach formation drawing: the offense as open dots, the defense as filled ones, and the line of scrimmage
 .cp-formation {
 	width: 100%;
 	height: auto;
@@ -58,30 +17,4 @@
 .cp-scrimmage {
 	stroke: var(--ink-4);
 	stroke-dasharray: 3 3;
-}
-.cp-career .ds-table th {
-	font-size: var(--text-xs);
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-}
-.cp-career .ds-panel-title {
-	font-weight: 700;
-}
-.cp-note {
-	margin: var(--space-3) 0 0;
-	padding: 0 var(--panel-pad) var(--panel-pad);
-	font-size: var(--text-sm);
-	color: var(--ink-3);
-}
-@media (max-width: 640px) {
-	.cp-assess {
-		grid-template-columns: minmax(0, 1fr) max-content 44px 52px;
-		column-gap: var(--space-2);
-	}
-	.cp-assess .ds-segments > i {
-		width: 14px;
-	}
-	.cp-philosophy {
-		grid-template-columns: minmax(0, 1fr);
-	}
 }

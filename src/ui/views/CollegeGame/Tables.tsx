@@ -60,13 +60,7 @@ const columnsOf = (
 };
 
 // A team's table for one category, long lists such as the defense start at the leaders and open on demand
-export const TeamBoxPanel = ({
-	section,
-	team,
-}: {
-	section: Section;
-	team: Team;
-}) => {
+const TeamBoxPanel = ({ section, team }: { section: Section; team: Team }) => {
 	const [open, setOpen] = useState(false);
 	const players = team.groups[section.id as Category].map(leaderOf);
 	const long = players.length > VISIBLE_ROWS;
