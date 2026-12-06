@@ -59,10 +59,13 @@ export const JerseyFields = ({
 	t,
 	toggles,
 	onChange,
+	bare,
 }: {
 	t: Team;
 	toggles: Toggles | undefined;
 	onChange: (field: string, value: string) => void;
+	// A table cell already sits under a column title, so it needs no label of its own
+	bare?: boolean;
 }) => {
 	const [face, setFace] = useState<FaceConfig | undefined>();
 
@@ -106,6 +109,14 @@ export const JerseyFields = ({
 		<Preview face={face} t={t} onHide={() => setFace(undefined)} />
 	) : null;
 
+	if (!toggles && bare) {
+		return (
+			<Stack gap="sm">
+				{controls}
+				{preview}
+			</Stack>
+		);
+	}
 	if (!toggles) {
 		return (
 			<Stack gap="sm">

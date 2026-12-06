@@ -5,19 +5,17 @@ import {
 	GridColumn,
 	Notice,
 	Panel,
-	SectionHeading,
-	Stack,
+	Table,
 	usePages,
 } from "@fne/ui";
 import type { View } from "@fne/contract";
 import { StickyBottomButtons } from "../../components/StickyBottomButtons.tsx";
 import { copy } from "../../copy.ts";
 import { richInline } from "../../util/richText.tsx";
-import TeamForm, { getNumTeamsByDid } from "./TeamForm.tsx";
+import { teamColumns } from "./columns.tsx";
 import type { ManageTeam } from "./useManageTeamsState.ts";
 
 const TEAMS_PER_PAGE = 50;
-const FORM_COLUMNS = 4;
 
 const getUniqueAbbrevsMessage = (teams: { abbrev: string }[]) => {
 	const duplicates = [...Map.groupBy(teams, (t) => t.abbrev)]
@@ -65,9 +63,14 @@ export const TeamsPanel = ({
 }: Props) => {
 	const { shown, pager } = usePages(teams, TEAMS_PER_PAGE);
 	const abbrevsMessage = getUniqueAbbrevsMessage(teams);
-	const numTeamsByDid = getNumTeamsByDid(
-		teams.filter((t) => !t.disabled).map((t) => t.did),
-	);
+
+	const columns = teamColumns({
+		confs,
+		divs,
+		godMode,
+		disableStatus,
+		edit,
+	});
 
 	return (
 		<GridColumn span={12}>
@@ -77,29 +80,9 @@ export const TeamsPanel = ({
 					await onSave();
 				}}
 			>
-				<Panel title={copy.manageTeams.editTitle}>
-					<Stack gap="lg">
-						{shown.map((t) => (
-							<Stack key={t.tid} gap="sm">
-								<SectionHeading>{`${t.region} ${t.name}`}</SectionHeading>
-								<TeamForm
-									columns={FORM_COLUMNS}
-									confs={confs}
-									divs={divs}
-									handleInputChange={(field, event) =>
-										edit(t.tid)(field, event.target.value)
-									}
-									disablePop={!godMode}
-									disableStatus={disableStatus}
-									disableStadiumCapacity={!godMode}
-									moveButton
-									numTeamsByDid={numTeamsByDid}
-									t={t}
-								/>
-							</Stack>
-						))}
-						{pager}
-					</Stack>
+				<Panel title={copy.manageTeams.editTitle} flush>
+					<Table dense columns={columns} rows={shown} rowKey={(t) => t.tid} />
+					{pager}
 				</Panel>
 				<StickyBottomButtons>
 					<Cluster>

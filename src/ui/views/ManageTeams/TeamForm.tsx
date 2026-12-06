@@ -16,6 +16,7 @@ import type { ExpansionDraftSetupTeam } from "../../../common/types/gameAttribut
 import type { View } from "@fne/contract";
 import { helpers } from "../../util/helpers.ts";
 import { JerseyFields } from "./JerseyFields.tsx";
+import { applyMove } from "./teamFormValues.ts";
 import MoveModal, { type MoveModalTeamFinal } from "./MoveModal.tsx";
 
 export type TeamFormToggleField =
@@ -158,18 +159,7 @@ const TeamForm = ({
 		fieldToggles !== undefined && !fieldToggles.enabled.has(field);
 
 	const saveMoveModal = (newTeamInfo: MoveModalTeamFinal, rebrand: boolean) => {
-		change("region")(newTeamInfo.region);
-		change("abbrev")(newTeamInfo.abbrev);
-		change("pop")(String(newTeamInfo.pop));
-
-		if (rebrand) {
-			change("jersey")(newTeamInfo.jersey);
-			change("name")(newTeamInfo.name);
-			change("imgURL")(newTeamInfo.imgURL);
-			change("imgURLSmall")(newTeamInfo.imgURLSmall ?? "");
-			newTeamInfo.colors.forEach((color, i) => change(`colors${i}`)(color));
-		}
-
+		applyMove(change, newTeamInfo, rebrand);
 		setShowMoveModal(false);
 	};
 

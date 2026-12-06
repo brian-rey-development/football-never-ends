@@ -9266,6 +9266,8 @@
 		"division": "Division",
 		"population": "Population (millions)",
 		"stadiumCapacity": "Stadium capacity",
+		"populationShort": "Population",
+		"capacityShort": "Capacity",
 		"logoUrl": "Logo URL",
 		"smallLogo": "Small logo",
 		"colors": "Colors",

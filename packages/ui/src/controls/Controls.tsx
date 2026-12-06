@@ -105,6 +105,8 @@ type TextFieldProps = {
 	placeholder: string;
 	maxLength?: number;
 	disabled?: boolean;
+	// A least width in characters, for a field in a table cell where nothing else gives it room
+	width?: number;
 };
 
 // One line of free text, sized to fill its row
@@ -115,8 +117,12 @@ export const TextField = ({
 	placeholder,
 	maxLength,
 	disabled,
+	width,
 }: TextFieldProps) => (
-	<span className="ds-field ds-field-text">
+	<span
+		className="ds-field ds-field-text"
+		style={width ? { minWidth: `${width}ch` } : undefined}
+	>
 		<input
 			type="text"
 			value={value}
