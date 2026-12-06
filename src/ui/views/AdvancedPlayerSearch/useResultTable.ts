@@ -1,45 +1,31 @@
 import { useMemo } from "react";
-import { getCols } from "../../util/getCols.ts";
 import { useLocal } from "../../util/local.ts";
-import { buildPlayerRows, type RowsContext } from "./buildRows.tsx";
-import { DEFAULT_COLS, getUniqueColumns } from "./columns.ts";
-import type { usePlayerFetch } from "./useAdvancedPlayerSearch.ts";
+import { resultColumns, type ResultRow } from "./columns.tsx";
+import { DEFAULT_COLS, getUniqueColumns } from "./extraColumns.ts";
+import type { SearchRun } from "./useAdvancedPlayerSearch.ts";
 
-type Rendered = ReturnType<typeof usePlayerFetch>["rendered"];
-
-const isCurrentSeasonOnly = (rendered: Rendered, currentSeason: number) =>
+const isCurrentSeasonOnly = (rendered: SearchRun, currentSeason: number) =>
 	rendered.seasonStart === rendered.seasonEnd &&
 	rendered.seasonStart === currentSeason;
 
-export const useResultTable = (
-	rendered: Rendered,
-	playoffs: RowsContext["playoffs"],
-) => {
-	const { challengeNoRatings, season: currentSeason } = useLocal([
+const FALLBACK_SORT = "Ovr";
+
+export const useResultTable = (rendered: SearchRun) => {
+	const { challengeNoRatings, season } = useLocal([
 		"challengeNoRatings",
 		"season",
 	]);
-
 	const { uniqueColFiltersWithInfo, uniqueStatTypeInfos } = useMemo(
 		() => getUniqueColumns(rendered.filters, rendered.showStatTypes),
 		[rendered.filters, rendered.showStatTypes],
 	);
+	const currentSeasonOnly = isCurrentSeasonOnly(rendered, season);
 
-	const cols = getCols([
-		...DEFAULT_COLS,
-		...uniqueColFiltersWithInfo.map((filter) => filter.info.colKey),
-		...uniqueStatTypeInfos.map((row) => row.colKey),
-	]);
-
-	const currentSeasonOnly = isCurrentSeasonOnly(rendered, currentSeason);
-
-	// useMemo because this is slow, don't want to run it on every unrelated state change
-	const rows = useMemo(
+	const columns = useMemo(
 		() =>
-			buildPlayerRows(rendered.players, {
+			resultColumns({
 				challengeNoRatings,
 				currentSeasonOnly,
-				playoffs,
 				singleSeason: rendered.singleSeason,
 				statType: rendered.statType,
 				extraInfos: [
@@ -50,8 +36,6 @@ export const useResultTable = (
 		[
 			challengeNoRatings,
 			currentSeasonOnly,
-			playoffs,
-			rendered.players,
 			rendered.singleSeason,
 			rendered.statType,
 			uniqueColFiltersWithInfo,
@@ -59,5 +43,11 @@ export const useResultTable = (
 		],
 	);
 
-	return { cols, rows };
+	const rows = useMemo<ResultRow[] | undefined>(
+		() => rendered.players?.map((player, index) => ({ index, player })),
+		[rendered.players],
+	);
+
+	const firstExtra = columns[DEFAULT_COLS.length]?.key ?? FALLBACK_SORT;
+	return { columns, rows, initialSort: firstExtra };
 };

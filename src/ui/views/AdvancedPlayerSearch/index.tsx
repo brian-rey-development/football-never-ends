@@ -1,12 +1,52 @@
 import type { View } from "@fne/contract";
-import { toolPage } from "../../components/ToolFrame.tsx";
-import { DataTable } from "../../components/DataTable/index.tsx";
-import { copy } from "../../copy.ts";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
-import { DEFAULT_COLS } from "./columns.ts";
+import {
+	Page,
+	PageHeader,
+	Panel,
+	Table,
+	useColumnSort,
+	usePages,
+} from "@fne/ui";
+import { copy, fill } from "../../copy.ts";
+import type { ResultRow } from "./columns.tsx";
 import { SearchForm } from "./SearchForm.tsx";
-import { usePlayerFetch, useSearchInputs } from "./useAdvancedPlayerSearch.ts";
+import {
+	usePlayerFetch,
+	useSearchInputs,
+	type SearchRun,
+} from "./useAdvancedPlayerSearch.ts";
 import { useResultTable } from "./useResultTable.ts";
+
+const PAGE_SIZE = 50;
+
+const ResultsTable = ({ rendered }: { rendered: SearchRun }) => {
+	const { columns, rows, initialSort } = useResultTable(rendered);
+	const sorted = useColumnSort(rows ?? [], columns, {
+		key: initialSort,
+		dir: "desc",
+	});
+	const { shown, pager } = usePages(sorted.rows, PAGE_SIZE);
+	if (!rows) {
+		return null;
+	}
+	return (
+		<Panel
+			title={copy.terms.players.label}
+			meta={fill(copy.advancedPlayerSearch.count, { count: rows.length })}
+			flush
+		>
+			<Table
+				columns={columns}
+				rows={shown}
+				rowKey={(row: ResultRow) => row.index}
+				sort={sorted.sort}
+				empty={copy.advancedPlayerSearch.noPlayers}
+				dense
+			/>
+			{pager}
+		</Panel>
+	);
+};
 
 const AdvancedPlayerSearch = (props: View<"advancedPlayerSearch">) => {
 	const inputs = useSearchInputs(props);
@@ -14,40 +54,17 @@ const AdvancedPlayerSearch = (props: View<"advancedPlayerSearch">) => {
 		inputs,
 		props,
 	);
-
-	useTitleBar({
-		hideBar: true,
-		title: copy.advancedPlayerSearch.title,
-	});
-
-	const { cols, rows } = useResultTable(rendered, inputs.playoffs);
-
 	return (
-		<>
+		<Page>
+			<PageHeader title={copy.advancedPlayerSearch.title} />
 			<SearchForm
 				inputs={inputs}
 				fetchingPlayers={fetchingPlayers}
 				updatePlayers={updatePlayers}
 			/>
-
-			{!rows ? null : rows.length === 0 ? (
-				copy.advancedPlayerSearch.noPlayers
-			) : (
-				<DataTable
-					cols={cols}
-					defaultSort={[DEFAULT_COLS.length, "desc"]}
-					defaultStickyCols={window.mobile ? 0 : 1}
-					name="AdvancedPlayerSearch"
-					pagination
-					rows={rows}
-				/>
-			)}
-		</>
+			<ResultsTable key={rendered.run} rendered={rendered} />
+		</Page>
 	);
 };
 
-export default toolPage(AdvancedPlayerSearch, {
-	context: "Players",
-	title: copy.advancedPlayerSearch.title,
-	details: [copy.advancedPlayerSearch.detail],
-});
+export default AdvancedPlayerSearch;

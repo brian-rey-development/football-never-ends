@@ -63,10 +63,13 @@ const searchPlayers = async (inputs: SearchInputs) => {
 	};
 };
 
+export type SearchRun = ReturnType<typeof usePlayerFetch>["rendered"];
+
 export const usePlayerFetch = (inputs: SearchInputs, props: Props) => {
 	const [fetchingPlayers, setFetchingPlayers] = useState(false);
 
 	const [rendered, setRendered] = useState({
+		run: 0,
 		players: undefined as Players | undefined,
 		seasonStart: inputs.seasonStart,
 		seasonEnd: inputs.seasonEnd,
@@ -79,7 +82,8 @@ export const usePlayerFetch = (inputs: SearchInputs, props: Props) => {
 
 	const updatePlayers = async () => {
 		setFetchingPlayers(true);
-		setRendered(await searchPlayers(inputs));
+		const next = await searchPlayers(inputs);
+		setRendered((prev) => ({ ...next, run: prev.run + 1 }));
 		setFetchingPlayers(false);
 	};
 

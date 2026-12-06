@@ -1,9 +1,9 @@
+import { Button, Cluster, Select, Stack } from "@fne/ui";
 import type { Dispatch, SetStateAction } from "react";
-import { PLAYER_STATS_TABLES } from "../../../common/statsTables.ts";
 import { allFilters } from "../../../common/advancedPlayerSearch.ts";
 import { copy } from "../../copy.ts";
 import { getCol } from "../../util/getCols.ts";
-import { OptionDropdown } from "../PlayerGraphs/index.tsx";
+import { FILTER_CATEGORIES } from "./choices.ts";
 import { SelectOperator, SelectTeam, ValueInput } from "./FilterControls.tsx";
 import {
 	getFilterInfo,
@@ -16,15 +16,6 @@ type Filter = AdvancedPlayerSearchFilterEditing;
 type SetFilters = Dispatch<SetStateAction<Filter[]>>;
 type SetFilter = (filter: Filter) => void;
 
-const STAT_TYPES = [
-	{ key: "bio", label: copy.advancedPlayerSearch.statTypes.bio },
-	{ key: "ratings", label: copy.advancedPlayerSearch.statTypes.ratings },
-	...Object.entries(PLAYER_STATS_TABLES).map(([key, info]) => {
-		const label = info.name;
-		return { key, label };
-	}),
-];
-
 const CategorySelect = ({
 	filter,
 	setFilter,
@@ -32,22 +23,21 @@ const CategorySelect = ({
 	filter: Filter;
 	setFilter: SetFilter;
 }) => (
-	<select
-		className="form-select"
+	<Select
+		aria-label={copy.advancedPlayerSearch.category}
 		value={filter.category}
 		onChange={(event) => {
 			const newCategory = event.target.value;
 			const newKey = Object.keys(allFilters[newCategory]!.options)[0]!;
 			setFilter(getInitialFilterEditing(newCategory, newKey, filter));
 		}}
-		style={{
-			width: 150,
-		}}
 	>
-		{STAT_TYPES.map((x) => {
-			return <OptionDropdown key={x.key} value={x} />;
-		})}
-	</select>
+		{FILTER_CATEGORIES.map((x) => (
+			<option key={x.key} value={x.key}>
+				{x.label}
+			</option>
+		))}
+	</Select>
 );
 
 const KeySelect = ({
@@ -57,28 +47,25 @@ const KeySelect = ({
 	filter: Filter;
 	setFilter: SetFilter;
 }) => (
-	<select
-		className="form-select"
+	<Select
+		aria-label={copy.advancedPlayerSearch.field}
 		value={getFilterInfo(filter.category, filter.key).key}
 		onChange={(event) => {
 			setFilter(
 				getInitialFilterEditing(filter.category, event.target.value, filter),
 			);
 		}}
-		style={{
-			width: 150,
-		}}
 	>
-		{Object.values(allFilters[filter.category]!.options).map((row, i) => {
+		{Object.values(allFilters[filter.category]!.options).map((row) => {
 			const col = getCol(row.colKey, row.colOverrides);
 			return (
-				<option key={i} value={row.key} title={col.desc}>
+				<option key={row.key} value={row.key} title={col.desc}>
 					{col.title}
 					{col.desc !== undefined ? ` (${col.desc})` : null}
 				</option>
 			);
 		})}
-	</select>
+	</Select>
 );
 
 const ValueFields = ({
@@ -92,39 +79,23 @@ const ValueFields = ({
 		return (
 			<SelectTeam
 				value={filter.value}
-				onChange={(value) => {
-					setFilter({
-						...filter,
-						operator: "is exactly",
-						value,
-					});
-				}}
+				onChange={(value) =>
+					setFilter({ ...filter, operator: "is exactly", value })
+				}
 			/>
 		);
 	}
-
-	const valueType = getFilterInfo(filter.category, filter.key).valueType;
+	const { valueType } = getFilterInfo(filter.category, filter.key);
 	return (
 		<>
 			<SelectOperator
 				type={valueType}
 				value={filter.operator}
-				onChange={(operator) => {
-					setFilter({
-						...filter,
-						operator,
-					});
-				}}
+				onChange={(operator) => setFilter({ ...filter, operator })}
 			/>
 			<ValueInput
-				type={valueType}
 				value={filter.value}
-				onChange={(value) => {
-					setFilter({
-						...filter,
-						value,
-					});
-				}}
+				onChange={(value) => setFilter({ ...filter, value })}
 				errorMessage={filter.errorMessage}
 			/>
 		</>
@@ -140,29 +111,14 @@ const FilterRow = ({
 	setFilter: SetFilter;
 	onDelete: () => void;
 }) => (
-	<div className="d-flex">
-		<div className="p-2 rounded d-flex align-items-start gap-2 mb-3 bg-body-secondary me-auto">
-			<div className="d-flex filter-wrapper flex-wrap gap-2">
-				<div className="d-flex gap-2">
-					<CategorySelect filter={filter} setFilter={setFilter} />
-					<KeySelect filter={filter} setFilter={setFilter} />
-				</div>
-				<div className="d-flex gap-2">
-					<ValueFields filter={filter} setFilter={setFilter} />
-				</div>
-			</div>
-			<button
-				className="text-danger btn btn-link p-0 border-0"
-				onClick={onDelete}
-				title={copy.advancedPlayerSearch.deleteFilter}
-				aria-label={copy.advancedPlayerSearch.deleteFilter}
-				style={{ fontSize: 20, marginTop: 3 }}
-				type="button"
-			>
-				<span className="glyphicon glyphicon-remove" />
-			</button>
-		</div>
-	</div>
+	<Cluster>
+		<CategorySelect filter={filter} setFilter={setFilter} />
+		<KeySelect filter={filter} setFilter={setFilter} />
+		<ValueFields filter={filter} setFilter={setFilter} />
+		<Button variant="quiet" onClick={onDelete}>
+			{copy.advancedPlayerSearch.deleteFilter}
+		</Button>
+	</Cluster>
 );
 
 export const Filters = ({
@@ -174,38 +130,30 @@ export const Filters = ({
 }) => {
 	const setFilterAt = (i: number, filter: Filter) => {
 		withValidation(filter);
-		setFilters((oldFilters) => {
-			return oldFilters.map((oldFilter, j) => (i === j ? filter : oldFilter));
-		});
+		setFilters((old) => old.map((f, j) => (i === j ? filter : f)));
 	};
-
 	return (
-		<div>
+		<Stack gap="sm">
 			{filters.map((filter, i) => (
 				<FilterRow
 					key={i}
 					filter={filter}
-					setFilter={(newFilter) => {
-						setFilterAt(i, newFilter);
-					}}
-					onDelete={() => {
-						setFilters((oldFilters) => {
-							return oldFilters.filter((oldFilter, j) => i !== j);
-						});
-					}}
+					setFilter={(next) => setFilterAt(i, next)}
+					onDelete={() => setFilters((old) => old.filter((_, j) => i !== j))}
 				/>
 			))}
-			<button
-				type="button"
-				className="btn btn-secondary"
-				onClick={() => {
-					setFilters((prev) => {
-						return [...prev, getInitialFilterEditing("ratings", "ovr")];
-					});
-				}}
-			>
-				{copy.advancedPlayerSearch.addFilter}
-			</button>
-		</div>
+			<div>
+				<Button
+					onClick={() =>
+						setFilters((prev) => [
+							...prev,
+							getInitialFilterEditing("ratings", "ovr"),
+						])
+					}
+				>
+					{copy.advancedPlayerSearch.addFilter}
+				</Button>
+			</div>
+		</Stack>
 	);
 };
