@@ -9,6 +9,7 @@ import {
 	Stack,
 	Text,
 } from "@fne/ui";
+import { LabeledField } from "../../components/LabeledField.tsx";
 import { copy } from "../../copy.ts";
 import { richInline } from "../../util/richText.tsx";
 import { GROUPINGS, useExportStatsState } from "./useExportStatsState.ts";
@@ -42,28 +43,32 @@ const ExportStats = ({ seasons }: View<"exportStats">) => {
 						})}
 					</p>
 					<Cluster>
-						<Select
-							aria-label={copy.exportStats.grouping}
-							value={state.grouping}
-							onChange={(e) => state.pickGrouping(e.target.value)}
-						>
-							{GROUPINGS.map(({ id, label }) => (
-								<option key={id} value={id}>
-									{label}
-								</option>
-							))}
-						</Select>
-						<Select
-							aria-label={copy.exportStats.season}
-							value={state.season}
-							onChange={(e) => state.pickSeason(e.target.value)}
-						>
-							{seasons.map((s) => (
-								<option key={s.key} value={s.key}>
-									{s.val}
-								</option>
-							))}
-						</Select>
+						<LabeledField label={copy.exportStats.grouping}>
+							<Select
+								aria-label={copy.exportStats.grouping}
+								value={state.grouping}
+								onChange={(e) => state.pickGrouping(e.target.value)}
+							>
+								{GROUPINGS.map(({ id, label }) => (
+									<option key={id} value={id}>
+										{label}
+									</option>
+								))}
+							</Select>
+						</LabeledField>
+						<LabeledField label={copy.exportStats.season}>
+							<Select
+								aria-label={copy.exportStats.season}
+								value={state.season}
+								onChange={(e) => state.pickSeason(e.target.value)}
+							>
+								{seasons.map((s) => (
+									<option key={s.key} value={s.key}>
+										{s.val}
+									</option>
+								))}
+							</Select>
+						</LabeledField>
 					</Cluster>
 					{state.error ? (
 						<Text tone="worse" as="p">
