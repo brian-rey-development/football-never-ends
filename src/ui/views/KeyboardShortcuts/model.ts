@@ -20,7 +20,7 @@ export type ShortcutRow = {
 	conflict: boolean;
 };
 
-export const CATEGORIES: KeyboardShortcutCategories[] = [
+const CATEGORIES: KeyboardShortcutCategories[] = [
 	"playMenu",
 	"playPauseNext",
 	"commandPallete",

@@ -23,9 +23,9 @@ type TipOptions = {
 	onShow?: () => void;
 };
 
-const useTip = ({ anchorOf, onShow }: TipOptions = {}) => {
-	const id = useId();
-	const [pos, setPos] = useState<Pos | undefined>();
+type SetPos = (pos: Pos | undefined) => void;
+
+const useReveal = ({ anchorOf, onShow }: TipOptions, setPos: SetPos) => {
 	const visible = useRef(false);
 	const show = (e: { currentTarget: Element }) => {
 		if (!visible.current) {
@@ -38,6 +38,13 @@ const useTip = ({ anchorOf, onShow }: TipOptions = {}) => {
 		visible.current = false;
 		setPos(undefined);
 	};
+	return { show, hide };
+};
+
+const useTip = (options: TipOptions = {}) => {
+	const id = useId();
+	const [pos, setPos] = useState<Pos | undefined>();
+	const { show, hide } = useReveal(options, setPos);
 	const handlers = {
 		"aria-describedby": id,
 		onMouseEnter: show,

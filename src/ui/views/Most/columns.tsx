@@ -67,7 +67,7 @@ export const extraInfo = (col: ExtraCol) => {
 	};
 };
 
-export const extraColumns = (input: MostColumnsInput): Column<Ranked>[] =>
+const extraColumns = (input: MostColumnsInput): Column<Ranked>[] =>
 	input.view.extraCols.map((col, i) => ({
 		key: `extra${i}`,
 		...extraInfo(col),

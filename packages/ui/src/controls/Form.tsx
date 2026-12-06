@@ -112,37 +112,55 @@ export type RadioOption<T extends string> = {
 	disabled?: boolean;
 };
 
-// One choice out of a few that each need a sentence of explanation, listed down the page. A short list of one-word choices fits Segmented
-export const RadioGroup = <T extends string>({
-	label,
-	options,
-	value,
-	onChange,
-}: {
+type RadioGroupProps<T extends string> = {
 	label: string;
 	options: RadioOption<T>[];
 	value: T;
 	onChange: (id: T) => void;
-}) => (
-	<FieldGroup label={label}>
+};
+
+const RadioHint = ({ children }: { children: ReactNode }) => (
+	<Text tone="sub" as="span" className="ds-radio-hint">
+		{children}
+	</Text>
+);
+
+type RadioItemProps<T extends string> = {
+	option: RadioOption<T>;
+	checked: boolean;
+	onChange: (id: T) => void;
+};
+
+const RadioItem = <T extends string>({
+	option,
+	checked,
+	onChange,
+}: RadioItemProps<T>) => (
+	<label className="ds-radio">
+		<input
+			type="radio"
+			checked={checked}
+			disabled={option.disabled}
+			onChange={() => onChange(option.id)}
+		/>
+		<span>
+			{option.label}
+			{option.hint ? <RadioHint>{option.hint}</RadioHint> : null}
+		</span>
+	</label>
+);
+
+// One choice out of a few that each need a sentence of explanation, listed down the page. A short list of one-word choices fits Segmented
+export const RadioGroup = <T extends string>(props: RadioGroupProps<T>) => (
+	<FieldGroup label={props.label}>
 		<div className="ds-radios">
-			{options.map((option) => (
-				<label key={option.id} className="ds-radio">
-					<input
-						type="radio"
-						checked={option.id === value}
-						disabled={option.disabled}
-						onChange={() => onChange(option.id)}
-					/>
-					<span>
-						{option.label}
-						{option.hint ? (
-							<Text tone="sub" as="span" className="ds-radio-hint">
-								{option.hint}
-							</Text>
-						) : null}
-					</span>
-				</label>
+			{props.options.map((option) => (
+				<RadioItem
+					key={option.id}
+					option={option}
+					checked={option.id === props.value}
+					onChange={props.onChange}
+				/>
 			))}
 		</div>
 	</FieldGroup>
