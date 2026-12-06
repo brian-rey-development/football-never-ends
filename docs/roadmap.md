@@ -97,3 +97,4 @@ After Wave 8, one published artifact explains the whole project to someone who h
 - 2026-12-06. Agent worktrees live outside the repository, in `../fne-worktrees/`, because vitest, eslint and the TypeScript node project glob the whole tree and picked up a worktree placed under `.claude/`.
 - 2026-12-06. The fast tier shuffles file order within each project and test order within each file, with the seed printed on failure, because `isolate: false` let a leaking file break whichever file ran after it.
 - 2026-12-06. Wave 8 ends with the full bench passing. Its baseline showed that the fourth-down choice and late-game clock management miss the NFL by more than any planned task would fix, so they became T8.8, which runs with T8.4 and T8.5.
+- 2026-12-06. The user rewrote the history of `main` and removed `LICENSE.md`, the README License section and the remaining references to the original project. That supersedes the earlier rule that they stay.
