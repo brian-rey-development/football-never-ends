@@ -21,7 +21,7 @@ type SideNavProps<T extends string> = {
 	// A search field above the list
 	search?: ReactNode;
 	items: SideNavItem<T>[];
-	selected: T;
+	selected: T | undefined;
 	onSelect: (id: T) => void;
 	// Controls under the list, set apart by a hairline
 	children?: ReactNode;
@@ -180,7 +180,7 @@ export const SaveBar = ({
 	status,
 	children,
 }: {
-	status: ReactNode;
+	status: ReactNode | undefined;
 	children: ReactNode;
 }) => (
 	<div className="ds-savebar">

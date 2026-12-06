@@ -104,6 +104,16 @@ export const ValueField = ({
 	</span>
 );
 
+// One line of free text that fills its row, with the browser's own change event for callers that already hold a handler for it
+export const TextInput = ({
+	label,
+	...rest
+}: NativeInput & { label: string }) => (
+	<span className="ds-field ds-field-text">
+		<input type="text" aria-label={label} {...rest} />
+	</span>
+);
+
 // Several lines of free text
 export const TextArea = ({
 	label,

@@ -1,10 +1,9 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import type { View } from "@fne/contract";
 import type { Settings as SettingsData } from "../../../common/settingsTypes.ts";
 import { showNotification } from "../../util/showNotification.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import { useBlocker } from "../../hooks/useBlocker.ts";
-import { EmptyState, Page, PageHeader, Sheet } from "@fne/ui";
+import { EmptyState, Page, PageHeader, SettingsLayout, Sheet } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { GodModeButton } from "./GodModeButton.tsx";
 import { SaveBar } from "./SaveBar.tsx";
@@ -52,10 +51,10 @@ const SettingsMain = ({ page }: ModelProps) => (
 );
 
 const SettingsWorkspace = ({ page }: ModelProps) => (
-	<div className="ds-settings-layout">
+	<SettingsLayout>
 		<SettingsNav page={page} />
 		<SettingsMain page={page} />
-	</div>
+	</SettingsLayout>
 );
 
 // The settings of a league about to be created, inside the new league screen that already draws the page and its header
@@ -75,15 +74,7 @@ const useSaveSettings =
 		});
 	};
 
-const useSettingsTitle = () => {
-	useTitleBar({
-		title: copy.settings.title,
-		hideBar: true,
-	});
-};
-
 const Settings = ({ initialSettings }: View<"settings">) => {
-	useSettingsTitle();
 	const { setDirty } = useBlocker();
 	const onSave = useSaveSettings(setDirty);
 	const page = useSettingsPage({

@@ -1,7 +1,17 @@
 import type { ReactNode } from "react";
-import { Select } from "@fne/ui";
+import {
+	ControlBlock,
+	ControlFigure,
+	ControlRow,
+	Select,
+	Slider,
+	Switch,
+	TextInput,
+	ValueField,
+} from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
+import { settingLabel } from "./model.ts";
 import {
 	godModeRequiredMessage,
 	INPUT_MODES,
@@ -14,9 +24,14 @@ import type { SettingsDraft } from "./useSettingsDraft.ts";
 const PERCENT_PER_UNIT = 100;
 const RANGE_STEP = 0.05;
 
+export type ControlDraft = Pick<
+	SettingsDraft,
+	"state" | "handleChange" | "handleChangeRaw"
+>;
+
 type ControlProps = {
 	setting: SettingDef;
-	draft: SettingsDraft;
+	draft: ControlDraft;
 	id: string;
 	locked: boolean;
 	disabled: boolean;
@@ -63,10 +78,8 @@ const Options = ({ values }: { values: Values }) => (
 );
 
 const SwitchControl = (props: FieldProps) => (
-	<input
-		type="checkbox"
-		role="switch"
-		className="ds-switch"
+	<Switch
+		label={settingLabel(props.setting.name)}
 		checked={props.value === "true"}
 		{...commonProps(props)}
 	/>
@@ -87,16 +100,14 @@ const CustomField = ({
 	custom: boolean;
 	text: string;
 }) => (
-	<span className="ds-field">
-		<input
-			type="text"
-			inputMode="decimal"
-			title={common.title}
-			disabled={common.disabled || !custom}
-			onChange={common.onChange}
-			value={text}
-		/>
-	</span>
+	<ValueField
+		label={copy.settings.units.custom}
+		inputMode="decimal"
+		title={common.title}
+		disabled={common.disabled || !custom}
+		onChange={common.onChange}
+		value={text}
+	/>
 );
 
 const CustomValueControl = (props: ValuesProps) => {
@@ -104,13 +115,13 @@ const CustomValueControl = (props: ValuesProps) => {
 	const custom = isCustom || props.values.every(({ key }) => key !== text);
 	const common = commonProps(props);
 	return (
-		<div className="ds-setting-pair">
+		<ControlRow>
 			<Select {...common} value={custom ? "custom" : text}>
 				<Options values={props.values} />
 				<option value="custom">{copy.settings.units.custom}</option>
 			</Select>
 			<CustomField common={common} custom={custom} text={text} />
-		</div>
+		</ControlRow>
 	);
 };
 
@@ -118,40 +129,39 @@ const percentText = (value: string) =>
 	`${Math.round(helpers.localeParseFloat(value) * PERCENT_PER_UNIT)}${copy.settings.units.percent}`;
 
 const RangeControl = (props: FieldProps) => (
-	<div className="ds-setting-pair">
-		<input
-			type="range"
-			className="ds-slider"
+	<ControlRow>
+		<Slider
+			label={settingLabel(props.setting.name)}
 			min={0}
 			max={1}
 			step={RANGE_STEP}
 			value={props.value}
 			{...commonProps(props)}
 		/>
-		<span className="ds-setting-figure">{percentText(props.value)}</span>
-	</div>
+		<ControlFigure>{percentText(props.value)}</ControlFigure>
+	</ControlRow>
 );
 
 const TextControl = (props: FieldProps) => (
-	<span className="ds-field ds-field-text">
-		<input type="text" value={props.value} {...commonProps(props)} />
-	</span>
+	<TextInput
+		label={settingLabel(props.setting.name)}
+		value={props.value}
+		{...commonProps(props)}
+	/>
 );
 
 const NumberControl = (props: FieldProps) => {
 	const { decoration, type } = props.setting;
 	const { prefix, suffix } = affixes(decoration);
 	return (
-		<span className="ds-field">
-			{prefix ? <span className="ds-field-prefix">{prefix}</span> : null}
-			<input
-				type="text"
-				inputMode={INPUT_MODES[type]}
-				value={props.value}
-				{...commonProps(props)}
-			/>
-			{suffix ? <span className="ds-field-suffix">{suffix}</span> : null}
-		</span>
+		<ValueField
+			label={settingLabel(props.setting.name)}
+			prefix={prefix}
+			suffix={suffix}
+			inputMode={INPUT_MODES[type]}
+			value={props.value}
+			{...commonProps(props)}
+		/>
 	);
 };
 
@@ -196,7 +206,7 @@ const LegacyControl = ({
 	id,
 	disabled,
 }: ControlProps & { customForm: CustomForm }) => (
-	<div className="ds-setting-legacy">
+	<ControlBlock>
 		{customForm({
 			disabled,
 			godModeRequired: setting.godModeRequired,
@@ -206,7 +216,7 @@ const LegacyControl = ({
 			inputStyle,
 			state: draft.state,
 		})}
-	</div>
+	</ControlBlock>
 );
 
 // Custom editors rebuilt for football on the library controls. The rest keep their shared legacy markup

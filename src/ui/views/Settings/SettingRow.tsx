@@ -1,22 +1,13 @@
-import clsx from "clsx";
-import { Icon, Tag, TextButton, Text } from "@fne/ui";
+import { Disclosure, Icon, SettingItem, Tag, TextButton, Text } from "@fne/ui";
+import type { ReactNode } from "react";
 import { copy, fill } from "../../copy.ts";
 import { settingIsEnabled } from "./SettingsForm.tsx";
 import type { SettingDef } from "./types.ts";
-import { Disclosure } from "./Disclosure.tsx";
-import { SettingControl } from "./SettingControl.tsx";
+import { SettingControl, type ControlDraft } from "./SettingControl.tsx";
 import { isChanged, isWide, settingKeys, settingLabel } from "./model.ts";
 import type { SettingsPageModel } from "./useSettingsPage.ts";
 
 const ROW = copy.settings.row;
-
-type RowProps = { setting: SettingDef; page: SettingsPageModel };
-
-type StateProps = RowProps & {
-	id: string;
-	locked: boolean;
-	changed: boolean;
-};
 
 const LockMark = () => (
 	<>
@@ -40,15 +31,50 @@ const SettingNotes = ({ setting }: { setting: SettingDef }) => (
 	</>
 );
 
-const SettingText = ({ setting, id, locked }: Omit<StateProps, "page">) => (
-	<div className="ds-setting-text">
-		<label htmlFor={id}>
-			<strong>{settingLabel(setting.name)}</strong>
-			{locked ? <LockMark /> : null}
-		</label>
-		<SettingNotes setting={setting} />
-	</div>
+const SettingName = ({
+	setting,
+	locked,
+}: {
+	setting: SettingDef;
+	locked: boolean;
+}) => (
+	<>
+		<strong>{settingLabel(setting.name)}</strong>
+		{locked ? <LockMark /> : null}
+	</>
 );
+
+type EntryProps = {
+	setting: SettingDef;
+	draft: ControlDraft;
+	id: string;
+	locked: boolean;
+	disabled: boolean;
+	// Beside the control, such as the button that puts the setting back
+	trailing?: ReactNode;
+};
+
+// One setting with its name, notes and control, shared by the settings page and the forms in dialogs
+export const SettingEntry = (props: EntryProps) => (
+	<SettingItem
+		name={<SettingName setting={props.setting} locked={props.locked} />}
+		htmlFor={props.id}
+		notes={<SettingNotes setting={props.setting} />}
+		wide={isWide(props.setting)}
+		locked={props.locked}
+	>
+		<SettingControl
+			setting={props.setting}
+			draft={props.draft}
+			id={props.id}
+			locked={props.locked}
+			disabled={props.disabled}
+		/>
+		{props.trailing}
+	</SettingItem>
+);
+
+type RowProps = { setting: SettingDef; page: SettingsPageModel };
 
 const ResetButton = ({ setting, page }: RowProps) => (
 	<TextButton
@@ -59,45 +85,26 @@ const ResetButton = ({ setting, page }: RowProps) => (
 	</TextButton>
 );
 
-const RowControl = (props: StateProps) => (
-	<div className="ds-setting-control">
-		<SettingControl
-			setting={props.setting}
-			draft={props.page.draft}
-			id={props.id}
-			locked={props.locked}
-			disabled={props.locked || props.page.submitting}
-		/>
-		{props.changed ? <ResetButton {...props} /> : null}
-	</div>
-);
-
 // A changed setting shows its reset button, so the row needs no mark of its own
-const rowClass = (setting: SettingDef, locked: boolean) =>
-	clsx(
-		"ds-setting",
-		locked && "ds-setting-locked",
-		isWide(setting) && "ds-setting-wide",
-	);
-
-// One setting: its name and explanation on the left, its control on the shared right edge, and a reset once it differs from what was loaded
 export const SettingRow = ({ setting, page }: RowProps) => {
 	const { draft } = page;
-	const state = {
-		setting,
-		page,
-		id: `setting-${setting.key}`,
-		locked: !settingIsEnabled(
-			draft.godMode,
-			page.isNewLeague,
-			setting.godModeRequired,
-		),
-		changed: isChanged(setting, draft.changed),
-	};
+	const locked = !settingIsEnabled(
+		draft.godMode,
+		page.isNewLeague,
+		setting.godModeRequired,
+	);
 	return (
-		<li className={rowClass(setting, state.locked)}>
-			<SettingText {...state} />
-			<RowControl {...state} />
-		</li>
+		<SettingEntry
+			setting={setting}
+			draft={draft}
+			id={`setting-${setting.key}`}
+			locked={locked}
+			disabled={locked || page.submitting}
+			trailing={
+				isChanged(setting, draft.changed) ? (
+					<ResetButton setting={setting} page={page} />
+				) : null
+			}
+		/>
 	);
 };

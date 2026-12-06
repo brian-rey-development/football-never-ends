@@ -1,8 +1,14 @@
-import type { ChangeEvent, ReactNode } from "react";
-import { Select } from "@fne/ui";
+import type { ChangeEvent } from "react";
+import {
+	ControlRow,
+	Select,
+	SubSetting,
+	SubSettings,
+	ValueField,
+} from "@fne/ui";
 import { copy } from "../../copy.ts";
 import type { State } from "./SettingsForm.tsx";
-import type { SettingsDraft } from "./useSettingsDraft.ts";
+import type { ControlDraft } from "./SettingControl.tsx";
 
 const TEXT = copy.settings.boxScores;
 
@@ -24,14 +30,14 @@ const RULES: readonly { key: RuleKey; choices: readonly Choice[] }[] = [
 	{ key: "allStar", choices: ALL_ONLY },
 ];
 
-type EditorProps = { draft: SettingsDraft; id: string; disabled: boolean };
+type EditorProps = { draft: ControlDraft; id: string; disabled: boolean };
 
 type ChoiceProps = EditorProps & {
 	field: ChoiceKey;
 	choices: readonly Choice[];
 };
 
-const useBoxScores = (draft: SettingsDraft) => {
+const useBoxScores = (draft: ControlDraft) => {
 	const value = draft.state.saveOldBoxScores;
 	const update = draft.handleChangeRaw("saveOldBoxScores");
 	return {
@@ -67,42 +73,24 @@ const ChoiceSelect = ({ draft, id, disabled, field, choices }: ChoiceProps) => {
 const SeasonsField = ({ draft, disabled }: Omit<EditorProps, "id">) => {
 	const boxScores = useBoxScores(draft);
 	return (
-		<span className="ds-field">
-			<input
-				type="text"
-				inputMode="numeric"
-				aria-label={TEXT.seasons}
-				disabled={disabled}
-				value={boxScores.value.pastSeasons}
-				onChange={(event) => boxScores.set({ pastSeasons: event.target.value })}
-			/>
-			<span className="ds-field-suffix">{TEXT.seasons}</span>
-		</span>
+		<ValueField
+			label={TEXT.seasons}
+			suffix={TEXT.seasons}
+			inputMode="numeric"
+			disabled={disabled}
+			value={boxScores.value.pastSeasons}
+			onChange={(event) => boxScores.set({ pastSeasons: event.target.value })}
+		/>
 	);
 };
-
-const SubRow = ({
-	id,
-	label,
-	children,
-}: {
-	id: string;
-	label: string;
-	children: ReactNode;
-}) => (
-	<li className="ds-subsetting">
-		<label htmlFor={id}>{label}</label>
-		<div className="ds-setting-control">{children}</div>
-	</li>
-);
 
 // Which old box scores survive the end of a season: every game from the last few seasons, plus the games that meet any rule below
 export const BoxScoresEditor = (props: EditorProps) => {
 	const recentId = `${props.id}-recent`;
 	return (
-		<ul className="ds-subsettings">
-			<SubRow id={recentId} label={TEXT.recent}>
-				<div className="ds-setting-pair">
+		<SubSettings>
+			<SubSetting htmlFor={recentId} label={TEXT.recent}>
+				<ControlRow>
 					<SeasonsField draft={props.draft} disabled={props.disabled} />
 					<ChoiceSelect
 						{...props}
@@ -110,12 +98,12 @@ export const BoxScoresEditor = (props: EditorProps) => {
 						field="pastSeasonsType"
 						choices={TEAM_CHOICES}
 					/>
-				</div>
-			</SubRow>
+				</ControlRow>
+			</SubSetting>
 			{RULES.map((rule) => (
-				<SubRow
+				<SubSetting
 					key={rule.key}
-					id={`${props.id}-${rule.key}`}
+					htmlFor={`${props.id}-${rule.key}`}
 					label={TEXT[rule.key]}
 				>
 					<ChoiceSelect
@@ -124,8 +112,8 @@ export const BoxScoresEditor = (props: EditorProps) => {
 						field={rule.key}
 						choices={rule.choices}
 					/>
-				</SubRow>
+				</SubSetting>
 			))}
-		</ul>
+		</SubSettings>
 	);
 };
