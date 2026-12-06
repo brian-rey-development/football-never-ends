@@ -1,5 +1,5 @@
 import { drawLogo, drawOutfitter } from "./coachMarks.ts";
-import { KIT, kitPoint } from "./kit.ts";
+import { KIT, kitPoint } from "./kitGeometry.ts";
 import type { Ctx, Frame, KitGeometry, KitMarks } from "./types.ts";
 
 // Around a logo, in the print color, so a logo keeps its edge on cloth of its own color
