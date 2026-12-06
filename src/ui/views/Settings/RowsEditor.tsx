@@ -1,12 +1,5 @@
 import { csvFormat, csvParse } from "d3-dsv";
-import {
-	type ChangeEvent,
-	type SetStateAction,
-	useId,
-	useRef,
-	useState,
-} from "react";
-import { Dropdown } from "react-bootstrap";
+import { type FormEvent, type SetStateAction, useRef, useState } from "react";
 import type {
 	InjuriesSetting,
 	TragicDeaths,
@@ -18,18 +11,24 @@ import { getField } from "../../../common/utils.ts";
 import { showNotification } from "../../util/showNotification.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import { godModeRequiredMessage } from "./SettingsFormOptions.tsx";
-import clsx from "clsx";
 import { downloadFile } from "../../util/downloadFile.ts";
 import { confirm } from "../../util/confirm.tsx";
 import { ImportFileButton } from "../../components/ImportFileButton.tsx";
+import { getPercentages, validateWeights } from "./weights.ts";
+import { ResetMenu } from "./ResetMenu.tsx";
+import { DeleteButton, ErrorLine, WeightField } from "./rowParts.tsx";
 import {
-	getPercentages,
-	isInvalidWeight,
-	PERCENTAGE_HEADER,
-	PercentageText,
-	validateWeights,
-} from "./WeightedRowsEditor.tsx";
-import { Dialog } from "@fne/ui";
+	Button,
+	Cluster,
+	Dialog,
+	FormTable,
+	Stack,
+	Table,
+	TextField,
+	ValueField,
+	VisuallyHidden,
+	type Column,
+} from "@fne/ui";
 
 const T = copy.settings.editors.rows;
 const C = copy.settings.editors.common;
@@ -108,7 +107,6 @@ const ImportButton = ({
 }) => (
 	<ImportFileButton
 		accept=".csv,text/csv"
-		variant="light-bordered"
 		withFile={(file) => {
 			setErrorMessage();
 
@@ -163,8 +161,7 @@ const ImportButton = ({
 );
 
 const ExportButton = ({ rows, type }: { rows: RowState[]; type: RowType }) => (
-	<button
-		className="btn btn-light-bordered"
+	<Button
 		onClick={() => {
 			const columns = getCsvColumns(type);
 			const output = csvFormat(
@@ -182,8 +179,24 @@ const ExportButton = ({ rows, type }: { rows: RowState[]; type: RowType }) => (
 		}}
 	>
 		{C.export}
-	</button>
+	</Button>
 );
+
+const newRowOf = (type: RowType): RowState =>
+	type === "injuries"
+		? { id: Math.random(), name: T.newInjuryName, frequency: "1", games: "1" }
+		: { id: Math.random(), reason: T.newTragicDeathReason, frequency: "1" };
+
+type SetRows = (rows: RowState[] | ((rows: RowState[]) => RowState[])) => void;
+
+const resetToDefault = async (type: RowType, setRows: SetRows) => {
+	const defaultRows = await toWorker(
+		"main",
+		`getDefault${helpers.upperCaseFirstLetter(type)}`,
+		undefined,
+	);
+	setRows(formatRows(defaultRows));
+};
 
 const Controls = ({
 	rows,
@@ -193,105 +206,43 @@ const Controls = ({
 }: {
 	rows: RowState[];
 	position: "top" | "bottom";
-	setRows: (rows: RowState[] | ((rows: RowState[]) => RowState[])) => void;
+	setRows: SetRows;
 	type: RowType;
 }) => {
-	const id = useId();
-
 	const [importErrorMessage, setImportErrorMessage] = useState<
 		string | undefined
 	>();
+	const addRow = () => {
+		const newRow = newRowOf(type);
+		setRows((rows) =>
+			position === "top" ? [newRow, ...rows] : [...rows, newRow],
+		);
+	};
 
 	return (
-		<>
-			<div className="d-flex justify-content-between">
-				<div className="btn-group">
-					<button
-						className="btn btn-light-bordered"
-						onClick={() => {
-							const newRow: RowState =
-								type === "injuries"
-									? {
-											id: Math.random(),
-											name: T.newInjuryName,
-											frequency: "1",
-											games: "1",
-										}
-									: {
-											id: Math.random(),
-											reason: T.newTragicDeathReason,
-											frequency: "1",
-										};
-
-							if (position === "top") {
-								setRows((rows) => [newRow, ...rows]);
-							} else {
-								setRows((rows) => [...rows, newRow]);
-							}
-						}}
-					>
-						{C.add}
-					</button>
-					<Dropdown>
-						<Dropdown.Toggle
-							className="btn-light-bordered btn-light-bordered-group-right"
-							variant="foo"
-							id={`${id}-reset`}
-						>
-							{C.reset}
-						</Dropdown.Toggle>
-
-						<Dropdown.Menu>
-							<Dropdown.Item
-								onClick={async () => {
-									const defaultRows = await toWorker(
-										"main",
-										`getDefault${helpers.upperCaseFirstLetter(type)}`,
-										undefined,
-									);
-									setRows(formatRows(defaultRows));
-								}}
-							>
-								{C.default}
-							</Dropdown.Item>
-							<Dropdown.Item
-								onClick={() => {
-									setRows([]);
-								}}
-							>
-								{C.clear}
-							</Dropdown.Item>
-							<Dropdown.Item
-								onClick={() => {
-									setRows(
-										rows.map((row) => {
-											return {
-												...row,
-												frequency: "1",
-											};
-										}),
-									);
-								}}
-							>
-								{C.setAllWeights}
-							</Dropdown.Item>
-						</Dropdown.Menu>
-					</Dropdown>
-				</div>
-				<div className="btn-group">
+		<Stack gap="sm">
+			<Cluster gap="sm" spread>
+				<Cluster gap="xs">
+					<Button onClick={addRow}>{C.add}</Button>
+					<ResetMenu
+						onDefault={() => void resetToDefault(type, setRows)}
+						onClear={() => setRows([])}
+						onSetAllWeights={() =>
+							setRows(rows.map((row) => ({ ...row, frequency: "1" })))
+						}
+					/>
+				</Cluster>
+				<Cluster gap="xs">
 					<ImportButton
 						setErrorMessage={setImportErrorMessage}
 						setRows={setRows}
 						type={type}
 					/>
 					<ExportButton rows={rows} type={type} />
-				</div>
-			</div>
-
-			{importErrorMessage ? (
-				<div className="text-danger mt-3">{importErrorMessage}</div>
-			) : null}
-		</>
+				</Cluster>
+			</Cluster>
+			{importErrorMessage ? <ErrorLine>{importErrorMessage}</ErrorLine> : null}
+		</Stack>
 	);
 };
 
@@ -344,6 +295,110 @@ const parseAndValidate = (
 					},
 				]
 			: [],
+	);
+};
+
+type Item = { index: number; row: RowState; percentage: string | undefined };
+
+type Edit = (index: number, patch: Partial<RowState>) => void;
+
+const textOf = (row: RowState) => ("name" in row ? row.name : row.reason);
+
+const textColumn = (
+	key: "name" | "reason",
+	label: string,
+	edit: Edit,
+): Column<Item> => ({
+	key,
+	label,
+	align: "left",
+	fill: true,
+	cell: ({ index, row }) => (
+		<TextField
+			label={label}
+			value={textOf(row)}
+			onChange={(value) => edit(index, { [key]: value })}
+		/>
+	),
+});
+
+const gamesColumn = (edit: Edit): Column<Item> => ({
+	key: "games",
+	label: copy.terms.games.label,
+	cell: ({ index, row }) =>
+		"games" in row ? (
+			<ValueField
+				label={copy.terms.games.label}
+				inputMode="numeric"
+				value={row.games}
+				aria-invalid={isInvalidGames(helpers.localeParseFloat(row.games))}
+				onChange={(event) => edit(index, { games: event.target.value })}
+			/>
+		) : null,
+});
+
+const columnsFor = (
+	type: RowType,
+	edit: Edit,
+	remove: (index: number) => void,
+): Column<Item>[] => [
+	type === "injuries"
+		? textColumn("name", C.name, edit)
+		: textColumn("reason", T.columnReason, edit),
+	{
+		key: "weight",
+		label: C.weight,
+		cell: ({ index, row }) => (
+			<WeightField
+				value={row.frequency}
+				onChange={(frequency) => edit(index, { frequency })}
+			/>
+		),
+	},
+	{
+		key: "probability",
+		label: C.probability,
+		cell: ({ percentage }) => percentage,
+	},
+	...(type === "injuries" ? [gamesColumn(edit)] : []),
+	{
+		key: "delete",
+		label: <VisuallyHidden>{copy.buttons.delete}</VisuallyHidden>,
+		cell: ({ index }) => <DeleteButton onClick={() => remove(index)} />,
+	},
+];
+
+const RowsTable = ({
+	rows,
+	type,
+	edit,
+	remove,
+	onSubmit,
+}: {
+	rows: RowState[];
+	type: RowType;
+	edit: Edit;
+	remove: (index: number) => void;
+	onSubmit: (event: FormEvent) => void;
+}) => {
+	const percentages = getPercentages(rows.map((row) => row.frequency));
+	const items = rows.map((row, index) => ({
+		index,
+		row,
+		percentage: percentages[index],
+	}));
+	return (
+		<form onSubmit={onSubmit}>
+			<input type="submit" hidden />
+			<FormTable>
+				<Table
+					dense
+					rows={items}
+					rowKey={(item) => item.row.id}
+					columns={columnsFor(type, edit, remove)}
+				/>
+			</FormTable>
+		</form>
 	);
 };
 
@@ -420,198 +475,71 @@ const RowsEditor = <Type extends RowType>({
 		onChange(parsed as Rows<Type>); // parseAndValidate builds the rows for this type
 	};
 
-	const handleChange =
-		(key: "name" | "frequency" | "games" | "reason", i: number) =>
-		(event: ChangeEvent<HTMLInputElement>) => {
-			setRows((rows) =>
-				rows.map((row, j) =>
-					i === j ? Object.assign({}, row, { [key]: event.target.value }) : row,
-				),
-			);
-		};
+	const edit = (index: number, patch: Partial<RowState>) => {
+		setRows((rows) =>
+			rows.map((row, j) => (index === j ? { ...row, ...patch } : row)),
+		);
+	};
 
 	const title = disabled ? godModeRequiredMessage(godModeRequired) : undefined;
 
-	const percentages = getPercentages(rows.map((row) => row.frequency));
-
 	return (
 		<>
-			<button
-				className="btn btn-secondary"
-				type="button"
-				disabled={disabled}
-				title={title}
-				onClick={handleShow}
-			>
+			<Button disabled={disabled} title={title} onClick={handleShow}>
 				{C.customize}
-			</button>
+			</Button>
 
 			<Dialog
 				open={show}
 				onClose={handleCancel}
-				size={type === "injuries" ? "sm" : "xl"}
+				size={type === "injuries" ? "md" : "xl"}
 				title={type === "injuries" ? T.injuriesTitle : T.tragicDeathsTitle}
 				footer={
 					<>
-						<button className="btn btn-secondary" onClick={handleCancel}>
-							{copy.buttons.cancel}
-						</button>
-						<button
-							className="btn btn-primary"
+						<Button onClick={handleCancel}>{copy.buttons.cancel}</Button>
+						<Button
+							variant="primary"
 							onClick={handleSave}
 							disabled={rows.length === 0}
 						>
 							{copy.buttons.save}
-						</button>
+						</Button>
 					</>
 				}
 			>
-				<p>{type === "injuries" ? T.injuriesIntro : T.tragicDeathsIntro}</p>
-				{type === "injuries" ? (
-					<p>{T.gamesHelp}</p>
-				) : (
-					<p>{richInline(T.tragicDeathsHelp)}</p>
-				)}
+				<Stack gap="md">
+					<p>{type === "injuries" ? T.injuriesIntro : T.tragicDeathsIntro}</p>
+					{type === "injuries" ? (
+						<p>{T.gamesHelp}</p>
+					) : (
+						<p>{richInline(T.tragicDeathsHelp)}</p>
+					)}
 
-				<Controls position="top" rows={rows} setRows={setRows} type={type} />
+					<Controls position="top" rows={rows} setRows={setRows} type={type} />
 
-				{rows.length > 0 ? (
-					<form onSubmit={handleSave} className="my-3">
-						<input type="submit" className="d-none" />
-						<div className="row g-2" style={{ marginRight: 22 }}>
-							{type === "injuries" ? (
-								<>
-									<div className="col-5 col-sm-6">{C.name}</div>
-									<div className="col-3 col-sm-2">{C.weight}</div>
-									<div className="d-none d-sm-block col-sm-2 text-end text-nowrap">
-										{PERCENTAGE_HEADER}
-									</div>
-									<div className="col-4 col-sm-2">{copy.terms.games.label}</div>
-								</>
-							) : (
-								<>
-									<div className="col-9 col-sm-7 col-md-8 col-xl-10">
-										{T.columnReason}
-									</div>
-									<div className="col-3 col-sm-2 col-md-2 col-xl-1">
-										{C.weight}
-									</div>
-									<div className="d-none d-sm-block col-sm-3 col-md-2 col-xl-1 text-end text-nowrap">
-										{PERCENTAGE_HEADER}
-									</div>
-								</>
-							)}
-						</div>
-						{/* <AnimatePresence mode="popLayout" initial={false}> */}
-						{rows.map((row, i) => {
-							/*
-									Would be nice to animate this, but there seem to sometimes be artifacts after a deleted row is removed :( https://discord.com/channels/290013534023057409/290015591216054273/1017153689972133992
-									Maybe related to https://github.com/framer/motion/issues/1624 https://github.com/framer/motion/issues/1534
-									<m.div
-										key={row.id}
-										initial={{ opacity: 0, y: -38 }}
-										animate={{ opacity: 1, y: 0 }}
-										exit={{ opacity: 0 }}
-										layout
-										transition={{ duration: 0.2, type: "tween" }}
-									>*/
-							return (
-								<div key={row.id} className="d-flex">
-									<div className="row g-2 flex-grow-1" key={i}>
-										{"name" in row ? (
-											<>
-												<div className="col-5 col-sm-6">
-													<input
-														type="text"
-														className="form-control"
-														value={row.name}
-														onChange={handleChange("name", i)}
-													/>
-												</div>
-												<div className="col-3 col-sm-2">
-													<input
-														type="text"
-														className={clsx("form-control", {
-															"is-invalid": isInvalidWeight(
-																helpers.localeParseFloat(row.frequency),
-															),
-														})}
-														value={row.frequency}
-														onChange={handleChange("frequency", i)}
-													/>
-												</div>
-												<div className="d-none d-sm-block col-sm-2">
-													<PercentageText value={percentages[i]!} />
-												</div>
-												<div className="col-4 col-sm-2">
-													<input
-														type="text"
-														className={clsx("form-control", {
-															"is-invalid": isInvalidGames(
-																helpers.localeParseFloat(row.games),
-															),
-														})}
-														value={row.games}
-														onChange={handleChange("games", i)}
-													/>
-												</div>
-											</>
-										) : (
-											<>
-												<div className="col-9 col-sm-7 col-md-8 col-xl-10">
-													<input
-														type="text"
-														className="form-control"
-														value={row.reason}
-														onChange={handleChange("reason", i)}
-													/>
-												</div>
-												<div className="col-3 col-sm-2 col-md-2 col-xl-1">
-													<input
-														type="text"
-														className={clsx("form-control", {
-															"is-invalid": isInvalidWeight(
-																helpers.localeParseFloat(row.frequency),
-															),
-														})}
-														value={row.frequency}
-														onChange={handleChange("frequency", i)}
-													/>
-												</div>
-												<div className="d-none d-sm-block col-sm-3 col-md-2 col-xl-1">
-													<PercentageText value={percentages[i]!} />
-												</div>
-											</>
-										)}
-									</div>
-									<button
-										className="text-danger btn btn-link ps-2 pe-0 border-0"
-										onClick={() => {
-											setRows((rows) => rows.filter((row2) => row2 !== row));
-										}}
-										style={{ fontSize: 20 }}
-										title={copy.buttons.delete}
-										aria-label={copy.buttons.delete}
-										type="button"
-									>
-										<span className="glyphicon glyphicon-remove" />
-									</button>
-								</div>
-							);
-						})}
-					</form>
-				) : (
-					<div className="mt-3 text-danger">{mustDefineText(type)}</div>
-				)}
+					{rows.length > 0 ? (
+						<RowsTable
+							rows={rows}
+							type={type}
+							edit={edit}
+							remove={(index) =>
+								setRows((rows) => rows.filter((_row, j) => j !== index))
+							}
+							onSubmit={handleSave}
+						/>
+					) : (
+						<ErrorLine>{mustDefineText(type)}</ErrorLine>
+					)}
 
-				{rows.length > 0 ? (
-					<Controls
-						position="bottom"
-						rows={rows}
-						setRows={setRows}
-						type={type}
-					/>
-				) : null}
+					{rows.length > 0 ? (
+						<Controls
+							position="bottom"
+							rows={rows}
+							setRows={setRows}
+							type={type}
+						/>
+					) : null}
+				</Stack>
 			</Dialog>
 		</>
 	);

@@ -25,12 +25,19 @@ import { downloadFile } from "../../util/downloadFile.ts";
 import { confirm } from "../../util/confirm.tsx";
 import { ImportFileButton } from "../../components/ImportFileButton.tsx";
 import { godModeRequiredMessage } from "./SettingsFormOptions.tsx";
+import { validateWeights, type WeightedRow } from "./weights.ts";
+import { WeightedRowsEditor } from "./WeightedRowsEditor.tsx";
+import { ErrorLine } from "./rowParts.tsx";
 import {
-	validateWeights,
-	type WeightedRow,
-	WeightedRowsEditor,
-} from "./WeightedRowsEditor.tsx";
-import { Dialog } from "@fne/ui";
+	Button,
+	Checkbox,
+	Cluster,
+	Dialog,
+	Select,
+	Stack,
+	Text,
+	ValueField,
+} from "@fne/ui";
 
 type JerseyNumbersState = {
 	default: WeightedRow[];
@@ -184,35 +191,27 @@ const AddRangeForm = ({
 		}
 	};
 
-	const inputStyle = { width: 70 };
-
 	return (
-		<form className="d-flex align-items-center gap-2" onSubmit={handleSubmit}>
-			{T.addNumbersFrom}
-			<input
-				type="text"
-				inputMode="numeric"
-				className="form-control"
-				style={inputStyle}
-				value={min}
-				onChange={(event) => {
-					setMin(event.target.value);
-				}}
-			/>
-			{T.to}
-			<input
-				type="text"
-				inputMode="numeric"
-				className="form-control"
-				style={inputStyle}
-				value={max}
-				onChange={(event) => {
-					setMax(event.target.value);
-				}}
-			/>
-			<button type="submit" className="btn btn-secondary" disabled={!valid}>
-				{C.add}
-			</button>
+		<form onSubmit={handleSubmit}>
+			<Cluster gap="sm">
+				{T.addNumbersFrom}
+				<ValueField
+					label={T.addNumbersFrom}
+					inputMode="numeric"
+					value={min}
+					onChange={(event) => setMin(event.target.value)}
+				/>
+				{T.to}
+				<ValueField
+					label={T.to}
+					inputMode="numeric"
+					value={max}
+					onChange={(event) => setMax(event.target.value)}
+				/>
+				<Button type="submit" disabled={!valid}>
+					{C.add}
+				</Button>
+			</Cluster>
 		</form>
 	);
 };
@@ -388,115 +387,93 @@ const JerseyNumbersModal = ({
 		setState(formatState(undefined, defaults));
 	};
 
+	const addRange = (rows: WeightedRow[], min: number, max: number) => {
+		const existing = new Set(rows.map((row) => row.name));
+		const newRows: WeightedRow[] = [];
+		for (let i = min; i <= max; i++) {
+			if (!existing.has(String(i))) {
+				newRows.push({ name: String(i), frequency: "1" });
+			}
+		}
+		setSelectedRows(sortJerseyNumberRows([...rows, ...newRows], "asc"));
+	};
+
 	return (
 		<Dialog
 			open={show}
 			onClose={handleCancel}
-			size="sm"
+			size="md"
 			title={T.title}
 			footer={
 				<>
-					<button className="btn btn-secondary" onClick={handleCancel}>
-						{copy.buttons.cancel}
-					</button>
-					<button className="btn btn-primary" onClick={handleSave}>
+					<Button onClick={handleCancel}>{copy.buttons.cancel}</Button>
+					<Button variant="primary" onClick={handleSave}>
 						{copy.buttons.save}
-					</button>
+					</Button>
 				</>
 			}
 		>
-			{/* Stays on one line as long as possible. The select grows to fit its text when there's room, otherwise it truncates it (like "QB (same as default)"), and only wraps if it can't fit its minimum width */}
-			<div className="d-flex flex-wrap gap-2 justify-content-between mb-3">
-				<select
-					className="form-select"
-					style={{ flex: "1 1 0", minWidth: "6rem", maxWidth: "max-content" }}
-					value={selected}
-					onChange={(event) => {
-						setSelected(event.target.value);
-					}}
-				>
-					<option value={DEFAULT_KEY}>{T.defaultName}</option>
-					{Object.entries(state.positions).map(([pos, rows]) => (
-						<option key={pos} value={pos}>
-							{rows ? pos : fill(T.positionSameAsDefault, { pos })}
-						</option>
-					))}
-				</select>
-				<div className="btn-group flex-shrink-0">
-					<ImportFileButton
-						accept=".json,.gz,application/json,application/gzip"
-						label={C.importAll}
-						variant="light-bordered"
-						withFile={handleImport}
-					/>
-					<button className="btn btn-light-bordered" onClick={handleExport}>
-						{C.exportAll}
-					</button>
-					<button className="btn btn-light-bordered" onClick={handleResetAll}>
-						{C.resetAll}
-					</button>
-				</div>
-			</div>
-
-			{importErrorMessage ? (
-				<div className="text-danger mb-3">{importErrorMessage}</div>
-			) : null}
-
-			{selected === DEFAULT_KEY ? (
-				<p className="text-body-secondary">{T.defaultHelp}</p>
-			) : (
-				<div className="form-check mb-3">
-					<input
-						className="form-check-input"
-						type="checkbox"
-						id="jersey-numbers-same-as-default"
-						checked={!selectedRows}
-						onChange={() => {
-							setSelectedRows(selectedRows ? undefined : [...state.default]);
-						}}
-					/>
-					<label
-						className="form-check-label"
-						htmlFor="jersey-numbers-same-as-default"
+			<Stack gap="md">
+				<Cluster gap="sm" spread>
+					<Select
+						aria-label={T.title}
+						value={selected}
+						onChange={(event) => setSelected(event.target.value)}
 					>
-						{T.sameAsDefault}
-					</label>
-				</div>
-			)}
-
-			{selectedRows ? (
-				<>
-					<div className="mb-3">
-						<AddRangeForm
-							onAdd={(min, max) => {
-								const existing = new Set(selectedRows.map((row) => row.name));
-								const newRows = [];
-								for (let i = min; i <= max; i++) {
-									if (!existing.has(String(i))) {
-										newRows.push({
-											name: String(i),
-											frequency: "1",
-										});
-									}
-								}
-								setSelectedRows(
-									sortJerseyNumberRows([...selectedRows, ...newRows], "asc"),
-								);
-							}}
+						<option value={DEFAULT_KEY}>{T.defaultName}</option>
+						{Object.entries(state.positions).map(([pos, rows]) => (
+							<option key={pos} value={pos}>
+								{rows ? pos : fill(T.positionSameAsDefault, { pos })}
+							</option>
+						))}
+					</Select>
+					<Cluster gap="xs">
+						<ImportFileButton
+							accept=".json,.gz,application/json,application/gzip"
+							label={C.importAll}
+							withFile={handleImport}
 						/>
-					</div>
-					<WeightedRowsEditor
-						defaultRows={defaultRows}
-						emptyMessage={T.emptyMessage}
-						nameLabel={copy.terms.jerseyNumber.label}
-						newRowName=""
-						rows={selectedRows}
-						sortByName={sortJerseyNumberRows}
-						onChange={setSelectedRows}
-						onSubmit={handleSave}
+						<Button onClick={handleExport}>{C.exportAll}</Button>
+						<Button onClick={handleResetAll}>{C.resetAll}</Button>
+					</Cluster>
+				</Cluster>
+
+				{importErrorMessage ? (
+					<ErrorLine>{importErrorMessage}</ErrorLine>
+				) : null}
+
+				{selected === DEFAULT_KEY ? (
+					<Text tone="sub" as="p">
+						{T.defaultHelp}
+					</Text>
+				) : (
+					<Checkbox
+						label={T.sameAsDefault}
+						checked={!selectedRows}
+						onChange={() =>
+							setSelectedRows(selectedRows ? undefined : [...state.default])
+						}
 					/>
-				</>
-			) : null}
+				)}
+
+				{selectedRows ? (
+					<>
+						<AddRangeForm
+							onAdd={(min, max) => addRange(selectedRows, min, max)}
+						/>
+						<WeightedRowsEditor
+							defaultRows={defaultRows}
+							emptyMessage={T.emptyMessage}
+							nameLabel={copy.terms.jerseyNumber.label}
+							newRowName=""
+							rows={selectedRows}
+							sortByName={sortJerseyNumberRows}
+							onChange={setSelectedRows}
+							onSubmit={handleSave}
+						/>
+					</>
+				) : null}
+			</Stack>
 		</Dialog>
 	);
 };
@@ -529,15 +506,9 @@ export const JerseyNumbersEditor = ({
 
 	return (
 		<>
-			<button
-				className="btn btn-secondary"
-				type="button"
-				disabled={disabled}
-				title={title}
-				onClick={handleShow}
-			>
+			<Button disabled={disabled} title={title} onClick={handleShow}>
 				{C.customize}
-			</button>
+			</Button>
 
 			{defaults ? (
 				<JerseyNumbersModal

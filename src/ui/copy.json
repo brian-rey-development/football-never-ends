@@ -6189,6 +6189,8 @@
 					"white": "White"
 				},
 				"saveRaces": "Save races",
+				"nameTabsLabel": "Kind of name",
+				"rowActions": "Row actions",
 				"invalidRace": "Invalid race \"{{race}}\"",
 				"raceDescription": "race",
 				"collegeDescription": "college",

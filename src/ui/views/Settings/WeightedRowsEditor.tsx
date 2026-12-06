@@ -1,135 +1,24 @@
-import { type ChangeEvent, type FormEvent, useId, useMemo } from "react";
-import { Dropdown } from "react-bootstrap";
-import clsx from "clsx";
-import { copy, fill } from "../../copy.ts";
+import { type FormEvent, useMemo } from "react";
+import {
+	Button,
+	Cluster,
+	FormTable,
+	Stack,
+	Table,
+	TextField,
+	VisuallyHidden,
+	type Column,
+} from "@fne/ui";
+import { copy } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { orderBy } from "../../../common/utils.ts";
+import { ResetMenu } from "./ResetMenu.tsx";
+import { DeleteButton, ErrorLine, WeightField } from "./rowParts.tsx";
 import { SortButton } from "./SortButton.tsx";
 import type { PLAYER_BIO_INFO_SORT_DEFAULT } from "./playerBioInfoState.ts";
+import { getPercentages, type WeightedRow } from "./weights.ts";
 
 const T = copy.settings.editors.common;
-
-// A weight of 0 is allowed, it means the row is never picked
-export const isInvalidWeight = (weight: number) =>
-	Number.isNaN(weight) || weight < 0;
-
-export const smallColStyle = {
-	marginLeft: 10,
-	width: 81,
-};
-
-// Created when first needed, since this is rarely used
-let percentageFormats:
-	| {
-			large: Intl.NumberFormat;
-			small: Intl.NumberFormat;
-	  }
-	| undefined;
-
-const getPercentageFormats = () => {
-	percentageFormats ??= {
-		large: new Intl.NumberFormat(undefined, {
-			minimumFractionDigits: 1,
-			maximumFractionDigits: 1,
-		}),
-
-		// Small percentages would round to 0.0%, which is not useful in long lists like names, so show significant digits instead
-		small: new Intl.NumberFormat(undefined, {
-			maximumSignificantDigits: 2,
-		}),
-	};
-	return percentageFormats;
-};
-
-// Each weight's share of the total, which is its probability of being picked, formatted as a percentage. Invalid weights count as 0
-export const getPercentages = (weights: string[]) => {
-	const numbers = weights.map((weight) => {
-		const number = helpers.localeParseFloat(weight);
-		return isInvalidWeight(number) ? 0 : number;
-	});
-	const total = Math.sumPrecise(numbers);
-
-	return numbers.map((number) => {
-		if (total === 0) {
-			return "";
-		}
-
-		const percentage = (100 * number) / total;
-		if (percentage === 0) {
-			return "0%";
-		}
-
-		const formats = getPercentageFormats();
-		const format = percentage >= 1 ? formats.large : formats.small;
-		return `${format.format(percentage)}%`;
-	});
-};
-
-export const PERCENTAGE_HEADER = T.probability;
-
-// Same padding and line height as an input, so it lines up with the inputs in the same row
-export const PercentageText = ({ value }: { value: string }) => (
-	<div className="form-control-plaintext text-end text-nowrap">{value}</div>
-);
-
-export const RowButton = ({
-	className,
-	onClick,
-	title,
-	icon,
-}: {
-	className: string;
-	onClick: () => void;
-	title: string;
-	icon: string;
-}) => {
-	return (
-		<button
-			className={`${className} btn btn-link ps-2 pe-0 py-0 border-0`}
-			onClick={onClick}
-			style={{ fontSize: 20, marginTop: 10 }}
-			title={title}
-			aria-label={title}
-			type="button"
-		>
-			<span className={`glyphicon ${icon}`} />
-		</button>
-	);
-};
-
-// A value (college name, first name, etc.) and its relative weight (called frequency in the code), both as strings because they are edited in text inputs
-export type WeightedRow = {
-	name: string;
-	frequency: string;
-};
-
-// Weights must be non-negative, and if there are any rows, at least one must be positive so something can be picked
-export const validateWeights = <T extends { frequency: string }>(
-	rows: T[],
-	getName: (row: T) => string,
-	description: string,
-) => {
-	let anyPositive = false;
-	for (const row of rows) {
-		const weight = helpers.localeParseFloat(row.frequency);
-		if (isInvalidWeight(weight)) {
-			throw new Error(
-				fill(T.invalidWeight, {
-					weight: row.frequency,
-					description,
-					name: getName(row),
-				}),
-			);
-		}
-		if (weight > 0) {
-			anyPositive = true;
-		}
-	}
-
-	if (rows.length > 0 && !anyPositive) {
-		throw new Error(fill(T.noPositiveWeight, { description }));
-	}
-};
 
 type SortDirection = "asc" | "desc";
 
@@ -149,6 +38,15 @@ type SortProps = {
 	sortByName?: SortByName;
 };
 
+type ControlsProps = {
+	defaultRows: WeightedRow[] | undefined;
+	nameLabel: string;
+	newRowName: string;
+	position: "top" | "bottom";
+	rows: WeightedRow[];
+	onChange: (rows: WeightedRow[]) => void;
+} & SortProps;
+
 const Controls = ({
 	defaultRows,
 	nameLabel,
@@ -158,94 +56,105 @@ const Controls = ({
 	sortByName = sortByNameAlphabetically,
 	sortStorageKey,
 	onChange,
-}: {
-	defaultRows: WeightedRow[] | undefined;
-	nameLabel: string;
-	newRowName: string;
-	position: "top" | "bottom";
-	rows: WeightedRow[];
-	onChange: (rows: WeightedRow[]) => void;
-} & SortProps) => {
-	const id = useId();
+}: ControlsProps) => {
+	const addRow = () => {
+		const newRow = { name: newRowName, frequency: "1" };
+		onChange(position === "top" ? [newRow, ...rows] : [...rows, newRow]);
+	};
+	const sortRows = (field: "name" | "frequency", direction: SortDirection) =>
+		onChange(
+			field === "name"
+				? sortByName(rows, direction)
+				: orderBy(
+						rows,
+						(row) => helpers.localeParseFloat(row.frequency),
+						direction,
+					),
+		);
 
 	return (
-		<div className="btn-group">
-			<button
-				className="btn btn-light-bordered"
-				onClick={() => {
-					const newRow = {
-						name: newRowName,
-						frequency: "1",
-					};
-					if (position === "top") {
-						onChange([newRow, ...rows]);
-					} else {
-						onChange([...rows, newRow]);
-					}
-				}}
-			>
-				{T.add}
-			</button>
-			<Dropdown>
-				<Dropdown.Toggle
-					className="btn-light-bordered btn-light-bordered-group-left btn-light-bordered-group-right"
-					variant="foo"
-					id={id}
-				>
-					{T.reset}
-				</Dropdown.Toggle>
-				<Dropdown.Menu>
-					{defaultRows ? (
-						<Dropdown.Item
-							onClick={() => {
-								onChange(defaultRows);
-							}}
-						>
-							{T.default}
-						</Dropdown.Item>
-					) : null}
-					<Dropdown.Item
-						onClick={() => {
-							onChange([]);
-						}}
-					>
-						{T.clear}
-					</Dropdown.Item>
-					<Dropdown.Item
-						onClick={() => {
-							onChange(
-								rows.map((row) => ({
-									...row,
-									frequency: "1",
-								})),
-							);
-						}}
-					>
-						{T.setAllWeights}
-					</Dropdown.Item>
-				</Dropdown.Menu>
-			</Dropdown>
+		<Cluster gap="xs">
+			<Button onClick={addRow}>{T.add}</Button>
+			<ResetMenu
+				onDefault={defaultRows ? () => onChange(defaultRows) : undefined}
+				onClear={() => onChange([])}
+				onSetAllWeights={() =>
+					onChange(rows.map((row) => ({ ...row, frequency: "1" })))
+				}
+			/>
 			<SortButton
 				nameField="name"
 				nameLabel={nameLabel}
 				storageKey={sortStorageKey}
-				onClick={(field, direction) => {
-					if (field === "name") {
-						onChange(sortByName(rows, direction));
-					} else {
-						onChange(
-							orderBy(
-								rows,
-								(row) => helpers.localeParseFloat(row.frequency),
-								direction,
-							),
-						);
-					}
-				}}
+				onClick={sortRows}
 			/>
-		</div>
+		</Cluster>
 	);
 };
+
+type EditorProps = {
+	// Undefined means there is no default to reset to
+	defaultRows: WeightedRow[] | undefined;
+
+	// Shown instead of the list when there are no rows
+	emptyMessage?: string;
+
+	nameLabel: string;
+	newRowName: string;
+	rows: WeightedRow[];
+	onChange: (rows: WeightedRow[]) => void;
+	onSubmit: (event: FormEvent) => void;
+} & SortProps;
+
+type RowEdit = (index: number, patch: Partial<WeightedRow>) => void;
+
+type Item = { index: number; row: WeightedRow; percentage: string | undefined };
+
+type ColumnsArgs = {
+	nameLabel: string;
+	edit: RowEdit;
+	remove: (index: number) => void;
+};
+
+const columnsOf = ({
+	nameLabel,
+	edit,
+	remove,
+}: ColumnsArgs): Column<Item>[] => [
+	{
+		key: "name",
+		label: nameLabel,
+		align: "left",
+		fill: true,
+		cell: ({ index, row }) => (
+			<TextField
+				label={nameLabel}
+				value={row.name}
+				onChange={(name) => edit(index, { name })}
+			/>
+		),
+	},
+	{
+		key: "weight",
+		label: T.weight,
+		cell: ({ index, row }) => (
+			<WeightField
+				value={row.frequency}
+				onChange={(frequency) => edit(index, { frequency })}
+			/>
+		),
+	},
+	{
+		key: "probability",
+		label: T.probability,
+		cell: ({ percentage }) => percentage,
+	},
+	{
+		key: "delete",
+		label: <VisuallyHidden>{copy.buttons.delete}</VisuallyHidden>,
+		cell: ({ index }) => <DeleteButton onClick={() => remove(index)} />,
+	},
+];
 
 // Editable list of values with weights, with add/reset/sort controls above and below
 export const WeightedRowsEditor = ({
@@ -258,43 +167,15 @@ export const WeightedRowsEditor = ({
 	sortStorageKey,
 	onChange,
 	onSubmit,
-}: {
-	// Undefined means there is no default to reset to
-	defaultRows: WeightedRow[] | undefined;
-
-	// Shown instead of the list when there are no rows
-	emptyMessage?: string;
-
-	nameLabel: string;
-	newRowName: string;
-	rows: WeightedRow[];
-	onChange: (rows: WeightedRow[]) => void;
-	onSubmit: (event: FormEvent) => void;
-} & SortProps) => {
+}: EditorProps) => {
 	// Name lists can be long, so only recompute when a weight changes, not a name
 	const weightsJson = JSON.stringify(rows.map((row) => row.frequency));
 	const percentages = useMemo(
 		() => getPercentages(JSON.parse(weightsJson)),
 		[weightsJson],
 	);
-
-	const handleChange =
-		(field: keyof WeightedRow, i: number) =>
-		(event: ChangeEvent<HTMLInputElement>) => {
-			onChange(
-				rows.map((row, j) => {
-					if (i !== j) {
-						return row;
-					}
-
-					return {
-						...row,
-						[field]: event.target.value,
-					};
-				}),
-			);
-		};
-
+	const edit: RowEdit = (index, patch) =>
+		onChange(rows.map((row, j) => (j === index ? { ...row, ...patch } : row)));
 	const controlsProps = {
 		defaultRows,
 		nameLabel,
@@ -305,71 +186,43 @@ export const WeightedRowsEditor = ({
 		onChange,
 	};
 
+	const items = rows.map((row, index) => ({
+		index,
+		row,
+		percentage: percentages[index],
+	}));
+	const columns = columnsOf({
+		nameLabel,
+		edit,
+		remove: (index) => onChange(rows.filter((_row, j) => j !== index)),
+	});
+
+	if (rows.length === 0) {
+		return (
+			<Stack gap="sm">
+				<Controls {...controlsProps} position="top" />
+				{emptyMessage === undefined ? null : (
+					<ErrorLine>{emptyMessage}</ErrorLine>
+				)}
+			</Stack>
+		);
+	}
+
 	return (
-		<>
+		<Stack gap="sm">
 			<Controls {...controlsProps} position="top" />
-
-			{rows.length > 0 ? (
-				<>
-					<form
-						onSubmit={onSubmit}
-						style={{
-							maxWidth: 441,
-						}}
-						className="my-3"
-					>
-						<input type="submit" className="d-none" />
-						<div className="d-flex fw-bold" style={{ marginRight: 26 }}>
-							<div className="flex-grow-1">{nameLabel}</div>
-							<div style={smallColStyle}>{T.weight}</div>
-							<div style={smallColStyle} className="text-end text-nowrap">
-								{PERCENTAGE_HEADER}
-							</div>
-						</div>
-						{rows.map((row, i) => (
-							<div key={i} className="d-flex">
-								<div className="d-flex mt-2 flex-grow-1">
-									<div className="flex-grow-1">
-										<input
-											type="text"
-											className="form-control"
-											value={row.name}
-											onChange={handleChange("name", i)}
-										/>
-									</div>
-									<div style={smallColStyle}>
-										<input
-											type="text"
-											className={clsx("form-control", {
-												"is-invalid": isInvalidWeight(
-													helpers.localeParseFloat(row.frequency),
-												),
-											})}
-											value={row.frequency}
-											onChange={handleChange("frequency", i)}
-										/>
-									</div>
-									<div style={smallColStyle}>
-										<PercentageText value={percentages[i]!} />
-									</div>
-								</div>
-								<RowButton
-									className="text-danger"
-									onClick={() => {
-										onChange(rows.filter((row2, j) => j !== i));
-									}}
-									title={copy.buttons.delete}
-									icon="glyphicon-remove"
-								/>
-							</div>
-						))}
-					</form>
-
-					<Controls {...controlsProps} position="bottom" />
-				</>
-			) : emptyMessage !== undefined ? (
-				<div className="mt-3 text-danger">{emptyMessage}</div>
-			) : null}
-		</>
+			<form onSubmit={onSubmit}>
+				<input type="submit" hidden />
+				<FormTable>
+					<Table
+						dense
+						rows={items}
+						rowKey={(item) => item.index}
+						columns={columns}
+					/>
+				</FormTable>
+			</form>
+			<Controls {...controlsProps} position="bottom" />
+		</Stack>
 	);
 };

@@ -1,6 +1,7 @@
 import { copy } from "../../copy.ts";
 import type { CustomForm, Key } from "./types.ts";
 import type { ChangeEvent } from "react";
+import { Cluster, Select, Stack, Switch, ValueField } from "@fne/ui";
 import RowsEditor from "./RowsEditor.tsx";
 import PlayerBioInfo2 from "./PlayerBioInfo.tsx";
 import { JerseyNumbersEditor } from "./JerseyNumbersEditor.tsx";
@@ -70,43 +71,31 @@ const stopOnInjuryGamesForm: CustomForm = ({
 	disabled,
 	handleChange,
 	id,
-	inputStyle,
 	state,
 }) => {
-	const key2 = "stopOnInjury";
-	const checked = state[key2] === "true";
+	const checked = state.stopOnInjury === "true";
 	return (
-		<div style={inputStyle} className="d-flex align-items-center">
-			<div
-				className="form-check form-switch"
+		<Cluster gap="sm">
+			<Switch
+				label={T.stopOnInjuryLabel}
 				title={
 					checked ? copy.settings.form.enabled : copy.settings.form.disabled
 				}
-			>
-				<input
-					type="checkbox"
-					className="form-check-input"
-					checked={checked}
-					disabled={disabled}
-					onChange={handleChange("stopOnInjury", "bool")}
-					id={id + "2"}
-					value={state[key2]}
-					aria-label={T.stopOnInjuryLabel}
-				/>
-			</div>
-			<div className="input-group">
-				<input
-					id={id}
-					disabled={!checked || disabled}
-					className="form-control"
-					type="text"
-					onChange={handleChange("stopOnInjuryGames", "int")}
-					value={state.stopOnInjuryGames}
-					inputMode="numeric"
-				/>
-				<div className="input-group-text">{copy.terms.games.label}</div>
-			</div>
-		</div>
+				id={`${id}2`}
+				checked={checked}
+				disabled={disabled}
+				onChange={handleChange("stopOnInjury", "bool")}
+			/>
+			<ValueField
+				label={copy.terms.games.label}
+				id={id}
+				suffix={copy.terms.games.label}
+				inputMode="numeric"
+				disabled={!checked || disabled}
+				value={state.stopOnInjuryGames}
+				onChange={handleChange("stopOnInjuryGames", "int")}
+			/>
+		</Cluster>
 	);
 };
 
@@ -159,8 +148,6 @@ const saveOldBoxScoresForm: CustomForm = ({
 		},
 	];
 
-	const SELECT_WIDTH = 80;
-
 	const myHandleChange = handleChangeRaw("saveOldBoxScores");
 
 	const handleChangeSelect =
@@ -171,73 +158,65 @@ const saveOldBoxScoresForm: CustomForm = ({
 			});
 		};
 
+	const teamChoices = (
+		<>
+			<option value="your">{T.yourTeam}</option>
+			<option value="all">{T.all}</option>
+			<option value="none">{T.none}</option>
+		</>
+	);
+
 	return (
-		<div className="d-flex flex-column gap-1">
-			<div className="d-flex align-items-center justify-content-end gap-2">
-				<div>
-					{T.past}{" "}
-					<input
-						disabled={disabled}
-						type="text"
-						className="form-control form-control-sm d-inline-block"
-						value={saveOldBoxScores.pastSeasons}
-						style={{ width: 35 }}
-						onChange={(event) => {
-							myHandleChange({
-								...saveOldBoxScores,
-								pastSeasons: event.target.value,
-							});
-						}}
-					/>{" "}
-					{T.seasons}
-				</div>
-				<select
+		<Stack gap="xs">
+			<Cluster gap="sm">
+				{T.past}
+				<ValueField
+					label={T.seasons}
+					suffix={T.seasons}
 					disabled={disabled}
-					className="form-select form-select-sm"
+					value={saveOldBoxScores.pastSeasons}
+					onChange={(event) => {
+						myHandleChange({
+							...saveOldBoxScores,
+							pastSeasons: event.target.value,
+						});
+					}}
+				/>
+				<Select
+					aria-label={T.past}
+					disabled={disabled}
 					value={saveOldBoxScores.pastSeasonsType ?? "none"}
-					style={{ width: SELECT_WIDTH }}
 					onChange={handleChangeSelect("pastSeasonsType")}
 				>
-					<option value="your">{T.yourTeam}</option>
-					<option value="all">{T.all}</option>
-					<option value="none">{T.none}</option>
-				</select>
-			</div>
-			{commonRows.map(({ key, title }) => {
-				return (
-					<div
-						key={key}
-						className="d-flex align-items-center justify-content-end gap-2"
+					{teamChoices}
+				</Select>
+			</Cluster>
+			{commonRows.map(({ key, title }) => (
+				<Cluster key={key} gap="sm">
+					{title}
+					<Select
+						aria-label={title}
+						disabled={disabled}
+						value={saveOldBoxScores[key] ?? "none"}
+						onChange={handleChangeSelect(key)}
 					>
-						<div>{title}</div>
-						<select
-							disabled={disabled}
-							className="form-select form-select-sm"
-							value={saveOldBoxScores[key] ?? "none"}
-							style={{ width: SELECT_WIDTH }}
-							onChange={handleChangeSelect(key)}
-						>
-							<option value="your">{T.yourTeam}</option>
-							<option value="all">{T.all}</option>
-							<option value="none">{T.none}</option>
-						</select>
-					</div>
-				);
-			})}
-			<div className="d-flex align-items-center justify-content-end gap-2">
-				<div>{T.allStar}</div>
-				<select
+						{teamChoices}
+					</Select>
+				</Cluster>
+			))}
+			<Cluster gap="sm">
+				{T.allStar}
+				<Select
+					aria-label={T.allStar}
 					disabled={disabled}
-					className="form-select form-select-sm"
 					value={saveOldBoxScores.allStar ?? "none"}
-					style={{ width: SELECT_WIDTH }}
 					onChange={handleChangeSelect("allStar")}
 				>
 					<option value="all">{T.all}</option>
 					<option value="none">{T.none}</option>
-				</select>
-			</div>
-		</div>
+				</Select>
+			</Cluster>
+		</Stack>
 	);
 };
 
