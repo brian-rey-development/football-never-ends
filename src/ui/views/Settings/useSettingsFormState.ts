@@ -3,14 +3,15 @@ import { getField } from "../../../common/utils.ts";
 import type { Settings } from "../../../common/settingsTypes.ts";
 import gameSimPresets from "./gameSimPresets.ts";
 import { settings } from "./settings.tsx";
+import { encodeDecodeFunctions } from "./encodeDecode.ts";
 import {
-	encodeDecodeFunctions,
 	SPECIAL_STATE_ALL,
 	SPECIAL_STATE_BOOLEANS,
 	SPECIAL_STATE_OTHERS,
+	type FieldType,
+	type Key,
 	type State,
-} from "./SettingsForm.tsx";
-import type { FieldType, Key } from "./types.ts";
+} from "./types.ts";
 
 const useSettingsFormState = ({
 	initialSettings,

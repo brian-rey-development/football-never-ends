@@ -1,18 +1,17 @@
-import { SheetSection } from "@fne/ui";
+import type { ReactNode } from "react";
+import { Disclosure, SettingList, SheetSection } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import categories from "./categories.tsx";
-import { Disclosure } from "./Disclosure.tsx";
 import { SettingRow } from "./SettingRow.tsx";
 import { sectionMeta, type Section } from "./model.ts";
+import type { Category } from "./types.ts";
 import type { SettingsPageModel } from "./useSettingsPage.ts";
 
 const CATEGORY_INFO = new Map(
 	categories.map((category) => [category.name, category]),
 );
 
-type SectionProps = { section: Section; page: SettingsPageModel };
-
-const SectionHelp = ({ category }: { category: Section["category"] }) => {
+const SectionHelp = ({ category }: { category: Category }) => {
 	const help = CATEGORY_INFO.get(category)?.helpText;
 	return help ? (
 		<Disclosure closedLabel={copy.settings.help} openLabel={copy.settings.help}>
@@ -21,25 +20,46 @@ const SectionHelp = ({ category }: { category: Section["category"] }) => {
 	) : null;
 };
 
-const SectionList = ({ section, page }: SectionProps) => (
-	<ul className="ds-settings-list">
-		{section.settings.map((setting) => (
-			<SettingRow key={setting.key} setting={setting} page={page} />
-		))}
-	</ul>
-);
-
 // One category of settings as a section of the sheet, with its own help text folded away until asked for
-export const SettingsSection = ({ section, page }: SectionProps) => {
-	const info = CATEGORY_INFO.get(section.category);
-	const teams = info?.appendNumTeams ? page.playoffTeams : undefined;
+export const CategorySection = ({
+	category,
+	count,
+	playoffTeams,
+	children,
+}: {
+	category: Category;
+	count: number;
+	playoffTeams: number | undefined;
+	children: ReactNode;
+}) => {
+	const teams = CATEGORY_INFO.get(category)?.appendNumTeams
+		? playoffTeams
+		: undefined;
 	return (
 		<SheetSection
-			title={copy.settings.sections[section.category]}
-			meta={sectionMeta(section.settings.length, teams)}
+			title={copy.settings.sections[category]}
+			meta={sectionMeta(count, teams)}
 		>
-			<SectionHelp category={section.category} />
-			<SectionList section={section} page={page} />
+			<SectionHelp category={category} />
+			<SettingList>{children}</SettingList>
 		</SheetSection>
 	);
 };
+
+export const SettingsSection = ({
+	section,
+	page,
+}: {
+	section: Section;
+	page: SettingsPageModel;
+}) => (
+	<CategorySection
+		category={section.category}
+		count={section.settings.length}
+		playoffTeams={page.playoffTeams}
+	>
+		{section.settings.map((setting) => (
+			<SettingRow key={setting.key} setting={setting} page={page} />
+		))}
+	</CategorySection>
+);

@@ -1,6 +1,6 @@
 import type { Settings } from "../../../common/settingsTypes.ts";
 import { confirm } from "../../util/confirm.tsx";
-import type { State } from "./SettingsForm.tsx";
+import type { State } from "./types.ts";
 
 type Args = {
 	state: State;

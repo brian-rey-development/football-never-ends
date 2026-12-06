@@ -1592,7 +1592,11 @@
 		"play": "Play",
 		"actionsFor": "Actions for {{name}}",
 		"starred": "Starred",
-		"played": "Played {{when}}",
+		"columns": {
+			"league": "League",
+			"lastPlayed": "Last played",
+			"actions": "Actions"
+		},
 		"exhibition": "Exhibition game",
 		"newLeague": "New league",
 		"empty": "No leagues yet, start one with New league",
@@ -6189,6 +6193,8 @@
 					"white": "White"
 				},
 				"saveRaces": "Save races",
+				"nameTabsLabel": "Kind of name",
+				"rowActions": "Row actions",
 				"invalidRace": "Invalid race \"{{race}}\"",
 				"raceDescription": "race",
 				"collegeDescription": "college",
@@ -7780,6 +7786,7 @@
 	"defaultNewLeagueSettings": {
 		"title": "Default new league settings",
 		"details": "Used as the starting values whenever you create a league",
+		"pickerTitle": "Settings to override",
 		"intro": "Here you can override the normal default settings for new leagues.",
 		"introDetail": "If you set a setting here, it will only apply in a new league that does not have that setting specified. So if you are uploading an exported league containing league settings, it will not be changed by whatever you specify here.",
 		"selectPlaceholder": "Select a setting to supply a new default value for...",
@@ -7790,6 +7797,7 @@
 		"godModeRequired": "The following settings require God mode to be enabled to be changed:",
 		"updated": "New league default settings successfully updated.",
 		"saveText": "Save default settings",
+		"import": "Import",
 		"export": "Export",
 		"exportConfirm": "This export will not contain any unsaved changes. Is that okay?",
 		"exportConfirmOk": "Download last saved defaults"
@@ -7823,6 +7831,13 @@
 		"all": "All",
 		"none": "None",
 		"persistentStorage": "Persistent storage",
+		"panels": {
+			"appearance": "Appearance"
+		},
+		"status": {
+			"clean": "No unsaved changes",
+			"dirty": "You have unsaved changes"
+		},
 		"save": "Save global settings",
 		"updated": "Settings successfully updated.",
 		"storage": {
@@ -9198,7 +9213,13 @@
 		"default": "Default",
 		"uploadFile": "Upload league file",
 		"enterUrl": "Enter league file URL",
-		"fileHelp": "League files can contain teams, players, settings, and other data. You can create a league file by going to Tools > Export within a league."
+		"fileHelp": "League files can contain teams, players, settings, and other data. You can create a league file by going to Tools > Export within a league.",
+		"panels": {
+			"league": "League"
+		},
+		"creating": "Creating league...",
+		"customizedLabel": "Customized settings",
+		"startFromLabel": "Start from"
 	},
 	"teamForm": {
 		"region": "Region",
@@ -9291,8 +9312,6 @@
 	},
 	"customizeTeams": {
 		"topPlayer": "{{name}} - {{ovr}} ovr, {{pot}} pot",
-		"moveUp": "Move up",
-		"moveDown": "Move down",
 		"addTeam": "Add team",
 		"addDivision": "Add division",
 		"addConference": "Add conference",
@@ -9301,7 +9320,18 @@
 		"default": "Default",
 		"randomize": "Randomize...",
 		"minTeams": "Your league must have at least 2 teams in it.",
-		"teamsSuffix": "teams"
+		"teamCount": "{{n}} teams",
+		"teamCountOne": "1 team",
+		"status": "{{n}} teams in {{confs}} conferences",
+		"moveUpNamed": "Move {{name}} up",
+		"moveDownNamed": "Move {{name}} down",
+		"renameNamed": "Rename {{name}}",
+		"deleteNamed": "Delete {{name}}",
+		"editNamed": "Edit {{name}}",
+		"topPlayersOf": "Top players of {{name}}",
+		"duplicateAbbrev": "Used by more than one team",
+		"saveTeams": "Save teams",
+		"resetLabel": "Reset teams"
 	},
 	"randomizeTeams": {
 		"confs": "# confs",
@@ -9353,7 +9383,9 @@
 		"populationName": "Population",
 		"capacityName": "Stadium capacity",
 		"mustBeNumber": "{{field}} must be a number.",
-		"mustBeNumbers": "{{first}} and {{second}} must be numbers."
+		"mustBeNumbers": "{{first}} and {{second}} must be numbers.",
+		"sourceLabel": "Where the team comes from",
+		"leagueLabel": "League"
 	},
 	"dangerZone": {
 		"title": "Danger zone",
@@ -9691,5 +9723,50 @@
 		"saveError": "Error saving schedule: {{message}}",
 		"saved": "Saved schedule",
 		"save": "Save schedule"
+	},
+	"designForms": {
+		"fields": {
+			"title": "Form fields",
+			"meta": "Field, group, grid and joined controls",
+			"team": "Team",
+			"teamHint": "The team you will manage",
+			"atlanta": "Atlanta",
+			"boston": "Boston",
+			"name": "Name",
+			"random": "Random name",
+			"alerts": "Alerts",
+			"trades": "Trades and signings",
+			"cap": "Salary cap",
+			"notes": "Notes",
+			"million": "M"
+		},
+		"settings": {
+			"title": "Settings rows",
+			"meta": "Name and notes left, control on the shared right edge",
+			"intensity": "Injury rate",
+			"intensityNote": "How often players get hurt compared with the default",
+			"locked": "Games per season"
+		},
+		"progress": {
+			"title": "Progress and help",
+			"meta": "A bar for slow work and a help popover",
+			"label": "Creating league",
+			"help": "Help",
+			"helpTitle": "Creating a league",
+			"helpBody": "Large rosters take longer to build."
+		},
+		"table": {
+			"title": "Fields in a table",
+			"meta": "Rows of names and weights that stay editable",
+			"name": "Name",
+			"weight": "Weight",
+			"rowName": "Row name",
+			"rowWeight": "Row weight"
+		},
+		"grow": {
+			"title": "Growing beside fixed marks",
+			"meta": "A field takes the room left beside a mark",
+			"label": "Team name"
+		}
 	}
 }

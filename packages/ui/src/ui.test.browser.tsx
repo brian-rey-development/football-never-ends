@@ -6,6 +6,17 @@ import { userEvent } from "vitest/browser";
 import {
 	BarList,
 	Checkbox,
+	Cluster,
+	FormField,
+	FormTable,
+	FormGrid,
+	Grow,
+	InputGroup,
+	Addon,
+	Popover,
+	ProgressBar,
+	Switch,
+	ValueField,
 	Bracket,
 	type BracketSeries,
 	CountStrip,
@@ -981,5 +992,134 @@ describe("Page title", () => {
 	test("a header outside the app reports nothing and still renders", async () => {
 		const el = await render(<PageHeader title="Free agents" />);
 		assert.strictEqual(el.querySelector("h1")?.textContent, "Free agents");
+	});
+});
+
+describe("form", () => {
+	test("a FormField names its control through the label", async () => {
+		const el = await render(
+			<FormField label="Units" htmlFor="units" hint="Used everywhere">
+				<select id="units" />
+			</FormField>,
+		);
+		assert.strictEqual(el.querySelector("label")?.htmlFor, "units");
+		assert.include(el.textContent ?? "", "Used everywhere");
+	});
+
+	test("a Switch flips through its native change event", async () => {
+		const seen: boolean[] = [];
+		const el = await render(
+			<Switch
+				label="Trade deadline"
+				checked={false}
+				onChange={(event) => seen.push(event.target.checked)}
+			/>,
+		);
+		await act(() => el.querySelector("input")?.click());
+		assert.deepStrictEqual(seen, [true]);
+		assert.strictEqual(el.querySelector("input")?.role, "switch");
+	});
+
+	test("a ValueField shows its sign and unit around the input", async () => {
+		const el = await render(
+			<ValueField
+				label="Salary cap"
+				prefix="$"
+				suffix="M"
+				value="90"
+				readOnly
+			/>,
+		);
+		assert.strictEqual(el.textContent, "$M");
+		assert.strictEqual(el.querySelector("input")?.value, "90");
+	});
+
+	test("an InputGroup joins its controls and addons", async () => {
+		const el = await render(
+			<FormGrid columns={2}>
+				<InputGroup>
+					<Addon>$</Addon>
+					<ValueField label="Amount" value="1" readOnly />
+				</InputGroup>
+			</FormGrid>,
+		);
+		assert.ok(el.querySelector(".ds-inputgroup > .ds-addon"));
+	});
+
+	test("a ProgressBar reports its percent", async () => {
+		const el = await render(<ProgressBar label="Creating" percent={40} />);
+		assert.strictEqual(
+			el.querySelector("[role=progressbar]")?.getAttribute("aria-valuenow"),
+			"40",
+		);
+	});
+});
+
+describe("popover", () => {
+	test("opens on click and closes on Escape", async () => {
+		const el = await render(
+			<Popover label="Help" title="Redirects">
+				Pick the phases
+			</Popover>,
+		);
+		const button = el.querySelector("button");
+		await act(() => button?.click());
+		assert.ok(document.querySelector("[role=dialog] .ds-popover-title"));
+		await act(() => {
+			document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+		});
+		assert.isNull(document.querySelector(".ds-popover"));
+	});
+});
+
+describe("form table", () => {
+	test("wraps a table of fields and marks an invalid field", async () => {
+		const el = await render(
+			<FormTable>
+				<table className="ds-table">
+					<tbody>
+						<tr>
+							<td>
+								<ValueField label="Weight" value="x" aria-invalid readOnly />
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</FormTable>,
+		);
+		assert.ok(el.querySelector(".ds-formtable .ds-table td .ds-field"));
+		assert.strictEqual(
+			el.querySelector("input")?.getAttribute("aria-invalid"),
+			"true",
+		);
+	});
+});
+
+describe("cluster nowrap", () => {
+	test("keeps one line when asked and wraps otherwise", async () => {
+		const el = await render(
+			<>
+				<Cluster nowrap>
+					<span>One</span>
+				</Cluster>
+				<Cluster>
+					<span>Two</span>
+				</Cluster>
+			</>,
+		);
+		const [kept, free] = Array.from(el.querySelectorAll(".ds-cluster"));
+		assert.isTrue(kept?.classList.contains("ds-cluster-nowrap"));
+		assert.isFalse(free?.classList.contains("ds-cluster-nowrap"));
+	});
+});
+
+describe("grow", () => {
+	test("wraps its content in a block that takes the room beside its neighbours", async () => {
+		const el = await render(
+			<Grow>
+				<span>Team menu</span>
+			</Grow>,
+		);
+		assert.strictEqual(el.querySelector(".ds-grow")?.textContent, "Team menu");
 	});
 });

@@ -1,4 +1,4 @@
-import { Button } from "@fne/ui";
+import { Button, SaveBar as SaveBarFrame } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { unsavedText } from "./model.ts";
 import type { SettingsPageModel } from "./useSettingsPage.ts";
@@ -33,14 +33,10 @@ const SubmitButton = ({ page }: ModelProps) => (
 	</Button>
 );
 
-// Sticks to the bottom of the settings column, so saving is always one click away however far down the list the user is
 export const SaveBar = ({ page }: ModelProps) => (
-	<div className="ds-savebar">
-		<span className="ds-savebar-status" role="status">
-			{unsavedText(page.view.unsaved, page.isNewLeague)}
-		</span>
+	<SaveBarFrame status={unsavedText(page.view.unsaved, page.isNewLeague)}>
 		<DiscardButton page={page} />
 		<BackButton page={page} />
 		<SubmitButton page={page} />
-	</div>
+	</SaveBarFrame>
 );

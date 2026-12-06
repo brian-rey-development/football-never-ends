@@ -1,5 +1,5 @@
 import type { Settings } from "../../../common/settingsTypes.ts";
-import type { ChangeEvent, CSSProperties, ReactNode } from "react";
+import type { ChangeEvent, ReactNode } from "react";
 import type {
 	GameAttributesLeague,
 	InjuriesSetting,
@@ -67,7 +67,6 @@ export type CustomForm = (props: {
 	handleChange: HandleChange;
 	handleChangeRaw: HandleChangeRaw;
 	id: string;
-	inputStyle: CSSProperties;
 	state: State;
 }) => ReactNode;
 

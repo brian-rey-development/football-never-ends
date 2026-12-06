@@ -23,8 +23,14 @@ export * from "./controls/Controls.tsx";
 export * from "./controls/CountStrip.tsx";
 export * from "./controls/Menu.tsx";
 export * from "./controls/Pages.tsx";
+export * from "./controls/Popover.tsx";
 export * from "./controls/Tabs.tsx";
 export * from "./controls/FilterBar.tsx";
+// form
+export * from "./form/Form.tsx";
+export * from "./form/Settings.tsx";
+export * from "./form/FormTable.tsx";
+export * from "./form/Grow.tsx";
 // data
 export * from "./data/sorting.ts";
 export * from "./data/BarList.tsx";

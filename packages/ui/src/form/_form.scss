@@ -1,0 +1,206 @@
+// Form fields: a name, a control and a line of help, in grids that stack on a narrow page
+.ds-formfield,
+.ds-formgroup {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: var(--space-1);
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.ds-formfield
+	> :is(.ds-field:not(.ds-field-text), .ds-switch, .ds-check, .ds-btn) {
+	align-self: flex-start;
+}
+.ds-formlabel {
+	margin: 0 0 var(--space-1);
+	padding: 0;
+	font-size: var(--text-base);
+	font-weight: 500;
+	line-height: var(--leading-base);
+	color: var(--ink);
+}
+.ds-formhint {
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+}
+.ds-formgrid {
+	display: grid;
+	gap: var(--space-4) var(--space-5);
+	align-items: start;
+}
+.ds-formgrid-1 {
+	grid-template-columns: minmax(0, 1fr);
+}
+.ds-formgrid-2 {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ds-formgrid-3 {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ds-formgrid-4 {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 900px) {
+	.ds-formgrid-3,
+	.ds-formgrid-4 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+@media (max-width: 560px) {
+	.ds-formgrid-2,
+	.ds-formgrid-3,
+	.ds-formgrid-4 {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+// Joined controls share one border, so a field, a menu and a button read as one row
+.ds-inputgroup {
+	display: flex;
+	align-items: stretch;
+	min-width: 0;
+	height: var(--row);
+	border: var(--stroke-hairline) solid var(--line);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+	color: var(--ink);
+	font-size: var(--text-base);
+}
+.ds-inputgroup:focus-within {
+	outline: 2px solid var(--focus);
+	outline-offset: 1px;
+}
+.ds-inputgroup > :is(.ds-field, .ds-field-text, .ds-select) {
+	flex: 1;
+	align-self: stretch;
+	width: auto;
+	min-width: 0;
+	height: auto;
+	border: 0;
+	border-radius: 0;
+	outline: none;
+	background: transparent;
+}
+.ds-inputgroup > .ds-field > input {
+	width: 100%;
+}
+.ds-inputgroup > * + :is(.ds-field, .ds-field-text, .ds-select, .ds-addon) {
+	border-left: var(--stroke-hairline) solid var(--line);
+}
+.ds-inputgroup > .ds-btn {
+	height: auto;
+	border: 0;
+	border-radius: 0;
+}
+.ds-inputgroup > .ds-btn + .ds-btn {
+	border-left: var(--stroke-hairline) solid var(--line);
+}
+.ds-addon {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 var(--space-3);
+	background: var(--surface-sunken);
+	color: var(--ink-3);
+	white-space: nowrap;
+}
+.ds-switch {
+	appearance: none;
+	position: relative;
+	flex: none;
+	width: 36px;
+	height: 20px;
+	margin: 0;
+	border-radius: 10px;
+	background: var(--ink-4);
+	cursor: pointer;
+	transition: background-color 120ms;
+}
+.ds-switch::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: var(--on-accent);
+	transition: transform 120ms;
+}
+.ds-switch:checked {
+	background: var(--accent);
+}
+.ds-switch:checked::after {
+	transform: translateX(16px);
+}
+.ds-switch:focus-visible {
+	outline: var(--stroke-mark) solid var(--focus);
+	outline-offset: 1px;
+}
+.ds-switch:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.ds-slider {
+	margin: 0;
+	accent-color: var(--accent);
+}
+.ds-textarea {
+	width: 100%;
+	padding: var(--space-2) var(--space-3);
+	border: var(--stroke-hairline) solid var(--line);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+	color: var(--ink);
+	font: inherit;
+	resize: vertical;
+}
+.ds-textarea:focus-visible {
+	outline: var(--stroke-mark) solid var(--focus);
+	outline-offset: 2px;
+}
+.ds-progressbar {
+	height: var(--space-2);
+	border-radius: var(--radius-sm);
+	background: var(--surface-sunken);
+	overflow: hidden;
+}
+.ds-progressbar > div {
+	height: 100%;
+	background: var(--accent);
+	transition: width 200ms;
+}
+.ds-progressbar-active > div {
+	background-image: linear-gradient(
+		45deg,
+		rgb(255 255 255 / 25%) 25%,
+		transparent 25%,
+		transparent 50%,
+		rgb(255 255 255 / 25%) 50%,
+		rgb(255 255 255 / 25%) 75%,
+		transparent 75%
+	);
+	background-size: var(--space-4) var(--space-4);
+	animation: ds-progress-stripes 1s linear infinite;
+}
+@keyframes ds-progress-stripes {
+	to {
+		background-position-x: var(--space-4);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.ds-switch,
+	.ds-switch::after,
+	.ds-progressbar > div {
+		transition: none;
+	}
+	.ds-progressbar-active > div {
+		animation: none;
+	}
+}
+.ds-field-value > input {
+	width: 10ch;
+	text-align: right;
+}

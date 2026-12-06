@@ -6,11 +6,21 @@ import {
 	realContinents,
 	type Continent,
 } from "../../../common/geographicCoordinates.ts";
-import Select from "react-select";
-import { ActionButton } from "../../components/ActionButton.tsx";
+import ReactSelect from "react-select";
 import { showNotification } from "../../util/showNotification.ts";
 import type { PopulationFactor } from "../../../common/newLeagueTypes.ts";
-import { Dialog } from "@fne/ui";
+import {
+	Button,
+	Cluster,
+	Dialog,
+	FieldGroup,
+	FormField,
+	FormGrid,
+	Select,
+	Stack,
+	TextButton,
+	TextField,
+} from "@fne/ui";
 
 const newConfsDivsFields: {
 	key: "confs" | "divs" | "teams";
@@ -119,8 +129,6 @@ const RandomizeTeamsModal = ({
 		},
 	];
 
-	const maxWidth = 250;
-
 	return (
 		<Dialog
 			open={show}
@@ -129,37 +137,32 @@ const RandomizeTeamsModal = ({
 			title={copy.randomizeTeams.title}
 			footer={
 				<>
-					<button
-						className="btn btn-secondary"
-						disabled={randomizing}
-						onClick={onCancel}
-					>
+					<Button disabled={randomizing} onClick={onCancel}>
 						{copy.buttons.cancel}
-					</button>
-					<ActionButton
-						maintainWidth={false}
-						onClick={onSubmit}
-						processing={randomizing}
-						processingText={copy.randomizeTeams.randomizing}
-						variant="primary"
-					>
-						{copy.randomizeTeams.randomize}
-					</ActionButton>
+					</Button>
+					<Button variant="primary" disabled={randomizing} onClick={onSubmit}>
+						{randomizing
+							? copy.randomizeTeams.randomizing
+							: copy.randomizeTeams.randomize}
+					</Button>
 				</>
 			}
 		>
 			<form onSubmit={onSubmit}>
-				<div className="mb-3">
-					<div style={{ maxWidth }}>
-						<label className="form-label" htmlFor="randomize-confs-divs">
-							{copy.randomizeTeams.confsDivs}
-						</label>
-						<HelpPopover className="ms-1">
-							<p>{copy.randomizeTeams.helpKeep}</p>
-							<p>{richInline(copy.randomizeTeams.helpGenerate)}</p>
-						</HelpPopover>
-						<select
-							className="form-select"
+				<Stack gap="md">
+					<FormField
+						label={
+							<>
+								{copy.randomizeTeams.confsDivs}
+								<HelpPopover>
+									<p>{copy.randomizeTeams.helpKeep}</p>
+									<p>{richInline(copy.randomizeTeams.helpGenerate)}</p>
+								</HelpPopover>
+							</>
+						}
+						htmlFor="randomize-confs-divs"
+					>
+						<Select
 							id="randomize-confs-divs"
 							onChange={(event) => {
 								setNewConfsDivs(event.target.value === "new");
@@ -168,107 +171,93 @@ const RandomizeTeamsModal = ({
 						>
 							<option value="keep">{copy.randomizeTeams.keep}</option>
 							<option value="new">{copy.randomizeTeams.generate}</option>
-						</select>
-					</div>
+						</Select>
+					</FormField>
 
 					{newConfsDivs ? (
-						<div className="mt-3 row">
-							{newConfsDivsFields.map(({ key, label }) => {
-								return (
-									<div key={key} className="col">
-										<label
-											htmlFor={`randomize-confs-divs-${key}`}
-											className="form-label"
-										>
-											{label}
-										</label>
-										<input
-											type="number"
-											className="form-control"
-											id={`randomize-confs-divs-${key}`}
-											min={1}
-											step={1}
-											value={newConfsDivsNums[key]}
-											onChange={(event) => {
-												setNewConfsDivsNums((prev) => {
-													return {
-														...prev,
-														[key]: event.target.value,
-													};
-												});
-											}}
-										></input>
-									</div>
-								);
-							})}
-						</div>
+						<FormGrid columns={3}>
+							{newConfsDivsFields.map(({ key, label }) => (
+								<FormField
+									key={key}
+									label={label}
+									htmlFor={`randomize-confs-divs-${key}`}
+								>
+									<TextField
+										id={`randomize-confs-divs-${key}`}
+										label={label}
+										inputMode="numeric"
+										value={newConfsDivsNums[key]}
+										onChange={(value) =>
+											setNewConfsDivsNums((prev) => ({ ...prev, [key]: value }))
+										}
+									/>
+								</FormField>
+							))}
+						</FormGrid>
 					) : null}
-				</div>
 
-				<div className="mb-3" style={{ maxWidth }}>
-					<label className="form-label" htmlFor="randomize-teams-population">
-						{copy.randomizeTeams.byPopulation}
-					</label>
-					<HelpPopover className="ms-1">
-						{populationFactorOptions.map((option) => {
-							return (
-								<p key={option.key}>
-									<b>{option.label}:</b> {option.description}
-								</p>
-							);
-						})}
-					</HelpPopover>
-					<select
-						className="form-select"
-						id="randomize-teams-population"
-						onChange={(event) => {
-							const factor = populationFactorOptions.find(
-								(option) => option.key === event.target.value,
-							);
-							if (factor) {
-								setPopulationFactor(factor.key);
-							}
-						}}
-						value={populationFactor}
+					<FormField
+						label={
+							<>
+								{copy.randomizeTeams.byPopulation}
+								<HelpPopover>
+									{populationFactorOptions.map((option) => (
+										<p key={option.key}>
+											<b>{option.label}:</b> {option.description}
+										</p>
+									))}
+								</HelpPopover>
+							</>
+						}
+						htmlFor="randomize-teams-population"
 					>
-						{populationFactorOptions.map((option) => {
-							return (
+						<Select
+							id="randomize-teams-population"
+							onChange={(event) => {
+								const factor = populationFactorOptions.find(
+									(option) => option.key === event.target.value,
+								);
+								if (factor) {
+									setPopulationFactor(factor.key);
+								}
+							}}
+							value={populationFactor}
+						>
+							{populationFactorOptions.map((option) => (
 								<option key={option.key} value={option.key}>
 									{option.label}
 								</option>
-							);
-						})}
-					</select>
-				</div>
-				<div className="mb-1 d-flex">
-					<div>{copy.randomizeTeams.continents}</div>
-					<button
-						className="btn btn-secondary btn-xs ms-auto"
-						onClick={() => {
-							setContinents(realContinents);
-						}}
-						type="button"
-					>
-						{copy.randomizeTeams.selectAll}
-					</button>
-				</div>
-				<Select
-					classNamePrefix="dark-select"
-					// Close menu on select of the last available item
-					closeMenuOnSelect={continents.length === realContinents.length - 1}
-					options={realContinents.map((continent) => ({
-						continent,
-					}))}
-					value={continents.map((continent) => ({
-						continent,
-					}))}
-					getOptionLabel={(x) => x.continent}
-					getOptionValue={(x) => x.continent}
-					isMulti
-					onChange={(newValue) => {
-						setContinents(newValue.map((x) => x.continent));
-					}}
-				/>
+							))}
+						</Select>
+					</FormField>
+
+					<FieldGroup label={copy.randomizeTeams.continents}>
+						<Cluster gap="sm" spread>
+							<TextButton onClick={() => setContinents(realContinents)}>
+								{copy.randomizeTeams.selectAll}
+							</TextButton>
+						</Cluster>
+						<ReactSelect
+							classNamePrefix="dark-select"
+							// Close menu on select of the last available item
+							closeMenuOnSelect={
+								continents.length === realContinents.length - 1
+							}
+							options={realContinents.map((continent) => ({
+								continent,
+							}))}
+							value={continents.map((continent) => ({
+								continent,
+							}))}
+							getOptionLabel={(x) => x.continent}
+							getOptionValue={(x) => x.continent}
+							isMulti
+							onChange={(newValue) => {
+								setContinents(newValue.map((x) => x.continent));
+							}}
+						/>
+					</FieldGroup>
+				</Stack>
 			</form>
 		</Dialog>
 	);

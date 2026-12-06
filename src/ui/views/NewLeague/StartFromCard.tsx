@@ -1,4 +1,5 @@
 import type { Dispatch } from "react";
+import { Panel, Select, Stack, Text } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import {
 	LeagueFileUpload,
@@ -10,6 +11,18 @@ import type { Action, State } from "./newLeagueReducer.ts";
 const usesLeagueFile = (customize: State["customize"]) =>
 	customize === "custom-rosters" || customize === "custom-url";
 
+const CUSTOMIZE_CHOICES: State["customize"][] = [
+	"default",
+	"custom-rosters",
+	"custom-url",
+];
+
+const CUSTOMIZE_LABEL: Record<(typeof CUSTOMIZE_CHOICES)[number], string> = {
+	default: copy.newLeague.default,
+	"custom-rosters": copy.newLeague.uploadFile,
+	"custom-url": copy.newLeague.enterUrl,
+};
+
 const CustomizeSelect = ({
 	customize,
 	defaultSettings,
@@ -19,31 +32,26 @@ const CustomizeSelect = ({
 	defaultSettings: State["settings"];
 	dispatch: Dispatch<Action>;
 }) => (
-	<div className="mb-3">
-		<select
-			className="form-select"
-			onChange={(event) => {
-				const newCustomize = event.target.value as State["customize"];
-				dispatch({
-					type: "setCustomize",
-					customize: newCustomize,
-				});
-				dispatch({
-					type: "clearLeagueFile",
-					defaultSettings,
-				});
-			}}
-			value={customize}
-		>
-			<option value="default">{copy.newLeague.default}</option>
-
-			<option value="custom-rosters">{copy.newLeague.uploadFile}</option>
-			<option value="custom-url">{copy.newLeague.enterUrl}</option>
-		</select>
-		{usesLeagueFile(customize) ? (
-			<p className="mt-3">{copy.newLeague.fileHelp}</p>
-		) : null}
-	</div>
+	<Select
+		aria-label={copy.newLeague.startFromLabel}
+		onChange={(event) => {
+			const newCustomize = CUSTOMIZE_CHOICES.find(
+				(choice) => choice === event.target.value,
+			);
+			if (newCustomize === undefined) {
+				return;
+			}
+			dispatch({ type: "setCustomize", customize: newCustomize });
+			dispatch({ type: "clearLeagueFile", defaultSettings });
+		}}
+		value={customize}
+	>
+		{CUSTOMIZE_CHOICES.map((choice) => (
+			<option key={choice} value={choice}>
+				{CUSTOMIZE_LABEL[choice]}
+			</option>
+		))}
+	</Select>
 );
 
 export const StartFromCard = ({
@@ -57,36 +65,31 @@ export const StartFromCard = ({
 	dispatch: Dispatch<Action>;
 	onLeagueFile: (output: Error | LeagueFileUploadOutput) => void;
 }) => (
-	<div className="col-sm-6 order-first order-sm-last mb-3 mb-sm-0">
-		<div className="card bg-light mt-1">
-			<div className="card-body" style={{ marginBottom: "-1rem" }}>
-				<h2 className="card-title">{copy.newLeague.startFrom}</h2>
-				<CustomizeSelect
-					customize={state.customize}
-					defaultSettings={defaultSettings}
-					dispatch={dispatch}
-				/>
-				{usesLeagueFile(state.customize) ? (
-					<div className="my-3">
-						<LeagueFileUpload
-							onLoading={() => {
-								dispatch({ type: "loadingLeagueFile" });
-							}}
-							onDone={onLeagueFile}
-							enterURL={state.customize === "custom-url"}
-							initialURL={state.initialURL}
-						/>
-					</div>
-				) : null}
-
-				<LeaguePartPicker
-					allKeys={state.allKeys}
-					keptKeys={state.keptKeys}
-					setKeptKeys={(keptKeys) => {
-						dispatch({ type: "setKeptKeys", keptKeys });
-					}}
-				/>
-			</div>
-		</div>
-	</div>
+	<Panel span={5} title={copy.newLeague.startFrom}>
+		<Stack gap="md">
+			<CustomizeSelect
+				customize={state.customize}
+				defaultSettings={defaultSettings}
+				dispatch={dispatch}
+			/>
+			{usesLeagueFile(state.customize) ? (
+				<>
+					<Text tone="sub" as="p">
+						{copy.newLeague.fileHelp}
+					</Text>
+					<LeagueFileUpload
+						onLoading={() => dispatch({ type: "loadingLeagueFile" })}
+						onDone={onLeagueFile}
+						enterURL={state.customize === "custom-url"}
+						initialURL={state.initialURL}
+					/>
+				</>
+			) : null}
+			<LeaguePartPicker
+				allKeys={state.allKeys}
+				keptKeys={state.keptKeys}
+				setKeptKeys={(keptKeys) => dispatch({ type: "setKeptKeys", keptKeys })}
+			/>
+		</Stack>
+	</Panel>
 );

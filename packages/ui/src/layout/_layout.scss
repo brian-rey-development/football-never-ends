@@ -29,6 +29,9 @@ body.ds-canvas {
 	align-items: center;
 	min-width: 0;
 }
+.ds-cluster-nowrap {
+	flex-wrap: nowrap;
+}
 .ds-cluster-spread {
 	justify-content: space-between;
 }

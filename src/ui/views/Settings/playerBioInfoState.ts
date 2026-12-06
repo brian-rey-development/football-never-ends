@@ -5,7 +5,7 @@ import { getFrequencies, mergeCountries } from "../../../common/names.ts";
 import fastDeepEqual from "fast-deep-equal";
 import { orderBy } from "../../../common/utils.ts";
 import { safeLocalStorage } from "../../util/safeLocalStorage.ts";
-import { validateWeights } from "./WeightedRowsEditor.tsx";
+import { validateWeights } from "./weights.ts";
 
 export type Defaults = Awaited<
 	ReturnType<WorkerApi["main"]["getPlayerBioInfoDefaults"]>

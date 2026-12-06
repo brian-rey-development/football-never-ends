@@ -43,6 +43,7 @@ import {
 	TEAMS,
 	type SeasonRow,
 } from "./fixtures.ts";
+import { Forms } from "./Forms.tsx";
 import { copy, fill } from "../../copy.ts";
 import { richInline } from "../../util/richText.tsx";
 import { money } from "../../components/domain/money.ts";
@@ -480,5 +481,6 @@ export const Components = () => (
 		<Splits />
 		<Identity />
 		<TextTones />
+		<Forms />
 	</Grid>
 );

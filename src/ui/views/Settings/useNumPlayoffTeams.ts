@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import type { Settings } from "../../../common/settingsTypes.ts";
 import { toWorker } from "../../util/toWorker.ts";
-import { encodeDecodeFunctions, type State } from "./SettingsForm.tsx";
+import { encodeDecodeFunctions } from "./encodeDecode.ts";
+import type { State } from "./types.ts";
 
 export type NumPlayoffTeamsInfo =
 	| {
@@ -18,7 +19,6 @@ type Inputs = Pick<
 	"playoffsByConf" | "numGamesPlayoffSeries" | "numPlayoffByes" | "playIn"
 >;
 
-// Read from encodeDecodeFunctions inside the function, because SettingsForm imports this file and its exports do not exist yet when this module loads
 const fetchNumPlayoffTeams = (inputs: Inputs, confs: Settings["confs"]) => {
 	const { bool, int, jsonString } = encodeDecodeFunctions;
 	return toWorker("main", "getNumPlayoffTeams", {

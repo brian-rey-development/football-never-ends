@@ -3,6 +3,17 @@ import { MAX_GM_NAME_LENGTH, newFaceSeed } from "../../../common/userGm.ts";
 import type { NewLeagueSettings } from "../../../common/settingsTypes.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import { copy } from "../../copy.ts";
+import {
+	Button,
+	Cluster,
+	FieldGroup,
+	FormField,
+	Grow,
+	InputGroup,
+	Select,
+	Stack,
+	TextField,
+} from "@fne/ui";
 import { GmPortraitEditor } from "../Settings/GmPortraitEditor.tsx";
 
 type Gender = NewLeagueSettings["gmGender"];
@@ -60,26 +71,21 @@ const NameInput = ({
 	field: keyof typeof FIELD_LABEL;
 	props: Props;
 }) => (
-	<input
-		className="form-control"
-		aria-label={FIELD_LABEL[field]}
+	<TextField
+		label={FIELD_LABEL[field]}
 		placeholder={FIELD_LABEL[field]}
 		maxLength={MAX_GM_NAME_LENGTH}
 		disabled={props.disabled}
 		value={props.gm[field]}
-		onChange={(event) =>
-			props.onChange({ [field]: event.target.value, typed: true })
-		}
+		onChange={(value) => props.onChange({ [field]: value, typed: true })}
 	/>
 );
 
 const NameRow = (props: Props) => (
-	<div className="input-group">
+	<InputGroup>
 		<NameInput field="gmFirstName" props={props} />
 		<NameInput field="gmLastName" props={props} />
-		<button
-			className="btn btn-light-bordered"
-			type="button"
+		<Button
 			disabled={props.disabled}
 			onClick={() => {
 				props.onChange({ typed: false });
@@ -87,8 +93,8 @@ const NameRow = (props: Props) => (
 			}}
 		>
 			{copy.userGm.randomName}
-		</button>
-	</div>
+		</Button>
+	</InputGroup>
 );
 
 const changeGender = ({ gm, onChange }: Props, gmGender: Gender) => {
@@ -99,11 +105,9 @@ const changeGender = ({ gm, onChange }: Props, gmGender: Gender) => {
 };
 
 const GenderSelect = (props: Props) => (
-	<label className="ds-gm-field">
-		{copy.userGm.gender}
-		<select
-			className="form-select"
-			aria-label={copy.userGm.gender}
+	<FormField label={copy.userGm.gender} htmlFor="new-league-gender">
+		<Select
+			id="new-league-gender"
 			disabled={props.disabled}
 			value={props.gm.gmGender}
 			onChange={(event) =>
@@ -115,33 +119,33 @@ const GenderSelect = (props: Props) => (
 					{copy.userGm.genders[gender]}
 				</option>
 			))}
-		</select>
-	</label>
+		</Select>
+	</FormField>
 );
 
 const Identity = (props: Props) => (
-	<div className="ds-gm-fields">
+	<Cluster gap="lg">
 		<GmPortraitEditor
 			seed={props.gm.gmFaceSeed}
 			sex={props.gm.gmGender}
 			disabled={props.disabled}
 			onChange={(gmFaceSeed) => props.onChange({ gmFaceSeed })}
 		/>
-		<div className="ds-gm-identity">
-			<NameRow {...props} />
-			<GenderSelect {...props} />
-		</div>
-	</div>
+		<Grow>
+			<Stack gap="md">
+				<NameRow {...props} />
+				<GenderSelect {...props} />
+			</Stack>
+		</Grow>
+	</Cluster>
 );
 
 // Who the user is in the league, named and drawn like the league's other GMs
 export const GmFields = (props: Props) => {
 	useDrawnDefaults(props);
 	return (
-		<div className="mb-3">
-			<div className="form-label">{copy.userGm.title}</div>
+		<FieldGroup label={copy.userGm.title} hint={copy.userGm.tip}>
 			<Identity {...props} />
-			<div className="text-body-secondary">{copy.userGm.tip}</div>
-		</div>
+		</FieldGroup>
 	);
 };

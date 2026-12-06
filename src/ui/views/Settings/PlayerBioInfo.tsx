@@ -1,11 +1,11 @@
-import { type ChangeEvent, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { GameAttributesLeague } from "../../../common/types/gameAttributes.ts";
 import type { PlayerBioInfo } from "../../../common/types/player.ts";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { showNotification } from "../../util/showNotification.ts";
 import { toWorker } from "../../util/toWorker.ts";
-import { godModeRequiredMessage } from "./SettingsFormOptions.tsx";
+import { godModeRequiredMessage } from "./godModeMessage.ts";
 import {
 	CollegesEditor,
 	FlagEditor,
@@ -13,7 +13,7 @@ import {
 	RacesEditor,
 } from "./PlayerBioInfoEditors.tsx";
 import { CountriesEditor } from "./PlayerBioInfoCountries.tsx";
-import { Dialog } from "@fne/ui";
+import { Button, Dialog } from "@fne/ui";
 import { confirm } from "../../util/confirm.tsx";
 import {
 	type Defaults,
@@ -151,8 +151,7 @@ const PlayerBioInfo2 = ({
 	};
 
 	const handleChange =
-		(key: "country" | "frequency" | "games", i: number) =>
-		(event: ChangeEvent<HTMLInputElement>) => {
+		(key: "country" | "frequency" | "games", i: number) => (value: string) => {
 			setInfoState((data) => ({
 				...data,
 				countries: data.countries.map((row, j) => {
@@ -166,14 +165,14 @@ const PlayerBioInfo2 = ({
 						extraProps.defaultNames = false;
 						extraProps.defaultRaces = false;
 						extraProps.builtIn = defaults
-							? Object.hasOwn(defaults.countries, event.target.value)
+							? Object.hasOwn(defaults.countries, value)
 							: false;
 					}
 
 					return {
 						...row,
 						...extraProps,
-						[key]: event.target.value,
+						[key]: value,
 					};
 				}),
 			}));
@@ -431,15 +430,9 @@ const PlayerBioInfo2 = ({
 
 	return (
 		<>
-			<button
-				className="btn btn-secondary"
-				type="button"
-				disabled={disabled}
-				title={title}
-				onClick={handleShow}
-			>
+			<Button disabled={disabled} title={title} onClick={handleShow}>
 				{copy.settings.editors.common.customize}
-			</button>
+			</Button>
 
 			{modal}
 		</>

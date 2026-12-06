@@ -5,6 +5,7 @@ import {
 	useState,
 	type AnchorHTMLAttributes,
 	type ButtonHTMLAttributes,
+	type InputHTMLAttributes,
 	type SelectHTMLAttributes,
 } from "react";
 import { Icon } from "../text/Icon.tsx";
@@ -101,26 +102,22 @@ type TextFieldProps = {
 	value: string;
 	onChange: (value: string) => void;
 	label: string;
-	placeholder: string;
+	placeholder?: string;
 	maxLength?: number;
+	id?: string;
+	disabled?: boolean;
+	title?: string;
+	inputMode?: InputHTMLAttributes<HTMLInputElement>["inputMode"];
 };
 
 // One line of free text, sized to fill its row
-export const TextField = ({
-	value,
-	onChange,
-	label,
-	placeholder,
-	maxLength,
-}: TextFieldProps) => (
+export const TextField = ({ onChange, label, ...rest }: TextFieldProps) => (
 	<span className="ds-field ds-field-text">
 		<input
 			type="text"
-			value={value}
 			aria-label={label}
-			placeholder={placeholder}
-			maxLength={maxLength}
 			onChange={(e) => onChange(e.target.value)}
+			{...rest}
 		/>
 	</span>
 );

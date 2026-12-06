@@ -1,0 +1,42 @@
+.ds-help {
+	display: inline-flex;
+	align-items: center;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--ink-3);
+	cursor: pointer;
+	margin-left: var(--space-1);
+	vertical-align: middle;
+}
+.ds-help:hover,
+.ds-help[aria-expanded="true"] {
+	color: var(--accent);
+}
+.ds-help:focus-visible {
+	outline: var(--stroke-mark) solid var(--focus);
+	outline-offset: 2px;
+}
+.ds-popover {
+	position: fixed;
+	z-index: 1060;
+	max-width: min(360px, calc(100vw - 2 * var(--space-2)));
+	padding: var(--space-3) var(--space-4);
+	border-radius: var(--radius-md);
+	background: var(--surface-raised);
+	box-shadow: var(--shadow-menu);
+	color: var(--ink-2);
+	font-family: var(--font-sans);
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+	text-align: left;
+}
+.ds-popover > :last-child {
+	margin-bottom: 0;
+}
+.ds-popover-title {
+	margin: 0 0 var(--space-2);
+	font-size: var(--text-base);
+	font-weight: 600;
+	color: var(--ink);
+}

@@ -1,5 +1,4 @@
-import { useId } from "react";
-import { Dropdown } from "react-bootstrap";
+import { Menu, type MenuItem } from "@fne/ui";
 import type { PLAYER_BIO_INFO_SORT_DEFAULT } from "./playerBioInfoState.ts";
 import { safeLocalStorage } from "../../util/safeLocalStorage.ts";
 import { copy, fill } from "../../copy.ts";
@@ -23,8 +22,6 @@ export const SortButton = <NameField extends string>({
 
 	onClick: (field: NameField | "frequency", direction: SortDirection) => void;
 }) => {
-	const id = useId();
-
 	const handleClick = (
 		field: NameField | "frequency",
 		direction: SortDirection,
@@ -49,46 +46,32 @@ export const SortButton = <NameField extends string>({
 		onClick(field, direction);
 	};
 
-	return (
-		<Dropdown>
-			<Dropdown.Toggle
-				className="btn-light-bordered btn-light-bordered-group-right"
-				variant="foo"
-				id={id}
-			>
-				{T.toggle}
-			</Dropdown.Toggle>
+	const items: MenuItem[] = [
+		{
+			id: "name-asc",
+			label: fill(T.asc, { label: nameLabel }),
+			icon: "arrowUp",
+			onSelect: () => handleClick(nameField, "asc"),
+		},
+		{
+			id: "name-desc",
+			label: fill(T.desc, { label: nameLabel }),
+			icon: "arrowDown",
+			onSelect: () => handleClick(nameField, "desc"),
+		},
+		{
+			id: "weight-asc",
+			label: T.weightAsc,
+			icon: "arrowUp",
+			onSelect: () => handleClick("frequency", "asc"),
+		},
+		{
+			id: "weight-desc",
+			label: T.weightDesc,
+			icon: "arrowDown",
+			onSelect: () => handleClick("frequency", "desc"),
+		},
+	];
 
-			<Dropdown.Menu>
-				<Dropdown.Item
-					onClick={() => {
-						handleClick(nameField, "asc");
-					}}
-				>
-					{fill(T.asc, { label: nameLabel })}
-				</Dropdown.Item>
-				<Dropdown.Item
-					onClick={() => {
-						handleClick(nameField, "desc");
-					}}
-				>
-					{fill(T.desc, { label: nameLabel })}
-				</Dropdown.Item>
-				<Dropdown.Item
-					onClick={() => {
-						handleClick("frequency", "asc");
-					}}
-				>
-					{T.weightAsc}
-				</Dropdown.Item>
-				<Dropdown.Item
-					onClick={() => {
-						handleClick("frequency", "desc");
-					}}
-				>
-					{T.weightDesc}
-				</Dropdown.Item>
-			</Dropdown.Menu>
-		</Dropdown>
-	);
+	return <Menu label={T.toggle} trigger={T.toggle} items={items} />;
 };

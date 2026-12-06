@@ -1,34 +1,35 @@
 import type { Dispatch } from "react";
 import type { Conf, Div } from "../../../../common/types/gameAttributes.ts";
 import type { NewLeagueTeamWithoutRank } from "../../../../common/newLeagueTypes.ts";
-import { copy } from "../../../copy.ts";
-import { CardHeader } from "./CardHeader.tsx";
+import { Cluster, Stack, Text, TextButton, VisuallyHidden } from "@fne/ui";
+import { copy, fill } from "../../../copy.ts";
+import { ItemControls } from "./ItemControls.tsx";
 import { DeleteButton, EditButton, PlayersButton } from "./CardButtons.tsx";
 import { confirmDeleteDivision } from "./confirmDeletes.ts";
 import type { Action } from "./reducer.ts";
 
 export type AddTeam = ((did: number) => void) | undefined;
 
-const AddTeamButton = ({
-	addTeam,
-	did,
+const TeamName = ({
+	t,
+	duplicate,
 }: {
-	addTeam: (did: number) => void;
-	did: number;
-}) => {
-	return (
-		<div className="d-flex p-0 m-2 justify-content-end">
-			<button
-				className="btn btn-light-bordered"
-				onClick={() => {
-					addTeam(did);
-				}}
-			>
-				{copy.customizeTeams.addTeam}
-			</button>
-		</div>
-	);
-};
+	t: NewLeagueTeamWithoutRank;
+	duplicate: boolean;
+}) => (
+	<span>
+		{t.season !== undefined ? <Text tone="muted">{t.season} </Text> : null}
+		{t.region} {t.name}{" "}
+		{duplicate ? (
+			<Text tone="worse" title={copy.customizeTeams.duplicateAbbrev}>
+				({t.abbrev})
+				<VisuallyHidden>{copy.customizeTeams.duplicateAbbrev}</VisuallyHidden>
+			</Text>
+		) : (
+			<>({t.abbrev})</>
+		)}
+	</span>
+);
 
 const TeamRow = ({
 	t,
@@ -42,40 +43,30 @@ const TeamRow = ({
 	dispatch: Dispatch<Action>;
 	editTeam: (tid: number, did: number) => void;
 	abbrevsUsedMultipleTimes: string[];
-}) => (
-	<li className="list-group-item d-flex px-2">
-		<div className="me-auto">
-			{t.season !== undefined ? (
-				<span className="text-body-secondary">{t.season} </span>
-			) : null}
-			{t.region} {t.name}{" "}
-			<span
-				className={
-					abbrevsUsedMultipleTimes.includes(t.abbrev)
-						? "text-danger"
-						: undefined
-				}
-			>
-				({t.abbrev})
-			</span>
-		</div>
-		{t.players ? (
-			<PlayersButton players={t.players} usePlayers={t.usePlayers} />
-		) : null}
-		<EditButton
-			onClick={() => {
-				editTeam(t.tid, t.did);
-			}}
-		/>
-		{allowDeleteTeams ? (
-			<DeleteButton
-				onClick={() => {
-					dispatch({ type: "deleteTeam", tid: t.tid });
-				}}
-			/>
-		) : null}
-	</li>
-);
+}) => {
+	const name = `${t.region} ${t.name}`;
+	return (
+		<Cluster gap="sm" spread nowrap>
+			<TeamName t={t} duplicate={abbrevsUsedMultipleTimes.includes(t.abbrev)} />
+			<Cluster gap="xs" nowrap>
+				{t.players ? (
+					<PlayersButton
+						name={name}
+						players={t.players}
+						usePlayers={t.usePlayers}
+					/>
+				) : null}
+				<EditButton name={name} onClick={() => editTeam(t.tid, t.did)} />
+				{allowDeleteTeams ? (
+					<DeleteButton
+						name={name}
+						onClick={() => dispatch({ type: "deleteTeam", tid: t.tid })}
+					/>
+				) : null}
+			</Cluster>
+		</Cluster>
+	);
+};
 
 type DivisionProps = {
 	allowDeleteTeams: boolean;
@@ -101,63 +92,64 @@ const DivisionHeader = ({
 	disableMoveUp,
 	disableMoveDown,
 }: DivisionProps) => (
-	<CardHeader
-		alignButtonsRight
-		name={div.name}
-		onDelete={() =>
-			confirmDeleteDivision({
-				div,
-				divs,
-				confs,
-				teams,
-				allowDeleteTeams,
-				dispatch,
-			})
-		}
-		onMoveDown={() => {
-			dispatch({ type: "moveDiv", did: div.did, direction: 1 });
-		}}
-		onMoveUp={() => {
-			dispatch({ type: "moveDiv", did: div.did, direction: -1 });
-		}}
-		onRename={(name: string) => {
-			dispatch({ type: "renameDiv", did: div.did, name });
-		}}
-		disableDelete={!allowDeleteTeams && divs.length === 1}
-		disableMoveUp={disableMoveUp}
-		disableMoveDown={disableMoveDown}
-	/>
+	<Cluster gap="sm" spread>
+		<b>{div.name}</b>
+		<ItemControls
+			name={div.name}
+			onDelete={() =>
+				confirmDeleteDivision({
+					div,
+					divs,
+					confs,
+					teams,
+					allowDeleteTeams,
+					dispatch,
+				})
+			}
+			onMoveDown={() => {
+				dispatch({ type: "moveDiv", did: div.did, direction: 1 });
+			}}
+			onMoveUp={() => {
+				dispatch({ type: "moveDiv", did: div.did, direction: -1 });
+			}}
+			onRename={(name: string) => {
+				dispatch({ type: "renameDiv", did: div.did, name });
+			}}
+			disableDelete={!allowDeleteTeams && divs.length === 1}
+			disableMoveUp={disableMoveUp}
+			disableMoveDown={disableMoveDown}
+		/>
+	</Cluster>
 );
 
 export const Division = (props: DivisionProps) => {
-	const {
-		allowDeleteTeams,
-		div,
-		teams,
-		dispatch,
-		addTeam,
-		editTeam,
-		abbrevsUsedMultipleTimes,
-	} = props;
+	const { div, teams, addTeam } = props;
 
 	return (
-		<div className="card mt-3">
+		<Stack gap="sm">
 			<DivisionHeader {...props} />
-
-			<ul className="list-group list-group-flush">
-				{teams.map((t) => (
-					<TeamRow
-						key={t.tid}
-						t={t}
-						allowDeleteTeams={allowDeleteTeams}
-						dispatch={dispatch}
-						editTeam={editTeam}
-						abbrevsUsedMultipleTimes={abbrevsUsedMultipleTimes}
-					/>
-				))}
-			</ul>
-
-			{addTeam ? <AddTeamButton addTeam={addTeam} did={div.did} /> : null}
-		</div>
+			<Text tone="sub" as="div">
+				{teams.length === 1
+					? copy.customizeTeams.teamCountOne
+					: fill(copy.customizeTeams.teamCount, { n: teams.length })}
+			</Text>
+			{teams.map((t) => (
+				<TeamRow
+					key={t.tid}
+					t={t}
+					allowDeleteTeams={props.allowDeleteTeams}
+					dispatch={props.dispatch}
+					editTeam={props.editTeam}
+					abbrevsUsedMultipleTimes={props.abbrevsUsedMultipleTimes}
+				/>
+			))}
+			{addTeam ? (
+				<Cluster>
+					<TextButton onClick={() => addTeam(div.did)}>
+						{copy.customizeTeams.addTeam}
+					</TextButton>
+				</Cluster>
+			) : null}
+		</Stack>
 	);
 };
