@@ -2552,7 +2552,9 @@
 		}
 	},
 	"relatives": {
-		"pageTitle": "Relatives",
+		"description": "Players with a father, brother or son in the league",
+		"familyMeta": "Everyone related to this player",
+		"members": "Players",
 		"family": "Family",
 		"familyTitle": "{{name}}'s family",
 		"relatives": "Relatives",
