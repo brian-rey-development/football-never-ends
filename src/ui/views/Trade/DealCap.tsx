@@ -1,5 +1,11 @@
 import { MINUS_SIGN } from "@fne/kernel";
-import { Table, DivergingBar, TeamLabel, type Column } from "@fne/ui";
+import {
+	BarFigure,
+	Table,
+	DivergingBar,
+	TeamLabel,
+	type Column,
+} from "@fne/ui";
 import { copy } from "../../copy.ts";
 import type { CapState } from "./cap.ts";
 import type { DealSide } from "./Proposal.tsx";
@@ -21,18 +27,17 @@ const spaceOf = (cap: CapState, when: "before" | "after") =>
 
 // Cap space drawn from zero, the real constraint: room runs right, an overage runs left in red, on one scale for both teams and both moments
 const SpaceCell = ({ space, max }: { space: number; max: number }) => (
-	<span className="tc-bar-cell">
-		<span className="tr-bar">
+	<BarFigure
+		bar={
 			<DivergingBar
 				value={space}
 				max={max}
 				tone={space < 0 ? "worse" : "grey"}
 			/>
-		</span>
-		<span className={space < 0 ? "tc-bar-value ds-worse" : "tc-bar-value"}>
-			{moneyMillions(space)}
-		</span>
-	</span>
+		}
+		value={moneyMillions(space)}
+		tone={space < 0 ? "worse" : undefined}
+	/>
 );
 
 const payrollColumns: Column<DealSide>[] = [

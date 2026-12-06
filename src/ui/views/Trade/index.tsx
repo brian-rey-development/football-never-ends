@@ -4,11 +4,13 @@ import type { TradeTeams } from "../../../common/types/trade.ts";
 import type { View } from "@fne/contract";
 import {
 	Button,
+	Checkbox,
 	Cluster,
 	EntityHeader,
 	Grid,
 	Icon,
 	Page,
+	PersonLine,
 	Select,
 	TeamMark,
 } from "@fne/ui";
@@ -16,7 +18,6 @@ import { TradeBlockedText } from "../../components/TradeNotAllowed.tsx";
 import type { TradeBlockedReason } from "../../../common/transactionPhases.ts";
 import { showUndoNotification } from "../../components/UndoNotification.tsx";
 import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
@@ -156,15 +157,14 @@ const changeTeam = (props: Props, userTid: number, tid: number) => {
 };
 
 const GmLink = ({ gm }: { gm: TradeGm }) => (
-	<span className="ds-person">
-		<Avatar kind="staff" post="gm" person={gm} frame="sm" />
+	<PersonLine media={<Avatar kind="staff" post="gm" person={gm} frame="sm" />}>
 		<a href={helpers.leagueUrl(["gm", gm.eid])}>
 			{fill(copy.trade.header.gm, {
 				firstName: gm.firstName,
 				lastName: gm.lastName,
 			})}
 		</a>
-	</span>
+	</PersonLine>
 );
 
 const stepTeam = (props: Props, userTid: number, offset: number) => {
@@ -226,12 +226,12 @@ const Header = ({ props }: { props: Props }) => (
 );
 
 const PartnerFacts = ({ props }: { props: Props }) => (
-	<span className="tc-side-facts">
+	<Cluster gap="md">
 		{props.footballTrade?.otherGm ? (
 			<GmLink gm={props.footballTrade.otherGm} />
 		) : null}
 		<span>{`${helpers.formatRecord(props)}, ${props.strategy}`}</span>
-	</span>
+	</Cluster>
 );
 
 const ForceTrade = ({
@@ -241,14 +241,7 @@ const ForceTrade = ({
 	value: boolean;
 	onChange: (value: boolean) => void;
 }) => (
-	<label className="ds-check">
-		<input
-			type="checkbox"
-			checked={value}
-			onChange={(e) => onChange(e.target.checked)}
-		/>
-		{copy.trade.forceTrade}
-	</label>
+	<Checkbox label={copy.trade.forceTrade} checked={value} onChange={onChange} />
 );
 
 const referencesOf = (props: Props) =>
@@ -454,7 +447,6 @@ const Sheet = ({
 
 // A trade center: the deal across the top with both teams side by side, both rosters under it at equal width, and any player one click from a sheet that leaves the offer in place
 const Trade = (props: Props) => {
-	useTitleBar({ title: copy.trade.pageTitle, hideBar: true });
 	const desk = useDesk(props);
 	const [inspected, setInspected] = useState<Inspected>();
 	const inspect = (side: Side, pid: number) => setInspected({ side, pid });
