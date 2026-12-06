@@ -8,7 +8,6 @@ import {
 	NumberField,
 	Select,
 	Stack,
-	Text,
 	TextField,
 	type FormColumns,
 } from "@fne/ui";
@@ -115,7 +114,6 @@ const divisionLabel = (
 	return `${name} - ${numTeams} ${helpers.plural("team", numTeams)}`;
 };
 
-// A disabled text field shows its value as plain text, because TextField has no disabled state
 const TeamText = ({
 	label,
 	value,
@@ -126,17 +124,15 @@ const TeamText = ({
 	value: string | undefined;
 	disabled: boolean;
 	onChange: (value: string) => void;
-}) =>
-	disabled ? (
-		<Text tone="muted">{value}</Text>
-	) : (
-		<TextField
-			label={label}
-			value={value ?? ""}
-			onChange={onChange}
-			placeholder=""
-		/>
-	);
+}) => (
+	<TextField
+		label={label}
+		value={value ?? ""}
+		onChange={onChange}
+		placeholder=""
+		disabled={disabled}
+	/>
+);
 
 const TeamForm = ({
 	columns = 2,

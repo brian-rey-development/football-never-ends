@@ -6,20 +6,20 @@ import {
 	FormGrid,
 	NumberField,
 	Select,
+	TextField,
 } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import { bindValue } from "./bindValue.ts";
 import type { SectionProps } from "./formState.ts";
 import { GAMES_OUT } from "./limits.ts";
-import { LockableText } from "./LockableText.tsx";
 
 const NO_PLACEHOLDER = "";
 
 const YearOfDeathField = ({ p, godMode, handleChange }: SectionProps) => (
 	<Field label={copy.customizePlayer.yearOfDeath}>
-		<LockableText
-			locked={!godMode}
+		<TextField
+			disabled={!godMode}
 			label={copy.customizePlayer.yearOfDeath}
 			placeholder={NO_PLACEHOLDER}
 			value={String(p.diedYear ?? "")}
@@ -83,8 +83,8 @@ const InjuryField = (props: SectionProps) => {
 	return (
 		<FieldGroup label={copy.customizePlayer.injuryAndGames}>
 			<Cluster>
-				<LockableText
-					locked={!godMode}
+				<TextField
+					disabled={!godMode}
 					label={copy.customizePlayer.injury}
 					placeholder={copy.customizePlayer.injury}
 					value={p.injury.type}

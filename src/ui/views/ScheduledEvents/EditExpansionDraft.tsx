@@ -20,11 +20,7 @@ import { last } from "@fne/kernel";
 import { TeamsSplitNorthAmericaWorld } from "../../components/TeamsSplitNorthAmericaWorld.tsx";
 import { helpers } from "../../util/helpers.ts";
 import TeamForm, { getNumTeamsByDid } from "../ManageTeams/TeamForm.tsx";
-import {
-	type EditProps,
-	FormButtons,
-	TEAM_FORM_GRID_CLASSES,
-} from "./common.tsx";
+import { type EditProps, FormButtons } from "./common.tsx";
 import {
 	getTeamFormValues,
 	setTeamFormValue,
@@ -302,7 +298,6 @@ const EditExpansionDraft = ({
 						</Cluster>
 						<FormGrid columns={2}>
 							<TeamForm
-								classNamesCol={TEAM_FORM_GRID_CLASSES}
 								confs={confs}
 								divs={divs}
 								handleInputChange={handleInputChange(t.key)}

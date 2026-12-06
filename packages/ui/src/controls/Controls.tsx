@@ -104,6 +104,7 @@ type TextFieldProps = {
 	label: string;
 	placeholder: string;
 	maxLength?: number;
+	disabled?: boolean;
 };
 
 // One line of free text, sized to fill its row
@@ -113,6 +114,7 @@ export const TextField = ({
 	label,
 	placeholder,
 	maxLength,
+	disabled,
 }: TextFieldProps) => (
 	<span className="ds-field ds-field-text">
 		<input
@@ -121,6 +123,7 @@ export const TextField = ({
 			aria-label={label}
 			placeholder={placeholder}
 			maxLength={maxLength}
+			disabled={disabled}
 			onChange={(e) => onChange(e.target.value)}
 		/>
 	</span>

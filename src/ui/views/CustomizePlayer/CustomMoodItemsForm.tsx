@@ -1,7 +1,14 @@
-import { Button, Cluster, Field, Icon, NumberField, Select } from "@fne/ui";
+import {
+	Button,
+	Cluster,
+	Field,
+	Icon,
+	NumberField,
+	Select,
+	TextField,
+} from "@fne/ui";
 import useDropdownOptions from "../../hooks/useDropdownOptions.tsx";
 import { copy } from "../../copy.ts";
-import { LockableText } from "./LockableText.tsx";
 import { MOOD_AMOUNT, MOOD_DECIMALS } from "./limits.ts";
 
 const NO_PLACEHOLDER = "";
@@ -74,8 +81,8 @@ const CustomMoodItemsForm = ({
 							/>
 						</Field>
 						<Field label={copy.customizePlayer.moodItems.text}>
-							<LockableText
-								locked={!godMode}
+							<TextField
+								disabled={!godMode}
 								label={copy.customizePlayer.moodItems.text}
 								placeholder={NO_PLACEHOLDER}
 								value={text}

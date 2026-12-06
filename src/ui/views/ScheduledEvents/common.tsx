@@ -150,31 +150,3 @@ export const FormButtons = ({
 		</Cluster>
 	);
 };
-
-// TeamForm lays out its fields in one wrapper per field, and FormGrid supplies the columns
-const NO_CLASS = "";
-export const TEAM_FORM_GRID_CLASSES: [
-	string,
-	string,
-	string,
-	string,
-	string,
-	string,
-	string,
-	string,
-	string,
-	string,
-	string,
-] = [
-	NO_CLASS,
-	NO_CLASS,
-	NO_CLASS,
-	NO_CLASS,
-	NO_CLASS,
-	NO_CLASS,
-	NO_CLASS,
-	NO_CLASS,
-	NO_CLASS,
-	NO_CLASS,
-	NO_CLASS,
-];

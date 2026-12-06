@@ -3,7 +3,6 @@ import { copy } from "../../copy.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import { bindValue } from "./bindValue.ts";
 import type { SectionProps } from "./formState.ts";
-import { LockableText } from "./LockableText.tsx";
 import { RandomButton } from "./RandomButton.tsx";
 
 const NO_PLACEHOLDER = "";
@@ -11,8 +10,8 @@ const NO_PLACEHOLDER = "";
 const CountryField = ({ p, godMode, handleChange, updateP }: SectionProps) => (
 	<FieldGroup label={copy.customizePlayer.country}>
 		<Cluster>
-			<LockableText
-				locked={!godMode}
+			<TextField
+				disabled={!godMode}
 				label={copy.customizePlayer.country}
 				placeholder={NO_PLACEHOLDER}
 				value={p.born.loc}

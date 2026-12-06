@@ -9,12 +9,7 @@ import TeamForm, {
 	getNumTeamsByDid,
 	type TeamFormToggleField,
 } from "../ManageTeams/TeamForm.tsx";
-import {
-	type EditProps,
-	FormButtons,
-	formatTeamOption,
-	TEAM_FORM_GRID_CLASSES,
-} from "./common.tsx";
+import { type EditProps, FormButtons, formatTeamOption } from "./common.tsx";
 import {
 	getTeamFormValues,
 	setTeamFormValue,
@@ -191,7 +186,6 @@ const EditTeamInfo = ({
 				{after ? (
 					<FormGrid columns={2}>
 						<TeamForm
-							classNamesCol={TEAM_FORM_GRID_CLASSES}
 							confs={confs}
 							divs={divs}
 							fieldToggles={{
