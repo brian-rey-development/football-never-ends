@@ -4847,6 +4847,7 @@
 	},
 	"most": {
 		"formula": "Formula",
+		"rankedBy": "Ranked by",
 		"none": "Nobody qualifies yet",
 		"statTip": "{{desc}}, {{scope}}",
 		"thatSeason": "that season",
