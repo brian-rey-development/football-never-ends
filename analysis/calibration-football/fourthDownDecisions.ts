@@ -1,5 +1,6 @@
 import {
 	bucketFourthDownDistance,
+	bucketFourthDownScore,
 	bucketFourthDownZone,
 	averageKickerMakeProbability,
 	forcedPlay,
@@ -7,7 +8,6 @@ import {
 	type OvertimeState,
 	type RuleState,
 	DOWN_COUNT,
-	bucketScore,
 	fourthDownPhase,
 	type TimePhase,
 } from "@fne/football/sim";
@@ -145,7 +145,7 @@ const toDecision = (
 		cell: [
 			bucketFourthDownDistance(p.toGo),
 			bucketFourthDownZone(p.yardsToGoal),
-			bucketScore(p.scoreDiff),
+			bucketFourthDownScore(p.scoreDiff),
 			fourthDownPhase(timePhase),
 		],
 		timePhase,

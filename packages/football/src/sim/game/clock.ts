@@ -1,6 +1,7 @@
 import { clamp, randIntWith } from "@fne/kernel";
 import type { TeamNum } from "../../playByPlay.ts";
 import {
+	type ChaseCell,
 	type ClockSituation,
 	timeoutClockClass,
 	clockPhase,
@@ -10,6 +11,7 @@ import {
 	SECONDS_PER_MINUTE,
 } from "../fourthDownRules.ts";
 import {
+	chaseSecondsBetweenPlays,
 	timeoutLagSeconds,
 	steadySecondsBetweenPlays,
 	hurryUpSecondsBetweenPlays,
@@ -187,6 +189,7 @@ export const drawRunoff = (
 	playType: string,
 	hurry: boolean,
 	keeper: boolean,
+	chase?: ChaseCell,
 ) => {
 	if (!sim.clockState.isClockRunning) {
 		return 0;
@@ -194,9 +197,19 @@ export const drawRunoff = (
 	const isRun = playType === "run";
 	const runoff = hurry
 		? hurryUpRunoff(sim, isRun)
-		: steadySecondsBetweenPlays(isRun, keeper, sim.rng) / SECONDS_PER_MINUTE;
+		: paceSeconds(sim, isRun, keeper, chase) / SECONDS_PER_MINUTE;
 	return runoff / sim.settings.pace;
 };
+
+const paceSeconds = (
+	sim: ClockHost,
+	isRun: boolean,
+	keeper: boolean,
+	chase: ChaseCell | undefined,
+) =>
+	chase
+		? chaseSecondsBetweenPlays(chase, sim.rng)
+		: steadySecondsBetweenPlays(isRun, keeper, sim.rng);
 
 export const clockRunoffAfterPlay = (
 	sim: ClockHost,

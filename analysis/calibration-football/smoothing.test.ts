@@ -1,7 +1,11 @@
 import { makeSeededRandom, logistic } from "@fne/kernel";
 import { assert, describe, test } from "vitest";
 import { boundedLogit } from "@fne/football/sim";
-import { assertMarginalsMatch, solveShift } from "./calibration.ts";
+import {
+	assertMarginalsMatch,
+	lastPairSlicing,
+	solveShift,
+} from "./calibration.ts";
 import { addCount, type Cell, type Counts } from "./counts.ts";
 import { smoothTable } from "./smoothing.ts";
 
@@ -91,6 +95,92 @@ describe("smoothTable", () => {
 				}),
 			/not in \(0, 1\)/,
 		);
+	});
+});
+
+describe("a pair that shrinks toward its slice of the second dimension", () => {
+	// Slice 0 of the second dimension always hits and is well observed, the pair 1/0 holds two trials and the rest of the table mostly misses
+	const lopsided = () => {
+		const counts: Counts = new Map();
+		for (let i = 0; i < 400; i += 1) {
+			addCount(counts, [0, 0, i % 2, 0], true);
+			addCount(counts, [0, 1, i % 2, 0], i % 10 === 0);
+			addCount(counts, [1, 1, i % 2, 0], i % 10 === 0);
+		}
+		addCount(counts, [1, 0, 0, 0], true);
+		addCount(counts, [1, 0, 1, 0], true);
+		return counts;
+	};
+	const thinPair = (pairShrinksTowardSecond: boolean) =>
+		smoothTable({
+			...options(lopsided()),
+			shape: [2, 2, 2, 1],
+			calibrate: false,
+			allowEmptyMarginals: true,
+			pairShrinksTowardSecond,
+		})[1]![0]![0]![0]!;
+
+	test("keeps the thin pair as certain as its slice", () => {
+		assert.isAbove(thinPair(true), 0.99);
+	});
+
+	test("without it the thin pair falls toward the rate of the whole table", () => {
+		assert.isBelow(thinPair(false), 0.9);
+	});
+});
+
+describe("calibrating the last pair", () => {
+	// The slice (1, 1) of the last pair is seen only in the first zone, where the rest of the table seldom hits and it hits half the time, the way a team that trails late goes for it deep in its own end. The additive parent puts it at the low rate of the zone.
+	const interacting = () => {
+		const random = makeSeededRandom(11);
+		const counts: Counts = new Map();
+		for (let a = 0; a < SHAPE[0]; a += 1) {
+			for (let b = 0; b < SHAPE[1]; b += 1) {
+				for (const [c, d] of [
+					[0, 0],
+					[0, 1],
+					[1, 0],
+					[1, 1],
+				] as const) {
+					const late = c === 1 && d === 1;
+					if (late && b > 0) {
+						continue;
+					}
+					const rate = late ? 0.5 : b === 0 ? 0.05 : 0.5;
+					for (let i = 0; i < 60; i += 1) {
+						addCount(counts, [a, b, c, d], random() < rate);
+					}
+				}
+			}
+		}
+		return counts;
+	};
+	const sliceGap = (calibrateLastPair: boolean) => {
+		const counts = interacting();
+		const table = smoothTable({
+			...options(counts),
+			pseudoCount: 200,
+			allowEmptyMarginals: true,
+			calibrateLastPair,
+		});
+		const slicing = lastPairSlicing(SHAPE);
+		let expected = 0;
+		let hits = 0;
+		for (const { cell, hits: h, trials } of counts.values()) {
+			if (slicing.of(cell) === slicing.of([0, 0, 1, 1])) {
+				expected += table[cell[0]]![cell[1]]![cell[2]]![cell[3]]! * trials;
+				hits += h;
+			}
+		}
+		return Math.abs(expected - hits) / hits;
+	};
+
+	test("matches the observed hits of every [score][phase] slice", () => {
+		assert.isBelow(sliceGap(true), 0.01);
+	});
+
+	test("without it a heavily smoothed slice stays off", () => {
+		assert.isAbove(sliceGap(false), 0.05);
 	});
 });
 

@@ -25,6 +25,8 @@ import {
 	timeRemainingAfterKneels,
 	DESPERATION_OVERTIME_PASS_SHARE,
 	DESPERATION_PASS_SHARES,
+	CHASE_PACE,
+	type ChaseCell,
 } from "@fne/football/sim";
 import { readText } from "./calibrationNode.ts";
 import {
@@ -44,6 +46,7 @@ const SEEDS = {
 	desperation: 21,
 	keeper: 22,
 	warning: 23,
+	chase: 24,
 };
 const SNAPS = 300;
 const originalRandom = Math.random;
@@ -283,6 +286,62 @@ describe("the offense that leads late", () => {
 		};
 		game.simPlay();
 		assert.deepEqual(seen, [false]);
+	});
+});
+
+describe("the offense that trails in the final quarter", () => {
+	beforeAll(reseed(SEEDS.chase));
+
+	const TRAILING_TWO_SCORES: Setup = {
+		quarters: 4,
+		offensePts: 3,
+		defensePts: 17,
+		scrimmage: 40,
+		clock: 4.5,
+	};
+	const SECONDS_TOLERANCE = 1 / SECONDS_PER_MINUTE;
+
+	const cellsSeen = async (setup: Setup) => {
+		const game = await setUp(setup);
+		game.getPlayType = () => "run";
+		const seen: (ChaseCell | undefined)[] = [];
+		const drawRunoff = game.rules.drawRunoff;
+		game.rules.drawRunoff = (playType, hurry, keeper, chase) => {
+			seen.push(chase);
+			return drawRunoff(playType, hurry, keeper, chase);
+		};
+		game.simPlay();
+		return seen;
+	};
+
+	test("simPlay hands drawRunoff the deficit and minute of the snap, and none to a leader or inside the hurry-up window", async () => {
+		assert.deepEqual(await cellsSeen(TRAILING_TWO_SCORES), [
+			{ deficit: 1, bucket: 3 },
+		]);
+		assert.deepEqual(
+			await cellsSeen({
+				...TRAILING_TWO_SCORES,
+				offensePts: 17,
+				defensePts: 3,
+			}),
+			[undefined],
+		);
+		assert.deepEqual(await cellsSeen({ ...TRAILING_TWO_SCORES, clock: 2.5 }), [
+			undefined,
+		]);
+	});
+
+	test("its runoff comes from the chase pace of its cell", async () => {
+		const game = await setUp(TRAILING_TWO_SCORES);
+		const cell = { deficit: 1, bucket: 3 };
+		const runoff = withRandom(ALWAYS_DRAWS, () =>
+			game.rules.drawRunoff("run", false, false, cell),
+		);
+		assert.closeTo(
+			runoff,
+			(CHASE_PACE[1]?.[3]?.minSeconds ?? Number.NaN) / SECONDS_PER_MINUTE,
+			SECONDS_TOLERANCE,
+		);
 	});
 });
 

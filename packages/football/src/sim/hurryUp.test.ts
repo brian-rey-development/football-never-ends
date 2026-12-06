@@ -1,10 +1,12 @@
 import { assert, describe, test } from "vitest";
 import {
+	CHASE_PACE,
 	CLOCK_KEEPER_PACE,
 	HURRY_UP_TIMING,
 	STEADY_PACE,
 } from "../generated/clockFit.ts";
 import {
+	chaseSecondsBetweenPlays,
 	hurryUpSecondsBetweenPlays,
 	hurryUpStaysRunning,
 	steadySecondsBetweenPlays,
@@ -74,5 +76,48 @@ describe("steady pace of the offense that leads late", () => {
 			SECONDS_TOLERANCE,
 		);
 		assert.isAbove(mean(true, true), mean(true, false));
+	});
+});
+
+describe("pace of the offense that trails in the final period", () => {
+	const MANY_DRAWS = 100_000;
+	const SECONDS_TOLERANCE = 0.2;
+	const TWO_SCORES = 1;
+	const LAST_BUCKET = 4;
+	const FIRST_BUCKET = 0;
+
+	const draws = (deficit: number, bucket: number) =>
+		Array.from({ length: MANY_DRAWS }, () =>
+			chaseSecondsBetweenPlays({ deficit, bucket }),
+		);
+
+	test("every cell draws a uniform between its fitted bounds with its middle as the mean", () => {
+		CHASE_PACE.forEach((row, deficit) =>
+			row.forEach(({ minSeconds, maxSeconds }, bucket) => {
+				const gaps = draws(deficit, bucket);
+				assert.isAtLeast(Math.min(...gaps), minSeconds);
+				assert.isAtMost(Math.max(...gaps), maxSeconds);
+				assert.closeTo(
+					gaps.reduce((a, b) => a + b, 0) / MANY_DRAWS,
+					(minSeconds + maxSeconds) / 2,
+					SECONDS_TOLERANCE,
+				);
+			}),
+		);
+	});
+
+	test("a team down two scores snaps sooner as the clock runs down, and sooner than the steady pace", () => {
+		const meanOf = (gaps: readonly number[]) =>
+			gaps.reduce((a, b) => a + b, 0) / gaps.length;
+		const late = meanOf(draws(TWO_SCORES, LAST_BUCKET));
+		assert.isBelow(late, meanOf(draws(TWO_SCORES, FIRST_BUCKET)));
+		assert.isBelow(
+			late,
+			(STEADY_PACE.dropback.minSeconds + STEADY_PACE.dropback.maxSeconds) / 2,
+		);
+	});
+
+	test("refuses a cell outside the table", () => {
+		assert.throws(() => chaseSecondsBetweenPlays({ deficit: 9, bucket: 0 }));
 	});
 });

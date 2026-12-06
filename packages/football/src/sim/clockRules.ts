@@ -1,6 +1,10 @@
 import { HURRY_UP_WINDOW_MINUTES } from "../generated/clockFit.ts";
 import { strategyScale } from "./fourthDownRules.ts";
-import { TWO_MINUTE_WARNING_TIME, LATE_MINUTES } from "./situation.ts";
+import {
+	TWO_MINUTE_WARNING_TIME,
+	LATE_MINUTES,
+	bucketBy,
+} from "./situation.ts";
 
 export const BLOWOUT_POINTS = 24;
 
@@ -91,6 +95,35 @@ export const isHurryUp = (
 		s.minutesLeft <= minutes * strategyScale(s.quarterMinutes) &&
 		hurryUpApplies(s)
 	);
+};
+
+// The deficits and the minutes left (in a 15 minute quarter, the edge belonging to the later bucket) by which the pace of an offense that trails in the final period is fitted, before the hurry-up window. The NFL team down two scores or more shortens its gap from the start of the quarter, to about 32 s from the tenth minute against the 41 s of the leader, and one down a score barely does until the window.
+export const CHASE_DEFICIT_EDGES = [
+	POINTS_PER_POSSESSION,
+	2 * POINTS_PER_POSSESSION,
+] as const;
+export const CHASE_MINUTE_EDGES = [8, 6, 5, 4] as const;
+export const CHASE_DEFICITS = CHASE_DEFICIT_EDGES.length + 1;
+export const CHASE_BUCKETS = CHASE_MINUTE_EDGES.length + 1;
+
+export type ChaseCell = { deficit: number; bucket: number };
+
+export const chaseCell = (
+	s: ClockSituation,
+	windowMinutes: { half: number; game: number } = HURRY_UP_WINDOW_MINUTES,
+): ChaseCell | undefined => {
+	if (
+		s.quarter !== s.numPeriods ||
+		s.scoreDiff >= 0 ||
+		isHurryUp(s, windowMinutes)
+	) {
+		return undefined;
+	}
+	const minutes = s.minutesLeft / strategyScale(s.quarterMinutes);
+	return {
+		deficit: bucketBy(-s.scoreDiff, CHASE_DEFICIT_EDGES),
+		bucket: CHASE_MINUTE_EDGES.filter((edge) => minutes <= edge).length,
+	};
 };
 
 // Seconds a play takes in the sim before the clock runs between plays: a run is the draw plus a second for every yardsPerSecond yards it gains, a dropback is the draw plus the same for the yards of a pass that is not intercepted

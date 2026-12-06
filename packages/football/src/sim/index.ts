@@ -1,4 +1,5 @@
 export {
+	CHASE_PACE,
 	CLOCK_KEEPER_PACE,
 	DESPERATION_OVERTIME_PASS_SHARE,
 	DESPERATION_PASS_SHARES,
@@ -10,6 +11,11 @@ export { PASS_STATE_FIT } from "../generated/passStateFit.ts";
 export { YARDAGE_FIT } from "../generated/yardageFit.ts";
 export {
 	BLOWOUT_POINTS,
+	CHASE_BUCKETS,
+	CHASE_DEFICIT_EDGES,
+	CHASE_DEFICITS,
+	CHASE_MINUTE_EDGES,
+	chaseCell,
 	CLOCK_PHASE_EDGES,
 	CLOCK_PHASES,
 	clockPhase,
@@ -28,6 +34,7 @@ export {
 	timeoutIndex,
 } from "./clockRules.ts";
 export type {
+	ChaseCell,
 	ClockSituation,
 	TimeoutCell,
 	TimeoutClockClass,
@@ -36,8 +43,10 @@ export { playerComposites } from "./composites.ts";
 export { interpolate, logit } from "./curve.ts";
 export {
 	bucketFourthDownDistance,
+	bucketFourthDownScore,
 	bucketFourthDownZone,
 	FOURTH_DOWN_DISTANCE_BUCKETS,
+	FOURTH_DOWN_SCORE_BUCKETS,
 	FOURTH_DOWN_ZONE_BUCKETS,
 } from "./fourthDownBuckets.ts";
 export {
