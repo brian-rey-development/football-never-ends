@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { ActionButton } from "../../components/ActionButton.tsx";
 import { showNotification } from "../../util/showNotification.ts";
 import type { View } from "@fne/contract";
 import { toWorker } from "../../util/toWorker.ts";
 import { focusOnMount } from "../../util/refCallbacks.ts";
-import { Dialog } from "@fne/ui";
+import { Button, Dialog } from "@fne/ui";
 import { copy } from "../../copy.ts";
 
 export const RegenerateScheduleModal = ({
@@ -42,22 +41,19 @@ export const RegenerateScheduleModal = ({
 			label={copy.dialogLabels.regenerateSchedule}
 			footer={
 				<>
-					<button
-						className="btn btn-secondary"
-						disabled={regeneratingSchedule}
-						onClick={onCancel}
-					>
+					<Button disabled={regeneratingSchedule} onClick={onCancel}>
 						{copy.buttons.cancel}
-					</button>
-					<ActionButton
-						onClick={onSubmit}
-						processing={regeneratingSchedule}
-						processingText="Generating"
-						ref={focusOnMount}
+					</Button>
+					<Button
 						variant="primary"
+						disabled={regeneratingSchedule}
+						onClick={onSubmit}
+						ref={focusOnMount}
 					>
-						{copy.regenerateSchedule.confirm}
-					</ActionButton>
+						{regeneratingSchedule
+							? copy.regenerateSchedule.generating
+							: copy.regenerateSchedule.confirm}
+					</Button>
 				</>
 			}
 		>

@@ -1,13 +1,12 @@
-import clsx from "clsx";
 import { useCallback } from "react";
-import { Dropdown } from "react-bootstrap";
+import { Cluster, IconButton, Menu } from "@fne/ui";
 import type { KeyboardShortcuts } from "../../common/keyboardShortcuts.ts";
 import {
 	formatKeyboardShortcut,
 	useKeyboardShortcuts,
 } from "../util/keyboardShortcuts.ts";
 import { useLocal } from "../util/local.ts";
-import { copy } from "../copy.ts";
+import { copy, fill } from "../copy.ts";
 
 export type FastForward = {
 	keyboardShortcut?: Exclude<
@@ -19,22 +18,18 @@ export type FastForward = {
 };
 
 export const PlayPauseNext = ({
-	className,
 	disabled,
-	fastForwardAlignRight,
 	fastForwards,
 	onPlay,
 	onPause,
 	onNext,
 	paused,
-	titlePlay = "Play",
-	titlePause = "Pause",
-	titleNext = "Next",
+	titlePlay = copy.playPauseNext.play,
+	titlePause = copy.playPauseNext.pause,
+	titleNext = copy.playPauseNext.next,
 	ignoreKeyboardShortcuts,
 }: {
-	className?: string;
 	disabled?: boolean;
-	fastForwardAlignRight?: boolean;
 	fastForwards?: FastForward[];
 	onPlay: () => void;
 	onPause: () => void;
@@ -95,72 +90,50 @@ export const PlayPauseNext = ({
 		keyboardShortcutsLocal,
 	);
 
+	const withShortcut = (label: string, shortcut: string | undefined) =>
+		shortcut === undefined
+			? label
+			: fill(copy.playPauseNext.withShortcut, { label, shortcut });
+	const playPauseTitle = withShortcut(
+		paused ? titlePlay : titlePause,
+		formattedShortcutPlayPause,
+	);
+
 	return (
-		<div className={clsx("btn-group", className)}>
-			{paused ? (
-				<button
-					className="btn btn-light-bordered"
-					disabled={disabled}
-					onClick={onPlay}
-					title={`${titlePlay}${formattedShortcutPlayPause !== undefined ? ` (${formattedShortcutPlayPause})` : ""}`}
-					aria-label={titlePlay}
-				>
-					<span className="glyphicon glyphicon-play" />
-				</button>
-			) : (
-				<button
-					className="btn btn-light-bordered"
-					disabled={disabled}
-					onClick={onPause}
-					title={`${titlePause}${formattedShortcutPlayPause !== undefined ? ` (${formattedShortcutPlayPause})` : ""}`}
-					aria-label={titlePause}
-				>
-					<span className="glyphicon glyphicon-pause" />
-				</button>
-			)}
-			<button
-				className="btn btn-light-bordered"
+		<Cluster>
+			<IconButton
+				icon={paused ? "play" : "pause"}
+				label={playPauseTitle}
+				disabled={disabled}
+				onClick={paused ? onPlay : onPause}
+			/>
+			<IconButton
+				icon="step"
+				label={withShortcut(titleNext, formattedShortcutNext)}
 				disabled={disabled || !paused}
 				onClick={onNext}
-				title={`${titleNext}${formattedShortcutNext !== undefined ? ` (${formattedShortcutNext})` : ""}`}
-				aria-label={titleNext}
-			>
-				<span className="glyphicon glyphicon-step-forward" />
-			</button>
+			/>
 			{fastForwards ? (
-				<Dropdown align={fastForwardAlignRight ? "end" : undefined}>
-					<Dropdown.Toggle
-						id="fast-forward"
-						className="btn-light-bordered fast-forward"
-						disabled={disabled || !paused || fastForwards.length === 0}
-						variant="no-class"
-						title={copy.playPauseNext.fastForward}
-						aria-label={copy.playPauseNext.fastForward}
-					>
-						<span className="glyphicon glyphicon-fast-forward" />
-					</Dropdown.Toggle>
-					<Dropdown.Menu>
-						{fastForwards.map((item, i) => (
-							<Dropdown.Item
-								key={i}
-								onClick={item.onClick}
-								className="kbd-parent"
-							>
-								{item.label}
-								{item.keyboardShortcut ? (
-									<span className="text-body-secondary kbd">
-										{formatKeyboardShortcut(
-											"playPauseNext",
-											item.keyboardShortcut,
-											keyboardShortcutsLocal,
-										)}
-									</span>
-								) : null}
-							</Dropdown.Item>
-						))}
-					</Dropdown.Menu>
-				</Dropdown>
+				<Menu
+					label={copy.playPauseNext.fastForward}
+					trigger={copy.playPauseNext.fastForward}
+					disabled={disabled || !paused || fastForwards.length === 0}
+					items={fastForwards.map((item, i) => ({
+						id: String(i),
+						icon: "fastForward",
+						label: withShortcut(
+							item.label,
+							item.keyboardShortcut &&
+								formatKeyboardShortcut(
+									"playPauseNext",
+									item.keyboardShortcut,
+									keyboardShortcutsLocal,
+								),
+						),
+						onSelect: item.onClick,
+					}))}
+				/>
 			) : null}
-		</div>
+		</Cluster>
 	);
 };

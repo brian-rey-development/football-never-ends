@@ -12,6 +12,7 @@ import {
 	Table,
 	Dialog,
 	SideSheet,
+	CellSelect,
 	IconButton,
 	IconText,
 	SheetHead,
@@ -275,6 +276,29 @@ describe("components", () => {
 		assert.strictEqual(button?.title, "Add to watchlist");
 		await act(() => button?.click());
 		assert.deepEqual(clicks, ["watch"]);
+	});
+
+	test("CellSelect shows its choice as text over a labeled native select", async () => {
+		const picked: string[] = [];
+		const el = await render(
+			<CellSelect
+				label="BOS on day 3"
+				shown="@ NYJ"
+				value="nyj"
+				onChange={(e) => picked.push(e.target.value)}
+			>
+				<option value="nyj">@ NYJ</option>
+				<option value="mia">MIA</option>
+			</CellSelect>,
+		);
+		assert.strictEqual(
+			el.querySelector(".ds-cell-select > span")?.textContent,
+			"@ NYJ",
+		);
+		const select = el.querySelector("select");
+		assert.strictEqual(select?.getAttribute("aria-label"), "BOS on day 3");
+		await userEvent.selectOptions(select!, "mia");
+		assert.deepEqual(picked, ["mia"]);
 	});
 
 	test("SheetHead shows the name, labeled facts and the notice", async () => {
@@ -614,6 +638,36 @@ describe("Table reorder", () => {
 			[false, true, false],
 		);
 		assert.strictEqual(el.querySelectorAll(".ds-sort").length, 0);
+	});
+});
+
+describe("Table reorder with fixed and full width rows", () => {
+	const renderFixed = () =>
+		render(
+			<Table
+				columns={PERSON_COLUMNS}
+				rows={PEOPLE}
+				rowKey={(p) => p.id}
+				reorder={{
+					onReorder: () => undefined,
+					handleLabel: (p) => `Move ${p.name}`,
+					canMove: (p) => p.name !== "Ann",
+				}}
+				fullWidth={(p) => (p.name === "Cy" ? "Bye week" : undefined)}
+			/>,
+		);
+
+	test("a fixed row has no handle and a full width row spans past its first cell", async () => {
+		const el = await renderFixed();
+		const rows = [...el.querySelectorAll("tbody tr")];
+		assert.strictEqual(rows[0]?.querySelector("button"), null);
+		assert.ok(rows[1]?.querySelector("button"));
+		const last = [...(rows[2]?.querySelectorAll("td") ?? [])].at(-1);
+		assert.strictEqual(last?.textContent, "Bye week");
+		assert.strictEqual(
+			last?.getAttribute("colspan"),
+			String(PERSON_COLUMNS.length - 1),
+		);
 	});
 });
 

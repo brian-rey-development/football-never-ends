@@ -1,14 +1,12 @@
-import { Dropdown } from "react-bootstrap";
+import { Button, Cluster } from "@fne/ui";
 import type { ChangeEvent, Dispatch } from "react";
 import { PHASE } from "../../../common/constants.ts";
 import type { Phase } from "../../../common/types/phase.ts";
-import { IMPORT_FILE_STYLE } from "../../components/ImportFileButton.tsx";
-import { StickyBottomButtons } from "../../components/StickyBottomButtons.tsx";
 import { copy, fill } from "../../copy.ts";
 import { confirm } from "../../util/confirm.tsx";
-import { resetFileInput } from "../../util/resetFileInput.ts";
 import { showNotification } from "../../util/showNotification.ts";
 import { toWorker } from "../../util/toWorker.ts";
+import { ImportCsvButton } from "./ImportCsvButton.tsx";
 import { exportScheduleCSV } from "./scheduleCsv.ts";
 import type { Schedule, ScheduleAction, Team } from "./types.ts";
 
@@ -122,55 +120,6 @@ const requestRegenerate = ({
 	onRegenerate();
 };
 
-const ImportItem = ({ onFileUpload }: EditorButtonsProps) => (
-	<Dropdown.Item
-		// Like <ImportFileButton>
-		as="div"
-		style={{ position: "relative", overflow: "hidden" }}
-	>
-		{copy.scheduleEditor.importCsv}
-		<input
-			className="cursor-pointer"
-			type="file"
-			accept=".csv,text/csv"
-			style={IMPORT_FILE_STYLE}
-			onClick={resetFileInput}
-			onChange={onFileUpload}
-		/>
-	</Dropdown.Item>
-);
-
-const ActionsDropdown = (props: EditorButtonsProps) => (
-	<Dropdown>
-		<Dropdown.Toggle variant="secondary" disabled={props.saving}>
-			{copy.scheduleEditor.actions}
-		</Dropdown.Toggle>
-		<Dropdown.Menu>
-			<Dropdown.Item onClick={() => placeAllStarGame(props)}>
-				{copy.scheduleEditor.placeAsg}
-			</Dropdown.Item>
-			<Dropdown.Item onClick={() => placeTradeDeadline(props)}>
-				{copy.scheduleEditor.placeDeadline}
-			</Dropdown.Item>
-			<Dropdown.Item onClick={() => requestRegenerate(props)}>
-				{copy.scheduleEditor.regenerate}
-			</Dropdown.Item>
-			<Dropdown.Item onClick={() => clearAll(props)}>
-				{copy.scheduleEditor.clear}
-			</Dropdown.Item>
-			<Dropdown.Divider />
-			<Dropdown.Item
-				onClick={() => {
-					exportScheduleCSV(props.schedule, props.teams);
-				}}
-			>
-				{copy.scheduleEditor.exportCsv}
-			</Dropdown.Item>
-			<ImportItem {...props} />
-		</Dropdown.Menu>
-	</Dropdown>
-);
-
 const save = async ({
 	regenerated,
 	schedule,
@@ -203,15 +152,32 @@ const save = async ({
 	onSaving(false);
 };
 
-export const EditorButtons = (props: EditorButtonsProps) => (
-	<StickyBottomButtons>
-		<ActionsDropdown {...props} />
-		<button
-			className="btn btn-primary ms-auto"
+export const ScheduleActions = (props: EditorButtonsProps) => (
+	<Cluster>
+		<Button disabled={props.saving} onClick={() => placeAllStarGame(props)}>
+			{copy.scheduleEditor.placeAsg}
+		</Button>
+		<Button disabled={props.saving} onClick={() => placeTradeDeadline(props)}>
+			{copy.scheduleEditor.placeDeadline}
+		</Button>
+		<Button disabled={props.saving} onClick={() => requestRegenerate(props)}>
+			{copy.scheduleEditor.regenerate}
+		</Button>
+		<Button disabled={props.saving} onClick={() => clearAll(props)}>
+			{copy.scheduleEditor.clear}
+		</Button>
+		<Button onClick={() => exportScheduleCSV(props.schedule, props.teams)}>
+			{copy.scheduleEditor.exportCsv}
+		</Button>
+		<ImportCsvButton
 			disabled={props.saving}
-			onClick={() => save(props)}
-		>
-			{copy.scheduleEditor.save}
-		</button>
-	</StickyBottomButtons>
+			onFileUpload={props.onFileUpload}
+		/>
+	</Cluster>
+);
+
+export const SaveButton = (props: EditorButtonsProps) => (
+	<Button variant="primary" disabled={props.saving} onClick={() => save(props)}>
+		{copy.scheduleEditor.save}
+	</Button>
 );

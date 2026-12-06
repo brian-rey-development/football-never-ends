@@ -33,6 +33,7 @@ import {
 	rangeText,
 	type Column,
 	GLYPHS,
+	CellSelect,
 	IconButton,
 	SheetHead,
 	type GlyphName,
@@ -275,6 +276,14 @@ const Controls = () => {
 				<option value="rb">{TEXT.controls.runningBacks}</option>
 				<option value="wr">{TEXT.controls.wideReceivers}</option>
 			</Select>
+			<CellSelect
+				label={TEXT.controls.gameCell}
+				shown={TEXT.controls.gameCellShown}
+				defaultValue="away"
+			>
+				<option value="away">{TEXT.controls.gameCellShown}</option>
+				<option value="home">{TEXT.controls.gameCellHome}</option>
+			</CellSelect>
 			<Checkbox
 				label={TEXT.controls.autoTicketPrice}
 				checked={auto}

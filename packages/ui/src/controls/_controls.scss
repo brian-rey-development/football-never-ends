@@ -55,6 +55,34 @@
 .ds-link:hover {
 	text-decoration: underline;
 }
+// A choice that reads as plain text until it is hovered, for a grid of cells where a bordered select in each would be noise
+.ds-cell-select {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 100%;
+	height: var(--row);
+	padding: 0 var(--space-2);
+	border-radius: var(--radius-sm);
+	white-space: nowrap;
+}
+.ds-cell-select select {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	cursor: pointer;
+}
+.ds-cell-select:hover,
+.ds-cell-select:focus-within {
+	background: color-mix(in srgb, var(--ink) 8%, var(--surface));
+}
+.ds-cell-select:has(select:focus-visible) {
+	outline: var(--stroke-mark) solid var(--focus);
+	outline-offset: -2px;
+}
 .ds-select {
 	height: var(--row);
 	padding: 0 var(--space-6) 0 var(--space-3);

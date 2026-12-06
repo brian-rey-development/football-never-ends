@@ -16,8 +16,14 @@ import {
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import clsx from "clsx";
-import { useState, type CSSProperties, type MouseEvent } from "react";
+import {
+	useState,
+	type CSSProperties,
+	type MouseEvent,
+	type ReactNode,
+} from "react";
 import { Icon } from "../text/Icon.tsx";
+import { MessageCell } from "./MessageCell.tsx";
 import type { Column } from "./tableTypes.ts";
 
 export type Reorder<Row> = {
@@ -25,6 +31,8 @@ export type Reorder<Row> = {
 	handleLabel: (row: Row) => string;
 	// Rows above the cut are the ones that count, such as the starters of a depth chart
 	cut?: number;
+	// A row that stays where it is, such as a game already played. It has no handle to grab and cannot be dropped on
+	canMove?: (row: Row) => boolean;
 };
 
 // A pointer has to travel a little before a drag starts, and a finger has to rest, so a plain click or a scroll is never read as a drag
@@ -60,6 +68,7 @@ const rowStyle = (
 type RowProps<Row> = {
 	id: string;
 	row: Row;
+	fullWidth?: (row: Row) => ReactNode | undefined;
 	index: number;
 	columns: Column<Row>[];
 	reorder: Reorder<Row>;
@@ -77,44 +86,61 @@ type HandleCellProps = {
 	sortable: HandleSortable;
 	label: string;
 	picked: boolean;
+	locked: boolean;
 	onClick: (e: MouseEvent) => void;
 };
 
-const HandleCell = ({ sortable, label, picked, onClick }: HandleCellProps) => (
-	<td className="ds-handle">
-		<button
-			type="button"
-			ref={sortable.setActivatorNodeRef}
-			{...sortable.attributes}
-			{...sortable.listeners}
-			aria-label={label}
-			aria-pressed={picked}
-			onClick={onClick}
-		>
-			<Icon name="selector" />
-		</button>
-	</td>
+const HandleButton = ({
+	sortable,
+	label,
+	picked,
+	onClick,
+}: Omit<HandleCellProps, "locked">) => (
+	<button
+		type="button"
+		ref={sortable.setActivatorNodeRef}
+		{...sortable.attributes}
+		{...sortable.listeners}
+		aria-label={label}
+		aria-pressed={picked}
+		onClick={onClick}
+	>
+		<Icon name="selector" />
+	</button>
 );
 
-const RowCells = <Row,>({
-	columns,
-	row,
-}: {
+const HandleCell = ({ locked, ...rest }: HandleCellProps) => (
+	<td className="ds-handle">{locked ? null : <HandleButton {...rest} />}</td>
+);
+
+const cellClass = <Row,>(col: Column<Row>) =>
+	clsx(
+		col.align === "left" && "ds-left",
+		col.align === "center" && "ds-center",
+		col.wrap && "ds-wrap",
+	);
+
+type CellsProps<Row> = {
 	columns: Column<Row>[];
 	row: Row;
-}) =>
-	columns.map((col) => (
-		<td
-			key={col.key}
-			className={clsx(
-				col.align === "left" && "ds-left",
-				col.align === "center" && "ds-center",
-				col.wrap && "ds-wrap",
+	message: ReactNode | undefined;
+};
+
+const RowCells = <Row,>({ columns, row, message }: CellsProps<Row>) => {
+	const shown = message === undefined ? columns : columns.slice(0, 1);
+	return (
+		<>
+			{shown.map((col) => (
+				<td key={col.key} className={cellClass(col)}>
+					{col.cell(row)}
+				</td>
+			))}
+			{message === undefined ? null : (
+				<MessageCell span={columns.length - 1}>{message}</MessageCell>
 			)}
-		>
-			{col.cell(row)}
-		</td>
-	));
+		</>
+	);
+};
 
 const SortableRow = <Row,>({
 	id,
@@ -125,8 +151,10 @@ const SortableRow = <Row,>({
 	picked,
 	subject,
 	onPick,
+	fullWidth,
 }: RowProps<Row>) => {
-	const sortable = useSortable({ id });
+	const locked = reorder.canMove?.(row) === false;
+	const sortable = useSortable({ id, disabled: locked });
 	// A mouse or touch click has a detail count, a keyboard activation does not, so Space and Enter stay with the keyboard drag
 	const onClick = (e: MouseEvent) => {
 		if (e.detail > 0) {
@@ -148,9 +176,10 @@ const SortableRow = <Row,>({
 				sortable={sortable}
 				label={reorder.handleLabel(row)}
 				picked={picked}
+				locked={locked}
 				onClick={onClick}
 			/>
-			<RowCells columns={columns} row={row} />
+			<RowCells columns={columns} row={row} message={fullWidth?.(row)} />
 		</tr>
 	);
 };
@@ -194,12 +223,14 @@ export const SortableBody = <Row,>({
 	columns,
 	reorder,
 	isSubject,
+	fullWidth,
 }: {
 	rows: Row[];
 	rowKey: (row: Row) => string | number;
 	columns: Column<Row>[];
 	reorder: Reorder<Row>;
 	isSubject?: (row: Row) => boolean;
+	fullWidth?: (row: Row) => ReactNode | undefined;
 }) => {
 	const sensors = useReorderSensors();
 	const [picked, setPicked] = useState<number | undefined>();
@@ -224,6 +255,7 @@ export const SortableBody = <Row,>({
 							reorder={reorder}
 							picked={picked === index}
 							subject={isSubject?.(row) ?? false}
+							fullWidth={fullWidth}
 							onPick={onPick}
 						/>
 					))}
