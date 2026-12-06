@@ -114,10 +114,11 @@ const Choice = <Key extends string | number>({
 	</Select>
 );
 
-const NameRow = ({ state, set }: FormProps) => (
+const NameRow = ({ state, disabled, set }: FormProps) => (
 	<Cluster>
 		<LabeledField label={T.name}>
 			<TextField
+				disabled={disabled}
 				label={T.name}
 				placeholder={T.name}
 				value={state.name}
@@ -126,6 +127,7 @@ const NameRow = ({ state, set }: FormProps) => (
 		</LabeledField>
 		<LabeledField label={T.abbrev}>
 			<TextField
+				disabled={disabled}
 				label={T.abbrev}
 				placeholder={T.abbrev}
 				value={state.shortName}
@@ -139,6 +141,7 @@ const FormulaRow = ({ state, disabled, set }: FormProps) => (
 	<LabeledField label={T.formula}>
 		<Cluster>
 			<TextField
+				disabled={disabled}
 				label={T.formula}
 				placeholder={T.formula}
 				value={state.formula}
@@ -180,6 +183,7 @@ const PositionRow = ({
 	<Cluster>
 		<span>{pos}</span>
 		<TextField
+			disabled={form.disabled}
 			label={pos}
 			placeholder={pos}
 			value={formula}
@@ -401,11 +405,12 @@ const TypeRow = ({ moves, ...form }: { moves: Moves } & FormProps) => (
 	</Cluster>
 );
 
-const OpoyRow = ({ state, set }: FormProps) =>
+const OpoyRow = ({ state, disabled, set }: FormProps) =>
 	state.type === "individual" && state.actAs === "opoy" ? (
 		<LabeledField label={OPOY_FORMULA_NAME}>
 			<Cluster>
 				<TextField
+					disabled={disabled}
 					label={OPOY_FORMULA_NAME}
 					placeholder={OPOY_FORMULA_NAME}
 					value={state.opoyFormula}

@@ -2,6 +2,7 @@ import {
 	Button,
 	Checkbox,
 	Cluster,
+	Notice,
 	Page,
 	PageHeader,
 	Panel,
@@ -81,12 +82,12 @@ const DeleteOldData = () => {
 				<Stack>
 					<p>{copy.deleteOldData.intro}</p>
 					<Choices state={state} />
-					<Text tone="alert" as="p">
+					<Notice tone="danger">
 						{richInline(copy.deleteOldData.warning)}
-					</Text>
+					</Notice>
 					<div>
 						<Button
-							variant="primary"
+							variant="danger"
 							disabled={state.deleting}
 							onClick={() => void state.submit()}
 						>

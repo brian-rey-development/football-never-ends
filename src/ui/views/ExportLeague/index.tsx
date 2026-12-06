@@ -7,6 +7,7 @@ import {
 	Page,
 	PageHeader,
 	Panel,
+	ProgressBar,
 	Segmented,
 	Stack,
 	Table,
@@ -14,7 +15,6 @@ import {
 	type Column,
 } from "@fne/ui";
 import { ImportExportLinks } from "../../components/ImportExportLinks.tsx";
-import { ProgressBarText } from "../../components/ProgressBarText.tsx";
 import { copy, fill } from "../../copy.ts";
 import { richInline } from "../../util/richText.tsx";
 import { categories, type BulkType, type Category } from "./model.ts";
@@ -119,20 +119,21 @@ const showFirefoxWarning = (state: ExportLeagueState) =>
 	state.streamDownload &&
 	navigator.userAgent.includes("Firefox");
 
+const progressText = (state: ExportLeagueState) =>
+	state.processingStore
+		? fill(copy.exportLeague.processingStore, { store: state.processingStore })
+		: copy.exportLeague.processing;
+
 const Progress = ({ state }: StateProps) =>
 	state.percentDone >= 0 ? (
-		<div>
-			<ProgressBarText
-				text={
-					state.processingStore
-						? fill(copy.exportLeague.processingStore, {
-								store: state.processingStore,
-							})
-						: copy.exportLeague.processing
-				}
+		<Stack gap="xs">
+			<ProgressBar
+				label={progressText(state)}
 				percent={state.percentDone}
+				active
 			/>
-		</div>
+			<Text tone="sub">{progressText(state)}</Text>
+		</Stack>
 	) : null;
 
 const OptionsPanel = ({ state }: StateProps) => (
