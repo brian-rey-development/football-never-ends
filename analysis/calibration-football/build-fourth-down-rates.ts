@@ -105,7 +105,6 @@ export const KICK_FIELD_GOAL_RATES: number[][][][] = ${JSON.stringify(kick)};
 // NFL spread across team seasons of go for it log-odds over what the table expects, with the sampling noise removed, the part of it the sim's own roster shifts already add, and what is left for the per team tendency. Persistence is the correlation of the same team's value in consecutive seasons
 /** @internal read by the tests that hold it equal to the rules using it */
 export const TEAM_GO_TENDENCY_SD = ${Number(spread.trueSd.toFixed(SUMMARY_DECIMALS))};
-export const TEAM_GO_TENDENCY_ROSTER_SD = ${ROSTER_GO_SD};
 export const TEAM_GO_TENDENCY_RESIDUAL_SD = ${Number(residualSd(spread.trueSd).toFixed(SUMMARY_DECIMALS))};
 export const TEAM_GO_TENDENCY_PERSISTENCE = ${Number(spread.persistence.toFixed(PERSISTENCE_DECIMALS))};
 

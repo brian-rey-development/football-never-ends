@@ -24,6 +24,9 @@ const GO_DOWN_MAX_LEAD_AFTER_TD = 16;
 // A ball carrier going down to kneel out the clock will still advance the ball at least this far, to have plenty of room to kneel
 const GO_DOWN_MIN_SCRIMMAGE = 20;
 
+// How far past the first down line he goes before he slides, a choice of the game's and not an NFL measurement
+export const GO_DOWN_PAST_FIRST_DOWN = { min: 3, max: 6 } as const;
+
 // Number of kneels needed to run out the clock, or undefined if it can't be done
 export const getNumKneelsToRunOutClock = (
 	sim: GoDownHost,
@@ -72,7 +75,15 @@ const planGoDownSpot = (sim: GoDownHost, state: CurrentPlayState) => {
 			nextDown: 1,
 			scrimmageGoDown: Math.max(
 				state.scrimmage,
-				Math.min(state.firstDownLine + randIntWith(sim.rng, 3, 6), 99),
+				Math.min(
+					state.firstDownLine +
+						randIntWith(
+							sim.rng,
+							GO_DOWN_PAST_FIRST_DOWN.min,
+							GO_DOWN_PAST_FIRST_DOWN.max,
+						),
+					99,
+				),
 			),
 		};
 	}

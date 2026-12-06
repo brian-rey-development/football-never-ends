@@ -1,6 +1,11 @@
-import { truncGaussWith, randIntWith } from "@fne/kernel";
 import type { TeamNum } from "../../playByPlay.ts";
 import { drawPassLocation } from "../playLocation.ts";
+import {
+	drawFumbleReturnYards,
+	drawReturnYards,
+	fumbleLostRate,
+	type FumbleContext,
+} from "../specialTeamsModel.ts";
 import type { PlayerGameSim } from "../types.ts";
 import { boundedYdsBallCarrier } from "./goDown.ts";
 import type { GameSimHost, RulesHost } from "./host.ts";
@@ -73,16 +78,6 @@ const logFumble = (
 	});
 };
 
-const drawFumbleReturnYds = (sim: TurnoversHost, lost: boolean) => {
-	let ydsRaw = Math.round(truncGaussWith(sim.rng, 2, 6, -5, 15));
-
-	if (sim.rng() < (lost ? 0.01 : 0.0001)) {
-		ydsRaw += randIntWith(sim.rng, 0, 109);
-	}
-
-	return ydsRaw;
-};
-
 type FumbleRecoveryOutcome = {
 	safety: boolean;
 	td: boolean;
@@ -117,6 +112,7 @@ const forceFumble = (
 	sim: TurnoversHost,
 	pFumbled: PlayerGameSim,
 	spotYds: number,
+	context: FumbleContext,
 ) => {
 	const { o, d } = sim.currentPlay.state.current;
 	const pForced = pickPlayer(sim, d, "tackling");
@@ -124,7 +120,7 @@ const forceFumble = (
 
 	logFumble(sim, pFumbled, pForced, o);
 
-	const lost = sim.rng() > 0.5;
+	const lost = sim.rng() < fumbleLostRate(context);
 	const tRecovered = lost ? d : o;
 	const pRecovered = pickPlayer(sim, tRecovered);
 	return { lost, tRecovered, pRecovered };
@@ -183,14 +179,21 @@ const addFumbleRecovery = (
 	return { yds, safety, td, touchback };
 };
 
+// A ball that comes loose again during a return is a return fumble, whoever first lost it
 export const doFumble = (
 	sim: TurnoversHost,
 	pFumbled: PlayerGameSim,
 	spotYds: number,
+	context: FumbleContext,
 ) => {
-	const { lost, tRecovered, pRecovered } = forceFumble(sim, pFumbled, spotYds);
+	const { lost, tRecovered, pRecovered } = forceFumble(
+		sim,
+		pFumbled,
+		spotYds,
+		context,
+	);
 
-	const ydsRaw = drawFumbleReturnYds(sim, lost);
+	const ydsRaw = drawFumbleReturnYards(lost, sim.rng);
 	const recovery = addFumbleRecovery(
 		sim,
 		{ pFumbled, pRecovered, lost },
@@ -209,7 +212,7 @@ export const doFumble = (
 	});
 
 	if (fumble) {
-		dt += doFumble(sim, pRecovered, 0);
+		dt += doFumble(sim, pRecovered, 0, "return");
 	}
 
 	return dt;
@@ -261,16 +264,6 @@ const resolveInterceptionReturn = (
 	return false;
 };
 
-const drawInterceptionReturnYds = (sim: TurnoversHost) => {
-	let ydsRaw = Math.round(truncGaussWith(sim.rng, 4, 6, -5, 15));
-
-	if (sim.rng() < 0.075) {
-		ydsRaw += randIntWith(sim.rng, 0, 109);
-	}
-
-	return ydsRaw;
-};
-
 const logInterceptionReturn = (
 	sim: TurnoversHost,
 	p: PlayerGameSim,
@@ -303,7 +296,10 @@ export const doInterception = (
 		yds: ydsPass,
 	});
 
-	const yds = boundedYdsBallCarrier(sim, drawInterceptionReturnYds(sim));
+	const yds = boundedYdsBallCarrier(
+		sim,
+		drawReturnYards("interception", sim.rng),
+	);
 	let dt = Math.abs(yds) / 8;
 
 	const { td, touchback } = sim.currentPlay.addEvent({
@@ -318,7 +314,7 @@ export const doInterception = (
 	logInterceptionReturn(sim, p, { td, touchback, yds });
 
 	if (fumble) {
-		dt += doFumble(sim, p, 0);
+		dt += doFumble(sim, p, 0, "return");
 	}
 
 	return dt;

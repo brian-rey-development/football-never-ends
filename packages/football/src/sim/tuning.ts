@@ -1,21 +1,25 @@
 import {
 	DROPBACK_FUMBLE_CHANCE,
 	SACK_NFL_SCALE,
-	SCRAMBLE_BREAKAWAY_CHANCE,
 	SCRAMBLE_CAP,
-	SCRAMBLE_MAX_BREAKAWAY_EXTRA,
-	SCRAMBLE_MAX_LOSS_RECOVERY,
-	SCRAMBLE_MAX_YARDS,
-	SCRAMBLE_MEAN_YARDS_AT_PAR,
-	SCRAMBLE_MIN_YARDS,
 	SCRAMBLE_ONSET,
-	SCRAMBLE_SPREAD_YARDS,
 	SCRAMBLE_TAU,
 } from "./dropbackRates.ts";
+import { PLAY_FIT } from "../generated/playFit.ts";
+import { GO_DOWN_PAST_FIRST_DOWN } from "./game/goDown.ts";
+import { SACK_SECONDS } from "./game/pass.ts";
+import { DEEP_RETURN_FOUL_SHIFT } from "./game/penaltyCall.ts";
+import { WEAK_LEG, WEAK_LEG_MAX_PENALTY } from "./game/specialTeams/kickoff.ts";
+import {
+	PIN_SPOT,
+	POWER_BASELINE,
+	POWER_YARDS,
+} from "./game/specialTeams/punt.ts";
 import {
 	AIR_BASELINE_SHIFT,
 	AIR_SHIFT,
 	COMPLETION_BASELINE,
+	COMPLETION_SPREAD_SCALE,
 	COMPLETION_WEIGHTS,
 	DEEP_ARM_SHORT_SHARE,
 	DEEP_THROW_FULL,
@@ -108,11 +112,12 @@ export const TUNING: readonly TunedConstant[] = [
 		how: "Powers of protection and team coverage over their NEUTRAL values that multiply the original sack and interception formulas. Set by hand with the group shifts of src/test/harness/ratingToPoints.test.ts so each group delivers about its weight in team/ovr.ts. Together with the original formulas the effective exponents are, for the line ratio, -1.75 on the interception chance (-1 from pass rushing over pass blocking and -0.75 here) and about -1.25 on pass blocking and +1.75 on pass rushing in the sack chance (about -0.5 and +1 from the original formula, -0.75 and +0.75 here), and for team pass coverage about +1.95 on the interception chance (about 0.15 from the original formula and 1.8 here). Each factor is held to MATCHUP_FACTOR_RANGE [0.5, 2] and the chances to MAX_SACK_PROB and MAX_INT_PROB (0.5), so an extreme roster cannot multiply a chance by thousands. neutral.test.ts checks that the factors average one over the dropbacks and passes they apply to.",
 	},
 	{
-		name: "COMPLETION_BASELINE",
-		value: COMPLETION_BASELINE,
-		method: "fitted",
-		target: "late_pass_outside_state_comp_pct",
-		how: "Offset on the NFL completion curve, fitted so the simulated completion rate of the passes outside the last two minutes of a half equals the nflverse rate of the same passes (65.90%, bench target late_pass_outside_state_comp_pct). passStateEndToEnd.test.ts with PASS_STATE_REPORT=1 prints the Newton step to the value that hits the target, from the simulated passes' completion rate by air yards, and its standard error, and the test fails when the simulated rate leaves the target by more than 4 standard errors of both. Two changes moved it down from 0.03. The completion curve is now fitted without the passes of the last two minutes, which complete less and which passStateFit.ts models by themselves, and that took it to 0.02, where the step at 3000 games was -0.001 with a standard error of 0.022. The coverage and protection weights of COMPLETION_WEIGHTS then went up to 1.4 and 1.2, which raised the simulated rate to 66.74% at 0.02. One report of 3000 games moves with the random stream by about as much as its standard error of 0.023, so the step was read at three values, -0.040 at 0.02, +0.020 at -0.02 and -0.018 at -0.01, which put the target at -0.021, -0.001 and -0.028, and the value is their mean of -0.016 rounded to the nearest 0.005. At -0.015 the report at 3000 games gives a step of +0.006 with a standard error of 0.023, the simulated rate being 65.78% against 65.90%, so the value stays, because moving it by a step of a quarter of its standard error would only follow the noise.",
+		name: "COMPLETION_BASELINE, COMPLETION_SPREAD_SCALE",
+		value: { COMPLETION_BASELINE, COMPLETION_SPREAD_SCALE },
+		method: "measured",
+		target:
+			"comp_pct_all and the completion rate at every depth, late_pass_outside_state_comp_pct",
+		how: "The NFL completion curve is an average over passers, receivers and coverages, and the game's rating terms spread its passes around the curve the same way, which flattened it and pulled it 2 to 4 points under the NFL at every depth. analysis/calibration-football/check-completion-spread.ts plays the full bench and fits a logistic regression of the open field passes outside the last two minutes on the NFL log-odds, which gives the mean (-0.045) and the spread (1.056) of the rating terms. The NFL log-odds are stretched by the spread and the baseline removes the mean, so the average over the game's own passes is the NFL curve. The first measurement, on the old -0.015 baseline, gave 0.035 and 1.07, and a second one with those in place gave 0.045 and 1.056, inside its standard error of about 0.01, so the second is used and the loop stops there.",
 	},
 	{
 		name: "DEEP_THROW_OFFSET, DEEP_ARM_SHORT_SHARE, DEEP_THROW_START, DEEP_THROW_FULL",
@@ -182,26 +187,83 @@ export const TUNING: readonly TunedConstant[] = [
 		how: "Chance a dropback is checked for a QB fumble before the throw. The original 0.75 gave 1.1% aborted dropbacks against 0.8% in nflverse. Setting fumbleFactor to 1 now means the NFL rate.",
 	},
 	{
-		name: "SCRAMBLE_MEAN_YARDS_AT_PAR, SCRAMBLE_MIN_YARDS, SCRAMBLE_MAX_YARDS, SCRAMBLE_SPREAD_YARDS",
+		name: "PLAY_FIT sack, scramble and punt yards (playFit.ts)",
 		value: {
-			SCRAMBLE_MEAN_YARDS_AT_PAR,
-			SCRAMBLE_MIN_YARDS,
-			SCRAMBLE_MAX_YARDS,
-			SCRAMBLE_SPREAD_YARDS,
+			sacks: PLAY_FIT.sackYards.n,
+			scrambles: PLAY_FIT.scrambleYards.n,
+			punts: PLAY_FIT.puntDistance.n,
 		},
-		method: "original",
-		target: "explosive_run_rate (scrambles are part of it)",
-		how: "Literals of the original scramble formula, now named and not refitted.",
+		method: "fitted",
+		target: "sack_rate yardage, explosive scrambles and net punting",
+		how: "Quantile tables of nflverse 2023-2025 sack yards, open field scramble yards and gross punt distance from the own 40 or deeper, written by build-play-fit.ts. They replace a uniform -1 to -12 for a sack, a truncated normal with a 1% chance of 0 to 109 more yards for a scramble, and a normal of mean 50 and spread 8 for a punt. A scramble is moved by the blocking matchup of the run model, a punt by the punter's power below.",
 	},
 	{
-		name: "SCRAMBLE_BREAKAWAY_CHANCE, SCRAMBLE_MAX_BREAKAWAY_EXTRA, SCRAMBLE_MAX_LOSS_RECOVERY",
+		name: "PLAY_FIT kickoff (playFit.ts)",
 		value: {
-			SCRAMBLE_BREAKAWAY_CHANCE,
-			SCRAMBLE_MAX_BREAKAWAY_EXTRA,
-			SCRAMBLE_MAX_LOSS_RECOVERY,
+			touchbackRate: PLAY_FIT.kickoff.touchbackRate,
+			onsideRecoveryRate: PLAY_FIT.kickoff.onside.recoveryRate,
 		},
+		method: "fitted",
+		target: "Touchback share and landing spot of kickoffs, onside recoveries",
+		how: "The 2025 season alone, whose touchback to the 35 is the game's default: the touchback share, the landing spot of the rest counted from the receiving goal line, and the onside landing spot, recovery rate, return and seconds over 2023-2025. A free kick after a safety lands 15 yards shorter, because it comes from the 20.",
+	},
+	{
+		name: "PLAY_FIT returns (playFit.ts)",
+		value: {
+			kickoff: PLAY_FIT.returns.kickoff.n,
+			punt: PLAY_FIT.returns.punt.n,
+			interception: PLAY_FIT.returns.interception.n,
+			fumbleLost: PLAY_FIT.returns.fumbleLost.n,
+		},
+		method: "fitted",
+		target: "Return yards and return touchdowns of every kind",
+		how: "One model for every return: the nflverse yards of that kind, with a punt's fair catch, downed ball or ball out of bounds counted as a return of no yards because the game returns every punt that is not a touchback. A kick or punt returner moves the draw by the same open field shift as yards after the catch (YAC_SHIFT), a defender returning a turnover draws the NFL table as it is. They replace three truncated normals each with a breakaway chance of 0 to 109 uniform yards.",
+	},
+	{
+		name: "PLAY_FIT fumbleLostRate (playFit.ts)",
+		value: PLAY_FIT.fumbleLostRate,
+		method: "fitted",
+		target: "Fumbles lost by context",
+		how: "Share of nflverse fumbles the defense recovered, by what the ball carrier was doing: a dropback (sacks and aborted snaps), a catch, a run or a return. It replaces a coin flip for every fumble.",
+	},
+	{
+		name: "PLAY_FIT seconds (playFit.ts)",
+		value: {
+			puntPerReturnYard: PLAY_FIT.seconds.punt.perReturnYard,
+			kickoffPerReturnYard: PLAY_FIT.seconds.kickoffReturn.perReturnYard,
+		},
+		method: "fitted",
+		target:
+			"Game clock used by punts, kickoff returns, field goals and onside kicks",
+		how: "The clock stops after a kick changes possession, so the nflverse seconds between a kick and the next snap of the quarter are the kick's own. Punts and kickoff returns are fitted by least squares as a base table plus seconds per yard returned, field goals and onside kicks as a table. They replace uniform draws of 5 to 9, 4 to 6 and 2 to 5 seconds and 8 yards a second of return.",
+	},
+	{
+		name: "SACK_SECONDS (pass.ts)",
+		value: SACK_SECONDS,
 		method: "original",
-		target: "explosive_run_rate",
-		how: "Long-run and tackle-for-loss literals of the original scramble formula, now named and not refitted.",
+		target: "Game clock of a sack",
+		how: "The clock runs on after a sack, so nflverse holds no time for the play itself, and the original 3 to 8 seconds stay.",
+	},
+	{
+		name: "WEAK_LEG, WEAK_LEG_MAX_PENALTY (kickoff.ts), POWER_BASELINE, POWER_YARDS (punt.ts)",
+		value: { WEAK_LEG, WEAK_LEG_MAX_PENALTY, POWER_BASELINE, POWER_YARDS },
+		method: "original",
+		target:
+			"How much a kicker's and a punter's power rating moves the fitted distance",
+		how: "nflverse has no rating of a kicker's leg to fit a link against, so the original yards per rating point stay on top of the fitted tables.",
+	},
+	{
+		name: "PIN_SPOT (punt.ts)",
+		value: PIN_SPOT,
+		method: "original",
+		target: "Where a punt aimed short of the end zone is downed",
+		how: "The game's choice to pin the returner between the 1 and the 19 when a full punt would reach the end zone. Fitting it needs a model of the aim, which no task has built.",
+	},
+	{
+		name: "GO_DOWN_PAST_FIRST_DOWN (goDown.ts), DEEP_RETURN_FOUL_SHIFT (penaltyCall.ts)",
+		value: { GO_DOWN_PAST_FIRST_DOWN, DEEP_RETURN_FOUL_SHIFT },
+		method: "original",
+		target: "Rules of the game's own play, not NFL rates",
+		how: "How far past the marker a runner who means to kneel out the clock goes before he slides, and how far up a kickoff return a foul drawn too deep moves. nflverse records neither choice.",
 	},
 ];

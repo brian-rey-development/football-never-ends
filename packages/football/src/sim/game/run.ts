@@ -1,20 +1,16 @@
-import { truncGaussWith, randIntWith } from "@fne/kernel";
+import { randIntWith } from "@fne/kernel";
 import type { Position } from "../../types.ts";
 import { PLAY_SECONDS } from "../clockRules.ts";
-import {
-	scrambleMeanYards,
-	SCRAMBLE_SPREAD_YARDS,
-	SCRAMBLE_MIN_YARDS,
-	SCRAMBLE_MAX_YARDS,
-	SCRAMBLE_BREAKAWAY_CHANCE,
-	SCRAMBLE_MAX_BREAKAWAY_EXTRA,
-	SCRAMBLE_MAX_LOSS_RECOVERY,
-} from "../dropbackRates.ts";
 import { ESTIMATED_SECONDS_PER_KNEEL } from "../fourthDownRules.ts";
 import { YARDS_NEEDED_TO_KNEEL } from "../kneelRules.ts";
 import { personnelOf } from "../personnel.ts";
 import { drawRunLane } from "../playLocation.ts";
-import { drawRunYards } from "../runModel.ts";
+import {
+	drawRunYards,
+	runMatchupTerm,
+	WITHIN_CLASS_SHIFT,
+} from "../runModel.ts";
+import { drawScrambleYards } from "../specialTeamsModel.ts";
 import type { PlayerGameSim } from "../types.ts";
 import { boundedYdsBallCarrier } from "./goDown.ts";
 import type { GameSimHost, RulesHost } from "./host.ts";
@@ -44,34 +40,16 @@ export type RunHost = Pick<
 > &
 	RulesHost<"checkPenalties" | "probForgetToGoDown" | "probFumble">;
 
-// Scrambles tend to be longer runs
-export const scrambleYdsRaw = (sim: RunHost, p: PlayerGameSim) => {
-	const meanYds = scrambleMeanYards(
-		p.compositeRating.rushing,
-		sim.composites.offense.runBlocking,
-		sim.composites.defense.runStopping,
+// A scramble's yards are the NFL's, moved by the blocking matchup as a designed run is. The runner's rushing composite is centered on backs, so a quarterback's would pull every scramble short
+export const scrambleYdsRaw = (sim: RunHost) =>
+	drawScrambleYards(
+		sim.rng,
+		WITHIN_CLASS_SHIFT *
+			runMatchupTerm(
+				sim.composites.offense.runBlocking,
+				sim.composites.defense.runStopping,
+			),
 	);
-	let ydsRaw = Math.round(
-		truncGaussWith(
-			sim.rng,
-			meanYds,
-			SCRAMBLE_SPREAD_YARDS,
-			SCRAMBLE_MIN_YARDS,
-			SCRAMBLE_MAX_YARDS,
-		),
-	);
-
-	if (sim.rng() < SCRAMBLE_BREAKAWAY_CHANCE) {
-		ydsRaw += randIntWith(sim.rng, 0, SCRAMBLE_MAX_BREAKAWAY_EXTRA);
-	}
-
-	// Fewer TFL
-	if (ydsRaw < 0) {
-		ydsRaw += randIntWith(sim.rng, 0, SCRAMBLE_MAX_LOSS_RECOVERY);
-	}
-
-	return ydsRaw;
-};
 
 const QB_RUN_SHARE = 0.5;
 const WR_RUN_SHARE_UNTIL = 0.57;
@@ -104,7 +82,7 @@ const logHandoff = (sim: RunHost, p: PlayerGameSim) => {
 
 const drawRunYds = (sim: RunHost, p: PlayerGameSim, qbScramble: boolean) => {
 	const ydsRaw = qbScramble
-		? scrambleYdsRaw(sim, p)
+		? scrambleYdsRaw(sim)
 		: drawRunYards(
 				{
 					yardsToGoal: 100 - sim.field.scrimmage,
@@ -178,7 +156,7 @@ export const doRun = (sim: RunHost, qbScramble: boolean = false) => {
 	if (!scored.td && !scored.safety && sim.rng() < sim.rules.probFumble(p)) {
 		// The run may have set it
 		sim.awaitingAfterTouchdown = false;
-		return dt + doFumble(sim, p, 0);
+		return dt + doFumble(sim, p, 0, "run");
 	}
 	return dt;
 };

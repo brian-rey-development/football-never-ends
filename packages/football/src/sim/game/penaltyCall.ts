@@ -38,6 +38,8 @@ const MAX_PENALTIES_PER_PLAY = 2;
 const ONE_YARD_LINE = 99;
 // On kickoff returns, penalties are very unlikely to occur extremely deep
 const DEEPEST_KICKOFF_RETURN_SPOT = 10;
+// and one drawn that deep moves at least this far up the return
+export const DEEP_RETURN_FOUL_SHIFT = 10;
 
 const drawPenalties = (
 	sim: PenaltyCallHost,
@@ -95,7 +97,9 @@ const spotYdsOf = (
 		context.playType === "kickoffReturn" &&
 		spotYds + context.scrimmage <= DEEPEST_KICKOFF_RETURN_SPOT
 	) {
-		return spotYds + randIntWith(sim.rng, 10, context.playYds);
+		return (
+			spotYds + randIntWith(sim.rng, DEEP_RETURN_FOUL_SHIFT, context.playYds)
+		);
 	}
 	return spotYds;
 };

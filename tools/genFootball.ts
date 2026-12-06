@@ -10,6 +10,8 @@ const GENERATED_DIR = "packages/football/src/generated";
 const CALIBRATION_DIR = "analysis/calibration-football";
 const NFL_CACHE_DIR = `${CALIBRATION_DIR}/.cache`;
 const SCOUTING_DIR = "tools/scouting";
+// The scouting generators run the league through the worker, which imports the league schema that only exists after this
+const PRE_TEST = "tools/pre-test.ts";
 const DIR_ENV = "FNE_GENERATED_DIR";
 const INCLUDE_FROZEN_FLAG = "--include-frozen";
 const INPUT_CHECKSUM = /^\/\/ (\S+\.csv\.gz) sha256 ([\da-f]{64})$/gm;
@@ -32,6 +34,7 @@ const GENERATORS: readonly Generator[] = [
 		output: "fourthDownRates.ts",
 	},
 	{ script: `${CALIBRATION_DIR}/build-clock-fit.ts`, output: "clockFit.ts" },
+	{ script: `${CALIBRATION_DIR}/build-play-fit.ts`, output: "playFit.ts" },
 	{
 		script: `${CALIBRATION_DIR}/build-match-model.ts`,
 		output: "matchModel.ts",
@@ -124,6 +127,7 @@ const report = (withoutGenerator: string[], changed: string[]) => {
 };
 
 const check = async () => {
+	await run(PRE_TEST, process.env);
 	const scratch = await mkdtemp(path.join(tmpdir(), "gen-football-"));
 	try {
 		await runAll({ ...process.env, [DIR_ENV]: scratch });
@@ -194,6 +198,7 @@ const verifyInputs = async () => {
 };
 
 const write = async (includeFrozen: boolean) => {
+	await run(PRE_TEST, process.env);
 	for (const { script, output } of GENERATORS) {
 		if (FROZEN.has(output) && !includeFrozen) {
 			console.warn(

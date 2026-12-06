@@ -28,8 +28,10 @@ const [STUFFED, NORMAL, BREAKAWAY] = YARDAGE_FIT.run.components;
 const MAX_SKILL = 3;
 const MAX_RUNNER_RATING = 2;
 
+export const runMatchupTerm = (blocking: number, defense: number) =>
+	BLOCKING_WEIGHT * logRatio(blocking / defense, RUN_NEUTRAL.matchup);
+
 export const runSkill = (input: RunInput) => {
-	const matchup = logRatio(input.blocking / input.defense, RUN_NEUTRAL.matchup);
 	const runner =
 		clamp(
 			nanOr(input.runnerRushing, RUN_NEUTRAL.runnerRushing),
@@ -37,7 +39,9 @@ export const runSkill = (input: RunInput) => {
 			MAX_RUNNER_RATING,
 		) - RUN_NEUTRAL.runnerRushing;
 	return clamp(
-		BASELINE_SKILL + BLOCKING_WEIGHT * matchup + RUNNER_WEIGHT * runner,
+		BASELINE_SKILL +
+			runMatchupTerm(input.blocking, input.defense) +
+			RUNNER_WEIGHT * runner,
 		-MAX_SKILL,
 		MAX_SKILL,
 	);
