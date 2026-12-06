@@ -13,9 +13,6 @@ import {
 	IconButton,
 	OpenName,
 	PersonLine,
-	SheetCard,
-	SheetCardActions,
-	SheetCardHead,
 } from "./index.ts";
 
 (
@@ -140,29 +137,5 @@ describe("cell controls", () => {
 		await act(() => name?.click());
 		assert.strictEqual(remove.mock.calls.length, 1);
 		assert.strictEqual(open.mock.calls.length, 1);
-	});
-});
-
-describe("sheet card", () => {
-	test("the head shows the name, the line under it and the alert in order", async () => {
-		const el = await render(
-			<SheetCard>
-				<SheetCardHead
-					face="F"
-					title="Ann Lee"
-					sub="Team"
-					alert="Out 3 games"
-				/>
-				<SheetCardActions>
-					<button type="button">Add</button>
-				</SheetCardActions>
-			</SheetCard>,
-		);
-		const id = el.querySelector(".ds-scard-id");
-		assert.deepStrictEqual(
-			[...(id?.children ?? [])].map((child) => child.textContent),
-			["Ann Lee", "Team", "Out 3 games"],
-		);
-		assert.ok(el.querySelector(".ds-scard-alert.ds-loss"));
 	});
 });

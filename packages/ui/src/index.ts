@@ -84,5 +84,4 @@ export * from "./identity/SheetHead.tsx";
 export * from "./identity/ScoreboardRow.tsx";
 export * from "./identity/TeamMark.tsx";
 export * from "./layout/Deal.tsx";
-export * from "./layout/SheetCard.tsx";
 export * from "./controls/CellControls.tsx";

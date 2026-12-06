@@ -7,13 +7,9 @@ import {
 	DealHead,
 	DealSection,
 	DivergingBar,
-	IconButton,
 	OpenName,
 	PersonLine,
 	Panel,
-	SheetCard,
-	SheetCardActions,
-	SheetCardHead,
 	Button,
 	TeamMark,
 	Text,
@@ -81,24 +77,10 @@ const Bar = () => (
 	/>
 );
 
-const Cell = () => (
-	<SheetCard>
-		<SheetCardHead
-			face={<TeamMark team={TEAMS[0]} size="lg" />}
-			title={TEXT.name}
-			sub={TEXT.team}
-			alert={TEXT.injury}
-		/>
-		<SheetCardActions>
-			<OpenName onClick={NOOP}>{TEXT.open}</OpenName>
-			<IconButton
-				icon="close"
-				variant="quiet"
-				label={TEXT.remove}
-				onClick={NOOP}
-			/>
-		</SheetCardActions>
-	</SheetCard>
+const OpenRow = () => (
+	<PersonLine media={<TeamMark team={TEAMS[0]} size="sm" />}>
+		<OpenName onClick={NOOP}>{TEXT.name}</OpenName>
+	</PersonLine>
 );
 
 export const DealParts = () => (
@@ -106,6 +88,6 @@ export const DealParts = () => (
 		<Halves />
 		<Figures />
 		<Bar />
-		<Cell />
+		<OpenRow />
 	</Panel>
 );

@@ -138,7 +138,6 @@ $flag-icon-css-path: "/img/flags";
 @import "college-program";
 @import "college-scores";
 @import "staff";
-@import "roster-card";
 @import "legacy";
 
 @each $color, $value in $table-variants {

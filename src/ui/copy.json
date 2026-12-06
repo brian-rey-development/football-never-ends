@@ -8574,7 +8574,7 @@
 		},
 		"dealParts": {
 			"title": "Deal parts",
-			"meta": "Halves, figures and the sheet card",
+			"meta": "Halves, figures and the name that opens a player",
 			"receive": "receive",
 			"count": "2 players",
 			"list": "Each list sits under its head and lines up with the other half",
@@ -8585,11 +8585,7 @@
 			"worse": "-3 steps",
 			"answer": "The front office answered",
 			"propose": "Propose",
-			"name": "Ann Lee",
-			"team": "Chicago Bears",
-			"injury": "Out 3 games",
-			"open": "Open the player",
-			"remove": "Remove"
+			"name": "Ann Lee"
 		},
 		"career": "Career",
 		"range": "Range",
