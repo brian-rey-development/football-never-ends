@@ -35,6 +35,7 @@ import {
 	TextField,
 	Ticks,
 	Tip,
+	Tooltip,
 	rangeText,
 	type Column,
 	GLYPHS,
@@ -371,6 +372,11 @@ const Tips = () => (
 				cpoe: <Tip tip={TEXT.tips.cpoeTip}>{TEXT.tips.cpoeTerm}</Tip>,
 			})}
 		</p>
+		<Cluster>
+			<Tooltip tip={TEXT.tips.tooltipTip}>
+				<Button variant="secondary">{TEXT.tips.tooltipTarget}</Button>
+			</Tooltip>
+		</Cluster>
 		<Key>
 			<KeyItem kind="line" color="var(--accent)">
 				{TEXT.tips.keyHale}

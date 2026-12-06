@@ -8522,7 +8522,7 @@
 		},
 		"tips": {
 			"title": "Explanations",
-			"meta": "Tip and InfoTip",
+			"meta": "Tip, InfoTip and Tooltip",
 			"panelTip": "Panel titles can carry a definition too",
 			"winProbability": "win probability",
 			"winProbabilityTip": "Chance to win from this game state, from the league's play-by-play model",
@@ -8531,6 +8531,8 @@
 			"epaTip": "Expected points added per dropback",
 			"cpoeTerm": "CPOE",
 			"cpoeTip": "Completion percentage over expected, given depth and pressure",
+			"tooltipTarget": "Jersey 12",
+			"tooltipTip": "Hale, 2019 to 2024",
 			"keyHale": "Hale",
 			"keyLeague": "League average",
 			"keyOthers": "Other starters",

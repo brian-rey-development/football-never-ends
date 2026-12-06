@@ -34,6 +34,7 @@ import {
 	TeamMark,
 	Text,
 	Tip,
+	Tooltip,
 	lineText,
 	outcomeOf,
 	rangeText,
@@ -279,6 +280,32 @@ describe("components", () => {
 		assert.isTrue(tip?.classList.contains("ds-tip-on"));
 		await act(() => button?.blur());
 		assert.isFalse(tip?.classList.contains("ds-tip-on"));
+	});
+
+	test("Tooltip wraps its child without a box and reports each opening once", async () => {
+		const opened: string[] = [];
+		const el = await render(
+			<Panel title="Jerseys">
+				<Tooltip tip="Hale, 2019-2024" onShow={() => opened.push("shown")}>
+					<button type="button">12</button>
+				</Tooltip>
+			</Panel>,
+		);
+		const wrapper = el.querySelector(".ds-tooltip") as HTMLElement;
+		const button = wrapper.querySelector("button") as HTMLButtonElement;
+		assert.isNull(button.closest(".ds-term"));
+		const id = wrapper.getAttribute("aria-describedby") ?? "";
+		const tip = document.getElementById(id);
+		assert.strictEqual(tip?.getAttribute("role"), "tooltip");
+		assert.strictEqual(tip?.textContent, "Hale, 2019-2024");
+		await act(() => button.focus());
+		assert.isTrue(tip?.classList.contains("ds-tip-on"));
+		await act(() => button.blur());
+		assert.isFalse(tip?.classList.contains("ds-tip-on"));
+		await userEvent.hover(button);
+		await userEvent.click(button);
+		assert.isTrue(tip?.classList.contains("ds-tip-on"));
+		assert.deepEqual(opened, ["shown", "shown"]);
 	});
 
 	test("RangeBar names the rounded range for screen readers", async () => {
