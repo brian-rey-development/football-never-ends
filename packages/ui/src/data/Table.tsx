@@ -64,6 +64,7 @@ const HeadCell = <Row,>({ col, sort }: { col: Column<Row>; sort?: Sort }) => {
 			className={clsx(
 				ALIGN_CLASS[col.align ?? "right"],
 				col.fill && "ds-col-fill",
+				col.slot && "ds-slot",
 			)}
 			aria-sort={sort?.key === col.key ? ARIA_SORT[sort.dir] : undefined}
 		>
@@ -78,6 +79,9 @@ const HeadCell = <Row,>({ col, sort }: { col: Column<Row>; sort?: Sort }) => {
 
 const hasTotals = <Row,>(columns: Column<Row>[]) =>
 	columns.some((col) => col.total !== undefined);
+
+const hasNotes = <Row,>(columns: Column<Row>[]) =>
+	columns.some((col) => col.note !== undefined);
 
 type BodyProps<Row> = {
 	columns: Column<Row>[];
@@ -133,6 +137,7 @@ const BodyCell = <Row,>({
 			ALIGN_CLASS[col.align ?? "right"],
 			sorted && "ds-sorted",
 			col.wrap && "ds-wrap",
+			col.slot && "ds-slot",
 		)}
 	>
 		{col.cell(row)}
@@ -212,6 +217,24 @@ const TableBody = <Row,>({
 	</tbody>
 );
 
+const FootRow = <Row,>({
+	columns,
+	pick,
+	muted,
+}: {
+	columns: Column<Row>[];
+	pick: (col: Column<Row>) => ReactNode;
+	muted?: boolean;
+}) => (
+	<tr className={muted ? "ds-foot-note" : undefined}>
+		{columns.map((col) => (
+			<td key={col.key} className={ALIGN_CLASS[col.align ?? "right"]}>
+				{pick(col)}
+			</td>
+		))}
+	</tr>
+);
+
 const TableFoot = <Row,>({
 	columns,
 	rowCount,
@@ -219,15 +242,14 @@ const TableFoot = <Row,>({
 	columns: Column<Row>[];
 	rowCount: number;
 }) =>
-	hasTotals(columns) && rowCount > 0 ? (
+	(hasTotals(columns) || hasNotes(columns)) && rowCount > 0 ? (
 		<tfoot>
-			<tr>
-				{columns.map((col) => (
-					<td key={col.key} className={ALIGN_CLASS[col.align ?? "right"]}>
-						{col.total}
-					</td>
-				))}
-			</tr>
+			{hasTotals(columns) ? (
+				<FootRow columns={columns} pick={(col) => col.total} />
+			) : null}
+			{hasNotes(columns) ? (
+				<FootRow columns={columns} pick={(col) => col.note} muted />
+			) : null}
 		</tfoot>
 	) : null;
 

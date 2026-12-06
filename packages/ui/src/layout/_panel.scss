@@ -127,6 +127,9 @@
 .ds-stack > .ds-section {
 	margin-bottom: 0;
 }
+.ds-cluster > .ds-section {
+	margin: 0;
+}
 .ds-panel-head + .ds-section,
 .ds-section:first-child {
 	padding-top: 0;

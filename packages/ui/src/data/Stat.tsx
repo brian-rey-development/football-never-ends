@@ -17,6 +17,8 @@ const SIZE_CLASS: Record<StatSize, string | undefined> = {
 	sm: "ds-stats-sm",
 };
 
+const PHONE_CLASS = { two: "ds-stats-phone-two", keep: "ds-stats-phone-keep" };
+
 const Label = ({ label, tip }: Pick<StatItem, "label" | "tip">) =>
 	tip ? <Tip tip={tip}>{label}</Tip> : label;
 
@@ -28,10 +30,13 @@ export const StatGrid = ({
 	items,
 	size = "md",
 	columns,
+	phone,
 }: {
 	items: StatItem[];
 	size?: StatSize;
 	columns?: number;
+	// How fixed columns behave on a phone: two per row, or all kept on one line at a smaller figure
+	phone?: "two" | "keep";
 }) => (
 	<dl
 		className={clsx(
@@ -39,6 +44,7 @@ export const StatGrid = ({
 			SIZE_CLASS[size],
 			columns && "ds-stats-cols",
 			columns && columns > PHONE_COLUMNS && "ds-stats-many",
+			phone && PHONE_CLASS[phone],
 		)}
 		style={columns ? ({ "--ds-cols": columns } as CSSProperties) : undefined}
 	>

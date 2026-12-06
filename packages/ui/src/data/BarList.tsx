@@ -14,6 +14,11 @@ export type BarRow = {
 // The column names of a list whose bar and value measure different things, such as a figure and its percentile
 export type BarHead = { label?: ReactNode; bar: ReactNode; value: ReactNode };
 
+const COLUMNS_CLASS = {
+	grades: "ds-barlist-grades",
+	intervals: "ds-barlist-intervals",
+};
+
 const RankSpacer = ({ ranked }: { ranked: boolean }) =>
 	ranked ? <span /> : null;
 
@@ -66,6 +71,7 @@ export const BarList = ({
 	noteBelow,
 	head,
 	valueFirst,
+	columns,
 }: {
 	rows: BarRow[];
 	scale?: ReactNode;
@@ -73,6 +79,8 @@ export const BarList = ({
 	noteBelow?: boolean;
 	head?: BarHead;
 	valueFirst?: boolean;
+	// Fixed column widths for a list whose values are grades or ranges, so the bars of several lists start on one line
+	columns?: "grades" | "intervals";
 }) => {
 	const ranked = rows.some((row) => row.rank !== undefined);
 	return (
@@ -82,6 +90,7 @@ export const BarList = ({
 				noteBelow && "ds-barlist-stacked",
 				valueFirst && "ds-barlist-value-first",
 				ranked && "ds-barlist-ranked",
+				columns && COLUMNS_CLASS[columns],
 			)}
 			role="list"
 			aria-label={label}

@@ -47,6 +47,8 @@ import {
 	TEAMS,
 	type SeasonRow,
 } from "./fixtures.ts";
+import { DealParts } from "./DealParts.tsx";
+import { ScoutingMarks } from "./ScoutingMarks.tsx";
 import { copy, fill } from "../../copy.ts";
 import { richInline } from "../../util/richText.tsx";
 import { money } from "../../components/domain/money.ts";
@@ -529,6 +531,7 @@ const TextTones = () => (
 
 export const Components = () => (
 	<Grid>
+		<ScoutingMarks />
 		<Stats />
 		<Record />
 		<KeyValueDemo />
@@ -543,5 +546,6 @@ export const Components = () => (
 		<Splits />
 		<Identity />
 		<TextTones />
+		<DealParts />
 	</Grid>
 );

@@ -21,6 +21,7 @@
 @import "charts/lines";
 @import "charts/histogram";
 @import "data/bar-list";
+@import "data/marks";
 @import "text/tip";
 @import "charts/key";
 @import "text/feedback";
@@ -50,3 +51,6 @@
 @import "charts/stacked-columns";
 @import "charts/dot-plot";
 @import "charts/scatter";
+@import "layout/deal";
+@import "layout/sheet-card";
+@import "controls/cell-controls";
