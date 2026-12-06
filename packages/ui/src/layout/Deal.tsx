@@ -23,15 +23,9 @@ export const DealHalf = ({
 );
 
 // Who the half is for: a team mark or a face, the name and one line under it
-export const DealHead = ({
-	media,
-	title,
-	sub,
-}: {
-	media: ReactNode;
-	title: string;
-	sub?: ReactNode;
-}) => (
+type DealHeadProps = { media: ReactNode; title: string; sub?: ReactNode };
+
+export const DealHead = ({ media, title, sub }: DealHeadProps) => (
 	<div className="ds-deal-ident">
 		{media}
 		<div>

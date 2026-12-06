@@ -17,6 +17,12 @@ const VARIANT_CLASS: Record<ButtonVariant, string> = {
 	quiet: "ds-btn-quiet",
 };
 
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+	variant?: ButtonVariant;
+	// Fills the width of its container, for the one request a panel is built around
+	block?: boolean;
+};
+
 // Starts an action. The label is a domain verb; one primary button per view at most
 export const Button = ({
 	variant = "secondary",
@@ -24,11 +30,7 @@ export const Button = ({
 	className,
 	type = "button",
 	...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & {
-	variant?: ButtonVariant;
-	// Fills the width of its container, for the one request a panel is built around
-	block?: boolean;
-}) => (
+}: ButtonProps) => (
 	<button
 		type={type}
 		className={clsx(

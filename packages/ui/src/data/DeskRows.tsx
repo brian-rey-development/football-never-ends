@@ -23,19 +23,21 @@ export const ActionRows = ({ children }: { children: ReactNode }) => (
 	<ul className="ds-action-rows">{children}</ul>
 );
 
+type ActionRowProps = {
+	urgent: boolean;
+	icon: ReactNode;
+	title: string;
+	detail: string;
+	action: ReactNode;
+};
+
 export const ActionRow = ({
 	urgent,
 	icon,
 	title,
 	detail,
 	action,
-}: {
-	urgent: boolean;
-	icon: ReactNode;
-	title: string;
-	detail: string;
-	action: ReactNode;
-}) => (
+}: ActionRowProps) => (
 	<li className={clsx("ds-action-row", urgent && "ds-action-row-urgent")}>
 		<span className="ds-action-row-icon">{icon}</span>
 		<span className="ds-action-row-text">
@@ -76,17 +78,19 @@ export const TaskItem = ({ children }: { children: ReactNode }) => (
 	<li className="ds-task-item">{children}</li>
 );
 
+type TaskCheckProps = {
+	checked: boolean;
+	disabled: boolean;
+	onChange: (checked: boolean) => void;
+	children: ReactNode;
+};
+
 export const TaskCheck = ({
 	checked,
 	disabled,
 	onChange,
 	children,
-}: {
-	checked: boolean;
-	disabled: boolean;
-	onChange: (checked: boolean) => void;
-	children: ReactNode;
-}) => (
+}: TaskCheckProps) => (
 	<label className="ds-check">
 		<input
 			type="checkbox"

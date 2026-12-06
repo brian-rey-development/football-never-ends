@@ -70,6 +70,15 @@ type RoomRowProps = HTMLAttributes<HTMLTableRowElement> & {
 	dragging?: boolean;
 };
 
+const rowClass = ({ faded, placed, grab, lifted, dragging }: RoomRowProps) =>
+	clsx(
+		faded && "ds-row-faded",
+		placed && "ds-row-placed",
+		grab && "ds-row-grab",
+		lifted && "ds-row-lifted",
+		dragging && "ds-dragging",
+	);
+
 export const RoomRow = ({
 	faded,
 	placed,
@@ -81,11 +90,7 @@ export const RoomRow = ({
 }: RoomRowProps) => (
 	<tr
 		className={clsx(
-			faded && "ds-row-faded",
-			placed && "ds-row-placed",
-			grab && "ds-row-grab",
-			lifted && "ds-row-lifted",
-			dragging && "ds-dragging",
+			rowClass({ faded, placed, grab, lifted, dragging }),
 			className,
 		)}
 		{...rest}
@@ -109,19 +114,21 @@ export const RoomHandle = ({ label, ...rest }: HandleProps) => (
 const mixStyle = (mix: string) => ({ "--ds-mix": mix }) as CSSProperties;
 
 // A band that opens a group of rows with a bar on its left edge, strongest for the first group. It is also a place to drop a row, which tints it
+type GroupBandProps = {
+	ref?: Ref<HTMLTableRowElement>;
+	over: boolean;
+	mix: string;
+	span: number;
+	children: ReactNode;
+};
+
 export const GroupBand = ({
 	ref,
 	over,
 	mix,
 	span,
 	children,
-}: {
-	ref?: Ref<HTMLTableRowElement>;
-	over: boolean;
-	mix: string;
-	span: number;
-	children: ReactNode;
-}) => (
+}: GroupBandProps) => (
 	<tr
 		ref={ref}
 		className={clsx("ds-group-band", over && "ds-group-band-over")}
@@ -143,17 +150,14 @@ export const BandCount = ({ children }: { children: ReactNode }) => (
 );
 
 // What an empty group shows, and where a row can still be dropped into it
-export const DropSlot = ({
-	ref,
-	over,
-	span,
-	children,
-}: {
+type DropSlotProps = {
 	ref?: Ref<HTMLTableRowElement>;
 	over: boolean;
 	span: number;
 	children: ReactNode;
-}) => (
+};
+
+export const DropSlot = ({ ref, over, span, children }: DropSlotProps) => (
 	<tr ref={ref} className="ds-drop-row">
 		<td colSpan={span}>
 			<div className={clsx("ds-drop-slot", over && "ds-drop-slot-over")}>
@@ -164,6 +168,13 @@ export const DropSlot = ({
 );
 
 // A rank with how far it sits from another ranking, signed and colored by direction
+const shiftClass = (shift: number) =>
+	clsx(
+		"ds-rank-shift-mark",
+		shift > 0 && "ds-rank-shift-up",
+		shift < 0 && "ds-rank-shift-down",
+	);
+
 export const RankShift = ({
 	rank,
 	shift,
@@ -174,15 +185,7 @@ export const RankShift = ({
 	<span className="ds-rank-shift">
 		{rank}
 		{shift === undefined ? null : (
-			<span
-				className={clsx(
-					"ds-rank-shift-mark",
-					shift > 0 && "ds-rank-shift-up",
-					shift < 0 && "ds-rank-shift-down",
-				)}
-			>
-				{signed(shift)}
-			</span>
+			<span className={shiftClass(shift)}>{signed(shift)}</span>
 		)}
 	</span>
 );

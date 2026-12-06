@@ -6,17 +6,19 @@ export const SheetCard = ({ children }: { children: ReactNode }) => (
 	<div className="ds-scard">{children}</div>
 );
 
+type SheetCardHeadProps = {
+	face: ReactNode;
+	title: ReactNode;
+	sub?: ReactNode;
+	alert?: ReactNode;
+};
+
 export const SheetCardHead = ({
 	face,
 	title,
 	sub,
 	alert,
-}: {
-	face: ReactNode;
-	title: ReactNode;
-	sub?: ReactNode;
-	alert?: ReactNode;
-}) => (
+}: SheetCardHeadProps) => (
 	<div className="ds-scard-head">
 		<div className="ds-scard-face">{face}</div>
 		<div className="ds-scard-id">
