@@ -239,6 +239,7 @@ describe("RandomPurpose", () => {
 			reading: 7,
 			meeting: 7,
 			game: 8,
+			postGame: 9,
 		});
 	});
 
