@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { DraftType } from "../../../common/types/gameAttributes.ts";
 import type { View } from "@fne/contract";
-import { COLA_ALPHA, COLA_OPT_OUT_PENALTY } from "../../../common/constants.ts";
+import { COLA_ALPHA } from "../../../common/constants.ts";
 import { HelpPopover } from "../../components/HelpPopover.tsx";
 
 import {
@@ -62,7 +62,6 @@ export const getDraftTypeDescription = (
 					{richText(T.colaDetails, {
 						link: richLink(T.colaPaper, COLA_PAPER_URL),
 						alpha: COLA_ALPHA,
-						penalty: COLA_OPT_OUT_PENALTY,
 					})}
 				</HelpPopover>
 			</>

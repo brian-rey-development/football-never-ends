@@ -2858,8 +2858,7 @@
 				"The top 4 picks are determined by a lottery based on these chances. The winner of the #1 pick has their chances set to 0 for next season. For the #2 pick, it's a 75% chance decline. 50% for the #3 pick, and 25% for the #4 pick.",
 				"Only teams that make the final 3 rounds of playoffs are out of the lottery. So in a default league, teams losing in the first round will still be in the lottery. The champion has their chances for next season set to 0. Runner up, 75% decline. Semifinalist, 50% decline. Quarterfinalist, 25% decline.",
 				"All other teams (don't make the quarterfinals, don't win a lottery pick) retain all of their chances for next season.",
-				"Traded picks are not eligible to win the lottery.",
-				"You can \"opt out\" of the lottery if you want to preserve your chances rather than risk winning the #1 pick in a weak draft. There is a button to do this on the Draft Lottery page before the lottery starts. There is a penalty of {{penalty}} chances to do this."
+				"Traded picks are not eligible to win the lottery."
 			]
 		}
 	},
