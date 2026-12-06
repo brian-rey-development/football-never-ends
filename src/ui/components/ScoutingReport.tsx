@@ -72,13 +72,11 @@ export const ReportButton = ({
 	state,
 	pid,
 	variant,
-	className,
 	short,
 }: {
 	state: RequestState;
 	pid: number;
 	variant?: ButtonVariant;
-	className?: string;
 	short?: boolean;
 }) => {
 	const { busy, run } = useRequest(pid, state.pending);
@@ -90,7 +88,6 @@ export const ReportButton = ({
 	return (
 		<Button
 			variant={variant}
-			className={className}
 			disabled={busy || blocked}
 			title={blocked ? state.blockedReason : undefined}
 			onClick={run}
