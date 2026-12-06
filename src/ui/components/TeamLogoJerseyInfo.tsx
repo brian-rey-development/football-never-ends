@@ -1,10 +1,12 @@
-import { Avatar } from "./domain/avatar/Avatar.tsx";
-import { type CSSProperties, useState, useLayoutEffect } from "react";
-import { JerseyNumber } from "./JerseyNumber.tsx";
-import { toWorker } from "../util/toWorker.ts";
+import { Cluster, Stack, TeamMark, Text } from "@fne/ui";
+import { useLayoutEffect, useState } from "react";
 import type { FaceConfig } from "facesjs";
+import { toWorker } from "../util/toWorker.ts";
+import { Avatar } from "./domain/avatar/Avatar.tsx";
+import { JerseyNumber } from "./JerseyNumber.tsx";
 
 const SAMPLE_NUMBER = "35";
+const FACE_WIDTH = 100;
 
 export const TeamLogoJerseyInfo = ({
 	brandedTeam,
@@ -29,20 +31,23 @@ export const TeamLogoJerseyInfo = ({
 		})();
 	}, []);
 
-	const logoStyle: CSSProperties = {};
-	if (brandedTeam.imgURL) {
-		logoStyle.display = "inline";
-		logoStyle.backgroundImage = `url('${brandedTeam.imgURL}')`;
-	}
-
 	return (
-		<div>
-			<h3 className="position-relative" style={{ zIndex: 1 }}>
-				{selectedTeam.region} {brandedTeam.name} ({selectedTeam.abbrev})
-			</h3>
-			<div className="d-flex">
-				<div className="team-picture" style={logoStyle} />
-				<div className="mx-2" style={{ width: 100, marginTop: -25 }}>
+		<Stack gap="sm">
+			<Text tone={undefined} as="p">
+				<b>
+					{selectedTeam.region} {brandedTeam.name} ({selectedTeam.abbrev})
+				</b>
+			</Text>
+			<Cluster gap="md">
+				<TeamMark
+					team={{
+						abbrev: selectedTeam.abbrev,
+						imgURL: brandedTeam.imgURL,
+						color: brandedTeam.colors[0],
+					}}
+					size="hero"
+				/>
+				<div style={{ width: FACE_WIDTH }}>
 					{face ? (
 						<Avatar
 							kind="player"
@@ -62,7 +67,7 @@ export const TeamLogoJerseyInfo = ({
 						region: selectedTeam.region,
 					}}
 				/>
-			</div>
-		</div>
+			</Cluster>
+		</Stack>
 	);
 };
