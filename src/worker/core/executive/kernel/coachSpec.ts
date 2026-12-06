@@ -6,6 +6,7 @@ import type {
 	OffenseScheme,
 	PositionGroup,
 } from "../../../../common/executiveTypes.ts";
+import type { DefenseLean } from "@fne/football/sim";
 import { neutralAttributes } from "./attributes/engine.ts";
 
 export const COACH_KEYS = [
@@ -95,6 +96,13 @@ export const OFFENSE_PASS_LEAN: Record<OffenseScheme, number> = {
 	westCoast: 0.05,
 	proStyle: -0.1,
 	powerRun: -0.3,
+};
+
+// Log odds added to the league's chance of a blitz, of a lighter front and of a two-high shell on every snap (defensiveCall.ts). Set by hand, because nflverse play-by-play has no blitz, box or shell to fit a staff's spread from: the leans keep a staff's blitz share between about 20 and 40 percent and its two-high share between 40 and 62, inside the spread public charting shows across NFL staffs, and they sum to zero over the three schemes so a league of them calls about the league's mix
+export const DEFENSE_CALL_LEAN: Record<DefenseScheme, DefenseLean> = {
+	fourThree: { blitz: -0.3, front: -0.5, twoHigh: -0.4 },
+	threeFour: { blitz: 0.6, front: 0, twoHigh: -0.1 },
+	nickel: { blitz: -0.3, front: 0.5, twoHigh: 0.5 },
 };
 
 // How much each scheme leans on a position group when the GM looks for players, multiplied into the GM's own positional lean

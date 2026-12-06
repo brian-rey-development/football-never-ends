@@ -17,11 +17,15 @@ const INPUT_CHECKSUM = /^\/\/ (\S+\.csv\.gz) sha256 ([\da-f]{64})$/gm;
 
 type Generator = { script: string; output: string };
 
-// build-pass-state.ts measures its shifts against the committed yardageFit.ts, so build-yardage-fit.ts runs first when writing
+// build-pass-state.ts measures its shifts against the committed yardageFit.ts, and build-defense-fit.ts its run shifts through the run model that reads it, so build-yardage-fit.ts runs first when writing
 const GENERATORS: readonly Generator[] = [
 	{
 		script: `${CALIBRATION_DIR}/build-yardage-fit.ts`,
 		output: "yardageFit.ts",
+	},
+	{
+		script: `${CALIBRATION_DIR}/build-defense-fit.ts`,
+		output: "defenseFit.ts",
 	},
 	{ script: `${CALIBRATION_DIR}/build-pass-rates.ts`, output: "passRates.ts" },
 	{

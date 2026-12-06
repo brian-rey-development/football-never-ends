@@ -65,6 +65,14 @@ export {
 } from "./game/playCalling.ts";
 export type { GameSimSettings } from "./game/settings.ts";
 export { PlayValuer } from "./game/valuation.ts";
+export { NEUTRAL_DEFENSE_LEAN } from "./defensiveCall.ts";
+export { frontRunShares, meanFrontShift } from "./defenseFront.ts";
+export type { DefenseLean } from "./defensiveCall.ts";
+export {
+	DEFENSE_CLASS_COUNT,
+	DEFENSE_CLASS_LABELS,
+	defenseClass,
+} from "./defenseClasses.ts";
 export { GOAL_CLASS_LABELS, goalClass } from "./goalClasses.ts";
 export {
 	canKneelOutClock,
@@ -102,7 +110,7 @@ export {
 	passStateIndex,
 } from "./passState.ts";
 export { RUN_CLASS_LABELS, runClass } from "./runClasses.ts";
-export { RUN_NEUTRAL } from "./runModel.ts";
+export { BASELINE_SKILL, RUN_NEUTRAL, runClassShares } from "./runModel.ts";
 export {
 	boundedLogit,
 	bucketDistance,
@@ -141,5 +149,6 @@ export type {
 	CompositeRating,
 	PlayerGameSim,
 	TeamGameSim,
+	TeamScheme,
 	TeamStatLine,
 } from "./types.ts";

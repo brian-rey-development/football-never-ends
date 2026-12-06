@@ -1,7 +1,9 @@
 import { randIntWith } from "@fne/kernel";
 import type { Position } from "../../types.ts";
 import { PLAY_SECONDS } from "../clockRules.ts";
+import { callRunShift } from "../defensiveCall.ts";
 import { ESTIMATED_SECONDS_PER_KNEEL } from "../fourthDownRules.ts";
+import { goalClass } from "../goalClasses.ts";
 import { YARDS_NEEDED_TO_KNEEL } from "../kneelRules.ts";
 import { personnelOf } from "../personnel.ts";
 import { drawRunLane } from "../playLocation.ts";
@@ -18,6 +20,7 @@ import { pickPlayer, getTopPlayerOnField } from "./lineup.ts";
 import { doTackle, playKey } from "./tackle.ts";
 import { doSafety, doFumble } from "./turnovers.ts";
 import { drawBlocks, RUN_BLOCK_RULES } from "./blocking.ts";
+import { callDefense } from "./defenseCall.ts";
 
 export type RunHost = Pick<
 	GameSimHost,
@@ -80,18 +83,24 @@ const logHandoff = (sim: RunHost, p: PlayerGameSim) => {
 	});
 };
 
+// A scramble breaks a pass play, so the defense's call was the pass's and the scramble yards already hold it
+const designedRunYds = (sim: RunHost, p: PlayerGameSim) => {
+	const yardsToGoal = 100 - sim.field.scrimmage;
+	const call = callDefense(sim);
+	return drawRunYards(
+		{
+			yardsToGoal,
+			runnerRushing: p.compositeRating.rushing,
+			blocking: sim.composites.offense.runBlocking,
+			defense: sim.composites.defense.runStopping,
+			frontShift: callRunShift(call, goalClass(yardsToGoal) !== undefined),
+		},
+		sim.rng,
+	);
+};
+
 const drawRunYds = (sim: RunHost, p: PlayerGameSim, qbScramble: boolean) => {
-	const ydsRaw = qbScramble
-		? scrambleYdsRaw(sim)
-		: drawRunYards(
-				{
-					yardsToGoal: 100 - sim.field.scrimmage,
-					runnerRushing: p.compositeRating.rushing,
-					blocking: sim.composites.offense.runBlocking,
-					defense: sim.composites.defense.runStopping,
-				},
-				sim.rng,
-			);
+	const ydsRaw = qbScramble ? scrambleYdsRaw(sim) : designedRunYds(sim, p);
 	return boundedYdsBallCarrier(
 		sim,
 		Math.round(ydsRaw * sim.settings.rushYdsFactor),
