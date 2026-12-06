@@ -1,4 +1,11 @@
-import { Table, TeamLabel, type Column, VisuallyHidden, Text } from "@fne/ui";
+import {
+	Brief,
+	Table,
+	TeamLabel,
+	type Column,
+	VisuallyHidden,
+	Text,
+} from "@fne/ui";
 import type { Program } from "../../../common/collegeWireTypes.ts";
 import { copy, fill } from "../../copy.ts";
 import {
@@ -25,7 +32,12 @@ const RankedLabel = ({ side, won }: { side: Side; won: boolean }) => {
 		<>
 			{won ? <strong>{label}</strong> : label}
 			{side.rank === undefined ? null : (
-				<Text tone="muted">{` ${fill(text.rankFull, { rank: side.rank })}`}</Text>
+				<Text tone="muted">
+					<Brief
+						full={` ${fill(text.rankFull, { rank: side.rank })}`}
+						brief={` ${fill(text.rankShort, { rank: side.rank })}`}
+					/>
+				</Text>
 			)}
 		</>
 	);

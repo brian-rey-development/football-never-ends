@@ -45,6 +45,7 @@ import {
 	rangeText,
 	type Column,
 	GLYPHS,
+	GlyphSheet,
 	CellSelect,
 	IconButton,
 	SheetHead,
@@ -64,6 +65,10 @@ import {
 import { Forms } from "./Forms.tsx";
 import { DealParts } from "./DealParts.tsx";
 import { ScoutingMarks } from "./ScoutingMarks.tsx";
+import { MatchParts } from "./MatchParts.tsx";
+import { MenuParts } from "./MenuParts.tsx";
+import { MatchStatsParts } from "./MatchStatsParts.tsx";
+import { CollegeParts } from "./CollegeParts.tsx";
 import { copy, fill } from "../../copy.ts";
 import { richInline } from "../../util/richText.tsx";
 import { money } from "../../components/domain/money.ts";
@@ -559,11 +564,11 @@ const Identity = () => (
 				<Icon key={name} name={name} label={name} />
 			))}
 		</Cluster>
-		<div className="ds-glyph-sheet">
+		<GlyphSheet>
 			{GLYPH_NAMES.map((name) => (
 				<Icon key={name} name={name} label={name} />
 			))}
-		</div>
+		</GlyphSheet>
 		<Cluster>
 			<Tag tone="alert">{TEXT.identity.outThreeWeeks}</Tag>
 			<Tag>{TEXT.identity.expiring}</Tag>
@@ -709,5 +714,9 @@ export const Components = () => (
 		<TextTones />
 		<Forms />
 		<DealParts />
+		<MenuParts />
+		<MatchParts />
+		<MatchStatsParts />
+		<CollegeParts />
 	</Grid>
 );

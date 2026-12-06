@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Brief } from "../text/Brief.tsx";
 
 export type MarkSize = "sm" | "md" | "lg" | "xl" | "hero";
 
@@ -50,12 +51,7 @@ type TeamLabelProps = {
 
 // A team inside a table cell or a list: mark and name on one line. Narrow screens show the abbreviation, so a sticky team column stays small
 export const TeamLabel = ({ team, name, href }: TeamLabelProps) => {
-	const text = (
-		<>
-			<span className="ds-team-full">{name}</span>
-			<span className="ds-team-short">{team.abbrev}</span>
-		</>
-	);
+	const text = <Brief full={name} brief={team.abbrev} />;
 	return (
 		<span className="ds-team">
 			<TeamMark team={team} size="sm" />

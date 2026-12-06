@@ -1,5 +1,5 @@
 import { signed } from "@fne/kernel";
-import { Tip, Text } from "@fne/ui";
+import { LastPlayCard, LastPlayText, PlayDelta, Tip, Text } from "@fne/ui";
 import type { Play } from "../../util/matchCenter/index.ts";
 import { describePlay } from "./feedText.ts";
 import {
@@ -55,7 +55,7 @@ const TONE_STEP = 100;
 // Rounded first, so a value shown as zero is never colored as a gain or a loss
 const tone = (value: number) => {
 	const shown = Math.round(value * TONE_STEP);
-	return shown > 0 ? "ds-win" : shown < 0 ? "ds-loss" : undefined;
+	return shown > 0 ? "win" : shown < 0 ? "loss" : undefined;
 };
 
 export const LastPlay = ({
@@ -70,11 +70,11 @@ export const LastPlay = ({
 	const play = lastResolved(plays);
 	if (!play) {
 		return (
-			<div className="mc-last">
+			<LastPlayCard>
 				<Text tone="muted" as="p">
 					{copy.liveGame.lastPlay.none}
 				</Text>
-			</div>
+			</LastPlayCard>
 		);
 	}
 	const wpa =
@@ -88,34 +88,31 @@ export const LastPlay = ({
 		.filter(Boolean)
 		.join(" · ");
 	return (
-		<div className={`mc-last t${play.t}`}>
-			<div>
-				<p className="ctx">
-					{fill(copy.liveGame.lastPlay.heading, {
-						kind: playKindLabel(play).toLowerCase(),
-						period: periodLabel(play.quarter, numPeriods),
-						clock: formatClock(play.clock),
-					})}
-				</p>
-				<p className="what">
-					<span className="mc-team-ink">{teams[play.t].abbrev}</span>{" "}
-					{text?.title ?? playText(play)}
-				</p>
-				<p className="more">{more}</p>
-			</div>
+		<LastPlayCard side={play.t}>
+			<LastPlayText
+				heading={fill(copy.liveGame.lastPlay.heading, {
+					kind: playKindLabel(play).toLowerCase(),
+					period: periodLabel(play.quarter, numPeriods),
+					clock: formatClock(play.clock),
+				})}
+				team={teams[play.t].abbrev}
+				title={text?.title ?? playText(play)}
+				more={more}
+			/>
 			{play.epa !== undefined ? (
-				<div className="mc-delta">
-					<small>
+				<PlayDelta
+					label={
 						<Tip tip={copy.liveGame.lastPlay.epaTip}>
 							{copy.terms.epa.label}
 						</Tip>
-					</small>
-					<b className={tone(play.epa)}>{signed(play.epa, EPA_DIGITS)}</b>
-				</div>
+					}
+					value={signed(play.epa, EPA_DIGITS)}
+					tone={tone(play.epa)}
+				/>
 			) : null}
 			{wpa !== undefined ? (
-				<div className="mc-delta">
-					<small>
+				<PlayDelta
+					label={
 						<Tip
 							tip={fill(copy.liveGame.lastPlay.winProbTip, {
 								team: teams[play.t].abbrev,
@@ -123,10 +120,11 @@ export const LastPlay = ({
 						>
 							{copy.liveGame.lastPlay.winProb}
 						</Tip>
-					</small>
-					<b className={tone(wpa)}>{wpDelta(wpa)}</b>
-				</div>
+					}
+					value={wpDelta(wpa)}
+					tone={tone(wpa)}
+				/>
 			) : null}
-		</div>
+		</LastPlayCard>
 	);
 };

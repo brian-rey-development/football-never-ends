@@ -85,3 +85,33 @@ export * from "./identity/ScoreboardRow.tsx";
 export * from "./identity/TeamMark.tsx";
 export * from "./layout/Deal.tsx";
 export * from "./controls/CellControls.tsx";
+// match center
+export * from "./match/MatchParts.tsx";
+export * from "./match/MatchHint.tsx";
+export * from "./match/LastPlayParts.tsx";
+export * from "./match/ScoringParts.tsx";
+export * from "./match/YardTracker.tsx";
+export * from "./match/DriveHistory.tsx";
+export * from "./match/FeedParts.tsx";
+export * from "./match/WinParts.tsx";
+export * from "./match/LaneMap.tsx";
+export * from "./match/PersonnelParts.tsx";
+export * from "./match/FieldParts.tsx";
+// match center stats
+export * from "./matchStats/AnalyticsParts.tsx";
+export * from "./matchStats/BoardParts.tsx";
+export * from "./matchStats/BoxTable.tsx";
+export * from "./matchStats/LeaderList.tsx";
+export * from "./matchStats/LineScore.tsx";
+export * from "./matchStats/MatchLayout.tsx";
+export * from "./matchStats/MatchSurface.tsx";
+export * from "./matchStats/PlayerCharts.tsx";
+export * from "./matchStats/StatList.tsx";
+export * from "./matchStats/StatTable.tsx";
+export * from "./matchStats/TeamCompare.tsx";
+// college
+export * from "./college/ScoreTiles.tsx";
+export * from "./college/Prospects.tsx";
+export * from "./college/Programs.tsx";
+export * from "./text/Brief.tsx";
+export * from "./text/Specimens.tsx";

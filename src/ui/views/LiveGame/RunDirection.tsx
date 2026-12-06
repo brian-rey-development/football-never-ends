@@ -1,7 +1,14 @@
 import { pct, signed, sum } from "@fne/kernel";
 import { countText } from "../../../common/countText.ts";
 import type { TeamNum } from "@fne/football";
-import { Panel, EmptyState } from "@fne/ui";
+import {
+	EmptyState,
+	LaneMap,
+	MatchHeading,
+	MatchModule,
+	Panel,
+	ToneKey,
+} from "@fne/ui";
 import { rusherLines, runsOf } from "../../util/matchCenter/breakdowns.ts";
 import type { LaneSummary, Play } from "../../util/matchCenter/index.ts";
 import { laneSummaries } from "../../util/matchCenter/summary.ts";
@@ -57,39 +64,27 @@ const laneTitle = (lane: LaneSummary) =>
 				pct: pct(lane.success / lane.att),
 			});
 
-const LaneMap = ({ lanes }: { lanes: readonly LaneSummary[] }) => (
-	<div className="mc-lanemap">
-		<div className="mc-lanetiles">
-			{lanes.map((lane) => (
-				<div
-					key={lane.lane}
-					className={`tile ${toneOf(lane)}`}
-					title={laneTitle(lane)}
-				>
-					<b>{lane.att === 0 ? "–" : ypc(lane).toFixed(1)}</b>
-					<small>{fill(copy.liveGame.rushing.attempts, { n: lane.att })}</small>
-				</div>
-			))}
-		</div>
-		<div className="mc-oline" aria-hidden>
-			{LINE.map((pos, i) => (
-				<span key={i}>{pos}</span>
-			))}
-		</div>
-		<div className="mc-backs" aria-hidden>
-			<span className="qb">{copy.liveGame.rushing.qb}</span>
-			<span className="rb">{copy.liveGame.rushing.rb}</span>
-		</div>
-		<div className="ds-key mc-legend">
-			<span className="mc-legend-title">{copy.terms.yardsPerCarry.label}</span>
-			{TONES.map(([tone, label]) => (
-				<span key={tone}>
-					<i className={`mc-tone ${tone}`} />
-					{label}
-				</span>
-			))}
-		</div>
-	</div>
+const LaneTiles = ({ lanes }: { lanes: readonly LaneSummary[] }) => (
+	<LaneMap
+		tiles={lanes.map((lane) => ({
+			key: lane.lane,
+			tone: toneOf(lane),
+			title: laneTitle(lane),
+			value: lane.att === 0 ? "–" : ypc(lane).toFixed(1),
+			sub: fill(copy.liveGame.rushing.attempts, { n: lane.att }),
+		}))}
+		line={LINE}
+		backs={{
+			quarterback: copy.liveGame.rushing.qb,
+			runningBack: copy.liveGame.rushing.rb,
+		}}
+	>
+		<ToneKey
+			below
+			title={copy.terms.yardsPerCarry.label}
+			items={TONES.map(([tone, label]) => ({ tone, label }))}
+		/>
+	</LaneMap>
 );
 
 const rushStats = (runs: readonly Play[]) => {
@@ -154,11 +149,11 @@ export const RushingModule = ({
 			{runs.length === 0 ? (
 				<EmptyState>{copy.liveGame.rushing.noCarries}</EmptyState>
 			) : (
-				<div className={`mc-mod t${t}`}>
+				<MatchModule side={t}>
 					<Kpis stats={rushStats(runs)} />
-					<LaneMap lanes={laneSummaries(plays)[t]} />
+					<LaneTiles lanes={laneSummaries(plays)[t]} />
 					<div>
-						<h3 className="mc-h3">{copy.liveGame.rushing.ballCarriers}</h3>
+						<MatchHeading>{copy.liveGame.rushing.ballCarriers}</MatchHeading>
 						<LineTable
 							first={copy.terms.player.label}
 							lines={rusherLines(plays, t)}
@@ -173,7 +168,7 @@ export const RushingModule = ({
 							]}
 						/>
 					</div>
-				</div>
+				</MatchModule>
 			)}
 		</Panel>
 	);

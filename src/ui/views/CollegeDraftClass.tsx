@@ -7,6 +7,7 @@ import {
 	Page,
 	PageHeader,
 	Panel,
+	ProspectBoard,
 	Select,
 	Tip,
 	usePages,
@@ -73,7 +74,7 @@ const Shown = ({ count }: { count: number }) => (
 );
 
 const BoardTable = ({ rows, sort }: Omit<BoardProps, "resetKey">) => (
-	<div className="cp-board">
+	<ProspectBoard>
 		<Table
 			dense
 			columns={BOARD_COLUMNS}
@@ -82,7 +83,7 @@ const BoardTable = ({ rows, sort }: Omit<BoardProps, "resetKey">) => (
 			sort={sort}
 			empty={text.empty}
 		/>
-	</div>
+	</ProspectBoard>
 );
 
 // One page of the class at a time, cut after the whole class is filtered and sorted, back to the first page when either changes

@@ -1,11 +1,23 @@
 import { pct } from "@fne/kernel";
 import { useMemo, useState, type ReactNode, type RefObject } from "react";
 import { gameSpread, type TeamNum } from "@fne/football";
-import { EmptyState, Panel, Scoreboard, Tabs } from "@fne/ui";
-import { matchAccentVars } from "@fne/ui";
-import { usePageBackground } from "@fne/ui";
+import {
+	BroadcastControls,
+	EmptyState,
+	FocusButton,
+	GamecastColumn,
+	GamecastGrid,
+	MatchFrame,
+	MatchSurface,
+	Panel,
+	Scoreboard,
+	Tabs,
+	TeamViewSection,
+	WinBody,
+	WinNow,
+	usePageBackground,
+} from "@fne/ui";
 import { useFocusMode } from "../../hooks/useFocusMode.ts";
-import { Icon } from "@fne/ui";
 import { useLocal } from "../../util/local.ts";
 import {
 	deriveMatch,
@@ -127,13 +139,12 @@ const WinBlock = ({
 			meta={<>{teams[focus].region}</>}
 		>
 			{trend && state.winSeries.length > 1 ? (
-				<div className="mc-wp-body">
-					<p className={`mc-wp-now t${focus}`}>
-						<b className="mc-team-ink">{pct(trend.now)}</b>
-						<small>
-							{wpDelta(trend.delta)} {trend.since}
-						</small>
-					</p>
+				<WinBody>
+					<WinNow
+						side={focus}
+						value={pct(trend.now)}
+						change={`${wpDelta(trend.delta)} ${trend.since}`}
+					/>
 					<WinChart
 						state={state}
 						teams={teams}
@@ -141,7 +152,7 @@ const WinBlock = ({
 						numPeriods={numPeriods}
 						quarterLength={quarterLength}
 					/>
-				</div>
+				</WinBody>
 			) : (
 				<EmptyState>{copy.liveGame.matchCenter.startsAtKickoff}</EmptyState>
 			)}
@@ -166,19 +177,18 @@ const Broadcast = ({
 		[teams],
 	);
 	return (
-		<section className="mc-surface mc-broadcast">
+		<MatchSurface kind="broadcast">
 			<Field state={state} teams={teams} qbLabels={qbLabels} />
-			<div className="mc-controls">
-				{controls}
-				<span className="mc-count">
-					{fill(copy.liveGame.matchCenter.playCount, { n: snaps })}
-					{state.current
+			<BroadcastControls
+				controls={controls}
+				count={`${fill(copy.liveGame.matchCenter.playCount, { n: snaps })}${
+					state.current
 						? ` · ${periodLabel(state.current.quarter, numPeriods)}`
-						: ""}
-				</span>
-			</div>
+						: ""
+				}`}
+			/>
 			<LastPlay plays={state.plays} teams={teams} numPeriods={numPeriods} />
-		</section>
+		</MatchSurface>
 	);
 };
 
@@ -216,8 +226,8 @@ const Gamecast = (props: ViewProps) => {
 	const { teams, numPeriods } = boxScore;
 	const gameOver = !!boxScore.gameOver;
 	return (
-		<div className="mc-grid">
-			<div className="mc-col side">
+		<GamecastGrid>
+			<GamecastColumn kind="side">
 				<Panel
 					title={copy.liveGame.matchCenter.panels.teamComparison}
 					tip={copy.liveGame.glossary.comparison}
@@ -231,8 +241,8 @@ const Gamecast = (props: ViewProps) => {
 				>
 					<GameLeaders teams={teams} pictures={props.pictures} />
 				</Panel>
-			</div>
-			<div className="mc-col">
+			</GamecastColumn>
+			<GamecastColumn>
 				<Broadcast
 					boxScore={boxScore}
 					state={state}
@@ -257,8 +267,8 @@ const Gamecast = (props: ViewProps) => {
 						gameOver={gameOver}
 					/>
 				</Panel>
-			</div>
-			<div className="mc-col feed">
+			</GamecastColumn>
+			<GamecastColumn kind="feed">
 				<Panel
 					title={copy.liveGame.matchCenter.panels.playByPlay}
 					tip={copy.liveGame.glossary.playByPlay}
@@ -274,8 +284,8 @@ const Gamecast = (props: ViewProps) => {
 						feedRef={props.feedRef}
 					/>
 				</Panel>
-			</div>
-		</div>
+			</GamecastColumn>
+		</GamecastGrid>
 	);
 };
 
@@ -290,15 +300,12 @@ const TeamView = ({
 }) => {
 	const [t, setT] = useState<TeamNum>(focus);
 	return (
-		<section className="mc-team-view">
-			<header className="mc-section-head">
-				<h2>
-					{teams[t].region} {teams[t].name}
-				</h2>
-				<TeamToggle teams={teams} t={t} onChange={setT} />
-			</header>
+		<TeamViewSection
+			title={`${teams[t].region} ${teams[t].name}`}
+			toggle={<TeamToggle teams={teams} t={t} onChange={setT} />}
+		>
 			{children(t)}
-		</section>
+		</TeamViewSection>
 	);
 };
 
@@ -367,7 +374,7 @@ const useMatchState = (
 	return { spread, state };
 };
 
-const FocusButton = ({
+const FocusToggle = ({
 	focusMode,
 	onClick,
 }: {
@@ -375,17 +382,13 @@ const FocusButton = ({
 	onClick: () => void;
 }) => {
 	const { focus } = copy.liveGame.matchCenter;
-	const label = focusMode ? focus.exit : focus.enter;
 	return (
-		<button
-			type="button"
-			className="mc-focus-btn"
-			onClick={onClick}
+		<FocusButton
+			active={focusMode}
+			label={focusMode ? focus.exit : focus.enter}
 			title={focusMode ? focus.exitTitle : focus.enter}
-		>
-			<Icon name={focusMode ? "shrink" : "expand"} />
-			{label}
-		</button>
+			onClick={onClick}
+		/>
 	);
 };
 
@@ -416,14 +419,14 @@ export const MatchCenter = ({
 		quarterLength,
 	);
 	const { teams } = boxScore;
-	const style = useMemo(
-		() => matchAccentVars([teams[0].colors, teams[1].colors]),
+	const colors = useMemo<readonly [readonly string[], readonly string[]]>(
+		() => [teams[0].colors, teams[1].colors],
 		[teams],
 	);
 	const focus: TeamNum =
 		teams[0].tid === userTid ? 0 : teams[1].tid === userTid ? 1 : 0;
 	return (
-		<div className="mc" style={style}>
+		<MatchFrame colors={colors}>
 			<Scoreboard
 				size="hero"
 				{...matchScoreboard({
@@ -436,7 +439,7 @@ export const MatchCenter = ({
 					context: contextText(boxScore),
 					line: spread === undefined ? undefined : lineText(spread, teams),
 					action: (
-						<FocusButton focusMode={focusMode} onClick={toggleFocusMode} />
+						<FocusToggle focusMode={focusMode} onClick={toggleFocusMode} />
 					),
 				})}
 			/>
@@ -454,6 +457,6 @@ export const MatchCenter = ({
 				focus={focus}
 				{...rest}
 			/>
-		</div>
+		</MatchFrame>
 	);
 };
