@@ -1,5 +1,6 @@
 import { assert, describe, test } from "vitest";
 import {
+	fitChasePace,
 	fitClockKeeperPace,
 	fitClockKeeperRunning,
 	censoredMean,
@@ -212,6 +213,68 @@ describe("fitClockKeeperPace", () => {
 		assert.throws(
 			() => fitClockKeeperPace(late, DRAWS, KEEPER_DRAWS, 1),
 			/clock keeper/,
+		);
+	});
+});
+
+describe("fitChasePace", () => {
+	const WINDOW = { half: 2, game: 3 };
+	const NO_OUT_OF_BOUNDS = {
+		run: [1, 1, 1],
+		completion: [1, 1, 1],
+		sack: [1, 1, 1],
+	};
+	const run = (scoreDiff: number, minutesLeft: number, gapSeconds: number) =>
+		snap({ quarter: 4, scoreDiff, minutesLeft, kind: "run" }, { gapSeconds });
+	const centre = ({
+		minSeconds,
+		maxSeconds,
+	}: {
+		minSeconds: number;
+		maxSeconds: number;
+	}) => (minSeconds + maxSeconds) / 2;
+	const fill = (gapSeconds: number) =>
+		[-5, -12, -20].flatMap((diff) =>
+			[10, 7, 5.5, 4.5, 3.5].map((minutes) => run(diff, minutes, gapSeconds)),
+		);
+
+	test("fits each deficit and minute from the trailing offense's gaps less the play", () => {
+		const pace = fitChasePace(
+			[...fill(40), run(-12, 3.5, 20), run(-12, 3.5, 20)],
+			NO_OUT_OF_BOUNDS,
+			WINDOW,
+			NO_MINIMUM,
+		);
+		const play = 3;
+		assert.closeTo(centre(pace[0]![0]!), 40 - play, 1);
+		assert.isBelow(centre(pace[1]![4]!), centre(pace[1]![0]!));
+	});
+
+	test("leaves out a leader, the hurry-up window and other quarters", () => {
+		const others = [
+			run(7, 7, 5),
+			run(-12, 2.5, 5),
+			snap({ quarter: 3, scoreDiff: -12, minutesLeft: 7 }, { gapSeconds: 5 }),
+		];
+		const with_ = fitChasePace(
+			[...fill(40), ...others],
+			NO_OUT_OF_BOUNDS,
+			WINDOW,
+			NO_MINIMUM,
+		);
+		const without = fitChasePace(
+			fill(40),
+			NO_OUT_OF_BOUNDS,
+			WINDOW,
+			NO_MINIMUM,
+		);
+		assert.deepEqual(with_, without);
+	});
+
+	test("a cell with fewer snaps than the minimum is an error", () => {
+		assert.throws(
+			() => fitChasePace(fill(40), NO_OUT_OF_BOUNDS, WINDOW, 2),
+			/chase deficit/,
 		);
 	});
 });
