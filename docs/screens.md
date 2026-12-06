@@ -31,27 +31,27 @@ A group checks each migrated screen with `pnpm shots --port <n> --out <dir> --on
 
 A shared component belongs to the group that uses it most, and that group moves it onto `@fne/ui` or replaces it there. The other groups keep calling it as it is until the owner lands its change.
 
-| Component                                                                                          | Owner       | Notes                                                             |
-| -------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------- |
-| `Cells.tsx`, `ActionButton`, `wrappedActionCell`, `MoreLinks`                                      | G4          | Most table cells and row actions sit in stats tables              |
-| `SeasonSelect`, `TeamSelect`, `TeamAbbrevLink`                                                     | G4          | The season and team pickers become `Select` in the header actions |
-| `PlayerNameLabels`, `InjuryIcon`, `SkillsBlock`                                                    | G4          | `InjuryIcon` and `SkillsBlock` draw with `@fne/ui`                |
-| `StatCharts`, `StatWithChange`, `HideableSection`, `AgeAtDeath`, `domain/WinProbability`           | G4          |                                                                   |
-| `hooks/useRememberedGraphParams`                                                                   | G4          |                                                                   |
-| `ToolFrame`, `SelectMultiple`, `TeamsSplitNorthAmericaWorld`                                       | G5          | `ToolFrame` still wraps other groups tools                        |
-| `ColorPicker`, `JerseyNumber`, `ResponsivePopover`, `RatingsStatsPopover`                          | G5          | Migrated, on the Popover and Tooltip                              |
-| `HelpPopover`, `StickyBottomButtons`, `CurrencyInputGroup`, `ImportFileButton`, `LeagueFileUpload` | G6          | `HelpPopover` now wraps `Popover` from `@fne/ui`                  |
-| `Brand`, `CountryFlag`, `PopText`, `ProgressBarText`                                               | G6          |                                                                   |
-| `contract.tsx`, `NegotiationModal`, `NegotiateButtons`, `NoteDialog`, `UndoNotification`           | G2          | `contract.tsx` still imports react-bootstrap                      |
-| `RouteTabs`, `SafeHtml`, `ScoutedRange`, `ScoutingReport`, `TradeNotAllowed`, `TradeOffers`        | G2          |                                                                   |
-| `domain/KickField`, `domain/Radar`, `domain/RangeTrack`, `domain/Trend`                            | G2          |                                                                   |
-| `PlayPauseNext`, `ForceWinChoice`, `RatingWithChange`, `domain/RangeScatter`                       | G1          | Converted                                                         |
-| `hooks/useFocusMode`, `hooks/usePredictionSettings`                                                | G1          |                                                                   |
-| `MeetingDialog`, `MeetingHistory`, `WatchBlock`, `TeamLogoAndName`, `TeamLogoJerseyInfo`           | G3          |                                                                   |
-| `Rich`, `wrappedLink`, `Height`, `Weight`, `domain/avatar`                                         | G3          |                                                                   |
-| `Controller/LeagueNav`, `PlayMenu`, `DropdownLinks`                                                | coordinator | The app chrome around every screen, done once the groups merge    |
-| `useTitleBar`, `Controller/TitleBar`, `Dropdown`, `useDropdownOptions`, `components/DataTable`     | coordinator | Deleted once no screen uses them, `components/DataTable` already  |
-| `domain/money`, `domain/empty`, `hooks/useBlocker`                                                 | nobody      | Helpers with no markup                                            |
+| Component                                                                                          | Owner       | Notes                                                                    |
+| -------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------ |
+| `Cells.tsx`, `ActionButton`, `wrappedActionCell`, `MoreLinks`                                      | G4          | Most table cells and row actions sit in stats tables                     |
+| `SeasonSelect`, `TeamSelect`, `TeamAbbrevLink`                                                     | G4          | The season and team pickers become `Select` in the header actions        |
+| `PlayerNameLabels`, `InjuryIcon`, `SkillsBlock`                                                    | G4          | `InjuryIcon` and `SkillsBlock` draw with `@fne/ui`                       |
+| `StatCharts`, `StatWithChange`, `HideableSection`, `AgeAtDeath`, `domain/WinProbability`           | G4          |                                                                          |
+| `hooks/useRememberedGraphParams`                                                                   | G4          |                                                                          |
+| `ToolFrame`, `SelectMultiple`, `TeamsSplitNorthAmericaWorld`                                       | G5          | `ToolFrame` still wraps other groups tools                               |
+| `ColorPicker`, `JerseyNumber`, `ResponsivePopover`, `RatingsStatsPopover`                          | G5          | Migrated, on the Popover and Tooltip                                     |
+| `HelpPopover`, `StickyBottomButtons`, `CurrencyInputGroup`, `ImportFileButton`, `LeagueFileUpload` | G6          | `HelpPopover` now wraps `Popover` from `@fne/ui`                         |
+| `Brand`, `CountryFlag`, `PopText`, `ProgressBarText`                                               | G6          |                                                                          |
+| `contract.tsx`, `NegotiationModal`, `NegotiateButtons`, `NoteDialog`, `UndoNotification`           | G2          |                                                                          |
+| `RouteTabs`, `SafeHtml`, `ScoutedRange`, `ScoutingReport`, `TradeNotAllowed`, `TradeOffers`        | G2          |                                                                          |
+| `domain/KickField`, `domain/Radar`, `domain/RangeTrack`, `domain/Trend`                            | G2          |                                                                          |
+| `PlayPauseNext`, `ForceWinChoice`, `RatingWithChange`, `domain/RangeScatter`                       | G1          | Converted                                                                |
+| `hooks/useFocusMode`, `hooks/usePredictionSettings`                                                | G1          |                                                                          |
+| `MeetingDialog`, `MeetingHistory`, `WatchBlock`, `TeamLogoAndName`, `TeamLogoJerseyInfo`           | G3          |                                                                          |
+| `Rich`, `wrappedLink`, `Height`, `Weight`, `domain/avatar`                                         | G3          |                                                                          |
+| `Controller/LeagueNav`, `PlayMenu`, `DropdownLinks`                                                | coordinator | Done, on `Menu`, `SplitButton` and `ButtonLink`, `DropdownLinks` deleted |
+| `useTitleBar`, `Controller/TitleBar`, `Dropdown`, `useDropdownOptions`, `components/DataTable`     | coordinator | Deleted                                                                  |
+| `domain/money`, `domain/empty`, `hooks/useBlocker`                                                 | nobody      | Helpers with no markup                                                   |
 
 ## Screens
 
