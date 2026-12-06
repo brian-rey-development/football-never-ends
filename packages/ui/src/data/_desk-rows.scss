@@ -1,0 +1,127 @@
+.ds-sheet-top {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+}
+.ds-sheet-top > .ds-pagehead {
+	flex: 1;
+	align-items: center;
+}
+.ds-action-rows,
+.ds-task-list,
+.ds-line-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ds-action-row {
+	display: grid;
+	grid-template-columns: 28px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--space-1) var(--space-3);
+	margin: 0 calc(-1 * var(--space-3));
+	padding: var(--space-2) var(--space-3);
+}
+.ds-action-row + .ds-action-row {
+	border-top: var(--stroke-hairline) solid var(--line-soft);
+}
+.ds-action-row-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	color: var(--accent);
+	background: var(--accent-soft);
+}
+.ds-action-row-urgent .ds-action-row-icon {
+	color: var(--alert);
+	background: none;
+}
+.ds-action-row-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.ds-action-row-text > strong {
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	color: var(--ink);
+}
+.ds-action-go {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	white-space: nowrap;
+}
+@media (max-width: 640px) {
+	.ds-action-row {
+		align-items: start;
+	}
+	.ds-action-go {
+		grid-column: 2;
+		justify-self: start;
+	}
+}
+.ds-task-item {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	min-height: var(--row);
+}
+.ds-task-item > .ds-check {
+	flex: 1;
+	min-width: 0;
+}
+.ds-task-remove {
+	display: inline-flex;
+	color: var(--ink-4);
+}
+.ds-task-remove:hover {
+	color: var(--alert);
+}
+.ds-task-done {
+	text-decoration: line-through;
+	color: var(--ink-3);
+}
+@media (max-width: 640px) {
+	.ds-task-item > .ds-sub {
+		display: none;
+	}
+}
+.ds-task-add {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: var(--row);
+	color: var(--ink-3);
+}
+.ds-task-add > .ds-field-text {
+	border-color: transparent;
+	background: none;
+}
+.ds-task-add > .ds-field-text:focus-within {
+	border-color: var(--line);
+}
+.ds-line-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+.ds-line-row {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+}
+.ds-line-row > :first-child {
+	flex: 1;
+	min-width: 0;
+}
+.ds-clamp-text {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
