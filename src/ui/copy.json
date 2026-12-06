@@ -9705,7 +9705,8 @@
 			"alerts": "Alerts",
 			"trades": "Trades and signings",
 			"cap": "Salary cap",
-			"notes": "Notes"
+			"notes": "Notes",
+			"million": "M"
 		},
 		"settings": {
 			"title": "Settings rows",

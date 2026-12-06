@@ -62,7 +62,7 @@ const Fields = () => {
 							label={TEXT.fields.cap}
 							defaultValue="255"
 						/>
-						<Addon>M</Addon>
+						<Addon>{TEXT.fields.million}</Addon>
 					</InputGroup>
 				</FormField>
 			</FormGrid>
