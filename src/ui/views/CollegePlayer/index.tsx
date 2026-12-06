@@ -11,7 +11,6 @@ import {
 } from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import type { View } from "@fne/contract";
 import { RosterFit } from "../Player/Fit.tsx";
 import { Development, DevelopmentTable } from "../Player/History.tsx";
@@ -156,7 +155,6 @@ const accentOf = (page: Page) =>
 	page.program.jersey ? teamAccentVars(page.program.jersey) : undefined;
 
 const CollegePlayer = ({ page }: View<"collegePlayer">) => {
-	useTitleBar({ title: page.name, hideBar: true });
 	return (
 		<PageShell accent={accentOf(page)} key={page.pid}>
 			{page.profile ? (
