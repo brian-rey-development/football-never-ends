@@ -34,29 +34,31 @@ const FieldNotes = ({
 );
 
 // A control with its name above it and an optional line of help or error below, so a click on the name focuses the control
-export const FormField = (props: FormFieldProps) => {
-	const name = props.tip ? (
-		<Tip tip={props.tip}>{props.label}</Tip>
-	) : (
-		props.label
-	);
-	const notes = <FieldNotes hint={props.hint} error={props.error} />;
-	return props.htmlFor ? (
-		<div className="ds-formfield">
-			<label className="ds-formlabel" htmlFor={props.htmlFor}>
-				{name}
-			</label>
-			{props.children}
-			{notes}
-		</div>
-	) : (
-		<label className="ds-formfield">
-			<span className="ds-formlabel">{name}</span>
-			{props.children}
-			{notes}
+const FieldName = ({ label, tip }: Pick<FormFieldProps, "label" | "tip">) =>
+	tip ? <Tip tip={tip}>{label}</Tip> : label;
+
+const LinkedField = ({ htmlFor, ...props }: FormFieldProps) => (
+	<div className="ds-formfield">
+		<label className="ds-formlabel" htmlFor={htmlFor}>
+			<FieldName label={props.label} tip={props.tip} />
 		</label>
-	);
-};
+		{props.children}
+		<FieldNotes hint={props.hint} error={props.error} />
+	</div>
+);
+
+const WrappingField = (props: FormFieldProps) => (
+	<label className="ds-formfield">
+		<span className="ds-formlabel">
+			<FieldName label={props.label} tip={props.tip} />
+		</span>
+		{props.children}
+		<FieldNotes hint={props.hint} error={props.error} />
+	</label>
+);
+
+export const FormField = (props: FormFieldProps) =>
+	props.htmlFor ? <LinkedField {...props} /> : <WrappingField {...props} />;
 
 // Several choices that belong together, named once, such as the phases to jump through
 export const FieldGroup = ({

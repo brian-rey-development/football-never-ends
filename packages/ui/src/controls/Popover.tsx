@@ -82,18 +82,27 @@ const useDismiss = (
 const focusTrigger = (anchor: HTMLElement | null) =>
 	anchor?.querySelector<HTMLElement>("button, a, [tabindex]")?.focus();
 
+const usePlacement = (
+	open: boolean,
+	anchorRef: RefObject<HTMLElement | null>,
+	contentRef: RefObject<HTMLElement | null>,
+) => {
+	const [style, setStyle] = useState<CSSProperties>();
+	useLayoutEffect(() => {
+		const [anchor, content] = [anchorRef.current, contentRef.current];
+		setStyle(open && anchor && content ? place(anchor, content) : undefined);
+	}, [open, anchorRef, contentRef]);
+	return style;
+};
+
 const useOpenPopover = (onOpen: (() => void) | undefined) => {
 	const [open, setOpen] = useState(false);
-	const [style, setStyle] = useState<CSSProperties>();
 	const anchorRef = useRef<HTMLSpanElement>(null);
 	const contentRef = useRef<HTMLDivElement>(null);
 	const [refs] = useState(() => [anchorRef, contentRef]);
 	const close = useCallback(() => setOpen(false), []);
 	const returnFocus = useCallback(() => focusTrigger(anchorRef.current), []);
-	useLayoutEffect(() => {
-		const [anchor, content] = [anchorRef.current, contentRef.current];
-		setStyle(open && anchor && content ? place(anchor, content) : undefined);
-	}, [open]);
+	const style = usePlacement(open, anchorRef, contentRef);
 	useDismiss(open, close, refs, returnFocus);
 	const toggle = () => {
 		if (!open) {
@@ -179,6 +188,16 @@ const PopoverPortal = ({ pop, ...panel }: PortalProps) => {
 };
 
 // A small panel opened by a click and closed by a click elsewhere or Escape, for help, a short list or a picker that a page would not otherwise have room for. Hover tips explain terms, while this holds what the user opens on purpose
+const triggerPropsOf = (
+	pop: ReturnType<typeof useOpenPopover>,
+	id: string,
+): PopoverTriggerProps => ({
+	onClick: pop.toggle,
+	"aria-haspopup": "dialog",
+	"aria-expanded": pop.open,
+	"aria-controls": pop.open ? id : undefined,
+});
+
 export const Popover = (props: PopoverProps) => {
 	const pop = useOpenPopover(props.onOpen);
 	const id = useId();
@@ -188,12 +207,7 @@ export const Popover = (props: PopoverProps) => {
 				<PopoverTrigger
 					label={props.label}
 					trigger={props.trigger}
-					props={{
-						onClick: pop.toggle,
-						"aria-haspopup": "dialog",
-						"aria-expanded": pop.open,
-						"aria-controls": pop.open ? id : undefined,
-					}}
+					props={triggerPropsOf(pop, id)}
 				/>
 			</span>
 			<PopoverPortal pop={pop} id={id} label={props.label} title={props.title}>
