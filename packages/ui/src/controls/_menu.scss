@@ -48,3 +48,60 @@
 	border-top: var(--stroke-hairline) solid var(--line-soft);
 	opacity: 1;
 }
+.ds-menu-shortcut {
+	margin-left: auto;
+	padding-left: var(--space-5);
+	color: var(--ink-3);
+}
+.ds-menu-face {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+}
+
+// Split action: the main action and a caret that opens the other ways to do it
+.ds-split {
+	display: flex;
+}
+.ds-split-alert {
+	--accent: var(--alert);
+	--on-accent: #fff;
+}
+.ds-split-main,
+.ds-split-caret {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	height: var(--row);
+	border: 0;
+	background: var(--accent);
+	color: var(--on-accent);
+	font-size: var(--text-md);
+	font-weight: 600;
+}
+.ds-split-main {
+	padding: 0 var(--space-3) 0 var(--space-4);
+	border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+}
+.ds-split-caret {
+	padding: 0 var(--space-2);
+	border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+	border-left: 1px solid color-mix(in srgb, var(--on-accent) 25%, transparent);
+}
+.ds-split-caret::after {
+	content: "";
+	border-top: 0.3em solid;
+	border-right: 0.3em solid transparent;
+	border-left: 0.3em solid transparent;
+}
+.ds-split-main:hover,
+.ds-split-caret:is(:hover, :focus-visible, [aria-expanded="true"]) {
+	background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+	color: var(--on-accent);
+}

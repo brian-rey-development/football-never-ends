@@ -31,6 +31,7 @@ import {
 	KeyValues,
 	StateMark,
 	Menu,
+	SplitButton,
 	EntityHeader,
 	Portrait,
 	OddsBar,
@@ -1190,6 +1191,75 @@ const SheetHarness = () => {
 		</>
 	);
 };
+
+describe("Menu faces, shortcuts and SplitButton", () => {
+	test("a face replaces the trigger content and a shortcut ends its row", async () => {
+		let picked = 0;
+		const el = await render(
+			<Menu
+				label="Switch"
+				face={<span className="face">Arizona</span>}
+				items={[
+					{
+						id: "league",
+						label: "Switch league",
+						icon: "league",
+						href: "#league",
+						shortcut: "Alt+L",
+						onSelect: () => (picked += 1),
+					},
+				]}
+			/>,
+		);
+		const trigger = el.querySelector<HTMLButtonElement>(".ds-menu-face");
+		assert.strictEqual(trigger?.textContent, "Arizona");
+		assert.isNull(trigger?.getAttribute("aria-label"));
+		await act(() => trigger?.click());
+		const link = document.querySelector<HTMLAnchorElement>("a[role=menuitem]");
+		assert.strictEqual(
+			link?.querySelector(".ds-menu-shortcut")?.textContent,
+			"Alt+L",
+		);
+		await act(() => link?.click());
+		assert.strictEqual(picked, 1);
+		assert.isNull(document.querySelector("[role=menu]"));
+	});
+
+	test("SplitButton runs its main action and opens the rest from the caret", async () => {
+		const ran: string[] = [];
+		const el = await render(
+			<SplitButton
+				onClick={() => ran.push("main")}
+				menuLabel="More ways to play"
+				tone="alert"
+				items={[
+					{
+						id: "week",
+						label: "One week",
+						icon: "fastForward",
+						onSelect: () => ran.push("week"),
+					},
+				]}
+			>
+				Continue
+			</SplitButton>,
+		);
+		assert.isTrue(
+			el.querySelector(".ds-split")?.classList.contains("ds-split-alert"),
+		);
+		await act(() =>
+			el.querySelector<HTMLButtonElement>(".ds-split-main")?.click(),
+		);
+		const caret = el.querySelector<HTMLButtonElement>(".ds-split-caret");
+		assert.strictEqual(caret?.getAttribute("aria-label"), "More ways to play");
+		await act(() => caret?.click());
+		assert.strictEqual(caret?.getAttribute("aria-expanded"), "true");
+		await act(() =>
+			document.querySelector<HTMLButtonElement>("[role=menuitem]")?.click(),
+		);
+		assert.deepEqual(ran, ["main", "week"]);
+	});
+});
 
 describe("Escape in a menu inside an overlay", () => {
 	const openMenu = async () => {
