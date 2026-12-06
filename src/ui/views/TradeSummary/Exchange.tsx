@@ -1,4 +1,14 @@
-import { Panel, TeamMark, Text } from "@fne/ui";
+import {
+	DealHalf,
+	DealHalves,
+	DealHead,
+	Panel,
+	Stack,
+	Table,
+	TeamMark,
+	Text,
+	type Column,
+} from "@fne/ui";
 import {
 	RoleCell,
 	UNKNOWN_ABILITY_TITLE,
@@ -14,6 +24,7 @@ import {
 	isPick,
 	isTradedPlayer,
 	countedForms,
+	type Pick,
 	type StarterOvrs,
 	type Team,
 	type TradedPlayer,
@@ -32,114 +43,111 @@ const countLine = (team: Team) => {
 	return parts.length > 0 ? parts.join(exchange.countJoin) : exchange.nothing;
 };
 
-// Evaluation and potential are what the scouts saw that season, so they read as roles and never as a rating
-const Evaluation = ({
-	p,
-	starterOvrs,
-}: {
-	p: Extract<TradedPlayer, { type: "player" }>;
-	starterOvrs: StarterOvrs;
-}) => {
-	const starterOvr = starterOvrs[p.pos];
-	const role = (key: "ovr" | "pot", unknownTip: string) => (
-		<RoleCell
-			range={p.scouted?.[key]}
-			starterOvr={starterOvr}
-			unknownTip={unknownTip}
-		/>
-	);
-	return (
-		<>
-			<span>{role("ovr", UNKNOWN_ABILITY_TITLE)}</span>
-			{p.scouted?.pot ? (
-				<span>
-					{exchange.potential} {role("pot", UNKNOWN_POT_TITLE)}
-				</span>
-			) : null}
-		</>
-	);
-};
+type Scouted = "ovr" | "pot";
 
-const PlayerLine = ({
-	p,
-	starterOvrs,
-}: {
-	p: TradedPlayer;
-	starterOvrs: StarterOvrs;
-}) => (
-	<li className="ts-player">
-		<div className="ts-player-name">
-			{p.type === "player" ? (
-				<a href={helpers.leagueUrl(["player", p.pid])}>{p.name}</a>
+// Ability and projection are what the scouts saw that season, so they read as roles and never as a rating
+const roleColumn = (
+	key: Scouted,
+	label: typeof copy.terms.currentRole,
+	unknownTip: string,
+	starterOvrs: StarterOvrs,
+): Column<TradedPlayer> => ({
+	key,
+	...label,
+	align: "left",
+	cell: (p) =>
+		p.type === "player" ? (
+			<RoleCell
+				range={p.scouted?.[key]}
+				starterOvr={starterOvrs[p.pos]}
+				unknownTip={unknownTip}
+			/>
+		) : null,
+});
+
+const playerColumns = (starterOvrs: StarterOvrs): Column<TradedPlayer>[] => [
+	{
+		key: "player",
+		...copy.terms.player,
+		align: "left",
+		fill: true,
+		cell: (p) =>
+			p.type === "player" ? (
+				<>
+					<a href={helpers.leagueUrl(["player", p.pid])}>{p.name}</a>
+					<Text tone="sub">{p.pos}</Text>
+				</>
 			) : (
 				p.name
-			)}
-			{p.type === "player" ? <span className="ts-pos">{p.pos}</span> : null}
-		</div>
-		<b className="ts-money">{money(p.contract.amount)}</b>
-		<div className="ts-facts">
-			{p.type === "player" ? (
-				<>
-					<span>{fill(exchange.age, { age: p.age })}</span>
-					<Evaluation p={p} starterOvrs={starterOvrs} />
-				</>
-			) : null}
-		</div>
-		<span className="ts-exp">
-			{fill(exchange.through, { exp: p.contract.exp })}
-		</span>
-	</li>
-);
+			),
+	},
+	{
+		key: "age",
+		...copy.terms.age,
+		cell: (p) => (p.type === "player" ? p.age : null),
+	},
+	roleColumn("ovr", copy.terms.currentRole, UNKNOWN_ABILITY_TITLE, starterOvrs),
+	roleColumn("pot", copy.terms.potentialRole, UNKNOWN_POT_TITLE, starterOvrs),
+	{
+		key: "contract",
+		...copy.terms.contract,
+		cell: (p) => (
+			<>
+				{money(p.contract.amount)}
+				<Text tone="sub">
+					{fill(exchange.through, { exp: p.contract.exp })}
+				</Text>
+			</>
+		),
+	},
+];
+
+const pickColumns = (season: number): Column<Pick>[] => [
+	{
+		key: "pick",
+		...copy.terms.pick,
+		align: "left",
+		cell: (pick) => <PickText asset={pick} season={season} />,
+	},
+];
 
 const SideHead = ({ team }: { team: Team }) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	return (
-		<header className="ts-side-head">
-			<TeamMark team={markOfInfo(teamInfoCache[team.tid])} size="lg" />
-			<div>
-				<h3>{fill(exchange.receive, { team: team.name })}</h3>
-				<Text tone="sub" as="p">
-					{countLine(team)}
-				</Text>
-			</div>
-		</header>
+		<DealHead
+			media={<TeamMark team={markOfInfo(teamInfoCache[team.tid])} size="lg" />}
+			title={fill(exchange.receive, { team: team.name })}
+			sub={countLine(team)}
+		/>
 	);
 };
 
-const Side = ({
-	team,
-	season,
-	starterOvrs,
-}: {
-	team: Team;
-	season: number;
-	starterOvrs: StarterOvrs;
-}) => {
+type SideProps = { team: Team; season: number; starterOvrs: StarterOvrs };
+
+const Side = ({ team, season, starterOvrs }: SideProps) => {
 	const players = team.assets.filter(isTradedPlayer);
 	const picks = team.assets.filter(isPick);
 	return (
-		<div className="ts-side">
-			<SideHead team={team} />
-			{players.length > 0 ? (
-				<ul className="ts-list">
-					{players.map((p) => (
-						<PlayerLine key={assetKey(p)} p={p} starterOvrs={starterOvrs} />
-					))}
-				</ul>
-			) : null}
-			{picks.length > 0 ? (
-				<div className="ts-picks">
-					<h4>{exchange.draftPicks}</h4>
-					<ul className="ts-list">
-						{picks.map((pick) => (
-							<li key={assetKey(pick)}>
-								<PickText asset={pick} season={season} />
-							</li>
-						))}
-					</ul>
-				</div>
-			) : null}
-		</div>
+		<DealHalf head={<SideHead team={team} />}>
+			<Stack gap="md">
+				{players.length > 0 ? (
+					<Table
+						dense
+						columns={playerColumns(starterOvrs)}
+						rows={players}
+						rowKey={assetKey}
+					/>
+				) : null}
+				{picks.length > 0 ? (
+					<Table
+						dense
+						columns={pickColumns(season)}
+						rows={picks}
+						rowKey={assetKey}
+					/>
+				) : null}
+			</Stack>
+		</DealHalf>
 	);
 };
 
@@ -154,7 +162,7 @@ export const Exchange = ({
 	starterOvrs: StarterOvrs;
 }) => (
 	<Panel title={exchange.title} sub={exchange.sub}>
-		<div className="ts-sides">
+		<DealHalves>
 			{teams.map((team) => (
 				<Side
 					key={team.tid}
@@ -163,6 +171,6 @@ export const Exchange = ({
 					starterOvrs={starterOvrs}
 				/>
 			))}
-		</div>
+		</DealHalves>
 	</Panel>
 );

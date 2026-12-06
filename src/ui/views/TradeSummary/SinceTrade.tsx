@@ -1,4 +1,12 @@
-import { Table, Panel, StatGrid, type Column, type StatItem } from "@fne/ui";
+import {
+	DealHalf,
+	DealHalves,
+	Table,
+	Panel,
+	StatGrid,
+	type Column,
+	type StatItem,
+} from "@fne/ui";
 import { PlayerCell } from "../../components/Cells.tsx";
 import { copy, fill } from "../../copy.ts";
 import { teamUrl } from "../../util/links.ts";
@@ -102,14 +110,13 @@ const columns = (team: Team, season: number): Column<Asset>[] => [
 ];
 
 const Side = ({ team, season }: { team: Team; season: number }) => (
-	<div className="ts-side">
-		<StatGrid items={[avItem(team)]} size="sm" />
+	<DealHalf head={<StatGrid items={[avItem(team)]} size="sm" />}>
 		<Table
 			columns={columns(team, season)}
 			rows={team.assets}
 			rowKey={assetKey}
 		/>
-	</div>
+	</DealHalf>
 );
 
 export const SinceTrade = ({
@@ -120,10 +127,10 @@ export const SinceTrade = ({
 	season: number;
 }) => (
 	<Panel title={since.title}>
-		<div className="ts-sides">
+		<DealHalves>
 			{teams.map((team) => (
 				<Side key={team.tid} team={team} season={season} />
 			))}
-		</div>
+		</DealHalves>
 	</Panel>
 );

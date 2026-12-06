@@ -1,7 +1,6 @@
 import { PHASE_TEXT } from "../../../common/constants.ts";
 import type { View } from "@fne/contract";
 import { Cluster, EntityHeader, Page, TeamMark } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy, fill } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
 import { markOfInfo } from "../../util/teamMark.ts";
@@ -29,7 +28,6 @@ const Marks = ({ teams }: { teams: readonly Team[] }) => {
 
 // Three reads in order: what changed hands, what each team has gotten from it since, and how both seasons went after
 const TradeSummary = (props: Props) => {
-	useTitleBar({ title: copy.tradeSummary.pageTitle, hideBar: true });
 	const [a, b] = props.teams;
 	return (
 		<Page>
