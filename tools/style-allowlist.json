@@ -1,0 +1,62 @@
+{
+	"gradient": {
+		"packages/ui/src/controls/_tabs.scss": 1,
+		"packages/ui/src/form/_form.scss": 1,
+		"packages/ui/src/identity/_scoreboard.scss": 2
+	},
+	"radius": {
+		"packages/ui/src/charts/_sparkline.scss": 1,
+		"packages/ui/src/data/_marks.scss": 1,
+		"packages/ui/src/data/_season-strip.scss": 1,
+		"packages/ui/src/form/_form.scss": 1,
+		"public/css/bbgm-notifications.scss": 2,
+		"public/css/light.scss": 4,
+		"public/css/matchCenter.scss": 28
+	},
+	"color": {
+		"packages/ui/src/controls/_tabs.scss": 1,
+		"packages/ui/src/form/_form.scss": 3,
+		"packages/ui/src/identity/_entity-header.scss": 16,
+		"packages/ui/src/identity/_team-mark.scss": 1,
+		"packages/ui/src/layout/_dialog.scss": 1,
+		"public/css/bbgm-notifications.scss": 20,
+		"public/css/dark.scss": 32,
+		"public/css/light.scss": 9,
+		"public/css/matchCenter.scss": 24,
+		"public/css/sidebar.scss": 1
+	},
+	"fontSize": {
+		"packages/ui/src/identity/_team-mark.scss": 5,
+		"public/css/bbgm-notifications.scss": 2,
+		"public/css/light.scss": 13
+	},
+	"spacing": {
+		"packages/ui/src/charts/_key.scss": 1,
+		"packages/ui/src/charts/_sparkline.scss": 2,
+		"packages/ui/src/controls/_controls.scss": 2,
+		"packages/ui/src/controls/_count-strip.scss": 1,
+		"packages/ui/src/data/_dot-strip.scss": 6,
+		"packages/ui/src/data/_marks.scss": 1,
+		"packages/ui/src/form/_form.scss": 1,
+		"packages/ui/src/form/_settings.scss": 1,
+		"packages/ui/src/identity/_scoreboard.scss": 19,
+		"packages/ui/src/text/_icon.scss": 1,
+		"packages/ui/src/text/_notice.scss": 1,
+		"public/css/bbgm-notifications.scss": 7,
+		"public/css/college-program.scss": 1,
+		"public/css/light.scss": 36,
+		"public/css/matchCenter.scss": 159,
+		"public/css/sidebar.scss": 5
+	},
+	"deprecatedText": {
+		"packages/ui/src/data/_rank-list.scss": 2,
+		"packages/ui/src/data/_room.scss": 1,
+		"packages/ui/src/data/_stat.scss": 1,
+		"packages/ui/src/identity/_pregame.scss": 1,
+		"packages/ui/src/identity/_scoreboard.scss": 4,
+		"packages/ui/src/layout/_deal.scss": 1,
+		"packages/ui/src/layout/_panel.scss": 1,
+		"public/css/matchCenter.scss": 3,
+		"public/css/sidebar.scss": 2
+	}
+}
