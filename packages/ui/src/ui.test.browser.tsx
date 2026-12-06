@@ -17,6 +17,12 @@ import {
 	StateMark,
 	Menu,
 	EntityHeader,
+	Field,
+	FormGrid,
+	Notice,
+	Popover,
+	RadioGroup,
+	TextArea,
 	PageHeader,
 	PageTitleContext,
 	type PageTitleReporter,
@@ -464,6 +470,98 @@ describe("Table selection and groups", () => {
 			el.querySelector(".ds-empty")?.textContent,
 			"Nobody here",
 		);
+	});
+});
+
+describe("forms", () => {
+	test("Field wraps its control, so the label names it and the hint follows", async () => {
+		const el = await render(
+			<FormGrid columns={2}>
+				<Field label="Team name" hint="Shown on the schedule">
+					<input type="text" />
+				</Field>
+				<Field label="Capacity" error="Below the minimum">
+					<input type="text" />
+				</Field>
+			</FormGrid>,
+		);
+		const labels = [...el.querySelectorAll("label")].map((label) => [
+			label.querySelector(".ds-formfield-label")?.textContent,
+			label.querySelector(".ds-formfield-note")?.textContent,
+		]);
+		assert.deepStrictEqual(labels, [
+			["Team name", "Shown on the schedule"],
+			["Capacity", "Below the minimum"],
+		]);
+		assert.strictEqual(el.querySelectorAll("label > input").length, 2);
+	});
+
+	test("RadioGroup reports the picked option and keeps each hint", async () => {
+		const onChange = vi.fn();
+		const el = await render(
+			<RadioGroup
+				label="Mode"
+				value="one"
+				onChange={onChange}
+				options={[
+					{ id: "one", label: "Single team", hint: "One team" },
+					{ id: "many", label: "Multiple teams" },
+				]}
+			/>,
+		);
+		const [one, many] = [...el.querySelectorAll("input")];
+		assert.isTrue(one?.checked);
+		await act(() => many?.click());
+		assert.deepStrictEqual(onChange.mock.calls, [["many"]]);
+		assert.strictEqual(el.querySelector("legend")?.textContent, "Mode");
+		assert.strictEqual(
+			el.querySelector(".ds-radio-hint")?.textContent,
+			"One team",
+		);
+	});
+
+	test("TextArea reports typed text", async () => {
+		const onChange = vi.fn();
+		const el = await render(
+			<TextArea label="Notes" value="" onChange={onChange} />,
+		);
+		const area = el.querySelector("textarea");
+		assert.strictEqual(area?.getAttribute("aria-label"), "Notes");
+		await userEvent.type(area as HTMLTextAreaElement, "a");
+		assert.deepStrictEqual(onChange.mock.calls, [["a"]]);
+	});
+
+	test("Notice marks a warning with an icon and keeps its words", async () => {
+		const el = await render(<Notice tone="warning">Deletes the league</Notice>);
+		assert.strictEqual(
+			el.querySelector("p")?.textContent,
+			"Deletes the league",
+		);
+		assert.isNotNull(el.querySelector("p.ds-notice-warning > .ds-icon"));
+	});
+
+	test("Popover opens on its trigger and closes on Escape or an outside click", async () => {
+		const el = await render(
+			<>
+				<Popover trigger={(props) => <button {...props}>Pick</button>}>
+					<span>Hex value</span>
+				</Popover>
+				<p>Elsewhere</p>
+			</>,
+		);
+		const button = el.querySelector("button") as HTMLButtonElement;
+		assert.isNull(document.querySelector(".ds-popover"));
+		await act(() => button.click());
+		assert.strictEqual(
+			document.querySelector(".ds-popover")?.textContent,
+			"Hex value",
+		);
+		assert.strictEqual(button.getAttribute("aria-expanded"), "true");
+		await userEvent.keyboard("{Escape}");
+		assert.isNull(document.querySelector(".ds-popover"));
+		await act(() => button.click());
+		await userEvent.click(el.querySelector("p") as HTMLParagraphElement);
+		assert.isNull(document.querySelector(".ds-popover"));
 	});
 });
 

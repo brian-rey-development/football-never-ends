@@ -9,12 +9,13 @@ import {
 } from "react";
 import { Icon } from "../text/Icon.tsx";
 
-export type ButtonVariant = "primary" | "secondary" | "quiet";
+export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger";
 
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
 	primary: "ds-btn-primary",
 	secondary: "ds-btn-secondary",
 	quiet: "ds-btn-quiet",
+	danger: "ds-btn-danger",
 };
 
 // Starts an action. The label is a domain verb; one primary button per view at most

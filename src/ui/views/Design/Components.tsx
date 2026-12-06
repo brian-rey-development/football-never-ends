@@ -5,6 +5,12 @@ import {
 	Button,
 	Checkbox,
 	Cluster,
+	Field,
+	FormGrid,
+	Notice,
+	NumberField,
+	Popover,
+	RadioGroup,
 	Stack,
 	Table,
 	EmptyState,
@@ -24,7 +30,9 @@ import {
 	Tag,
 	TeamMark,
 	Text,
+	TextArea,
 	TextButton,
+	TextField,
 	Ticks,
 	Tip,
 	rangeText,
@@ -278,6 +286,72 @@ const Controls = () => {
 	);
 };
 
+const Forms = () => {
+	const [name, setName] = useState("Atlanta Falcons");
+	const [capacity, setCapacity] = useState("8,000");
+	const [notes, setNotes] = useState("");
+	const [mode, setMode] = useState<"one" | "many">("one");
+	return (
+		<Panel title={TEXT.forms.title} meta={TEXT.forms.meta} span={6}>
+			<FormGrid columns={2}>
+				<Field label={TEXT.forms.teamName} hint={TEXT.forms.teamNameHint}>
+					<TextField
+						label={TEXT.forms.teamName}
+						placeholder={TEXT.forms.teamName}
+						value={name}
+						onChange={setName}
+					/>
+				</Field>
+				<Field label={TEXT.forms.capacity} error={TEXT.forms.capacityError}>
+					<NumberField
+						label={TEXT.forms.capacity}
+						value={capacity}
+						onChange={setCapacity}
+						min={10000}
+						max={100000}
+					/>
+				</Field>
+				<Field label={TEXT.forms.region}>
+					<Select defaultValue="qb" aria-label={TEXT.forms.region}>
+						<option value="qb">{TEXT.controls.quarterbacks}</option>
+					</Select>
+				</Field>
+				<Field label={TEXT.forms.colors}>
+					<Popover
+						trigger={(props) => <Button {...props}>{TEXT.forms.pick}</Button>}
+					>
+						<Text tone="sub">{TEXT.forms.hex}</Text>
+					</Popover>
+				</Field>
+			</FormGrid>
+			<Field label={TEXT.forms.notes}>
+				<TextArea label={TEXT.forms.notes} value={notes} onChange={setNotes} />
+			</Field>
+			<RadioGroup
+				label={TEXT.forms.mode}
+				value={mode}
+				onChange={setMode}
+				options={[
+					{
+						id: "one",
+						label: TEXT.forms.modeOne,
+						hint: TEXT.forms.modeOneHint,
+					},
+					{
+						id: "many",
+						label: TEXT.forms.modeMany,
+						hint: TEXT.forms.modeManyHint,
+					},
+				]}
+			/>
+			<Notice tone="warning">{TEXT.forms.warning}</Notice>
+			<Cluster>
+				<Button variant="danger">{TEXT.forms.delete}</Button>
+			</Cluster>
+		</Panel>
+	);
+};
+
 const Tips = () => (
 	<Panel
 		title={TEXT.tips.title}
@@ -473,6 +547,7 @@ export const Components = () => (
 		<SeasonTable />
 		<DepthOrder />
 		<Controls />
+		<Forms />
 		<Tips />
 		<Percentiles />
 		<Salaries />

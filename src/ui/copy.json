@@ -8502,6 +8502,26 @@
 			"wideReceivers": "Wide receivers",
 			"autoTicketPrice": "Set the ticket price automatically"
 		},
+		"forms": {
+			"title": "Forms",
+			"meta": "Field, FormGrid, RadioGroup, TextArea, Notice, Popover",
+			"teamName": "Team name",
+			"teamNameHint": "Shown on the schedule and in box scores",
+			"region": "Region",
+			"capacity": "Stadium capacity",
+			"capacityError": "Capacity cannot be below 10,000",
+			"notes": "Notes",
+			"mode": "Mode",
+			"modeOne": "Single team",
+			"modeOneHint": "You control one team and the rest are run by the league",
+			"modeMany": "Multiple teams",
+			"modeManyHint": "You control several teams and switch between them",
+			"warning": "Deleting a league removes its players, teams and history",
+			"delete": "Delete league",
+			"colors": "Colors",
+			"pick": "Pick a color",
+			"hex": "Hex value"
+		},
 		"tips": {
 			"title": "Explanations",
 			"meta": "Tip and InfoTip",
