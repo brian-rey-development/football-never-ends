@@ -1,154 +1,106 @@
-import type { Player } from "../../../common/types/player.ts";
+import { last } from "@fne/kernel";
+import { StatGrid, Table, TeamMark, Text, type Column } from "@fne/ui";
 import type { ExhibitionTeam } from "../../../common/exhibitionTypes.ts";
+import type { Player } from "../../../common/types/player.ts";
 import { PlayerNameLabels } from "../../components/PlayerNameLabels.tsx";
+import { copy } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { processPlayerStats } from "../../util/processPlayerStats.ts";
-import { copy } from "../../copy.ts";
-import { range } from "../../../common/utils.ts";
-import { last } from "@fne/kernel";
 
-// The best players of the team
 const NUM_PLAYERS_TO_SHOW = 9;
-const FIRST_COMPACT_ROW = 5;
 
-const playerRowClassName = (i: number) => {
-	if (i === 0) {
-		return;
-	}
-
-	if (i < FIRST_COMPACT_ROW) {
-		return "mt-1";
-	}
-
-	return "mt-1 d-none d-sm-block";
-};
-
-const PlayerStatsSummary = ({
-	stats,
-}: {
-	stats: Player["stats"][number] | undefined;
-}) => {
-	if (!stats || stats.gp === undefined || stats.gp === 0) {
-		return <br />;
-	}
-
-	const processed = processPlayerStats(stats, ["keyStats"]);
-	return processed.keyStats;
-};
-
-export const TeamSummary = ({
-	t,
-	healInjuries,
-}: {
+type Preview = {
 	t: ExhibitionTeam | undefined;
 	healInjuries: boolean;
-}) => {
-	let record;
-	if (t?.seasonInfo) {
-		record = helpers.formatRecord(t.seasonInfo);
-	}
-
-	return (
-		<div className="d-flex my-2">
-			<div
-				style={{ width: 128, height: 128 }}
-				className="d-flex align-items-center justify-content-center"
-			>
-				{t?.imgURL ? (
-					<img
-						className="mw-100 mh-100"
-						src={t.imgURL}
-						alt={copy.exhibition.teamLogo}
-					/>
-				) : null}
-			</div>
-			{t ? (
-				<div className="ms-2" style={{ marginTop: 22 }}>
-					<h2>
-						{healInjuries ? t.ovrHealthy : t.ovr} {copy.exhibition.ovr}
-					</h2>
-					{t.seasonInfo ? (
-						<>
-							<h2 className="mb-0">{record}</h2>
-							{t.seasonInfo.roundsWonText !== undefined
-								? helpers.upperCaseFirstLetter(t.seasonInfo.roundsWonText)
-								: null}
-						</>
-					) : null}
-				</div>
-			) : null}
-		</div>
-	);
 };
 
-const PlayerRow = ({
-	p,
-	index,
-	healInjuries,
-	season,
-}: {
-	p: Player;
-	index: number;
-	healInjuries: boolean;
-	season: number;
-}) => {
-	const stats = p.stats.at(-1);
-	const ratings = last(p.ratings);
+export const TeamLogo = ({ t }: { t: ExhibitionTeam }) => (
+	<TeamMark team={{ ...t, color: t.colors?.[0] }} size="lg" />
+);
 
-	return (
-		<li className={playerRowClassName(index)}>
+const ovrOf = ({ t, healInjuries }: Preview & { t: ExhibitionTeam }) =>
+	healInjuries ? t.ovrHealthy : t.ovr;
+
+export const TeamSummary = ({ t, healInjuries }: Preview) =>
+	t ? (
+		<StatGrid
+			size="sm"
+			items={[
+				{ label: copy.exhibition.ovr, value: ovrOf({ t, healInjuries }) },
+				...(t.seasonInfo
+					? [
+							{
+								label: copy.terms.record.label,
+								value: helpers.formatRecord(t.seasonInfo),
+								note:
+									t.seasonInfo.roundsWonText === undefined
+										? undefined
+										: helpers.upperCaseFirstLetter(t.seasonInfo.roundsWonText),
+							},
+						]
+					: []),
+			]}
+		/>
+	) : null;
+
+const keyStatsOf = (p: Player) => {
+	const stats = p.stats.at(-1);
+	if (!stats || stats.gp === undefined || stats.gp === 0) {
+		return null;
+	}
+	return processPlayerStats(stats, ["keyStats"]).keyStats;
+};
+
+type Context = { healInjuries: boolean; season: number };
+
+const columns = ({ healInjuries, season }: Context): Column<Player>[] => [
+	{
+		key: "player",
+		label: copy.terms.player.label,
+		align: "left",
+		fill: true,
+		cell: (p) => (
 			<PlayerNameLabels
 				pid={p.pid}
 				firstName={p.firstName}
 				lastName={p.lastName}
 				jerseyNumber={p.stats.at(-1)?.jerseyNumber ?? p.jerseyNumber}
-				skills={ratings.skills}
+				skills={last(p.ratings).skills}
 				injury={healInjuries ? undefined : p.injury}
 				fullNames
 				disableNameLink
 				season={season}
-			/>{" "}
-			<span className="text-body-secondary">-</span> {ratings.pos}{" "}
-			<span className="text-body-secondary">-</span> {ratings.ovr}{" "}
-			{copy.exhibition.ovr}
-			<div className="exhibition-stats text-body-secondary">
-				<PlayerStatsSummary stats={stats} />
-			</div>
-		</li>
-	);
-};
+			/>
+		),
+	},
+	{
+		key: "pos",
+		label: copy.terms.pos.label,
+		align: "left",
+		cell: (p) => last(p.ratings).pos,
+	},
+	{ key: "ovr", label: copy.exhibition.ovr, cell: (p) => last(p.ratings).ovr },
+	{
+		key: "stats",
+		label: copy.exhibition.keyStats,
+		align: "left",
+		cell: (p) => {
+			const stats = keyStatsOf(p);
+			return stats ? <Text tone="muted">{stats}</Text> : null;
+		},
+	},
+];
 
 export const TopPlayers = ({
 	t,
 	healInjuries,
 	season,
-}: {
-	t: ExhibitionTeam | undefined;
-	healInjuries: boolean;
-	season: number;
-}) => {
-	const players = t?.players.slice(0, NUM_PLAYERS_TO_SHOW) ?? [];
-
-	return (
-		<ul className="list-unstyled mb-0">
-			{players.map((p, i) => (
-				<PlayerRow
-					key={p.pid}
-					p={p}
-					index={i}
-					healInjuries={healInjuries}
-					season={season}
-				/>
-			))}
-			{range(NUM_PLAYERS_TO_SHOW - players.length).map((j) => {
-				const i = players.length + j;
-				return (
-					<li key={i} className={playerRowClassName(i)}>
-						<br />
-						<br />
-					</li>
-				);
-			})}
-		</ul>
-	);
-};
+}: Preview & { season: number }) => (
+	<Table
+		columns={columns({ healInjuries, season })}
+		rows={t?.players.slice(0, NUM_PLAYERS_TO_SHOW) ?? []}
+		rowKey={(p) => p.pid}
+		hideEmptyColumns
+		empty={copy.exhibition.loading}
+	/>
+);

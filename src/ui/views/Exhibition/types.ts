@@ -1,3 +1,4 @@
+import { copy } from "../../copy.ts";
 import type {
 	ExhibitionTeam,
 	ExhibitionGameAttributes,
@@ -15,8 +16,7 @@ export type ExhibitionLeagueWithSeasons = {
 	seasonEnd: number;
 };
 
-export const corruptedLeagueMessage =
-	"Unable to load seasons from this league. Its data may be missing or corrupted.";
+export const corruptedLeagueMessage = copy.exhibition.corruptedLeague;
 
 export type ExhibitionTeamAndSettings = {
 	gameAttributes: ExhibitionGameAttributes;

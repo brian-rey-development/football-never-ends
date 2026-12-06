@@ -1,7 +1,13 @@
-import { toolPage } from "../../components/ToolFrame.tsx";
 import type { View } from "@fne/contract";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
-import { ActionButton } from "../../components/ActionButton.tsx";
+import {
+	Button,
+	EmptyState,
+	Grid,
+	Page,
+	PageHeader,
+	Panel,
+	Stack,
+} from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { richInline } from "../../util/richText.tsx";
 import { CustomizeDialog } from "./CustomizeDialog.tsx";
@@ -13,18 +19,21 @@ import {
 	type ExhibitionState,
 } from "./useExhibitionState.ts";
 
-const TEAMS_MAX_WIDTH = 700;
-
 const NoLeaguesMessage = ({ usable }: { usable: boolean }) => (
-	<p>
-		{usable
-			? richInline(copy.exhibition.noLeagues, {
-					link: <a href="/new_league">{copy.exhibition.createLeague}</a>,
-				})
-			: richInline(copy.exhibition.noUsableLeagues, {
-					link: <a href="/new_league">{copy.exhibition.createNewLeague}</a>,
-				})}
-	</p>
+	<Page>
+		<PageHeader title={copy.exhibition.pageTitle} />
+		<Panel>
+			<EmptyState>
+				{usable
+					? richInline(copy.exhibition.noLeagues, {
+							link: <a href="/new_league">{copy.exhibition.createLeague}</a>,
+						})
+					: richInline(copy.exhibition.noUsableLeagues, {
+							link: <a href="/new_league">{copy.exhibition.createNewLeague}</a>,
+						})}
+			</EmptyState>
+		</Panel>
+	</Page>
 );
 
 const getHeading = (
@@ -44,64 +53,49 @@ const TeamSlot = ({
 	state,
 	slot,
 	realTeamInfo,
-	className,
 }: {
 	state: ExhibitionState;
 	slot: 1 | 0;
 	realTeamInfo: View<"exhibition">["realTeamInfo"];
-	className: string;
 }) => (
-	<div className={className}>
-		<h2>{getHeading(state, slot)}</h2>
-		<SelectTeam
-			disabled={state.simmingGame}
-			healInjuries={state.healInjuries}
-			index={slot}
-			initialTeam={state.defaultState.teams?.[slot]}
-			leagues={state.leaguesDefined}
-			realTeamInfo={realTeamInfo}
-			onChange={(league, t, gameAttributes) => {
-				state.setTeam(slot, league, t, gameAttributes);
-			}}
-			onNoUsableLeagues={() => {
-				state.setNoUsableLeagues(true);
-			}}
-		/>
-	</div>
+	<SelectTeam
+		heading={getHeading(state, slot)}
+		disabled={state.simmingGame}
+		healInjuries={state.healInjuries}
+		index={slot}
+		initialTeam={state.defaultState.teams?.[slot]}
+		leagues={state.leaguesDefined}
+		realTeamInfo={realTeamInfo}
+		onChange={(league, t, gameAttributes) => {
+			state.setTeam(slot, league, t, gameAttributes);
+		}}
+		onNoUsableLeagues={() => {
+			state.setNoUsableLeagues(true);
+		}}
+	/>
 );
 
-const SimForm = ({ state }: { state: ExhibitionState }) => (
-	<form
-		onSubmit={async (event) => {
-			event.preventDefault();
-
-			await state.simulate();
-		}}
+const SimButton = ({ state }: { state: ExhibitionState }) => (
+	<Button
+		variant="primary"
+		disabled={state.loadingTeams || state.simmingGame}
+		onClick={() => void state.simulate()}
 	>
-		<GameAttributesPicker {...state} />
+		{state.simmingGame ? copy.exhibition.simming : copy.exhibition.simGame}
+	</Button>
+);
 
-		<GameOptions {...state} />
-
-		<ActionButton
-			disabled={state.loadingTeams}
-			processing={state.simmingGame}
-			processingText="Simming"
-			size="lg"
-			type="submit"
-		>
-			{copy.exhibition.simGame}
-		</ActionButton>
-	</form>
+const SettingsPanel = ({ state }: { state: ExhibitionState }) => (
+	<Panel title={copy.exhibition.gameSimSettings} span={12}>
+		<Stack gap="sm">
+			<GameAttributesPicker {...state} />
+			<GameOptions {...state} />
+		</Stack>
+	</Panel>
 );
 
 const Exhibition = ({ defaultSettings, realTeamInfo }: View<"exhibition">) => {
 	const state = useExhibitionState(defaultSettings);
-
-	useTitleBar({
-		hideBar: true,
-		title: copy.exhibition.pageTitle,
-		hideNewWindow: true,
-	});
 
 	if (state.leagues?.length === 0) {
 		return <NoLeaguesMessage usable />;
@@ -112,34 +106,20 @@ const Exhibition = ({ defaultSettings, realTeamInfo }: View<"exhibition">) => {
 	}
 
 	return (
-		<div className="d-lg-flex">
-			<div
-				className="row gx-5 mb-4 mb-lg-0 me-lg-4 flex-shrink-0"
-				style={{ maxWidth: TEAMS_MAX_WIDTH, width: "100%" }}
-			>
-				<TeamSlot
-					state={state}
-					slot={1}
-					realTeamInfo={realTeamInfo}
-					className="col-12 col-sm-6"
-				/>
-				<TeamSlot
-					state={state}
-					slot={0}
-					realTeamInfo={realTeamInfo}
-					className="col-12 col-sm-6 mt-3 mt-sm-0"
-				/>
-			</div>
-
-			<SimForm state={state} />
-
+		<Page>
+			<PageHeader
+				title={copy.exhibition.pageTitle}
+				meta={copy.exhibition.details}
+				actions={<SimButton state={state} />}
+			/>
+			<Grid>
+				<TeamSlot state={state} slot={1} realTeamInfo={realTeamInfo} />
+				<TeamSlot state={state} slot={0} realTeamInfo={realTeamInfo} />
+				<SettingsPanel state={state} />
+			</Grid>
 			<CustomizeDialog state={state} defaultSettings={defaultSettings} />
-		</div>
+		</Page>
 	);
 };
 
-export default toolPage(Exhibition, {
-	context: "Tools",
-	title: copy.exhibition.pageTitle,
-	details: ["Play any two teams from any league or season. Nothing counts"],
-});
+export default Exhibition;

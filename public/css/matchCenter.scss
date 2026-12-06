@@ -36,38 +36,6 @@
 	width: 100%;
 	margin: 0;
 }
-// The exhibition page replaces the generic title bar with a heading that lines up with the match center below it
-.exh-head {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	align-items: flex-end;
-	gap: 12px 24px;
-	width: 90%;
-	margin: 12px auto 12px;
-	font-family: var(--font-sans);
-}
-.exh-head h1 {
-	margin: 0;
-	font-size: var(--text-4xl);
-	font-weight: 650;
-	letter-spacing: -0.015em;
-}
-.exh-head p {
-	margin: 2px 0 0;
-	font-size: var(--text-md);
-	color: var(--bs-secondary-color);
-}
-.exh-head .btn {
-	font-size: var(--text-md);
-	font-weight: 500;
-}
-@media (max-width: 860px) {
-	.exh-head {
-		width: 100%;
-		padding-inline: 12px;
-	}
-}
 .mc-notice {
 	display: flex;
 	flex-wrap: wrap;

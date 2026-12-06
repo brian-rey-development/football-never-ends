@@ -1,7 +1,8 @@
+import { Button, Cluster, Panel, Select, Stack } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { range } from "../../../common/utils.ts";
 import { showNotification } from "../../util/showNotification.ts";
-import { TeamSummary, TopPlayers } from "./TeamPreview.tsx";
+import { TeamLogo, TeamSummary, TopPlayers } from "./TeamPreview.tsx";
 import { corruptedLeagueMessage, type ExhibitionLeague } from "./types.ts";
 import {
 	useSelectTeamState,
@@ -27,36 +28,32 @@ type ControlsProps = Pick<
 	leagues: ExhibitionLeague[];
 };
 
-const MAX_SEASON_SELECT_WIDTH = 75;
-
 const LeagueSelect = ({
 	league,
 	leagues,
 	disabled,
 	changeLeague,
 }: Pick<ControlsProps, "league" | "leagues" | "disabled" | "changeLeague">) => (
-	<div className="mb-2">
-		<select
-			className="form-select"
-			value={league?.lid}
-			disabled={disabled || !league}
-			onChange={async (event) => {
-				const loaded = await changeLeague(Number.parseInt(event.target.value));
-				if (!loaded) {
-					showNotification({
-						type: "error",
-						text: corruptedLeagueMessage,
-					});
-				}
-			}}
-		>
-			{leagues.map((league) => (
-				<option key={league.lid} value={league.lid}>
-					{league.name}
-				</option>
-			))}
-		</select>
-	</div>
+	<Select
+		aria-label={copy.exhibition.league}
+		value={league?.lid}
+		disabled={disabled || !league}
+		onChange={async (event) => {
+			const loaded = await changeLeague(Number.parseInt(event.target.value));
+			if (!loaded) {
+				showNotification({
+					type: "error",
+					text: corruptedLeagueMessage,
+				});
+			}
+		}}
+	>
+		{leagues.map((league) => (
+			<option key={league.lid} value={league.lid}>
+				{league.name}
+			</option>
+		))}
+	</Select>
 );
 
 const SeasonSelect = ({
@@ -65,16 +62,13 @@ const SeasonSelect = ({
 	disabled,
 	changeSeason,
 }: Pick<ControlsProps, "league" | "season" | "disabled" | "changeSeason">) => (
-	<select
-		className="form-select"
+	<Select
+		aria-label={copy.terms.season.label}
 		value={season}
 		onChange={async (event) => {
 			await changeSeason(Number.parseInt(event.target.value));
 		}}
 		disabled={disabled || !league}
-		style={{
-			maxWidth: MAX_SEASON_SELECT_WIDTH,
-		}}
 	>
 		{league
 			? range(league.seasonEnd, league.seasonStart - 1).map((i) => (
@@ -83,7 +77,7 @@ const SeasonSelect = ({
 					</option>
 				))
 			: null}
-	</select>
+	</Select>
 );
 
 const TeamSelect = ({
@@ -104,8 +98,8 @@ const TeamSelect = ({
 	| "healInjuries"
 	| "changeTeam"
 >) => (
-	<select
-		className="form-select"
+	<Select
+		aria-label={copy.terms.team.label}
 		value={teams.length === 0 ? "loading" : tid}
 		onChange={(event) => {
 			changeTeam(Number.parseInt(event.target.value));
@@ -121,42 +115,46 @@ const TeamSelect = ({
 		{teams.length === 0 ? (
 			<option value="loading">{copy.exhibition.loading}</option>
 		) : null}
-	</select>
+	</Select>
 );
 
 const TeamControls = (props: ControlsProps) => (
-	<form>
+	<Stack gap="sm">
 		<LeagueSelect {...props} />
-		<div className="input-group">
+		<Cluster>
 			<SeasonSelect {...props} />
 			<TeamSelect {...props} />
-			<button
-				className="btn btn-light-bordered"
-				type="button"
+			<Button
 				disabled={props.disabled || !props.league}
 				onClick={async () => {
 					await props.randomize();
 				}}
 			>
 				{copy.exhibition.random}
-			</button>
-		</div>
-	</form>
+			</Button>
+		</Cluster>
+	</Stack>
 );
 
 export const SelectTeam = ({
+	heading,
 	disabled,
 	healInjuries,
 	leagues,
 	...stateArgs
 }: SelectTeamArgs & {
+	heading: string;
 	disabled: boolean;
 	healInjuries: boolean;
 }) => {
 	const state = useSelectTeamState({ leagues, ...stateArgs });
 
 	return (
-		<>
+		<Panel
+			title={heading}
+			media={state.selected ? <TeamLogo t={state.selected} /> : undefined}
+			span={6}
+		>
 			<TeamControls
 				{...state}
 				disabled={disabled}
@@ -169,6 +167,6 @@ export const SelectTeam = ({
 				healInjuries={healInjuries}
 				season={state.season}
 			/>
-		</>
+		</Panel>
 	);
 };
