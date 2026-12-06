@@ -1,4 +1,3 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy } from "../../copy.ts";
 import { PlayerCell } from "../../components/Cells.tsx";
 import { fullName, navigateLeague } from "../../util/links.ts";
@@ -78,20 +77,6 @@ const labelOf = (view: RecordsView) =>
 
 // The players who won one award most often, so dynasties and one-off seasons are easy to tell apart
 const AwardsRecords = (view: RecordsView) => {
-	useTitleBar({
-		title: copy.awardsRecords.pageTitle,
-		dropdown: {
-			fields: [
-				{
-					key: "awardType",
-					options: view.awardTypeOptions,
-					value: view.awardType,
-				},
-			],
-			view: "awardsRecords",
-		},
-		hideBar: true,
-	});
 	const { userTid, teamInfoCache } = useLocal(["userTid", "teamInfoCache"]);
 	const userAbbrev = teamInfoCache[userTid]?.abbrev;
 	const { sort, rows } = useColumnSort(view.awardsRecords, columns, {

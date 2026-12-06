@@ -8,7 +8,6 @@ import {
 import type { View } from "@fne/contract";
 import { EmptyState, Grid, Page, Panel, Tabs } from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import { TeamSelect } from "../../components/TeamSelect.tsx";
 import { helpers } from "../../util/helpers.ts";
@@ -63,7 +62,6 @@ const tabsOf = (data: Data) =>
 
 const FootballAnalytics = (props: View<"footballAnalytics">) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
-	useTitleBar({ title: copy.footballAnalytics.title, hideBar: true });
 	const info = teamInfoCache[props.team.tid];
 	return (
 		<Page accent={teamAccentVars(props.team.colors ?? info?.colors ?? [])}>

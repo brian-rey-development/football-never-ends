@@ -44,7 +44,6 @@ import {
 	type TeamHistoryView,
 } from "./model.ts";
 import { WinChart } from "./WinChart.tsx";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 
 const PLAYER_PAGE = 50;
 const SEASON_PAGE = 25;
@@ -241,14 +240,6 @@ const FranchisePanel = ({
 
 // A franchise's whole story on one page: totals, every season, the players who made it and the numbers it retired
 const TeamHistory = (view: TeamHistoryView) => {
-	useTitleBar({
-		title: copy.teamHistory.pageTitle,
-		hideBar: true,
-		dropdown: {
-			fields: [{ key: "team", options: { type: "teams" }, value: view.tid }],
-			view: "teamHistory",
-		},
-	});
 	const { teamInfoCache, godMode, season, userTid } = useLocal([
 		"teamInfoCache",
 		"godMode",

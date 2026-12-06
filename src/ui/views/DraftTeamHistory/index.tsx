@@ -12,7 +12,6 @@ import {
 } from "@fne/ui";
 import { TeamSelect } from "../../components/TeamSelect.tsx";
 import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy, fill } from "../../copy.ts";
 import { navigateLeague } from "../../util/links.ts";
 import { useLocal } from "../../util/local.ts";
@@ -66,10 +65,6 @@ const DraftTeamHistory = ({
 		typeof team === "number" && info
 			? `${info.region} ${info.name}`
 			: copy.draftTeamHistory.yourTeams;
-	useTitleBar({
-		title: fill(copy.draftTeamHistory.pageTitle, { title }),
-		hideBar: true,
-	});
 	const players = football ?? [];
 	return (
 		<Page accent={teamAccentVars(info?.colors ?? [])}>

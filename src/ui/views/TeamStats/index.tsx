@@ -8,11 +8,12 @@ import {
 	Page,
 	Panel,
 	Segmented,
-	TREND_CLASS,
 	Tabs,
 	useColumnSort,
 	type Column,
 	type Sort,
+	type Trend,
+	Text,
 } from "@fne/ui";
 import {
 	StatCharts,
@@ -37,9 +38,9 @@ import {
 	type TeamRow,
 	type TeamStatsView,
 } from "./model.ts";
-import { dropdownOptions } from "../../hooks/useDropdownOptions.tsx";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { EMPTY } from "../../components/domain/empty.ts";
+
+const trendTone = (trend: Trend) => (trend === "neutral" ? undefined : trend);
 
 const SEASON_TYPES = [
 	{ id: "regularSeason" as const, label: copy.terms.regularSeason.label },
@@ -69,9 +70,9 @@ const statColumns = (view: TeamStatsView): Column<TeamRow>[] =>
 				return value === undefined ? (
 					""
 				) : (
-					<span className={TREND_CLASS[trendOfStat(view, t, stat)]}>
+					<Text tone={trendTone(trendOfStat(view, t, stat))}>
 						{helpers.roundStat(value, stat)}
-					</span>
+					</Text>
 				);
 			},
 			total: averageText(view, stat),
@@ -200,28 +201,6 @@ const StatsBody = ({ view }: { view: TeamStatsView }) => {
 
 // Every team side by side in one stat family, colored by league rank so strengths and holes stand out at a glance
 const TeamStats = (view: TeamStatsView) => {
-	useTitleBar({
-		title: copy.teamStats.title,
-		hideBar: true,
-		jumpTo: true,
-		jumpToSeason: view.season,
-		dropdown: {
-			fields: [
-				{ key: "season", options: { type: "seasons" }, value: view.season },
-				{
-					key: "teamOpponent",
-					options: dropdownOptions.teamOpponentAdvanced,
-					value: view.teamOpponent,
-				},
-				{
-					key: "playoffs",
-					options: dropdownOptions.playoffs,
-					value: view.playoffs,
-				},
-			],
-			view: "teamStats",
-		},
-	});
 	const category = categoryOf(view.teamOpponent);
 	const side = sideOf(view.teamOpponent);
 	return (

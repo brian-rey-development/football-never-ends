@@ -1,7 +1,3 @@
-import useTitleBar from "../../hooks/useTitleBar.tsx";
-import { dropdownOptions } from "../../hooks/useDropdownOptions.tsx";
-import { makeResponsiveDropdownOption } from "../../../common/makeResponsiveDropdownOption.tsx";
-import { getCol } from "../../util/getCols.ts";
 import { copy } from "../../copy.ts";
 import {
 	ButtonLink,
@@ -24,17 +20,6 @@ import {
 import { LeaderTrend } from "./LeaderTrend.tsx";
 import { LeaderCell, StatControls, statName } from "./shared.tsx";
 import { EMPTY } from "../../components/domain/empty.ts";
-
-export const formatStatsDropdown = (stats: string[]) =>
-	stats.map((stat) => {
-		const col = getCol(`stat:${stat}`);
-		return {
-			key: stat,
-			label: col.desc
-				? makeResponsiveDropdownOption(col.title, col.desc)
-				: col.title,
-		};
-	});
 
 export const seasonColumn = <
 	T extends { season: number; linkSeason: boolean },
@@ -87,30 +72,6 @@ const SeasonsTable = ({ view }: { view: YearsView }) => {
 
 // Who led the league in one stat, season by season, so eras can be compared at a glance
 const LeadersYears = (view: YearsView) => {
-	useTitleBar({
-		title: copy.leadersYears.pageTitle,
-		dropdown: {
-			fields: [
-				{
-					key: "stat",
-					options: formatStatsDropdown(view.stats),
-					value: view.stat,
-				},
-				{
-					key: "statType",
-					options: dropdownOptions.statTypesStrict,
-					value: view.statType,
-				},
-				{
-					key: "playoffs",
-					options: dropdownOptions.playoffsCombined,
-					value: view.playoffs,
-				},
-			],
-			view: "leadersYears",
-		},
-		hideBar: true,
-	});
 	return (
 		<Page>
 			<EntityHeader

@@ -32,8 +32,6 @@ import {
 	type RecordRow,
 	type RecordsView,
 } from "./model.ts";
-import { dropdownOptions } from "../../hooks/useDropdownOptions.tsx";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { EMPTY } from "../../components/domain/empty.ts";
 
 const FORMER = "former";
@@ -154,25 +152,6 @@ const columns = (
 
 // Every franchise's all-time ledger in one sortable table, with titles and playoff runs dated by the last one
 const TeamRecords = (view: RecordsView) => {
-	useTitleBar({
-		title: copy.teamRecords.title,
-		hideBar: true,
-		dropdown: {
-			fields: [
-				{
-					key: "byType",
-					options: dropdownOptions.teamRecordType,
-					value: view.byType,
-				},
-				{
-					key: "filter",
-					options: dropdownOptions.teamRecordsFilter,
-					value: view.filter,
-				},
-			],
-			view: "teamRecords",
-		},
-	});
 	const { userTid, teamInfoCache } = useLocal(["userTid", "teamInfoCache"]);
 	const [showFormer, setShowFormer] = useState(false);
 	const hasFormer = view.byType === "by_team" && view.teams.some(isFormer);

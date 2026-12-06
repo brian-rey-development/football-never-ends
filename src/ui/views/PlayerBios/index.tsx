@@ -19,7 +19,6 @@ import { RoleCell, UNKNOWN_POT_TITLE } from "../../components/ScoutedRange.tsx";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import { TeamSelect } from "../../components/TeamSelect.tsx";
 import { useLocal } from "../../util/local.ts";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { EMPTY } from "../../components/domain/empty.ts";
 import { money } from "../../components/domain/money.ts";
 
@@ -176,28 +175,6 @@ const INITIAL_SORT = { key: "name", dir: "asc" } as const;
 
 // Who every player is: where he is from, how he got here and what he is paid
 const PlayerBios = (view: BiosView) => {
-	useTitleBar({
-		title: copy.playerBios.pageTitle,
-		jumpTo: true,
-		jumpToSeason: view.season,
-		dropdown: {
-			fields: [
-				{
-					key: "team",
-					options: {
-						type: "teams",
-						all: true,
-						remainingPlayoffTeams: true,
-						watch: true,
-					},
-					value: view.team,
-				},
-				{ key: "season", options: { type: "seasons" }, value: view.season },
-			],
-			view: "playerBios",
-		},
-		hideBar: true,
-	});
 	const { challengeNoRatings, userTid } = useLocal([
 		"challengeNoRatings",
 		"userTid",
