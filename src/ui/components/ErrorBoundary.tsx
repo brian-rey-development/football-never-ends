@@ -1,16 +1,13 @@
 import * as React from "react";
 import { reportError } from "../util/reportError.ts";
-import useTitleBar from "../hooks/useTitleBar.tsx";
+import { PageHeader } from "@fne/ui";
 import { copy } from "../copy.ts";
 
 const FallbackGlobal = ({ error, info }: { error: Error; info?: unknown }) => {
 	console.log(error, info);
-	useTitleBar({
-		title: copy.errorBoundary.title,
-		hideNewWindow: true,
-	});
 	return (
 		<>
+			<PageHeader title={copy.errorBoundary.title} />
 			<p>{error.message}</p>
 			<pre>{error.stack}</pre>
 		</>

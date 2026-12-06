@@ -9,9 +9,10 @@ import { SideBar } from "./SideBar.tsx";
 import { TitleBar } from "./TitleBar.tsx";
 import { useViewData } from "../../util/viewManager.tsx";
 import { ErrorBoundary } from "../ErrorBoundary.tsx";
-import { HeaderBackContext } from "@fne/ui";
+import { HeaderBackContext, PageTitleContext } from "@fne/ui";
 import { PageLoading } from "@fne/ui";
 import { backLinkFor } from "./BackLink.tsx";
+import { usePageTitleReporter } from "./pageTitle.ts";
 
 const loadFramerMotionFeatures = () =>
 	import("../../util/framerMotionFeatures.ts").then((res) => res.default);
@@ -90,6 +91,8 @@ export const Controller = () => {
 		[idLoaded, inLeague, data],
 	);
 
+	const reportTitle = usePageTitleReporter();
+
 	// Scroll to top each time a load says it should, see ViewManager.processUpdate
 	useEffect(() => {
 		if (scrollToTopCount > 0) {
@@ -108,18 +111,20 @@ export const Controller = () => {
 						<div className="d-flex" style={minHeight100}>
 							<div className="w-100 d-flex flex-column" style={minWidth0}>
 								<main id="actual-actual-content" className="clearfix">
-									<ErrorBoundary key={idLoaded}>
-										{Component ? (
-											<HeaderBackContext.Provider value={back}>
-												<KeepPreviousRenderWhileUpdating updating={updating}>
-													<Component {...data} />
-												</KeepPreviousRenderWhileUpdating>
-											</HeaderBackContext.Provider>
-										) : (
-											<PageLoading />
-										)}
-										{inLeague ? <MultiTeamMenu /> : null}
-									</ErrorBoundary>
+									<PageTitleContext value={reportTitle}>
+										<ErrorBoundary key={idLoaded}>
+											{Component ? (
+												<HeaderBackContext.Provider value={back}>
+													<KeepPreviousRenderWhileUpdating updating={updating}>
+														<Component {...data} />
+													</KeepPreviousRenderWhileUpdating>
+												</HeaderBackContext.Provider>
+											) : (
+												<PageLoading />
+											)}
+											{inLeague ? <MultiTeamMenu /> : null}
+										</ErrorBoundary>
+									</PageTitleContext>
 								</main>
 							</div>
 						</div>

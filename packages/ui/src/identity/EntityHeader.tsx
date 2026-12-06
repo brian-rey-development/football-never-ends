@@ -2,7 +2,7 @@ import clsx from "clsx";
 import type { ReactNode } from "react";
 import { bandVars } from "../charts/accent.ts";
 import { Surface, useSurfaceGuard } from "../layout/Layout.tsx";
-import { HeaderBack } from "../layout/PageHeader.tsx";
+import { HeaderBack, usePageTitle } from "../layout/PageHeader.tsx";
 import { Pairs, type PairRows } from "../text/Pairs.tsx";
 import { TeamMark, type MarkTeam } from "./TeamMark.tsx";
 
@@ -96,6 +96,7 @@ export const EntityHeader = ({
 	...identity
 }: EntityProps) => {
 	useSurfaceGuard("EntityHeader");
+	usePageTitle(identity.title);
 	const top = <EntityIdentity {...identity} mark={brand?.mark} />;
 	return (
 		<>

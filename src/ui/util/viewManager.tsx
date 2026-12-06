@@ -1,11 +1,9 @@
 import type { ComponentType } from "react";
-import { GAME_NAME } from "../../common/constants.ts";
-import { EmptyState, EntityHeader, Page, Panel } from "@fne/ui";
+import { EmptyState, Page, PageHeader, Panel } from "@fne/ui";
 import type {
 	UpdateEvent,
 	UpdateEvents,
 } from "../../common/types/updateEvents.ts";
-import useTitleBar from "../hooks/useTitleBar.tsx";
 import { type Context, router } from "../router/index.ts";
 import { local, localActions } from "./local.ts";
 import { realtimeUpdate } from "./realtimeUpdate.ts";
@@ -79,19 +77,25 @@ export const useViewData = create<
 const actions = useViewData.getState().actions;
 
 // Shown in place of a view whose data has an errorMessage, so it gets the view props
-const ErrorMessage = ({ errorMessage }: Record<string, unknown>) => {
-	useTitleBar({
-		title: copy.viewManager.errorTitle,
-		hideBar: true,
-	});
-	return (
-		<Page>
-			<EntityHeader context={GAME_NAME} title={copy.viewManager.notAvailable} />
-			<Panel>
-				<EmptyState>{String(errorMessage)}</EmptyState>
-			</Panel>
-		</Page>
-	);
+const ErrorMessage = ({ errorMessage }: Record<string, unknown>) => (
+	<Page>
+		<PageHeader title={copy.viewManager.notAvailable} />
+		<Panel>
+			<EmptyState>{String(errorMessage)}</EmptyState>
+		</Panel>
+	</Page>
+);
+
+// The old title bar keeps what the last screen that used it set, so a new screen starts with it empty and a migrated screen never shows a stale bar
+const CLEAR_TITLE_BAR = {
+	title: undefined,
+	customMenu: undefined,
+	hideNewWindow: false,
+	jumpTo: false,
+	jumpToSeason: undefined,
+	dropdown: undefined,
+	moreInfoSeason: undefined,
+	moreInfoTid: undefined,
 };
 
 // There are two ways a page gets loaded:
@@ -413,6 +417,9 @@ class ViewManager {
 			return;
 		}
 
+		if (this.idLoaded !== id) {
+			localActions.update(CLEAR_TITLE_BAR);
+		}
 		actions.reset(vars);
 		this.idLoaded = id;
 		this.viewData = vars.data;

@@ -176,7 +176,12 @@ const setupRoutes = async () => {
 						)}
 					</>
 				);
-				const errorPage = genStaticPage("error", "Error", ErrorPage, false);
+				const errorPage = genStaticPage(
+					"error",
+					copy.errorBoundary.title,
+					ErrorPage,
+					false,
+				);
 				errorPage(context);
 			}
 		},

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import useTitleBar from "../hooks/useTitleBar.tsx";
+import { Page, PageHeader, Panel } from "@fne/ui";
 import { initView } from "./initView.ts";
 
 export const genStaticPage = (
@@ -11,11 +11,11 @@ export const genStaticPage = (
 	return initView({
 		id: name,
 		inLeague,
-		Component: () => {
-			useTitleBar({
-				title,
-			});
-			return content;
-		},
+		Component: () => (
+			<Page>
+				<PageHeader title={title} />
+				<Panel>{content}</Panel>
+			</Page>
+		),
 	});
 };

@@ -16,6 +16,8 @@ import {
 	StateMark,
 	Menu,
 	EntityHeader,
+	PageHeader,
+	PageTitleContext,
 	Panel,
 	RangeBar,
 	Scoreboard,
@@ -866,5 +868,48 @@ describe("Scoreboard hero", () => {
 			name.getAttribute("title"),
 		);
 		assert.deepEqual(titles, ["City Hawks", "City Bears"]);
+	});
+});
+
+describe("Page title", () => {
+	const Counter = ({ report }: { report: (title: string) => void }) => {
+		const [clicks, setClicks] = useState(0);
+		return (
+			<PageTitleContext value={report}>
+				<PageHeader
+					title="Free agents"
+					actions={
+						<button type="button" onClick={() => setClicks(clicks + 1)}>
+							{clicks}
+						</button>
+					}
+				/>
+			</PageTitleContext>
+		);
+	};
+
+	test("a PageHeader reports its title after every render, so the app can key it by history entry", async () => {
+		const report = vi.fn();
+		const el = await render(<Counter report={report} />);
+		await act(() => el.querySelector("button")?.click());
+		assert.deepStrictEqual(report.mock.calls, [
+			["Free agents"],
+			["Free agents"],
+		]);
+	});
+
+	test("an EntityHeader reports its title too", async () => {
+		const report = vi.fn();
+		await render(
+			<PageTitleContext value={report}>
+				<EntityHeader title="Marcus Hale" />
+			</PageTitleContext>,
+		);
+		assert.deepStrictEqual(report.mock.calls, [["Marcus Hale"]]);
+	});
+
+	test("a header outside the app reports nothing and still renders", async () => {
+		const el = await render(<PageHeader title="Free agents" />);
+		assert.strictEqual(el.querySelector("h1")?.textContent, "Free agents");
 	});
 });
