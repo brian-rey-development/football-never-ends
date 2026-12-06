@@ -29,6 +29,7 @@ export * from "./controls/FilterBar.tsx";
 // form
 export * from "./form/Form.tsx";
 export * from "./form/Settings.tsx";
+export * from "./form/Grow.tsx";
 // data
 export * from "./data/sorting.ts";
 export * from "./data/BarList.tsx";

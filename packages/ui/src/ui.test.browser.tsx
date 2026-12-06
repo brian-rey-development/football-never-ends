@@ -8,6 +8,7 @@ import {
 	Checkbox,
 	FormField,
 	FormGrid,
+	Grow,
 	InputGroup,
 	Addon,
 	Popover,
@@ -1066,5 +1067,16 @@ describe("popover", () => {
 			document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
 		});
 		assert.isNull(document.querySelector(".ds-popover"));
+	});
+});
+
+describe("grow", () => {
+	test("wraps its content in a block that takes the room beside its neighbours", async () => {
+		const el = await render(
+			<Grow>
+				<span>Team menu</span>
+			</Grow>,
+		);
+		assert.strictEqual(el.querySelector(".ds-grow")?.textContent, "Team menu");
 	});
 });
