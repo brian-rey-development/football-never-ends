@@ -210,6 +210,23 @@ test("a quarterback on the top ranked team beats an equal one on a losing team f
 	assert.strictEqual(poy!.pid, strong.pid);
 });
 
+test("a linebacker far above his position never takes Player of the Year from a skill player", () => {
+	const { people, totals } = fullRoster([0, 1, 2, 3]);
+	const star = people.find((p) => p.pos === "LB" && p.ctid === 0)!;
+	totals.set(star.pid, {
+		gs: 12,
+		defTckSolo: 150,
+		defTckAst: 60,
+		defSk: 14,
+		defInt: 5,
+		defPssDef: 12,
+	});
+	const awards = awardsOf(people, totals);
+	assert.include(POY_POSITIONS, awards[0]!.pos);
+	const linebacker = awards.find((a) => a.type === "Best Linebacker");
+	assert.strictEqual(linebacker!.pid, star.pid);
+});
+
 test("the All-America team fields the starter shape with no player twice", () => {
 	const { people, totals } = fullRoster([0, 1, 2, 3]);
 	const national = awardsOf(people, totals).filter(
