@@ -51,7 +51,7 @@ export const TeamSectionActions = (props: TeamProps) => (
 	<Cluster gap="sm">
 		<Button
 			variant="quiet"
-			disabled={props.disabled}
+			busy={props.disabled}
 			onClick={() =>
 				props.dispatch({
 					type: "setTid",
@@ -63,7 +63,7 @@ export const TeamSectionActions = (props: TeamProps) => (
 		</Button>
 		{props.canEditTeams ? (
 			<Button
-				disabled={props.disabled}
+				busy={props.disabled}
 				onClick={() => props.setCurrentScreen("teams")}
 			>
 				{copy.newLeague.editTeams}

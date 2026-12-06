@@ -1,0 +1,74 @@
+// Side sheet: quick inspection docked to the right edge at the viewport's height, over the page with no backdrop, so the list behind stays in sight
+.ds-sidesheet {
+	position: fixed;
+	z-index: 1040;
+	inset: 0 0 0 auto;
+	display: flex;
+	flex-direction: column;
+	width: min(var(--sheet-width), 100vw);
+	height: 100dvh;
+	border-left: var(--stroke-hairline) solid var(--line);
+	background: var(--surface);
+	color: var(--ink);
+	box-shadow: var(--shadow-menu);
+	font-family: var(--font-sans);
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	animation: ds-sidesheet-in 160ms ease-out;
+}
+.ds-sidesheet:focus {
+	outline: none;
+}
+@keyframes ds-sidesheet-in {
+	from {
+		transform: translateX(var(--space-5));
+		opacity: 0;
+	}
+}
+.ds-sidesheet-bar {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: var(--tab-height);
+	padding: var(--space-2) var(--space-3) var(--space-2) var(--panel-pad);
+	background: var(--surface);
+}
+.ds-sidesheet-title {
+	margin: 0 auto 0 0;
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	font-weight: 600;
+	color: var(--ink-3);
+}
+.ds-sidesheet-bar > .ds-sidesheet-close:first-child {
+	margin-left: auto;
+}
+.ds-sidesheet-close {
+	display: inline-flex;
+	padding: var(--space-1);
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: var(--ink-3);
+	cursor: pointer;
+}
+.ds-sidesheet-close:hover {
+	color: var(--accent);
+}
+.ds-sidesheet-close:focus-visible {
+	outline: var(--stroke-mark) solid var(--focus);
+	outline-offset: 1px;
+}
+.ds-sidesheet-body {
+	padding: 0 var(--panel-pad) var(--panel-pad);
+}
+@media (prefers-reduced-motion: reduce) {
+	.ds-sidesheet {
+		animation: none;
+	}
+}

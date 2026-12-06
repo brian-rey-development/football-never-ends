@@ -208,7 +208,11 @@ const AddRangeForm = ({
 					value={max}
 					onChange={(event) => setMax(event.target.value)}
 				/>
-				<Button type="submit" disabled={!valid}>
+				<Button
+					type="submit"
+					disabled={!valid}
+					reason={copy.settings.unavailable.invalidRange}
+				>
 					{C.add}
 				</Button>
 			</Cluster>
@@ -502,11 +506,11 @@ export const JerseyNumbersEditor = ({
 		setShow(true);
 	};
 
-	const title = disabled ? godModeRequiredMessage(godModeRequired) : undefined;
+	const reason = godModeRequiredMessage(godModeRequired);
 
 	return (
 		<>
-			<Button disabled={disabled} title={title} onClick={handleShow}>
+			<Button disabled={disabled} reason={reason} onClick={handleShow}>
 				{C.customize}
 			</Button>
 

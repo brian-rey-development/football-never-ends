@@ -242,7 +242,7 @@ const ScheduledEventEditor = ({
 				needsConfirmation ? (
 					<>
 						<Button
-							disabled={saving}
+							busy={saving}
 							onClick={() => {
 								setNeedsConfirmation(undefined);
 							}}
@@ -251,7 +251,7 @@ const ScheduledEventEditor = ({
 						</Button>
 						<Button
 							variant="danger"
-							disabled={saving}
+							busy={saving}
 							onClick={async () => {
 								await save(needsConfirmation.event, true);
 							}}

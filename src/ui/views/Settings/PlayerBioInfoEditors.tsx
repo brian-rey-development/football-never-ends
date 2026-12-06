@@ -423,7 +423,7 @@ export const NamesEditor = ({
 				onCancel={handleCancel}
 				onSave={handleSave}
 				saveLabel={T.saveNames}
-				disabled={rowsEdited[firstOrLast].length === 0}
+				empty={rowsEdited[firstOrLast].length === 0}
 			/>
 		</>
 	);

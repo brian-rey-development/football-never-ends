@@ -163,9 +163,9 @@ export const SearchForm = ({
 					<Button
 						type="submit"
 						variant="primary"
-						disabled={
-							fetchingPlayers || inputs.filters.some((f) => f.errorMessage)
-						}
+						busy={fetchingPlayers}
+						disabled={inputs.filters.some((f) => f.errorMessage)}
+						reason={copy.advancedPlayerSearch.unavailable.filterErrors}
 					>
 						{fetchingPlayers
 							? copy.advancedPlayerSearch.loading

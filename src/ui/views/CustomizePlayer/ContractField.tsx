@@ -103,6 +103,7 @@ const SeasonRow = ({
 						}));
 					}}
 					disabled={!godMode}
+					reason={copy.terms.unavailable.godMode}
 					title={copy.customizePlayer.removeLast}
 				>
 					{copy.customizePlayer.remove}
@@ -129,6 +130,7 @@ const VariableAmounts = (props: ContractProps) => (
 					}));
 				}}
 				disabled={!props.godMode}
+				reason={copy.terms.unavailable.godMode}
 			>
 				{copy.customizePlayer.addSeason}
 			</Button>

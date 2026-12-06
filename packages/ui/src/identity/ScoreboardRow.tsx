@@ -41,6 +41,7 @@ const Arrows = ({ strip }: { strip: ReturnType<typeof useStrip> }) =>
 				variant="quiet"
 				aria-label={uiStrings().scoreStrip.back}
 				disabled={strip.ends.start}
+				reason={uiStrings().scoreStrip.atStart}
 				onClick={() => strip.move(-1)}
 			>
 				<Icon name="chevronLeft" />
@@ -49,6 +50,7 @@ const Arrows = ({ strip }: { strip: ReturnType<typeof useStrip> }) =>
 				variant="quiet"
 				aria-label={uiStrings().scoreStrip.forward}
 				disabled={strip.ends.end}
+				reason={uiStrings().scoreStrip.atEnd}
 				onClick={() => strip.move(1)}
 			>
 				<Icon name="chevronRight" />

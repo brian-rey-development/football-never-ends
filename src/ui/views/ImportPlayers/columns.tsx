@@ -158,7 +158,7 @@ export const importColumns = (context: Context): Column<Listed>[] => [
 		label: <VisuallyHidden>{copy.importPlayers.clone}</VisuallyHidden>,
 		cell: ({ row }) => (
 			<Button
-				disabled={context.state.busy}
+				busy={context.state.busy}
 				onClick={() => context.state.clone(row.id)}
 			>
 				{copy.importPlayers.clone}

@@ -18,7 +18,7 @@ const CountryField = ({ p, godMode, handleChange, updateP }: SectionProps) => (
 				onChange={bindValue(handleChange, "born", "loc")}
 			/>
 			<RandomButton
-				disabled={!godMode}
+				needsGodMode={!godMode}
 				onRandom={async () => {
 					const country = await toWorker("main", "getRandomCountry", undefined);
 					updateP((prev) => ({

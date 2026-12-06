@@ -60,7 +60,9 @@ const ManageConfs = (props: View<"manageConfs">) => {
 				<Button
 					variant="primary"
 					onClick={state.save}
-					disabled={state.saving || confs.length === 0 || divs.length === 0}
+					busy={state.saving}
+					disabled={confs.length === 0 || divs.length === 0}
+					reason={copy.manageConfs.unavailable.empty}
 				>
 					{copy.manageConfs.save}
 				</Button>

@@ -119,13 +119,13 @@ type UpcomingCtx = {
 const PlayButtons = ({ game, busy }: { game: UpcomingGame; busy: boolean }) => (
 	<Cluster>
 		<Button
-			disabled={busy}
+			busy={busy}
 			onClick={() => void toWorker("actions", "liveGame", game.gid)}
 		>
 			{copy.dailySchedule.watch}
 		</Button>
 		<Button
-			disabled={busy}
+			busy={busy}
 			onClick={() => void toWorker("actions", "simGame", game.gid)}
 		>
 			{copy.dailySchedule.sim}
@@ -252,6 +252,7 @@ const WeekPicker = ({ view }: { view: DayView }) => {
 		<Cluster>
 			<Button
 				disabled={prev === undefined}
+				reason={copy.dailySchedule.unavailable.firstWeek}
 				onClick={() => goTo(view.season, prev, view.cid)}
 			>
 				{copy.dailySchedule.previous}
@@ -269,6 +270,7 @@ const WeekPicker = ({ view }: { view: DayView }) => {
 			</Select>
 			<Button
 				disabled={next === undefined}
+				reason={copy.dailySchedule.unavailable.lastWeek}
 				onClick={() => goTo(view.season, next, view.cid)}
 			>
 				{copy.dailySchedule.next}
@@ -335,7 +337,7 @@ const UpcomingPanel = ({ view }: { view: DayView }) => {
 			actions={
 				view.isToday || !first ? null : (
 					<Button
-						disabled={gameSimInProgress}
+						busy={gameSimInProgress}
 						onClick={() => void toWorker("actions", "simToGame", first.gid)}
 					>
 						{copy.dailySchedule.simToWeek}

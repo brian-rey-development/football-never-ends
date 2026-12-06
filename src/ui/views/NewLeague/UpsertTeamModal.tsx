@@ -437,7 +437,9 @@ const SelectTeam = ({
 							)}
 						</Select>
 						<Button
-							disabled={actualDisabled}
+							busy={disabled}
+							disabled={addEditTeamInfo.addType !== "random" && !league}
+							reason={copy.upsertTeam.unavailable.noLeague}
 							onClick={async () => {
 								if (addEditTeamInfo.addType !== "random" && league) {
 									const randomSeason = randInt(
@@ -633,7 +635,12 @@ const UpsertTeamModal = ({
 			footer={
 				<>
 					<Button onClick={onCancel}>{copy.buttons.cancel}</Button>
-					<Button variant="primary" onClick={save} disabled={!controlledTeam}>
+					<Button
+						variant="primary"
+						onClick={save}
+						disabled={!controlledTeam}
+						reason={copy.terms.unavailable.pickTeam}
+					>
 						{addEditTeamInfo.type === "edit"
 							? copy.manageConfs.saveTeam
 							: copy.customizeTeams.addTeam}

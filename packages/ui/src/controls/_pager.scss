@@ -1,0 +1,26 @@
+.ds-pager {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	min-height: var(--row);
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+}
+.ds-pager-steps {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+}
+.ds-pager-steps .ds-btn {
+	width: var(--row-dense);
+	height: var(--row-dense);
+	padding: 0;
+	justify-content: center;
+}
+.ds-pager-page {
+	min-width: 6ch;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink-2);
+}

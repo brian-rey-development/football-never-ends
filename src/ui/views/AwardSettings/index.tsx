@@ -34,7 +34,7 @@ const ImportButton = ({ state }: StateProps) => {
 	return (
 		<>
 			<Button
-				disabled={state.status !== "idle"}
+				busy={state.status !== "idle"}
 				onClick={() => input.current?.click()}
 			>
 				{copy.awardSettings.importSettings}
@@ -60,16 +60,16 @@ const HeaderActions = ({ state }: StateProps) => {
 	const idle = state.status === "idle";
 	return (
 		<Cluster>
-			<Button disabled={!idle} onClick={state.add}>
+			<Button busy={!idle} onClick={state.add}>
 				{copy.awardSettings.addAward}
 			</Button>
-			<Button disabled={!idle} onClick={() => void state.reset()}>
+			<Button busy={!idle} onClick={() => void state.reset()}>
 				{copy.awardSettings.resetToDefault}
 			</Button>
-			<Button disabled={!idle} onClick={state.clear}>
+			<Button busy={!idle} onClick={state.clear}>
 				{copy.awardSettings.clearSettings}
 			</Button>
-			<Button disabled={!idle} onClick={state.exportAwards}>
+			<Button busy={!idle} onClick={state.exportAwards}>
 				{copy.awardSettings.exportSettings}
 			</Button>
 			<ImportButton state={state} />
@@ -77,7 +77,7 @@ const HeaderActions = ({ state }: StateProps) => {
 				variant="primary"
 				type="submit"
 				form={state.formId}
-				disabled={state.status === "loading" || state.status === "saving"}
+				busy={state.status === "loading" || state.status === "saving"}
 			>
 				{state.status === "saving"
 					? copy.awardSettings.saving

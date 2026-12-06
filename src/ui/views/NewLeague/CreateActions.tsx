@@ -18,12 +18,12 @@ export const CreateButtons = ({
 }) => (
 	<Cluster gap="sm">
 		<Button
-			disabled={creating || disabled}
+			busy={creating || disabled}
 			onClick={() => setCurrentScreen("settings")}
 		>
 			{copy.newLeague.editSettings}
 		</Button>
-		<Button variant="primary" type="submit" disabled={creating || disabled}>
+		<Button variant="primary" type="submit" busy={creating || disabled}>
 			{creating ? copy.newLeague.creating : createLeagueText}
 		</Button>
 	</Cluster>
@@ -58,7 +58,7 @@ export const CustomizedSettingsLink = ({
 				))}
 				<Cluster>
 					<Button
-						disabled={creating}
+						busy={creating}
 						onClick={() => dispatch({ type: "resetCustomizedSettings" })}
 					>
 						{copy.newLeague.resetAll}

@@ -283,7 +283,7 @@ const Controls = () => {
 				<Button>{TEXT.controls.requestReport}</Button>
 				<Button variant="quiet">{TEXT.controls.compare}</Button>
 				<IconButton icon="star" label={TEXT.controls.watch} />
-				<Button disabled title={TEXT.controls.tradeDeadlinePassed}>
+				<Button disabled reason={TEXT.controls.tradeDeadlinePassed}>
 					{TEXT.controls.tradeFor}
 				</Button>
 			</Cluster>

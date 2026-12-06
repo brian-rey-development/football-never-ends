@@ -100,75 +100,7 @@
 	color: var(--accent);
 }
 // A page behind a modal does not scroll, and the gutter stays so the page does not shift when the scrollbar goes
-html:has(.ds-dialog[open], .ds-sidesheet[open]) {
+html:has(.ds-dialog[open]) {
 	overflow: hidden;
 	scrollbar-gutter: stable;
-}
-// Side sheet: a full-height dialog docked to the right edge
-.ds-sidesheet {
-	position: fixed;
-	inset: 0 0 0 auto;
-	width: min(440px, 100vw);
-	max-width: 100vw;
-	height: 100dvh;
-	max-height: 100dvh;
-	margin: 0;
-	padding: 0;
-	border: 0;
-	border-left: var(--stroke-hairline) solid var(--line);
-	background: var(--surface);
-	color: var(--ink);
-	box-shadow: var(--shadow-dialog);
-	font-family: var(--font-sans);
-	font-size: var(--text-md);
-	line-height: var(--leading-md);
-	overflow-y: auto;
-	overscroll-behavior: contain;
-}
-.ds-sidesheet[open] {
-	animation: ds-sidesheet-in 180ms ease-out;
-}
-.ds-sidesheet::backdrop {
-	background: rgb(18 22 28 / 24%);
-}
-@keyframes ds-sidesheet-in {
-	from {
-		transform: translateX(24px);
-		opacity: 0;
-	}
-}
-.ds-sidesheet-bar {
-	position: sticky;
-	top: 0;
-	z-index: 1;
-	display: flex;
-	justify-content: flex-end;
-	align-items: center;
-	gap: var(--space-1);
-	padding: var(--space-3) var(--space-3) 0;
-	background: var(--surface);
-}
-.ds-sidesheet-close {
-	display: inline-flex;
-	padding: var(--space-1);
-	border: 0;
-	border-radius: var(--radius-sm);
-	background: transparent;
-	color: var(--ink-3);
-	cursor: pointer;
-}
-.ds-sidesheet-close:hover {
-	color: var(--accent);
-}
-.ds-sidesheet-close:focus-visible {
-	outline: var(--stroke-mark) solid var(--focus);
-	outline-offset: 1px;
-}
-.ds-sidesheet-body {
-	padding: 0 var(--panel-pad) var(--panel-pad);
-}
-@media (prefers-reduced-motion: reduce) {
-	.ds-sidesheet[open] {
-		animation: none;
-	}
 }

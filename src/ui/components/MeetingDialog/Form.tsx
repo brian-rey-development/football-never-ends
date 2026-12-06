@@ -301,6 +301,11 @@ export const TopicStep = (props: StepProps & { onContinue: () => void }) => {
 				<Button
 					variant="primary"
 					disabled={!option?.available}
+					reason={
+						option
+							? copy.meetings.unavailable.topicClosed
+							: copy.meetings.unavailable.noTopic
+					}
 					onClick={props.onContinue}
 				>
 					{copy.meetings.continue}
@@ -315,7 +320,9 @@ const ConfigureFooter = (props: FormProps) => (
 		<Button onClick={props.onBack}>{copy.meetings.back}</Button>
 		<Button
 			variant="primary"
-			disabled={props.busy || !ready(optionOf(props), props.draft)}
+			busy={props.busy}
+			disabled={!ready(optionOf(props), props.draft)}
+			reason={copy.meetings.unavailable.incomplete}
 			onClick={props.onHold}
 		>
 			{copy.meetings.hold}

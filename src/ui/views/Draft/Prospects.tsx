@@ -98,7 +98,7 @@ const draftColumn = (ctx: PickContext): ProspectColumn => ({
 	key: "draft",
 	label: <VisuallyHidden>{copy.draft.prospects.draft}</VisuallyHidden>,
 	cell: (p) => (
-		<Button disabled={ctx.busy} onClick={() => ctx.pick(p.pid, false)}>
+		<Button busy={ctx.busy} onClick={() => ctx.pick(p.pid, false)}>
 			{copy.draft.prospects.draft}
 		</Button>
 	),

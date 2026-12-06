@@ -72,7 +72,7 @@ export const GameAttributesPicker = (state: ExhibitionState) => {
 					<SettingsOptions {...state} />
 				</Select>
 				<Button
-					disabled={simmingGame || loadingTeams}
+					busy={simmingGame || loadingTeams}
 					onClick={() => {
 						const custom = state.currentGameAttributes();
 						state.setGameAttributesInfo({

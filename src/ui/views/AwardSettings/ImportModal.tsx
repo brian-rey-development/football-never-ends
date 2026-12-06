@@ -80,12 +80,14 @@ export const ImportModal = ({ awards, onCancel, onImport, show }: Props) => {
 			title={copy.awardSettings.importModal.title}
 			footer={
 				<>
-					<Button disabled={processing} onClick={onCancel}>
+					<Button busy={processing} onClick={onCancel}>
 						{copy.buttons.cancel}
 					</Button>
 					<Button
 						variant="primary"
-						disabled={numSelected === 0 || processing}
+						busy={processing}
+						disabled={numSelected === 0}
+						reason={copy.awardSettings.unavailable.noneSelected}
 						onClick={() => void submit()}
 					>
 						{copy.awardSettings.importModal.import}

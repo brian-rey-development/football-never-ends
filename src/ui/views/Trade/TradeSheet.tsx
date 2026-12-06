@@ -21,6 +21,7 @@ import {
 import { RoleCell, UNKNOWN_POT_TITLE } from "../../components/ScoutedRange.tsx";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
+import { whenBlocked } from "../../util/whenBlocked.ts";
 import { compareItem } from "../FreeAgents/actions.ts";
 import type { Toggle } from "./Assets.tsx";
 import { money } from "../../components/domain/money.ts";
@@ -159,8 +160,7 @@ const BarActions = ({
 	<>
 		<Button
 			variant={p.included ? "secondary" : "primary"}
-			disabled={p.untradable !== undefined}
-			title={p.untradable}
+			{...whenBlocked(p.untradable)}
 			onClick={() => toggle("pids", p.pid)}
 		>
 			<Icon name={p.included ? "close" : "plus"} />

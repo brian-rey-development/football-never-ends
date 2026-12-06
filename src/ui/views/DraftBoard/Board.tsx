@@ -111,6 +111,7 @@ export const Board = (props: Props) => {
 				<Button
 					variant="quiet"
 					disabled={state.tiers.length >= TIERS_MAX}
+					reason={copy.draftBoard.unavailable.maxTiers}
 					onClick={() => void edit(addTier)}
 				>
 					<Icon name="plus" />

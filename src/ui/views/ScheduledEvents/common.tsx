@@ -118,7 +118,7 @@ export const ReloadSettingsBefore = ({
 	return (
 		<Cluster>
 			<Notice tone="warning">{text}</Notice>
-			<Button disabled={saving} onClick={onReload}>
+			<Button busy={saving} onClick={onReload}>
 				{copy.scheduledEvents.startOver}
 			</Button>
 		</Cluster>
@@ -140,10 +140,16 @@ export const FormButtons = ({
 		<Cluster spread>
 			<Cluster>{children}</Cluster>
 			<Cluster>
-				<Button disabled={saving} onClick={onCancel}>
+				<Button busy={saving} onClick={onCancel}>
 					{copy.buttons.cancel}
 				</Button>
-				<Button type="submit" variant="primary" disabled={disabled || saving}>
+				<Button
+					type="submit"
+					variant="primary"
+					busy={saving}
+					disabled={disabled ?? false}
+					reason={copy.scheduledEvents.unavailable.incomplete}
+				>
 					{copy.buttons.save}
 				</Button>
 			</Cluster>

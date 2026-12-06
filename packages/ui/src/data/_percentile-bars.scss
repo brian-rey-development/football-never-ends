@@ -1,20 +1,20 @@
 // Percentile rankings. Seven steps from red for poor through grey to green for great, the colors a reader already takes for bad and good. The circle text keeps a 4.5:1 contrast on every step, so the pale steps carry dark text
 
 :root {
-	--pctl-1: #{pick(#b42318, #f07a6e)};
-	--pctl-2: #{pick(#ee9b8e, #e8998f)};
-	--pctl-3: #{pick(#98a1ad, #7f8893)};
-	--pctl-4: #{pick(#9ed4ab, #8fd3a2)};
-	--pctl-5: #{pick(#4caf6a, #6cc488)};
-	--pctl-6: #{pick(#277a44, #55b877)};
-	--pctl-7: #{pick(#1b5e34, #4aa86b)};
-	--pctl-ink-1: #{pick(#ffffff, #111418)};
-	--pctl-ink-2: #{pick(#12161c, #111418)};
-	--pctl-ink-3: #{pick(#12161c, #111418)};
-	--pctl-ink-4: #{pick(#12161c, #111418)};
-	--pctl-ink-5: #{pick(#12161c, #111418)};
-	--pctl-ink-6: #{pick(#ffffff, #111418)};
-	--pctl-ink-7: #{pick(#ffffff, #111418)};
+	--pctl-1: var(--data-1);
+	--pctl-2: var(--data-2);
+	--pctl-3: var(--data-3);
+	--pctl-4: var(--data-4);
+	--pctl-5: var(--data-5);
+	--pctl-6: var(--data-6);
+	--pctl-7: var(--data-7);
+	--pctl-ink-1: var(--data-on-1);
+	--pctl-ink-2: var(--data-on-2);
+	--pctl-ink-3: var(--data-on-3);
+	--pctl-ink-4: var(--data-on-4);
+	--pctl-ink-5: var(--data-on-5);
+	--pctl-ink-6: var(--data-on-6);
+	--pctl-ink-7: var(--data-on-7);
 	--pctl-dot: 28px;
 	--pctl-rail: 6px;
 }

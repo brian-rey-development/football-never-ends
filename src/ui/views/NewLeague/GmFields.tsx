@@ -90,7 +90,6 @@ const Names = (props: Props) => (
 			icon="cycle"
 			variant="quiet"
 			label={copy.userGm.randomName}
-			disabled={props.disabled}
 			onClick={() => {
 				props.onChange({ typed: false });
 				void drawName(props.gm.gmGender, props.onChange);
@@ -127,7 +126,6 @@ const Face = (props: Props) => (
 			icon="cycle"
 			variant="quiet"
 			label={copy.userGm.newFace}
-			disabled={props.disabled}
 			onClick={() => props.onChange({ gmFaceSeed: newFaceSeed() })}
 		/>
 	</Cluster>

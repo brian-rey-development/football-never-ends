@@ -19,7 +19,7 @@ const ExportStats = ({ seasons }: View<"exportStats">) => {
 	const submit = (
 		<Button
 			variant="primary"
-			disabled={state.exporting}
+			busy={state.exporting}
 			onClick={() => void state.submit()}
 		>
 			{state.exporting ? copy.exportStats.exporting : copy.exportStats.submit}

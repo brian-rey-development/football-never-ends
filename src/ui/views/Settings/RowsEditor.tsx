@@ -481,11 +481,11 @@ const RowsEditor = <Type extends RowType>({
 		);
 	};
 
-	const title = disabled ? godModeRequiredMessage(godModeRequired) : undefined;
+	const reason = godModeRequiredMessage(godModeRequired);
 
 	return (
 		<>
-			<Button disabled={disabled} title={title} onClick={handleShow}>
+			<Button disabled={disabled} reason={reason} onClick={handleShow}>
 				{C.customize}
 			</Button>
 
@@ -501,6 +501,7 @@ const RowsEditor = <Type extends RowType>({
 							variant="primary"
 							onClick={handleSave}
 							disabled={rows.length === 0}
+							reason={copy.settings.unavailable.noRows}
 						>
 							{copy.buttons.save}
 						</Button>

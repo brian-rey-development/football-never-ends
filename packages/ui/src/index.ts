@@ -1,13 +1,17 @@
 // host
 export * from "./host.ts";
 // layout
+export * from "./layout/Archetypes.tsx";
 export * from "./layout/Dialog.tsx";
+export * from "./layout/SideSheet.tsx";
 export { useOverlayRoot } from "./layout/overlayRoot.ts";
 export * from "./layout/Layout.tsx";
 export * from "./layout/PageLoading.tsx";
 export * from "./layout/Panel.tsx";
 export * from "./layout/PageHeader.tsx";
 export * from "./layout/usePageBackground.ts";
+// state
+export * from "./state/viewState.ts";
 // text
 export * from "./text/format.ts";
 export * from "./text/glyphs.ts";
@@ -18,9 +22,11 @@ export * from "./text/Text.tsx";
 export * from "./text/Tip.tsx";
 export * from "./text/VisuallyHidden.tsx";
 export * from "./text/Toast.tsx";
+export * from "./text/UndoToast.tsx";
 export * from "./text/Pairs.tsx";
 // controls
 export * from "./controls/Controls.tsx";
+export type { Availability, Fix, Reason } from "./controls/Unavailable.tsx";
 export * from "./controls/CountStrip.tsx";
 export * from "./controls/Menu.tsx";
 export * from "./controls/Pages.tsx";
@@ -46,8 +52,10 @@ export * from "./data/RankList.tsx";
 export * from "./data/SeasonStrip.tsx";
 export * from "./data/Sortable.tsx";
 export * from "./data/Stat.tsx";
+export * from "./data/Metric.tsx";
 export * from "./data/StatLine.tsx";
 export * from "./data/Table.tsx";
+export * from "./data/useColumnChoice.tsx";
 export * from "./data/RoomTable.tsx";
 export * from "./data/RoomParts.tsx";
 export * from "./data/DeskRows.tsx";

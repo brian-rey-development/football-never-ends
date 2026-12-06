@@ -2,6 +2,7 @@ import { Button, Checkbox, VisuallyHidden, type Column } from "@fne/ui";
 import { AbilityCell } from "../../components/ScoutedRange.tsx";
 import { TeamCell } from "../../components/Cells.tsx";
 import { copy } from "../../copy.ts";
+import { whenBlocked } from "../../util/whenBlocked.ts";
 import { rangeFromTuple } from "@fne/kernel";
 import { nameOf, showsRatings, type Listed, type PlayerRow } from "./model.ts";
 
@@ -102,7 +103,8 @@ export const listColumns = (options: Options): ListColumn[] => [
 export const rowButton = (props: {
 	label: string;
 	tip: string;
-	disabled: (p: PlayerRow) => boolean;
+	busy: boolean;
+	blocked?: (p: PlayerRow) => string | undefined;
 	onClick: (p: PlayerRow) => void;
 }): ListColumn => ({
 	key: "action",
@@ -110,7 +112,8 @@ export const rowButton = (props: {
 	cell: ({ p }) => (
 		<Button
 			title={props.tip}
-			disabled={props.disabled(p)}
+			busy={props.busy}
+			{...whenBlocked(props.blocked?.(p))}
 			onClick={() => props.onClick(p)}
 		>
 			{props.label}

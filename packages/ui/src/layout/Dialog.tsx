@@ -55,7 +55,7 @@ const useBackdropDismiss = (onClose: () => void, enabled: boolean) => {
 	};
 };
 
-const CloseButton = ({
+export const CloseButton = ({
 	onClose,
 	className,
 }: {
@@ -250,55 +250,6 @@ export const Dialog = (props: DialogProps) => {
 		>
 			<OverlayRootContext value={dialog}>
 				<DialogInner {...props} titleId={titleId} shown={shown} />
-			</OverlayRootContext>
-		</dialog>,
-		document.body,
-	);
-};
-
-const SheetBar = ({
-	actions,
-	onClose,
-}: {
-	actions: ReactNode;
-	onClose: () => void;
-}) => (
-	<div className="ds-sidesheet-bar">
-		{actions}
-		<CloseButton onClose={onClose} className="ds-sidesheet-close" />
-	</div>
-);
-
-type SideSheetProps = {
-	open: boolean;
-	onClose: () => void;
-	label: string;
-	actions?: ReactNode;
-	children: ReactNode;
-};
-
-// Detail docked to the right edge over the page, so a full-width table keeps its columns and one row opens in depth. actions sit in the top bar beside the close button
-export const SideSheet = ({
-	open,
-	onClose,
-	label,
-	actions,
-	children,
-}: SideSheetProps) => {
-	const { dialog, setDialog, shown } = useShowModal(open);
-	const nativeDismiss = useNativeDismiss({ open, onClose, dismissible: true });
-	const backdrop = useBackdropDismiss(onClose, true);
-	return createPortal(
-		<dialog
-			ref={setDialog}
-			className="ds-sidesheet"
-			aria-label={label}
-			{...nativeDismiss}
-			{...backdrop}
-		>
-			<OverlayRootContext value={dialog}>
-				<SheetBar actions={actions} onClose={onClose} />
-				{shown ? <div className="ds-sidesheet-body">{children}</div> : null}
 			</OverlayRootContext>
 		</dialog>,
 		document.body,

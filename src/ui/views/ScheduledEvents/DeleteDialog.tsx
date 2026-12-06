@@ -29,10 +29,10 @@ export const DeleteDialog = ({
 			title={copy.dialogLabels.deleteScheduledEvent}
 			footer={
 				<>
-					<Button disabled={busy} onClick={onClose}>
+					<Button busy={busy} onClick={onClose}>
 						{copy.buttons.cancel}
 					</Button>
-					<Button variant="danger" disabled={busy} onClick={confirm}>
+					<Button variant="danger" busy={busy} onClick={confirm}>
 						{copy.buttons.delete}
 					</Button>
 				</>

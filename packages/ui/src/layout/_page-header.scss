@@ -65,6 +65,19 @@
 	align-items: flex-end;
 	gap: var(--space-3) var(--space-5);
 }
+.ds-pagehead-media {
+	flex: none;
+	align-self: center;
+}
+.ds-pagehead-id {
+	min-width: 0;
+}
+.ds-pagehead-context {
+	margin: 0;
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+	color: var(--ink-3);
+}
 .ds-pagehead-meta {
 	margin: 2px 0 0;
 	font-size: var(--text-base);

@@ -46,6 +46,7 @@
 	line-height: var(--leading-4xl);
 	font-weight: 800;
 	font-style: italic;
+	font-family: var(--font-display);
 	font-stretch: var(--display-stretch);
 	color: var(--ink);
 }
@@ -146,6 +147,7 @@
 	line-height: 1;
 	font-weight: 800;
 	font-style: italic;
+	font-family: var(--font-display);
 	font-stretch: var(--display-stretch);
 	color: rgb(255 255 255 / 4%);
 	white-space: nowrap;

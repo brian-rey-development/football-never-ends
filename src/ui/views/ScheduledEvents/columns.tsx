@@ -1,6 +1,7 @@
 import { Button, Cluster, type Column } from "@fne/ui";
 import type { LocalStateUI } from "../../../common/types/ui.ts";
 import { copy } from "../../copy.ts";
+import { whenBlocked } from "../../util/whenBlocked.ts";
 import { EventDetails } from "./EventDetails.tsx";
 import {
 	type AugmentedScheduledEvent,
@@ -15,7 +16,7 @@ const PHASE_OFFSET = 10;
 
 type ColumnOptions = {
 	all: EventRow[];
-	canEdit: (event: EventRow) => boolean;
+	editBlock: (event: EventRow) => string | undefined;
 	onDelete: (id: number) => void;
 	onEdit: (event: EventRow) => void;
 	teamInfoCache: LocalStateUI["teamInfoCache"];
@@ -23,7 +24,7 @@ type ColumnOptions = {
 
 export const scheduledEventColumns = ({
 	all,
-	canEdit,
+	editBlock,
 	onDelete,
 	onEdit,
 	teamInfoCache,
@@ -68,7 +69,7 @@ export const scheduledEventColumns = ({
 		align: "left",
 		cell: (e) => (
 			<Cluster>
-				<Button disabled={!canEdit(e)} onClick={() => onEdit(e)}>
+				<Button {...whenBlocked(editBlock(e))} onClick={() => onEdit(e)}>
 					{copy.buttons.edit}
 				</Button>
 				<Button variant="danger" onClick={() => onDelete(e.id)}>

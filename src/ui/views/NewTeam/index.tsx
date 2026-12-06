@@ -174,7 +174,9 @@ const Chooser = ({
 				<Button
 					type="submit"
 					variant="primary"
-					disabled={state.tid === undefined || state.submitting}
+					busy={state.submitting}
+					disabled={state.tid === undefined}
+					reason={copy.terms.unavailable.pickTeam}
 				>
 					{sentenceCase(state.submitText)}
 				</Button>

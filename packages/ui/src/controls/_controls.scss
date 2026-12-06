@@ -25,7 +25,7 @@
 	background: var(--accent);
 	color: var(--on-accent);
 }
-.ds-btn-primary:hover {
+.ds-btn-primary:hover:not([aria-disabled="true"]) {
 	background: var(--accent-strong);
 }
 .ds-btn-block {
@@ -36,17 +36,17 @@
 	background: none;
 	color: var(--ink-2);
 }
-.ds-btn-quiet:hover {
+.ds-btn-quiet:hover:not([aria-disabled="true"]) {
 	color: var(--accent);
 }
-.ds-btn:disabled {
+.ds-btn:is(:disabled, [aria-disabled="true"]) {
 	cursor: default;
 	background: var(--surface-sunken);
 	border-color: transparent;
 	color: var(--ink-3);
 }
 // A quiet button has no fill, so a sunken fill on disabled would read as pressed; it only fades
-.ds-btn-quiet:disabled {
+.ds-btn-quiet:is(:disabled, [aria-disabled="true"]) {
 	background: none;
 	color: var(--ink-4);
 }
@@ -289,6 +289,12 @@
 	border-color: var(--alert);
 	color: var(--alert);
 }
-.ds-btn-danger:hover:not(:disabled) {
+.ds-btn-danger:hover:not(:disabled, [aria-disabled="true"]) {
 	background: color-mix(in srgb, var(--alert) 10%, transparent);
+}
+// An unavailable action and the link to the screen that lifts the block, on one line
+.ds-unavailable {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-3);
 }

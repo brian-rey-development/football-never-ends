@@ -34,12 +34,14 @@ const RatingsActions = ({
 				});
 			}}
 			disabled={!godMode}
+			reason={copy.terms.unavailable.godMode}
 		>
 			{copy.customizePlayer.randomize}
 		</Button>
 		<Button
 			onClick={adjustRatings(-1)}
 			disabled={!godMode}
+			reason={copy.terms.unavailable.godMode}
 			title={copy.customizePlayer.decreaseRatings}
 			aria-label={copy.customizePlayer.decreaseRatings}
 		>
@@ -48,6 +50,7 @@ const RatingsActions = ({
 		<Button
 			onClick={adjustRatings(1)}
 			disabled={!godMode}
+			reason={copy.terms.unavailable.godMode}
 			title={copy.customizePlayer.increaseRatings}
 			aria-label={copy.customizePlayer.increaseRatings}
 		>
