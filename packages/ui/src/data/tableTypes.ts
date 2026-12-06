@@ -9,6 +9,8 @@ export type SortDir = "asc" | "desc";
 export type Column<Row> = {
 	key: string;
 	label: ReactNode;
+	// The column's name as plain text, for the column picker, when the label is more than text
+	name?: string;
 	tip?: ReactNode;
 	align?: Align;
 	sortable?: boolean;

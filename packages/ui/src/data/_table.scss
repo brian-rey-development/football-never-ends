@@ -29,6 +29,36 @@
 .ds-table-scroll thead th:first-child {
 	z-index: 2;
 }
+// A long table that fits its width lets its header pin under the top bar while the page scrolls
+.ds-table-sticky {
+	overflow-x: visible;
+}
+.ds-table-sticky thead th {
+	position: sticky;
+	top: var(--topbar);
+	z-index: 2;
+}
+// Checkbox and action columns hug their content, and the open row in the side sheet keeps an accent edge
+.ds-table :is(th, td).ds-check-cell {
+	width: 1%;
+	padding-right: 0;
+}
+.ds-table .ds-check-cell input {
+	accent-color: var(--accent);
+}
+.ds-table :is(th, td).ds-row-actions {
+	width: 1%;
+	text-align: right;
+}
+.ds-table td.ds-row-actions > * + * {
+	margin-left: var(--space-1);
+}
+.ds-table tr.ds-inspected td {
+	background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+.ds-table tr.ds-inspected td:first-child {
+	box-shadow: inset var(--stroke-mark) 0 0 var(--accent);
+}
 .ds-table {
 	width: 100%;
 	border-collapse: collapse;

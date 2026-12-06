@@ -133,3 +133,53 @@
 	border-left: var(--stroke-mark) solid var(--ink);
 	transform: translateX(-1px);
 }
+// The most likely value inside a band: a stronger, taller mark in the range's own slate
+.ds-range > em.ds-range-likely {
+	top: -6px;
+	bottom: -6px;
+	border-left: 3px solid var(--range-edge);
+	transform: translateX(-1px);
+}
+.ds-range-lg {
+	height: 12px;
+}
+// Estimate: confidence at the top right, the likely value over its mark, the band on its scale, then the range in figures
+.ds-estimate {
+	position: relative;
+	display: grid;
+	gap: var(--space-2);
+	padding-top: var(--space-6);
+}
+.ds-estimate-confidence {
+	position: absolute;
+	top: 0;
+	right: 0;
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+}
+.ds-estimate-likely {
+	position: absolute;
+	top: var(--space-1);
+	transform: translateX(-50%);
+	font-family: var(--font-display);
+	font-size: var(--text-md);
+	line-height: var(--leading-md);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink);
+}
+.ds-estimate-foot {
+	display: flex;
+	justify-content: space-between;
+	margin-top: var(--space-2);
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+}
+.ds-estimate-foot strong {
+	font-size: var(--text-md);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink);
+}
