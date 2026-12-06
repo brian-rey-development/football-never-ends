@@ -83,7 +83,6 @@
 		"src/ui/views/DefaultNewLeagueSettings/index.tsx",
 		"src/ui/views/DeleteOldData.tsx",
 		"src/ui/views/Depth/index.tsx",
-		"src/ui/views/Design/index.tsx",
 		"src/ui/views/Draft/index.tsx",
 		"src/ui/views/DraftBoard/index.tsx",
 		"src/ui/views/DraftHistory/index.tsx",

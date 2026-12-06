@@ -1,18 +1,19 @@
 import { useState } from "react";
-import { Page, Tabs } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
+import { Page, PageHeader, Tabs } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { Charts } from "./Charts.tsx";
 import { Components } from "./Components.tsx";
 import { Editorial } from "./Editorial.tsx";
 import { Foundations } from "./Foundations.tsx";
 import { Patterns } from "./Patterns.tsx";
+import { Screen } from "./Screen.tsx";
 
 type Section =
 	| "foundations"
 	| "components"
 	| "charts"
 	| "patterns"
+	| "screen"
 	| "editorial";
 
 const SECTIONS: { id: Section; label: string }[] = [
@@ -20,15 +21,16 @@ const SECTIONS: { id: Section; label: string }[] = [
 	{ id: "components", label: copy.designIndex.components },
 	{ id: "charts", label: copy.designIndex.charts },
 	{ id: "patterns", label: copy.designIndex.patterns },
+	{ id: "screen", label: copy.designIndex.screen },
 	{ id: "editorial", label: copy.designIndex.editorial },
 ];
 
 // Development-only catalog of the component library, rendered with fixtures so it needs no league. Switch the theme from the top bar
 const Design = () => {
-	useTitleBar({ title: copy.designIndex.title, hideNewWindow: true });
 	const [section, setSection] = useState<Section>("components");
 	return (
 		<Page>
+			<PageHeader title={copy.designIndex.title} />
 			<Tabs
 				label={copy.designIndex.sectionsLabel}
 				items={SECTIONS}
@@ -39,6 +41,7 @@ const Design = () => {
 			{section === "components" ? <Components /> : null}
 			{section === "charts" ? <Charts /> : null}
 			{section === "patterns" ? <Patterns /> : null}
+			{section === "screen" ? <Screen /> : null}
 			{section === "editorial" ? <Editorial /> : null}
 		</Page>
 	);

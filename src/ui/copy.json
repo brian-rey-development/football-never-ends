@@ -8320,7 +8320,8 @@
 		"components": "Components",
 		"charts": "Charts",
 		"patterns": "Patterns",
-		"editorial": "Editorial"
+		"editorial": "Editorial",
+		"screen": "Screen"
 	},
 	"designEditorial": {
 		"injury": "Injury report",
@@ -8595,19 +8596,6 @@
 			"semifinals": "Semifinals",
 			"final": "Final"
 		},
-		"list": {
-			"title": "Free agents",
-			"meta": "4 players, $46.0M cap space",
-			"upcoming": "Upcoming free agents",
-			"sideLabel": "Side of the ball",
-			"all": "All",
-			"offense": "Offense",
-			"anyPosition": "Any position",
-			"quarterback": "Quarterback",
-			"name": "Name",
-			"rangeTip": "Where your scouts place the rating, rounded outward to five",
-			"asking": "Asking for"
-		},
 		"chart": {
 			"title": "EPA per dropback by season",
 			"meta": "Frame, YGrid, XAxis, RefLine",
@@ -8620,6 +8608,23 @@
 			"chance": "Projected win probability",
 			"pointsFor": "Points per game",
 			"pointsAgainst": "Points allowed"
+		}
+	},
+	"designScreen": {
+		"title": "Free agents",
+		"meta": "Reference screen with fixture data. PageHeader, then Panels, one Table per list",
+		"needs": "QB, CB +1 more",
+		"season": "2026",
+		"action": "Upcoming free agents",
+		"search": "Search players",
+		"list": {
+			"title": "Available",
+			"meta": "{{shown}} of {{total}} players",
+			"empty": "No players match these filters"
+		},
+		"side": {
+			"title": "Players by position",
+			"meta": "Chart from @fne/ui"
 		}
 	},
 	"designBoxPlot": {

@@ -6,20 +6,15 @@ import {
 	Bracket,
 	Button,
 	Stack,
-	Table,
 	EntityHeader,
-	FilterBar,
 	Frame,
 	Grid,
 	Key,
 	KeyItem,
-	PageHeader,
 	Panel,
 	Pregame,
 	RefLine,
 	Scoreboard,
-	Segmented,
-	Select,
 	StatGrid,
 	Tabs,
 	TeamMark,
@@ -29,11 +24,9 @@ import {
 	TeamLabel,
 	type BracketSeries,
 	type BracketTeam,
-	type Column,
 } from "@fne/ui";
 import { SEASONS, TEAMS } from "./fixtures.ts";
 import { money } from "../../components/domain/money.ts";
-import { RangeTrack, roundRange } from "../../components/domain/RangeTrack.tsx";
 
 const HEADER = copy.designPatterns.header;
 
@@ -236,79 +229,6 @@ const BracketPattern = () => (
 	</Panel>
 );
 
-type FreeAgent = {
-	name: string;
-	pos: string;
-	age: number;
-	range: [number, number];
-	asking: number;
-};
-
-const FREE_AGENTS: FreeAgent[] = [
-	{ name: "C. Ruiz", pos: "WR", age: 26, range: [64, 73], asking: 14200 },
-	{ name: "K. Obi", pos: "DE", age: 29, range: [70, 78], asking: 18900 },
-	{ name: "L. Moreau", pos: "CB", age: 24, range: [55, 68], asking: 6100 },
-	{ name: "S. Park", pos: "OT", age: 31, range: [66, 72], asking: 9800 },
-];
-
-const LIST = copy.designPatterns.list;
-
-const FA_COLUMNS: Column<FreeAgent>[] = [
-	{ key: "name", label: LIST.name, align: "left", cell: (r) => r.name },
-	{
-		key: "pos",
-		label: copy.terms.pos.label,
-		align: "left",
-		cell: (r) => r.pos,
-	},
-	{ key: "age", label: copy.terms.age.label, cell: (r) => r.age },
-	{
-		key: "range",
-		label: copy.terms.abilityRange.label,
-		tip: LIST.rangeTip,
-		align: "left",
-		cell: (r) => (
-			<>
-				<RangeTrack range={r.range} domain={[40, 100]} />
-				{rangeText(...roundRange(r.range))}
-			</>
-		),
-	},
-	{ key: "asking", label: LIST.asking, cell: (r) => money(r.asking) },
-];
-
-const ListPattern = () => {
-	const [pos, setPos] = useState("all");
-	return (
-		<Stack gap="sm">
-			<PageHeader
-				title={LIST.title}
-				meta={LIST.meta}
-				actions={<Button>{LIST.upcoming}</Button>}
-			/>
-			<FilterBar>
-				<Segmented
-					label={LIST.sideLabel}
-					value={pos}
-					onChange={setPos}
-					items={[
-						{ id: "all", label: LIST.all },
-						{ id: "off", label: LIST.offense },
-						{ id: "def", label: copy.terms.defense.label },
-					]}
-				/>
-				<Select aria-label={copy.terms.position.label} defaultValue="any">
-					<option value="any">{LIST.anyPosition}</option>
-					<option value="qb">{LIST.quarterback}</option>
-				</Select>
-			</FilterBar>
-			<Panel flush>
-				<Table columns={FA_COLUMNS} rows={FREE_AGENTS} rowKey={(r) => r.name} />
-			</Panel>
-		</Stack>
-	);
-};
-
 const CHART_HEIGHT = 220;
 const EPA_DOMAIN = [-0.1, 0.3] as const;
 const LEAGUE_AVERAGE = 0.05;
@@ -410,7 +330,6 @@ export const Patterns = () => (
 		<Boards />
 		<PregamePattern />
 		<BracketPattern />
-		<ListPattern />
 		<ChartPattern />
 	</Grid>
 );
