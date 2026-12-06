@@ -23,6 +23,7 @@ import {
 	Scoreboard,
 	Tabs,
 	TeamMark,
+	Text,
 	Tip,
 	lineText,
 	outcomeOf,
@@ -322,6 +323,23 @@ describe("components", () => {
 		assert.deepStrictEqual(labels, ["College", "Drafted"]);
 		assert.strictEqual(el.querySelectorAll(".ds-entity-details").length, 2);
 		assert.notInclude(el.textContent ?? "", "\u00b7");
+	});
+
+	test("Text signal tones keep their words and take the signal's class", async () => {
+		const el = await render(
+			<>
+				<Text tone="worse">Over the cap</Text>
+				<Text tone="alert">Below the salary floor</Text>
+			</>,
+		);
+		const spans = [...el.querySelectorAll("span")].map((span) => [
+			span.className,
+			span.textContent,
+		]);
+		assert.deepStrictEqual(spans, [
+			["ds-worse", "Over the cap"],
+			["ds-alert-text", "Below the salary floor"],
+		]);
 	});
 
 	test("BarList keeps label, bar and value in order and marks the subject", async () => {

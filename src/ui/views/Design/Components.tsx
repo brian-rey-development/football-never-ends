@@ -22,6 +22,7 @@ import {
 	StatGrid,
 	Tag,
 	TeamMark,
+	Text,
 	TextButton,
 	Ticks,
 	Tip,
@@ -434,6 +435,29 @@ const Identity = () => (
 	</Panel>
 );
 
+const TONES = TEXT.textTones;
+
+const TextTones = () => (
+	<Panel title={TONES.title} meta={TONES.meta} span={6}>
+		<Stack gap="sm">
+			<span>
+				{TONES.name}
+				<Text tone="sub">{TONES.sub}</Text>
+			</span>
+			<Text tone="muted">{TONES.muted}</Text>
+			<Cluster gap="md">
+				<Text tone="win">{TONES.win}</Text>
+				<Text tone="loss">{TONES.loss}</Text>
+			</Cluster>
+			<Cluster gap="md">
+				<Text tone="better">{TONES.better}</Text>
+				<Text tone="worse">{TONES.worse}</Text>
+				<Text tone="alert">{TONES.alert}</Text>
+			</Cluster>
+		</Stack>
+	</Panel>
+);
+
 export const Components = () => (
 	<Grid>
 		<Stats />
@@ -448,5 +472,6 @@ export const Components = () => (
 		<Ranges />
 		<Splits />
 		<Identity />
+		<TextTones />
 	</Grid>
 );

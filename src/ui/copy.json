@@ -8553,6 +8553,18 @@
 			"rookieDeal": "Rookie deal",
 			"live": "Live",
 			"noInjuries": "No injuries on record"
+		},
+		"textTones": {
+			"title": "Text tones",
+			"meta": "Text",
+			"name": "Marcus Hale",
+			"sub": "QB, Atlanta",
+			"muted": "Through 2027",
+			"win": "W 27–20",
+			"loss": "L 17–24",
+			"better": "Under the cap by $8.2M",
+			"worse": "Over the cap by $3.1M",
+			"alert": "Below the salary floor"
 		}
 	},
 	"designPatterns": {

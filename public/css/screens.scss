@@ -164,21 +164,6 @@
 	font-size: var(--text-xs);
 	fill: var(--ink-2);
 }
-// Signals in text
-.ds-win {
-	color: var(--win);
-	font-weight: 600;
-}
-.ds-loss {
-	color: var(--loss);
-	font-weight: 600;
-}
-.ds-better {
-	color: var(--better);
-}
-.ds-worse {
-	color: var(--worse);
-}
 // A GM is framed from the hairline to the chest, so the face fills the frame and the suit shows
 .ds-gm-face {
 	overflow: hidden;
@@ -293,9 +278,6 @@
 	line-height: var(--leading-sm);
 	font-weight: 600;
 	white-space: nowrap;
-}
-.ds-alert-text {
-	color: var(--alert);
 }
 // Recent form: one line per game with its margin drawn in the row
 .ds-form-lines {

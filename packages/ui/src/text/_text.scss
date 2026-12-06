@@ -8,3 +8,21 @@
 .ds-muted {
 	color: var(--ink-3);
 }
+// Signals in text. The words say whether a result or a change is good or bad, and the color repeats it
+.ds-win {
+	color: var(--win);
+	font-weight: 600;
+}
+.ds-loss {
+	color: var(--loss);
+	font-weight: 600;
+}
+.ds-better {
+	color: var(--better);
+}
+.ds-worse {
+	color: var(--worse);
+}
+.ds-alert-text {
+	color: var(--alert);
+}
