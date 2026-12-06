@@ -2,13 +2,15 @@ import {
 	Button,
 	Checkbox,
 	Cluster,
+	FieldGroup,
+	FormField,
 	Icon,
 	Menu,
+	type MenuItem,
 	NumberField,
 	Select,
 	Stack,
 	TextField,
-	type MenuItem,
 } from "@fne/ui";
 import { POSITIONS } from "@fne/football";
 import {
@@ -16,7 +18,6 @@ import {
 	TEAM_AWARD_INFO,
 } from "../../../common/constants.ts";
 import { HelpPopover } from "../../components/HelpPopover.tsx";
-import { LabeledField } from "../../components/LabeledField.tsx";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { richText } from "../../util/richText.tsx";
@@ -116,7 +117,7 @@ const Choice = <Key extends string | number>({
 
 const NameRow = ({ state, disabled, set }: FormProps) => (
 	<Cluster>
-		<LabeledField label={T.name}>
+		<FormField label={T.name}>
 			<TextField
 				disabled={disabled}
 				label={T.name}
@@ -124,8 +125,8 @@ const NameRow = ({ state, disabled, set }: FormProps) => (
 				value={state.name}
 				onChange={(value) => set("name", value)}
 			/>
-		</LabeledField>
-		<LabeledField label={T.abbrev}>
+		</FormField>
+		<FormField label={T.abbrev}>
 			<TextField
 				disabled={disabled}
 				label={T.abbrev}
@@ -133,12 +134,12 @@ const NameRow = ({ state, disabled, set }: FormProps) => (
 				value={state.shortName}
 				onChange={(value) => set("shortName", value)}
 			/>
-		</LabeledField>
+		</FormField>
 	</Cluster>
 );
 
 const FormulaRow = ({ state, disabled, set }: FormProps) => (
-	<LabeledField label={T.formula}>
+	<FieldGroup label={T.formula}>
 		<Cluster>
 			<TextField
 				disabled={disabled}
@@ -157,7 +158,7 @@ const FormulaRow = ({ state, disabled, set }: FormProps) => (
 				</Button>
 			) : null}
 		</Cluster>
-	</LabeledField>
+	</FieldGroup>
 );
 
 const withoutPosition = (formulas: EditingState["formulaByPos"], pos: string) =>
@@ -262,7 +263,7 @@ const statRangesOf = ({
 const GroupingField = ({ state, disabled, set }: FormProps) => {
 	const playoffSeries = typeof state.statRange === "number";
 	return (
-		<LabeledField label={T.grouping.label}>
+		<FieldGroup label={T.grouping.label}>
 			<Cluster>
 				<Choice
 					label={T.grouping.label}
@@ -281,7 +282,7 @@ const GroupingField = ({ state, disabled, set }: FormProps) => {
 					</HelpPopover>
 				) : null}
 			</Cluster>
-		</LabeledField>
+		</FieldGroup>
 	);
 };
 
@@ -306,7 +307,7 @@ const FlagChecks = ({ state, disabled, set }: FormProps) => (
 const OptionsRow = (props: RangeProps) => (
 	<Cluster gap="md">
 		<GroupingField {...props} />
-		<LabeledField label={T.range}>
+		<FormField label={T.range}>
 			<Choice
 				label={T.range}
 				options={statRangesOf(props)}
@@ -314,8 +315,8 @@ const OptionsRow = (props: RangeProps) => (
 				disabled={props.disabled}
 				onPick={(range) => props.set("statRange", range)}
 			/>
-		</LabeledField>
-		<LabeledField label={T.uiStats}>
+		</FormField>
+		<FormField label={T.uiStats}>
 			<Choice
 				label={T.uiStats}
 				options={SHOW_STATS}
@@ -323,13 +324,13 @@ const OptionsRow = (props: RangeProps) => (
 				disabled={props.disabled}
 				onPick={(stats) => props.set("showStats", stats)}
 			/>
-		</LabeledField>
+		</FormField>
 		<FlagChecks {...props} />
 	</Cluster>
 );
 
 const ActAsField = ({ state, disabled, set }: FormProps) => (
-	<LabeledField label={T.actAs.label}>
+	<FieldGroup label={T.actAs.label}>
 		<Cluster>
 			<Choice
 				label={T.actAs.label}
@@ -342,11 +343,11 @@ const ActAsField = ({ state, disabled, set }: FormProps) => (
 				{richText(T.actAs.help, opoyValues)}
 			</HelpPopover>
 		</Cluster>
-	</LabeledField>
+	</FieldGroup>
 );
 
 const TeamsField = ({ state, disabled, set }: FormProps) => (
-	<LabeledField label={T.numTeams}>
+	<FormField label={T.numTeams}>
 		<NumberField
 			label={T.numTeams}
 			value={state.numTeams}
@@ -355,7 +356,7 @@ const TeamsField = ({ state, disabled, set }: FormProps) => (
 			disabled={disabled}
 			onChange={(value) => set("numTeams", value)}
 		/>
-	</LabeledField>
+	</FormField>
 );
 
 type Moves = {
@@ -387,7 +388,7 @@ const OrderButtons = ({
 
 const TypeRow = ({ moves, ...form }: { moves: Moves } & FormProps) => (
 	<Cluster gap="md">
-		<LabeledField label={T.awardType}>
+		<FormField label={T.awardType}>
 			<Choice
 				label={T.awardType}
 				options={TYPES}
@@ -395,7 +396,7 @@ const TypeRow = ({ moves, ...form }: { moves: Moves } & FormProps) => (
 				disabled={form.disabled}
 				onPick={(type) => form.set("type", type)}
 			/>
-		</LabeledField>
+		</FormField>
 		{form.state.type === "individual" ? (
 			<ActAsField {...form} />
 		) : (
@@ -407,7 +408,7 @@ const TypeRow = ({ moves, ...form }: { moves: Moves } & FormProps) => (
 
 const OpoyRow = ({ state, disabled, set }: FormProps) =>
 	state.type === "individual" && state.actAs === "opoy" ? (
-		<LabeledField label={OPOY_FORMULA_NAME}>
+		<FieldGroup label={OPOY_FORMULA_NAME}>
 			<Cluster>
 				<TextField
 					disabled={disabled}
@@ -420,7 +421,7 @@ const OpoyRow = ({ state, disabled, set }: FormProps) =>
 					{richText(T.opoy.help, opoyValues)}
 				</HelpPopover>
 			</Cluster>
-		</LabeledField>
+		</FieldGroup>
 	) : null;
 
 export const EditSettings = ({

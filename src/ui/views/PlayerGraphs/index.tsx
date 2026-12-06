@@ -1,6 +1,5 @@
 import type { View } from "@fne/contract";
-import { EmptyState, NumberField, Panel, Stack } from "@fne/ui";
-import { LabeledField } from "../../components/LabeledField.tsx";
+import { EmptyState, FormField, NumberField, Panel, Stack } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
@@ -144,7 +143,7 @@ const PlayerGraphs = (props: Props) => {
 						state={graph.y}
 						change={state.changeAxis}
 					/>
-					<LabeledField label={copy.playerGraphs.minGames}>
+					<FormField label={copy.playerGraphs.minGames}>
 						<NumberField
 							label={copy.playerGraphs.minGames}
 							value={props.minGames}
@@ -152,7 +151,7 @@ const PlayerGraphs = (props: Props) => {
 							max={MAX_GAMES}
 							onChange={state.setMinGames}
 						/>
-					</LabeledField>
+					</FormField>
 				</Stack>
 			}
 		>

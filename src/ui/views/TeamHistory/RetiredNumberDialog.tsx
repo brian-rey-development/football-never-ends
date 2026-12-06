@@ -3,11 +3,11 @@ import {
 	Checkbox,
 	Cluster,
 	Dialog,
+	FormField,
 	Select,
 	Stack,
 	TextField,
 } from "@fne/ui";
-import { LabeledField } from "../../components/LabeledField.tsx";
 import { copy } from "../../copy.ts";
 import type { FranchisePlayer } from "./model.ts";
 import type { RetiredForm, RetiredNumberForm } from "./useRetiredNumberForm.ts";
@@ -20,41 +20,38 @@ type FieldProps = { form: RetiredForm; set: RetiredNumberForm["set"] };
 
 const TextFields = ({ form, set }: FieldProps) => (
 	<>
-		<LabeledField label={FIELDS.number}>
+		<FormField label={FIELDS.number}>
 			<TextField
 				label={FIELDS.number}
 				placeholder={FIELDS.number}
 				value={form.number}
 				onChange={(value) => set("number", value)}
 			/>
-		</LabeledField>
-		<LabeledField label={FIELDS.seasonRetired}>
+		</FormField>
+		<FormField label={FIELDS.seasonRetired}>
 			<TextField
 				label={FIELDS.seasonRetired}
 				placeholder={FIELDS.seasonRetired}
 				value={form.seasonRetired}
 				onChange={(value) => set("seasonRetired", value)}
 			/>
-		</LabeledField>
-		<LabeledField
-			label={FIELDS.seasonTeamInfo}
-			hint={FIELDS.seasonTeamInfoHelp}
-		>
+		</FormField>
+		<FormField label={FIELDS.seasonTeamInfo} hint={FIELDS.seasonTeamInfoHelp}>
 			<TextField
 				label={FIELDS.seasonTeamInfo}
 				placeholder={FIELDS.seasonTeamInfo}
 				value={form.seasonTeamInfo}
 				onChange={(value) => set("seasonTeamInfo", value)}
 			/>
-		</LabeledField>
-		<LabeledField label={FIELDS.text}>
+		</FormField>
+		<FormField label={FIELDS.text}>
 			<TextField
 				label={FIELDS.text}
 				placeholder={FIELDS.text}
 				value={form.text}
 				onChange={(value) => set("text", value)}
 			/>
-		</LabeledField>
+		</FormField>
 	</>
 );
 
@@ -66,7 +63,7 @@ const PlayerFields = ({
 	const known = players.some((p) => String(p.pid) === form.pid);
 	return (
 		<>
-			<LabeledField
+			<FormField
 				label={FIELDS.selectPlayer}
 				hint={copy.teamHistory.retiredJerseys.linkHelp}
 			>
@@ -86,15 +83,15 @@ const PlayerFields = ({
 					))}
 					<option value={OTHER}>{copy.teamHistory.retiredJerseys.other}</option>
 				</Select>
-			</LabeledField>
-			<LabeledField label={FIELDS.playerId}>
+			</FormField>
+			<FormField label={FIELDS.playerId}>
 				<TextField
 					label={FIELDS.playerId}
 					placeholder={FIELDS.playerId}
 					value={form.pid}
 					onChange={(value) => set("pid", value)}
 				/>
-			</LabeledField>
+			</FormField>
 		</>
 	);
 };

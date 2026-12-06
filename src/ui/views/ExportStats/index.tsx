@@ -2,6 +2,7 @@ import type { View } from "@fne/contract";
 import {
 	Button,
 	Cluster,
+	FormField,
 	Page,
 	PageHeader,
 	Panel,
@@ -9,7 +10,6 @@ import {
 	Stack,
 	Text,
 } from "@fne/ui";
-import { LabeledField } from "../../components/LabeledField.tsx";
 import { copy } from "../../copy.ts";
 import { richInline } from "../../util/richText.tsx";
 import { GROUPINGS, useExportStatsState } from "./useExportStatsState.ts";
@@ -43,7 +43,7 @@ const ExportStats = ({ seasons }: View<"exportStats">) => {
 						})}
 					</p>
 					<Cluster>
-						<LabeledField label={copy.exportStats.grouping}>
+						<FormField label={copy.exportStats.grouping}>
 							<Select
 								aria-label={copy.exportStats.grouping}
 								value={state.grouping}
@@ -55,8 +55,8 @@ const ExportStats = ({ seasons }: View<"exportStats">) => {
 									</option>
 								))}
 							</Select>
-						</LabeledField>
-						<LabeledField label={copy.exportStats.season}>
+						</FormField>
+						<FormField label={copy.exportStats.season}>
 							<Select
 								aria-label={copy.exportStats.season}
 								value={state.season}
@@ -68,7 +68,7 @@ const ExportStats = ({ seasons }: View<"exportStats">) => {
 									</option>
 								))}
 							</Select>
-						</LabeledField>
+						</FormField>
 					</Cluster>
 					{state.error ? (
 						<Text tone="worse" as="p">
