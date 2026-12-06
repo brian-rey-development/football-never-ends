@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useId } from "react";
+import { useViewState } from "../state/viewState.ts";
 import type { Column, Sort, SortDir, SortValue } from "./tableTypes.ts";
 
 export type SortState = { key: string; dir: SortDir };
@@ -38,12 +39,14 @@ const nextSort = (
 		? { key, dir: current.dir === "asc" ? "desc" : "asc" }
 		: { key, dir: ascendingFirst.has(key) ? "asc" : "desc" };
 
-// Clicking the sorted column flips it. A new column starts high to low, except columns where low comes first, such as names and ages
+// Clicking the sorted column flips it. A new column starts high to low, except columns where low comes first, such as names and ages. The order survives leaving the screen and coming back; name tells two tables of one screen apart when their place on the page can change
 export const useSort = (
 	initial: SortState,
 	ascendingFirst: ReadonlySet<string> = NONE,
+	name?: string,
 ): Sort => {
-	const [state, setState] = useState(initial);
+	const id = useId();
+	const [state, setState] = useViewState(`sort:${name ?? id}`, initial);
 	return {
 		...state,
 		onSort: (key) => setState((cur) => nextSort(cur, key, ascendingFirst)),
@@ -55,11 +58,12 @@ export const useColumnSort = <Row>(
 	rows: readonly Row[],
 	columns: readonly Column<Row>[],
 	initial: SortState,
+	name?: string,
 ) => {
 	const ascendingFirst = new Set(
 		columns.filter((col) => col.ascendingFirst).map((col) => col.key),
 	);
-	const sort = useSort(initial, ascendingFirst);
+	const sort = useSort(initial, ascendingFirst, name);
 	const column = columns.find((col) => col.key === sort.key);
 	return {
 		sort,
