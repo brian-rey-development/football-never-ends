@@ -15,6 +15,7 @@ import {
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useState } from "react";
 import type { View } from "@fne/contract";
+import { DragGhost, Workspace } from "@fne/ui";
 import { Board } from "./Board.tsx";
 import { InspectContext } from "./columns.tsx";
 import { Composition } from "./Composition.tsx";
@@ -94,7 +95,7 @@ export const Room = ({ props }: { props: View<"draftBoard"> }) => {
 				onDragEnd={onDragEnd}
 				onDragCancel={() => setDragged(undefined)}
 			>
-				<div className="dr-room" data-stage={props.stage}>
+				<Workspace wide={props.stage === "preDraft"}>
 					<Board state={state} edit={edit} prospects={prospects} />
 					<Pool
 						prospects={[...prospects.values()]
@@ -105,10 +106,10 @@ export const Room = ({ props }: { props: View<"draftBoard"> }) => {
 						building={props.building}
 						onAdd={(pids) => void edit((current) => addEntries(current, pids))}
 					/>
-				</div>
+				</Workspace>
 				<DragOverlay dropAnimation={null}>
 					{dragged === undefined ? null : (
-						<span className="dr-ghost">{prospects.get(dragged)?.name}</span>
+						<DragGhost>{prospects.get(dragged)?.name}</DragGhost>
 					)}
 				</DragOverlay>
 			</DndContext>

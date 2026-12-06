@@ -3,7 +3,7 @@ import { createContext, use, type ReactNode } from "react";
 import type { BoardProspect } from "../../../common/draftBoard.ts";
 import { isEvaluated, rangeLabel } from "@fne/football";
 import { RoleCell } from "../../components/ScoutedRange.tsx";
-import { StateMark, Tip, Text } from "@fne/ui";
+import { NameButton, StateMark, Tip, Text } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { rangeTitle } from "../../util/gradeText.ts";
 import type { RankedColumn } from "../FreeAgents/MarketTable.tsx";
@@ -31,9 +31,7 @@ export const ProspectCell = ({
 	const inspect = use(InspectContext);
 	return (
 		<>
-			<button type="button" className="dr-name" onClick={() => inspect(p.pid)}>
-				{p.name}
-			</button>
+			<NameButton onClick={() => inspect(p.pid)}>{p.name}</NameButton>
 			{p.watch ? (
 				<StateMark icon="starFilled" label={copy.market.marks.watching} />
 			) : null}

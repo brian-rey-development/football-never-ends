@@ -1,22 +1,28 @@
 import { useDraggable } from "@dnd-kit/core";
-import clsx from "clsx";
 import { useState } from "react";
 import { countText } from "../../../common/countText.ts";
 import type { BoardProspect } from "../../../common/draftBoard.ts";
 import {
+	AddMark,
 	FilterBar,
 	Button,
 	CheckboxGroup,
 	EmptyState,
-	Icon,
 	Panel,
+	PanelFilters,
+	PanelFoot,
+	PlacedMark,
+	RoomCell,
+	RoomHead,
+	RoomRow,
 	SearchField,
+	SelectionBar,
 	Select,
 	TableShell,
-	Tip,
 	usePages,
 	VisuallyHidden,
 	Text,
+	type RoomColumn,
 } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { PositionSelect } from "../FreeAgents/MarketTable.tsx";
@@ -60,7 +66,7 @@ const PoolFilters = ({
 	positions: string[];
 	rounds: string[];
 }) => (
-	<div className="dr-filters">
+	<PanelFilters>
 		<FilterBar
 			search={
 				<SearchField
@@ -99,7 +105,7 @@ const PoolFilters = ({
 				}
 			/>
 		</FilterBar>
-	</div>
+	</PanelFilters>
 );
 
 type RowProps = {
@@ -117,18 +123,12 @@ const AddControl = ({
 	add,
 }: Pick<RowProps, "p" | "onBoard" | "add">) =>
 	onBoard ? (
-		<span className="dr-on">
-			<Icon name="check" label={fill(POOL.onBoard, { name: p.name })} />
-		</span>
+		<PlacedMark label={fill(POOL.onBoard, { name: p.name })} />
 	) : (
-		<button
-			type="button"
-			className="dr-add"
-			aria-label={fill(POOL.add, { name: p.name })}
+		<AddMark
+			label={fill(POOL.add, { name: p.name })}
 			onClick={() => add(p.pid)}
-		>
-			<Icon name="plus" />
-		</button>
+		/>
 	);
 
 // A row can be dragged onto a tier of the board. The pointer has to travel first, so the checkbox and the add button still take plain clicks
@@ -142,16 +142,14 @@ const PoolRow = ({
 }: RowProps) => {
 	const drag = useDraggable({ id: poolDragId(p.pid), disabled: onBoard });
 	return (
-		<tr
+		<RoomRow
 			ref={drag.setNodeRef}
 			{...drag.listeners}
-			className={clsx(
-				onBoard && "dr-onboard",
-				!onBoard && "dr-draggable",
-				drag.isDragging && "dr-lifted",
-			)}
+			placed={onBoard}
+			grab={!onBoard}
+			lifted={drag.isDragging}
 		>
-			<td className="dr-check">
+			<RoomCell kind="pick">
 				<input
 					type="checkbox"
 					checked={selected || onBoard}
@@ -159,76 +157,51 @@ const PoolRow = ({
 					aria-label={fill(POOL.select, { name: p.name })}
 					onChange={() => toggle(p.pid)}
 				/>
-			</td>
-			<td>{p.publicRank}</td>
-			<td className="ds-left">
+			</RoomCell>
+			<RoomCell>{p.publicRank}</RoomCell>
+			<RoomCell align="left">
 				<ProspectCell p={p} />
-			</td>
-			<td className="ds-left">
+			</RoomCell>
+			<RoomCell align="left">
 				<Role
 					pos={p.pos}
 					range={p.ovr}
 					unknownTip={copy.scouting.unknownAbilityTip}
 				/>
-			</td>
+			</RoomCell>
 			{potential ? (
-				<td className="ds-left">
+				<RoomCell align="left">
 					<Role
 						pos={p.pos}
 						range={p.pot}
 						unknownTip={copy.scouting.unknownPotentialTip}
 					/>
-				</td>
+				</RoomCell>
 			) : null}
-			<td>
+			<RoomCell>
 				<AddControl p={p} onBoard={onBoard} add={add} />
-			</td>
-		</tr>
+			</RoomCell>
+		</RoomRow>
 	);
 };
 
-const Head = ({ potential }: { potential: boolean }) => (
-	<thead>
-		<tr>
-			<th className="dr-check">
-				<VisuallyHidden>{POOL.filterLabel}</VisuallyHidden>
-			</th>
-			<th>
-				<Tip tip={COLUMNS.consensus.tip}>{COLUMNS.rank.label}</Tip>
-			</th>
-			<th className="ds-left">{COLUMNS.prospect.label}</th>
-			<th className="ds-left">
-				<Tip tip={COLUMNS.role.tip}>{COLUMNS.role.label}</Tip>
-			</th>
-			{potential ? (
-				<th className="ds-left">
-					<Tip tip={COLUMNS.potential.tip}>{COLUMNS.potential.label}</Tip>
-				</th>
-			) : null}
-			<th>
-				<VisuallyHidden>{copy.market.columns.actions.label}</VisuallyHidden>
-			</th>
-		</tr>
-	</thead>
-);
-
-const SelectionBar = ({
-	count,
-	onAdd,
-	onClear,
-}: {
-	count: number;
-	onAdd: () => void;
-	onClear: () => void;
-}) => (
-	<div className="dr-selection">
-		<span>{fill(POOL.selected, { count })}</span>
-		<Button variant="primary" onClick={onAdd}>
-			{POOL.addSelected}
-		</Button>
-		<Button onClick={onClear}>{POOL.clearSelection}</Button>
-	</div>
-);
+const headOf = (potential: boolean): RoomColumn[] => [
+	{
+		key: "pick",
+		kind: "pick",
+		label: <VisuallyHidden>{POOL.filterLabel}</VisuallyHidden>,
+	},
+	{ key: "rank", label: COLUMNS.rank.label, tip: COLUMNS.consensus.tip },
+	{ key: "prospect", align: "left", label: COLUMNS.prospect.label },
+	{ key: "role", align: "left", ...COLUMNS.role },
+	...(potential
+		? [{ key: "potential", align: "left" as const, ...COLUMNS.potential }]
+		: []),
+	{
+		key: "actions",
+		label: <VisuallyHidden>{copy.market.columns.actions.label}</VisuallyHidden>,
+	},
+];
 
 const useSelection = () => {
 	const [selected, setSelected] = useState<number[]>([]);
@@ -272,7 +245,6 @@ export const Pool = ({
 			sub={POOL.sub}
 			meta={countText(rows.length, "prospect")}
 			flush
-			className="dr-panel"
 		>
 			<PoolFilters
 				filters={filters}
@@ -282,19 +254,25 @@ export const Pool = ({
 			/>
 			{selection.selected.length > 0 ? (
 				<SelectionBar
-					count={selection.selected.length}
-					onAdd={() => {
-						onAdd(selection.selected);
-						selection.clear();
-					}}
-					onClear={selection.clear}
-				/>
+					label={fill(POOL.selected, { count: selection.selected.length })}
+				>
+					<Button
+						variant="primary"
+						onClick={() => {
+							onAdd(selection.selected);
+							selection.clear();
+						}}
+					>
+						{POOL.addSelected}
+					</Button>
+					<Button onClick={selection.clear}>{POOL.clearSelection}</Button>
+				</SelectionBar>
 			) : null}
 			{rows.length === 0 ? (
 				<EmptyState>{emptyText(prospects.length, building)}</EmptyState>
 			) : (
 				<TableShell>
-					<Head potential={potential} />
+					<RoomHead columns={headOf(potential)} />
 					<tbody>
 						{shown.map((p) => (
 							<PoolRow
@@ -310,10 +288,10 @@ export const Pool = ({
 					</tbody>
 				</TableShell>
 			)}
-			<div className="dr-foot">
+			<PanelFoot>
 				<Text tone="muted">{POOL.hint}</Text>
 				{pager}
-			</div>
+			</PanelFoot>
 		</Panel>
 	);
 };

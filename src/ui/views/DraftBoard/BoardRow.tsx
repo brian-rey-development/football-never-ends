@@ -1,6 +1,4 @@
-import { signed } from "@fne/kernel";
 import { useSortable } from "@dnd-kit/sortable";
-import clsx from "clsx";
 import { useState, type CSSProperties } from "react";
 import {
 	BOARD_TAGS,
@@ -15,12 +13,16 @@ import {
 	noteLabel,
 } from "../../components/NoteDialog.tsx";
 import {
-	Icon,
+	CompactSelect,
 	Menu,
-	Select,
+	RankShift,
+	RoomCell,
+	RoomHandle,
+	RoomRow,
+	RowNote,
+	RowTag,
 	Tag,
 	TeamMark,
-	Text,
 	type MenuItem,
 } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
@@ -46,11 +48,11 @@ const DraftedBy = ({
 }) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	return (
-		<Text tone="sub" className="db-line">
+		<RowNote tone="sub">
 			{BOARD.drafted}
 			<TeamMark team={markOfInfo(teamInfoCache[drafted.tid])} size="sm" />
 			{fill(BOARD.draftedPick, drafted)}
-		</Text>
+		</RowNote>
 	);
 };
 
@@ -64,49 +66,38 @@ const RowDetail = ({
 }) => (
 	<>
 		{entry?.tag ? (
-			<span className="dr-tag" data-tag={entry.tag}>
+			<RowTag>
 				<Tag tone={entry.tag === "avoid" ? "alert" : "neutral"}>
 					{BOARD.tags[entry.tag]}
 				</Tag>
-			</span>
+			</RowTag>
 		) : null}
 		{p.note ? (
-			<Text tone="sub" className="db-note">
+			<RowNote tone="sub">
 				<NoteLine note={p.note} />
-			</Text>
+			</RowNote>
 		) : null}
 		{p.drafted ? <DraftedBy drafted={p.drafted} /> : null}
 	</>
 );
-
-const Difference = ({ value }: { value: number | undefined }) =>
-	value === undefined ? null : (
-		<span
-			className={clsx(
-				"dr-diff",
-				value > 0 && "dr-diff-up",
-				value < 0 && "dr-diff-down",
-			)}
-		>
-			{signed(value)}
-		</span>
-	);
 
 export const TierSelect = ({
 	pid,
 	tier,
 	label,
 	tiers,
+	block,
 	onChange,
 }: {
 	pid: number;
 	tier: number;
 	label: string;
 	tiers: BoardTier[];
+	block?: boolean;
 	onChange: (pid: number, tier: number) => void;
 }) => (
-	<Select
-		className="dr-tier-select"
+	<CompactSelect
+		block={block}
 		aria-label={label}
 		value={tier}
 		onChange={(event) => onChange(pid, Number(event.target.value))}
@@ -116,7 +107,7 @@ export const TierSelect = ({
 				{t.name || fill(BOARD.tierShort, { number: index + 1 })}
 			</option>
 		))}
-	</Select>
+	</CompactSelect>
 );
 
 const tagItems = (entry: BoardEntry, edit: BoardEdit): MenuItem[] =>
@@ -181,17 +172,12 @@ const Handle = ({
 	sortable: ReturnType<typeof useSortable>;
 	name: string;
 }) => (
-	<td className="ds-handle">
-		<button
-			type="button"
-			ref={sortable.setActivatorNodeRef}
-			{...sortable.attributes}
-			{...sortable.listeners}
-			aria-label={fill(BOARD.move, { name })}
-		>
-			<Icon name="selector" />
-		</button>
-	</td>
+	<RoomHandle
+		ref={sortable.setActivatorNodeRef}
+		{...sortable.attributes}
+		{...sortable.listeners}
+		label={fill(BOARD.move, { name })}
+	/>
 );
 
 export const BoardRow = ({
@@ -211,31 +197,29 @@ export const BoardRow = ({
 	const [noteOpen, setNoteOpen] = useState(false);
 	const ranked = prospect.drafted === undefined;
 	return (
-		<tr
+		<RoomRow
 			ref={sortable.setNodeRef}
 			style={rowStyle(sortable.transform, sortable.transition)}
-			className={clsx(
-				sortable.isDragging && "ds-dragging",
-				!ranked && "db-drafted",
-			)}
+			dragging={sortable.isDragging}
+			faded={!ranked}
 		>
 			<Handle sortable={sortable} name={prospect.name} />
-			<td>{rank}</td>
-			<td className="ds-left">
+			<RoomCell>{rank}</RoomCell>
+			<RoomCell align="left">
 				<ProspectCell
 					p={prospect}
 					detail={<RowDetail entry={entry} p={prospect} />}
 				/>
-			</td>
-			<td>
+			</RoomCell>
+			<RoomCell>
 				{ranked ? (
-					<span className="dr-consensus">
-						{prospect.publicRank}
-						<Difference value={differenceOf(rank, prospect.publicRank)} />
-					</span>
+					<RankShift
+						rank={prospect.publicRank}
+						shift={differenceOf(rank, prospect.publicRank)}
+					/>
 				) : null}
-			</td>
-			<td className="ds-left">
+			</RoomCell>
+			<RoomCell align="left">
 				<TierSelect
 					pid={entry.pid}
 					tier={entry.tier}
@@ -245,8 +229,8 @@ export const BoardRow = ({
 						void edit((state) => assignTier(state, pid, tier))
 					}
 				/>
-			</td>
-			<td>
+			</RoomCell>
+			<RoomCell>
 				<RowMenu
 					entry={entry}
 					p={prospect}
@@ -260,7 +244,7 @@ export const BoardRow = ({
 					note={prospect.note}
 					title={fill(copy.draftBoard.note.title, { name: prospect.name })}
 				/>
-			</td>
-		</tr>
+			</RoomCell>
+		</RoomRow>
 	);
 };

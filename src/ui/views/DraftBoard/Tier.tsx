@@ -1,8 +1,7 @@
 import { useDroppable } from "@dnd-kit/core";
-import clsx from "clsx";
-import { useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { countText } from "../../../common/countText.ts";
-import { Menu } from "@fne/ui";
+import { BandCount, DropSlot, GroupBand, InlineName, Menu } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import type { BoardEdit } from "./useBoard.ts";
 import {
@@ -48,8 +47,7 @@ const TierName = ({
 		}
 	};
 	return (
-		<input
-			className="db-tier-name"
+		<InlineName
 			value={text}
 			size={Math.max(text.length, MIN_NAME_SIZE)}
 			maxLength={TIER_NAME_MAX}
@@ -99,37 +97,28 @@ export const TierHead = ({
 		id: tierDropId(section.tier.id),
 	});
 	return (
-		<tr
+		<GroupBand
 			ref={setNodeRef}
-			className={clsx("db-tier", isOver && "db-tier-over")}
-			style={{ "--dr-tier-mix": tierMix(section.index) } as CSSProperties}
+			over={isOver}
+			mix={tierMix(section.index)}
+			span={span}
 		>
-			<td colSpan={span}>
-				<div className="db-tier-head">
-					<TierName
-						key={`${section.tier.id}:${section.name}`}
-						section={section}
-						edit={edit}
-					/>
-					<span className="dr-tier-count">
-						{countText(section.size, "prospect")}
-					</span>
-					{removable ? <TierMenu section={section} edit={edit} /> : null}
-				</div>
-			</td>
-		</tr>
+			<TierName
+				key={`${section.tier.id}:${section.name}`}
+				section={section}
+				edit={edit}
+			/>
+			<BandCount>{countText(section.size, "prospect")}</BandCount>
+			{removable ? <TierMenu section={section} edit={edit} /> : null}
+		</GroupBand>
 	);
 };
 
 export const TierEmpty = ({ tier, span }: { tier: number; span: number }) => {
 	const { setNodeRef, isOver } = useDroppable({ id: tierEndDropId(tier) });
 	return (
-		<tr ref={setNodeRef} className="db-tier-empty">
-			<td colSpan={span}>
-				<div className={clsx("dr-drop", isOver && "dr-drop-over")}>
-					{BOARD.tierEmpty}
-				</div>
-			</td>
-		</tr>
+		<DropSlot ref={setNodeRef} over={isOver} span={span}>
+			{BOARD.tierEmpty}
+		</DropSlot>
 	);
 };

@@ -11,8 +11,11 @@ import { isEvaluated } from "@fne/football";
 import {
 	Button,
 	KeyValues,
+	LabeledField,
 	SectionHeading,
 	Select,
+	SheetIntro,
+	SheetStack,
 	SideSheet,
 	StatGrid,
 	TextLink,
@@ -92,8 +95,7 @@ const Assessment = ({
 );
 
 const TagField = ({ entry, edit }: { entry: BoardEntry; edit: BoardEdit }) => (
-	<label className="dr-field">
-		<span>{INSPECT.tag}</span>
+	<LabeledField label={INSPECT.tag}>
 		<Select
 			value={entry.tag ?? NO_TAG}
 			onChange={(event) =>
@@ -109,7 +111,7 @@ const TagField = ({ entry, edit }: { entry: BoardEntry; edit: BoardEdit }) => (
 				</option>
 			))}
 		</Select>
-	</label>
+	</LabeledField>
 );
 
 // Off the board, the tier is picked first and the player is added into it. On the board, a new tier moves him at once
@@ -131,17 +133,17 @@ const Placement = ({
 			? void edit((state) => assignTier(state, pid, tier))
 			: setPending(tier);
 	return (
-		<div className="dr-placement">
-			<label className="dr-field">
-				<span>{INSPECT.assignTier}</span>
+		<SheetStack>
+			<LabeledField label={INSPECT.assignTier}>
 				<TierSelect
+					block
 					pid={p.pid}
 					tier={entry?.tier ?? pending}
 					label={INSPECT.assignTier}
 					tiers={tiers}
 					onChange={onTier}
 				/>
-			</label>
+			</LabeledField>
 			{entry ? <TagField entry={entry} edit={edit} /> : null}
 			{entry ? (
 				<Button onClick={() => void edit((state) => removeEntry(state, p.pid))}>
@@ -157,21 +159,20 @@ const Placement = ({
 					{INSPECT.add}
 				</Button>
 			)}
-		</div>
+		</SheetStack>
 	);
 };
 
 const Head = ({ p, draftYear }: { p: BoardProspect; draftYear: number }) => (
-	<header className="dr-inspect-head">
-		<span className="dr-eyebrow">
-			{fill(INSPECT.context, {
-				college: p.college ?? "",
-				position: POSITIONS[p.pos]?.one ?? p.pos,
-			})}
-		</span>
-		<h2 className="dr-inspect-name">{p.name}</h2>
+	<SheetIntro
+		eyebrow={fill(INSPECT.context, {
+			college: p.college ?? "",
+			position: POSITIONS[p.pos]?.one ?? p.pos,
+		})}
+		title={p.name}
+	>
 		<Text tone="muted">{fill(INSPECT.prospect, { season: draftYear })}</Text>
-	</header>
+	</SheetIntro>
 );
 
 const Body = ({
@@ -189,7 +190,7 @@ const Body = ({
 	draftYear: number;
 	starterOvr: number | undefined;
 }) => (
-	<div className="dr-inspect">
+	<SheetStack>
 		<Head p={p} draftYear={draftYear} />
 		<KeyValues
 			items={[
@@ -215,7 +216,7 @@ const Body = ({
 		<Placement key={p.pid} p={p} placed={placed} tiers={tiers} edit={edit} />
 		<SectionHeading>{INSPECT.note}</SectionHeading>
 		<PlayerNote p={p} />
-	</div>
+	</SheetStack>
 );
 
 // A quick look at one prospect beside the room, with what a pick decision needs. The full profile stays one link away

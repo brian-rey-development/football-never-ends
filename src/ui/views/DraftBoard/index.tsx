@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { View } from "@fne/contract";
 import { EntityHeader, Page, Segmented, TeamMark, Text } from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { copy, fill } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
 import { markOfInfo } from "../../util/teamMark.ts";
@@ -67,7 +66,6 @@ const Header = ({
 // The user's own ranking of the coming draft class in tiers beside the whole class, and a mock draft that plays the board against the other teams
 const DraftBoard = (props: View<"draftBoard">) => {
 	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
-	useTitleBar({ title: copy.draftBoard.pageTitle, hideBar: true });
 	const [mode, setMode] = useState<Mode>("board");
 	return (
 		<Page accent={teamAccentVars(teamInfoCache[userTid]?.colors ?? [])}>

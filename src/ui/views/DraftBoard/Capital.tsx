@@ -1,6 +1,13 @@
-import type { CSSProperties } from "react";
 import type { UserSlot } from "../../../common/draftBoard.ts";
-import { EmptyState, Panel, TeamMark, TextLink, Text } from "@fne/ui";
+import {
+	EmptyState,
+	Panel,
+	PickColumn,
+	PickStrip,
+	TeamMark,
+	Text,
+	TextLink,
+} from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
@@ -13,27 +20,25 @@ const From = ({ tid }: { tid: number }) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	const info = teamInfoCache[tid];
 	return (
-		<span className="dr-capital-from">
+		<>
 			<TeamMark team={markOfInfo(info)} size="sm" />
 			{fill(CAPITAL.from, { team: info?.abbrev ?? "" })}
-		</span>
+		</>
 	);
 };
 
 const Pick = ({ slot, userTid }: { slot: UserSlot; userTid: number }) => (
-	<li
-		className="dr-capital-pick"
-		style={{ "--dr-tier-mix": tierMix(slot.round - 1) } as CSSProperties}
-	>
-		<span className="dr-capital-round">
-			{fill(CAPITAL.round, { round: slot.round })}
-		</span>
-		<span className="dr-capital-number">
-			{fill(CAPITAL.pick, { round: slot.round, pick: slot.pick })}
-		</span>
-		<Text tone="sub">{slot.projected ? CAPITAL.projected : CAPITAL.set}</Text>
-		{slot.originalTid === userTid ? null : <From tid={slot.originalTid} />}
-	</li>
+	<PickColumn
+		mix={tierMix(slot.round - 1)}
+		round={fill(CAPITAL.round, { round: slot.round })}
+		number={fill(CAPITAL.pick, { round: slot.round, pick: slot.pick })}
+		status={
+			<Text tone="sub">{slot.projected ? CAPITAL.projected : CAPITAL.set}</Text>
+		}
+		from={
+			slot.originalTid === userTid ? undefined : <From tid={slot.originalTid} />
+		}
+	/>
 );
 
 // The picks the whole draft plan is built around, one column per pick in draft order, with the team a traded pick came from
@@ -61,7 +66,7 @@ export const Capital = ({
 			{slots.length === 0 ? (
 				<EmptyState>{CAPITAL.none}</EmptyState>
 			) : (
-				<ol className="dr-capital">
+				<PickStrip>
 					{slots.map((slot) => (
 						<Pick
 							key={`${slot.round}-${slot.pick}`}
@@ -69,7 +74,7 @@ export const Capital = ({
 							userTid={userTid}
 						/>
 					))}
-				</ol>
+				</PickStrip>
 			)}
 		</Panel>
 	);
