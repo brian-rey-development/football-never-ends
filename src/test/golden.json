@@ -1,11 +1,11 @@
 {
 	"seed7x3": {
-		"digest": "143e8a55395",
-		"draws": 4267628
+		"digest": "2c7e2d8df2b",
+		"draws": 4264145
 	},
 	"seed11x200": {
-		"digest": "17ba1b1e717",
-		"draws": 7189395
+		"digest": "d634981a9f",
+		"draws": 7247448
 	},
-	"neutral3x1": "e6e4eb1d"
+	"neutral3x1": "c5e28ab8"
 }
