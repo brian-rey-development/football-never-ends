@@ -31,6 +31,7 @@ const talentOdds = async (tidA: number, tidB: number) => {
 		homeCourtFactor: 1,
 		allStarGame: false,
 		neutralSite: true,
+		rng: Math.random,
 	});
 	return [0, 1].map((o) => {
 		game.field.o = o === 0 ? 0 : 1;

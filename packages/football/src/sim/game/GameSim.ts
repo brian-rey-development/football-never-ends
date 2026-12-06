@@ -88,7 +88,7 @@ type GameSimOptions = {
 	allStarGame: boolean;
 	baseInjuryRate: number;
 	settings: GameSimSettings;
-	rng?: Rng;
+	rng: Rng;
 	rules?: Partial<GameRules>;
 	onPlay?: PlayObserver;
 };
@@ -150,7 +150,7 @@ export class GameSim {
 		allStarGame,
 		baseInjuryRate,
 		settings,
-		rng = Math.random,
+		rng,
 		rules,
 		onPlay,
 	}: GameSimOptions) {

@@ -1,7 +1,7 @@
 import { getGameResult } from "./getGameResult.ts";
 import { PHASE } from "../../../common/constants.ts";
 import hasTies from "../season/hasTies.ts";
-import type { LoadedTeam } from "./types.ts";
+import type { GameResults, LoadedTeam } from "./types.ts";
 import g from "../../util/g.ts";
 import helpers from "../../util/helpers.ts";
 import * as sim from "../../util/sim.ts";
@@ -122,21 +122,30 @@ type ForcedSearch = {
 	forceWinHome: boolean;
 };
 
-const simForcedAttempt = (search: ForcedSearch, homeCourtFactor: number) => {
+const outcomeOf = (result: GameResults) => {
+	const winner = getWinner([result.team[0].stat, result.team[1].stat]);
+	const decided = winner === 0 || winner === 1;
+	return {
+		wonTid: decided ? result.team[winner].id : undefined,
+		homeWon: decided ? winner === 0 : undefined,
+	};
+};
+
+// Each attempt plays the game on its own stream, so the search does not replay one result until the home court shift starts
+const simForcedAttempt = (
+	search: ForcedSearch,
+	homeCourtFactor: number,
+	attempt: number,
+) => {
 	const result = getGameResult({
 		gid: search.game.gid,
 		day: search.game.day,
 		teams: helpers.deepCopy(search.teamsInput), // So stats start at 0 each time
 		doPlayByPlay: search.doPlayByPlay,
 		homeCourtFactor,
+		attempt,
 	});
-	const winner = getWinner([result.team[0].stat, result.team[1].stat]);
-	const decided = winner === 0 || winner === 1;
-	return {
-		result,
-		wonTid: decided ? result.team[winner].id : undefined,
-		homeWon: decided ? winner === 0 : undefined,
-	};
+	return { result, ...outcomeOf(result) };
 };
 
 const searchForcedResult = (search: ForcedSearch) => {
@@ -151,7 +160,7 @@ const searchForcedResult = (search: ForcedSearch) => {
 			search.forceWinHome,
 			homeWonLastGame,
 		);
-		const attempt = simForcedAttempt(search, homeCourt.homeCourtFactor);
+		const attempt = simForcedAttempt(search, homeCourt.homeCourtFactor, i);
 		homeWonLastGame = attempt.homeWon ?? homeWonLastGame;
 
 		if (isForcedOutcome(search.game, search.forceTie, attempt.wonTid)) {

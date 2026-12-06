@@ -8,6 +8,7 @@ import g from "../../util/g.ts";
 import { isAllStarGame } from "@fne/football";
 import { gameSimSettings } from "./gameSimSettings.ts";
 import type { GameResults } from "./types.ts";
+import { gameRng } from "./gameRng.ts";
 
 type GetGameResultArgs = {
 	gid: number;
@@ -16,6 +17,7 @@ type GetGameResultArgs = {
 	doPlayByPlay?: boolean;
 	homeCourtFactor?: number;
 	neutralSite?: boolean;
+	attempt?: number;
 };
 
 // Fewer injuries in All-Star Game, and no injuries in playoffs All-Star Game
@@ -55,6 +57,7 @@ export const getGameResult = (args: GetGameResultArgs) => {
 		allStarGame,
 		baseInjuryRate: getBaseInjuryRate(allStarGame),
 		settings: gameSimSettings(),
+		rng: gameRng(args.gid, args.attempt),
 	});
 	return runGameSim(sim);
 };

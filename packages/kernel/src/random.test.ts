@@ -238,6 +238,7 @@ describe("RandomPurpose", () => {
 			job: 6,
 			reading: 7,
 			meeting: 7,
+			game: 8,
 		});
 	});
 
