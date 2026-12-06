@@ -1,313 +1,142 @@
-import { copy } from "../../copy.ts";
-import { useEffect, useState } from "react";
+import { Button, FieldRow, Icon, InfoTip, Select, Stack } from "@fne/ui";
 import type { View } from "@fne/contract";
-import { range } from "../../../common/utils.ts";
+import { copy } from "../../copy.ts";
 import SelectMultiple from "../../components/SelectMultiple/index.tsx";
 import { ActionButton } from "../../components/ActionButton.tsx";
-import { toWorker } from "../../util/toWorker.ts";
-import {
-	formatName,
-	type PlayerInfoForName,
-} from "../CustomizePlayer/RelativesForm.tsx";
-import type { SeasonType } from "../../../common/dropdownKeys.ts";
+import { formatName } from "../CustomizePlayer/RelativesForm.tsx";
 import type { DropdownOption } from "../../../common/dropdownTypes.ts";
 import { dropdownOptions } from "../../hooks/useDropdownOptions.tsx";
-import { HelpPopover } from "../../components/HelpPopover.tsx";
+import {
+	MIN_PLAYERS,
+	replaceAt,
+	seasonsOf,
+	seasonTypeOf,
+	withPlayer,
+	withSeason,
+	type PlayerInfo,
+} from "./form.ts";
+import { usePlayersForm } from "./usePlayersForm.ts";
 
-export type PlayerInfo = {
-	season: number | "career";
-	p: PlayerInfoForName;
-	playoffs: SeasonType;
-};
+type Form = ReturnType<typeof usePlayersForm>;
 
-// For responsive ones, render the first one, which should be the shortest
-const OptionDropdown = ({ value }: { value: DropdownOption }) => {
+// A responsive label comes as several lengths, and the first is the shortest
+const labelOf = (option: DropdownOption) =>
+	Array.isArray(option.label) ? option.label[0]!.text : option.label;
+
+const CAREER = "career";
+
+const PlayerRow = ({ form, i }: { form: Form; i: number }) => {
+	const info = form.infos[i]!;
 	return (
-		<option value={value.key}>
-			{Array.isArray(value.label) ? value.label[0]!.text : value.label}
-		</option>
+		<FieldRow>
+			<SelectMultiple
+				value={info.p}
+				options={form.available}
+				onChange={(p) => p && form.update((all) => withPlayer(all, i, p))}
+				getOptionLabel={formatName}
+				getOptionValue={(p) => String(p.pid)}
+				loading={form.loadState === "loading"}
+				isClearable={false}
+			/>
+			<Select
+				aria-label={copy.terms.season.label}
+				value={info.season}
+				onChange={(event) =>
+					form.update((all) =>
+						withSeason(
+							all,
+							i,
+							event.target.value === CAREER
+								? CAREER
+								: Number.parseInt(event.target.value),
+						),
+					)
+				}
+			>
+				<option value={CAREER}>{copy.terms.career.label}</option>
+				{seasonsOf(info.p).map((season) => (
+					<option key={season} value={season}>
+						{season}
+					</option>
+				))}
+			</Select>
+			<Select
+				aria-label={copy.comparePlayers.form.games}
+				value={info.playoffs}
+				onChange={(event) => {
+					const playoffs = seasonTypeOf(event.target.value);
+					if (playoffs) {
+						form.update((all) => replaceAt(all, i, { playoffs }));
+					}
+				}}
+			>
+				{dropdownOptions.playoffsCombined.map((option) => (
+					<option key={option.key} value={option.key}>
+						{labelOf(option)}
+					</option>
+				))}
+			</Select>
+			<Button
+				variant="quiet"
+				title={copy.comparePlayers.form.delete}
+				aria-label={copy.comparePlayers.form.delete}
+				disabled={form.infos.length <= MIN_PLAYERS}
+				onClick={() => form.update((all) => all.filter((_, j) => j !== i))}
+			>
+				<Icon name="close" />
+			</Button>
+		</FieldRow>
 	);
 };
 
+const MorePlayers = ({ form }: { form: Form }) => (
+	<FieldRow>
+		<span>
+			<Button onClick={form.add}>{copy.comparePlayers.form.add}</Button>{" "}
+			<ActionButton
+				processing={form.loadState === "loading"}
+				disabled={form.loadState === "done"}
+				onClick={form.loadRetired}
+				type="button"
+				variant="secondary"
+			>
+				{form.loadState === "done"
+					? copy.comparePlayers.form.done
+					: copy.comparePlayers.form.loadRetired}
+			</ActionButton>
+		</span>
+		<InfoTip
+			label={copy.comparePlayers.form.loadRetired}
+			tip={copy.comparePlayers.form.retiredHelp.join(" ")}
+		/>
+	</FieldRow>
+);
+
 const PlayersForm = ({
-	initialAvailablePlayers,
-	players,
 	onSubmit,
+	...props
 }: Pick<View<"comparePlayers">, "initialAvailablePlayers" | "players"> & {
 	onSubmit: (playerInfos: PlayerInfo[]) => void;
 }) => {
-	const [allPlayersState, setAllPlayersState] = useState<
-		"init" | "loading" | "done"
-	>("init");
-	const [allPlayers, setAllPlayers] = useState<
-		PlayerInfoForName[] | undefined
-	>();
-	const availablePlayers = allPlayers ?? initialAvailablePlayers;
-
-	const [currentPlayers, setCurrentPlayers] = useState<PlayerInfo[]>(() =>
-		players.map((info) => {
-			return {
-				season: info.season,
-				p: {
-					pid: info.p.pid,
-					firstName: info.p.firstName,
-					lastName: info.p.lastName,
-					firstSeason: info.firstSeason,
-					lastSeason: info.lastSeason,
-				},
-				playoffs: info.playoffs,
-			};
-		}),
-	);
-
-	// Synchronize with new state after submitting form, in case something changed on backend in validation or something
-	useEffect(() => {
-		setCurrentPlayers(
-			players.map((info) => {
-				return {
-					season: info.season,
-					p: {
-						pid: info.p.pid,
-						firstName: info.p.firstName,
-						lastName: info.p.lastName,
-						firstSeason: info.firstSeason,
-						lastSeason: info.lastSeason,
-					},
-					playoffs: info.playoffs,
-				};
-			}),
-		);
-	}, [players]);
-
-	const playoffsOptions = dropdownOptions.playoffsCombined;
-
+	const form = usePlayersForm(props);
 	return (
 		<form
 			onSubmit={(event) => {
 				event.preventDefault();
-				onSubmit(currentPlayers);
+				onSubmit(form.infos);
 			}}
 		>
-			{currentPlayers.map((playerInfo, i) => {
-				return (
-					<div className="d-flex mb-2" style={{ maxWidth: 500 }} key={i}>
-						<div className="me-2 flex-grow-1">
-							<SelectMultiple
-								value={playerInfo.p}
-								options={availablePlayers}
-								onChange={(p) => {
-									if (!p) {
-										return;
-									}
-
-									let newSeason;
-									if (playerInfo.season === "career") {
-										newSeason = "career" as const;
-									} else if (
-										playerInfo.season < p.firstSeason ||
-										playerInfo.season > p.lastSeason
-									) {
-										newSeason = p.firstSeason;
-									} else {
-										newSeason = playerInfo.season;
-									}
-
-									setCurrentPlayers((players) => {
-										const newPlayers = [...players];
-
-										newPlayers[i] = {
-											...newPlayers[i]!,
-											season: newSeason,
-											p: {
-												...p,
-											},
-										};
-
-										return newPlayers;
-									});
-								}}
-								getOptionLabel={(p) => formatName(p)}
-								getOptionValue={(p) => String(p.pid)}
-								loading={allPlayersState === "loading"}
-								isClearable={false}
-							/>
-						</div>
-						<div className="me-2 flex-shrink-0">
-							<select
-								className="form-select"
-								onChange={(event) => {
-									const newSeason =
-										event.target.value === "career"
-											? ("career" as const)
-											: Number.parseInt(event.target.value);
-
-									setCurrentPlayers((players) => {
-										const newPlayers = [...players];
-										newPlayers[i] = {
-											...newPlayers[i]!,
-											season: newSeason,
-										};
-
-										// If one player is career, they all must be
-										if (newSeason === "career") {
-											for (const info of newPlayers) {
-												info.season = "career";
-											}
-										} else {
-											const newSeasonNumber = newSeason; // idk why this is needed
-											for (const info of newPlayers) {
-												if (info.season === "career") {
-													if (
-														newSeasonNumber < info.p.firstSeason ||
-														newSeasonNumber > info.p.lastSeason
-													) {
-														info.season = info.p.firstSeason;
-													} else {
-														info.season = newSeasonNumber;
-													}
-												}
-											}
-										}
-
-										return newPlayers;
-									});
-								}}
-								value={playerInfo.season}
-							>
-								<option value="career">{copy.terms.career.label}</option>
-								{range(
-									playerInfo.p.firstSeason,
-									playerInfo.p.lastSeason + 1,
-								).map((season) => {
-									return (
-										<option key={season} value={season}>
-											{season}
-										</option>
-									);
-								})}
-							</select>
-						</div>
-						<div className="me-2 flex-shrink-0">
-							<select
-								className="form-select"
-								onChange={(event) => {
-									const newPlayoffs = event.target.value as SeasonType;
-
-									setCurrentPlayers((players) => {
-										const newPlayers = [...players];
-										newPlayers[i] = {
-											...newPlayers[i]!,
-											playoffs: newPlayoffs,
-										};
-										return newPlayers;
-									});
-								}}
-								value={playerInfo.playoffs}
-							>
-								{playoffsOptions.map((x) => {
-									return <OptionDropdown key={x.key} value={x} />;
-								})}
-							</select>
-						</div>
-						<div className="flex-shrink-0" style={{ fontSize: 20 }}>
-							<button
-								className="text-danger btn btn-link p-0 border-0"
-								onClick={() => {
-									setCurrentPlayers((players) => {
-										return players.filter((p, j) => j !== i);
-									});
-								}}
-								title={copy.comparePlayers.form.delete}
-								style={{ fontSize: 20 }}
-								type="button"
-								disabled={currentPlayers.length <= 2}
-							>
-								<span className="glyphicon glyphicon-remove" />
-							</button>
-						</div>
-					</div>
-				);
-			})}
-
-			<div className="d-flex align-items-center mb-3">
-				<button
-					type="button"
-					className="btn btn-secondary"
-					onClick={() => {
-						setCurrentPlayers((players) => {
-							// First player not previously selected
-							const p = availablePlayers.find(
-								(p) => !players.some((p2) => p2.p.pid === p.pid),
-							);
-							if (!p) {
-								return players;
-							}
-
-							const prevSeason = players.at(-1)?.season;
-							let newSeason: number | "career";
-							if (prevSeason === "career") {
-								newSeason = "career";
-							} else if (
-								prevSeason === undefined ||
-								prevSeason < p.firstSeason ||
-								prevSeason > p.lastSeason
-							) {
-								newSeason = p.firstSeason;
-							} else {
-								newSeason = prevSeason;
-							}
-
-							return [
-								...players,
-								{
-									season: newSeason,
-									p: {
-										...p,
-									},
-									playoffs: players.at(-1)?.playoffs ?? "regularSeason",
-								},
-							];
-						});
-					}}
-				>
-					{copy.comparePlayers.form.add}
-				</button>
-				<ActionButton
-					className="ms-2 me-2"
-					processing={allPlayersState === "loading"}
-					disabled={allPlayersState === "done"}
-					onClick={async () => {
-						setAllPlayersState("loading");
-						try {
-							const newPlayers = await toWorker(
-								"main",
-								"loadRetiredPlayers",
-								undefined,
-							);
-							setAllPlayers(newPlayers);
-							setAllPlayersState("done");
-						} catch (error) {
-							setAllPlayersState("init");
-							throw error;
-						}
-					}}
-					type="button"
-					variant="secondary"
-				>
-					{allPlayersState === "done"
-						? copy.comparePlayers.form.done
-						: copy.comparePlayers.form.loadRetired}
-				</ActionButton>
-				<HelpPopover title={copy.comparePlayers.form.loadRetired}>
-					{copy.comparePlayers.form.retiredHelp.map((paragraph) => (
-						<p key={paragraph}>{paragraph}</p>
-					))}
-				</HelpPopover>
-			</div>
-
-			<button className="btn btn-primary mb-3" type="submit">
-				{copy.comparePlayers.form.update}
-			</button>
+			<Stack gap="sm">
+				{form.infos.map((_, i) => (
+					<PlayerRow key={i} form={form} i={i} />
+				))}
+				<MorePlayers form={form} />
+				<span>
+					<Button type="submit" variant="primary">
+						{copy.comparePlayers.form.update}
+					</Button>
+				</span>
+			</Stack>
 		</form>
 	);
 };
