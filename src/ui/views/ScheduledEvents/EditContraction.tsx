@@ -1,4 +1,4 @@
-import { Field, Select, Stack } from "@fne/ui";
+import { FormField, Select, Stack } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { useState } from "react";
 import { orderBy } from "../../../common/utils.ts";
@@ -32,7 +32,7 @@ const EditContraction = ({
 			}}
 		>
 			<Stack>
-				<Field
+				<FormField
 					label={copy.terms.team.label}
 					hint={copy.scheduledEvents.contraction.note}
 				>
@@ -52,7 +52,7 @@ const EditContraction = ({
 							</option>
 						))}
 					</Select>
-				</Field>
+				</FormField>
 				<FormButtons
 					disabled={!selectedTeam || seasonPhaseInvalid}
 					onCancel={onCancel}

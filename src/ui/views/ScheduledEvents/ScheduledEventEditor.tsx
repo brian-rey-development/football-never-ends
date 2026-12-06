@@ -31,7 +31,7 @@ import EditTeamInfo from "./EditTeamInfo.tsx";
 import {
 	Button,
 	Dialog,
-	Field,
+	FormField,
 	FormGrid,
 	NumberField,
 	Notice,
@@ -277,7 +277,7 @@ const ScheduledEventEditor = ({
 			<div hidden={needsConfirmation !== undefined}>
 				<Stack>
 					<FormGrid columns={2}>
-						<Field label={copy.terms.season.label}>
+						<FormField label={copy.terms.season.label}>
 							<NumberField
 								label={copy.terms.season.label}
 								value={season}
@@ -286,8 +286,8 @@ const ScheduledEventEditor = ({
 								max={MAX_SEASON}
 								step={1}
 							/>
-						</Field>
-						<Field label={copy.terms.phase.label}>
+						</FormField>
+						<FormField label={copy.terms.phase.label}>
 							<Select
 								aria-label={copy.terms.phase.label}
 								value={phase}
@@ -301,7 +301,7 @@ const ScheduledEventEditor = ({
 									</option>
 								))}
 							</Select>
-						</Field>
+						</FormField>
 					</FormGrid>
 					{seasonPhaseError !== undefined ? (
 						<Notice tone="danger">{seasonPhaseError}</Notice>

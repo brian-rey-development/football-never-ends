@@ -2,7 +2,7 @@ import {
 	Button,
 	Checkbox,
 	Cluster,
-	Field,
+	FormField,
 	FormGrid,
 	NumberField,
 	Stack,
@@ -138,15 +138,15 @@ const VariableAmounts = (props: ContractProps) => (
 
 const FlatAmount = ({ state, godMode, handleChange }: ContractProps) => (
 	<FormGrid columns={2}>
-		<Field label={copy.customizePlayer.contractAmount}>
+		<FormField label={copy.customizePlayer.contractAmount}>
 			<AmountField
 				label={copy.customizePlayer.contractAmount}
 				value={String(state.p.contract.amount)}
 				onChange={bindValue(handleChange, "contract", "amount")}
 				disabled={!godMode}
 			/>
-		</Field>
-		<Field label={copy.customizePlayer.contractExp}>
+		</FormField>
+		<FormField label={copy.customizePlayer.contractExp}>
 			<NumberField
 				label={copy.customizePlayer.contractExp}
 				value={String(state.p.contract.exp)}
@@ -154,7 +154,7 @@ const FlatAmount = ({ state, godMode, handleChange }: ContractProps) => (
 				disabled={!godMode}
 				{...YEAR}
 			/>
-		</Field>
+		</FormField>
 	</FormGrid>
 );
 

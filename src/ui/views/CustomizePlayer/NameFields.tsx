@@ -1,6 +1,6 @@
 import {
 	Cluster,
-	Field,
+	FormField,
 	FieldGroup,
 	FormGrid,
 	NumberField,
@@ -53,7 +53,7 @@ const TeamField = ({
 	handleChange,
 	teams,
 }: SectionProps & { teams: Team[] }) => (
-	<Field label={copy.terms.team.label}>
+	<FormField label={copy.terms.team.label}>
 		<Select
 			onChange={handleChange.bind(null, "root", "tid")}
 			value={p.tid}
@@ -68,12 +68,12 @@ const TeamField = ({
 			</option>
 			<TeamOptions teams={teams} />
 		</Select>
-	</Field>
+	</FormField>
 );
 
 const BodyFields = ({ p, godMode, handleChange }: SectionProps) => (
 	<FormGrid columns={3}>
-		<Field label={copy.terms.age.label}>
+		<FormField label={copy.terms.age.label}>
 			<NumberField
 				label={copy.terms.age.label}
 				value={String(p.age)}
@@ -81,8 +81,8 @@ const BodyFields = ({ p, godMode, handleChange }: SectionProps) => (
 				disabled={!godMode}
 				{...AGE}
 			/>
-		</Field>
-		<Field
+		</FormField>
+		<FormField
 			label={copy.customizePlayer.height}
 			tip={copy.customizePlayer.heightTip}
 		>
@@ -92,8 +92,8 @@ const BodyFields = ({ p, godMode, handleChange }: SectionProps) => (
 				onChange={bindValue(handleChange, "root", "hgt")}
 				{...HEIGHT_INCHES}
 			/>
-		</Field>
-		<Field
+		</FormField>
+		<FormField
 			label={copy.customizePlayer.weight}
 			tip={copy.customizePlayer.weightTip}
 		>
@@ -103,7 +103,7 @@ const BodyFields = ({ p, godMode, handleChange }: SectionProps) => (
 				onChange={bindValue(handleChange, "root", "weight")}
 				{...WEIGHT_POUNDS}
 			/>
-		</Field>
+		</FormField>
 	</FormGrid>
 );
 

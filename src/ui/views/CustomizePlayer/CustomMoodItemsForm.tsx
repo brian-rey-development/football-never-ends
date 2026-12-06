@@ -1,7 +1,7 @@
 import {
 	Button,
 	Cluster,
-	Field,
+	FormField,
 	Icon,
 	NumberField,
 	Select,
@@ -68,7 +68,7 @@ const CustomMoodItemsForm = ({
 			{customMoodItems.map(({ amount, text, tid }, i) => {
 				return (
 					<Cluster key={i}>
-						<Field label={copy.customizePlayer.moodItems.amount}>
+						<FormField label={copy.customizePlayer.moodItems.amount}>
 							<NumberField
 								label={copy.customizePlayer.moodItems.amount}
 								value={String(amount)}
@@ -79,8 +79,8 @@ const CustomMoodItemsForm = ({
 								decimals={MOOD_DECIMALS}
 								{...MOOD_AMOUNT}
 							/>
-						</Field>
-						<Field label={copy.customizePlayer.moodItems.text}>
+						</FormField>
+						<FormField label={copy.customizePlayer.moodItems.text}>
 							<TextField
 								disabled={!godMode}
 								label={copy.customizePlayer.moodItems.text}
@@ -90,8 +90,8 @@ const CustomMoodItemsForm = ({
 									handleCustomMoodItemsChange(i, "text", value);
 								}}
 							/>
-						</Field>
-						<Field label={copy.terms.team.label}>
+						</FormField>
+						<FormField label={copy.terms.team.label}>
 							<Select
 								onChange={(event) => {
 									const tidValue =
@@ -111,7 +111,7 @@ const CustomMoodItemsForm = ({
 									);
 								})}
 							</Select>
-						</Field>
+						</FormField>
 						<Button
 							variant="quiet"
 							onClick={() => {

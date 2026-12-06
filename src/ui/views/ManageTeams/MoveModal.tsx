@@ -8,7 +8,7 @@ import {
 	Button,
 	Checkbox,
 	Dialog,
-	Field,
+	FormField,
 	Pairs,
 	Select,
 	Split,
@@ -84,7 +84,7 @@ const MoveModal = ({
 		>
 			<Split>
 				<Stack>
-					<Field label={copy.moveTeam.region}>
+					<FormField label={copy.moveTeam.region}>
 						<Select
 							onChange={(event) => {
 								setSelectedRegion(Number.parseInt(event.target.value));
@@ -100,7 +100,7 @@ const MoveModal = ({
 								)}
 							/>
 						</Select>
-					</Field>
+					</FormField>
 					<Pairs
 						rows={[
 							{

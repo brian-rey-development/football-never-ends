@@ -3,7 +3,7 @@ import {
 	Button,
 	Checkbox,
 	Cluster,
-	Field,
+	FormField,
 	FormGrid,
 	NumberField,
 	Select,
@@ -71,7 +71,7 @@ const Labeled = ({
 			{children}
 		</Stack>
 	) : (
-		<Field label={label}>{children}</Field>
+		<FormField label={label}>{children}</FormField>
 	);
 
 type TeamFormTeam = (
@@ -262,7 +262,7 @@ const TeamForm = ({
 				{textField("imgURLSmall", copy.teamForm.smallLogo)}
 				<JerseyFields t={t} toggles={jerseyToggles} onChange={change} />
 				{!hideStatus ? (
-					<Field label={copy.teamForm.status}>
+					<FormField label={copy.teamForm.status}>
 						<Select
 							disabled={disableStatus}
 							onChange={(e) => change("disabled")(e.target.value)}
@@ -271,7 +271,7 @@ const TeamForm = ({
 							<option value="0">{copy.teamForm.active}</option>
 							<option value="1">{copy.teamForm.inactive}</option>
 						</Select>
-					</Field>
+					</FormField>
 				) : null}
 				{showPlayers ? (
 					<Checkbox

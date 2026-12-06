@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Button, Cluster, Field, Icon, Select, Stack, Text } from "@fne/ui";
+import { Button, Cluster, FormField, Icon, Select, Stack, Text } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { groupByUnique } from "../../../common/utils.ts";
 import { ActionButton } from "../../components/ActionButton.tsx";
@@ -101,7 +101,7 @@ const RelativesForm = ({
 
 				return (
 					<Cluster key={i}>
-						<Field label={copy.customizePlayer.relatives.type}>
+						<FormField label={copy.customizePlayer.relatives.type}>
 							<Select
 								onChange={(event) => {
 									handleRelativesChange(i, "type", event.target.value);
@@ -119,8 +119,8 @@ const RelativesForm = ({
 									{helpers.getRelativeType(gender, "son")}
 								</option>
 							</Select>
-						</Field>
-						<Field label={copy.terms.player.label}>
+						</FormField>
+						<FormField label={copy.terms.player.label}>
 							<SelectMultiple
 								ariaLabel={copy.terms.player.label}
 								value={playersByPid[pid]}
@@ -134,7 +134,7 @@ const RelativesForm = ({
 								loading={allPlayersState === "loading"}
 								isClearable={false}
 							/>
-						</Field>
+						</FormField>
 						<RatingsStatsPopover pid={pidInt} />
 						<Button
 							variant="quiet"

@@ -3,7 +3,7 @@ import { useState } from "react";
 import {
 	Button,
 	Cluster,
-	Field,
+	FormField,
 	FormGrid,
 	Icon,
 	Select,
@@ -113,7 +113,7 @@ const EditGameAttributes = ({
 	return (
 		<Stack>
 			<FormGrid columns={2}>
-				<Field label={copy.scheduledEvents.gameAttributes.field}>
+				<FormField label={copy.scheduledEvents.gameAttributes.field}>
 					<Select
 						aria-label={copy.scheduledEvents.gameAttributes.field}
 						value=""
@@ -142,7 +142,7 @@ const EditGameAttributes = ({
 							</optgroup>
 						))}
 					</Select>
-				</Field>
+				</FormField>
 			</FormGrid>
 
 			{otherKeys.length > 0 ? (

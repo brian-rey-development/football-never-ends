@@ -4,7 +4,7 @@ import { getCols, hasCol } from "../../util/getCols.ts";
 import { ActionButton } from "../../components/ActionButton.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { FunctionDocs } from "../AwardSettings/Documentation.tsx";
-import { Cluster, Field, Notice, Split, Stack, TextArea } from "@fne/ui";
+import { Cluster, FormField, Notice, Split, Stack, TextArea } from "@fne/ui";
 import {
 	useGoatFormulaState,
 	type FormulaKind,
@@ -156,15 +156,15 @@ const GOATFormula = (props: Props) => {
 				}}
 			>
 				<Stack>
-					<Field label={copy.goatFormula.label}>
+					<FormField label={copy.goatFormula.label}>
 						<TextArea
 							label={copy.goatFormula.label}
 							value={formula}
-							onChange={setFormula}
+							onChange={(event) => setFormula(event.target.value)}
 							rows={5}
 							mono
 						/>
-					</Field>
+					</FormField>
 					<div>
 						<ActionButton
 							type="submit"

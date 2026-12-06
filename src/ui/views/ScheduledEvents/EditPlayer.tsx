@@ -1,4 +1,4 @@
-import { Field, Stack } from "@fne/ui";
+import { FormField, Stack } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { useEffect, useState } from "react";
 import SelectMultiple from "../../components/SelectMultiple/index.tsx";
@@ -59,7 +59,7 @@ const EditPlayer = ({
 			}}
 		>
 			<Stack>
-				<Field label={copy.terms.player.label}>
+				<FormField label={copy.terms.player.label}>
 					{event ? (
 						<div>{event.info.name}</div>
 					) : (
@@ -73,7 +73,7 @@ const EditPlayer = ({
 							loading={!players}
 						/>
 					)}
-				</Field>
+				</FormField>
 				<FormButtons
 					disabled={pid === undefined || seasonPhaseInvalid}
 					onCancel={onCancel}

@@ -3,7 +3,7 @@ import useLocalStorageState from "use-local-storage-state";
 import {
 	Button,
 	Cluster,
-	Field,
+	FormField,
 	Notice,
 	Panel,
 	Stack,
@@ -35,15 +35,15 @@ const LogOutput = ({ value }: { value: string }) => {
 	};
 	return (
 		<Stack gap="sm">
-			<Field label={COPY.output}>
+			<FormField label={COPY.output}>
 				<TextArea
 					label={COPY.output}
 					value={text}
-					onChange={setText}
+					onChange={(event) => setText(event.target.value)}
 					rows={OUTPUT_ROWS}
 					mono
 				/>
-			</Field>
+			</FormField>
 			<div>
 				<Button onClick={copyOutput}>{COPY.copy}</Button>
 			</div>
@@ -97,16 +97,16 @@ const WorkerConsole = ({ godMode }: { godMode: boolean }) => {
 				<Stack>
 					<p>{COPY.desc}</p>
 					<Notice tone="danger">{richInline(COPY.warning)}</Notice>
-					<Field label={COPY.code}>
+					<FormField label={COPY.code}>
 						<TextArea
 							label={COPY.code}
 							value={code}
-							onChange={edit}
+							onChange={(event) => edit(event.target.value)}
 							rows={CODE_ROWS}
 							disabled={disabled}
 							mono
 						/>
-					</Field>
+					</FormField>
 					<Cluster>
 						<ActionButton
 							type="submit"

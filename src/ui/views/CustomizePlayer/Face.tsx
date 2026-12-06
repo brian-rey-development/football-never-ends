@@ -46,7 +46,7 @@ export const Face = ({
 				<TextArea
 					label={copy.customizePlayer.face.editJson}
 					value={face}
-					onChange={onChange}
+					onChange={(event) => onChange(event.target.value)}
 					rows={JSON_ROWS}
 					mono
 				/>

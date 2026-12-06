@@ -1,4 +1,4 @@
-import { Field, FormGrid, Select, Stack } from "@fne/ui";
+import { FormField, FormGrid, Select, Stack } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { useState } from "react";
 import type { ScheduledEventTeamInfo } from "../../../common/types/gameAttributes.ts";
@@ -161,7 +161,7 @@ const EditTeamInfo = ({
 			}}
 		>
 			<Stack>
-				<Field label={copy.terms.team.label}>
+				<FormField label={copy.terms.team.label}>
 					<Select
 						aria-label={copy.terms.team.label}
 						value={selectedTeam?.tid ?? ""}
@@ -181,7 +181,7 @@ const EditTeamInfo = ({
 							</option>
 						))}
 					</Select>
-				</Field>
+				</FormField>
 
 				{after ? (
 					<FormGrid columns={2}>

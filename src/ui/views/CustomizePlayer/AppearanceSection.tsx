@@ -1,5 +1,5 @@
 import type { ChangeEvent } from "react";
-import { Field, Select, Stack, TextField, TextLink } from "@fne/ui";
+import { FormField, Select, Stack, TextField, TextLink } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { richInline } from "../../util/richText.tsx";
 import { bindValue } from "./bindValue.ts";
@@ -15,7 +15,7 @@ type AppearanceProps = SectionProps & {
 };
 
 const ImageUrlInput = ({ p, handleChange }: SectionProps) => (
-	<Field
+	<FormField
 		label={copy.customizePlayer.imageUrl}
 		hint={richInline(copy.customizePlayer.imageHint, {
 			link: (
@@ -31,17 +31,17 @@ const ImageUrlInput = ({ p, handleChange }: SectionProps) => (
 			value={p.imgURL}
 			onChange={bindValue(handleChange, "root", "imgURL")}
 		/>
-	</Field>
+	</FormField>
 );
 
 export const AppearanceSection = (props: AppearanceProps) => (
 	<Stack>
-		<Field label={copy.customizePlayer.appearanceSource}>
+		<FormField label={copy.customizePlayer.appearanceSource}>
 			<Select onChange={props.onChangeOption} value={props.appearanceOption}>
 				<option value="Cartoon Face">{copy.customizePlayer.cartoonFace}</option>
 				<option value="Image URL">{copy.customizePlayer.imageUrl}</option>
 			</Select>
-		</Field>
+		</FormField>
 
 		{props.appearanceOption === "Cartoon Face" ? (
 			<Face

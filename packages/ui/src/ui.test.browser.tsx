@@ -34,11 +34,8 @@ import {
 	EntityHeader,
 	Portrait,
 	OddsBar,
-	Field,
-	FormGrid,
 	Notice,
 	RadioGroup,
-	TextArea,
 	PageHeader,
 	PageTitleContext,
 	type PageTitleReporter,
@@ -692,24 +689,26 @@ describe("Table selection and groups", () => {
 });
 
 describe("forms", () => {
-	test("Field wraps its control, so the label names it and the hint follows", async () => {
+	test("FormField wraps its control without an id, so the label names it, and shows the error before the hint", async () => {
 		const el = await render(
 			<FormGrid columns={2}>
-				<Field label="Team name" hint="Shown on the schedule">
+				<FormField label="Team name" hint="Shown on the schedule">
 					<input type="text" />
-				</Field>
-				<Field label="Capacity" error="Below the minimum">
+				</FormField>
+				<FormField label="Capacity" error="Below the minimum" hint="Seats">
 					<input type="text" />
-				</Field>
+				</FormField>
 			</FormGrid>,
 		);
-		const labels = [...el.querySelectorAll("label")].map((label) => [
-			label.querySelector(".ds-formfield-label")?.textContent,
-			label.querySelector(".ds-formfield-note")?.textContent,
-		]);
+		const labels = [...el.querySelectorAll("label.ds-formfield")].map(
+			(label) => [
+				label.querySelector(".ds-formlabel")?.textContent,
+				[...label.querySelectorAll(".ds-formhint")].map((n) => n.textContent),
+			],
+		);
 		assert.deepStrictEqual(labels, [
-			["Team name", "Shown on the schedule"],
-			["Capacity", "Below the minimum"],
+			["Team name", ["Shown on the schedule"]],
+			["Capacity", ["Below the minimum", "Seats"]],
 		]);
 		assert.strictEqual(el.querySelectorAll("label > input").length, 2);
 	});
@@ -733,20 +732,9 @@ describe("forms", () => {
 		assert.deepStrictEqual(onChange.mock.calls, [["many"]]);
 		assert.strictEqual(el.querySelector("legend")?.textContent, "Mode");
 		assert.strictEqual(
-			el.querySelector(".ds-radio-hint")?.textContent,
+			el.querySelector(".ds-radio .ds-formhint")?.textContent,
 			"One team",
 		);
-	});
-
-	test("TextArea reports typed text", async () => {
-		const onChange = vi.fn();
-		const el = await render(
-			<TextArea label="Notes" value="" onChange={onChange} />,
-		);
-		const area = el.querySelector("textarea");
-		assert.strictEqual(area?.getAttribute("aria-label"), "Notes");
-		await userEvent.type(area as HTMLTextAreaElement, "a");
-		assert.deepStrictEqual(onChange.mock.calls, [["a"]]);
 	});
 
 	test("Notice marks a warning with an icon and keeps its words", async () => {

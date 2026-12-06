@@ -1,4 +1,4 @@
-import { Field, FormGrid, NumberField, Select } from "@fne/ui";
+import { FormField, FormGrid, NumberField, Select } from "@fne/ui";
 import { PHASE, PLAYER } from "../../../common/constants.ts";
 import type { Phase } from "../../../common/types/phase.ts";
 import { copy } from "../../copy.ts";
@@ -54,7 +54,7 @@ const DraftClassField = ({
 }: DraftProps) => {
 	const invalidDraftYear = getInvalidDraftYear(p, season, phase);
 	return (
-		<Field
+		<FormField
 			label={copy.customizePlayer.draftClass}
 			error={
 				invalidDraftYear ? INVALID_DRAFT_YEAR_COPY[invalidDraftYear] : undefined
@@ -67,7 +67,7 @@ const DraftClassField = ({
 				disabled={!godMode}
 				{...YEAR}
 			/>
-		</Field>
+		</FormField>
 	);
 };
 
@@ -80,7 +80,7 @@ const DraftNumberField = ({
 }: SectionProps & { field: "round" | "pick"; label: string }) => {
 	const undrafted = String(p.draft.tid) === String(PLAYER.UNDRAFTED);
 	return (
-		<Field label={label}>
+		<FormField label={label}>
 			<NumberField
 				label={label}
 				value={String(undrafted ? 0 : p.draft[field])}
@@ -88,12 +88,12 @@ const DraftNumberField = ({
 				disabled={!godMode || undrafted}
 				{...DRAFT_SLOT}
 			/>
-		</Field>
+		</FormField>
 	);
 };
 
 const DraftTeamField = ({ p, godMode, handleChange, teams }: DraftProps) => (
-	<Field label={copy.customizePlayer.draftTeam}>
+	<FormField label={copy.customizePlayer.draftTeam}>
 		<Select
 			onChange={handleChange.bind(null, "draft", "tid")}
 			value={p.draft.tid}
@@ -102,7 +102,7 @@ const DraftTeamField = ({ p, godMode, handleChange, teams }: DraftProps) => (
 			<option value={PLAYER.UNDRAFTED}>{copy.customizePlayer.undrafted}</option>
 			<TeamOptions teams={teams} />
 		</Select>
-	</Field>
+	</FormField>
 );
 
 export const DraftFields = (props: DraftProps) => (

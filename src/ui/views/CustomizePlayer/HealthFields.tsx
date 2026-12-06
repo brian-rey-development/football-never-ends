@@ -1,7 +1,7 @@
 import {
 	Button,
 	Cluster,
-	Field,
+	FormField,
 	FieldGroup,
 	FormGrid,
 	NumberField,
@@ -17,7 +17,7 @@ import { GAMES_OUT } from "./limits.ts";
 const NO_PLACEHOLDER = "";
 
 const YearOfDeathField = ({ p, godMode, handleChange }: SectionProps) => (
-	<Field label={copy.customizePlayer.yearOfDeath}>
+	<FormField label={copy.customizePlayer.yearOfDeath}>
 		<TextField
 			disabled={!godMode}
 			label={copy.customizePlayer.yearOfDeath}
@@ -25,11 +25,11 @@ const YearOfDeathField = ({ p, godMode, handleChange }: SectionProps) => (
 			value={String(p.diedYear ?? "")}
 			onChange={bindValue(handleChange, "root", "diedYear")}
 		/>
-	</Field>
+	</FormField>
 );
 
 const HallOfFameField = ({ p, godMode, handleChange }: SectionProps) => (
-	<Field label={copy.customizePlayer.hallOfFame}>
+	<FormField label={copy.customizePlayer.hallOfFame}>
 		<Select
 			onChange={handleChange.bind(null, "root", "hof")}
 			value={p.hof ? "yes" : "no"}
@@ -38,7 +38,7 @@ const HallOfFameField = ({ p, godMode, handleChange }: SectionProps) => (
 			<option value="yes">{copy.customizePlayer.yes}</option>
 			<option value="no">{copy.customizePlayer.no}</option>
 		</Select>
-	</Field>
+	</FormField>
 );
 
 const InjuryButton = ({ p, godMode, updateP }: SectionProps) => {

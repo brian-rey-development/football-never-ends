@@ -10,7 +10,7 @@ import {
 	FormButtons,
 	ReloadSettingsBefore,
 } from "./common.tsx";
-import { Button, Dialog, Field, Select, Stack } from "@fne/ui";
+import { Button, Dialog, FormField, Select, Stack } from "@fne/ui";
 
 // Team tids never change here
 const reducer = makeReducer(false);
@@ -68,7 +68,7 @@ const MoveTeamModal = ({
 				<Button onClick={onHide}>{copy.scheduledEvents.confsDivs.close}</Button>
 			}
 		>
-			<Field label={copy.scheduledEvents.confsDivs.division}>
+			<FormField label={copy.scheduledEvents.confsDivs.division}>
 				<Select
 					aria-label={copy.scheduledEvents.confsDivs.division}
 					value={t?.did}
@@ -85,7 +85,7 @@ const MoveTeamModal = ({
 						);
 					})}
 				</Select>
-			</Field>
+			</FormField>
 		</Dialog>
 	);
 };

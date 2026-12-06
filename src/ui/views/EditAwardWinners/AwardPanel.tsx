@@ -1,6 +1,6 @@
 import type { View } from "@fne/contract";
 import { POSITIONS } from "@fne/football";
-import { Button, Field, FormGrid, Panel, Select, Stack } from "@fne/ui";
+import { Button, FormField, FormGrid, Panel, Select, Stack } from "@fne/ui";
 import { formatPlayerAwardName } from "../../../common/awards.ts";
 import SelectMultiple from "../../components/SelectMultiple/index.tsx";
 import { copy, fill } from "../../copy.ts";
@@ -42,7 +42,7 @@ const PlayerPicker = ({ winner, index, ...props }: RowProps) => {
 		abbrevsByTid,
 	};
 	return (
-		<Field label={label}>
+		<FormField label={label}>
 			<SelectMultiple
 				ariaLabel={label}
 				disabled={disabled}
@@ -61,7 +61,7 @@ const PlayerPicker = ({ winner, index, ...props }: RowProps) => {
 					});
 				}}
 			/>
-		</Field>
+		</FormField>
 	);
 };
 
@@ -69,7 +69,7 @@ const PositionPicker = ({ winner, index, ...props }: RowProps) => {
 	const { target, playersByPid, disabled, onSet } = props;
 	const p = winner?.pid === undefined ? undefined : playersByPid[winner.pid];
 	return (
-		<Field label={COPY.position}>
+		<FormField label={COPY.position}>
 			<Select
 				aria-label={COPY.position}
 				value={winner?.pos}
@@ -90,7 +90,7 @@ const PositionPicker = ({ winner, index, ...props }: RowProps) => {
 					</option>
 				))}
 			</Select>
-		</Field>
+		</FormField>
 	);
 };
 

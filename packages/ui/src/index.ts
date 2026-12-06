@@ -32,7 +32,6 @@ export * from "./form/Form.tsx";
 export * from "./form/Settings.tsx";
 export * from "./form/FormTable.tsx";
 export * from "./form/Grow.tsx";
-export * from "./controls/Form.tsx";
 // data
 export * from "./data/sorting.ts";
 export * from "./data/BarList.tsx";

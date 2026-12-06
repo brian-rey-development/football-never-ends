@@ -2,7 +2,7 @@ import { clamp } from "@fne/kernel";
 import { useState, useEffect } from "react";
 import {
 	Checkbox,
-	Field,
+	FormField,
 	FormGrid,
 	NumberField,
 	Pairs,
@@ -129,7 +129,7 @@ const RatingsForm = ({
 														const label =
 															getCol(`rating:${rating}`).desc ?? rating;
 														return (
-															<Field key={rating} label={label}>
+															<FormField key={rating} label={label}>
 																<NumberField
 																	label={label}
 																	value={String(showRating(ratingsRow, rating))}
@@ -141,7 +141,7 @@ const RatingsForm = ({
 																	disabled={!godMode}
 																	{...RATING}
 																/>
-															</Field>
+															</FormField>
 														);
 													})}
 												</Stack>

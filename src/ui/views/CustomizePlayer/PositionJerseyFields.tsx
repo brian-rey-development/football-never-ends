@@ -1,7 +1,7 @@
 import {
 	Button,
 	Cluster,
-	Field,
+	FormField,
 	FieldGroup,
 	FormGrid,
 	Select,
@@ -30,7 +30,7 @@ const PositionField = ({
 	handleChange,
 	autoPos,
 }: PositionProps) => (
-	<Field
+	<FormField
 		label={copy.terms.position.label}
 		tip={copy.customizePlayer.positionTip}
 	>
@@ -51,7 +51,7 @@ const PositionField = ({
 				);
 			})}
 		</Select>
-	</Field>
+	</FormField>
 );
 
 type ConflictInfo = ReturnType<typeof useJerseyNumberConflictInfo>;

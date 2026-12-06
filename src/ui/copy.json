@@ -8667,14 +8667,10 @@
 			"autoTicketPrice": "Set the ticket price automatically"
 		},
 		"forms": {
-			"title": "Forms",
-			"meta": "Field, FormGrid, RadioGroup, TextArea, Notice, Popover",
-			"teamName": "Team name",
-			"teamNameHint": "Shown on the schedule and in box scores",
-			"region": "Region",
+			"title": "Choices and warnings",
+			"meta": "Field error, RadioGroup, Popover with its own trigger, Notice, danger Button",
 			"capacity": "Stadium capacity",
 			"capacityError": "Capacity cannot be below 10,000",
-			"notes": "Notes",
 			"mode": "Mode",
 			"modeOne": "Single team",
 			"modeOneHint": "You control one team and the rest are run by the league",
