@@ -1,0 +1,150 @@
+.ds-deal-sides {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-template-rows: auto auto;
+	row-gap: var(--space-3);
+}
+.ds-deal-side {
+	display: grid;
+	grid-row: span 2;
+	grid-template-rows: subgrid;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: start;
+	min-width: 0;
+}
+.ds-deal-side:first-child {
+	padding-right: var(--space-6);
+	border-right: var(--stroke-hairline) solid var(--line);
+}
+.ds-deal-side:last-child {
+	padding-left: var(--space-6);
+}
+.ds-deal-body {
+	min-width: 0;
+}
+@media (max-width: 900px) {
+	.ds-deal-sides {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: none;
+		gap: var(--space-6);
+	}
+	.ds-deal-side {
+		grid-row: auto;
+		grid-template-rows: none;
+		row-gap: var(--space-3);
+	}
+	.ds-deal-side:first-child {
+		padding-right: 0;
+		border-right: 0;
+	}
+	.ds-deal-side:last-child {
+		padding-left: 0;
+	}
+}
+.ds-deal-ident {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-3);
+}
+.ds-deal-name {
+	margin: 0;
+	font-size: var(--text-lg);
+	line-height: var(--leading-lg);
+	font-weight: 600;
+	color: var(--ink);
+}
+// A list inside a half starts at the half's edge, not the panel's, and a long name wraps instead of scrolling the list sideways
+.ds-deal-side .ds-table :is(th, td):first-child,
+.ds-deal-section .ds-table :is(th, td):first-child {
+	padding-left: 0;
+}
+.ds-deal-side .ds-table :is(th, td):last-child,
+.ds-deal-section .ds-table :is(th, td):last-child {
+	padding-right: 0;
+}
+.ds-deal-side .ds-table td {
+	height: auto;
+	padding-top: var(--space-1);
+	padding-bottom: var(--space-1);
+	white-space: normal;
+}
+.ds-deal-section {
+	margin-top: var(--space-3);
+	padding-top: var(--space-4);
+	border-top: var(--stroke-hairline) solid var(--line);
+}
+.ds-deal-section .ds-section {
+	margin: 0 0 var(--space-2);
+}
+.ds-deal-bar {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: start;
+	gap: var(--space-4) var(--space-7);
+	margin-top: var(--space-3);
+	padding-top: var(--space-4);
+	border-top: var(--stroke-hairline) solid var(--line);
+}
+.ds-deal-bar > :nth-child(n + 3) {
+	grid-column: 1 / -1;
+}
+@media (max-width: 900px) {
+	.ds-deal-bar {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+.ds-deal-verdict {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	min-width: 0;
+}
+.ds-deal-verdict p {
+	margin: 0;
+}
+.ds-bar-figure {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-3);
+}
+.ds-bar-figure-bar {
+	display: inline-block;
+	width: 96px;
+	vertical-align: middle;
+}
+.ds-bar-figure-wide .ds-bar-figure-bar {
+	width: 160px;
+}
+.ds-table td .ds-bar-figure-bar > :is(.ds-bullet, .ds-diverge) {
+	width: 100%;
+	margin-right: 0;
+}
+.ds-bar-figure-value {
+	min-width: 8ch;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+.ds-change-line {
+	display: grid;
+	grid-template-columns: 3ch 96px 4ch;
+	align-items: center;
+	column-gap: var(--space-2);
+	min-height: var(--row-dense);
+}
+.ds-change-line-bar > :is(.ds-bullet, .ds-diverge) {
+	width: 100%;
+	margin-right: 0;
+}
+.ds-change-line > :last-child {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+.ds-person-line {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-width: 0;
+}
+.ds-person-line-top {
+	align-items: flex-start;
+}
