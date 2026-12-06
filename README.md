@@ -86,7 +86,7 @@ Randomness is injected. Every rule in the packages takes an `rng` argument and d
 
 Each league is its own IndexedDB database. `STORE_DEFS` in `src/common/storeDefs.ts` is the single table of stores, and it drives the `LeagueDB` type, store creation, the cache and the export and import lists, while schema changes are numbered migrations in `src/worker/db/migrations/` that `connectLeague.ts` applies when an older league opens.
 
-[ARCHITECTURE.md](ARCHITECTURE.md) covers the layers, the dependency rules and the step-by-step recipes in depth.
+[ARCHITECTURE.md](ARCHITECTURE.md) covers the layers, the dependency rules and the step-by-step recipes in depth, and [docs/design.md](docs/design.md) is the design standard every screen follows, from its principles and six archetypes to the visual identity and the references the game learns from.
 
 ## Development
 
@@ -123,4 +123,3 @@ The work ahead lives in [docs/roadmap.md](docs/roadmap.md). The next wave moves 
 ## Contributing
 
 Commits follow Conventional Commits, as in `refactor(college): pass rng to the recruiting rules`, and each one carries a single idea. Every word a player reads lives in `src/ui/copy.json` and follows `docs/ux-writing.md`, so screens never hard-code text. TypeScript runs in strict mode and new code has no `any`. The health check is a ratchet, so a change may lower a number in `tools/health.baseline.json` with `pnpm health --update` but may raise one only with `--allow-increase` and a written reason.
-
