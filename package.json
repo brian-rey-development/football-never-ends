@@ -32,6 +32,7 @@
 		"prepare": "husky",
 		"postinstall": "playwright install",
 		"smoke": "node tools/smoke/routes.ts",
+		"shots": "node tools/smoke/shots.ts",
 		"perf": "node --run pre-test && node tools/perf.ts"
 	},
 	"lint-staged": {

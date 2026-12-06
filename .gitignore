@@ -24,6 +24,7 @@
 /tools/gm-harness/results-scorecard/
 /tools/gm-harness/scorecard.json
 /tools/smoke/.profile/
+/tools/smoke/.profile-shots/
 
 # Local agent worktrees and scratch
 /.claude/

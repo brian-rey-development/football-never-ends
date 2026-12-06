@@ -1,38 +1,27 @@
 /* global document, HTMLElement -- these run inside the page through page.evaluate */
 import { execFileSync } from "node:child_process";
-import fs from "node:fs";
-import http from "node:http";
 import path from "node:path";
-import {
-	chromium,
-	type BrowserContext,
-	type ConsoleMessage,
-	type Page,
-} from "playwright";
+import type { BrowserContext, ConsoleMessage, Page } from "playwright";
 import knownFailures from "./known-failures.json" with { type: "json" };
-import { planRoutes, readLeagueIds, type Ids } from "./leagueIds.ts";
+import { planRoutes } from "./leagueIds.ts";
+import {
+	createLeague,
+	firstPage,
+	flag,
+	openContext,
+	serveBuild,
+	settleAfter,
+	waitForCollege,
+	waitUntilSettled,
+} from "./browser.ts";
 
-const BUILD_DIR = path.resolve("build");
 const PROFILE_DIR = path.resolve("tools/smoke/.profile");
-const SETTLE_TIMEOUT_MS = 20_000;
-const EFFECT_GRACE_MS = 300;
 const DEFAULT_PORT = 3100;
-const LEAGUE_TIMEOUT_MS = 120_000;
-const COLLEGE_WAIT_MS = 30_000;
-const POLL_MS = 1000;
 const ROUTE_WIDTH = 48;
 const ISSUE_WIDTH = 110;
 const VIEW_ERROR_PREFIX = "Error from view:";
 // Service workers are blocked so a stale build is never served, which makes initServiceWorker read a missing registration
 const BLOCKED_SW_ERROR = "reading 'waiting'";
-const MIME: Record<string, string> = {
-	".css": "text/css",
-	".html": "text/html",
-	".js": "text/javascript",
-	".json": "application/json",
-	".svg": "image/svg+xml",
-	".webmanifest": "application/manifest+json",
-};
 
 type Finding = { route: string; issues: string[] };
 type Sink = { current: string[] };
@@ -44,52 +33,6 @@ type Visit = {
 };
 type Run = { findings: Finding[]; unavailable: string[] };
 type Result = { routes: string[]; skipped: string[]; run: Run };
-
-const flag = (name: string) => {
-	const index = process.argv.indexOf(name);
-	return index === -1 ? undefined : process.argv[index + 1];
-};
-
-const serveBuild = (port: number) =>
-	new Promise<http.Server>((resolve) => {
-		const server = http.createServer((req, res) => {
-			const file = path.join(BUILD_DIR, new URL(req.url!, "http://x").pathname);
-			const served =
-				file.startsWith(BUILD_DIR) &&
-				fs.existsSync(file) &&
-				fs.statSync(file).isFile()
-					? file
-					: path.join(BUILD_DIR, "index.html");
-			res.writeHead(200, {
-				"Content-Type":
-					MIME[path.extname(served)] ?? "application/octet-stream",
-			});
-			fs.createReadStream(served).pipe(res);
-		});
-		server.listen(port, "127.0.0.1", () => resolve(server));
-	});
-
-const createLeague = async (page: Page, base: string) => {
-	await page.goto(`${base}/new_league`);
-	await page.getByRole("button", { name: /Create league/ }).click();
-	await page.waitForURL(/\/l\/\d+/, { timeout: LEAGUE_TIMEOUT_MS });
-	return /\/l\/(\d+)/.exec(page.url())![1]!;
-};
-
-const waitForCollege = async (page: Page, lid: string) => {
-	const deadline = Date.now() + COLLEGE_WAIT_MS;
-	let ids: Ids = await readLeagueIds(page, lid);
-	while (ids.abbrev === undefined && Date.now() < deadline) {
-		await page.waitForTimeout(POLL_MS);
-		ids = await readLeagueIds(page, lid);
-	}
-	if (ids.abbrev === undefined) {
-		throw new Error(
-			`college teams were not generated within ${COLLEGE_WAIT_MS / 1000}s`,
-		);
-	}
-	return ids;
-};
 
 const firstLine = (text: string) => text.split("\n")[0]!.slice(0, ISSUE_WIDTH);
 
@@ -133,17 +76,6 @@ const inspectMain = (page: Page) =>
 		};
 	});
 
-const hasSettled = () => {
-	const main = document.querySelector<HTMLElement>(
-		"main#actual-actual-content",
-	);
-	return (
-		!!main &&
-		!main.querySelector(".ds-loading-bar") &&
-		main.innerText.trim().length > 0
-	);
-};
-
 const structuralIssues = (
 	settled: boolean,
 	main: Awaited<ReturnType<typeof inspectMain>>,
@@ -153,17 +85,6 @@ const structuralIssues = (
 	...(main?.empty ? ["empty content"] : []),
 	...(main?.boundary ? ["error boundary"] : []),
 ];
-
-// The worker keeps the network busy, so network idle never arrives and only costs its timeout; a short grace after the screen settles catches effect errors
-const settleAfter = (page: Page) => page.waitForTimeout(EFFECT_GRACE_MS);
-
-const waitUntilSettled = (page: Page): Promise<boolean> =>
-	page
-		.waitForFunction(hasSettled, undefined, { timeout: SETTLE_TIMEOUT_MS })
-		.then(
-			() => true,
-			() => false,
-		);
 
 const visit = async (
 	page: Page,
@@ -231,24 +152,12 @@ const buildApp = () =>
 		stdio: "pipe",
 	});
 
-const openContext = async (base: string) => {
-	fs.rmSync(PROFILE_DIR, { recursive: true, force: true });
-	const context = await chromium.launchPersistentContext(PROFILE_DIR, {
-		serviceWorkers: "block",
-	});
-	await context.route(
-		(url) => url.origin !== base,
-		(route) => route.abort(),
-	);
-	return context;
-};
-
 const smoke = async (
 	context: BrowserContext,
 	base: string,
 	only: string | undefined,
 ): Promise<Result> => {
-	const page = context.pages()[0] ?? (await context.newPage());
+	const page = await firstPage(context);
 	const ids = await waitForCollege(page, await createLeague(page, base));
 	const { visit: routes, skipped } = planRoutes(ids, only);
 	return { routes, skipped, run: await runRoutes(page, base, routes) };
@@ -262,7 +171,7 @@ const main = async (): Promise<number> => {
 	const server = await serveBuild(port);
 	let context: BrowserContext | undefined;
 	try {
-		context = await openContext(base);
+		context = await openContext(base, { profileDir: PROFILE_DIR });
 		const result = await smoke(context, base, flag("--only"));
 		const failures = printReport(result, (Date.now() - started) / 1000);
 		if (result.routes.length === 0) {
