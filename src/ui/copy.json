@@ -9178,7 +9178,6 @@
 		"moodTraits": "Mood traits",
 		"customMoodItems": "Custom mood items",
 		"appearance": "Appearance",
-		"appearanceHint": "You can either create a cartoon face or specify the URL to an image.",
 		"cartoonFace": "Cartoon face",
 		"imageUrl": "Image URL",
 		"imageHint": "Your image must be hosted externally. If you need to upload an image, try using {{link}}.",
@@ -9192,7 +9191,8 @@
 		"weightTip": "Display only, height and strength ratings drive game simulation",
 		"positionTip": "Auto follows the ratings and can change later, a chosen position never does",
 		"mood": "Mood",
-		"customMoodHint": "Extra lines in the mood calculation, with any amount, for one team or all teams"
+		"customMoodHint": "Extra lines in the mood calculation, with any amount, for one team or all teams",
+		"appearanceSource": "Source"
 	},
 	"teamGraphs": {
 		"title": "Team graphs",
