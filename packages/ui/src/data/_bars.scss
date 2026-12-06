@@ -145,22 +145,23 @@
 }
 // Estimate: confidence at the top right, the likely value over its mark, the band on its scale, then the range in figures
 .ds-estimate {
-	position: relative;
 	display: grid;
 	gap: var(--space-2);
+}
+.ds-estimate-plot {
+	position: relative;
+	display: block;
 	padding-top: var(--space-6);
 }
 .ds-estimate-confidence {
-	position: absolute;
-	top: 0;
-	right: 0;
+	justify-self: end;
 	font-size: var(--text-sm);
 	line-height: var(--leading-sm);
 	color: var(--ink-3);
 }
 .ds-estimate-likely {
 	position: absolute;
-	top: var(--space-1);
+	top: 0;
 	transform: translateX(-50%);
 	font-family: var(--font-display);
 	font-size: var(--text-md);

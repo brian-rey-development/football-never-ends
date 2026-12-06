@@ -6,7 +6,6 @@ import {
 	OverviewLayout,
 	Panel,
 	TeamMark,
-	Text,
 	Timeline,
 } from "@fne/ui";
 import { copy, fill } from "../../../copy.ts";
@@ -99,7 +98,5 @@ export const OverviewExample = () => (
 		]}
 		main={<Needs />}
 		side={<Today />}
-	>
-		<Text tone="muted">{TEXT.note}</Text>
-	</OverviewLayout>
+	/>
 );

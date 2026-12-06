@@ -208,13 +208,21 @@ export const RangeEstimate = ({
 }: EstimateProps) => (
 	<div className="ds-estimate">
 		<span className="ds-estimate-confidence">{confidence}</span>
-		<span
-			className="ds-estimate-likely"
-			style={{ left: `${percentOf(likely, domain)}%` }}
-		>
-			{likely}
+		<span className="ds-estimate-plot">
+			<span
+				className="ds-estimate-likely"
+				style={{ left: `${percentOf(likely, domain)}%` }}
+			>
+				{likely}
+			</span>
+			<RangeBar
+				range={range}
+				likely={likely}
+				step={step}
+				domain={domain}
+				large
+			/>
 		</span>
-		<RangeBar range={range} likely={likely} step={step} domain={domain} large />
 		<Ticks values={ticks} domain={domain} />
 		<span className="ds-estimate-foot">
 			<span>{rangeLabel}</span>

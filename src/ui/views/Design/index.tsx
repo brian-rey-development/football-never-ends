@@ -34,9 +34,23 @@ const initialSection = (): Section =>
 		(s) => s.id === new URLSearchParams(location.search).get("section"),
 	)?.id ?? "components";
 
-// Development-only catalog of the component library, rendered with fixtures so it needs no league. Switch the theme from the top bar
+const SECTION_VIEWS = {
+	foundations: Foundations,
+	components: Components,
+	charts: Charts,
+	patterns: Patterns,
+	screen: Screen,
+	editorial: Editorial,
+	archetypes: Archetypes,
+} as const;
+
+// Development-only catalog of the component library, rendered with fixtures so it needs no league. Switch the theme from the top bar. An archetype example is a whole page, so it renders without the catalog's own header and shows at its real height
 const Design = () => {
 	const [section, setSection] = useState<Section>(initialSection);
+	const View = SECTION_VIEWS[section];
+	if (section === "archetypes") {
+		return <View />;
+	}
 	return (
 		<Page>
 			<PageHeader title={copy.designIndex.title} />
@@ -46,13 +60,7 @@ const Design = () => {
 				value={section}
 				onChange={setSection}
 			/>
-			{section === "foundations" ? <Foundations /> : null}
-			{section === "components" ? <Components /> : null}
-			{section === "charts" ? <Charts /> : null}
-			{section === "patterns" ? <Patterns /> : null}
-			{section === "screen" ? <Screen /> : null}
-			{section === "editorial" ? <Editorial /> : null}
-			{section === "archetypes" ? <Archetypes /> : null}
+			<View />
 		</Page>
 	);
 };

@@ -1,4 +1,4 @@
-import { Stack, Segmented, SectionHeading, Text } from "@fne/ui";
+import { Cluster, Segmented, Stack, Text } from "@fne/ui";
 import { useState } from "react";
 import { copy } from "../../copy.ts";
 import { AnalyticsExample } from "./archetypes/Analytics.tsx";
@@ -30,6 +30,7 @@ const ORDER: Kind[] = [
 	"profile",
 	"analytics",
 	"decisionFlow",
+	"pieces",
 ];
 const KINDS = ORDER.map((id) => ({ id, label: TEXT.kinds[id] }));
 
@@ -44,16 +45,15 @@ export const Archetypes = () => {
 	const Example = EXAMPLES[kind];
 	return (
 		<Stack gap="md">
-			<SectionHeading>{TEXT.heading}</SectionHeading>
-			<Text tone="sub" as="p">
-				{TEXT.jobs[kind]}
-			</Text>
-			<Segmented
-				label={TEXT.heading}
-				items={KINDS}
-				value={kind}
-				onChange={setKind}
-			/>
+			<Cluster gap="lg">
+				<Segmented
+					label={TEXT.heading}
+					items={KINDS}
+					value={kind}
+					onChange={setKind}
+				/>
+				<Text tone="sub">{TEXT.jobs[kind]}</Text>
+			</Cluster>
 			<Example />
 		</Stack>
 	);
