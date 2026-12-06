@@ -1,5 +1,16 @@
+import { Button, Cluster, Field, Icon, NumberField, Select } from "@fne/ui";
 import useDropdownOptions from "../../hooks/useDropdownOptions.tsx";
 import { copy } from "../../copy.ts";
+import { LockableText } from "./LockableText.tsx";
+import { MOOD_AMOUNT, MOOD_DECIMALS } from "./limits.ts";
+
+const NO_PLACEHOLDER = "";
+
+type MoodItem = {
+	amount: string | number;
+	text: string;
+	tid?: number;
+};
 
 const CustomMoodItemsForm = ({
 	godMode,
@@ -16,20 +27,14 @@ const CustomMoodItemsForm = ({
 			};
 		},
 	) => void;
-	customMoodItems:
-		| {
-				amount: string | number;
-				text: string;
-				tid?: number;
-		  }[]
-		| undefined;
+	customMoodItems: MoodItem[] | undefined;
 }) => {
 	const handleCustomMoodItemsChange = <
-		Field extends "amount" | "text" | "tid" | "add" | "delete",
+		Key extends "amount" | "text" | "tid" | "add" | "delete",
 	>(
 		index: number,
-		field: Field,
-		value?: Field extends "tid" ? number : string,
+		field: Key,
+		value?: Key extends "tid" ? number : string,
 	) => {
 		if (field === "delete") {
 			customMoodItems.splice(index, 1);
@@ -55,57 +60,38 @@ const CustomMoodItemsForm = ({
 		<>
 			{customMoodItems.map(({ amount, text, tid }, i) => {
 				return (
-					<div className="d-flex align-items-end mb-3" key={i}>
-						<div className="me-3 flex-shrink-0">
-							{i === 0 ? (
-								<div className="form-label">
-									{copy.customizePlayer.moodItems.amount}
-								</div>
-							) : null}
-							<input
-								aria-label={copy.customizePlayer.moodItems.amount}
-								className="form-control"
-								onChange={(event) => {
-									handleCustomMoodItemsChange(i, "amount", event.target.value);
+					<Cluster key={i}>
+						<Field label={copy.customizePlayer.moodItems.amount}>
+							<NumberField
+								label={copy.customizePlayer.moodItems.amount}
+								value={String(amount)}
+								onChange={(value) => {
+									handleCustomMoodItemsChange(i, "amount", value);
 								}}
-								type="text"
-								value={amount}
 								disabled={!godMode}
-								style={{ width: 60 }}
+								decimals={MOOD_DECIMALS}
+								{...MOOD_AMOUNT}
 							/>
-						</div>
-						<div className="me-3 flex-grow-1">
-							{i === 0 ? (
-								<div className="form-label">
-									{copy.customizePlayer.moodItems.text}
-								</div>
-							) : null}
-							<input
-								aria-label={copy.customizePlayer.moodItems.text}
-								className="form-control"
-								onChange={(event) => {
-									handleCustomMoodItemsChange(i, "text", event.target.value);
-								}}
-								type="text"
+						</Field>
+						<Field label={copy.customizePlayer.moodItems.text}>
+							<LockableText
+								locked={!godMode}
+								label={copy.customizePlayer.moodItems.text}
+								placeholder={NO_PLACEHOLDER}
 								value={text}
-								disabled={!godMode}
+								onChange={(value) => {
+									handleCustomMoodItemsChange(i, "text", value);
+								}}
 							/>
-						</div>
-						<div className="me-2 flex-shrink-0">
-							{i === 0 ? (
-								<div className="form-label">{copy.terms.team.label}</div>
-							) : null}
-							<select
-								aria-label={copy.terms.team.label}
-								className="form-select"
+						</Field>
+						<Field label={copy.terms.team.label}>
+							<Select
 								onChange={(event) => {
-									let tid;
-									if (event.target.value === "all") {
-										tid = undefined;
-									} else {
-										tid = Number.parseInt(event.target.value);
-									}
-									handleCustomMoodItemsChange(i, "tid", tid);
+									const tidValue =
+										event.target.value === "all"
+											? undefined
+											: Number.parseInt(event.target.value);
+									handleCustomMoodItemsChange(i, "tid", tidValue);
 								}}
 								value={tid ?? "all"}
 								disabled={!godMode}
@@ -117,38 +103,32 @@ const CustomMoodItemsForm = ({
 										</option>
 									);
 								})}
-							</select>
-						</div>
-						<div className="flex-shrink-0" style={{ fontSize: 20 }}>
-							<button
-								className="ms-3 text-danger btn btn-link p-0 border-0"
-								onClick={() => {
-									handleCustomMoodItemsChange(i, "delete");
-								}}
-								title={copy.buttons.delete}
-								aria-label={copy.buttons.delete}
-								style={{ fontSize: 20 }}
-								disabled={!godMode}
-								type="button"
-							>
-								<span className="glyphicon glyphicon-remove" />
-							</button>
-						</div>
-					</div>
+							</Select>
+						</Field>
+						<Button
+							variant="quiet"
+							onClick={() => {
+								handleCustomMoodItemsChange(i, "delete");
+							}}
+							title={copy.buttons.delete}
+							aria-label={copy.buttons.delete}
+							disabled={!godMode}
+						>
+							<Icon name="trash" />
+						</Button>
+					</Cluster>
 				);
 			})}
-			<div className="d-flex">
-				<button
-					type="button"
-					className="btn btn-secondary"
+			<Cluster>
+				<Button
 					onClick={() => {
 						handleCustomMoodItemsChange(-1, "add");
 					}}
 					disabled={!godMode}
 				>
 					{copy.customizePlayer.add}
-				</button>
-			</div>
+				</Button>
+			</Cluster>
 		</>
 	);
 };

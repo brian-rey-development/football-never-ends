@@ -9173,12 +9173,10 @@
 		"removeLast": "Remove last season",
 		"remove": "Remove",
 		"addSeason": "Add season",
-		"contractAmount": "Contract amount",
-		"thru": "thru",
-		"contractExp": "Contract expiration",
+		"contractAmount": "Amount",
+		"contractExp": "Expiration",
 		"moodTraits": "Mood traits",
 		"customMoodItems": "Custom mood items",
-		"customMoodHelp": "Add custom entries to a player's mood calculation. By default you see things like \"+2 Enjoys playing in a large market\", and with this setting you can add custom text with any numeric value to alter a player's mood towards a specific team or towards all teams.",
 		"appearance": "Appearance",
 		"appearanceHint": "You can either create a cartoon face or specify the URL to an image.",
 		"cartoonFace": "Cartoon face",
@@ -9192,7 +9190,9 @@
 		"relativesHeading": "Relatives",
 		"heightTip": "Display only, the height rating drives game simulation",
 		"weightTip": "Display only, height and strength ratings drive game simulation",
-		"positionTip": "Auto follows the ratings and can change later, a chosen position never does"
+		"positionTip": "Auto follows the ratings and can change later, a chosen position never does",
+		"mood": "Mood",
+		"customMoodHint": "Extra lines in the mood calculation, with any amount, for one team or all teams"
 	},
 	"teamGraphs": {
 		"title": "Team graphs",

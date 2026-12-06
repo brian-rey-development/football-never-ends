@@ -1,6 +1,17 @@
-import { CurrencyInputGroup } from "../../components/CurrencyInputGroup.tsx";
+import {
+	Button,
+	Checkbox,
+	Cluster,
+	Field,
+	FormGrid,
+	NumberField,
+	Stack,
+	Text,
+} from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
+import { bindValue } from "./bindValue.ts";
 import type { FormState, HandleChange, SetFormState } from "./formState.ts";
+import { MILLIONS, MILLIONS_DECIMALS, YEAR } from "./limits.ts";
 
 type ContractProps = {
 	state: FormState;
@@ -13,63 +24,43 @@ type ContractProps = {
 	onToggleVariable: () => void;
 };
 
+type AmountProps = {
+	label: string;
+	value: string;
+	onChange: (value: string) => void;
+	disabled: boolean;
+};
+
+const AmountField = ({ label, ...field }: AmountProps) => (
+	<NumberField
+		label={label}
+		prefix="$"
+		suffix="M"
+		decimals={MILLIONS_DECIMALS}
+		{...MILLIONS}
+		{...field}
+	/>
+);
+
 const VariableSwitch = ({
 	godMode,
 	canBeVariable,
 	contractVariable,
 	onToggleVariable,
 }: ContractProps) => (
-	<div className="form-check form-switch mb-2">
-		<input
-			className="form-check-input"
-			type="checkbox"
-			role="switch"
-			id="customize-player-contract-variable"
+	<Stack gap="xs">
+		<Checkbox
+			label={copy.customizePlayer.contractVariable}
 			checked={contractVariable}
 			onChange={onToggleVariable}
 			disabled={!godMode || !canBeVariable}
-			aria-describedby={
-				canBeVariable ? undefined : "customize-player-contract-variable-note"
-			}
 		/>
-		<label
-			className="form-check-label"
-			htmlFor="customize-player-contract-variable"
-		>
-			{copy.customizePlayer.contractVariable}
-		</label>
 		{canBeVariable ? null : (
-			<div
-				className="form-text mt-0"
-				id="customize-player-contract-variable-note"
-			>
+			<Text tone="sub" as="span">
 				{copy.customizePlayer.contractVariableNote}
-			</div>
+			</Text>
 		)}
-	</div>
-);
-
-const RemoveLastButton = ({
-	setState,
-	godMode,
-}: {
-	setState: SetFormState;
-	godMode: boolean;
-}) => (
-	<button
-		type="button"
-		className="btn btn-link text-danger p-0"
-		onClick={() => {
-			setState((prevState) => ({
-				...prevState,
-				contractAmounts: prevState.contractAmounts.slice(0, -1),
-			}));
-		}}
-		disabled={!godMode}
-		title={copy.customizePlayer.removeLast}
-	>
-		{copy.customizePlayer.remove}
-	</button>
+	</Stack>
 );
 
 const SeasonRow = ({
@@ -83,100 +74,97 @@ const SeasonRow = ({
 	const contractSeason = contractStart + index;
 	const isLast = index === state.contractAmounts.length - 1;
 	return (
-		<div className="d-flex align-items-center gap-2 mb-2">
-			<span>{contractSeason}</span>
-			<CurrencyInputGroup displayUnit="M" style={{ width: "auto" }}>
-				<input
-					type="text"
-					className="form-control"
-					aria-label={fill(copy.customizePlayer.contractAmountFor, {
-						season: contractSeason,
-					})}
-					onChange={(event) => {
-						const value = event.target.value;
+		<Cluster>
+			<Text tone="sub" as="span">
+				{contractSeason}
+			</Text>
+			<AmountField
+				label={fill(copy.customizePlayer.contractAmountFor, {
+					season: contractSeason,
+				})}
+				value={amount}
+				onChange={(value) => {
+					setState((prevState) => ({
+						...prevState,
+						contractAmounts: prevState.contractAmounts.map((amount2, j) =>
+							j === index ? value : amount2,
+						),
+					}));
+				}}
+				disabled={!godMode}
+			/>
+			{isLast && state.contractAmounts.length > 1 ? (
+				<Button
+					variant="quiet"
+					onClick={() => {
 						setState((prevState) => ({
 							...prevState,
-							contractAmounts: prevState.contractAmounts.map((amount2, j) =>
-								j === index ? value : amount2,
-							),
+							contractAmounts: prevState.contractAmounts.slice(0, -1),
 						}));
 					}}
-					value={amount}
 					disabled={!godMode}
-				/>
-			</CurrencyInputGroup>
-			{isLast && state.contractAmounts.length > 1 ? (
-				<RemoveLastButton setState={setState} godMode={godMode} />
+					title={copy.customizePlayer.removeLast}
+				>
+					{copy.customizePlayer.remove}
+				</Button>
 			) : null}
-		</div>
+		</Cluster>
 	);
 };
 
 const VariableAmounts = (props: ContractProps) => (
-	<>
+	<Stack gap="sm">
 		{props.state.contractAmounts.map((amount, i) => (
 			<SeasonRow key={i} {...props} amount={amount} index={i} />
 		))}
-		<button
-			type="button"
-			className="btn btn-secondary btn-sm"
-			onClick={() => {
-				props.setState((prevState) => ({
-					...prevState,
-					contractAmounts: [
-						...prevState.contractAmounts,
-						prevState.contractAmounts.at(-1)!,
-					],
-				}));
-			}}
-			disabled={!props.godMode}
-		>
-			{copy.customizePlayer.addSeason}
-		</button>
-	</>
+		<Cluster>
+			<Button
+				onClick={() => {
+					props.setState((prevState) => ({
+						...prevState,
+						contractAmounts: [
+							...prevState.contractAmounts,
+							prevState.contractAmounts.at(-1)!,
+						],
+					}));
+				}}
+				disabled={!props.godMode}
+			>
+				{copy.customizePlayer.addSeason}
+			</Button>
+		</Cluster>
+	</Stack>
 );
 
 const FlatAmount = ({ state, godMode, handleChange }: ContractProps) => (
-	<div className="d-flex align-items-center gap-2">
-		<CurrencyInputGroup displayUnit="M" style={{ width: "auto" }}>
-			<input
-				id="customize-player-contract-amount"
-				type="text"
-				className="form-control"
-				aria-label={copy.customizePlayer.contractAmount}
-				onChange={handleChange.bind(null, "contract", "amount")}
-				value={state.p.contract.amount}
+	<FormGrid columns={2}>
+		<Field label={copy.customizePlayer.contractAmount}>
+			<AmountField
+				label={copy.customizePlayer.contractAmount}
+				value={String(state.p.contract.amount)}
+				onChange={bindValue(handleChange, "contract", "amount")}
 				disabled={!godMode}
 			/>
-		</CurrencyInputGroup>
-		<span>{copy.customizePlayer.thru}</span>
-		<input
-			id="customize-player-contract-exp"
-			type="text"
-			className="form-control"
-			style={{ width: "6rem" }}
-			aria-label={copy.customizePlayer.contractExp}
-			onChange={handleChange.bind(null, "contract", "exp")}
-			value={state.p.contract.exp}
-			disabled={!godMode}
-		/>
-	</div>
+		</Field>
+		<Field label={copy.customizePlayer.contractExp}>
+			<NumberField
+				label={copy.customizePlayer.contractExp}
+				value={String(state.p.contract.exp)}
+				onChange={bindValue(handleChange, "contract", "exp")}
+				disabled={!godMode}
+				{...YEAR}
+			/>
+		</Field>
+	</FormGrid>
 );
 
 export const ContractField = (props: ContractProps) => (
-	<div
-		className="col-12 mb-3"
-		role="group"
-		aria-labelledby="customize-player-contract"
-	>
-		<div className="form-label" id="customize-player-contract">
-			{copy.terms.contract.label}
-		</div>
+	<Stack>
 		<VariableSwitch {...props} />
 		{props.contractVariable ? (
 			<VariableAmounts {...props} />
 		) : (
 			<FlatAmount {...props} />
 		)}
-	</div>
+	</Stack>
 );
