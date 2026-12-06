@@ -1,6 +1,6 @@
 import type { View } from "@fne/contract";
 import { COLLEGE_IDENTITY } from "../../../common/collegeIdentity.ts";
-import { matchAccentVars } from "@fne/ui";
+import { teamAccentVars } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 
 type Ready = Extract<View<"collegeGame">, { status: "ready" }>;
@@ -17,12 +17,9 @@ const colorsOf = (abbrev: string) => {
 	return identity ? [identity.color, ...identity.jersey] : [];
 };
 
-// The match center's rule: the home team falls back to another of its colors when both teams wear similar ones, and each color is shifted until it reads on the theme's surface
-export const teamColorVars = (game: Game) =>
-	matchAccentVars(
-		[colorsOf(game.away.abbrev), colorsOf(game.home.abbrev)],
-		["cg-away", "cg-home"],
-	);
+// One accent per page, so the home program's color marks the home side of every comparison and the away side stays grey
+export const homeAccent = (game: Game) =>
+	teamAccentVars(colorsOf(game.home.abbrev));
 
 export const n = (stats: Readonly<Record<string, number>>, key: string) =>
 	stats[key] ?? 0;

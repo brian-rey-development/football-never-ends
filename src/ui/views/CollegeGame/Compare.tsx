@@ -1,66 +1,73 @@
-import type { ReactNode } from "react";
-import type { StatRow } from "./model.ts";
+import { Key, KeyItem, SplitBar, Table, TeamLabel, type Column } from "@fne/ui";
+import { copy } from "../../copy.ts";
+import { markOf } from "../College/model.ts";
+import type { Game, StatRow } from "./model.ts";
 
-const FULL = 100;
+const B = copy.college.box.compare;
 
-// Each pair shares its own scale, from zero to the larger of the two figures
-const widthOf = (row: StatRow, value: number) => {
-	const max = Math.max(row.away.value, row.home.value);
-	return { width: `${max > 0 ? (value / max) * FULL : 0}%` };
-};
-
-// Both teams on one line with the stat named between them, each bar growing out from the middle in its team's color
-export const MirrorBars = ({
-	rows,
-	label,
-	head,
-}: {
-	rows: StatRow[];
-	label: string;
-	head: ReactNode;
-}) => (
-	<div className="cg-mirror" role="list" aria-label={label}>
-		<div className="cg-mirror-head" aria-hidden="true">
-			{head}
-		</div>
-		{rows.map((row) => (
-			<div key={row.key} role="listitem" className="cg-mirror-row">
-				<span className="cg-mirror-value">{row.away.text}</span>
-				<span className="cg-mirror-track cg-away">
-					<i style={widthOf(row, row.away.value)} />
-				</span>
-				<span className="cg-mirror-label">{row.label}</span>
-				<span className="cg-mirror-track cg-home">
-					<i style={widthOf(row, row.home.value)} />
-				</span>
-				<span className="cg-mirror-value">{row.home.text}</span>
-			</div>
-		))}
-	</div>
+const labelOf = (team: Game["away"]) => (
+	<TeamLabel team={markOf(team.abbrev)} name={team.name} />
 );
 
-// A category's rates for both teams, the away bar over the home bar, with the two figures after them
-export const PairBars = ({
+const columnsOf = (game: Game): Column<StatRow>[] => [
+	{
+		key: "stat",
+		label: B.stat,
+		align: "left",
+		fill: true,
+		cell: (row) => row.label,
+	},
+	{
+		key: "away",
+		label: labelOf(game.away),
+		cell: (row) => row.away.text,
+	},
+	{
+		key: "share",
+		label: B.share,
+		tip: B.shareTip,
+		align: "left",
+		cell: (row) => (
+			<SplitBar
+				segments={[
+					{ value: row.away.value, label: game.away.name, tone: "grey" },
+					{ value: row.home.value, label: game.home.name, tone: "accent" },
+				]}
+			/>
+		),
+	},
+	{
+		key: "home",
+		label: labelOf(game.home),
+		align: "left",
+		cell: (row) => row.home.text,
+	},
+];
+
+// Both teams on one line with the stat named first, each figure beside the bar that splits the two. The away side is grey and the home side wears the page accent
+export const CompareTable = ({
+	game,
 	rows,
-	title,
 }: {
+	game: Game;
 	rows: StatRow[];
-	title: string;
 }) => (
-	<div className="cg-pairs">
-		<h3 className="ds-section">{title}</h3>
-		<div role="list" aria-label={title}>
-			{rows.map((row) => (
-				<div key={row.key} role="listitem" className="cg-pair-row">
-					<span className="cg-pair-label">{row.label}</span>
-					<span className="cg-pair-bars">
-						<i className="cg-away" style={widthOf(row, row.away.value)} />
-						<i className="cg-home" style={widthOf(row, row.home.value)} />
-					</span>
-					<span className="cg-pair-value cg-away-ink">{row.away.text}</span>
-					<span className="cg-pair-value cg-home-ink">{row.home.text}</span>
-				</div>
-			))}
-		</div>
-	</div>
+	<Table
+		dense
+		columns={columnsOf(game)}
+		rows={rows}
+		rowKey={(row) => row.key}
+	/>
+);
+
+// Names which side each bar color is, since the bars carry no other label
+export const CompareKey = ({ game }: { game: Game }) => (
+	<Key>
+		<KeyItem kind="square" color="var(--mark-grey)">
+			{game.away.name}
+		</KeyItem>
+		<KeyItem kind="square" color="var(--accent)">
+			{game.home.name}
+		</KeyItem>
+	</Key>
 );
