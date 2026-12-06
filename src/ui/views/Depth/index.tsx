@@ -22,7 +22,6 @@ import {
 	type StatItem,
 } from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import { markOfInfo } from "../../util/teamMark.ts";
@@ -267,7 +266,6 @@ const DepthPanel = ({ props }: { props: Props }) => {
 // A coach's depth chart: one position ordered by hand, the whole starting lineup beside it, each player judged against the same slot on other teams
 const Depth = (props: Props) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
-	useTitleBar({ title: copy.depth.title, hideBar: true });
 	return (
 		<Page accent={teamAccentVars(teamInfoCache[props.tid]?.colors ?? [])}>
 			<Header props={props} />

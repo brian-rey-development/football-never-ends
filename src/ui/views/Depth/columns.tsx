@@ -57,7 +57,7 @@ const PosCell = ({
 		<>{p.pos}</>
 	) : (
 		<Tip tip={fill(copy.depth.outOfPositionTip, { listed: p.pos, pos })}>
-			<span className="ds-loss">{p.pos}</span>
+			<Text tone="loss">{p.pos}</Text>
 		</Tip>
 	);
 
@@ -80,7 +80,7 @@ const RatingCell = ({
 				range: rangeTitle(rating.lo, rating.hi),
 			})}
 		>
-			<b className="ds-grade">{gradeText(grade)}</b>
+			<strong>{gradeText(grade)}</strong>
 		</Tip>
 	);
 };
