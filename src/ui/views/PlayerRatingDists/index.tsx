@@ -2,11 +2,12 @@ import { copy, fill } from "../../copy.ts";
 import { navigateLeague } from "../../util/links.ts";
 import type { View } from "@fne/contract";
 import { GRADE_STEP } from "@fne/football";
+import { AnalyticsLayout } from "@fne/ui";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import {
-	DistributionLayout,
+	useDistributions,
 	type DistRow,
-} from "../../components/distributions/DistributionLayout.tsx";
+} from "../../components/distributions/useDistributions.tsx";
 import { ratingLabel } from "../../components/distributions/labels.ts";
 
 type RatingDistsView = View<"playerRatingDists">;
@@ -28,27 +29,36 @@ const rowsOf = (view: RatingDistsView): DistRow[] =>
 	}));
 
 // How ratings are spread across every active player, the league's talent curve for each rating
-const PlayerRatingDists = (view: RatingDistsView) => (
-	<DistributionLayout
-		header={{
-			title: copy.playerRatingDists.title,
-			context: fill(copy.players.shared.seasonContext, {
-				season: view.season,
-			}),
-			meta: copy.playerRatingDists.details,
-			actions: (
-				<SeasonSelect
-					value={view.season}
-					onChange={(season) => navigateLeague(["player_rating_dists", season])}
-				/>
-			),
-		}}
-		name="player-rating-dists"
-		rows={rowsOf(view)}
-		unit={copy.terms.players.label}
-		tableTitle={copy.playerRatingDists.panelTitle}
-		showExtremes={false}
-	/>
-);
+const PlayerRatingDists = (view: RatingDistsView) => {
+	const panels = useDistributions({
+		name: "player-rating-dists",
+		rows: rowsOf(view),
+		unit: copy.terms.players.label,
+		tableTitle: copy.playerRatingDists.panelTitle,
+		showExtremes: false,
+	});
+	return (
+		<AnalyticsLayout
+			header={{
+				title: copy.playerRatingDists.title,
+				context: fill(copy.players.shared.seasonContext, {
+					season: view.season,
+				}),
+				meta: copy.playerRatingDists.details,
+				actions: (
+					<SeasonSelect
+						value={view.season}
+						onChange={(season) =>
+							navigateLeague(["player_rating_dists", season])
+						}
+					/>
+				),
+			}}
+			chart={panels.chart}
+		>
+			{panels.table}
+		</AnalyticsLayout>
+	);
+};
 
 export default PlayerRatingDists;

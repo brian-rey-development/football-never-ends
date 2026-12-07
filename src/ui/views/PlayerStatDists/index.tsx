@@ -1,12 +1,12 @@
 import { copy, fill } from "../../copy.ts";
 import { navigateLeague } from "../../util/links.ts";
 import type { View } from "@fne/contract";
-import { Tabs } from "@fne/ui";
+import { AnalyticsLayout, Tabs } from "@fne/ui";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import {
-	DistributionLayout,
+	useDistributions,
 	type DistRow,
-} from "../../components/distributions/DistributionLayout.tsx";
+} from "../../components/distributions/useDistributions.tsx";
 import { statLabel } from "../../components/distributions/labels.ts";
 import { helpers } from "../../util/helpers.ts";
 
@@ -36,39 +36,48 @@ const rowsOf = (view: StatDistsView): DistRow[] =>
 		format: (value) => helpers.roundStat(value, stat),
 	}));
 
+const Screen = (view: StatDistsView) => {
+	const panels = useDistributions({
+		name: `player-stat-dists-${view.statType}`,
+		rows: rowsOf(view),
+		unit: copy.terms.players.label,
+		tableTitle:
+			CATEGORIES.find((c) => c.id === view.statType)?.label ??
+			copy.terms.stats.label,
+	});
+	return (
+		<AnalyticsLayout
+			header={{
+				title: copy.playerStatDists.title,
+				context: fill(copy.players.shared.seasonContext, {
+					season: view.season,
+				}),
+				meta: copy.playerStatDists.details,
+				actions: (
+					<SeasonSelect
+						value={view.season}
+						onChange={(season) => goTo(season, view.statType)}
+					/>
+				),
+				tabs: (
+					<Tabs
+						label={copy.terms.statCategory.label}
+						items={CATEGORIES}
+						value={view.statType}
+						onChange={(id) => goTo(view.season, id)}
+					/>
+				),
+			}}
+			chart={panels.chart}
+		>
+			{panels.table}
+		</AnalyticsLayout>
+	);
+};
+
 // How one stat family is spread across the players who recorded it this season, so a stat line can be read against the league
 const PlayerStatDists = (view: StatDistsView) => (
-	<DistributionLayout
-		key={view.statType}
-		header={{
-			title: copy.playerStatDists.title,
-			context: fill(copy.players.shared.seasonContext, {
-				season: view.season,
-			}),
-			meta: copy.playerStatDists.details,
-			actions: (
-				<SeasonSelect
-					value={view.season}
-					onChange={(season) => goTo(season, view.statType)}
-				/>
-			),
-			tabs: (
-				<Tabs
-					label={copy.terms.statCategory.label}
-					items={CATEGORIES}
-					value={view.statType}
-					onChange={(id) => goTo(view.season, id)}
-				/>
-			),
-		}}
-		name={`player-stat-dists-${view.statType}`}
-		rows={rowsOf(view)}
-		unit={copy.terms.players.label}
-		tableTitle={
-			CATEGORIES.find((c) => c.id === view.statType)?.label ??
-			copy.terms.stats.label
-		}
-	/>
+	<Screen key={view.statType} {...view} />
 );
 
 export default PlayerStatDists;

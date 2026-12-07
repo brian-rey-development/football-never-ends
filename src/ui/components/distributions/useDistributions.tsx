@@ -1,5 +1,4 @@
 import {
-	AnalyticsLayout,
 	Histogram,
 	Key,
 	KeyItem,
@@ -9,7 +8,6 @@ import {
 	useViewState,
 	type Column,
 	type Domain,
-	type LayoutHeader,
 } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { useLeagueTable } from "../leagueTable/useLeagueTable.tsx";
@@ -152,7 +150,6 @@ const ChartPanel = ({
 };
 
 type Props = {
-	header: LayoutHeader;
 	// Names the table's sort and the measure picked, so two distribution screens never share them
 	name: string;
 	rows: readonly DistRow[];
@@ -165,9 +162,8 @@ type Props = {
 	showExtremes?: boolean;
 };
 
-// The shape of every distribution screen. The table lists each measure with its count, median, quartiles and range, and the row picked draws its histogram above the table with the median marked
-export const DistributionLayout = ({
-	header,
+// The two blocks of every distribution screen. The table lists each measure with its count, median, quartiles and range, and the row picked draws its histogram, the chart above the table, with the median marked
+export const useDistributions = ({
 	name,
 	rows,
 	unit,
@@ -190,19 +186,11 @@ export const DistributionLayout = ({
 		},
 		empty: copy.distributions.empty,
 	});
-	return (
-		<AnalyticsLayout
-			header={header}
-			chart={
-				selected ? (
-					<ChartPanel
-						measure={selected}
-						unit={unit}
-						subjectName={subjectName}
-					/>
-				) : null
-			}
-		>
+	return {
+		chart: selected ? (
+			<ChartPanel measure={selected} unit={unit} subjectName={subjectName} />
+		) : null,
+		table: (
 			<Panel
 				title={tableTitle}
 				sub={fill(copy.distributions.sub, {
@@ -213,6 +201,6 @@ export const DistributionLayout = ({
 			>
 				{table.body}
 			</Panel>
-		</AnalyticsLayout>
-	);
+		),
+	};
 };
