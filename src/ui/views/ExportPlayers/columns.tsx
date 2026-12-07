@@ -1,18 +1,11 @@
-import { Button, Checkbox, VisuallyHidden, type Column } from "@fne/ui";
+import { Button, type Column } from "@fne/ui";
 import { AbilityCell } from "../../components/ScoutedRange.tsx";
 import { TeamCell } from "../../components/Cells.tsx";
 import { copy } from "../../copy.ts";
-import { whenBlocked } from "../../util/whenBlocked.ts";
 import { rangeFromTuple } from "@fne/kernel";
 import { nameOf, showsRatings, type Listed, type PlayerRow } from "./model.ts";
 
 export type ListColumn = Column<Listed>;
-
-type Ticks = {
-	ticked: ReadonlySet<number>;
-	tick: (pid: number, on: boolean) => void;
-	locked: (p: PlayerRow) => boolean;
-};
 
 const numberColumn: ListColumn = {
 	key: "n",
@@ -22,22 +15,15 @@ const numberColumn: ListColumn = {
 	sortValue: ({ n }) => n,
 };
 
-const playerColumn = ({ ticked, tick, locked }: Ticks): ListColumn => ({
+const playerColumn: ListColumn = {
 	key: "player",
 	...copy.terms.player,
 	align: "left",
 	fill: true,
 	ascendingFirst: true,
-	cell: ({ p }) => (
-		<Checkbox
-			label={nameOf(p)}
-			checked={ticked.has(p.pid)}
-			disabled={locked(p)}
-			onChange={(on) => tick(p.pid, on)}
-		/>
-	),
+	cell: ({ p }) => nameOf(p),
 	sortValue: ({ p }) => nameOf(p),
-});
+};
 
 const teamColumn = (season: number): ListColumn => ({
 	key: "team",
@@ -69,16 +55,15 @@ const abilityColumn = (key: "ovr" | "pot", hidden: boolean): ListColumn => ({
 	sortValue: ({ p }) => p.ratings[key],
 });
 
-type Options = Ticks & {
+type Options = {
 	season: number;
 	challengeNoRatings: boolean;
 	numbered?: boolean;
-	action: ListColumn;
 };
 
 export const listColumns = (options: Options): ListColumn[] => [
 	...(options.numbered ? [numberColumn] : []),
-	playerColumn(options),
+	playerColumn,
 	{
 		key: "pos",
 		...copy.terms.pos,
@@ -97,26 +82,22 @@ export const listColumns = (options: Options): ListColumn[] => [
 	teamColumn(options.season),
 	abilityColumn("ovr", options.challengeNoRatings),
 	abilityColumn("pot", options.challengeNoRatings),
-	options.action,
 ];
 
-export const rowButton = (props: {
-	label: string;
-	tip: string;
-	busy: boolean;
-	blocked?: (p: PlayerRow) => string | undefined;
-	onClick: (p: PlayerRow) => void;
-}): ListColumn => ({
-	key: "action",
-	label: <VisuallyHidden>{props.label}</VisuallyHidden>,
-	cell: ({ p }) => (
+export const rowAction =
+	(props: {
+		label: string;
+		tip: string;
+		busy: boolean;
+		onClick: (p: PlayerRow) => void;
+	}) =>
+	({ p }: Listed) => (
 		<Button
+			variant="quiet"
 			title={props.tip}
 			busy={props.busy}
-			{...whenBlocked(props.blocked?.(p))}
 			onClick={() => props.onClick(p)}
 		>
 			{props.label}
 		</Button>
-	),
-});
+	);

@@ -14,7 +14,13 @@ const RANK_KEY = "place";
 
 type TableExtras<Row> = Pick<
 	Parameters<typeof Table<Row>>[0],
-	"isSubject" | "groupOf" | "selection" | "inspect" | "check" | "rowActions"
+	| "isSubject"
+	| "groupOf"
+	| "selection"
+	| "inspect"
+	| "check"
+	| "rowActions"
+	| "hideEmptyColumns"
 >;
 
 export type LeagueTableOptions<Row> = TableExtras<Row> & {
@@ -47,7 +53,7 @@ const rankColumn = <Row,>(
 	cell: (row) => places.get(rowKey(row)),
 });
 
-// The one table every league list uses: its sort, page and column choice survive leaving the screen, long lists page at 50 rows, and a first column can number the rows by the current sort. Returns the table with its pager to put in a flush panel, and the Columns control for the filter bar
+// The one table every league list uses: its sort, page and column choice survive leaving the screen, long lists page at 50 rows, and a first column can number the rows by the current sort. Returns the table with its pager to put in a flush panel, the two apart for a pane that keeps its pager at the foot, and the Columns control for the filter bar
 export const useLeagueTable = <Row,>({
 	name,
 	columns,
@@ -68,23 +74,28 @@ export const useLeagueTable = <Row,>({
 	const { sort, rows: sorted } = useColumnSort(rows, picked, initialSort, name);
 	const { shown, pager } = usePages(sorted, pageSize, resetKey, name);
 	const places = new Map(sorted.map((row, i) => [rowKey(row), i + 1]));
+	const table = (
+		<Table
+			{...extras}
+			columns={rank ? [rankColumn(places, rowKey), ...picked] : picked}
+			rows={shown}
+			rowKey={rowKey}
+			sort={sort}
+			dense
+			hideEmptyColumns={hideEmptyColumns}
+			empty={empty}
+		/>
+	);
 	const body = (
 		<>
-			<Table
-				{...extras}
-				columns={rank ? [rankColumn(places, rowKey), ...picked] : picked}
-				rows={shown}
-				rowKey={rowKey}
-				sort={sort}
-				dense
-				hideEmptyColumns={hideEmptyColumns}
-				empty={empty}
-			/>
+			{table}
 			{pager}
 		</>
 	);
 	return {
 		body,
+		table,
+		pager,
 		control: configurable ? choice.control : undefined,
 		count: sorted.length,
 	};

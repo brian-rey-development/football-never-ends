@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useViewState } from "@fne/ui";
 import { exportPlayers } from "../../util/exportPlayers.ts";
 import {
 	INITIAL_FILTERS,
@@ -16,7 +17,7 @@ export const useExportPlayersState = (
 	players: readonly PlayerRow[],
 	season: number,
 ) => {
-	const [filters, setFilters] = useState(INITIAL_FILTERS);
+	const [filters, setFilters] = useViewState("filters", INITIAL_FILTERS);
 	const [selected, setSelected] = useState<Entry[]>([]);
 	const [ticked, setTicked] = useState<Pids>(new Set());
 	const [tickedChosen, setTickedChosen] = useState<Pids>(new Set());
@@ -31,8 +32,9 @@ export const useExportPlayersState = (
 	}
 
 	const chosenPids = new Set(selected.map(({ p }) => p.pid));
-	const matching = players.filter((p) => matchesFilters(p, filters));
-	const available = matching.filter((p) => !chosenPids.has(p.pid));
+	const available = players.filter(
+		(p) => matchesFilters(p, filters) && !chosenPids.has(p.pid),
+	);
 
 	const add = (added: PlayerRow[]) => {
 		setSelected((prev) => [...prev, ...added.map((p) => ({ p, season }))]);
@@ -66,9 +68,8 @@ export const useExportPlayersState = (
 	return {
 		filters,
 		setFilters,
-		matching,
+		available,
 		selected,
-		chosenPids,
 		ticked,
 		tickedChosen,
 		exporting,
@@ -79,11 +80,12 @@ export const useExportPlayersState = (
 			),
 		tickAll: (on: boolean) =>
 			setTicked(on ? new Set(available.map((p) => p.pid)) : new Set()),
+		tickAllChosen: (on: boolean) =>
+			setTickedChosen(on ? new Set(selected.map(({ p }) => p.pid)) : new Set()),
 		tickChosen: (pid: number, on: boolean) =>
 			setTickedChosen((prev) =>
 				on ? withPids(prev, [pid]) : withoutPids(prev, [pid]),
 			),
-		availableCount: available.length,
 		add,
 		addTicked: () => add(players.filter((p) => ticked.has(p.pid))),
 		remove,

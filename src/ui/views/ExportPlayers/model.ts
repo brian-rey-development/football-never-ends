@@ -10,14 +10,21 @@ export type Entry = { p: PlayerRow; season: number };
 
 export const ALL_POSITIONS = "all";
 
-export type Filters = { query: string; pos: string };
+export const ALL_TEAMS = "all";
 
-export const INITIAL_FILTERS: Filters = { query: "", pos: ALL_POSITIONS };
+export type Filters = { query: string; pos: string; team: number | "all" };
+
+export const INITIAL_FILTERS: Filters = {
+	query: "",
+	pos: ALL_POSITIONS,
+	team: ALL_TEAMS,
+};
 
 export const nameOf = (p: PlayerRow) => `${p.firstName} ${p.lastName}`;
 
 export const matchesFilters = (p: PlayerRow, filters: Filters) =>
 	(filters.pos === ALL_POSITIONS || p.ratings.pos === filters.pos) &&
+	(filters.team === ALL_TEAMS || p.tid === filters.team) &&
 	nameOf(p).toLowerCase().includes(filters.query.trim().toLowerCase());
 
 export const showsRatings = (p: PlayerRow, challengeNoRatings: boolean) =>

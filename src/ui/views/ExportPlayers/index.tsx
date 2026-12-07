@@ -1,55 +1,65 @@
 import type { View } from "@fne/contract";
-import { Grid, Page, PageHeader } from "@fne/ui";
+import { FilterBar, WorkspaceLayout } from "@fne/ui";
 import { ImportExportLinks } from "../../components/ImportExportLinks.tsx";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
-import { copy } from "../../copy.ts";
-import { useLocal } from "../../util/local.ts";
+import { TeamSelect, type TeamChoice } from "../../components/TeamSelect.tsx";
+import { copy, fill } from "../../copy.ts";
 import { navigateLeague } from "../../util/links.ts";
+import { useLocal } from "../../util/local.ts";
 import { Available } from "./Available.tsx";
 import { Chosen } from "./Chosen.tsx";
-import { useExportPlayersState } from "./useExportPlayersState.ts";
+import { ALL_TEAMS } from "./model.ts";
+import {
+	useExportPlayersState,
+	type ExportPlayersState,
+} from "./useExportPlayersState.ts";
 
-const useIntro = () => {
-	const { season, startingSeason } = useLocal(["season", "startingSeason"]);
-	return [
-		copy.exportPlayers.intro,
-		...(season > startingSeason ? [copy.exportPlayers.seasonMenu] : []),
-		copy.exportPlayers.seasons,
-	].join(" ");
-};
+const ALL_TEAMS_CHOICE: TeamChoice<typeof ALL_TEAMS>[] = [
+	{ value: ALL_TEAMS, label: copy.terms.allTeams.label },
+];
 
-const SeasonPicker = ({ season }: { season: number }) => {
+const Strip = ({
+	season,
+	state,
+}: {
+	season: number;
+	state: ExportPlayersState;
+}) => {
 	const { season: current, startingSeason } = useLocal([
 		"season",
 		"startingSeason",
 	]);
-	return current > startingSeason ? (
-		<SeasonSelect
-			value={season}
-			onChange={(next) => navigateLeague(["export_players", next])}
-		/>
-	) : null;
+	return (
+		<FilterBar>
+			<TeamSelect
+				value={state.filters.team}
+				extra={ALL_TEAMS_CHOICE}
+				onChange={(team) => state.setFilters({ ...state.filters, team })}
+			/>
+			{current > startingSeason ? (
+				<SeasonSelect
+					value={season}
+					onChange={(next) => navigateLeague(["export_players", next])}
+				/>
+			) : null}
+		</FilterBar>
+	);
 };
 
+// Two lists side by side, the players that could go into the file and the ones that will, so a GM builds the file by moving players across
 const ExportPlayers = (view: View<"exportPlayers">) => {
 	const state = useExportPlayersState(view.players, view.season);
 	return (
-		<Page>
-			<PageHeader
-				title={copy.exportPlayers.title}
-				meta={useIntro()}
-				actions={
-					<>
-						<SeasonPicker season={view.season} />
-						<ImportExportLinks current="export_players" />
-					</>
-				}
-			/>
-			<Grid>
-				<Available view={view} state={state} />
-				<Chosen season={view.season} state={state} />
-			</Grid>
-		</Page>
+		<WorkspaceLayout
+			header={{
+				title: copy.exportPlayers.title,
+				context: fill(copy.exportPlayers.context, { season: view.season }),
+				actions: <ImportExportLinks current="export_players" />,
+			}}
+			strip={<Strip season={view.season} state={state} />}
+			primary={<Available view={view} state={state} />}
+			secondary={<Chosen season={view.season} state={state} />}
+		/>
 	);
 };
 
