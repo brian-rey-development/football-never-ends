@@ -9,17 +9,13 @@ import {
 	Stack,
 	TextButton,
 	type MenuItem,
+	type Reason,
 	Text,
 } from "@fne/ui";
 import { copy } from "../../copy.ts";
-import type { DealActions, DealState } from "./Proposal.tsx";
+import type { DealActions, DealState, Status } from "./deal.ts";
 
 const P = copy.trade.proposal;
-
-export type Status =
-	| { kind: "empty" }
-	| { kind: "ready" }
-	| { kind: "blocked"; reasons: ReactNode[] };
 
 export type FooterProps = {
 	status: Status;
@@ -28,13 +24,20 @@ export type FooterProps = {
 	gm: TradeGm | undefined;
 	canAsk: boolean;
 	canPropose: boolean;
+	// Why the submit button is unavailable, with the figures, and the screen that lifts it where there is one
+	proposeReason: Reason;
 	saveItem: MenuItem;
 	extra: ReactNode;
+	onReview: () => void;
 };
 
 const StatusLine = ({ status }: { status: Status }) => {
 	if (status.kind === "empty") {
-		return null;
+		return (
+			<Text tone="sub" as="p">
+				{P.emptyHint}
+			</Text>
+		);
 	}
 	if (status.kind === "ready") {
 		return (
@@ -48,9 +51,9 @@ const StatusLine = ({ status }: { status: Status }) => {
 			<Text tone="worse" as="p">
 				<strong>{P.status.blocked}</strong>
 			</Text>
-			{status.reasons.map((reason, i) => (
-				<Text key={i} tone="sub" as="p">
-					{reason}
+			{status.blockers.map((blocker) => (
+				<Text key={blocker.text} tone="sub" as="p">
+					{blocker.detail}
 				</Text>
 			))}
 		</>
@@ -99,6 +102,14 @@ const blockedReason = (props: FooterProps) =>
 const DealButtons = (props: FooterProps) => (
 	<Cluster gap="sm">
 		<Button
+			variant="quiet"
+			disabled={props.status.kind === "empty"}
+			reason={copy.trade.unavailable.emptyDeal}
+			onClick={props.actions.clear}
+		>
+			{P.clear}
+		</Button>
+		<Button
 			busy={props.state.asking}
 			disabled={!props.canAsk || props.status.kind === "empty"}
 			reason={blockedReason(props)}
@@ -117,11 +128,11 @@ const DealButtons = (props: FooterProps) => (
 			variant="primary"
 			disabled={!props.canPropose}
 			reason={
-				props.canAsk && props.status.kind !== "empty"
-					? copy.trade.unavailable.dealProblems
+				props.status.kind === "blocked" && props.canAsk
+					? props.proposeReason
 					: blockedReason(props)
 			}
-			onClick={props.actions.propose}
+			onClick={props.onReview}
 		>
 			{copy.trade.deal.propose}
 		</Button>

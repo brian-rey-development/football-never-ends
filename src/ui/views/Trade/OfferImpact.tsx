@@ -71,9 +71,11 @@ export const payrollScale = (
 export const PayrollBar = ({
 	payroll,
 	scale,
+	label = copy.trade.deal.payrollAfter,
 }: {
 	payroll: Payroll;
 	scale: PayrollScale;
+	label?: string;
 }) => {
 	const after = inThousands(payroll.after);
 	const over = scale.cap !== undefined && after > scale.cap;
@@ -92,7 +94,7 @@ export const PayrollBar = ({
 						},
 					]}
 					tone={over ? "worse" : "accent"}
-					label={copy.trade.deal.payrollAfter}
+					label={label}
 					format={money}
 				/>
 			}

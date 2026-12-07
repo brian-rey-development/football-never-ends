@@ -1,15 +1,18 @@
 import {
 	DealHalf,
 	DealHalves,
+	DealHead,
 	Table,
 	Panel,
-	StatGrid,
+	TeamMark,
 	type Column,
 	type StatItem,
 } from "@fne/ui";
 import { PlayerCell } from "../../components/Cells.tsx";
 import { copy, fill } from "../../copy.ts";
 import { teamUrl } from "../../util/links.ts";
+import { useLocal } from "../../util/local.ts";
+import { markOfInfo } from "../../util/teamMark.ts";
 import { Outcome } from "./Outcome.tsx";
 import PickText from "./PickText.tsx";
 import {
@@ -30,7 +33,7 @@ const contributors = (team: Team) =>
 	team.assets.filter((asset) => (played(asset)?.statTeam ?? 0) > 0).length;
 
 // Value with the team that made the trade, because AV a player later produced somewhere else did nothing for it
-const avItem = (team: Team): StatItem => {
+export const avItem = (team: Team): StatItem => {
 	const label = fill(since.avWith.label, { abbrev: team.abbrev });
 	return team.gpSince === 0
 		? { label, tip: since.avWith.tip, value: "–", note: since.noGames }
@@ -109,15 +112,27 @@ const columns = (team: Team, season: number): Column<Asset>[] => [
 	},
 ];
 
-const Side = ({ team, season }: { team: Team; season: number }) => (
-	<DealHalf head={<StatGrid items={[avItem(team)]} size="sm" />}>
-		<Table
-			columns={columns(team, season)}
-			rows={team.assets}
-			rowKey={assetKey}
-		/>
-	</DealHalf>
-);
+const Side = ({ team, season }: { team: Team; season: number }) => {
+	const { teamInfoCache } = useLocal(["teamInfoCache"]);
+	return (
+		<DealHalf
+			head={
+				<DealHead
+					media={
+						<TeamMark team={markOfInfo(teamInfoCache[team.tid])} size="lg" />
+					}
+					title={team.name}
+				/>
+			}
+		>
+			<Table
+				columns={columns(team, season)}
+				rows={team.assets}
+				rowKey={assetKey}
+			/>
+		</DealHalf>
+	);
+};
 
 export const SinceTrade = ({
 	teams,

@@ -8,6 +8,7 @@ import {
 	useRef,
 	useState,
 	type KeyboardEvent,
+	type MouseEvent as ReactMouseEvent,
 	type ReactNode,
 } from "react";
 import { EmptyState } from "../text/Feedback.tsx";
@@ -196,12 +197,19 @@ const pickOf = <Row,>(
 		: undefined;
 };
 
+// A click on a control inside a row, such as a checkbox in a cell, belongs to that control and never selects or inspects the row
+const CONTROLS = "input, label, select, textarea, button";
+
 const rowProps = (pick: Pick | undefined) =>
 	pick
 		? {
 				tabIndex: 0,
 				...pick.state,
-				onClick: pick.on,
+				onClick: (e: ReactMouseEvent<HTMLTableRowElement>) => {
+					if (!(e.target instanceof Element && e.target.closest(CONTROLS))) {
+						pick.on();
+					}
+				},
 				onKeyDown: (e: KeyboardEvent<HTMLTableRowElement>) => {
 					if (e.target === e.currentTarget && SELECT_KEYS.has(e.key)) {
 						e.preventDefault();

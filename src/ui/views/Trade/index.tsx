@@ -1,4 +1,3 @@
-import { Avatar } from "../../components/domain/avatar/Avatar.tsx";
 import { useState } from "react";
 import type { TradeTeams } from "../../../common/types/trade.ts";
 import type { View } from "@fne/contract";
@@ -6,13 +5,13 @@ import {
 	Button,
 	Checkbox,
 	Cluster,
-	EntityHeader,
-	Grid,
 	Icon,
-	Page,
-	PersonLine,
 	Select,
 	TeamMark,
+	useViewState,
+	WorkspaceLayout,
+	type DetailPair,
+	type Reason,
 } from "@fne/ui";
 import { TradeBlockedText } from "../../components/TradeNotAllowed.tsx";
 import type { TradeBlockedReason } from "../../../common/transactionPhases.ts";
@@ -24,25 +23,27 @@ import { useLocal } from "../../util/local.ts";
 import { showNotification } from "../../util/showNotification.ts";
 import { markOfInfo, type TeamInfo } from "../../util/teamMark.ts";
 import { toWorker } from "../../util/toWorker.ts";
-import type { TradeGm } from "@fne/football";
 import { capStateOf, type CapState } from "./cap.ts";
-import { dealImpact } from "./impact.ts";
+import { ConfirmTrade } from "./ConfirmTrade.tsx";
 import {
-	Proposal,
+	type Blocker,
 	type DealActions,
 	type DealSide,
 	type DealState,
-	type ProposalProps,
 	type Status,
-} from "./Proposal.tsx";
-import { RosterPanel } from "./Rosters.tsx";
+} from "./deal.ts";
+import { DealFooter, type FooterProps } from "./DealFooter.tsx";
+import { dealImpact } from "./impact.ts";
+import { DealLedger } from "./Ledger.tsx";
+import { RosterPane } from "./Rosters.tsx";
 import { TradeSheet } from "./TradeSheet.tsx";
-import { useFillViewport } from "./useFillViewport.ts";
 import { TradeTabs } from "./TradeTabs.tsx";
 import { useBlocked } from "./useBlocked.ts";
 import { useSaveItem } from "./useSavedTrade.ts";
 import { sideText, teamsOf, withToggle, type Side } from "./model.ts";
 import { moneyMillions } from "../../components/domain/money.ts";
+
+const P = copy.trade.proposal;
 
 type Props = View<"trade">;
 
@@ -156,17 +157,6 @@ const changeTeam = (props: Props, userTid: number, tid: number) => {
 	]);
 };
 
-const GmLink = ({ gm }: { gm: TradeGm }) => (
-	<PersonLine media={<Avatar kind="staff" post="gm" person={gm} frame="sm" />}>
-		<a href={helpers.leagueUrl(["gm", gm.eid])}>
-			{fill(copy.trade.header.gm, {
-				firstName: gm.firstName,
-				lastName: gm.lastName,
-			})}
-		</a>
-	</PersonLine>
-);
-
 const stepTeam = (props: Props, userTid: number, offset: number) => {
 	const index = props.teams.findIndex((t) => t.tid === props.otherTid);
 	const next = props.teams[index + offset];
@@ -222,22 +212,28 @@ const TeamPicker = ({ props }: { props: Props }) => (
 	</Cluster>
 );
 
-const Header = ({ props }: { props: Props }) => (
-	<EntityHeader
-		title={copy.trade.pageTitle}
-		actions={<TeamPicker props={props} />}
-		tabs={<TradeTabs value="trade" />}
-	/>
-);
-
-const PartnerFacts = ({ props }: { props: Props }) => (
-	<Cluster gap="md">
-		{props.footballTrade?.otherGm ? (
-			<GmLink gm={props.footballTrade.otherGm} />
-		) : null}
-		<span>{`${helpers.formatRecord(props)}, ${props.strategy}`}</span>
-	</Cluster>
-);
+const factsOf = (props: Props): DetailPair[] => {
+	const gm = props.footballTrade.otherGm;
+	return [
+		...(gm
+			? [
+					{
+						label: copy.trade.header.generalManager,
+						value: (
+							<a href={helpers.leagueUrl(["gm", gm.eid])}>
+								{gm.firstName} {gm.lastName}
+							</a>
+						),
+					},
+				]
+			: []),
+		{ label: copy.trade.header.record, value: helpers.formatRecord(props) },
+		{
+			label: copy.trade.header.strategy,
+			value: helpers.upperCaseFirstLetter(props.strategy),
+		},
+	];
+};
 
 const ForceTrade = ({
 	value,
@@ -280,6 +276,17 @@ const included = (players: Props["footballTrade"]["user"]) =>
 	players.filter((p) => p.included).toSorted((a, b) => b.ovr.est - a.ovr.est);
 
 const OTHER: Record<0 | 1, Side> = { 0: "other", 1: "user" };
+const OWN: Record<0 | 1, Side> = { 0: "user", 1: "other" };
+
+const rosterOf = (props: Props, i: 0 | 1): DealSide["roster"] => {
+	const own = props.footballTrade[OWN[i]];
+	const incoming = included(props.footballTrade[OTHER[i]]).length;
+	return {
+		before: own.length,
+		after: own.length - included(own).length + incoming,
+		max: props.maxRosterSize,
+	};
+};
 
 const useSides = (props: Props, desk: Desk): [DealSide, DealSide] => {
 	const teams = useTeams(props);
@@ -294,12 +301,12 @@ const useSides = (props: Props, desk: Desk): [DealSide, DealSide] => {
 			mark: markOfInfo(info),
 			name: teamName(info, fallback),
 			shortName: info?.name ?? fallback,
-			sub: i === 0 ? copy.terms.yourTeam.label : <PartnerFacts props={props} />,
 			from,
 			players: included(props.footballTrade[from]),
 			picks: props.summary.teams[i === 0 ? 1 : 0].picks,
 			changes: impact[i],
 			cap: caps[i],
+			roster: rosterOf(props, i),
 			toggle: desk.actions.toggle(from),
 		};
 	};
@@ -316,16 +323,28 @@ const BlockedReason = ({ reason }: { reason: TradeBlockedReason }) =>
 		<TradeBlockedText reason={reason} />
 	);
 
-// The worker words every rule; a hard cap breach is restated as the one figure that matters, and any other rule keeps the worker's sentence
-const ruleOf = (props: Props, sides: [DealSide, DealSide]) => {
+const capBlocker = (side: DealSide): Blocker => {
+	const figures = {
+		team: side.shortName,
+		cap: moneyMillions(side.cap.cap ?? 0),
+		amount: moneyMillions(side.cap.over),
+		before: moneyMillions(side.cap.before),
+		after: moneyMillions(side.cap.after),
+	};
+	return {
+		text: fill(P.status.overCapWhy, figures),
+		detail: fill(P.status.overCap, figures),
+	};
+};
+
+// The worker words every rule; a hard cap breach is restated with the figures that matter, and any other rule keeps the worker's sentence
+const ruleBlockers = (props: Props, sides: [DealSide, DealSide]) => {
 	const breach = sides.find((side) => side.cap.blocks);
 	if (breach) {
-		return fill(copy.trade.proposal.status.overCap, {
-			team: breach.shortName,
-			amount: moneyMillions(breach.cap.over),
-		});
+		return [capBlocker(breach)];
 	}
-	return props.summary.warning ?? undefined;
+	const { warning } = props.summary;
+	return warning ? [{ text: warning, detail: warning }] : [];
 };
 
 const statusOf = (
@@ -336,37 +355,62 @@ const statusOf = (
 	if (isEmptyDeal(props.summary)) {
 		return { kind: "empty" };
 	}
-	const rule = ruleOf(props, sides);
-	const reasons = [
-		...(blocked ? [<BlockedReason key="blocked" reason={blocked} />] : []),
-		...(rule ? [rule] : []),
+	const blockers: Blocker[] = [
+		...(blocked
+			? [
+					{
+						text: copy.trade.unavailable.closed,
+						detail: <BlockedReason reason={blocked} />,
+					},
+				]
+			: []),
+		...ruleBlockers(props, sides),
 	];
-	return reasons.length > 0 ? { kind: "blocked", reasons } : { kind: "ready" };
+	return blockers.length > 0
+		? { kind: "blocked", blockers }
+		: { kind: "ready" };
 };
 
-const useProposalProps = (
+// A cap breach by the user's own team has a screen that fixes it, the contracts page
+const reasonOf = (status: Status, sides: [DealSide, DealSide]): Reason => {
+	const [first] = status.kind === "blocked" ? status.blockers : [];
+	if (!first) {
+		return copy.trade.unavailable.dealProblems;
+	}
+	return sides[0].cap.blocks
+		? {
+				text: first.text,
+				fix: {
+					href: helpers.leagueUrl(["team_finances"]),
+					label: P.status.capFix,
+				},
+			}
+		: first.text;
+};
+
+const useFooterProps = (
 	props: Props,
 	desk: Desk,
-	inspect: ProposalProps["inspect"],
-): ProposalProps => {
+	sides: [DealSide, DealSide],
+	onReview: () => void,
+): FooterProps => {
 	const { godMode, userTid } = useLocal(["godMode", "userTid"]);
-	const sides = useSides(props, desk);
 	const blocked = useBlocked();
+	const status = statusOf(props, sides, blocked);
 	return {
-		sides,
-		status: statusOf(props, sides, blocked),
+		status,
 		state: desk.state,
 		actions: desk.actions,
 		gm: props.footballTrade?.otherGm,
 		canAsk: blocked === undefined,
 		canPropose:
 			blocked === undefined && (props.summary.enablePropose || desk.forceTrade),
+		proposeReason: reasonOf(status, sides),
 		saveItem: useSaveItem(teamsOf(props, userTid)),
 		extra: godMode ? (
 			<ForceTrade value={desk.forceTrade} onChange={desk.setForceTrade} />
 		) : null,
-		references: referencesOf(props),
-		inspect,
+		onReview,
 	};
 };
 
@@ -377,41 +421,49 @@ const useAccent = (tid: number) => {
 
 type Inspected = { side: Side; pid: number } | undefined;
 
-const Rosters = ({
+const usePanes = ({
 	props,
 	desk,
+	inspected,
 	inspect,
 }: {
 	props: Props;
 	desk: Desk;
-	inspect: ProposalProps["inspect"];
+	inspected: Inspected;
+	inspect: (side: Side, pid: number) => void;
 }) => {
 	const teams = useTeams(props);
 	const common = { slots: props.footballTrade.positions };
-	return (
-		<>
-			<RosterPanel
+	return {
+		primary: (
+			<RosterPane
 				{...common}
+				side="user"
 				media={<TeamMark team={markOfInfo(teams.user)} size="sm" />}
 				title={teams.user?.name ?? copy.terms.yourTeam.label}
 				players={props.footballTrade.user}
 				picks={props.userPicks}
 				showNeeds={false}
 				toggle={desk.actions.toggle("user")}
+				open={inspected?.side === "user" ? inspected.pid : undefined}
 				inspect={(pid) => inspect("user", pid)}
 			/>
-			<RosterPanel
+		),
+		secondary: (
+			<RosterPane
 				{...common}
+				side="other"
 				media={<TeamMark team={markOfInfo(teams.other)} size="sm" />}
 				title={teams.other?.name ?? copy.trade.sides.theirTeam}
 				players={props.footballTrade.other}
 				picks={props.otherPicks}
 				showNeeds
 				toggle={desk.actions.toggle("other")}
+				open={inspected?.side === "other" ? inspected.pid : undefined}
 				inspect={(pid) => inspect("other", pid)}
 			/>
-		</>
-	);
+		),
+	};
 };
 
 const Sheet = ({
@@ -450,30 +502,66 @@ const Sheet = ({
 	);
 };
 
-// A trade center: the deal across the top with both teams side by side, both rosters under it at equal width, and any player one click from a sheet that leaves the offer in place
+// The deal's consequences stay above both rosters, which scroll under them, so no choice of players hides what it does to the cap and the roster
+const Strip = ({
+	sides,
+	footer,
+}: {
+	sides: [DealSide, DealSide];
+	footer: FooterProps;
+}) => (
+	<>
+		<DealLedger sides={sides} />
+		<DealFooter {...footer} />
+	</>
+);
+
+// A trade workspace: both rosters side by side, each scrolling on its own with what it sends pinned first, over a strip that always shows the cap and roster the deal would leave, and any player one click from a sheet that leaves the offer in place
 const Trade = (props: Props) => {
 	const desk = useDesk(props);
-	const [inspected, setInspected] = useState<Inspected>();
+	const [inspected, setInspected] = useViewState<Inspected>(
+		"inspected",
+		undefined,
+	);
+	const [reviewing, setReviewing] = useState(false);
 	const inspect = (side: Side, pid: number) => setInspected({ side, pid });
-	const proposal = useProposalProps(props, desk, inspect);
+	const sides = useSides(props, desk);
+	const footer = useFooterProps(props, desk, sides, () => setReviewing(true));
+	const panes = usePanes({ props, desk, inspected, inspect });
 	const accent = useAccent(props.otherTid);
-	const rostersRef = useFillViewport<HTMLDivElement>();
 	return (
-		<Page accent={accent}>
-			<Header props={props} />
-			<Grid>
-				<Proposal {...proposal} />
-			</Grid>
-			<Grid ref={rostersRef}>
-				<Rosters props={props} desk={desk} inspect={inspect} />
-			</Grid>
+		<>
+			<WorkspaceLayout
+				even
+				header={{
+					title: copy.trade.pageTitle,
+					facts: factsOf(props),
+					actions: <TeamPicker props={props} />,
+					tabs: <TradeTabs value="trade" />,
+					accent,
+				}}
+				strip={<Strip sides={sides} footer={footer} />}
+				primary={panes.primary}
+				secondary={panes.secondary}
+			/>
 			<Sheet
 				props={props}
 				desk={desk}
 				inspected={inspected}
 				close={() => setInspected(undefined)}
 			/>
-		</Page>
+			<ConfirmTrade
+				open={reviewing}
+				onClose={() => setReviewing(false)}
+				onConfirm={() => {
+					setReviewing(false);
+					void desk.actions.propose();
+				}}
+				sides={sides}
+				references={referencesOf(props)}
+				forced={desk.forceTrade && !props.summary.enablePropose}
+			/>
+		</>
 	);
 };
 

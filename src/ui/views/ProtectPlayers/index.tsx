@@ -1,9 +1,7 @@
 import type { View } from "@fne/contract";
 import {
 	Button,
-	Grid,
-	Page,
-	PageHeader,
+	ExplorerLayout,
 	Panel,
 	Table,
 	Text,
@@ -137,7 +135,9 @@ const HeaderActions = ({ props, state }: StateProps) => (
 			variant="primary"
 			busy={state.saving}
 			disabled={!props.expansionTeam && state.numRemaining < 0}
-			reason={copy.protectPlayers.unavailable.overProtected}
+			reason={fill(copy.protectPlayers.unavailable.overProtected, {
+				over: -state.numRemaining,
+			})}
 			onClick={() => void state.start()}
 		>
 			{copy.protectPlayers.startExpansionDraft}
@@ -151,17 +151,16 @@ const HeaderActions = ({ props, state }: StateProps) => (
 const ProtectPlayers = (props: Props) => {
 	const state = useProtectPlayersState(props);
 	return (
-		<Page>
-			<PageHeader
-				title={copy.protectPlayers.title}
-				meta={copy.protectPlayers.detail}
-				facts={factsOf({ props, state })}
-				actions={<HeaderActions props={props} state={state} />}
-			/>
-			<Grid>
-				<Body props={props} state={state} />
-			</Grid>
-		</Page>
+		<ExplorerLayout
+			header={{
+				title: copy.protectPlayers.title,
+				meta: copy.protectPlayers.detail,
+				facts: factsOf({ props, state }),
+				actions: <HeaderActions props={props} state={state} />,
+			}}
+		>
+			<Body props={props} state={state} />
+		</ExplorerLayout>
 	);
 };
 

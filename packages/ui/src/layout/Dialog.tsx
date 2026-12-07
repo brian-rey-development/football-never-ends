@@ -97,6 +97,14 @@ export const DialogFooter = ({ children }: { children: ReactNode }) => {
 
 export type DialogSize = "sm" | "md" | "lg" | "xl";
 
+// Whole class names, because the production build keeps only the classes it finds written out in full
+const SIZE_CLASS: Record<DialogSize, string> = {
+	sm: "ds-dialog-sm",
+	md: "ds-dialog-md",
+	lg: "ds-dialog-lg",
+	xl: "ds-dialog-xl",
+};
+
 type DialogProps = {
 	open: boolean;
 	onClose: () => void;
@@ -228,7 +236,7 @@ const DialogInner = ({
 };
 
 const dialogAttributes = (props: DialogProps, titleId: string) => ({
-	className: `ds-dialog ds-dialog-${props.size ?? "md"}${props.bare ? " ds-dialog-bare" : ""}`,
+	className: `ds-dialog ${SIZE_CLASS[props.size ?? "md"]}${props.bare ? " ds-dialog-bare" : ""}`,
 	"aria-modal": true,
 	"aria-label": props.label,
 	"aria-labelledby": props.title === undefined ? undefined : titleId,
