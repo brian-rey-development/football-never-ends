@@ -12,7 +12,6 @@ import {
 	RoomHead,
 	RoomRow,
 	TaskCheck,
-	TaskRemove,
 	Workspace,
 } from "./index.ts";
 
@@ -285,19 +284,5 @@ describe("desk rows", () => {
 		assert.isTrue(
 			done?.querySelector("span")?.classList.contains("ds-task-done"),
 		);
-	});
-
-	test("TaskRemove names what it removes and does nothing while busy", async () => {
-		const onClick = vi.fn();
-		const el = await render(
-			<TaskRemove label="Delete Call the agent" busy onClick={onClick} />,
-		);
-		const button = el.querySelector("button");
-		assert.strictEqual(
-			button?.getAttribute("aria-label"),
-			"Delete Call the agent",
-		);
-		await act(() => button?.click());
-		assert.strictEqual(onClick.mock.calls.length, 0);
 	});
 });
