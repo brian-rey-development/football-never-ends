@@ -42,20 +42,12 @@ const AverageLine = ({ diff, text, higherIsBetter }: MetricAverage) => {
 	);
 };
 
-// A value with the context that makes it mean something: its label, its rank among peers and its distance from the league average. The color of the difference repeats what its sign and words already say
-export const Metric = ({
-	label,
-	tip,
-	value,
+const Context = ({
 	rank,
 	average,
 	note,
-}: MetricProps) => (
-	<div className="ds-metric">
-		<span className="ds-metric-label">
-			{tip ? <Tip tip={tip}>{label}</Tip> : label}
-		</span>
-		<span className="ds-metric-value">{value}</span>
+}: Pick<MetricProps, "rank" | "average" | "note">) => (
+	<>
 		{rank ? <span className="ds-metric-rank">{rankText(rank)}</span> : null}
 		{note ? <span className="ds-metric-rank">{note}</span> : null}
 		{average ? (
@@ -63,5 +55,16 @@ export const Metric = ({
 				<AverageLine {...average} />
 			</span>
 		) : null}
+	</>
+);
+
+// A value with the context that makes it mean something: its label, its rank among peers and its distance from the league average. The color of the difference repeats what its sign and words already say
+export const Metric = ({ label, tip, value, ...context }: MetricProps) => (
+	<div className="ds-metric">
+		<span className="ds-metric-label">
+			{tip ? <Tip tip={tip}>{label}</Tip> : label}
+		</span>
+		<span className="ds-metric-value">{value}</span>
+		<Context {...context} />
 	</div>
 );
