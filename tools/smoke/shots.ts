@@ -14,11 +14,12 @@ import {
 	waitForCollege,
 	waitUntilSettled,
 } from "./browser.ts";
+import { reportChanges } from "./compareShots.ts";
 
 const PROFILE_DIR = path.resolve("tools/smoke/.profile-shots");
 const VIEWPORT = { width: 1440, height: 900 };
 const USAGE =
-	"pnpm shots --port <n> --out <dir> [--only <part of a route pattern, such as free_agents, or design for the catalog of a development build>] [--reuse]";
+	"pnpm shots --port <n> --out <dir> [--only <part of a route pattern, such as free_agents, or design for the catalog of a development build>] [--reuse] [--compare <dir of earlier shots>]";
 
 // The file name keeps the route readable: /l/3/roster/BOS_0 becomes league_roster_BOS_0.png
 const shotName = (route: string) => {
@@ -52,14 +53,20 @@ const shoot = async (page: Page, base: string, route: string, out: string) => {
 	await page.goto(base + route);
 	const settled = await waitUntilSettled(page);
 	await settleAfter(page);
-	await page.screenshot({
-		path: path.join(out, shotName(route)),
-		fullPage: true,
-	});
+	const name = shotName(route);
+	await page.screenshot({ path: path.join(out, name), fullPage: true });
 	console.log(`${settled ? "shot " : "slow "} ${route}`);
+	return name;
 };
 
 type Options = ReturnType<typeof options>;
+
+const compareDir = (dir: string | undefined) => {
+	if (dir !== undefined && !fs.existsSync(dir)) {
+		throw new Error(`--compare ${dir} does not exist`);
+	}
+	return dir === undefined ? undefined : path.resolve(dir);
+};
 
 const options = () => {
 	const port = Number(flag("--port"));
@@ -75,6 +82,7 @@ const options = () => {
 		out: path.resolve(out),
 		only: flag("--only"),
 		reuse: hasFlag("--reuse"),
+		compare: compareDir(flag("--compare")),
 	};
 };
 
@@ -102,22 +110,31 @@ const DESIGN_ROUTES = [
 	...ARCHETYPES.map((kind) => `/design?section=archetypes&archetype=${kind}`),
 ];
 
+const shootRoutes = async (
+	page: Page,
+	base: string,
+	routes: readonly string[],
+	out: string,
+) => {
+	const names: string[] = [];
+	for (const route of routes) {
+		names.push(await shoot(page, base, route, out));
+	}
+	return names;
+};
+
 const shootAll = async (page: Page, base: string, opts: Options) => {
 	if (opts.only === "design") {
-		for (const route of DESIGN_ROUTES) {
-			await shoot(page, base, route, opts.out);
-		}
-		return;
+		return shootRoutes(page, base, DESIGN_ROUTES, opts.out);
 	}
 	const ids = await waitForCollege(
 		page,
 		await leagueFor(page, base, opts.reuse),
 	);
 	const { visit, skipped } = planRoutes(ids, opts.only);
-	for (const route of visit) {
-		await shoot(page, base, route, opts.out);
-	}
+	const names = await shootRoutes(page, base, visit, opts.out);
 	skipped.forEach((line) => console.log(`skip  ${line}`));
+	return names;
 };
 
 const main = async () => {
@@ -131,7 +148,10 @@ const main = async () => {
 		viewport: VIEWPORT,
 	});
 	try {
-		await shootAll(await firstPage(context), base, opts);
+		const names = await shootAll(await firstPage(context), base, opts);
+		if (opts.compare) {
+			reportChanges(names, opts.out, opts.compare);
+		}
 	} finally {
 		await context.close();
 		server.close();
