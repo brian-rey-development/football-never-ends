@@ -1,20 +1,23 @@
 import { copy } from "../../copy.ts";
 import { navigateLeague, teamUrl } from "../../util/links.ts";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
 	CheckboxGroup,
-	Table,
-	EmptyState,
-	EntityHeader,
-	Page,
+	ExplorerLayout,
+	FilterBar,
 	Panel,
 	Segmented,
+	Tabs,
 	TeamLabel,
-	useColumnSort,
+	useViewState,
 	type Column,
 	type SortValue,
 	Text,
 } from "@fne/ui";
+import { countText } from "../../../common/countText.ts";
+import { useNameSearch } from "../../components/leagueTable/filters.tsx";
+import { withLeagueAverage } from "../../components/leagueTable/averages.ts";
+import { useLeagueTable } from "../../components/leagueTable/useLeagueTable.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import { markOfInfo, type TeamInfo } from "../../util/teamMark.ts";
@@ -23,6 +26,7 @@ import {
 	FILTERS,
 	isFormer,
 	lastText,
+	nounOf,
 	recordText,
 	rowName,
 	spanText,
@@ -150,70 +154,92 @@ const columns = (
 	),
 ];
 
+const COUNT_DECIMALS = 1;
+const AVERAGE_SKIPPED = new Set(["name", "span", "record"]);
+
+const averageOf = (col: Column<RecordRow>, mean: number) => {
+	if (AVERAGE_SKIPPED.has(col.key)) {
+		return "";
+	}
+	return col.key === "winp"
+		? helpers.roundWinp(mean)
+		: mean.toFixed(COUNT_DECIMALS);
+};
+
+const rowKey = (row: RecordRow) =>
+	`${row.root ? "r" : "p"}-${row.tid}-${row.name}-${row.start}`;
+
 // Every franchise's all-time ledger in one sortable table, with titles and playoff runs dated by the last one
 const TeamRecords = (view: RecordsView) => {
 	const { userTid, teamInfoCache } = useLocal(["userTid", "teamInfoCache"]);
-	const [showFormer, setShowFormer] = useState(false);
-	const hasFormer = view.byType === "by_team" && view.teams.some(isFormer);
-	const cols = columns(view, teamInfoCache);
-	const { sort, rows } = useColumnSort(
-		view.teams.filter((row) => showFormer || !isFormer(row)),
-		cols,
-		{ key: "winp", dir: "desc" },
+	const [showFormer, setShowFormer] = useViewState("former", false);
+	const byTeam = view.byType === "by_team";
+	const hasFormer = byTeam && view.teams.some(isFormer);
+	const visible = view.teams.filter((row) => showFormer || !isFormer(row));
+	const search = useNameSearch(
+		visible,
+		(row) => rowName(row, view.byType),
+		copy.leagueTable.findTeam,
 	);
+	const rows = byTeam ? search.rows : visible;
+	const table = useLeagueTable({
+		name: `team-records-${view.byType}`,
+		columns: withLeagueAverage(
+			columns(view, teamInfoCache),
+			visible,
+			averageOf,
+		),
+		rows,
+		rowKey,
+		isSubject: (row) => byTeam && row.root && row.tid === userTid,
+		initialSort: { key: "winp", dir: "desc" },
+		resetKey: `${view.byType}|${byTeam ? search.query : ""}`,
+		rank: true,
+		configurable: true,
+		empty: EMPTY.seasonsYet,
+	});
 	return (
-		<Page>
-			<EntityHeader
-				title={copy.teamRecords.title}
-				actions={
-					<>
-						<Segmented
-							label={copy.teamRecords.group}
-							items={BY_TYPES}
-							value={view.byType}
-							onChange={(byType) => goTo(byType, view.filter)}
-						/>
-						<Segmented
-							label={copy.terms.seasons.label}
-							items={FILTERS}
-							value={view.filter}
-							onChange={(filter) => goTo(view.byType, filter)}
-						/>
-					</>
-				}
-			/>
-			<Panel
-				title={copy.teamRecords.panelTitle}
-				actions={
-					hasFormer ? (
+		<ExplorerLayout
+			header={{
+				title: copy.teamRecords.title,
+				context: FILTERS.find((f) => f.id === view.filter)?.label,
+				tabs: (
+					<Tabs
+						items={BY_TYPES}
+						value={view.byType}
+						onChange={(byType) => goTo(byType, view.filter)}
+						label={copy.teamRecords.group}
+					/>
+				),
+			}}
+			filters={
+				<FilterBar search={byTeam ? search.search : undefined}>
+					<Segmented
+						label={copy.terms.seasons.label}
+						items={FILTERS}
+						value={view.filter}
+						onChange={(filter) => goTo(view.byType, filter)}
+					/>
+					{hasFormer ? (
 						<CheckboxGroup
 							label={copy.teamRecords.rows}
 							options={[{ id: FORMER, label: copy.teamRecords.formerRows }]}
 							value={showFormer ? [FORMER] : []}
 							onChange={(next) => setShowFormer(next.includes(FORMER))}
 						/>
-					) : null
-				}
+					) : null}
+					{table.control}
+				</FilterBar>
+			}
+		>
+			<Panel
+				title={copy.teamRecords.panelTitle}
+				sub={countText(rows.length, nounOf(view.byType))}
 				flush
 			>
-				{rows.length === 0 ? (
-					<EmptyState>{EMPTY.seasonsYet}</EmptyState>
-				) : (
-					<Table
-						columns={cols}
-						rows={rows}
-						rowKey={(row) =>
-							`${row.root ? "r" : "p"}-${row.tid}-${row.name}-${row.start}`
-						}
-						isSubject={(row) =>
-							view.byType === "by_team" && row.root && row.tid === userTid
-						}
-						sort={sort}
-						dense
-					/>
-				)}
+				{table.body}
 			</Panel>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

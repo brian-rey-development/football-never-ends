@@ -13,6 +13,11 @@ export const BY_TYPES: { id: ByType; label: string }[] = [
 	{ id: "by_div", label: copy.teamRecords.byTypes.divisions },
 ];
 
+const NOUNS: Record<string, string> = copy.teamRecords.nouns;
+
+export const nounOf = (byType: ByType) =>
+	NOUNS[byType] ?? copy.teamRecords.nouns.by_team;
+
 export const FILTERS: { id: Filter; label: string }[] = [
 	{ id: "all", label: copy.terms.allSeasons.label },
 	{ id: "your_teams", label: copy.teamRecords.filters.yourSeasons },
