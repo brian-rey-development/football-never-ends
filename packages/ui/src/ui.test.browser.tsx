@@ -1714,6 +1714,22 @@ describe("archetype layouts", () => {
 		);
 	});
 
+	test("a decision flow without actions has no action row, and a wide one has no panel", async () => {
+		const plain = await render(
+			<DecisionFlowLayout header={HEADER}>
+				<span>Rows</span>
+			</DecisionFlowLayout>,
+		);
+		assert.isNull(plain.querySelector(".ds-flow-actions"));
+		const wide = await render(
+			<DecisionFlowLayout header={HEADER} wide>
+				<span>Nav and sheet</span>
+			</DecisionFlowLayout>,
+		);
+		assert.isNull(wide.querySelector(".ds-panel"));
+		assert.isNotNull(wide.querySelector(".ds-flow-wide"));
+	});
+
 	test("a workspace sets the height of its panes and each pane body scrolls on its own", async () => {
 		await loadStyles();
 		const rows = Array.from({ length: 200 }, (_, i) => (
