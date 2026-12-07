@@ -1,7 +1,5 @@
 {
 	"frontOffices": {
-		"ownerLine": "Owner {{name}}",
-		"coachLabel": "Head coach",
 		"you": "You",
 		"title": "Front offices",
 		"panelTitle": "General managers",
@@ -9,23 +7,24 @@
 		"none": "None",
 		"noStatements": "No statements yet",
 		"since": "Since {{season}}",
-		"summary": {
-			"managers": "General managers",
-			"hired": "Hired this season",
-			"longest": "Longest tenure",
-			"best": "Best record"
-		},
 		"columns": {
 			"gm": "General manager",
-			"team": "Team",
+			"team": "Team and owner",
 			"tenure": "Tenure",
 			"record": "Record in the job",
 			"recordShort": "Record",
 			"winRate": "Win rate",
 			"archetype": "Archetype",
 			"statement": "Last statement",
-			"owner": "Owner"
-		}
+			"coach": "Head coach"
+		},
+		"count": "{{count}} general managers",
+		"noMatch": "No general managers match the search",
+		"search": {
+			"label": "Search front offices",
+			"placeholder": "Search managers, teams or coaches"
+		},
+		"ownerLine": "Owner {{name}}"
 	},
 	"coach": {
 		"backToStaff": "Staff",
@@ -51,9 +50,8 @@
 			"title": "Coaching assessment",
 			"skill": "Skill",
 			"grade": "Grade",
-			"score": "Score",
-			"rank": "Rank / {{count}}",
-			"gradeValue": "{{grade}} / {{max}}",
+			"rank": "League rank",
+			"rankValue": "{{rank}} of {{count}}",
 			"skills": {
 				"offense": "Offensive coaching",
 				"development": "Player development",
@@ -104,7 +102,7 @@
 		}
 	},
 	"coaches": {
-		"title": "Head coaches",
+		"title": "Coaches",
 		"none": "None",
 		"rankNote": "No. {{rank}}",
 		"tabs": {
@@ -115,33 +113,42 @@
 		"heads": {
 			"panelTitle": "Head coaches",
 			"vacant": "No head coach",
-			"empty": "No teams in this league"
+			"empty": "No teams in this league",
+			"count": "{{count}} head coaches",
+			"noMatch": "No head coaches match the search",
+			"since": "Since {{season}}"
 		},
 		"available": {
 			"panelTitle": "Available coaches",
+			"count": "{{count}} available",
 			"empty": "No coaches available",
-			"occupiedBefore": "Hiring needs a vacancy, so fire your head coach on the",
-			"occupiedLink": "Staff page"
+			"noMatch": "No available coaches match the search",
+			"blocked": "Hiring needs a vacancy, and your team already has a head coach",
+			"blockedFix": "Go to Staff"
 		},
 		"columns": {
 			"team": "Team",
 			"coach": "Head coach",
-			"since": "Head coach since",
 			"record": "Record",
 			"recordTip": "Regular season record as head coach of this team",
 			"scheme": "Scheme",
 			"age": "Age",
 			"pro": "Pro record",
-			"college": "College record",
-			"hire": "Hire"
+			"college": "College record"
 		},
 		"hire": {
 			"button": "Hire",
-			"title": "Hire head coach",
-			"body": "{{name}} takes over as head coach of the {{team}}.",
-			"confirm": "Hire",
+			"title": "Hire {{name}}?",
+			"body": "{{name}} becomes head coach of the {{team}} now, and the {{offense}} and {{defense}} apply from the next game.",
+			"estimate": "Grades are public estimates, and they sharpen with each season as head coach.",
+			"replace": "To replace a head coach later, fire the current one on the Staff page.",
+			"confirm": "Hire {{name}}",
 			"cancel": "Cancel",
-			"working": "Hiring"
+			"working": "Hiring {{name}}"
+		},
+		"search": {
+			"label": "Search coaches",
+			"placeholder": "Search coaches or teams"
 		}
 	},
 	"userGm": {
@@ -1499,12 +1506,20 @@
 			"ageTip": "Average age, weighted by playing time",
 			"injuryDrop": "−{{drop}} with today's injuries"
 		},
-		"summary": {
-			"ratingNote": "Rating {{rating}}, {{rank}} in the league",
-			"notRanked": "Not ranked",
-			"playoffOdds": "Your playoff odds",
-			"titleNote": "Title {{odds}}",
-			"topTeam": "Top team"
+		"leagueAverage": "League average",
+		"show": {
+			"label": "Show",
+			"rankings": "Rankings",
+			"scatter": "Rating and margin",
+			"units": "Unit ranks"
+		},
+		"facts": {
+			"rank": "Your rank",
+			"rankValue": "{{rank}} of {{count}}",
+			"rating": "Your rating",
+			"ratingValue": "{{rating}}, {{rank}} of {{count}}",
+			"playoffOdds": "Playoff odds",
+			"titleOdds": "Title odds"
 		}
 	},
 	"standings": {
@@ -1517,17 +1532,15 @@
 			"league": "League"
 		},
 		"playoffPicture": "Playoff picture",
-		"tiebreakers": "Tiebreakers",
-		"tiebreakerLabel": "Tiebreaker {{n}}",
-		"summary": {
-			"pctNote": "Pct {{pct}}",
-			"division": "Division",
-			"divisionNote": "{{div}}, {{gb}} GB",
-			"playoffSeed": "Playoff seed",
+		"tiebreakersNote": "Equal records are settled by the first rule that separates the teams, in this order. {{rules}}.",
+		"picture": {
+			"yourSeed": "Your seed",
+			"lastIn": "Last team in",
+			"firstOut": "First team out",
 			"out": "Out",
-			"scoreNote": "PF {{pf}}, PA {{pa}}",
-			"streak": "Streak",
-			"lastTenNote": "Last 10 {{value}}"
+			"outBy": "Out, {{gb}} GB behind the last seed",
+			"behind": "{{gb}} GB behind",
+			"team": "{{team}} ({{detail}})"
 		},
 		"columns": {
 			"wins": "W",
@@ -1552,9 +1565,7 @@
 			"lastTen": "Last 10",
 			"lastTenLabel": "Last 10, {{record}}, oldest first {{results}}",
 			"tiebreaker": "Tiebreaker",
-			"tiebreakerTip": "Rule that ranks this team above others it is tied with",
-			"seed": "Seed",
-			"raceGbTip": "Games behind the last playoff seed"
+			"tiebreakerTip": "The rule, listed under the tables, that ranks this team above its ties"
 		},
 		"clinch": {
 			"z": "Clinched top seed",
@@ -1572,6 +1583,7 @@
 	"seasonPreview": {
 		"title": "Season preview",
 		"context": "{{season}} season",
+		"listLabel": "List",
 		"none": "None",
 		"panels": {
 			"contenders": "Contenders",
@@ -1647,16 +1659,6 @@
 	},
 	"leagueDashboard": {
 		"ownerGoals": {
-			"title": "Owner goals",
-			"goal": "Goal",
-			"target": "Target",
-			"now": "So far",
-			"status": "Status",
-			"atMost": "At most {{amount}}",
-			"atLeast": "At least {{amount}}",
-			"spot": "A spot",
-			"titleGame": "Title game",
-			"rounds": "{{n}} rounds",
 			"open": "Staff"
 		},
 		"header": {
@@ -1666,7 +1668,8 @@
 				"T": "Tied"
 			},
 			"streakText": "{{word}} {{n}} in a row",
-			"rankNote": "{{rank}} in the league",
+			"teams": "teams",
+			"differential": "Point differential {{diff}}",
 			"pointsPerGame": "Points per game",
 			"pointsAllowed": "Points allowed",
 			"noGamesYet": "No games yet",
@@ -1679,7 +1682,8 @@
 			"division": "{{conf}} {{division}}",
 			"labels": {
 				"division": "Division",
-				"standing": "Standing"
+				"standing": "Standing",
+				"streak": "Streak"
 			},
 			"record": "Record",
 			"belowFloor": "Payroll {{payroll}}, {{amount}} below the salary floor"
@@ -1692,7 +1696,7 @@
 				"rusYds": "Rushing yards",
 				"recYds": "Receiving yards"
 			},
-			"leagueLeader": "League leader {{value}}, {{abbrev}}",
+			"leagueLeader": "{{value}}, {{abbrev}}",
 			"leadsLeague": "Leads the league",
 			"columns": {
 				"stat": "Stat",
@@ -2686,7 +2690,6 @@
 			"ovr": "OVR",
 			"pot": "POT"
 		},
-		"details": "Everything you have written on players, teams, games and picks",
 		"infoPlayer": "Add notes to players at the top of the player profile page.",
 		"infoDraftPick": "Add notes to draft picks from the {{link}}.",
 		"draftPicksLink": "Draft picks page",
@@ -2694,7 +2697,9 @@
 		"boxScoreLink": "the bottom of any box score",
 		"infoTeamSeason": "Add notes to team seasons from the {{link}}.",
 		"rosterLink": "Roster page",
-		"editNote": "Edit {{type}} note"
+		"editNote": "Edit {{type}} note",
+		"noMatch": "No notes match the search",
+		"noneToClear": "No {{type}} notes to clear"
 	},
 	"watchList": {
 		"scopes": {
@@ -3427,8 +3432,8 @@
 		},
 		"header": {
 			"since": "Since {{season}}",
-			"leftBeforeGame": "Left the job before a game was played",
-			"leftAfter": "Left the job after {{seasons}}",
+			"leftBeforeGame": "Before the first game",
+			"leftAfter": "After {{seasons}}",
 			"rosterBuilt": {
 				"label": "Roster built",
 				"value": "{{arrived}} of {{count}}",
@@ -3451,7 +3456,8 @@
 			"labels": {
 				"role": "Role",
 				"background": "Background",
-				"since": "Since"
+				"since": "Since",
+				"left": "Left the job"
 			},
 			"roster": "Roster"
 		},
@@ -3591,8 +3597,7 @@
 			"luxuryTax": "Luxury tax",
 			"luxuryNote": "{{rate}} times the amount over it",
 			"yourPayroll": "Your payroll",
-			"underCap": "{{amount}} under the cap",
-			"overCap": "{{amount}} over the cap",
+			"payrollRank": "{{payroll}}, {{rank}} highest of {{count}}",
 			"minimumNote": "Teams below it pay the difference"
 		},
 		"columns": {
@@ -3615,7 +3620,8 @@
 			},
 			"trade": "Trade"
 		},
-		"payrollLabel": "{{team}} payroll"
+		"payrollLabel": "{{team}} payroll",
+		"leagueAverage": "League average"
 	},
 	"market": {
 		"columns": {
@@ -3841,15 +3847,7 @@
 	"news": {
 		"fallbackKind": "News",
 		"wire": {
-			"title": "FNE Wire",
-			"sectionsLabel": "News sections",
-			"sections": {
-				"top": "Top stories",
-				"team": "{{team}}",
-				"league": "Around the league",
-				"transactions": "Transactions",
-				"college": "College"
-			},
+			"title": "News",
 			"search": {
 				"label": "Search stories",
 				"placeholder": "Search the wire"
@@ -3862,7 +3860,7 @@
 				"playoffs": "Playoffs",
 				"label": "{{winner}} {{winnerPts}}, {{loser}} {{loserPts}}, box score"
 			},
-			"empty": "No stories match",
+			"empty": "No stories match these filters",
 			"trade": {
 				"lede": [
 					"The **{{buyer}}** acquired {{player}} from the **{{seller}}** for {{return}}.",
@@ -4010,14 +4008,11 @@
 				"week": ["week", "weeks"],
 				"game": ["game", "games"]
 			},
-			"front": {
-				"title": "Top stories",
-				"headlines": "Latest headlines"
-			},
 			"desk": {
-				"title": "The Wire",
-				"filter": "Show",
-				"all": "All news",
+				"title": "Stories",
+				"count": "{{count}} stories",
+				"kind": "Kind",
+				"allKinds": "All kinds",
 				"columns": {
 					"team": "Team",
 					"program": "Program",
@@ -4145,6 +4140,19 @@
 						"numberOne": "**{{program}}** moves to the top of the poll. {{previous}} held No. 1 the week before."
 					}
 				}
+			},
+			"filters": {
+				"team": "Team",
+				"allTeams": "All teams",
+				"watchlist": "Watchlist",
+				"coverage": "Coverage",
+				"top": "Top stories",
+				"notable": "Notable stories",
+				"all": "All stories",
+				"college": "College",
+				"order": "Order",
+				"newest": "Newest first",
+				"oldest": "Oldest first"
 			}
 		}
 	},
@@ -6927,37 +6935,53 @@
 	},
 	"staff": {
 		"title": "Staff",
-		"eyebrow": "Football operations",
-		"labels": {
-			"role": "Role",
-			"since": "Since"
+		"facts": {
+			"owner": "Owner",
+			"since": "Owner since",
+			"background": "Owner background",
+			"age": "Owner age"
 		},
-		"owner": {
-			"title": "Ownership",
-			"background": "Background"
+		"figures": {
+			"owner": "Owner relationship",
+			"ownerTip": "How the owner rates your work. Results and meetings move it",
+			"noOwner": "No owner",
+			"coach": "Head coach relationship",
+			"coachTip": "How your head coach rates you. Meetings move it",
+			"noCoach": "No head coach",
+			"objectives": "Objectives on track",
+			"objectivesTip": "Objectives met, or on pace to be met at the team's current rate",
+			"objectivesMet": "Objectives met",
+			"noObjectives": "None set",
+			"ofCount": "{{n}} of {{count}}",
+			"record": "Record",
+			"teams": "teams"
 		},
 		"coach": {
-			"title": "Coaching staff",
+			"title": "Head coach",
+			"name": "Name",
+			"since": "Since",
 			"offense": "Offense",
 			"defense": "Defense",
+			"record": "Record with the team",
+			"recordValue": "{{record}} in {{seasons}} seasons",
+			"recordValueOne": "{{record}} in 1 season",
 			"noGames": "No games yet",
 			"none": "No head coach",
 			"noneNote": "The best available coach is hired before the regular season if the job is still open",
 			"hire": "Hire a head coach",
-			"fire": "Dismiss coach",
-			"fireTitle": "Dismiss {{name}}",
-			"fireBody": "The job stays open until you hire a new head coach",
+			"fire": "Dismiss head coach",
+			"fireTitle": "Dismiss {{name}}?",
+			"fireBody": "The job stays open until you hire a new head coach. If it is still open before the regular season, the best available coach is hired.",
 			"fireConfirm": "Dismiss head coach",
-			"cancel": "Cancel",
-			"profile": "Coaching profile",
-			"seasonRecord": "Season record"
+			"cancel": "Cancel"
 		},
 		"grades": {
 			"title": "Coaching assessment"
 		},
 		"objectives": {
 			"season": "{{season}} season objectives",
-			"none": "No objectives established",
+			"sub": "The owner judges them after the playoffs, and each one missed costs you job security",
+			"none": "No objectives set for this season",
 			"wins": "Wins",
 			"playoffs": "Playoffs",
 			"makePlayoffs": "Make the playoffs",
@@ -6965,6 +6989,8 @@
 			"winRounds": "Win {{n}} playoff rounds",
 			"payroll": "Payroll",
 			"ceiling": "Ceiling {{amount}}",
+			"atMost": "{{amount}} or less",
+			"atLeast": "{{amount}} or more",
 			"met": "Met",
 			"missed": "Missed",
 			"open": "In progress",
@@ -6979,9 +7005,6 @@
 			"profit": "Profit",
 			"youngStarts": "Young starts",
 			"youngStartsTip": "Regular season starts by players 24 or younger",
-			"listLabel": "Season objectives",
-			"measureHead": "Against target",
-			"progressHead": "Progress",
 			"keepPlayer": "Fan favorite",
 			"keepAsk": "Keep {{name}}",
 			"onTeam": "On the team",
@@ -6991,7 +7014,39 @@
 			"playoffsMissed": "Missed the playoffs",
 			"playoffsMade": "Made the playoffs",
 			"roundWon": "Won a playoff round",
-			"roundsWon": "Won {{n}} playoff rounds"
+			"roundsWon": "Won {{n}} playoff rounds",
+			"pending": "Decided in the playoffs",
+			"columns": {
+				"objective": "Objective",
+				"target": "Target",
+				"current": "Current",
+				"pace": "Pace",
+				"paceTip": "Where the team finishes at its current rate over the full regular season",
+				"status": "Status"
+			},
+			"standing": {
+				"met": "Met",
+				"missed": "Missed",
+				"onTrack": "On track",
+				"offTrack": "Off track",
+				"open": "In progress"
+			}
+		},
+		"meetingsPanel": {
+			"title": "Meetings",
+			"sub": "One meeting a week with each, and two a season with the owner",
+			"history": "Meeting history",
+			"meet": "Meet",
+			"meetWith": "Meet with {{name}}",
+			"neverMet": "Not met yet",
+			"lastWeek": "{{season}} week {{week}}",
+			"lastPreseason": "{{season}} preseason",
+			"empty": "No owner or head coach to meet",
+			"columns": {
+				"with": "With",
+				"relationship": "Relationship",
+				"relationshipTip": "How each one rates you, and when you last met"
+			}
 		},
 		"meetings": {
 			"title": "Meeting history",
@@ -7258,7 +7313,18 @@
 			"useCoach": "Use coach plan",
 			"applies": "Development applies at the next training camp, injury rate from the next game",
 			"focusRatings": "Focus ratings",
-			"allRatings": "All ratings grow at the usual rate"
+			"allRatings": "All ratings grow at the usual rate",
+			"source": "Plan",
+			"settings": "Focus and intensity",
+			"save": "Save plan",
+			"saved": "No changes to save",
+			"matchesCoach": "The plan already matches the coach plan",
+			"noCoach": "No head coach to suggest a plan"
+		},
+		"intensityHints": {
+			"light": "Slowest growth, fewest injuries",
+			"normal": "Standard growth and injury rate",
+			"hard": "Fastest growth, most injuries"
 		},
 		"foci": {
 			"balanced": "Balanced",
@@ -7277,6 +7343,7 @@
 			"hard": "Hard"
 		},
 		"effects": {
+			"title": "Expected effect",
 			"focus": "Focus ratings",
 			"focusNote": "Growth",
 			"other": "Other ratings",
@@ -9096,21 +9163,54 @@
 	},
 	"allStar": {
 		"title": "All-star game",
-		"teams": {
-			"title": "All-star teams",
-			"text": "See which players made the All-Star teams.",
-			"link": "View the teams"
+		"context": "{{season}} season",
+		"formats": {
+			"byConf": "By conference",
+			"top": "League-wide"
 		},
+		"figures": {
+			"status": "Status",
+			"format": "Format",
+			"selected": "Players selected",
+			"yours": "Your players"
+		},
+		"status": {
+			"none": "Not selected",
+			"upcoming": "Next on the schedule",
+			"played": "Played"
+		},
+		"none": "None yet",
 		"game": {
-			"title": "All-star game",
-			"textByConf": "The best players in each conference face off in an exhibition game.",
-			"textLeague": "The best players in the league face off in an exhibition game.",
-			"link": "Watch the game"
+			"panel": "Game",
+			"empty": "No all-star teams yet",
+			"emptyNote": "Teams are chosen once the all-star game is next on the schedule",
+			"teams": "Teams",
+			"teamsValue": "{{first}} and {{second}}",
+			"players": "Players per team",
+			"playersValue": "{{first}} and {{second}}",
+			"replacements": "Injury replacements",
+			"score": "Score",
+			"scoreValue": "{{winner}} {{winnerPts}}, {{loser}} {{loserPts}}",
+			"mvp": "Most valuable player"
 		},
-		"history": {
-			"title": "All-star history",
-			"text": "Summary of All-Star Game results for past seasons",
-			"link": "View history"
+		"watch": {
+			"button": "Watch the game",
+			"notNext": "The all-star game is not next on the schedule",
+			"played": "The all-star game has been played",
+			"schedule": "View schedule"
+		},
+		"links": {
+			"panel": "Teams and history",
+			"teams": {
+				"title": "All-star teams",
+				"text": "Selected players, replacements and injuries",
+				"link": "View the teams"
+			},
+			"history": {
+				"title": "All-star history",
+				"text": "Winners and most valuable players by season",
+				"link": "View history"
+			}
 		}
 	},
 	"allStarHistory": {
@@ -9128,7 +9228,7 @@
 		"title": "All-star teams",
 		"injured": "Injured All-Stars",
 		"injuredSuffix": "(Injured)",
-		"update": "Update All-Stars",
+		"update": "Update all-stars",
 		"none": "No players",
 		"columns": {
 			"rank": "#",
@@ -9140,12 +9240,19 @@
 				"label": "Key stats"
 			}
 		},
-		"edit": "Edit All-Stars",
-		"intro": "The top {{count}} players in the league play in the All-Star Game. If any of them are injured, they are still All-Stars, but an additional All-Star will be selected as a replacement to play in the game.",
-		"watch": "To watch the All-Star Game, {{link}}.",
-		"watchLink": "click here",
-		"over": "The All-Star Game is over! {{link}}",
-		"overLink": "View box score."
+		"edit": "Edit all-stars",
+		"rule": "Injured all-stars stay selected, and an additional player is added as a replacement",
+		"selected": "Players selected",
+		"panel": "Players",
+		"count": "{{count}} players",
+		"groupFilter": "Group",
+		"allGroups": "All players",
+		"search": {
+			"label": "Search players",
+			"placeholder": "Search players or teams"
+		},
+		"watchButton": "Watch the game",
+		"boxScoreButton": "View box score"
 	},
 	"editAwardWinners": {
 		"title": "Edit award winners",
@@ -9428,6 +9535,8 @@
 		"question": "A majority of teams must approve. How do you vote?",
 		"forceResult": "Force result",
 		"gathering": "Gathering votes",
+		"voted": "Vote cast",
+		"overview": "Go to overview",
 		"finalVote": "Final vote: {{for}} for, {{against}} against"
 	},
 	"autoRelocate": {
@@ -9438,6 +9547,7 @@
 		"rebrand": "Rebrand team",
 		"divisionsAfter": "Divisions after relocation",
 		"realign": "Realign divisions",
+		"options": "Options",
 		"moveTo": "Move to {{region}}",
 		"stayIn": "Stay in {{region}}",
 		"approved": "Relocation approved!",
@@ -9453,7 +9563,8 @@
 		"no": "No expansion",
 		"approved": "Expansion approved!",
 		"denied": "Expansion denied!",
-		"proceed": "Proceed to the expansion draft"
+		"proceed": "Proceed to the expansion draft",
+		"empty": "No expansion vote is pending"
 	},
 	"newLeague": {
 		"importTitle": "Import league",
@@ -10030,7 +10141,45 @@
 		"playInWinner": "Play-in winner",
 		"teamTitle": "{{region}}, {{record}} in the regular season",
 		"bye": "Bye",
-		"bestOf": "Best of {{games}}"
+		"bestOf": "Best of {{games}}",
+		"formatLabel": "Format",
+		"none": "None",
+		"status": {
+			"inPlayIn": "In the play-in",
+			"out": "Out in the {{round}}",
+			"champions": "Champions",
+			"alive": "Alive",
+			"seed": "Seed {{seed}}",
+			"aliveNote": "{{note}}, {{round}}"
+		},
+		"format": {
+			"byes": "{{count}} byes",
+			"bye": "1 bye",
+			"single": "single games",
+			"bestOf": "best of {{games}}"
+		},
+		"path": {
+			"title": "Your path",
+			"round": "Round",
+			"opponent": "Opponent",
+			"result": "Result",
+			"versus": "Seed {{seed}} {{team}}",
+			"won": "Won",
+			"lost": "Lost",
+			"upcoming": "Not played",
+			"noOpponent": "None",
+			"empty": "Your team is not in the playoffs"
+		},
+		"seeds": {
+			"title": "Seeds",
+			"seed": "Seed",
+			"team": "Team",
+			"record": "Record",
+			"firstRound": "First round",
+			"hosts": "vs {{team}}",
+			"visits": "at {{team}}",
+			"group": "seeds"
+		}
 	},
 	"protectPlayers": {
 		"unavailable": {
@@ -10205,6 +10354,7 @@
 			"pointsFor": "Points per game",
 			"pointsAgainst": "Points allowed per game",
 			"capSpace": "Cap space",
+			"payrollNote": "Payroll ${{m}}M",
 			"playoffOdds": "Playoff odds",
 			"money": "${{m}}M",
 			"needs": "Roster needs",

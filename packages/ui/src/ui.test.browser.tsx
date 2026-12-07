@@ -1589,6 +1589,38 @@ describe("archetype layouts", () => {
 		],
 	];
 
+	test("profile drops the side split when a tab fills the width", async () => {
+		const el = await render(
+			<ProfileLayout identity={{ name: HEADER.title }}>
+				<span>Wide</span>
+			</ProfileLayout>,
+		);
+		assert.isNull(el.querySelector(".ds-split-side"));
+		assert.include(el.textContent, "Wide");
+	});
+
+	test("profile carries the team band and the summary under it", async () => {
+		const el = await render(
+			<ProfileLayout
+				identity={{
+					name: HEADER.title,
+					brand: {
+						colors: ["#97233f", "#000000", "#ffb612"],
+						mark: { abbrev: "ARI", color: "#97233f" },
+						watermark: "ARI",
+					},
+					summary: <span>Summary</span>,
+				}}
+				main={<span>Main</span>}
+			/>,
+		);
+		assert.isNotNull(el.querySelector(".ds-entity-branded"));
+		assert.strictEqual(
+			el.querySelector(".ds-entity-summary")?.textContent,
+			"Summary",
+		);
+	});
+
 	test.each(layouts)(
 		"%s renders its title as the h1 and names its archetype",
 		async (kind, titleSelector, node) => {
@@ -2069,6 +2101,16 @@ describe("Metric", () => {
 		average: { diff: number; text: string; higherIsBetter: boolean },
 		rank = { rank: 8, count: 32, group: "teams" },
 	) => <Metric label="Points" value="27.1" rank={rank} average={average} />;
+
+	test("shows a note under the figure when it has one", async () => {
+		const el = await render(
+			<Metric label="Cap space" value="$45.6M" note="Payroll $255.6M" />,
+		);
+		assert.strictEqual(
+			el.querySelector(".ds-metric-note")?.textContent,
+			"Payroll $255.6M",
+		);
+	});
 
 	test("names the rank among its peers", async () => {
 		const el = await render(

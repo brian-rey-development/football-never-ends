@@ -8,7 +8,7 @@ import {
 } from "react";
 import clsx from "clsx";
 import { useScrollMemory } from "../state/viewState.ts";
-import { EntityHeader } from "../identity/EntityHeader.tsx";
+import { EntityHeader, type EntityBrand } from "../identity/EntityHeader.tsx";
 import { Page } from "./Layout.tsx";
 import { PageHeader } from "./PageHeader.tsx";
 import { Panel } from "./Panel.tsx";
@@ -181,9 +181,11 @@ type Identity = {
 	facts?: PairRows;
 	actions?: ReactNode;
 	tabs?: ReactNode;
+	brand?: EntityBrand;
+	summary?: ReactNode;
 };
 
-// Entity profile: understand one player, coach, team or program. The identity band is the page's header, then a narrow panel of who and what beside a wide panel of how well
+// Entity profile: understand one player, coach, team or program. The identity band is the page's header, then a narrow panel of who and what beside a wide panel of how well. A tab that is one wide list leaves side and main out and puts it in children
 export const ProfileLayout = ({
 	identity,
 	accent,
@@ -193,8 +195,8 @@ export const ProfileLayout = ({
 }: {
 	identity: Identity;
 	accent?: CSSProperties;
-	side: ReactNode;
-	main: ReactNode;
+	side?: ReactNode;
+	main?: ReactNode;
 	children?: ReactNode;
 }) => {
 	useScrollMemory("page");
@@ -208,11 +210,15 @@ export const ProfileLayout = ({
 					facts={identity.facts}
 					actions={identity.actions}
 					tabs={identity.tabs}
+					brand={identity.brand}
+					summary={identity.summary}
 				/>
-				<div className="ds-split-side">
-					<div className="ds-layout-side">{side}</div>
-					<div className="ds-layout-main">{main}</div>
-				</div>
+				{side || main ? (
+					<div className="ds-split-side">
+						<div className="ds-layout-side">{side}</div>
+						<div className="ds-layout-main">{main}</div>
+					</div>
+				) : null}
 				{children}
 			</div>
 		</Page>

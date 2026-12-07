@@ -5,7 +5,6 @@ import type {
 	MeetingTopic,
 } from "../../common/meetingsTypes.ts";
 import { copy, fill } from "../copy.ts";
-import { metaLine } from "../util/metaLine.ts";
 import { Panel, Table, Text, type Column, type TextTone } from "@fne/ui";
 
 export type HistoryEntry = MeetingRow & {
@@ -21,7 +20,7 @@ const CHOICE_LABELS: Partial<Record<MeetingTopic, Record<string, string>>> = {
 
 const SUMMARIES: Partial<Record<MeetingTopic, string>> = copy.meetings.summary;
 
-const TONES: Record<MeetingOutcome, TextTone | undefined> = {
+export const OUTCOME_TONES: Record<MeetingOutcome, TextTone | undefined> = {
 	agreed: "win",
 	agreedReluctantly: undefined,
 	refused: "loss",
@@ -61,7 +60,7 @@ const COLUMNS: Column<HistoryEntry>[] = [
 		key: "with",
 		label: copy.staff.meetings.columns.with,
 		align: "left",
-		cell: (row) => metaLine([row.name, copy.meetings.with[row.role]]),
+		cell: (row) => row.name,
 	},
 	{
 		key: "said",
@@ -76,7 +75,7 @@ const COLUMNS: Column<HistoryEntry>[] = [
 		label: copy.staff.meetings.columns.outcome,
 		align: "left",
 		cell: (row) => (
-			<Text tone={TONES[row.outcome]}>
+			<Text tone={OUTCOME_TONES[row.outcome]}>
 				{copy.meetings.outcomes[row.outcome]}
 			</Text>
 		),

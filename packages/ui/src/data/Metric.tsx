@@ -20,6 +20,8 @@ type MetricProps = {
 	value: ReactNode;
 	rank?: MetricRank;
 	average?: MetricAverage;
+	// A fact the figure needs read with it when no rank or average applies, such as the payroll under a cap space figure
+	note?: ReactNode;
 };
 
 const rankText = ({ rank, count, group }: MetricRank) =>
@@ -41,7 +43,14 @@ const AverageLine = ({ diff, text, higherIsBetter }: MetricAverage) => {
 };
 
 // A value with the context that makes it mean something: its label, its rank among peers and its distance from the league average. The color of the difference repeats what its sign and words already say
-export const Metric = ({ label, tip, value, rank, average }: MetricProps) => (
+export const Metric = ({
+	label,
+	tip,
+	value,
+	rank,
+	average,
+	note,
+}: MetricProps) => (
 	<div className="ds-metric">
 		<span className="ds-metric-label">
 			{tip ? <Tip tip={tip}>{label}</Tip> : label}
@@ -53,5 +62,6 @@ export const Metric = ({ label, tip, value, rank, average }: MetricProps) => (
 				<AverageLine {...average} />
 			</span>
 		) : null}
+		{note ? <span className="ds-metric-note">{note}</span> : null}
 	</div>
 );
