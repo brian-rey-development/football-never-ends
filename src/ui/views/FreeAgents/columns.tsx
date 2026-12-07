@@ -51,9 +51,7 @@ const IdentityCell = ({ p }: { p: PlayerIdentity }) => (
 		pid={p.pid}
 		name={p.name}
 		marks={<PlayerMarks p={p} />}
-		sub={[
-			p.rookie ? fill(copy.market.marks.rookieContract, { pos: p.pos }) : p.pos,
-		]}
+		sub={[p.pos, p.rookie ? copy.market.marks.rookieContract : undefined]}
 	/>
 );
 

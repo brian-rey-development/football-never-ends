@@ -1,12 +1,12 @@
-// Side sheet: quick inspection docked to the right edge at the viewport's height, over the page with no backdrop, so the list behind stays in sight
+// Side sheet: quick inspection docked to the right edge under the top bar, whose z-index sits above the sheet's, over the page with no backdrop, so the list behind stays in sight
 .ds-sidesheet {
 	position: fixed;
 	z-index: 1040;
-	inset: 0 0 0 auto;
+	inset: var(--topbar) 0 0 auto;
 	display: flex;
 	flex-direction: column;
 	width: min(var(--sheet-width), 100vw);
-	height: 100dvh;
+	height: calc(100dvh - var(--topbar));
 	border-left: var(--stroke-hairline) solid var(--line);
 	background: var(--surface);
 	color: var(--ink);

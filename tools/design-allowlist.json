@@ -37,7 +37,6 @@
 		"src/ui/views/ExportStats/index.tsx": 1,
 		"src/ui/views/FantasyDraft/index.tsx": 1,
 		"src/ui/views/FootballAnalytics/index.tsx": 1,
-		"src/ui/views/FreeAgents/index.tsx": 1,
 		"src/ui/views/Frivolities/index.tsx": 1,
 		"src/ui/views/FrivolitiesDraftClasses/index.tsx": 1,
 		"src/ui/views/FrivolitiesTeamSeasons/index.tsx": 1,
@@ -66,7 +65,6 @@
 		"src/ui/views/ManageTeams/index.tsx": 1,
 		"src/ui/views/Message/index.tsx": 1,
 		"src/ui/views/Most/index.tsx": 1,
-		"src/ui/views/NegotiationList/index.tsx": 1,
 		"src/ui/views/NewLeague/index.tsx": 1,
 		"src/ui/views/NewTeam/index.tsx": 1,
 		"src/ui/views/News/index.tsx": 1,
@@ -108,7 +106,6 @@
 		"src/ui/views/TragicDeaths/index.tsx": 1,
 		"src/ui/views/Training/index.tsx": 1,
 		"src/ui/views/Transactions/index.tsx": 1,
-		"src/ui/views/UpcomingFreeAgents/index.tsx": 1,
 		"src/ui/views/WatchList/index.tsx": 1
 	},
 	"no-nested-panel": {},

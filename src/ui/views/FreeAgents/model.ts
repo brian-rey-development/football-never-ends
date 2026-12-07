@@ -33,6 +33,16 @@ export const canAfford = (asking: number, rules: CapRules) => {
 	return rules.noCap || asking <= rules.space + SLACK;
 };
 
+// The cap and roster a signing is judged against: cap space and the open roster spots, with the cap rules that decide who the user may sign
+export type CapContext = CapRules & { spots: number };
+
+export const spaceAfter = (asking: number, rules: CapRules) =>
+	rules.space - asking;
+
+// What the contract exceeds the cap space by, and zero when it fits or is a minimum contract
+export const shortfall = (asking: number, rules: CapRules) =>
+	canAfford(asking, rules) ? 0 : Math.max(0, asking - rules.space);
+
 export type MarketFilters = { pos: string; affordable: boolean; query: string };
 
 export const INITIAL_FILTERS: MarketFilters = {

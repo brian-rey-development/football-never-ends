@@ -1,13 +1,13 @@
 import { catchAction } from "../../util/runAction.ts";
 import type { ScoutingStatus } from "@fne/football";
 import type { MarketPlayer } from "../../../common/footballMarket.ts";
-import { type MenuItem } from "@fne/ui";
+import type { Availability, Fix, MenuItem } from "@fne/ui";
 import { showSignUndo } from "../../components/NegotiateButtons.tsx";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { showNotification } from "../../util/showNotification.ts";
 import { toWorker } from "../../util/toWorker.ts";
-import { canAfford, type CapRules } from "./model.ts";
+import { canAfford, shortfall, type CapRules } from "./model.ts";
 import { money } from "../../components/domain/money.ts";
 
 export type MarketActionContext = {
@@ -15,7 +15,12 @@ export type MarketActionContext = {
 	busy: boolean;
 	season: number;
 	negotiate: (pid: number) => Promise<void>;
+	// Why signing is closed for the whole screen, such as the phase or spectator mode, said before any per-player reason
+	lock?: string;
 };
+
+// Why an action is unavailable, in words that name the consequence, and the screen that lifts the block when there is one
+export type Block = { text: string; fix?: Fix };
 
 const {
 	overCap: OVER_CAP,
@@ -23,7 +28,7 @@ const {
 	refuses: REFUSES,
 } = copy.market.blocked;
 
-const sign = (p: MarketPlayer) =>
+export const sign = (p: MarketPlayer) =>
 	catchAction(async () => {
 		const response = await toWorker("main", "acceptContractNegotiation", {
 			pid: p.pid,
@@ -37,27 +42,53 @@ const sign = (p: MarketPlayer) =>
 		}
 	});
 
-const blockedReason = (p: MarketPlayer, ctx: MarketActionContext) => {
+const lockBlock = (p: MarketPlayer, ctx: MarketActionContext) => {
+	if (ctx.lock) {
+		return { text: ctx.lock };
+	}
 	if (ctx.busy) {
-		return SIM_RUNNING;
+		return { text: SIM_RUNNING };
 	}
-	if (!p.mood?.willing) {
-		return REFUSES;
-	}
-	return canAfford(p.asking, ctx.rules) ? undefined : OVER_CAP;
+	return p.mood?.willing ? undefined : { text: REFUSES };
 };
 
+export const negotiateBlock = (
+	p: MarketPlayer,
+	ctx: MarketActionContext,
+): Block | undefined => lockBlock(p, ctx);
+
+export const signBlock = (
+	p: MarketPlayer,
+	ctx: MarketActionContext,
+): Block | undefined => {
+	const locked = lockBlock(p, ctx);
+	if (locked || canAfford(p.asking, ctx.rules)) {
+		return locked;
+	}
+	return {
+		text: fill(OVER_CAP, { amount: money(shortfall(p.asking, ctx.rules)) }),
+		fix: {
+			href: helpers.leagueUrl(["roster"]),
+			label: copy.market.blocked.capFix,
+		},
+	};
+};
+
+// The props a Button takes, so a blocked action is disabled with its reason and an open one carries nothing
+export const availability = (block: Block | undefined): Availability =>
+	block ? { disabled: true, reason: block.text } : {};
+
 const signItem = (p: MarketPlayer, ctx: MarketActionContext): MenuItem => {
-	const blocked = blockedReason(p, ctx);
+	const blocked = signBlock(p, ctx);
 	return {
 		id: "sign",
-		label: fill(copy.market.actions.sign, {
+		label: fill(copy.market.actions.signFor, {
 			salary: money(p.asking),
 			exp: p.exp,
 		}),
 		icon: "check",
 		disabled: blocked !== undefined,
-		title: blocked,
+		title: blocked?.text,
 		onSelect: () => void sign(p),
 	};
 };
@@ -69,8 +100,8 @@ const negotiateItem = (
 	id: "negotiate",
 	label: copy.market.actions.negotiate,
 	icon: "transactions",
-	disabled: ctx.busy || !p.mood?.willing,
-	title: ctx.busy ? SIM_RUNNING : p.mood?.willing ? undefined : REFUSES,
+	disabled: negotiateBlock(p, ctx) !== undefined,
+	title: negotiateBlock(p, ctx)?.text,
 	onSelect: () => void ctx.negotiate(p.pid),
 });
 
