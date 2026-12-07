@@ -175,6 +175,8 @@ export const WorkspacePane = ({
 };
 
 type Identity = {
+	// A game's scoreboard. It takes the place of the identity block under a compact header, because a scoreboard is already a surface and cannot sit inside another
+	board?: ReactNode;
 	media?: ReactNode;
 	context?: ReactNode;
 	name: string;
@@ -182,6 +184,30 @@ type Identity = {
 	actions?: ReactNode;
 	tabs?: ReactNode;
 };
+
+const IdentityBand = ({ identity }: { identity: Identity }) =>
+	identity.board ? (
+		<>
+			<PageHeader
+				title={identity.name}
+				context={identity.context}
+				media={identity.media}
+				facts={identity.facts}
+				actions={identity.actions}
+			/>
+			{identity.board}
+			{identity.tabs}
+		</>
+	) : (
+		<EntityHeader
+			media={identity.media}
+			context={identity.context}
+			title={identity.name}
+			facts={identity.facts}
+			actions={identity.actions}
+			tabs={identity.tabs}
+		/>
+	);
 
 // Entity profile: understand one player, coach, team or program. The identity band is the page's header, then a narrow panel of who and what beside a wide panel of how well
 export const ProfileLayout = ({
@@ -201,14 +227,7 @@ export const ProfileLayout = ({
 	return (
 		<Page accent={accent}>
 			<div className="ds-layout" data-archetype="profile">
-				<EntityHeader
-					media={identity.media}
-					context={identity.context}
-					title={identity.name}
-					facts={identity.facts}
-					actions={identity.actions}
-					tabs={identity.tabs}
-				/>
+				<IdentityBand identity={identity} />
 				<div className="ds-split-side">
 					<div className="ds-layout-side">{side}</div>
 					<div className="ds-layout-main">{main}</div>

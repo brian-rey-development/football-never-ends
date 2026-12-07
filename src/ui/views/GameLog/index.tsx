@@ -1,23 +1,23 @@
 import { navigateLeague } from "../../util/links.ts";
-import { useState } from "react";
+import type { ReactNode } from "react";
 import {
 	MatchFrame,
 	ButtonLink,
 	Cluster,
-	Table,
 	EmptyState,
-	Grid,
-	GridColumn,
 	Icon,
-	Page,
-	PageHeader,
 	Panel,
+	ProfileLayout,
 	ScoreboardRow,
 	Scoreboard,
+	Stack,
 	Tabs,
 	Text,
+	useViewState,
 	type Column,
 } from "@fne/ui";
+import { countText } from "../../../common/countText.ts";
+import { useLeagueTable } from "../../components/leagueTable/useLeagueTable.tsx";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import { TeamSelect } from "../../components/TeamSelect.tsx";
 import { helpers } from "../../util/helpers.ts";
@@ -37,7 +37,7 @@ import {
 } from "./model.ts";
 import { Overview } from "./Overview.tsx";
 import { QuarterLines } from "./QuarterLines.tsx";
-import { copy } from "../../copy.ts";
+import { copy, fill } from "../../copy.ts";
 
 const RESULT_TONE = { W: "win", L: "loss", T: "muted" } as const;
 
@@ -50,21 +50,28 @@ const gameUrl = (view: LogView, gid: number) =>
 const goTo = (team: string, season: number) =>
 	navigateLeague(["game_log", team, season]);
 
-const gameColumns = (view: LogView): Column<LogRow>[] => [
+const gameColumns: Column<LogRow>[] = [
+	{
+		key: "game",
+		label: copy.gameLog.columns.game,
+		align: "left",
+		ascendingFirst: true,
+		sortValue: (row) => row.no,
+		cell: (row) => row.no,
+	},
 	{
 		key: "opponent",
 		label: copy.gameLog.columns.opponent,
 		align: "left",
-		cell: (row) => (
-			<a href={gameUrl(view, row.gid)} data-no-scroll-reset>
-				{row.away ? "@" : ""}
-				{row.opponent}
-			</a>
-		),
+		fill: true,
+		ascendingFirst: true,
+		sortValue: (row) => row.opponent,
+		cell: (row) => `${row.away ? "@" : ""}${row.opponent}`,
 	},
 	{
 		key: "result",
 		label: copy.terms.result.label,
+		sortValue: (row) => row.result,
 		cell: (row) => <Text tone={RESULT_TONE[row.result]}>{row.result}</Text>,
 	},
 	{ key: "score", label: copy.gameLog.columns.score, cell: (row) => row.score },
@@ -73,21 +80,31 @@ const gameColumns = (view: LogView): Column<LogRow>[] => [
 const GamesPanel = ({ view }: { view: LogView }) => {
 	const rows =
 		view.gamesList.tid === view.tid
-			? view.gamesList.games.map((game) => logRow(game, view.gamesList))
+			? view.gamesList.games.map((game, i, games) =>
+					logRow(game, view.gamesList, games.length - i),
+				)
 			: [];
+	const table = useLeagueTable({
+		name: "game-log-games",
+		columns: gameColumns,
+		rows,
+		rowKey: (row) => row.gid,
+		initialSort: { key: "game", dir: "desc" },
+		selection: {
+			isSelected: (row) => row.gid === view.boxScore.gid,
+			onSelect: (row) =>
+				navigateLeague(["game_log", teamPart(view), view.season, row.gid]),
+		},
+		empty: copy.gameLog.noGames,
+	});
 	return (
-		<GridColumn span={3} sticky>
-			<Panel title={copy.terms.games.label} flush>
-				<Table
-					columns={gameColumns(view)}
-					rows={rows}
-					rowKey={(row) => row.gid}
-					isSubject={(row) => row.gid === view.boxScore.gid}
-					dense
-					empty={copy.gameLog.noGames}
-				/>
-			</Panel>
-		</GridColumn>
+		<Panel
+			title={copy.terms.games.label}
+			sub={countText(rows.length, copy.league.shared.nouns.game)}
+			flush
+		>
+			{table.body}
+		</Panel>
 	);
 };
 
@@ -163,47 +180,10 @@ const Board = ({ view, game }: { view: LogView; game: SavedGame }) => (
 	/>
 );
 
-const WITH_LIST = 9;
-const FULL = 12;
-
-// The tabs take the full row so the report and the games list start on the same line below them. The box score takes the whole width, because two team tables side by side do not fit beside the list
-const GameReport = ({ view, game }: { view: LogView; game: SavedGame }) => {
-	const [section, setSection] = useState<Section>("overview");
-	const colors = [game.teams[0].colors, game.teams[1].colors] as const;
-	return (
-		<MatchFrame colors={colors} embedded>
-			<Grid>
-				<GridColumn span={12}>
-					<Board view={view} game={game} />
-					<Tabs
-						items={SECTIONS}
-						value={section}
-						onChange={setSection}
-						label={copy.gameLog.tabs.label}
-					/>
-				</GridColumn>
-				<GridColumn span={section === "overview" ? WITH_LIST : FULL}>
-					<GameSection section={section} view={view} game={game} />
-				</GridColumn>
-				{section === "overview" ? <GamesPanel view={view} /> : null}
-			</Grid>
-			{view.extras.results.length > 0 ? (
-				<ScoreboardRow
-					title={copy.gameLog.otherGames}
-					games={scoreGames({ ...view.extras, season: view.season })}
-				/>
-			) : null}
-		</MatchFrame>
-	);
-};
-
-const NoGameSelected = ({ view }: { view: LogView }) => (
-	<Grid>
-		<Panel span={9}>
-			<EmptyState>{copy.gameLog.noGameSelected}</EmptyState>
-		</Panel>
-		<GamesPanel view={view} />
-	</Grid>
+const framed = (game: SavedGame, children: ReactNode) => (
+	<MatchFrame colors={[game.teams[0].colors, game.teams[1].colors]} embedded>
+		{children}
+	</MatchFrame>
 );
 
 const DeletedNote = () => (
@@ -216,49 +196,82 @@ const DeletedNote = () => (
 	</Panel>
 );
 
-const GameBody = ({ view }: { view: LogView }) => {
-	const game = savedGame(view);
-	return game ? (
-		<GameReport view={view} game={game} />
+const NoGame = ({ deleted }: { deleted: boolean }) =>
+	deleted ? (
+		<DeletedNote />
 	) : (
-		<NoGameSelected view={view} />
+		<Panel>
+			<EmptyState>{copy.gameLog.noGameSelected}</EmptyState>
+		</Panel>
+	);
+
+const Selectors = ({ view }: { view: LogView }) => {
+	const tid = view.team === "special" ? undefined : view.team;
+	return (
+		<>
+			{tid === undefined ? null : (
+				<TeamSelect
+					value={tid}
+					onChange={(_, slug) => goTo(slug, view.season)}
+				/>
+			)}
+			<SeasonSelect
+				value={view.season}
+				onChange={(season) =>
+					goTo(
+						tid === undefined ? "special" : helpers.getTeamUrlPart(tid),
+						season,
+					)
+				}
+			/>
+		</>
 	);
 };
 
-// One team's season game by game, with the selected game's overview and box score beside the list
+// One team's season game by game and the selected game's scoreboard, overview and box score, as one profile on every route
 const GameLog = (view: LogView) => {
 	const { season: currentSeason } = useLocal(["season"]);
-	const tid = view.team === "special" ? undefined : view.team;
+	const [section, setSection] = useViewState<Section>("section", "overview");
+	const game = savedGame(view);
+	const deleted =
+		boxScoresDeleted(view, currentSeason) && view.boxScore.gid < 0;
 	return (
-		<Page>
-			<PageHeader
-				title={copy.gameLog.pageTitle}
-				actions={
-					<>
-						{tid === undefined ? null : (
-							<TeamSelect
-								value={tid}
-								onChange={(_, slug) => goTo(slug, view.season)}
+		<ProfileLayout
+			identity={{
+				name: copy.gameLog.pageTitle,
+				context: fill(copy.gameLog.context, { season: view.season }),
+				actions: <Selectors view={view} />,
+				board: game
+					? framed(game, <Board view={view} game={game} />)
+					: undefined,
+			}}
+			side={<GamesPanel view={view} />}
+			main={
+				game ? (
+					framed(
+						game,
+						<Stack>
+							<Tabs
+								items={SECTIONS}
+								value={section}
+								onChange={setSection}
+								label={copy.gameLog.tabs.label}
 							/>
-						)}
-						<SeasonSelect
-							value={view.season}
-							onChange={(season) =>
-								goTo(
-									tid === undefined ? "special" : helpers.getTeamUrlPart(tid),
-									season,
-								)
-							}
-						/>
-					</>
-				}
-			/>
-			{boxScoresDeleted(view, currentSeason) && view.boxScore.gid < 0 ? (
-				<DeletedNote />
-			) : (
-				<GameBody view={view} />
-			)}
-		</Page>
+							<GameSection section={section} view={view} game={game} />
+						</Stack>,
+					)
+				) : (
+					<NoGame deleted={deleted} />
+				)
+			}
+		>
+			{game && view.extras.results.length > 0 ? (
+				<ScoreboardRow
+					title={copy.gameLog.otherGames}
+					games={scoreGames({ ...view.extras, season: view.season })}
+				/>
+			) : null}
+		</ProfileLayout>
 	);
 };
 
