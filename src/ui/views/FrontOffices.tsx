@@ -3,7 +3,6 @@ import {
 	EmptyState,
 	ExplorerLayout,
 	FilterBar,
-	Meter,
 	Panel,
 	SearchField,
 	Table,
@@ -36,7 +35,6 @@ import {
 
 const TEXT = copy.frontOffices;
 const COLUMN_TEXT = TEXT.columns;
-const EVEN = 0.5;
 const PAGE_SIZE = 50;
 const QUOTE_LINES = 2;
 
@@ -124,23 +122,6 @@ const QuoteCell = ({ row }: { row: Row }) => {
 	);
 };
 
-const WinRate = ({ row }: { row: Row }) => {
-	const rate = winRate(row.job);
-	if (rate === undefined) {
-		return null;
-	}
-	return (
-		<>
-			<Meter
-				value={rate}
-				tone={row.user ? "accent" : "grey"}
-				reference={EVEN}
-			/>
-			{winRateText(row.job)}
-		</>
-	);
-};
-
 const WEEKS_PER_SEASON_KEY = 100;
 
 // Newest statement first when sorted descending, with season outranking week
@@ -206,18 +187,15 @@ const RESULT_COLUMNS: Column<Row>[] = [
 		key: "record",
 		label: COLUMN_TEXT.recordShort,
 		tip: COLUMN_TEXT.record,
-		cell: (row) => recordText(row.job),
+		cell: (row) => (
+			<>
+				{recordText(row.job)}
+				<Text tone="sub">{winRateText(row.job)}</Text>
+			</>
+		),
 		sortValue: (row) => winRate(row.job),
 	},
 ];
-
-const WIN_RATE_COLUMN: Column<Row> = {
-	key: "winRate",
-	label: COLUMN_TEXT.winRate,
-	align: "left",
-	cell: (row) => <WinRate row={row} />,
-	sortValue: (row) => winRate(row.job),
-};
 
 const QUOTE_COLUMN: Column<Row> = {
 	key: "quote",
@@ -232,9 +210,6 @@ const QUOTE_COLUMN: Column<Row> = {
 const columnsFor = (props: Props): Column<Row>[] => [
 	...PEOPLE_COLUMNS,
 	...RESULT_COLUMNS,
-	...(props.rows.some((row) => winRate(row.job) !== undefined)
-		? [WIN_RATE_COLUMN]
-		: []),
 	...(props.godMode
 		? [
 				{
