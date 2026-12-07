@@ -95,7 +95,7 @@ const scssFiles = (dir: string): string[] =>
 		},
 	);
 
-const RULE_BLOCK = /([^{}]+)\{([^{}]*)\}/g;
+const RULE_BLOCK = /([^{}]+){([^{}]*)}/g;
 const PRIMARY_SELECTOR = /btn-primary|splitbutton/;
 
 // The primary action has one fixed colour, --primary, so a primary rule that reads the team accent brings back a red Sign on one page and a navy one on the next
