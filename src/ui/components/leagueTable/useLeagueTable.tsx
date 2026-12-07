@@ -32,6 +32,8 @@ export type LeagueTableOptions<Row> = TableExtras<Row> & {
 	// Opts a wide table into the Columns popover. Columns named in hidden start off
 	configurable?: boolean;
 	hidden?: readonly string[];
+	// Drops a column nothing shows in, such as a cost only known for some teams
+	hideEmptyColumns?: boolean;
 	empty?: ReactNode;
 };
 
@@ -57,6 +59,7 @@ export const useLeagueTable = <Row,>({
 	rank,
 	configurable,
 	hidden,
+	hideEmptyColumns,
 	empty,
 	...extras
 }: LeagueTableOptions<Row>) => {
@@ -74,6 +77,7 @@ export const useLeagueTable = <Row,>({
 				rowKey={rowKey}
 				sort={sort}
 				dense
+				hideEmptyColumns={hideEmptyColumns}
 				empty={empty}
 			/>
 			{pager}

@@ -1,26 +1,27 @@
 import { copy, fill } from "../../copy.ts";
 import { countText } from "../../../common/countText.ts";
 import { navigateLeague } from "../../util/links.ts";
-import { useState } from "react";
+import { useMemo } from "react";
 import { getCols } from "../../util/getCols.ts";
 import { RATING_GROUPS, rangeLabel } from "@fne/football";
 import {
-	Table,
 	EmptyState,
-	EntityHeader,
-	Page,
+	ExplorerLayout,
+	FilterBar,
 	Panel,
 	StateMark,
 	Tabs,
-	usePages,
-	useColumnSort,
-	type Column,
 	Text,
+	useViewState,
+	type Column,
 } from "@fne/ui";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import { TeamFilterSelect, teamSlug } from "../../components/TeamSelect.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
+import { useNameSearch } from "../../components/leagueTable/filters.tsx";
+import { withLeagueAverage } from "../../components/leagueTable/averages.ts";
+import { useLeagueTable } from "../../components/leagueTable/useLeagueTable.tsx";
 import { RoleCell, UNKNOWN_POT_TITLE } from "../../components/ScoutedRange.tsx";
 import {
 	POSITION_TABS,
@@ -29,9 +30,6 @@ import {
 	type RatedPlayer,
 	type RatingsView,
 } from "./model.ts";
-import { EMPTY } from "../../components/domain/empty.ts";
-
-const PAGE_SIZE = 50;
 
 const goTo = (slug: string, season: number) =>
 	navigateLeague(["player_ratings", slug, season]);
@@ -161,50 +159,57 @@ const columns = (
 const tabLabel = (pos: PositionTab) =>
 	pos === "all" ? copy.playerRatings.all : pos;
 
-const RatingsTable = ({
-	view,
-	pos,
-}: {
+// Ability and potential are graded against each position's own starters, so across positions their mean says nothing
+const AVERAGE_SKIPPED_ALL = new Set(["ovr", "pot"]);
+
+const averageOf =
+	(pos: PositionTab) => (col: Column<RatedPlayer>, mean: number) =>
+		pos === "all" && AVERAGE_SKIPPED_ALL.has(col.key)
+			? ""
+			: String(Math.round(mean));
+
+type ScreenProps = {
 	view: RatingsView;
 	pos: PositionTab;
-}) => {
-	const { userTid } = useLocal(["userTid"]);
-	const cols = columns(pos, view.starterOvrs);
-	const { sort, rows } = useColumnSort(playersAt(view, pos), cols, {
-		key: "ovr",
-		dir: "desc",
-	});
-	const { shown, pager } = usePages(rows, PAGE_SIZE);
-	return (
-		<>
-			<Table
-				columns={cols}
-				rows={shown}
-				rowKey={(p) => p.pid}
-				isSubject={(p) => p.tid === userTid}
-				sort={sort}
-				dense
-				hideEmptyColumns
-				empty={EMPTY.players}
-			/>
-			{pager}
-		</>
-	);
+	setPos: (pos: PositionTab) => void;
 };
 
-// Every scouted rating in the league as a range, one position at a time so each table shows the attributes that decide it
-const PlayerRatings = (view: RatingsView) => {
-	const { challengeNoRatings } = useLocal(["challengeNoRatings"]);
-	const [pos, setPos] = useState<PositionTab>("all");
+const Screen = ({ view, pos, setPos }: ScreenProps) => {
+	const { challengeNoRatings, userTid } = useLocal([
+		"challengeNoRatings",
+		"userTid",
+	]);
+	const players = useMemo(() => playersAt(view, pos), [view, pos]);
+	const search = useNameSearch(
+		players,
+		(p) => p.name,
+		copy.leagueTable.findPlayer,
+	);
+	const table = useLeagueTable({
+		name: `player-ratings-${pos}`,
+		columns: withLeagueAverage(
+			columns(pos, view.starterOvrs),
+			players,
+			averageOf(pos),
+		),
+		rows: search.rows,
+		rowKey: (p) => p.pid,
+		isSubject: (p) => p.tid === userTid,
+		initialSort: { key: "ovr", dir: "desc" },
+		resetKey: search.query,
+		rank: true,
+		hideEmptyColumns: true,
+		empty: copy.playerRatings.empty,
+	});
 	return (
-		<Page>
-			<EntityHeader
-				context={fill(copy.players.shared.seasonContext, {
+		<ExplorerLayout
+			header={{
+				title: copy.playerRatings.title,
+				context: fill(copy.players.shared.seasonContext, {
 					season: view.season,
-				})}
-				title={copy.playerRatings.title}
-				details={[copy.playerRatings.details]}
-				actions={
+				}),
+				meta: copy.playerRatings.details,
+				actions: (
 					<>
 						<TeamFilterSelect
 							value={view.team}
@@ -215,28 +220,37 @@ const PlayerRatings = (view: RatingsView) => {
 							onChange={(season) => goTo(teamSlug(view.team), season)}
 						/>
 					</>
-				}
-				tabs={
+				),
+				tabs: (
 					<Tabs
 						items={POSITION_TABS.map((id) => ({ id, label: tabLabel(id) }))}
 						value={pos}
 						onChange={setPos}
 						label={copy.terms.position.label}
 					/>
-				}
-			/>
+				),
+			}}
+			filters={<FilterBar search={search.search} />}
+		>
 			<Panel
 				title={pos === "all" ? copy.players.shared.allPositions : pos}
+				sub={fill(copy.leagueTable.playerCount, { count: search.rows.length })}
 				flush
 			>
 				{challengeNoRatings ? (
 					<EmptyState>{copy.playerRatings.hidden}</EmptyState>
 				) : (
-					<RatingsTable key={pos} view={view} pos={pos} />
+					table.body
 				)}
 			</Panel>
-		</Page>
+		</ExplorerLayout>
 	);
+};
+
+// Every scouted rating in the league as a range, one position at a time so each table shows the attributes that decide it
+const PlayerRatings = (view: RatingsView) => {
+	const [pos, setPos] = useViewState<PositionTab>("pos", "all");
+	return <Screen key={pos} view={view} pos={pos} setPos={setPos} />;
 };
 
 export default PlayerRatings;
