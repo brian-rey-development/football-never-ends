@@ -1,35 +1,25 @@
 import { navigateLeague } from "../../util/links.ts";
-import {
-	EmptyState,
-	EntityHeader,
-	Page,
-	Panel,
-	SectionHeading,
-	StatGrid,
-	Tabs,
-	TeamMark,
-	Timeline,
-	usePages,
-} from "@fne/ui";
+import { ExplorerLayout, FilterBar, Panel, Tabs, type Column } from "@fne/ui";
+import { countText } from "../../../common/countText.ts";
+import { TeamCell } from "../../components/Cells.tsx";
 import { SafeHtml } from "../../components/SafeHtml.tsx";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import { TeamSelect, teamSlug } from "../../components/TeamSelect.tsx";
-import { copy, fill } from "../../copy.ts";
+import { useNameSearch } from "../../components/leagueTable/filters.tsx";
+import { useLeagueTable } from "../../components/leagueTable/useLeagueTable.tsx";
+import { copy } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
-import { markOfInfo, type TeamInfo } from "../../util/teamMark.ts";
+import type { TeamInfo } from "../../util/teamMark.ts";
 import {
 	MOVE_LABEL,
 	MOVE_TYPES,
-	bySeason,
 	countsByType,
+	moveName,
 	moveTypeOf,
 	type Move,
 	type TransactionsView,
 } from "./model.ts";
 import { EMPTY } from "../../components/domain/empty.ts";
-
-// A full season holds every draft pick and signing, so the list opens on the latest moves and grows on request
-const PAGE_SIZE = 100;
 
 const TEAM_CHOICES = [
 	{ value: "all" as const, label: copy.terms.allTeams.label },
@@ -55,42 +45,48 @@ const scopeName = (view: TransactionsView, teams: readonly TeamInfo[]) => {
 		: copy.transactions.league;
 };
 
-const moveItem = (move: Move, teams: readonly TeamInfo[]) => {
+const teamAbbrev = (move: Move, teams: readonly TeamInfo[]) => {
 	const tid = move.tids?.[0];
-	const info = tid === undefined ? undefined : teams[tid];
-	return {
-		key: String(move.eid),
-		when: MOVE_LABEL[move.type] ?? move.type,
-		content: (
-			<p>
-				{info ? <TeamMark team={markOfInfo(info)} size="sm" /> : null}{" "}
-				<SafeHtml dirty={move.text} />
-			</p>
-		),
-	};
+	return tid === undefined ? "" : (teams[tid]?.abbrev ?? "");
 };
 
-const MoveList = ({ view }: { view: TransactionsView }) => {
-	const { teamInfoCache } = useLocal(["teamInfoCache"]);
-	const { shown, pager } = usePages(view.events, PAGE_SIZE);
-	const groups = bySeason(shown);
-	const named = view.season === "all";
-	return (
-		<>
-			{groups.map((group) => (
-				<div key={group.season}>
-					{named ? <SectionHeading>{group.season}</SectionHeading> : null}
-					<Timeline
-						label={fill(copy.transactions.movesIn, { season: group.season })}
-						items={group.moves.map((m) => moveItem(m, teamInfoCache))}
-						wide
-					/>
-				</div>
-			))}
-			{pager}
-		</>
-	);
-};
+const columns = (teams: readonly TeamInfo[]): Column<Move>[] => [
+	{
+		key: "when",
+		label: copy.terms.season.label,
+		sortValue: (move) => move.eid,
+		cell: (move) => move.season,
+	},
+	{
+		key: "kind",
+		label: copy.transactions.kind,
+		align: "left",
+		ascendingFirst: true,
+		sortValue: (move) => MOVE_LABEL[move.type] ?? move.type,
+		cell: (move) => MOVE_LABEL[move.type] ?? move.type,
+	},
+	{
+		key: "team",
+		label: copy.terms.team.label,
+		align: "left",
+		ascendingFirst: true,
+		sortValue: (move) => teamAbbrev(move, teams),
+		cell: (move) => {
+			const tid = move.tids?.[0];
+			return tid === undefined ? null : (
+				<TeamCell tid={tid} name="abbrev" season={move.season} />
+			);
+		},
+	},
+	{
+		key: "move",
+		label: copy.transactions.move,
+		align: "left",
+		fill: true,
+		wrap: true,
+		cell: (move) => <SafeHtml dirty={move.text} />,
+	},
+];
 
 // Every roster move in one dated list, filtered by team, season and kind, so a GM can trace how a rival was built
 const Transactions = (view: TransactionsView) => {
@@ -101,12 +97,30 @@ const Transactions = (view: TransactionsView) => {
 		season: view.season,
 		type,
 	};
+	const search = useNameSearch(
+		view.events,
+		moveName,
+		copy.transactions.findMove,
+	);
+	const table = useLeagueTable({
+		name: "transactions",
+		columns: columns(teamInfoCache),
+		rows: search.rows,
+		rowKey: (move) => move.eid,
+		initialSort: { key: "when", dir: "desc" },
+		resetKey: `${view.team}|${view.season}|${type}|${search.query}`,
+		empty: EMPTY.filtered(copy.transactions.moves.toLowerCase()),
+	});
 	return (
-		<Page>
-			<EntityHeader
-				context={scopeName(view, teamInfoCache)}
-				title={copy.transactions.pageTitle}
-				actions={
+		<ExplorerLayout
+			header={{
+				title: copy.transactions.pageTitle,
+				context: scopeName(view, teamInfoCache),
+				facts:
+					type === "all" && view.events.length > 0
+						? countsByType(view.events)
+						: undefined,
+				actions: (
 					<>
 						<TeamSelect
 							value={view.team}
@@ -119,29 +133,26 @@ const Transactions = (view: TransactionsView) => {
 							onChange={(season) => goTo({ ...route, season })}
 						/>
 					</>
-				}
-				summary={
-					type === "all" && view.events.length > 0 ? (
-						<StatGrid items={countsByType(view.events)} size="sm" />
-					) : null
-				}
-				tabs={
+				),
+				tabs: (
 					<Tabs
 						label={copy.transactions.kindsLabel}
 						items={MOVE_TYPES}
 						value={type}
 						onChange={(next) => goTo({ ...route, type: next })}
 					/>
-				}
-			/>
-			<Panel title={copy.transactions.moves}>
-				{view.events.length === 0 ? (
-					<EmptyState>{EMPTY.filtered("moves")}</EmptyState>
-				) : (
-					<MoveList view={view} />
-				)}
+				),
+			}}
+			filters={<FilterBar search={search.search} />}
+		>
+			<Panel
+				title={copy.transactions.moves}
+				sub={countText(search.rows.length, copy.transactions.noun)}
+				flush
+			>
+				{table.body}
 			</Panel>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 
