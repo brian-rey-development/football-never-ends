@@ -127,6 +127,9 @@ const updateTeams = async ({ updateEvents }: ViewArgs) => {
 			rank: number;
 			stat: string;
 			value: number;
+			// The league average, over every team, and how many teams the rank is among
+			avg: number;
+			count: number;
 		}[] = [];
 
 		const playoffsByConf = await getPlayoffsByConf(g.get("season"));
@@ -146,6 +149,10 @@ const updateTeams = async ({ updateEvents }: ViewArgs) => {
 							rank: 0,
 							stat,
 							value: t2.stats[stat],
+							avg:
+								teams.reduce((sum, team) => sum + team.stats[stat], 0) /
+								Math.max(teams.length, 1),
+							count: teams.length,
 						};
 					});
 					att = t2.seasonAttrs.att;
