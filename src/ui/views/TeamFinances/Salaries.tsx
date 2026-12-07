@@ -1,5 +1,5 @@
 import type { View } from "@fne/contract";
-import { Table, Panel, sortRows, useSort, type SortValue, Text } from "@fne/ui";
+import { Table, Panel, Text, useColumnSort, usePages } from "@fne/ui";
 import { StackedColumns } from "@fne/ui";
 import type { RankedColumn } from "../FreeAgents/MarketTable.tsx";
 import { PlayerCell } from "../../components/Cells.tsx";
@@ -23,11 +23,7 @@ const ContractPlayer = ({ p }: { p: Contract }) => (
 	<PlayerCell
 		pid={p.pid}
 		name={fullName(p)}
-		sub={[
-			p.released
-				? fill(copy.teamFinances.salaries.released, { pos: p.pos })
-				: p.pos,
-		]}
+		sub={p.released ? [copy.teamFinances.salaries.released] : []}
 	/>
 );
 
@@ -89,14 +85,21 @@ const useColumns = (props: Props): RankedColumn<Row>[] => {
 			align: "left",
 			cell: (p) => <ContractPlayer p={p} />,
 			total: copy.teamFinances.salaries.committed,
-			sortable: true,
+			ascendingFirst: true,
 			sortValue: (p) => p.lastName,
+		},
+		{
+			key: "pos",
+			label: copy.terms.pos.label,
+			align: "left",
+			ascendingFirst: true,
+			cell: (p) => <Text tone="muted">{p.pos}</Text>,
+			sortValue: (p) => p.pos,
 		},
 		{
 			key: "cap",
 			...copy.teamFinances.salaries.capPct,
 			cell: (p) => `${p.capPct.toFixed(1)}%`,
-			sortable: true,
 			sortValue: (p) => p.capPct,
 		},
 		...props.salariesSeasons.map((season, i): RankedColumn<Row> => ({
@@ -104,7 +107,6 @@ const useColumns = (props: Props): RankedColumn<Row>[] => {
 			label: String(season),
 			cell: (p) => <SalaryCell amount={p.amounts[i]} released={p.released} />,
 			total: <Room total={props.contractTotals[i] ?? 0} limit={limit} />,
-			sortable: true,
 			sortValue: (p) => p.amounts[i],
 		})),
 	];
@@ -112,7 +114,8 @@ const useColumns = (props: Props): RankedColumn<Row>[] => {
 
 const COMMITMENTS_HEIGHT = 280;
 
-const Commitments = (props: Props) => {
+// Salary committed to each future season by position group, against the line the payroll may not pass
+export const Commitments = (props: Props) => {
 	const limit = useLimit();
 	const { columns, series } = salaryChart(
 		props.contracts,
@@ -137,26 +140,40 @@ const Commitments = (props: Props) => {
 	);
 };
 
+const PAGE_SIZE = 25;
+
 // Every contract the team is paying, season by season, released players included, against the cap
 export const Salaries = (props: Props) => {
 	const columns = useColumns(props);
-	const sort = useSort({ key: String(props.salariesSeasons[0]), dir: "desc" });
-	const byKey = new Map(columns.map((col) => [col.key, col.sortValue]));
-	const value = (row: Row, key: string): SortValue => byKey.get(key)?.(row);
 	// A player cut and re-signed appears twice, so rows are keyed by position in the list
 	const rows = props.contracts.map((p, key) => ({ ...p, key }));
+	const { sort, rows: sorted } = useColumnSort(
+		rows,
+		columns,
+		{ key: String(props.salariesSeasons[0]), dir: "desc" },
+		"salaries",
+	);
+	const { shown, pager } = usePages(
+		sorted,
+		PAGE_SIZE,
+		`${sort.key}|${sort.dir}`,
+		"salaries",
+		copy.teamFinances.salaries.unit,
+	);
 	return (
-		<>
-			<Commitments {...props} />
-			<Panel title={copy.terms.salaries.label} flush>
-				<Table
-					columns={columns}
-					rows={sortRows(rows, sort, value)}
-					rowKey={(row) => row.key}
-					sort={sort}
-					empty={copy.teamFinances.salaries.empty}
-				/>
-			</Panel>
-		</>
+		<Panel
+			title={copy.terms.salaries.label}
+			sub={fill(copy.teamFinances.salaries.count, { count: rows.length })}
+			flush
+		>
+			<Table
+				columns={columns}
+				rows={shown}
+				rowKey={(row) => row.key}
+				sort={sort}
+				empty={copy.teamFinances.salaries.empty}
+			/>
+			{pager}
+		</Panel>
 	);
 };

@@ -1,7 +1,20 @@
 import { pct, signed, sum } from "@fne/kernel";
 import type { ReactNode } from "react";
 import type { TeamNum } from "@fne/football";
-import { Panel, EmptyState, Tip, Text } from "@fne/ui";
+import {
+	DropbackBars,
+	EmptyState,
+	Panel,
+	PlayerCell,
+	PlayerSplit,
+	PlayerStack,
+	ShareBars,
+	StatTable,
+	Text,
+	Tip,
+	type StatColumn,
+	type StatRow,
+} from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 import type { Play } from "../../util/matchCenter/index.ts";
 import {
@@ -49,11 +62,7 @@ const epaColumn = (role: Role, per: string): Column => ({
 			return "–";
 		}
 		const total = sum(values);
-		return (
-			<span className={total >= 0 ? "ds-win" : "ds-loss"}>
-				{signed(total, 1)}
-			</span>
-		);
+		return <Text tone={total >= 0 ? "win" : "loss"}>{signed(total, 1)}</Text>;
 	},
 });
 
@@ -77,22 +86,17 @@ const ShareChart = ({
 		return null;
 	}
 	return (
-		<div className="mc-shares">
-			<h3 className="mc-h3">{title}</h3>
-			<ul>
-				{rows
-					.toSorted((a, b) => value(b) - value(a))
-					.map((p) => (
-						<li key={p.pid}>
-							<span>{p.name}</span>
-							<i>
-								<u style={{ width: `${(value(p) / total) * 100}%` }} />
-							</i>
-							<b>{pct(value(p) / total)}</b>
-						</li>
-					))}
-			</ul>
-		</div>
+		<ShareBars
+			title={title}
+			rows={rows
+				.toSorted((a, b) => value(b) - value(a))
+				.map((p) => ({
+					key: p.pid,
+					name: p.name,
+					share: value(p) / total,
+					text: pct(value(p) / total),
+				}))}
+		/>
 	);
 };
 
@@ -114,50 +118,40 @@ const outcomeOf = (play: Play): Outcome =>
 				? "complete"
 				: "incomplete";
 
+const dropbackRow = (p: LeaderPlayer, plays: readonly Play[], t: TeamNum) => {
+	const own = plays.filter((x) => x.t === t && passed(x, p.name));
+	return {
+		key: p.pid,
+		name: p.name,
+		segments: OUTCOMES.flatMap(([key, label]) => {
+			const count = own.filter((x) => outcomeOf(x) === key).length;
+			return count === 0
+				? []
+				: [
+						{
+							key,
+							count,
+							title: fill(copy.liveGame.players.outcomeTitle, {
+								label,
+								n: count,
+							}),
+						},
+					];
+		}),
+		plays: own.length,
+	};
+};
+
 const Dropbacks = ({
 	rows,
 	plays,
 	t,
 }: Ctx & { rows: readonly LeaderPlayer[] }) => (
-	<div className="mc-dropbacks">
-		<h3 className="mc-h3">{copy.liveGame.players.dropbackOutcomes}</h3>
-		{rows.map((p) => {
-			const own = plays.filter((x) => x.t === t && passed(x, p.name));
-			const counts = OUTCOMES.map(
-				([key]) => own.filter((x) => outcomeOf(x) === key).length,
-			);
-			return own.length === 0 ? null : (
-				<div key={p.pid} className="mc-db-row">
-					<span>{p.name}</span>
-					<span className="mc-db-bar">
-						{OUTCOMES.map(([key, label], i) =>
-							counts[i] === 0 ? null : (
-								<i
-									key={key}
-									className={key}
-									style={{ flexGrow: counts[i] }}
-									title={fill(copy.liveGame.players.outcomeTitle, {
-										label,
-										n: counts[i]!,
-									})}
-								>
-									{counts[i]}
-								</i>
-							),
-						)}
-					</span>
-				</div>
-			);
-		})}
-		<div className="ds-key">
-			{OUTCOMES.map(([key, label]) => (
-				<span key={key}>
-					<i className={`mc-db-key ${key}`} />
-					{label}
-				</span>
-			))}
-		</div>
-	</div>
+	<DropbackBars
+		title={copy.liveGame.players.dropbackOutcomes}
+		outcomes={OUTCOMES.map(([key, label]) => ({ key, label }))}
+		rows={rows.map((p) => dropbackRow(p, plays, t)).filter((r) => r.plays > 0)}
+	/>
 );
 
 const tackles = (p: LeaderPlayer) =>
@@ -276,6 +270,34 @@ const POSITIONS: Position[] = [
 	},
 ];
 
+const columnsOf = (position: Position): StatColumn[] =>
+	position.columns.map((c) => ({
+		key: c.label,
+		label: c.title ? <Tip tip={c.title}>{c.label}</Tip> : c.label,
+	}));
+
+const rowOf =
+	(
+		position: Position,
+		team: RosterTeam,
+		ctx: Ctx,
+		pictures: Pictures | undefined,
+	) =>
+	(p: LeaderPlayer): StatRow => ({
+		key: p.pid,
+		lead: (
+			<PlayerCell
+				avatar={
+					<LeaderAvatar pid={p.pid} team={team} t={ctx.t} pictures={pictures} />
+				}
+				href={helpers.leagueUrl(["player", p.pid])}
+				name={p.name}
+				pos={p.pos}
+			/>
+		),
+		cells: position.columns.map((c) => c.cell(p, ctx)),
+	});
+
 const PositionTable = ({
 	position,
 	rows,
@@ -289,43 +311,12 @@ const PositionTable = ({
 	ctx: Ctx;
 	pictures: Pictures | undefined;
 }) => (
-	<div className="ds-table-wrap">
-		<table className="ds-table mc-players">
-			<thead>
-				<tr>
-					<th className="ds-left">{copy.terms.player.label}</th>
-					{position.columns.map((c) => (
-						<th key={c.label}>
-							{c.title ? <Tip tip={c.title}>{c.label}</Tip> : c.label}
-						</th>
-					))}
-				</tr>
-			</thead>
-			<tbody>
-				{rows.map((p) => (
-					<tr key={p.pid}>
-						<td className="ds-left">
-							<span className="mc-who">
-								<LeaderAvatar
-									pid={p.pid}
-									team={team}
-									t={ctx.t}
-									pictures={pictures}
-								/>
-								<a href={helpers.leagueUrl(["player", p.pid])}>{p.name}</a>
-								<Text tone="muted" as="small">
-									{p.pos}
-								</Text>
-							</span>
-						</td>
-						{position.columns.map((c) => (
-							<td key={c.label}>{c.cell(p, ctx)}</td>
-						))}
-					</tr>
-				))}
-			</tbody>
-		</table>
-	</div>
+	<StatTable
+		players
+		first={copy.terms.player.label}
+		columns={columnsOf(position)}
+		rows={rows.map(rowOf(position, team, ctx, pictures))}
+	/>
 );
 
 export const Players = ({
@@ -341,7 +332,7 @@ export const Players = ({
 }) => {
 	const ctx: Ctx = { plays, t };
 	return (
-		<div className={`mc-stack t${t}`}>
+		<PlayerStack side={t}>
 			{POSITIONS.map((position) => {
 				const rows = team.players
 					.filter(position.include)
@@ -351,7 +342,7 @@ export const Players = ({
 						{rows.length === 0 ? (
 							<EmptyState>{copy.liveGame.players.none}</EmptyState>
 						) : position.chart ? (
-							<div className="mc-split players ds-column-table">
+							<PlayerSplit>
 								<PositionTable
 									position={position}
 									rows={rows}
@@ -360,7 +351,7 @@ export const Players = ({
 									pictures={pictures}
 								/>
 								{position.chart(rows, ctx)}
-							</div>
+							</PlayerSplit>
 						) : (
 							<PositionTable
 								position={position}
@@ -373,6 +364,6 @@ export const Players = ({
 					</Panel>
 				);
 			})}
-		</div>
+		</PlayerStack>
 	);
 };

@@ -30,17 +30,6 @@ $logo-halo: rgb(255 255 255 / 0.5);
 	gap: var(--space-2);
 	white-space: nowrap;
 }
-.ds-team-short {
-	display: none;
-}
-@media (max-width: 600px) {
-	.ds-team-full {
-		display: none;
-	}
-	.ds-team-short {
-		display: inline;
-	}
-}
 .ds-mark-sm {
 	width: 22px;
 	height: 22px;
@@ -65,13 +54,4 @@ $logo-halo: rgb(255 255 255 / 0.5);
 	width: 136px;
 	height: 136px;
 	font-size: 34px;
-}
-// Compact modules: a module of a Composition narrower than 520px names teams by abbreviation, whatever the window width
-@container module (max-width: 519px) {
-	.ds-team-full {
-		display: none;
-	}
-	.ds-team-short {
-		display: inline;
-	}
 }

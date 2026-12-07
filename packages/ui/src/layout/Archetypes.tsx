@@ -174,18 +174,30 @@ export const WorkspacePane = ({
 	);
 };
 
-type Identity = {
+export type ProfileIdentity = {
 	media?: ReactNode;
 	context?: ReactNode;
 	name: string;
 	facts?: PairRows;
+	// What the entity band shows beyond the facts: the team's colors behind it, a note under the facts and the figures that sum the entity up
+	brand?: EntityBrand;
+	extra?: ReactNode;
+	summary?: ReactNode;
 	actions?: ReactNode;
 	tabs?: ReactNode;
-	brand?: EntityBrand;
-	summary?: ReactNode;
 };
 
-// Entity profile: understand one player, coach, team or program. The identity band is the page's header, then a narrow panel of who and what beside a wide panel of how well. A tab that is one wide list leaves side and main out and puts it in children
+const ProfileBody = ({ side, main }: { side: ReactNode; main: ReactNode }) =>
+	side ? (
+		<div className="ds-split-side">
+			<div className="ds-layout-side">{side}</div>
+			<div className="ds-layout-main">{main}</div>
+		</div>
+	) : (
+		<div className="ds-layout-main">{main}</div>
+	);
+
+// Entity profile: understand one player, coach, team or program. The identity band is the page's header, then a narrow panel of who and what beside a wide panel of how well
 export const ProfileLayout = ({
 	identity,
 	accent,
@@ -193,32 +205,20 @@ export const ProfileLayout = ({
 	main,
 	children,
 }: {
-	identity: Identity;
+	identity: ProfileIdentity;
 	accent?: CSSProperties;
+	// A tab with nothing to say about who the entity is leaves the side out, and the main panel takes the full width
 	side?: ReactNode;
-	main?: ReactNode;
+	main: ReactNode;
 	children?: ReactNode;
 }) => {
 	useScrollMemory("page");
+	const { name, ...entity } = identity;
 	return (
 		<Page accent={accent}>
 			<div className="ds-layout" data-archetype="profile">
-				<EntityHeader
-					media={identity.media}
-					context={identity.context}
-					title={identity.name}
-					facts={identity.facts}
-					actions={identity.actions}
-					tabs={identity.tabs}
-					brand={identity.brand}
-					summary={identity.summary}
-				/>
-				{side || main ? (
-					<div className="ds-split-side">
-						<div className="ds-layout-side">{side}</div>
-						<div className="ds-layout-main">{main}</div>
-					</div>
-				) : null}
+				<EntityHeader title={name} {...entity} />
+				<ProfileBody side={side} main={main} />
 				{children}
 			</div>
 		</Page>

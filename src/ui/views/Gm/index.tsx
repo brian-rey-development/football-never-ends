@@ -1,6 +1,5 @@
-import { useState } from "react";
 import type { View } from "@fne/contract";
-import { ProfileLayout, Tabs, teamAccentVars } from "@fne/ui";
+import { ProfileLayout, Tabs, teamAccentVars, useViewState } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
 import { useIdentity } from "./Header.tsx";
@@ -19,7 +18,7 @@ const TABS: { id: TabKey; label: string }[] = [
 	{ id: "transactions", label: copy.terms.transactions.label },
 ];
 
-// The tabs past the overview are one wide body each, so they fill the width under the identity band
+// The tabs past the overview are one wide body each, so they take the full width with no side
 const WideTab = ({
 	tab,
 	props,
@@ -50,7 +49,7 @@ const WideTab = ({
 
 // A general manager read like a player: identity and record in the band, then how he runs the team tab by tab
 const Gm = (props: View<"gm">) => {
-	const [tab, setTab] = useState<TabKey>("overview");
+	const [tab, setTab] = useViewState<TabKey>("tab", "overview");
 	const { season, teamInfoCache } = useLocal(["season", "teamInfoCache"]);
 	const strategy = useGmStrategy(props.gm.eid);
 	const colors = props.team ? teamInfoCache[props.team.tid]?.colors : undefined;
@@ -67,15 +66,16 @@ const Gm = (props: View<"gm">) => {
 			/>
 		),
 	});
-	const columns = tab === "overview" ? overviewOf(props) : {};
+	const columns =
+		tab === "overview"
+			? overviewOf(props)
+			: { main: <WideTab tab={tab} props={props} strategy={strategy} /> };
 	return (
 		<ProfileLayout
 			identity={identity}
 			accent={teamAccentVars(colors ?? [])}
 			{...columns}
-		>
-			<WideTab tab={tab} props={props} strategy={strategy} />
-		</ProfileLayout>
+		/>
 	);
 };
 

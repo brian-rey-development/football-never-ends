@@ -32,6 +32,7 @@ import {
 	KeyValues,
 	StateMark,
 	Menu,
+	SplitButton,
 	EntityHeader,
 	Portrait,
 	OddsBar,
@@ -1228,6 +1229,77 @@ const SheetHarness = () => {
 	);
 };
 
+describe("Menu faces, shortcuts and SplitButton", () => {
+	test("a face replaces the trigger content and a shortcut ends its row", async () => {
+		let picked = 0;
+		const el = await render(
+			<Menu
+				label="Switch"
+				face={<span className="face">Arizona</span>}
+				items={[
+					{
+						id: "league",
+						label: "Switch league",
+						icon: "league",
+						href: "#league",
+						shortcut: "Alt+L",
+						onSelect: () => (picked += 1),
+					},
+				]}
+			/>,
+		);
+		const trigger = el.querySelector<HTMLButtonElement>(".ds-menu-face");
+		assert.strictEqual(trigger?.textContent, "Arizona");
+		assert.isNull(trigger?.getAttribute("aria-label"));
+		await act(() => trigger?.click());
+		const link = document.querySelector<HTMLAnchorElement>("a[role=menuitem]");
+		assert.strictEqual(
+			link?.querySelector(".ds-menu-shortcut")?.textContent,
+			"Alt+L",
+		);
+		await act(() => link?.click());
+		assert.strictEqual(picked, 1);
+		assert.isNull(document.querySelector("[role=menu]"));
+	});
+
+	test("SplitButton runs its main action and opens the rest from the caret", async () => {
+		const ran: string[] = [];
+		const el = await render(
+			<SplitButton
+				onClick={() => ran.push("main")}
+				menuLabel="More ways to play"
+				tone="alert"
+				items={[
+					{
+						id: "week",
+						label: "One week",
+						icon: "fastForward",
+						onSelect: () => ran.push("week"),
+					},
+				]}
+			>
+				Continue
+			</SplitButton>,
+		);
+		assert.isTrue(
+			el
+				.querySelector(".ds-splitbutton")
+				?.classList.contains("ds-splitbutton-alert"),
+		);
+		await act(() =>
+			el.querySelector<HTMLButtonElement>(".ds-splitbutton-main")?.click(),
+		);
+		const caret = el.querySelector<HTMLButtonElement>(".ds-splitbutton-caret");
+		assert.strictEqual(caret?.getAttribute("aria-label"), "More ways to play");
+		await act(() => caret?.click());
+		assert.strictEqual(caret?.getAttribute("aria-expanded"), "true");
+		await act(() =>
+			document.querySelector<HTMLButtonElement>("[role=menuitem]")?.click(),
+		);
+		assert.deepEqual(ran, ["main", "week"]);
+	});
+});
+
 describe("Escape in a menu inside an overlay", () => {
 	const openMenu = async () => {
 		const button = document.querySelector<HTMLButtonElement>(".ds-menu-button");
@@ -1367,6 +1439,20 @@ describe("form", () => {
 		);
 		assert.strictEqual(el.querySelector("label")?.htmlFor, "units");
 		assert.include(el.textContent ?? "", "Used everywhere");
+	});
+
+	test("a compact FormField keeps the wrapping label with the compact skin", async () => {
+		const el = await render(
+			<FormField compact label="Tag">
+				<select />
+			</FormField>,
+		);
+		const field = el.querySelector("label.ds-formfield");
+		assert.isTrue(field?.classList.contains("ds-formfield-compact"));
+		assert.strictEqual(
+			field?.querySelector(".ds-formlabel")?.textContent,
+			"Tag",
+		);
 	});
 
 	test("a Switch flips through its native change event", async () => {
@@ -1588,38 +1674,6 @@ describe("archetype layouts", () => {
 			</DecisionFlowLayout>,
 		],
 	];
-
-	test("profile drops the side split when a tab fills the width", async () => {
-		const el = await render(
-			<ProfileLayout identity={{ name: HEADER.title }}>
-				<span>Wide</span>
-			</ProfileLayout>,
-		);
-		assert.isNull(el.querySelector(".ds-split-side"));
-		assert.include(el.textContent, "Wide");
-	});
-
-	test("profile carries the team band and the summary under it", async () => {
-		const el = await render(
-			<ProfileLayout
-				identity={{
-					name: HEADER.title,
-					brand: {
-						colors: ["#97233f", "#000000", "#ffb612"],
-						mark: { abbrev: "ARI", color: "#97233f" },
-						watermark: "ARI",
-					},
-					summary: <span>Summary</span>,
-				}}
-				main={<span>Main</span>}
-			/>,
-		);
-		assert.isNotNull(el.querySelector(".ds-entity-branded"));
-		assert.strictEqual(
-			el.querySelector(".ds-entity-summary")?.textContent,
-			"Summary",
-		);
-	});
 
 	test.each(layouts)(
 		"%s renders its title as the h1 and names its archetype",
@@ -2097,20 +2151,20 @@ describe("useColumnChoice", () => {
 });
 
 describe("Metric", () => {
+	test("a note sits under the value as one more line of context", async () => {
+		const el = await render(
+			<Metric label="Payroll" value="$264M" note="88% of the cap" />,
+		);
+		assert.strictEqual(
+			el.querySelector(".ds-metric-rank")?.textContent,
+			"88% of the cap",
+		);
+	});
+
 	const metric = (
 		average: { diff: number; text: string; higherIsBetter: boolean },
 		rank = { rank: 8, count: 32, group: "teams" },
 	) => <Metric label="Points" value="27.1" rank={rank} average={average} />;
-
-	test("shows a note under the figure when it has one", async () => {
-		const el = await render(
-			<Metric label="Cap space" value="$45.6M" note="Payroll $255.6M" />,
-		);
-		assert.strictEqual(
-			el.querySelector(".ds-metric-note")?.textContent,
-			"Payroll $255.6M",
-		);
-	});
 
 	test("names the rank among its peers", async () => {
 		const el = await render(

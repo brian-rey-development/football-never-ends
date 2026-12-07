@@ -7,6 +7,7 @@ import {
 	type ChangeEvent,
 	type SyntheticEvent,
 } from "react";
+import { Button, FieldRow, Notice, Text, TextInput } from "@fne/ui";
 import { ProgressBarText } from "./ProgressBarText.tsx";
 import { LEAGUE_DATABASE_VERSION, GAME_NAME } from "../../common/constants.ts";
 import type { BasicInfo } from "../../common/leagueFileTypes.ts";
@@ -33,10 +34,6 @@ const ErrorMessage = ({ error }: { error: Error | null }) => {
 	}
 
 	return error.message;
-};
-
-const styleStatus = {
-	maxWidth: 400,
 };
 
 export type LeagueFileUploadOutput = {
@@ -316,10 +313,9 @@ export const LeagueFileUpload = ({
 	return (
 		<>
 			{enterURL ? (
-				<div className="d-flex">
-					<input
-						type="text"
-						className="form-control me-2"
+				<FieldRow>
+					<TextInput
+						label={copy.leagueFileUpload.urlPlaceholder}
 						placeholder={copy.leagueFileUpload.urlPlaceholder}
 						value={url}
 						onChange={(event) => {
@@ -332,14 +328,13 @@ export const LeagueFileUpload = ({
 							}
 						}}
 					/>
-					<button
-						className="btn btn-secondary ml-2"
+					<Button
 						onClick={handleFileURL}
-						disabled={disabled || state.status === "checking"}
+						busy={disabled || state.status === "checking"}
 					>
 						{copy.leagueFileUpload.load}
-					</button>
-				</div>
+					</Button>
+				</FieldRow>
 			) : (
 				<input
 					type="file"
@@ -349,23 +344,23 @@ export const LeagueFileUpload = ({
 					disabled={disabled || state.status === "checking"}
 				/>
 			)}
-			<div style={styleStatus}>
+			<div className="app-upload-status">
 				{state.status === "error" ? (
-					<p className="alert alert-danger mt-3">
+					<Notice tone="danger">
 						{copy.leagueFileUpload.errorLabel}{" "}
 						<ErrorMessage error={state.error} />
-					</p>
+					</Notice>
 				) : null}
 				{state.schemaErrors.length > 0 ? (
-					<p className="alert alert-warning mt-3">
+					<Notice tone="warning">
 						{fill(copy.leagueFileUpload.schemaWarning, {
 							count: state.schemaErrors.length,
 						})}
-					</p>
+					</Notice>
 				) : null}
 				{state.status === "checking" ? (
 					<>
-						<div className="alert alert-info mt-3">
+						<div>
 							{leagueCreationPercent?.id === leagueCreationID ||
 							leagueCreation?.id === leagueCreationID ? (
 								<ProgressBarText
@@ -381,8 +376,8 @@ export const LeagueFileUpload = ({
 					</>
 				) : null}
 				{state.status === "done" ? (
-					<p className="alert alert-success mt-3">
-						{copy.leagueFileUpload.done}
+					<p>
+						<Text tone="win">{copy.leagueFileUpload.done}</Text>
 					</p>
 				) : null}
 			</div>

@@ -1,10 +1,11 @@
-import type { FootballRoster, RosterPlayer } from "@fne/football";
-import { Table, Panel } from "@fne/ui";
+import type { FootballRoster, RosterPlayer, RosterSlot } from "@fne/football";
+import { Panel, Table, useColumnSort } from "@fne/ui";
 import { pickColumns, statColumn, type RosterColumn } from "./columns.tsx";
-import { groupLabel } from "./model.ts";
-import type { WorkspaceState } from "./Workspace.tsx";
+import { filterRows, groupLabel } from "./model.ts";
+import type { RosterState } from "./useRosterState.ts";
 
 const LEADING = ["player", "age", "gp", "gs"];
+const SORT = { key: "av", dir: "desc" } as const;
 
 const columnsFor = (
 	pos: string,
@@ -16,37 +17,70 @@ const columnsFor = (
 	...pickColumns(catalog, ["av"]),
 ];
 
+type PanelProps = {
+	slot: RosterSlot;
+	players: RosterPlayer[];
+	roster: FootballRoster;
+	catalog: RosterColumn[];
+	state: RosterState;
+};
+
+const PositionPanel = ({
+	slot,
+	players,
+	roster,
+	catalog,
+	state,
+}: PanelProps) => {
+	const columns = columnsFor(slot.pos, roster, catalog);
+	const { sort, rows } = useColumnSort(
+		players,
+		columns,
+		SORT,
+		`roster:performance:${slot.pos}`,
+	);
+	return (
+		<Panel title={groupLabel(slot.pos)} sub={`${players.length}`} flush>
+			<Table
+				columns={columns}
+				rows={rows}
+				rowKey={(p) => p.pid}
+				sort={sort}
+				inspect={{
+					isOpen: (p) => p.pid === state.open,
+					onInspect: (p) => state.setOpen(p.pid),
+					name: (p) => p.name,
+				}}
+			/>
+		</Panel>
+	);
+};
+
 // Each position is judged by its own numbers, so every group gets a table with the stats that matter for it instead of one mixed column
 export const PositionTables = ({
 	roster,
-	rows,
 	catalog,
 	state,
 }: {
 	roster: FootballRoster;
-	rows: RosterPlayer[];
 	catalog: RosterColumn[];
-	state: WorkspaceState;
-}) =>
-	roster.slots
-		.map((slot) => ({ slot, players: rows.filter((p) => p.pos === slot.pos) }))
+	state: RosterState;
+}) => {
+	const filtered = filterRows(roster.players, { ...state.filters, query: "" });
+	return roster.slots
+		.map((slot) => ({
+			slot,
+			players: filtered.filter((p) => p.pos === slot.pos),
+		}))
 		.filter(({ players }) => players.length > 0)
 		.map(({ slot, players }) => (
-			<Panel
+			<PositionPanel
 				key={slot.pos}
-				title={groupLabel(slot.pos)}
-				meta={`${players.length}`}
-				flush
-			>
-				<Table
-					columns={columnsFor(slot.pos, roster, catalog)}
-					rows={players}
-					rowKey={(p) => p.pid}
-					sort={{ ...state.sort, onSort: state.onSort }}
-					selection={{
-						isSelected: (p) => p.pid === state.selected,
-						onSelect: (p) => state.onSelect(p.pid),
-					}}
-				/>
-			</Panel>
+				slot={slot}
+				players={players}
+				roster={roster}
+				catalog={catalog}
+				state={state}
+			/>
 		));
+};

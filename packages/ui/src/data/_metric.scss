@@ -19,15 +19,11 @@
 	color: var(--ink);
 }
 .ds-metric-rank,
-.ds-metric-avg,
-.ds-metric-note {
+.ds-metric-avg {
 	font-size: var(--text-sm);
 	line-height: var(--leading-sm);
 }
 .ds-metric-rank {
 	margin-top: var(--space-1);
-	color: var(--ink-2);
-}
-.ds-metric-note {
 	color: var(--ink-2);
 }

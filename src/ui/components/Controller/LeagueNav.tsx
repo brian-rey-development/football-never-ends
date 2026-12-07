@@ -1,18 +1,18 @@
 import clsx from "clsx";
 import { useState } from "react";
-import { Dropdown } from "react-bootstrap";
 import { PHASE } from "../../../common/constants.ts";
 import type {
 	MenuItemHeader,
 	MenuItemLink,
 	MenuItemText,
+	LocalStateUI,
 } from "../../../common/types/ui.ts";
 import { helpers } from "../../util/helpers.ts";
 import { localActions, useLocal } from "../../util/local.ts";
 import { makeAnchorProps } from "../../util/menuItemLinks.ts";
 import { menuItems } from "../../util/menuItems.tsx";
 import { routeInfos } from "@fne/contract";
-import { Icon, type IconName } from "@fne/ui";
+import { Icon, Menu, type IconName, type MenuItem } from "@fne/ui";
 import { TeamMark } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 
@@ -298,6 +298,46 @@ const Section = ({
 	</div>
 );
 
+type TeamInfo = LocalStateUI["teamInfoCache"][number];
+
+const teamMenuItems = (godMode: boolean, onSelect: () => void): MenuItem[] => [
+	...(godMode
+		? [
+				{
+					id: "team",
+					label: L.switchTeam,
+					icon: "cycle" as const,
+					href: helpers.leagueUrl(["new_team"]),
+					onSelect,
+				},
+			]
+		: []),
+	{ id: "league", label: L.switchLeague, icon: "league", href: "/", onSelect },
+];
+
+const TeamFace = ({ team, season }: { team: TeamInfo; season: number }) => (
+	<span className="shell-team-toggle">
+		<TeamMark
+			team={{
+				abbrev: team.abbrev,
+				imgURL: team.imgURL,
+				imgURLSmall: team.imgURLSmall,
+				color: team.colors?.[0],
+			}}
+			size="md"
+		/>
+		<span className="shell-team-text">
+			<b>
+				{team.region} {team.name}
+			</b>
+			<small>
+				{team.abbrev} · {season}
+			</small>
+		</span>
+		<Icon name="selector" />
+	</span>
+);
+
 const TeamSwitcher = ({ onMenuItemClick }: ClickProps) => {
 	const { godMode, season, teamInfoCache, userTid } = useLocal([
 		"godMode",
@@ -310,41 +350,13 @@ const TeamSwitcher = ({ onMenuItemClick }: ClickProps) => {
 		return null;
 	}
 	return (
-		<Dropdown className="shell-team">
-			<Dropdown.Toggle as="button" type="button" className="shell-team-toggle">
-				<TeamMark
-					team={{
-						abbrev: team.abbrev,
-						imgURL: team.imgURL,
-						imgURLSmall: team.imgURLSmall,
-						color: team.colors?.[0],
-					}}
-					size="md"
-				/>
-				<span className="shell-team-text">
-					<b>
-						{team.region} {team.name}
-					</b>
-					<small>
-						{team.abbrev} · {season}
-					</small>
-				</span>
-				<Icon name="selector" />
-			</Dropdown.Toggle>
-			<Dropdown.Menu>
-				{godMode ? (
-					<Dropdown.Item
-						href={helpers.leagueUrl(["new_team"])}
-						onClick={onMenuItemClick}
-					>
-						{L.switchTeam}
-					</Dropdown.Item>
-				) : null}
-				<Dropdown.Item href="/" onClick={onMenuItemClick}>
-					{L.switchLeague}
-				</Dropdown.Item>
-			</Dropdown.Menu>
-		</Dropdown>
+		<div className="shell-team">
+			<Menu
+				label={L.switchLeague}
+				face={<TeamFace team={team} season={season} />}
+				items={teamMenuItems(godMode, onMenuItemClick)}
+			/>
+		</div>
 	);
 };
 

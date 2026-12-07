@@ -1,4 +1,3 @@
-import { SectionHeading, Stack } from "@fne/ui";
 import { Bullet } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
@@ -16,18 +15,15 @@ export const CapBullet = ({ payroll }: { payroll: number }) => {
 	]);
 	const markers = capMarkers(lines);
 	return (
-		<Stack gap="sm">
-			<SectionHeading>{copy.teamFinances.capLine.title}</SectionHeading>
-			<Bullet
-				value={payroll}
-				domain={capDomain([payroll], markers)}
-				bands={markers.map((m) => m.value)}
-				markers={markers}
-				showMarkerLabels
-				tone={payrollTone(payroll, lines)}
-				label={copy.teamFinances.capLine.payroll}
-				format={moneyMillions}
-			/>
-		</Stack>
+		<Bullet
+			value={payroll}
+			domain={capDomain([payroll], markers)}
+			bands={markers.map((m) => m.value)}
+			markers={markers}
+			showMarkerLabels
+			tone={payrollTone(payroll, lines)}
+			label={copy.teamFinances.capLine.payroll}
+			format={moneyMillions}
+		/>
 	);
 };

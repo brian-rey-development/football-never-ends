@@ -1,8 +1,8 @@
-import { Button, Cluster, Panel, Select, Stack } from "@fne/ui";
+import { Button, Cluster, SectionHeading, Select, Stack } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { range } from "../../../common/utils.ts";
 import { showNotification } from "../../util/showNotification.ts";
-import { TeamLogo, TeamSummary, TopPlayers } from "./TeamPreview.tsx";
+import { TeamLogo, TeamSummary } from "./TeamPreview.tsx";
 import type { ExhibitionLeague } from "./types.ts";
 import {
 	useSelectTeamState,
@@ -152,11 +152,13 @@ export const SelectTeam = ({
 	const state = useSelectTeamState({ leagues, ...stateArgs });
 
 	return (
-		<Panel
-			title={heading}
-			media={state.selected ? <TeamLogo t={state.selected} /> : undefined}
-			span={6}
-		>
+		<Stack gap="sm">
+			<SectionHeading>
+				<Cluster>
+					{state.selected ? <TeamLogo t={state.selected} /> : null}
+					{heading}
+				</Cluster>
+			</SectionHeading>
 			<TeamControls
 				{...state}
 				disabled={disabled}
@@ -164,11 +166,6 @@ export const SelectTeam = ({
 				leagues={leagues}
 			/>
 			<TeamSummary t={state.selected} healInjuries={healInjuries} />
-			<TopPlayers
-				t={state.selected}
-				healInjuries={healInjuries}
-				season={state.season}
-			/>
-		</Panel>
+		</Stack>
 	);
 };

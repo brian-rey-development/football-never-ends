@@ -1,13 +1,13 @@
 import type { View } from "@fne/contract";
 import {
-	EntityHeader,
-	Page,
+	ExplorerLayout,
 	Panel,
 	Segmented,
 	Table,
 	TeamMark,
 	recordText,
 	useColumnSort,
+	usePages,
 } from "@fne/ui";
 import { PLAYER } from "../../../common/constants.ts";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
@@ -45,27 +45,16 @@ const PastPickers = ({ tid, season, playoffs }: Props) => (
 	</>
 );
 
-const PastHeader = (props: Props) => {
-	const { teamInfoCache } = useLocal(["teamInfoCache"]);
-	const { won, lost, tied } = props.t.seasonAttrs;
-	return (
-		<EntityHeader
-			media={<TeamMark team={markOfInfo(teamInfoCache[props.tid])} size="xl" />}
-			context={fill(copy.roster.past.context, { season: props.season })}
-			title={`${props.t.region} ${props.t.name}`}
-			facts={[
-				{ label: copy.terms.record.label, value: recordText(won, lost, tied) },
-			]}
-			actions={<PastPickers {...props} />}
-		/>
-	);
-};
-
 const DEFAULT_SORT = { key: "pos", dir: "asc" } as const;
+
+const PAGE_SIZE = 25;
 
 // Past seasons have no roster to manage, so the table only reads
 const PastSeasonRoster = (props: Props) => {
-	const { challengeNoRatings } = useLocal(["challengeNoRatings"]);
+	const { challengeNoRatings, teamInfoCache } = useLocal([
+		"challengeNoRatings",
+		"teamInfoCache",
+	]);
 	const columns = pastColumns({
 		season: props.season,
 		playoffs: props.playoffs,
@@ -73,21 +62,56 @@ const PastSeasonRoster = (props: Props) => {
 		showRatings: (p: PastPlayer) =>
 			!challengeNoRatings || p.tid === PLAYER.RETIRED,
 	});
-	const { sort, rows } = useColumnSort(props.players, columns, DEFAULT_SORT);
+	const { sort, rows } = useColumnSort(
+		props.players,
+		columns,
+		DEFAULT_SORT,
+		"past",
+	);
+	const { shown, pager } = usePages(
+		rows,
+		PAGE_SIZE,
+		`${sort.key}|${sort.dir}`,
+		"past",
+		copy.terms.players.label.toLowerCase(),
+	);
+	const { won, lost, tied } = props.t.seasonAttrs;
 	return (
-		<Page>
-			<PastHeader {...props} />
-			<Panel title={copy.terms.players.label} flush>
+		<ExplorerLayout
+			header={{
+				title: copy.roster.title,
+				context: fill(copy.roster.past.context, {
+					team: `${props.t.region} ${props.t.name}`,
+					season: props.season,
+				}),
+				media: (
+					<TeamMark team={markOfInfo(teamInfoCache[props.tid])} size="lg" />
+				),
+				facts: [
+					{
+						label: copy.terms.record.label,
+						value: recordText(won, lost, tied),
+					},
+				],
+				actions: <PastPickers {...props} />,
+			}}
+		>
+			<Panel
+				title={copy.terms.players.label}
+				sub={fill(copy.roster.count, { total: rows.length })}
+				flush
+			>
 				<Table
 					columns={columns}
-					rows={rows}
+					rows={shown}
 					rowKey={(p) => p.pid}
 					sort={sort}
 					groupOf={sort.key === DEFAULT_SORT.key ? pastGroupOf : undefined}
 					empty={EMPTY.players}
 				/>
+				{pager}
 			</Panel>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

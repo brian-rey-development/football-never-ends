@@ -69,9 +69,9 @@ const CommandPaletteInner = ({ onHide }: { onHide: () => void }) => {
 				value={input.searchTextInput}
 			/>
 
-			<div className="py-2">
+			<div className="palette-results">
 				{searchText === "" && !input.mode ? (
-					<p className="text-body-secondary px-3 pb-2 mb-2 border-bottom">
+					<p className="palette-hint">
 						<ModeText inLeague={filters.inLeague} />
 					</p>
 				) : null}
@@ -83,7 +83,7 @@ const CommandPaletteInner = ({ onHide }: { onHide: () => void }) => {
 						searchText={searchText}
 					/>
 				) : (
-					<div className="px-3">{copy.commandPalette.noResults}</div>
+					<div className="palette-inset">{copy.commandPalette.noResults}</div>
 				)}
 			</div>
 		</Dialog>

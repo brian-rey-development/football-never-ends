@@ -1,4 +1,5 @@
 import type { PlayByPlayEventOutput } from "@fne/football";
+import { Text } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { UNHANDLED, type EventOfType, type TextResult } from "./textContext.ts";
 
@@ -26,12 +27,12 @@ const decisionLabel = (event: EventOfType<"penalty">) =>
 	event.decision === "accept" ? (
 		<>
 			{event.offsetStatus === "overrule" ? T.enforced : T.accepted}{" "}
-			<span className="glyphicon glyphicon-stop text-danger" />
+			<Text tone="alert" className="glyphicon glyphicon-stop" />
 		</>
 	) : (
 		<>
 			{event.offsetStatus === "overrule" ? T.overruled : T.declined}{" "}
-			<span className="glyphicon glyphicon-stop text-body-secondary" />
+			<Text tone="muted" className="glyphicon glyphicon-stop" />
 		</>
 	);
 
@@ -43,7 +44,9 @@ const decisionText = (event: EventOfType<"penalty">) => {
 		<>
 			{" "}
 			- <b>{decisionLabel(event)}</b>
-			<div className="text-body-secondary">{distanceText(event)}</div>
+			<Text tone="muted" as="div">
+				{distanceText(event)}
+			</Text>
 		</>
 	);
 };
@@ -74,8 +77,8 @@ export const getPenaltyText = (event: PlayByPlayEventOutput): TextResult => {
 		case "flag":
 			return (
 				<>
-					<span className="glyphicon glyphicon-stop text-warning" /> {T.flag}{" "}
-					<span className="glyphicon glyphicon-stop text-warning" />
+					<span className="glyphicon glyphicon-stop app-caution" /> {T.flag}{" "}
+					<span className="glyphicon glyphicon-stop app-caution" />
 				</>
 			);
 		default:

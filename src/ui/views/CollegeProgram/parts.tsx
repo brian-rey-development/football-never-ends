@@ -7,10 +7,10 @@ import {
 	ButtonLink,
 	EmptyState,
 	Grid,
-	Icon,
 	Page,
 	PageHeader,
 	Panel,
+	StarRating,
 	TeamLabel,
 	TeamMark,
 	type MarkTeam,
@@ -107,17 +107,10 @@ export const Stars = ({ count }: { count: number | undefined }) => {
 		return null;
 	}
 	return (
-		<span
-			className="cp-stars"
-			role="img"
-			aria-label={fill(copy.college.program.stars, {
-				count,
-				max: STAR_COUNT,
-			})}
-		>
-			{Array.from({ length: STAR_COUNT }, (_, i) => (
-				<Icon key={i} name={i < count ? "starFilled" : "star"} />
-			))}
-		</span>
+		<StarRating
+			count={count}
+			max={STAR_COUNT}
+			label={fill(copy.college.program.stars, { count, max: STAR_COUNT })}
+		/>
 	);
 };

@@ -32,24 +32,7 @@ export const buildCss = async (
 				content: ["build/gen/*.js"],
 				css: rawCss.map((raw) => ({ raw })),
 				safelist: {
-					greedy: [
-						// react-bootstrap stuff
-						/^navbar/,
-						/^popover/,
-						/^tooltip/,
-						/^bs-tooltip/,
-
-						// For align="end" in react-bootstrap
-						/^dropdown-menu-end$/,
-
-						// flag-icons
-						/^fi$/,
-						/^fi-/,
-
-						/^dark-select/,
-						/^bar-graph/,
-						/^watch-active/,
-					],
+					greedy: [/^fi$/, /^fi-/, /^dark-select/, /^watch-active/],
 				},
 			});
 	if (signal?.aborted) {
@@ -61,13 +44,6 @@ export const buildCss = async (
 	for (const [i, filename] of filenames.entries()) {
 		let output;
 		if (!watch) {
-			const DANGER_CSS = ".input-group.has-validation";
-			if (!rawCss[i]!.includes(DANGER_CSS)) {
-				throw new Error(
-					`rawCss no longer contains ${DANGER_CSS} - same problem might exist with another name?`,
-				);
-			}
-
 			const purgeCSSResult = purgeCssResults[i]!.css;
 
 			const { code } = transform({
@@ -79,10 +55,6 @@ export const buildCss = async (
 			});
 
 			output = code.toString();
-
-			if (output.includes(DANGER_CSS)) {
-				throw new Error(`CSS output contains ${DANGER_CSS}`);
-			}
 		} else {
 			output = rawCss[i]!;
 		}

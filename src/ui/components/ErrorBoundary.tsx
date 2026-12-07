@@ -1,6 +1,6 @@
 import * as React from "react";
 import { reportError } from "../util/reportError.ts";
-import { PageHeader } from "@fne/ui";
+import { PageHeader, Text } from "@fne/ui";
 import { copy } from "../copy.ts";
 
 const FallbackGlobal = ({ error, info }: { error: Error; info?: unknown }) => {
@@ -18,8 +18,7 @@ const FallbackLocal = ({ error, info }: { error: Error; info?: unknown }) => {
 	console.log(error, info);
 	return (
 		<p>
-			<span className="text-danger">{copy.errorBoundary.label}</span>{" "}
-			{error.message}
+			<Text tone="alert">{copy.errorBoundary.label}</Text> {error.message}
 		</p>
 	);
 };

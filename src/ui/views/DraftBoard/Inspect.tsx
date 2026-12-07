@@ -11,7 +11,7 @@ import { isEvaluated } from "@fne/football";
 import {
 	Button,
 	KeyValues,
-	LabeledField,
+	FormField,
 	SectionHeading,
 	Select,
 	SheetIntro,
@@ -95,7 +95,7 @@ const Assessment = ({
 );
 
 const TagField = ({ entry, edit }: { entry: BoardEntry; edit: BoardEdit }) => (
-	<LabeledField label={INSPECT.tag}>
+	<FormField compact label={INSPECT.tag}>
 		<Select
 			value={entry.tag ?? NO_TAG}
 			onChange={(event) =>
@@ -111,7 +111,7 @@ const TagField = ({ entry, edit }: { entry: BoardEntry; edit: BoardEdit }) => (
 				</option>
 			))}
 		</Select>
-	</LabeledField>
+	</FormField>
 );
 
 // Off the board, the tier is picked first and the player is added into it. On the board, a new tier moves him at once
@@ -134,7 +134,7 @@ const Placement = ({
 			: setPending(tier);
 	return (
 		<SheetStack>
-			<LabeledField label={INSPECT.assignTier}>
+			<FormField compact label={INSPECT.assignTier}>
 				<TierSelect
 					block
 					pid={p.pid}
@@ -143,7 +143,7 @@ const Placement = ({
 					tiers={tiers}
 					onChange={onTier}
 				/>
-			</LabeledField>
+			</FormField>
 			{entry ? <TagField entry={entry} edit={edit} /> : null}
 			{entry ? (
 				<Button onClick={() => void edit((state) => removeEntry(state, p.pid))}>

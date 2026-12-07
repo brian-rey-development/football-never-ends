@@ -31,27 +31,27 @@ A group checks each migrated screen with `pnpm shots --port <n> --out <dir> --on
 
 A shared component belongs to the group that uses it most, and that group moves it onto `@fne/ui` or replaces it there. The other groups keep calling it as it is until the owner lands its change.
 
-| Component                                                                                          | Owner       | Notes                                                             |
-| -------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------- |
-| `Cells.tsx`, `ActionButton`, `wrappedActionCell`, `MoreLinks`                                      | G4          | Most table cells and row actions sit in stats tables              |
-| `SeasonSelect`, `TeamSelect`, `TeamAbbrevLink`                                                     | G4          | The season and team pickers become `Select` in the header actions |
-| `PlayerNameLabels`, `InjuryIcon`, `SkillsBlock`                                                    | G4          | `InjuryIcon` and `SkillsBlock` draw with `@fne/ui`                |
-| `StatCharts`, `StatWithChange`, `HideableSection`, `AgeAtDeath`, `domain/WinProbability`           | G4          |                                                                   |
-| `hooks/useRememberedGraphParams`                                                                   | G4          |                                                                   |
-| `ToolFrame`, `SelectMultiple`, `TeamsSplitNorthAmericaWorld`                                       | G5          | `ToolFrame` still wraps other groups tools                        |
-| `ColorPicker`, `JerseyNumber`, `ResponsivePopover`, `RatingsStatsPopover`                          | G5          | Migrated, on the Popover and Tooltip                              |
-| `HelpPopover`, `StickyBottomButtons`, `CurrencyInputGroup`, `ImportFileButton`, `LeagueFileUpload` | G6          | `HelpPopover` now wraps `Popover` from `@fne/ui`                  |
-| `Brand`, `CountryFlag`, `PopText`, `ProgressBarText`                                               | G6          |                                                                   |
-| `contract.tsx`, `NegotiationModal`, `NegotiateButtons`, `NoteDialog`, `UndoNotification`           | G2          | `contract.tsx` still imports react-bootstrap                      |
-| `RouteTabs`, `SafeHtml`, `ScoutedRange`, `ScoutingReport`, `TradeNotAllowed`, `TradeOffers`        | G2          |                                                                   |
-| `domain/KickField`, `domain/Radar`, `domain/RangeTrack`, `domain/Trend`                            | G2          |                                                                   |
-| `PlayPauseNext`, `ForceWinChoice`, `RatingWithChange`, `domain/RangeScatter`                       | G1          | Converted                                                         |
-| `hooks/useFocusMode`, `hooks/usePredictionSettings`                                                | G1          |                                                                   |
-| `MeetingDialog`, `MeetingHistory`, `WatchBlock`, `TeamLogoAndName`, `TeamLogoJerseyInfo`           | G3          |                                                                   |
-| `Rich`, `wrappedLink`, `Height`, `Weight`, `domain/avatar`                                         | G3          |                                                                   |
-| `Controller/LeagueNav`, `PlayMenu`, `DropdownLinks`                                                | coordinator | The app chrome around every screen, done once the groups merge    |
-| `useTitleBar`, `Controller/TitleBar`, `Dropdown`, `useDropdownOptions`, `components/DataTable`     | coordinator | Deleted once no screen uses them, `components/DataTable` already  |
-| `domain/money`, `domain/empty`, `hooks/useBlocker`                                                 | nobody      | Helpers with no markup                                            |
+| Component                                                                                          | Owner       | Notes                                                                    |
+| -------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------ |
+| `Cells.tsx`, `ActionButton`, `wrappedActionCell`, `MoreLinks`                                      | G4          | Most table cells and row actions sit in stats tables                     |
+| `SeasonSelect`, `TeamSelect`, `TeamAbbrevLink`                                                     | G4          | The season and team pickers become `Select` in the header actions        |
+| `PlayerNameLabels`, `InjuryIcon`, `SkillsBlock`                                                    | G4          | `InjuryIcon` and `SkillsBlock` draw with `@fne/ui`                       |
+| `StatCharts`, `StatWithChange`, `HideableSection`, `AgeAtDeath`, `domain/WinProbability`           | G4          |                                                                          |
+| `hooks/useRememberedGraphParams`                                                                   | G4          |                                                                          |
+| `ToolFrame`, `SelectMultiple`, `TeamsSplitNorthAmericaWorld`                                       | G5          | `ToolFrame` still wraps other groups tools                               |
+| `ColorPicker`, `JerseyNumber`, `ResponsivePopover`, `RatingsStatsPopover`                          | G5          | Migrated, on the Popover and Tooltip                                     |
+| `HelpPopover`, `StickyBottomButtons`, `CurrencyInputGroup`, `ImportFileButton`, `LeagueFileUpload` | G6          | `HelpPopover` now wraps `Popover` from `@fne/ui`                         |
+| `Brand`, `CountryFlag`, `PopText`, `ProgressBarText`                                               | G6          |                                                                          |
+| `contract.tsx`, `NegotiationModal`, `NegotiateButtons`, `NoteDialog`, `UndoNotification`           | G2          |                                                                          |
+| `RouteTabs`, `SafeHtml`, `ScoutedRange`, `ScoutingReport`, `TradeNotAllowed`, `TradeOffers`        | G2          |                                                                          |
+| `domain/KickField`, `domain/Radar`, `domain/RangeTrack`, `domain/Trend`                            | G2          |                                                                          |
+| `PlayPauseNext`, `ForceWinChoice`, `RatingWithChange`, `domain/RangeScatter`                       | G1          | Converted                                                                |
+| `hooks/useFocusMode`, `hooks/usePredictionSettings`                                                | G1          |                                                                          |
+| `MeetingDialog`, `MeetingHistory`, `WatchBlock`, `TeamLogoAndName`, `TeamLogoJerseyInfo`           | G3          |                                                                          |
+| `Rich`, `wrappedLink`, `Height`, `Weight`, `domain/avatar`                                         | G3          |                                                                          |
+| `Controller/LeagueNav`, `PlayMenu`, `DropdownLinks`                                                | coordinator | Done, on `Menu`, `SplitButton` and `ButtonLink`, `DropdownLinks` deleted |
+| `useTitleBar`, `Controller/TitleBar`, `Dropdown`, `useDropdownOptions`, `components/DataTable`     | coordinator | Deleted                                                                  |
+| `domain/money`, `domain/empty`, `hooks/useBlocker`                                                 | nobody      | Helpers with no markup                                                   |
 
 ## Screens
 
@@ -420,11 +420,11 @@ This section is the brief for moving every screen onto `docs/design.md`. Each sc
 | Archetype      | Screens |
 | -------------- | ------: |
 | Overview       |      11 |
-| Explorer       |      54 |
+| Explorer       |      55 |
 | Workspace      |       6 |
 | Entity profile |      13 |
 | Analytics      |      14 |
-| Decision flow  |      25 |
+| Decision flow  |      24 |
 
 ### Decision per screen
 
@@ -550,7 +550,7 @@ This section is the brief for moving every screen onto `docs/design.md`. Each sc
 | `NewLeague`                    | Decision flow  | Understand the setup of a new league; decide the team, size, difficulty, rules and starting players, from the team list, customize options and settings; act by creating the league at the bottom, knowing some choices cannot change later.                                                                                                                                                                                                                                                                                                                                                    |
 | `NewTeam`                      | Decision flow  | Understand which team you can take over; decide which franchise to run next, from its history, market, roster, upcoming picks and situation; act by taking over the team, knowing you leave your current team and cannot switch freely.                                                                                                                                                                                                                                                                                                                                                         |
 | `ProtectPlayers.tsx`           | Decision flow  | Understand which of your players an expansion team could take; decide whom to protect, from ability, contract, age and protections left; act by checking players and starting the expansion draft, knowing every unprotected player can be drafted away.                                                                                                                                                                                                                                                                                                                                        |
-| `ScheduleEditor`               | Decision flow  | Understand how the season's schedule is laid out by day; decide which games, trade deadline and All-Star Game go where, from team game counts, home and away balance and CSV imports; act by editing days and saving, knowing regenerating works only before games are played.                                                                                                                                                                                                                                                                                                                  |
+| `ScheduleEditor`               | Explorer       | Understand how the season's schedule is laid out by day; decide which games, trade deadline and All-Star Game go where, from team game counts, home and away balance and CSV imports; act by editing days and saving, knowing regenerating works only before games are played.                                                                                                                                                                                                                                                                                                                  |
 | `Settings`                     | Decision flow  | Understand how a league's rules and game settings are set; decide which values to change, from the categories, defaults and difficulty; act by saving at the bottom, knowing some settings apply only to new seasons and some need god mode.                                                                                                                                                                                                                                                                                                                                                    |
 | `Training`                     | Decision flow  | Understand how your coach will develop players this offseason; decide the training intensity and which ratings to focus on, from coach development grades, expected growth and injury rate; act by saving the plan, knowing it trades growth against injuries and applies at the next camp.                                                                                                                                                                                                                                                                                                     |
 
@@ -781,5 +781,5 @@ This section is the brief for moving every screen onto `docs/design.md`. Each sc
 | `/l/:lid/notes/:type`                                                                                              | `Notes`                        | Explorer       |
 | `/l/:lid/draft_picks`                                                                                              | `DraftPicks`                   | Explorer       |
 | `/l/:lid/draft_picks/:team`                                                                                        | `DraftPicks`                   | Explorer       |
-| `/l/:lid/schedule_editor`                                                                                          | `ScheduleEditor`               | Decision flow  |
+| `/l/:lid/schedule_editor`                                                                                          | `ScheduleEditor`               | Explorer       |
 | `/l/:lid/award_settings`                                                                                           | `AwardSettings`                | Decision flow  |

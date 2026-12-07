@@ -3,7 +3,7 @@ import type { Play } from "../../util/matchCenter/index.ts";
 import { describePlay } from "./feedText.ts";
 import { periodLabel, type TeamLabel } from "./format.ts";
 import type { BoxTeam } from "./BoxScore.tsx";
-import { Text } from "@fne/ui";
+import { ScoringList, ScoringRow } from "@fne/ui";
 import { copy } from "../../copy.ts";
 
 type Teams = readonly [BoxTeam, BoxTeam];
@@ -50,23 +50,15 @@ const Row = ({
 	const [home, away] = scoreAfter(entry);
 	const tryText = extra ? describePlay(extra, labels(teams))?.title : undefined;
 	return (
-		<li className={`t${t}`}>
-			<span className="q">{periodLabel(play.quarter, numPeriods)}</span>
-			{team.imgURL ? (
-				<img src={team.imgURLSmall ?? team.imgURL} alt="" />
-			) : (
-				<span />
-			)}
-			<span className="what">
-				<b>{describePlay(play, labels(teams))?.title ?? team.abbrev}</b>
-				{tryText ? <small>{tryText}</small> : null}
-			</span>
-			<span className="score">
-				<b className={t === 1 ? "mc-team-ink" : undefined}>{away}</b>
-				{"–"}
-				<b className={t === 0 ? "mc-team-ink" : undefined}>{home}</b>
-			</span>
-		</li>
+		<ScoringRow
+			side={t}
+			period={periodLabel(play.quarter, numPeriods)}
+			logo={team.imgURL ? (team.imgURLSmall ?? team.imgURL) : undefined}
+			title={describePlay(play, labels(teams))?.title ?? team.abbrev}
+			extra={tryText}
+			away={away}
+			home={home}
+		/>
 	);
 };
 
@@ -81,24 +73,18 @@ export const ScoringSummary = ({
 }) => {
 	const entries = scoringEntries(plays);
 	return (
-		<section className="mc-scoring">
-			<h3 className="mc-h3">{copy.liveGame.scoring.title}</h3>
-			{entries.length === 0 ? (
-				<Text tone="muted" as="p" className="mc-none">
-					{copy.liveGame.scoring.none}
-				</Text>
-			) : (
-				<ol>
-					{entries.map((entry) => (
-						<Row
-							key={entry.play.id}
-							entry={entry}
-							teams={teams}
-							numPeriods={numPeriods}
-						/>
-					))}
-				</ol>
-			)}
-		</section>
+		<ScoringList
+			title={copy.liveGame.scoring.title}
+			empty={entries.length === 0 ? copy.liveGame.scoring.none : undefined}
+		>
+			{entries.map((entry) => (
+				<Row
+					key={entry.play.id}
+					entry={entry}
+					teams={teams}
+					numPeriods={numPeriods}
+				/>
+			))}
+		</ScoringList>
 	);
 };
