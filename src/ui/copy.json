@@ -4323,7 +4323,9 @@
 			"tradeWith": "Trade with",
 			"previousTeam": "Previous team",
 			"nextTeam": "Next team",
-			"gm": "GM {{firstName}} {{lastName}}"
+			"generalManager": "General manager",
+			"record": "Record",
+			"strategy": "Strategy"
 		},
 		"tabs": {
 			"label": "Trade pages",
@@ -4403,19 +4405,9 @@
 		},
 		"askingAround": "Asking around the league",
 		"proposal": {
-			"title": "Trade package",
 			"clear": "Clear offer",
 			"receives": "{{name}} receive",
-			"asset": "Asset",
-			"empty": "No assets selected",
 			"emptyHint": "Pick players or draft picks from the rosters below",
-			"remove": "Remove {{name}} from the trade",
-			"removePick": "Remove this pick from the trade",
-			"capTitle": "Salary cap",
-			"currentPayroll": {
-				"label": "Current payroll",
-				"tip": "This season's salaries before the trade"
-			},
 			"payrollChange": {
 				"label": "Payroll change",
 				"tip": "Salary taken on minus salary sent away"
@@ -4424,21 +4416,15 @@
 				"label": "Projected payroll",
 				"tip": "This season's salaries once the trade goes through"
 			},
-			"currentCapSpace": {
-				"label": "Current cap space",
-				"tip": "Salary cap minus current payroll, left of the line is over the cap"
-			},
-			"projectedCapSpace": {
-				"label": "Projected cap space",
-				"tip": "Salary cap minus projected payroll, left of the line is over the cap"
-			},
 			"current": "Current",
 			"projected": "Projected",
 			"status": {
 				"ready": "Ready to submit",
 				"blocked": "Cannot submit offer",
-				"overCap": "{{team}} exceeds the cap by {{amount}}",
-				"windowClosed": "Trade window closed"
+				"overCap": "{{team}} would be {{amount}} over the {{cap}} salary cap",
+				"windowClosed": "Trade window closed",
+				"capFix": "Open Contracts & cap",
+				"overCapWhy": "{{team}} would be {{amount}} over the {{cap}} salary cap, and the deal raises its payroll from {{before}} to {{after}}, which the hard cap does not allow"
 			},
 			"response": {
 				"label": "Negotiation response"
@@ -4447,7 +4433,9 @@
 		"rosters": {
 			"needs": "Your needs ({{list}})",
 			"lockTip": "Kept out of counter offers",
-			"picks": "Picks"
+			"picks": "Picks",
+			"inDeal": "In the deal ({{count}})",
+			"rest": "Rest of the roster"
 		},
 		"sheet": {
 			"add": "Add to trade",
@@ -4456,6 +4444,31 @@
 			"noGames": "No games yet",
 			"keyStats": "Key stats",
 			"shareOfCap": "Share of cap"
+		},
+		"ledger": {
+			"title": "After the deal",
+			"receives": {
+				"label": "Receives"
+			},
+			"payrollOf": "{{team}} payroll after the deal",
+			"capSpace": {
+				"label": "Cap space",
+				"tip": "Salary cap minus projected payroll, red is over the cap"
+			},
+			"roster": {
+				"label": "Roster",
+				"tip": "Players on the roster after the deal, against the roster limit"
+			},
+			"rosterOf": "{{count}} of {{max}}",
+			"rosterOver": "{{count}} over the limit",
+			"overCap": "{{amount}} over"
+		},
+		"confirm": {
+			"title": "Submit offer to {{team}}?",
+			"cancel": "Cancel",
+			"rosterOver": "Your roster would have {{count}} players, {{over}} over the limit of {{max}}. Release {{over}} before your next game.",
+			"consequence": "If {{team}} accept, the players and picks change teams at once. You can undo the trade right after.",
+			"forced": "Force trade is on, so the deal goes through without the other team's agreement."
 		}
 	},
 	"tradeProposals": {

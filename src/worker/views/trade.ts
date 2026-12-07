@@ -334,6 +334,7 @@ export default defineView({
 			userTeamName,
 			forceTrade: false,
 			numDraftRounds: g.get("numDraftRounds"),
+			maxRosterSize: g.get("maxRosterSize"),
 			multiTeamMode: g.get("userTids").length > 1,
 			footballTrade: await getFootballTrade(
 				userRosterAll,

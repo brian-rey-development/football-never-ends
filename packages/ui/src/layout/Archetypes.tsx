@@ -92,21 +92,28 @@ export const ExplorerLayout = ({
 	</Shell>
 );
 
-// The panes fill the window under their own top edge, measured, so a header of any height leaves them the rest. Fonts arriving late can push the edge down, so it is measured again then
+// The panes fill the window under their own top edge, measured, so a header of any height leaves them the rest. Fonts arriving late or a strip that grows push the edge down, so it is measured again then
 const useFillViewport = () => {
 	const ref = useRef<HTMLDivElement>(null);
 	const [top, setTop] = useState(0);
 	useLayoutEffect(() => {
+		const el = ref.current;
 		const measure = () => {
-			const el = ref.current;
 			if (el) {
 				setTop(el.getBoundingClientRect().top + window.scrollY);
 			}
 		};
 		measure();
 		void document.fonts.ready.then(measure);
+		const observer = new ResizeObserver(measure);
+		if (el?.parentElement) {
+			observer.observe(el.parentElement);
+		}
 		window.addEventListener("resize", measure);
-		return () => window.removeEventListener("resize", measure);
+		return () => {
+			observer.disconnect();
+			window.removeEventListener("resize", measure);
+		};
 	}, []);
 	const style: CSSProperties = {
 		height: `calc(100dvh - ${top}px - var(--space-4))`,
@@ -120,11 +127,14 @@ export const WorkspaceLayout = ({
 	strip,
 	primary,
 	secondary,
+	even,
 }: {
 	header: LayoutHeader;
 	strip?: ReactNode;
 	primary: ReactNode;
 	secondary: ReactNode;
+	// Two sides of equal standing, such as the two teams of a trade, get equal widths
+	even?: boolean;
 }) => {
 	const { tabs, accent, ...head } = header;
 	const fill = useFillViewport();
@@ -134,7 +144,12 @@ export const WorkspaceLayout = ({
 				<PageHeader {...head} />
 				{tabs}
 				{strip ? <div className="ds-workspace-strip">{strip}</div> : null}
-				<div ref={fill.ref} className="ds-panes" style={fill.style}>
+				<div
+					ref={fill.ref}
+					className="ds-panes"
+					data-split={even ? "even" : undefined}
+					style={fill.style}
+				>
 					{primary}
 					{secondary}
 				</div>
@@ -144,6 +159,7 @@ export const WorkspaceLayout = ({
 };
 
 type PaneProps = {
+	media?: ReactNode;
 	title: string;
 	sub?: string;
 	actions?: ReactNode;
@@ -154,6 +170,7 @@ type PaneProps = {
 
 // One pane of a workspace: its title and filters stay put, its rows scroll under them, and its pager sits at the foot. The scroll position survives leaving the route
 export const WorkspacePane = ({
+	media,
 	title,
 	sub,
 	actions,
@@ -164,7 +181,7 @@ export const WorkspacePane = ({
 	const body = useRef<HTMLDivElement>(null);
 	useScrollMemory(`pane:${title}`, body);
 	return (
-		<Panel title={title} sub={sub} actions={actions} flush>
+		<Panel media={media} title={title} sub={sub} actions={actions} flush>
 			{toolbar ? <div className="ds-pane-toolbar">{toolbar}</div> : null}
 			<div ref={body} className="ds-pane-body">
 				{children}
