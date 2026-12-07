@@ -3,11 +3,10 @@ import {
 	Button,
 	Checkbox,
 	Cluster,
-	Grid,
-	Page,
-	PageHeader,
-	Panel,
+	DecisionFlowLayout,
+	FieldGroup,
 	ProgressBar,
+	SectionHeading,
 	Segmented,
 	Stack,
 	Table,
@@ -58,45 +57,29 @@ const columnsOf = (state: ExportLeagueState): Column<Category>[] => [
 ];
 
 const Presets = ({ state }: StateProps) => (
-	<Segmented
-		label={copy.exportLeague.presets.label}
-		items={BULK_TYPES.map((id) => ({
-			id,
-			label: copy.exportLeague.bulk[id],
-		}))}
-		value={state.bulk}
-		onChange={state.pickBulk}
-	/>
+	<FieldGroup label={copy.exportLeague.presets.label}>
+		<Segmented
+			label={copy.exportLeague.presets.label}
+			items={BULK_TYPES.map((id) => ({
+				id,
+				label: copy.exportLeague.bulk[id],
+			}))}
+			value={state.bulk}
+			onChange={state.pickBulk}
+		/>
+	</FieldGroup>
 );
 
-const DataPanel = ({ state }: StateProps) => (
-	<Panel
-		span={7}
-		title={copy.exportLeague.panels.data}
-		flush
-		actions={<Presets state={state} />}
-	>
+const DataSection = ({ state }: StateProps) => (
+	<Stack gap="sm">
+		<SectionHeading>{copy.exportLeague.dataHeading}</SectionHeading>
+		<Presets state={state} />
 		<Table
 			columns={columnsOf(state)}
 			rows={categories}
 			rowKey={(category) => category.name}
 		/>
-	</Panel>
-);
-
-const DownloadActions = ({ state }: StateProps) => (
-	<Cluster>
-		{state.running ? (
-			<Button onClick={state.cancel}>{copy.buttons.cancel}</Button>
-		) : null}
-		<Button
-			variant="primary"
-			busy={state.running}
-			onClick={() => void state.download()}
-		>
-			{copy.exportLeague.download}
-		</Button>
-	</Cluster>
+	</Stack>
 );
 
 const Streaming = ({ state }: StateProps) => (
@@ -136,55 +119,80 @@ const Progress = ({ state }: StateProps) =>
 		</Stack>
 	) : null;
 
-const OptionsPanel = ({ state }: StateProps) => (
-	<Panel
-		span={5}
-		title={copy.exportLeague.options}
-		actions={<DownloadActions state={state} />}
-	>
-		<Stack>
+const FileSection = ({ state }: StateProps) => (
+	<Stack gap="sm">
+		<SectionHeading>{copy.exportLeague.fileHeading}</SectionHeading>
+		<Checkbox
+			label={copy.exportLeague.compress}
+			checked={state.compressed}
+			onChange={state.setCompressed}
+		/>
+		{typeof CompressionStream === "undefined" ? null : (
 			<Checkbox
-				label={copy.exportLeague.compress}
-				checked={state.compressed}
-				onChange={state.setCompressed}
+				label={copy.exportLeague.gzip}
+				checked={state.gzip}
+				onChange={state.setGzip}
 			/>
-			{typeof CompressionStream === "undefined" ? null : (
-				<Checkbox
-					label={copy.exportLeague.gzip}
-					checked={state.gzip}
-					onChange={state.setGzip}
-				/>
-			)}
-			<Streaming state={state} />
-			{showFirefoxWarning(state) ? (
-				<Text tone="alert" as="p">
-					{richInline(copy.exportLeague.firefoxWarning)}
-				</Text>
-			) : null}
-			<Progress state={state} />
-			{state.error ? (
-				<Text tone="worse" as="p">
-					<b>{copy.exportLeague.error}</b> {state.error}
-				</Text>
-			) : null}
-		</Stack>
-	</Panel>
+		)}
+		<Streaming state={state} />
+	</Stack>
+);
+
+const Status = ({ state }: StateProps) => (
+	<Stack gap="sm">
+		{showFirefoxWarning(state) ? (
+			<Text tone="alert" as="p">
+				{richInline(copy.exportLeague.firefoxWarning)}
+			</Text>
+		) : null}
+		<Progress state={state} />
+		{state.error ? (
+			<Text tone="worse" as="p">
+				<b>{copy.exportLeague.error}</b> {state.error}
+			</Text>
+		) : null}
+	</Stack>
+);
+
+const DownloadActions = ({ state }: StateProps) => (
+	<Cluster>
+		{state.running ? (
+			<Button onClick={state.cancel}>{copy.buttons.cancel}</Button>
+		) : null}
+		<Button
+			variant="primary"
+			busy={state.running}
+			onClick={() => void state.download()}
+		>
+			{copy.exportLeague.download}
+		</Button>
+	</Cluster>
 );
 
 const ExportLeague = ({ stats }: View<"exportLeague">) => {
 	const state = useExportLeagueState(stats.max);
 	return (
-		<Page>
-			<PageHeader
-				title={copy.exportLeague.pageTitle}
-				meta={richInline(copy.exportLeague.intro)}
-				actions={<ImportExportLinks current="export_league" />}
-			/>
-			<Grid>
-				<DataPanel state={state} />
-				<OptionsPanel state={state} />
-			</Grid>
-		</Page>
+		<DecisionFlowLayout
+			header={{
+				title: copy.exportLeague.pageTitle,
+				context: copy.exportLeague.context,
+				actions: <ImportExportLinks current="export_league" />,
+			}}
+			title={copy.exportLeague.panel}
+			actions={<DownloadActions state={state} />}
+		>
+			<Stack gap="lg">
+				<Text tone="sub" as="p">
+					{copy.exportLeague.intro}
+				</Text>
+				<DataSection state={state} />
+				<FileSection state={state} />
+				<Text tone={undefined} as="p">
+					{copy.exportLeague.consequence}
+				</Text>
+				<Status state={state} />
+			</Stack>
+		</DecisionFlowLayout>
 	);
 };
 
