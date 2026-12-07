@@ -16,8 +16,7 @@ import {
 	FocusButton,
 	GamecastColumn,
 	GamecastGrid,
-	KeyValueList,
-	KpiList,
+	KeyValues,
 	LeaderGroup,
 	LeaderList,
 	LineScore,
@@ -354,20 +353,22 @@ describe("match center stats: player charts and stat lists", () => {
 		);
 	});
 
-	test("KpiList and KeyValueList render names, values and the optional sub line", async () => {
+	test("KeyValues renders the same pairs as a list and as a row of figures with their notes", async () => {
 		const items = [
-			{ key: "y", label: "Yards", value: 358, sub: "61 plays" },
-			{ key: "p", label: "Plays", value: 61 },
+			{ label: "Yards", value: 358, note: "61 plays" },
+			{ label: "Plays", value: 61 },
 		];
 		const el = await render(
 			<>
-				<KpiList items={items} size="lg" />
-				<KeyValueList items={items} />
+				<KeyValues items={items} layout="row" />
+				<KeyValues items={items} />
 			</>,
 		);
-		assert.isTrue(el.querySelector("dl.mc-kpis")?.classList.contains("lg"));
-		assert.deepStrictEqual(texts(el, ".mc-kpis dd.sub"), ["61 plays"]);
-		assert.deepStrictEqual(texts(el, "dl.mc-kv dt"), ["Yards", "Plays"]);
+		assert.deepStrictEqual(texts(el, ".ds-stat-note"), ["61 plays"]);
+		assert.deepStrictEqual(texts(el, "dl.ds-kv dt"), [
+			"Yards61 plays",
+			"Plays",
+		]);
 	});
 });
 

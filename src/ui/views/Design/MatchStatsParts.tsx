@@ -10,8 +10,7 @@ import {
 	FocusButton,
 	GamecastColumn,
 	GamecastGrid,
-	KeyValueList,
-	KpiList,
+	KeyValues,
 	LeaderGroup,
 	LeaderList,
 	LineScore,
@@ -146,8 +145,8 @@ const LEADERS = [
 ] as const;
 
 const KPIS = [
-	{ key: "yards", label: TEXT.kpiYards, value: 358, sub: TEXT.kpiPlays },
-	{ key: "ypp", label: TEXT.kpiYpp, value: "5.9", sub: TEXT.kpiSuccess },
+	{ label: TEXT.kpiYards, value: 358, note: TEXT.kpiPlays },
+	{ label: TEXT.kpiYpp, value: "5.9", note: TEXT.kpiSuccess },
 ];
 
 const Tables = () => (
@@ -237,8 +236,8 @@ const Board = () => (
 				/>
 			</AnalyticsHead>
 			<MatchSurface kind="snapshot" side={0} label={TEXT.snapshot}>
-				<KpiList items={KPIS} size="lg" />
-				<KeyValueList items={KPIS} />
+				<KeyValues items={KPIS} layout="row" />
+				<KeyValues items={KPIS} />
 			</MatchSurface>
 			<MatchSurface kind="broadcast">{TEXT.surface}</MatchSurface>
 			<BroadcastControls

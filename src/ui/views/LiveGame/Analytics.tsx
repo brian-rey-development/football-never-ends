@@ -146,7 +146,7 @@ export const Analytics = ({
 				side={t}
 				label={copy.liveGame.analytics.snapshot}
 			>
-				<Kpis stats={snapshot(plays, t)} size="lg" />
+				<Kpis stats={snapshot(plays, t)} />
 			</MatchSurface>
 			<ModuleGrid>
 				<PassingModule plays={plays} t={t} />
