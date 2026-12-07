@@ -91,7 +91,6 @@ const tierLabel = (tier: number) => {
 const Coverage = () => (
 	<CountBars
 		label={TEXT.coverage}
-		columns={4}
 		rows={COVERAGE_POSITIONS.map((pos) => {
 			const count = boardRows.filter((row) => row.prospect.pos === pos).length;
 			return {

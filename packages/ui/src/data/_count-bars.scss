@@ -1,36 +1,26 @@
-// Count bars: label, bar and count in a few short columns, each column sharing its tracks so its bars start on one line
+// Count bars: label, bar and count in short cells, as many to a line as fit, read across like the rows of a table
 .ds-count-bars {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-	column-gap: var(--space-5);
-	font-size: var(--text-sm);
-	line-height: var(--leading-sm);
-}
-.ds-count-bars-column {
-	display: grid;
-	grid-template-columns: max-content minmax(24px, 1fr) 2ch;
-	align-content: start;
-	column-gap: var(--space-2);
+	grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+	column-gap: var(--space-4);
 	margin: 0;
 	padding: 0;
 	list-style: none;
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
 }
 .ds-count-bar {
 	display: grid;
-	grid-column: 1 / -1;
-	grid-template-columns: subgrid;
+	grid-template-columns: 3ch minmax(24px, 1fr) 2ch;
 	align-items: center;
+	column-gap: var(--space-2);
 	min-height: var(--space-5);
 }
 .ds-count-bar-label {
-	display: flex;
-	align-items: baseline;
-	gap: var(--space-1);
 	font-weight: 600;
 	white-space: nowrap;
 }
-.ds-count-bar-note {
-	font-weight: 400;
+.ds-count-bar-flagged {
 	color: var(--worse);
 }
 .ds-count-bar-value {

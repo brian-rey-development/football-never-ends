@@ -30,23 +30,18 @@ const ROWS = ["QB", "RB", "WR", "TE", "OL"].map((pos, i) => ({
 }));
 
 describe("CountBars", () => {
-	test("flows the rows down the columns in order and keeps the rows at 0", async () => {
-		const el = await render(
-			<CountBars label="Board coverage" rows={ROWS} columns={2} />,
+	test("lists every row in order, the rows at 0 included", async () => {
+		const el = await render(<CountBars label="Board coverage" rows={ROWS} />);
+		const labels = [...el.querySelectorAll(".ds-count-bar-label")].map(
+			(l) => l.textContent,
 		);
-		const columns = [...el.querySelectorAll("ul")].map((ul) =>
-			[...ul.querySelectorAll(".ds-count-bar-label")].map((l) => l.textContent),
-		);
-		assert.deepStrictEqual(columns, [
-			["QB", "RB", "WR"],
-			["TE", "OL"],
-		]);
+		assert.deepStrictEqual(labels, ["QB", "RB", "WR", "TE", "OL"]);
 		const values = [...el.querySelectorAll(".ds-count-bar-value")].map(
 			(v) => v.textContent,
 		);
 		assert.deepStrictEqual(values, ["0", "1", "2", "3", "4"]);
 		assert.strictEqual(
-			el.querySelector("[role=group]")?.getAttribute("aria-label"),
+			el.querySelector("ul")?.getAttribute("aria-label"),
 			"Board coverage",
 		);
 	});
@@ -59,16 +54,16 @@ describe("CountBars", () => {
 		assert.deepStrictEqual(widths, ["0%", "25%", "50%", "75%", "100%"]);
 	});
 
-	test("shows a row's note after its label", async () => {
+	test("a flagged row warns in color and says why to screen readers", async () => {
 		const el = await render(
 			<CountBars
 				label="Coverage"
-				rows={[{ key: "CB", label: "CB", count: 0, note: "Need" }]}
+				rows={[{ key: "CB", label: "CB", count: 0, flag: "Need" }]}
 			/>,
 		);
-		assert.strictEqual(
-			el.querySelector(".ds-count-bar-label")?.textContent,
-			"CBNeed",
-		);
+		const label = el.querySelector(".ds-count-bar-label");
+		assert.isTrue(label?.classList.contains("ds-count-bar-flagged"));
+		assert.strictEqual(label?.textContent, "CB, Need");
+		assert.strictEqual(el.querySelector("li")?.title, "Need");
 	});
 });
