@@ -1,5 +1,5 @@
 import { assert, describe, test } from "vitest";
-import { bySeason, countsByType, moveTypeOf, type Move } from "./model.ts";
+import { countsByType, moveName, moveTypeOf, type Move } from "./model.ts";
 
 const move = (eid: number, type: string, season: number) =>
 	({ eid, type, season, text: "" }) as Move;
@@ -26,16 +26,9 @@ describe("transactions model", () => {
 		);
 	});
 
-	test("groups by season and keeps newest first", () => {
-		const groups = bySeason(moves);
-		assert.deepEqual(
-			groups.map((g) => g.season),
-			[2026, 2025],
-		);
-		assert.deepEqual(
-			groups[1]!.moves.map((m) => m.eid),
-			[3, 2],
-		);
+	test("a move reads as plain text for the search", () => {
+		const linked = { ...moves[0]!, text: '<a href="/p/1">Ann Lee</a> signed' };
+		assert.strictEqual(moveName(linked), "Ann Lee signed");
 	});
 
 	test("an unknown kind in the URL falls back to all moves", () => {

@@ -1,8 +1,8 @@
-import { copy } from "../../copy.ts";
+import { copy, fill } from "../../copy.ts";
 import { showStatsByType } from "../../../common/awards.ts";
 import { getCol } from "../../util/getCols.ts";
 import type { View } from "@fne/contract";
-import type { StatItem } from "@fne/ui";
+import type { DetailPair } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 
 export type SummaryView = Exclude<
@@ -76,33 +76,34 @@ export const slotRows = (award: TeamAward): SlotRow[] => {
 const teamName = (t: { seasonAttrs: { region: string; name: string } }) =>
 	`${t.seasonAttrs.region} ${t.seasonAttrs.name}`;
 
-const championItem = (view: SummaryView): StatItem => ({
-	label: copy.league.shared.champion,
-	value: view.champ ? teamName(view.champ) : copy.league.shared.none,
-	note: view.champ ? helpers.formatRecord(view.champ.seasonAttrs) : undefined,
-});
-
-const bestRecordItem = (view: SummaryView): StatItem | undefined => {
-	const best = Array.from(view.awards.bestRecordConfs.values())
-		.filter((t) => t !== undefined)
-		.toSorted((a, b) => b.seasonAttrs.won - a.seasonAttrs.won)[0];
-	return best
-		? {
-				label: copy.league.shared.bestRecord,
-				value: teamName(best),
-				note: helpers.formatRecord(best.seasonAttrs),
-			}
-		: undefined;
+// One of the few figures that open the page, with the context under it
+export type Figure = {
+	key: string;
+	label: string;
+	value: string;
+	note?: string;
 };
+
+const finalist = (
+	key: string,
+	label: string,
+	team: SummaryView["champ"],
+): Figure => ({
+	key,
+	label,
+	value: team ? teamName(team) : copy.league.shared.none,
+	note: team ? helpers.formatRecord(team.seasonAttrs) : undefined,
+});
 
 const MVP = "Most Valuable Player";
 
-const mvpItem = (view: SummaryView): StatItem | undefined => {
+const mvpFigure = (view: SummaryView): Figure | undefined => {
 	const winner = view.awards.individualAwards.find(
 		(a) => a.name === MVP,
 	)?.winner;
 	return winner
 		? {
+				key: "mvp",
 				label: copy.history.summary.mvp,
 				value: winner.name,
 				note: `${winner.pos}, ${winner.stats.abbrev}`,
@@ -110,13 +111,49 @@ const mvpItem = (view: SummaryView): StatItem | undefined => {
 		: undefined;
 };
 
-export const summaryItems = (view: SummaryView): StatItem[] =>
+const scoreFigure = (view: SummaryView): Figure | undefined =>
+	view.finalsScore
+		? {
+				key: "score",
+				label: copy.history.finalScore,
+				value: fill(copy.history.scoreValue, {
+					champ: view.finalsScore.champ,
+					runnerUp: view.finalsScore.runnerUp,
+				}),
+				note: copy.history.scoreNote,
+			}
+		: undefined;
+
+// The finals first, then the season's most valuable player. Figures a season lacks are left out
+export const figuresOf = (view: SummaryView): Figure[] =>
 	[
-		championItem(view),
-		bestRecordItem(view),
-		mvpItem(view),
+		finalist("champ", copy.league.shared.champion, view.champ),
+		view.champ
+			? finalist("runnerUp", copy.history.runnerUp, view.runnerUp)
+			: undefined,
+		scoreFigure(view),
+		mvpFigure(view),
+	].filter((figure): figure is Figure => figure !== undefined);
+
+const bestRecord = (view: SummaryView) =>
+	Array.from(view.awards.bestRecordConfs.values())
+		.filter((t) => t !== undefined)
+		.toSorted((a, b) => b.seasonAttrs.won - a.seasonAttrs.won)[0];
+
+export const factsOf = (view: SummaryView): DetailPair[] => {
+	const best = bestRecord(view);
+	return [
+		...(best
+			? [
+					{
+						label: copy.league.shared.bestRecord,
+						value: `${teamName(best)} ${helpers.formatRecord(best.seasonAttrs)}`,
+					},
+				]
+			: []),
 		{ label: copy.history.summary.retired, value: view.retiredPlayers.length },
-	].filter((item): item is StatItem => item !== undefined);
+	];
+};
 
 // Hall of famers lead, then the longest careers by the sport's value stat
 export const notableFirst = (view: Pick<SummaryView, "retiredPlayers">) =>

@@ -6,10 +6,12 @@ import { getCols } from "../../util/getCols.ts";
 import { helpers } from "../../util/helpers.ts";
 import type { TooltipData } from "./ScatterPlot.tsx";
 import type { StatChoice } from "./AxisRow.tsx";
+import { copy } from "../../copy.ts";
+import type { PlotAxis } from "../../components/leagueTable/plotted.tsx";
 
 export type GraphPlayer = View<"playerGraphs">["playersX"][number];
 
-export const getStatsWithLabels = (stats: string[], statType: string) =>
+const getStatsWithLabels = (stats: string[], statType: string) =>
 	getCols(stats.map((stat) => addPrefixForStat(statType, stat)));
 
 export const statChoices = (stats: string[], statType: string): StatChoice[] =>
@@ -89,4 +91,24 @@ export const plottedPlayers = ({
 			? [{ x, y, row: p }]
 			: [];
 	});
+};
+
+// A bio draft position of an undrafted player has no number to show
+export const isUndrafted = (p: GraphPlayer, stat: string, statType: string) =>
+	statType === "bio" && stat === "draftPosition" && p.draft.round === 0;
+
+export const plotAxis = (
+	stat: string,
+	statType: string,
+): PlotAxis<GraphPlayer> => {
+	const col = getStatsWithLabels([stat], statType)[0]!;
+	return {
+		title: col.title,
+		desc: col.desc,
+		lowFirst: col.sortSequence?.[0] === "asc",
+		format: (value, p) =>
+			isUndrafted(p, stat, statType)
+				? copy.playerGraphs.undrafted
+				: getFormattedStat(value, stat, statType),
+	};
 };

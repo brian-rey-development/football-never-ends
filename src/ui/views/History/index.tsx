@@ -7,25 +7,27 @@ import {
 	ButtonLink,
 	Table,
 	EmptyState,
-	EntityHeader,
 	Grid,
-	Page,
+	Metric,
+	OverviewLayout,
 	Panel,
-	StatGrid,
-	usePages,
 	type Column,
 	Text,
 } from "@fne/ui";
+import { countText } from "../../../common/countText.ts";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
+import { useLeagueTable } from "../../components/leagueTable/useLeagueTable.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import {
 	awardRows,
+	factsOf,
+	figuresOf,
 	slotRows,
 	statsLine,
-	summaryItems,
-	type AwardRow,
 	notableFirst,
+	type AwardRow,
+	type Figure,
 	type Retired,
 	type SlotRow,
 	type SummaryView,
@@ -34,6 +36,9 @@ import {
 } from "./model.ts";
 
 const goTo = (season: number) => navigateLeague(["history", season]);
+
+const RETIRED_PAGE = 15;
+const SOURCE_ORDER = "order";
 
 const WinnerCell = ({ p }: { p: Winner | undefined }) =>
 	p ? (
@@ -97,34 +102,106 @@ const retiredColumns = (view: SummaryView): Column<Retired>[] => [
 		key: "player",
 		label: copy.terms.player.label,
 		align: "left",
+		fill: true,
+		ascendingFirst: true,
+		sortValue: (p) => p.name,
 		cell: (p) => (
-			<>
-				<a href={helpers.leagueUrl(["player", p.pid])}>{p.name}</a>
-				{p.hof ? <Text tone="sub">{copy.league.shared.hallOfFame}</Text> : null}
-			</>
+			<PlayerCell
+				pid={p.pid}
+				name={p.name}
+				sub={[
+					p.pos,
+					p.t?.abbrev,
+					p.hof ? copy.league.shared.hallOfFame : undefined,
+				]}
+			/>
 		),
 	},
 	{
-		key: "pos",
-		label: copy.terms.pos.label,
-		align: "left",
-		cell: (p) => p.pos,
-	},
-	{ key: "age", ...copy.terms.age, cell: (p) => p.age },
-	{
-		key: "team",
-		label: copy.history.columns.lastTeam,
-		align: "left",
-		cell: (p) => p.t?.abbrev,
+		key: "age",
+		...copy.terms.age,
+		ascendingFirst: true,
+		sortValue: (p) => p.age,
+		cell: (p) => p.age,
 	},
 	{
 		key: "stat",
 		label: getCol(`stat:${view.retiredStat}`).title,
 		tip: getCol(`stat:${view.retiredStat}`).desc,
+		sortValue: (p) => p.stat,
 		cell: (p) =>
 			p.stat === undefined ? "" : helpers.roundStat(p.stat, view.retiredStat),
 	},
 ];
+
+const FigureMetric = ({ figure }: { figure: Figure }) => (
+	<Metric
+		label={figure.label}
+		value={
+			<>
+				{figure.value}
+				{figure.note ? <Text tone="sub">{figure.note}</Text> : null}
+			</>
+		}
+	/>
+);
+
+const AwardsPanel = ({
+	view,
+	userTid,
+}: {
+	view: SummaryView;
+	userTid: number;
+}) => {
+	const rows = awardRows(view);
+	return (
+		<Panel
+			title={copy.history.awards}
+			sub={countText(rows.length, copy.league.shared.nouns.award)}
+			flush
+		>
+			<Table
+				columns={awardColumns}
+				rows={rows}
+				rowKey={(row) => row.key}
+				isSubject={(row) => row.award.winner?.stats.tid === userTid}
+				dense
+			/>
+		</Panel>
+	);
+};
+
+// Hundreds of fringe players retire every offseason, so the careers that mattered come first and the rest wait behind the next page
+const RetiredPanel = ({
+	view,
+	userTid,
+}: {
+	view: SummaryView;
+	userTid: number;
+}) => {
+	const table = useLeagueTable({
+		name: "history-retired",
+		columns: retiredColumns(view),
+		rows: notableFirst(view),
+		rowKey: (p) => p.pid,
+		isSubject: (p) => p.t?.tid === userTid,
+		initialSort: { key: SOURCE_ORDER, dir: "desc" },
+		pageSize: RETIRED_PAGE,
+		empty: copy.history.nobodyRetired,
+	});
+	return (
+		<Panel
+			title={copy.history.retiredPlayers}
+			sub={countText(
+				view.retiredPlayers.length,
+				copy.league.shared.nouns.player,
+			)}
+			flush
+		>
+			{table.body}
+		</Panel>
+	);
+};
 
 const TeamAwardPanel = ({
 	award,
@@ -145,52 +222,19 @@ const TeamAwardPanel = ({
 	</Panel>
 );
 
-const RETIRED_PAGE = 15;
-
-// Hundreds of fringe players retire every offseason, so the careers that mattered come first and the rest wait behind the next page
-const RetiredPanel = ({
+const AllLeague = ({
 	view,
 	userTid,
 }: {
 	view: SummaryView;
 	userTid: number;
-}) => {
-	const { shown, pager } = usePages(notableFirst(view), RETIRED_PAGE);
-	return (
-		<Panel title={copy.history.retiredPlayers} span={12} flush>
-			<Table
-				columns={retiredColumns(view)}
-				rows={shown}
-				rowKey={(p) => p.pid}
-				isSubject={(p) => p.t?.tid === userTid}
-				dense
-				empty={copy.history.nobodyRetired}
-			/>
-			{pager}
-		</Panel>
-	);
-};
-
-const Summary = (view: SummaryView) => {
-	const { userTid } = useLocal(["userTid"]);
-	return (
-		<Grid>
-			<Panel title={copy.history.awards} span={12} flush>
-				<Table
-					columns={awardColumns}
-					rows={awardRows(view)}
-					rowKey={(row) => row.key}
-					isSubject={(row) => row.award.winner?.stats.tid === userTid}
-					dense
-				/>
-			</Panel>
-			{view.awards.teamAwards.map((award) => (
-				<TeamAwardPanel key={award.name} award={award} userTid={userTid} />
-			))}
-			<RetiredPanel view={view} userTid={userTid} />
-		</Grid>
-	);
-};
+}) => (
+	<Grid>
+		{view.awards.teamAwards.map((award) => (
+			<TeamAwardPanel key={award.name} award={award} userTid={userTid} />
+		))}
+	</Grid>
+);
 
 // Before the first playoffs end the worker points at the season before the league began, which the picker cannot show
 const SeasonPicker = ({ season }: { season: number }) => {
@@ -200,41 +244,45 @@ const SeasonPicker = ({ season }: { season: number }) => {
 	);
 };
 
-// The awards, all-league teams and retirements of one finished season, the page a GM opens after the playoffs
+const NoSeason = () => (
+	<Panel>
+		<EmptyState>{copy.history.noSeasonFinished}</EmptyState>
+	</Panel>
+);
+
+const headerOf = (view: SummaryView) => ({
+	title: copy.history.summaryTitle,
+	context: fill(copy.league.shared.seasonOf, { season: view.season }),
+	facts: factsOf(view),
+	actions: (
+		<>
+			<SeasonPicker season={view.season} />
+			<ButtonLink href={helpers.leagueUrl(["playoffs", view.season])}>
+				{copy.history.playoffBracket}
+			</ButtonLink>
+		</>
+	),
+});
+
+// How a finished season ended, the champion and the finals first, then the awards, all-league teams and retirements, the page a GM opens after the playoffs
 const History = (view: View<"history">) => {
+	const { userTid } = useLocal(["userTid"]);
+	const done = view.invalidSeason ? undefined : view;
 	return (
-		<Page>
-			<EntityHeader
-				context={view.invalidSeason ? undefined : copy.history.summaryTitle}
-				title={
-					view.invalidSeason
-						? copy.history.summaryTitle
-						: fill(copy.league.shared.seasonOf, { season: view.season })
-				}
-				actions={
-					<>
-						{view.invalidSeason ? null : (
-							<ButtonLink href={helpers.leagueUrl(["playoffs", view.season])}>
-								{copy.history.playoffBracket}
-							</ButtonLink>
-						)}
-						<SeasonPicker season={view.season} />
-					</>
-				}
-				summary={
-					view.invalidSeason ? undefined : (
-						<StatGrid items={summaryItems(view)} size="sm" />
-					)
-				}
-			/>
-			{view.invalidSeason ? (
-				<Panel>
-					<EmptyState>{copy.history.noSeasonFinished}</EmptyState>
-				</Panel>
-			) : (
-				<Summary {...view} />
-			)}
-		</Page>
+		<OverviewLayout
+			header={done ? headerOf(done) : { title: copy.history.summaryTitle }}
+			figures={
+				done
+					? figuresOf(done).map((figure) => (
+							<FigureMetric key={figure.key} figure={figure} />
+						))
+					: null
+			}
+			main={done ? <AwardsPanel view={done} userTid={userTid} /> : <NoSeason />}
+			side={done ? <RetiredPanel view={done} userTid={userTid} /> : null}
+		>
+			{done ? <AllLeague view={done} userTid={userTid} /> : null}
+		</OverviewLayout>
 	);
 };
 

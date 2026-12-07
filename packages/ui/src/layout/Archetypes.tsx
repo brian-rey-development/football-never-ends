@@ -210,6 +210,8 @@ export const WorkspacePane = ({
 };
 
 export type ProfileIdentity = {
+	// A game's scoreboard. It takes the place of the identity block under a compact header, because a scoreboard is already a surface and cannot sit inside the identity band
+	board?: ReactNode;
 	media?: ReactNode;
 	context?: ReactNode;
 	name: string;
@@ -228,6 +230,21 @@ const ProfileBody = ({ main, side }: Pick<Body, "main" | "side">) => (
 	</div>
 );
 
+const IdentityBand = ({ identity }: { identity: ProfileIdentity }) => {
+	const { name, board, ...entity } = identity;
+	if (!board) {
+		return <EntityHeader title={name} {...entity} />;
+	}
+	const { context, media, facts, actions, tabs } = entity;
+	return (
+		<>
+			<PageHeader {...{ title: name, context, media, facts, actions }} />
+			{board}
+			{tabs}
+		</>
+	);
+};
+
 // Entity profile: understand one player, coach, team or program. The identity band is the page's header, then a narrow panel of who and what beside a wide panel of how well
 export const ProfileLayout = ({
 	identity,
@@ -242,11 +259,10 @@ export const ProfileLayout = ({
 	children?: ReactNode;
 }) => {
 	useScrollMemory("page");
-	const { name, ...entity } = identity;
 	return (
 		<Page accent={accent}>
 			<div className="ds-layout" data-archetype="profile">
-				<EntityHeader title={name} {...entity} />
+				<IdentityBand identity={identity} />
 				{lead}
 				<ProfileBody main={main} side={side} />
 				{children}

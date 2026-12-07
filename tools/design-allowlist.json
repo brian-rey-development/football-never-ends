@@ -1,46 +1,11 @@
 {
 	"one-archetype": {
-		"src/ui/views/AdvancedPlayerSearch/index.tsx": 1,
-		"src/ui/views/AwardRaces/index.tsx": 1,
-		"src/ui/views/AwardSettings/index.tsx": 1,
-		"src/ui/views/AwardsRecords/index.tsx": 1,
 		"src/ui/views/Design/index.tsx": 1,
-		"src/ui/views/DraftHistory/index.tsx": 1,
-		"src/ui/views/DraftTeamHistory/index.tsx": 1,
-		"src/ui/views/ExportLeague/index.tsx": 1,
-		"src/ui/views/ExportPlayers/index.tsx": 1,
-		"src/ui/views/ExportStats/index.tsx": 1,
-		"src/ui/views/FootballAnalytics/index.tsx": 1,
-		"src/ui/views/GameLog/index.tsx": 1,
-		"src/ui/views/HallOfFame/index.tsx": 1,
-		"src/ui/views/HeadToHeadAll/index.tsx": 1,
-		"src/ui/views/History/index.tsx": 1,
-		"src/ui/views/HistoryAll/index.tsx": 1,
-		"src/ui/views/ImportPlayers/index.tsx": 1,
-		"src/ui/views/Injuries/index.tsx": 1,
-		"src/ui/views/Leaders/index.tsx": 1,
-		"src/ui/views/LeadersProgressive/index.tsx": 1,
-		"src/ui/views/LeadersYears/index.tsx": 1,
-		"src/ui/views/LeagueStats/index.tsx": 1,
-		"src/ui/views/NewLeague/index.tsx": 1,
-		"src/ui/views/PlayerBios/index.tsx": 1,
-		"src/ui/views/PlayerFeats/index.tsx": 1,
-		"src/ui/views/PlayerGraphs/index.tsx": 1,
-		"src/ui/views/PlayerRatingDists/index.tsx": 1,
-		"src/ui/views/PlayerRatings/index.tsx": 1,
-		"src/ui/views/PlayerStatDists/index.tsx": 1,
-		"src/ui/views/PlayerStats/index.tsx": 1,
-		"src/ui/views/TeamGraphs/index.tsx": 1,
-		"src/ui/views/TeamHistory/index.tsx": 1,
-		"src/ui/views/TeamRecords/index.tsx": 1,
-		"src/ui/views/TeamStatDists/index.tsx": 1,
-		"src/ui/views/TeamStats/index.tsx": 1,
-		"src/ui/views/Transactions/index.tsx": 1
+		"src/ui/views/NewLeague/index.tsx": 1
 	},
 	"no-nested-panel": {},
 	"disabled-needs-reason": {
 		"src/ui/components/ColorPicker/index.tsx": 1,
-		"src/ui/components/PlayPauseNext.tsx": 2,
-		"src/ui/views/ExportPlayers/Available.tsx": 1
+		"src/ui/components/PlayPauseNext.tsx": 2
 	}
 }

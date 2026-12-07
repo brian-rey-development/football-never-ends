@@ -1,7 +1,8 @@
 import type { DraftedPlayer } from "@fne/football";
 import { countText } from "../../../common/countText.ts";
 import { PlayerCell, TeamCell } from "../../components/Cells.tsx";
-import { Table, usePages, useColumnSort, type Column, Text } from "@fne/ui";
+import { type Column, Text } from "@fne/ui";
+import { useLeagueTable } from "../../components/leagueTable/useLeagueTable.tsx";
 import { RoleCell } from "../../components/ScoutedRange.tsx";
 import { copy, fill } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
@@ -9,7 +10,6 @@ import { honorsText, pickText } from "./model.ts";
 
 type Row = DraftedPlayer;
 
-const PAGE_SIZE = 64;
 // Wider than any real draft, so year, round and pick sort as one number
 const PICKS_PER_ROUND = 100;
 const PICKS_PER_YEAR = 100 * PICKS_PER_ROUND;
@@ -155,7 +155,7 @@ const useColumns = (
 	];
 };
 
-// Drafted players with what became of them, sortable by any column, in draft order to start
+// Drafted players with what became of them, sortable by any column, in draft order to start. The user's own picks are tinted when the list mixes teams
 export const DraftedTable = ({
 	players,
 	by,
@@ -167,23 +167,16 @@ export const DraftedTable = ({
 	empty: string;
 	starterOvrs: StarterOvrs;
 }) => {
-	const columns = useColumns(by, starterOvrs);
-	const { sort, rows } = useColumnSort(players, columns, {
-		key: "pick",
-		dir: "asc",
+	const { userTid } = useLocal(["userTid"]);
+	const table = useLeagueTable({
+		name: `drafted-${by}`,
+		columns: useColumns(by, starterOvrs),
+		rows: players,
+		rowKey: (p) => p.pid,
+		isSubject: by === "team" ? (p) => p.tid === userTid : undefined,
+		initialSort: { key: "pick", dir: "asc" },
+		empty,
+		hideEmptyColumns: true,
 	});
-	const { shown, pager } = usePages(rows, PAGE_SIZE);
-	return (
-		<>
-			<Table
-				columns={columns}
-				rows={shown}
-				rowKey={(p) => p.pid}
-				sort={sort}
-				empty={empty}
-				hideEmptyColumns
-			/>
-			{pager}
-		</>
-	);
+	return table.body;
 };

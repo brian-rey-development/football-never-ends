@@ -89,9 +89,7 @@ export const trendOfStat = (
 export const teamName = (t: TeamRow) =>
 	`${t.seasonAttrs.region} ${t.seasonAttrs.name}`;
 
-type Pair = { x: string; y: string };
-
-// The table each family opens on when the sort is by team or record
+// The table each family opens on, so the rank column answers who leads that family
 const LEAD_STAT: Record<string, string> = {
 	summary: "pts",
 	passing: "pssYds",
@@ -105,41 +103,19 @@ const LEAD_STAT: Record<string, string> = {
 	advanced: "drbEpaPer",
 };
 
-// Two measures a coordinator reads together for each family
-const PAIRS: Record<string, Pair> = {
-	summary: { x: "ydsPerPlay", y: "ptsPerDrive" },
-	passing: { x: "pss", y: "pssNetYdsPerAtt" },
-	rushingReceiving: { x: "rus", y: "rusYdsPerAtt" },
-	blocking: { x: "pbwr", y: "rbwr" },
-	defense: { x: "defSk", y: "defInt" },
-	scoring: { x: "allTD", y: "ptsPerGame" },
-	kicking: { x: "fga", y: "fgPct" },
-	punting: { x: "pnt", y: "pntYdsPerAtt" },
-	returns: { x: "kr", y: "krYdsPerAtt" },
-	advanced: { x: "drbEpaPer", y: "rusEpaPer" },
-};
-
 const sideKey = (stat: string, side: Side) =>
 	side === "team" ? stat : `opp${stat.charAt(0).toUpperCase()}${stat.slice(1)}`;
 
-export const pairOf = (category: string, side: Side) => {
-	const pair = PAIRS[category];
-	return pair
-		? { x: sideKey(pair.x, side), y: sideKey(pair.y, side) }
-		: undefined;
+const RECORD_SORT = { key: "won", dir: "desc" } as const;
+
+// Opponent tables read best first, which for what a defense allows is the lowest value. A family whose lead stat is not in the table opens on record
+export const initialSort = (
+	teamOpponent: string,
+	stats: readonly string[],
+): { key: string; dir: "asc" | "desc" } => {
+	const side = sideOf(teamOpponent);
+	const stat = sideKey(LEAD_STAT[categoryOf(teamOpponent)] ?? "pts", side);
+	return stats.includes(stat)
+		? { key: stat, dir: side === "team" ? "desc" : "asc" }
+		: RECORD_SORT;
 };
-
-const UNCHARTED = new Set(["team", "won"]);
-
-// Sorting by team or record charts the family's lead stat, read so the best side comes first
-export const chartSort = (
-	sort: { key: string; dir: "asc" | "desc" },
-	category: string,
-	side: Side,
-) =>
-	UNCHARTED.has(sort.key)
-		? {
-				stat: sideKey(LEAD_STAT[category] ?? "pts", side),
-				dir: side === "team" ? ("desc" as const) : ("asc" as const),
-			}
-		: { stat: sort.key, dir: sort.dir };

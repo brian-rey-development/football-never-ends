@@ -3,6 +3,7 @@ import {
 	categoryLabel,
 	categoryOf,
 	colKey,
+	initialSort,
 	sideOf,
 	tableKey,
 	trendOfStat,
@@ -39,5 +40,20 @@ describe("team stats model", () => {
 		assert.strictEqual(trendOfStat(view, teams[1]!, "pts"), "better");
 		assert.strictEqual(trendOfStat(view, teams[0]!, "pts"), "worse");
 		assert.strictEqual(trendOfStat(view, teams[0]!, "none"), "neutral");
+	});
+
+	test("a family opens on its lead stat, best first, and falls back to record", () => {
+		assert.deepStrictEqual(initialSort("passing", ["pssYds"]), {
+			key: "pssYds",
+			dir: "desc",
+		});
+		assert.deepStrictEqual(initialSort("opponentPassing", ["oppPssYds"]), {
+			key: "oppPssYds",
+			dir: "asc",
+		});
+		assert.deepStrictEqual(initialSort("passing", ["rusYds"]), {
+			key: "won",
+			dir: "desc",
+		});
 	});
 });

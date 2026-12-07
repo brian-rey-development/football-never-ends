@@ -21,6 +21,7 @@ type Result = "W" | "L" | "T";
 
 export type LogRow = {
 	gid: number;
+	no: number;
 	opponent: string;
 	away: boolean;
 	result: Result;
@@ -40,12 +41,14 @@ const resultOf = (game: Game, side: 0 | 1): Result => {
 	return winner === side ? "W" : winner === undefined || winner < 0 ? "T" : "L";
 };
 
-export const logRow = (game: Game, list: GamesList): LogRow => {
+// no counts the games of the list from the first one played, so the newest-first list can be read in either order
+export const logRow = (game: Game, list: GamesList, no: number): LogRow => {
 	const side = game.teams[0].tid === list.tid ? 0 : 1;
 	const other = side === 0 ? 1 : 0;
 	const overtime = helpers.overtimeText(game.overtimes, game.numPeriods);
 	return {
 		gid: game.gid,
+		no,
 		opponent: list.abbrevs[game.teams[other].tid] ?? "",
 		away: side === 1 && !game.neutralSite,
 		result: resultOf(game, side),

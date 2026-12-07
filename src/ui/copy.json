@@ -208,9 +208,6 @@
 		"yourTeam": {
 			"label": "Your team"
 		},
-		"axes": {
-			"label": "Axes"
-		},
 		"xAxis": {
 			"label": "X axis"
 		},
@@ -1062,7 +1059,7 @@
 		"away": "Away"
 	},
 	"footballAnalytics": {
-		"context": "Analytics, {{season}}",
+		"context": "{{team}}, {{season}} season",
 		"viewsLabel": "Analytics views",
 		"tabs": {
 			"league": "League",
@@ -1072,31 +1069,13 @@
 		"positionGroup": "Position group",
 		"capHit": "Cap hit",
 		"header": {
-			"oneScoreNote": "{{record}} in one-score games",
 			"allowed": "{{label}} allowed",
-			"onOffense": "{{rank}} on offense",
-			"onDefense": "{{rank}} on defense",
 			"pointsPerDrive": "Points per drive",
 			"pointsPerDriveAllowed": "Points per drive allowed"
 		},
 		"league": {
 			"openTeam": "Select a team to open it",
-			"netEpaLabel": "Net EPA per play by team",
 			"allowedSuffix": "{{label}} allowed",
-			"allowed": "Allowed",
-			"columns": {
-				"epa": "EPA/Play",
-				"success": "Succ%",
-				"explosive": "Expl%",
-				"pointsPerDrive": "Pts/Dr",
-				"dropbackRate": "DB%",
-				"goRate": "Go%",
-				"yardsPerPlay": "Y/P",
-				"netYdsPerPass": "NY/A",
-				"ydsPerRush": "Y/C",
-				"sackRate": "Sk%",
-				"turnovers": "TO/Dr"
-			},
 			"scatters": {
 				"offenseDefense": {
 					"title": "Offense and defense",
@@ -1123,7 +1102,6 @@
 					"y": "Fourth-down go rate"
 				}
 			},
-			"netYardsLabel": "Net yards per play by team",
 			"netYards": {
 				"label": "Net yards per play",
 				"tip": "Yards per play minus yards per play allowed"
@@ -1153,17 +1131,17 @@
 					"x": "Offense",
 					"y": "Defense, allowed"
 				}
-			}
+			},
+			"count": "{{count}} teams",
+			"otherTeams": "Other teams",
+			"median": "League median",
+			"chartLabel": "Chart"
 		},
 		"team": {
 			"offense": "Offense",
 			"defense": "Defense",
 			"percentileMeta": "Percentile among all teams",
 			"defenseTip": "Ranked by what the defense allowed, less is better",
-			"percentilesLabel": {
-				"offense": "offense percentiles",
-				"defense": "defense percentiles"
-			},
 			"weekTitle": "Week {{week}}, {{result}} {{score}} vs {{opponent}}",
 			"untracked": "Played before advanced tracking",
 			"offenseEpa": "Offense {{epa}} EPA per play",
@@ -1181,11 +1159,13 @@
 			"medianKey": "League median",
 			"driveOutcomes": {
 				"title": "Drive outcomes",
-				"tip": "How drives ended, as a share of offensive and defensive drives"
+				"tip": "How drives ended, as a share of offensive and defensive drives",
+				"lead": "Result"
 			},
 			"startingFieldPosition": {
 				"title": "Starting field position",
-				"tip": "Points per drive from each start. Touchdown drives count 7, extra points are not tracked"
+				"tip": "Points per drive from each start. Touchdown drives count 7, extra points are not tracked",
+				"lead": "Start"
 			},
 			"offensiveEpa": {
 				"title": "Offensive EPA",
@@ -1193,22 +1173,26 @@
 			},
 			"coverageEpa": {
 				"title": "Coverage EPA allowed",
-				"tip": "EPA on passes thrown at each defender. Less is better"
+				"tip": "EPA on passes thrown at each defender. Less is better",
+				"value": "EPA allowed"
 			},
 			"successByDown": {
 				"title": "Success rate by down",
-				"tip": "Share of dropbacks and designed runs with positive EPA on each down"
+				"tip": "Share of dropbacks and designed runs with positive EPA on each down",
+				"lead": "Down"
 			},
 			"sacks": {
 				"meta": "Leaders on this defense",
-				"label": "Sacks by player"
+				"value": "Sk"
 			},
 			"units": {
 				"title": "Unit comparison",
 				"metric": "Metric",
 				"rank": "Rank",
 				"median": "League median",
-				"defenseAllowed": "Defense allowed"
+				"defenseAllowed": "Defense allowed",
+				"pct": "Pctl",
+				"pctTip": "Percentile among all teams, 100 at the best"
 			},
 			"boxPercentileMeta": "Percentile among all teams, from box scores",
 			"offenseYards": "Offense {{yards}} yards per play",
@@ -1225,8 +1209,6 @@
 				"pct": "Pctl",
 				"pctTip": "Percentile among qualified players at the position, 100 at the best"
 			},
-			"distributionTip": "{{metric}} of every qualified player at the position, with {{player}} marked",
-			"distributionLabel": "{{metric}} distribution",
 			"byWeek": {
 				"title": "{{metric}} by week",
 				"meta": "Hover a name to bring its line forward",
@@ -1238,7 +1220,8 @@
 			"capChart": {
 				"title": "{{metric}} and cap hit",
 				"meta": "Select a dot to open the profile",
-				"tip": "Qualified players at the position under contract, compared players labeled"
+				"tip": "Qualified players at the position under contract, compared players labeled",
+				"keyCompared": "Compared players"
 			},
 			"depth": {
 				"title": "Passing splits",
@@ -1250,11 +1233,11 @@
 				"epaAttTip": "EPA per attempt, {{bucket}}",
 				"q4": "Q4 EPA/DB",
 				"q4Tip": "EPA per dropback in the fourth quarter and overtime"
-			}
+			},
+			"empty": "No players to compare in this position group"
 		},
 		"games": {
 			"control": {
-				"title": "Game control",
 				"oneScore": "One-score record",
 				"oneScoreNote": "Games decided by {{margin}} points or fewer",
 				"comebacks": "Comebacks",
@@ -1271,7 +1254,9 @@
 				"label": "Average win probability by week",
 				"meta": "Average by week, select a week to open the game",
 				"tip": "Chance to win before each snap, averaged over the game",
-				"notSaved": "The win probability was not saved for this season's games"
+				"notSaved": "The win probability was not saved for this season's games",
+				"yTitle": "Average win probability",
+				"even": "Even odds"
 			},
 			"weekLink": "Week {{week}}",
 			"columns": {
@@ -1303,22 +1288,35 @@
 				"plays": "Plays",
 				"yards": "Yards",
 				"time": "Time"
-			}
+			},
+			"count": "{{count}} games"
 		},
 		"players": {
 			"scatterTitle": "{{y}} and {{x}}",
 			"scatterMeta": "{{n}} qualified players. Select a dot to open the profile",
 			"scatterTip": "Players with enough {{volume}} versus the busiest, {{region}} players labeled",
 			"scatterLabel": "Qualified players",
-			"lowestFirst": "Lowest first",
-			"qualifiedPlayers": "Qualified players"
+			"qualifiedPlayers": "Qualified players",
+			"keyTeam": "{{region}} players",
+			"keyOthers": "Other qualified players",
+			"count": "{{count}} players"
+		},
+		"title": "Analytics",
+		"teamsGroup": "teams",
+		"tips": {
+			"epa": "Change in the offense's expected points from a snap",
+			"successRate": "Share of plays with positive EPA",
+			"explosive": "Runs and passes that gain a large number of yards",
+			"cpoe": "Completion rate above the rate expected from throw difficulty",
+			"adot": "Average distance the ball travels past the line per target"
 		}
 	},
 	"gameLog": {
 		"pageTitle": "Game log",
 		"columns": {
 			"opponent": "Opp",
-			"score": "Score"
+			"score": "Score",
+			"game": "Game"
 		},
 		"noGames": "No games yet",
 		"previous": "Previous game",
@@ -1355,7 +1353,8 @@
 			"penalties": "Penalties",
 			"penaltyText": "{{count}} for {{yards}}"
 		},
-		"otherGames": "Other games"
+		"otherGames": "Other games",
+		"context": "{{season}} season"
 	},
 	"schedule": {
 		"title": "Schedule",
@@ -2254,7 +2253,8 @@
 			"line": "Line",
 			"game": "Game"
 		},
-		"allStarGame": "All-star game"
+		"allStarGame": "All-star game",
+		"count": "{{count}} feats"
 	},
 	"playerGameLog": {
 		"context": "{{season}} game log",
@@ -2275,7 +2275,9 @@
 		"key": {
 			"subject": "Your players",
 			"others": "Other players"
-		}
+		},
+		"tableTitle": "Players on the chart",
+		"count": "{{count}} players"
 	},
 	"playerRatingDists": {
 		"title": "Rating distributions",
@@ -2293,21 +2295,12 @@
 			"bestRatings": "Best ratings",
 			"bestRatingsTip": "Three highest skill ratings for the position, per your scouts",
 			"thisSeason": "This season"
-		}
+		},
+		"empty": "No players at this position"
 	},
 	"playerStatDists": {
 		"title": "Player stat distributions",
 		"details": "Players with at least one stat in the category",
-		"columns": {
-			"measure": "Measure",
-			"distribution": "Distribution",
-			"distributionTip": "Shaded band is the middle half, line is the median",
-			"median": "Median",
-			"middleHalf": "Middle half",
-			"minToMax": "Min to max"
-		},
-		"distributionLabel": "{{label}} distribution",
-		"range": "{{from}} to {{to}}",
 		"teamRecords": {
 			"won": "Wins",
 			"lost": "Losses",
@@ -2315,13 +2308,15 @@
 		},
 		"statTip": "{{title}}, {{desc}}",
 		"posAbility": "{{pos}} Overall",
-		"posPotential": "{{pos}} potential"
+		"posPotential": "{{pos}} potential",
+		"opponentPrefix": "Opponent {{label}}"
 	},
 	"playerStats": {
 		"title": "Player stats",
 		"everySeason": "Every season",
 		"empty": "No players with these stats",
-		"combined": "Combined"
+		"combined": "Combined",
+		"count": "{{count}} players"
 	},
 	"comparePlayers": {
 		"unavailable": {
@@ -2615,13 +2610,13 @@
 		"empty": "No injured players",
 		"summary": {
 			"longest": "Longest",
-			"ownOut": "{{count}} out",
-			"stillToMiss": "{{games}} still to miss",
-			"missed": "{{games}} missed",
-			"injuries": "Injuries",
-			"playingThrough": "{{count}} playing through",
-			"gamesLost": "Games lost"
-		}
+			"stillToMiss": "{{count}} out, {{games}} still to miss",
+			"missed": "{{count}} out, {{games}} missed",
+			"gamesLost": "Games lost",
+			"playingThroughLabel": "Playing through it"
+		},
+		"outCount": "{{count}} players out",
+		"injuryCount": "{{count}} injuries"
 	},
 	"relatives": {
 		"description": "Players with a father, brother or son in the league",
@@ -2899,18 +2894,14 @@
 		"context": "Draft history",
 		"empty": "No players drafted",
 		"tiles": {
-			"playersNote": "Players",
 			"stillPlaying": "Still playing",
-			"classShare": "{{percent}}% of the class",
 			"best": {
 				"label": "Best career",
 				"tip": "Most approximate value",
-				"value": "{{av}} AV",
-				"note": "{{name}}, {{pick}}"
+				"value": "{{av}} AV"
 			},
 			"firstTeam": {
-				"label": "First-team All-League",
-				"note": "Selections"
+				"label": "First-team All-League"
 			}
 		},
 		"honors": {
@@ -2940,6 +2931,10 @@
 			"honors": "Honors",
 			"career": "{{seasons}}, {{games}} G",
 			"noGames": "No games"
+		},
+		"tableTitle": "Draft picks",
+		"pairs": {
+			"stillPlaying": "{{count}}, {{percent}}% of the class"
 		}
 	},
 	"draftLottery": {
@@ -3246,12 +3241,16 @@
 			"title": "Draft class value",
 			"yLabel": "Total AV",
 			"axis": "Draft year",
-			"aria": "Total AV by draft year"
+			"aria": "Total AV by draft year",
+			"key": "Draft class total"
 		},
 		"yourTeams": "Your teams",
 		"tiles": {
-			"since": "Since {{year}}",
 			"onRoster": "On the roster"
+		},
+		"tableTitle": "Draft picks",
+		"pairs": {
+			"drafted": "{{count}}, since {{year}}"
 		}
 	},
 	"freeAgents": {
@@ -4694,7 +4693,6 @@
 		"team": "Team",
 		"kindsLabel": "Kind of move",
 		"moves": "Moves",
-		"movesIn": "Moves in {{season}}",
 		"types": {
 			"all": "All moves",
 			"trade": "Trades",
@@ -4709,7 +4707,11 @@
 			"reSigned": "Re-signed",
 			"release": "Released",
 			"draft": "Drafted"
-		}
+		},
+		"kind": "Kind",
+		"move": "Move",
+		"findMove": "Find a move",
+		"noun": "move"
 	},
 	"upcomingFreeAgents": {
 		"pageTitle": "Upcoming free agents",
@@ -4754,23 +4756,24 @@
 				"season": "season",
 				"game": "game",
 				"title": "title",
-				"player": "player"
+				"player": "player",
+				"award": "award"
 			}
 		}
 	},
 	"leaders": {
 		"title": "League leaders",
-		"panelTitle": "Leaders",
 		"statGroup": "Stat group",
 		"bySeason": "By season",
 		"noQualified": "No qualified players yet",
-		"combined": "Combined",
 		"groups": {
 			"overall": "Overall"
 		},
 		"scope": {
 			"singleSeasonsAllTime": "Single seasons, all time"
-		}
+		},
+		"stat": "Stat",
+		"count": "{{count}} leaders"
 	},
 	"leadersYears": {
 		"chart": {
@@ -4785,13 +4788,17 @@
 		"statControl": "Stat",
 		"summary": {
 			"mostTimesFirst": "Most times first",
-			"yourTeamLeads": "Your team leads"
-		}
+			"yourTeamLeads": "Your team leads",
+			"timesFirst": "{{name}}, {{count}} times"
+		},
+		"count": "{{count}} seasons",
+		"yourFinish": "Your best finish",
+		"yourFinishTip": "Your highest place among the season leaders, with the player who earned it"
 	},
 	"leadersProgressive": {
 		"chart": {
-			"title": "Record history",
-			"aria": "{{stat}} season record and season leader by season"
+			"title": "Career totals",
+			"aria": "{{stat}} of the career record holder and the best active player by season"
 		},
 		"context": "Records over time",
 		"details": "Marks as of the end of each season",
@@ -4813,7 +4820,8 @@
 				"label": "Season record",
 				"tip": "Best single season ever, as of that season"
 			}
-		}
+		},
+		"count": "{{count}} seasons"
 	},
 	"leagueStats": {
 		"chart": {
@@ -4830,12 +4838,12 @@
 			"averageTeam": "Average team, every season",
 			"teamEverySeason": "{{team}}, every season",
 			"everySeason": "Every season"
-		}
+		},
+		"count": "{{count}} seasons"
 	},
 	"teamStats": {
 		"title": "Team stats",
 		"rankTip": "Colors mark the top and bottom teams per stat, reversed where lower is better",
-		"leagueAverage": "League average",
 		"opponents": "Opponents",
 		"allowed": "{{label}} allowed",
 		"categories": {
@@ -4844,7 +4852,8 @@
 			"scoring": "Scoring",
 			"punting": "Punting",
 			"advanced": "Advanced"
-		}
+		},
+		"count": "{{count}} teams"
 	},
 	"teamStatDists": {
 		"title": "Team stat distributions",
@@ -4861,7 +4870,6 @@
 		"context": "Team history",
 		"gmScope": "With you as GM",
 		"youWereGm": "You were GM",
-		"actions": "Actions",
 		"retireJersey": "Retire jersey",
 		"lastSeason": "Last season",
 		"careerTotalsMeta": "Career totals with this team",
@@ -4910,14 +4918,16 @@
 			"cancel": "Cancel",
 			"editRow": "Edit",
 			"deleteRow": "Delete",
-			"unretireConfirm": "Are you sure you want to un-retire jersey number {{number}}?",
+			"unretireConfirm": "Un-retire jersey number {{number}}? The honor is removed from the retired numbers.",
 			"unretire": "Un-retire",
 			"dialog": {
-				"title": "Retire {{name}}'s jersey number",
+				"title": "Retire {{name}}'s jersey number?",
 				"numberLabel": "Jersey number",
 				"submit": "Retire jersey number"
-			}
-		}
+			},
+			"permanent": "Retirements are permanent honors for the franchise."
+		},
+		"noPlayers": "No players have played for this franchise yet"
 	},
 	"teamRecords": {
 		"title": "Team records",
@@ -4938,6 +4948,11 @@
 			"years": "Years",
 			"pct": "Pct",
 			"bestTip": "Seasons with the league's best record"
+		},
+		"nouns": {
+			"by_team": "team",
+			"by_conf": "conference",
+			"by_div": "division"
 		}
 	},
 	"history": {
@@ -4952,13 +4967,16 @@
 		"teamNth": "{{ordinal}} team",
 		"columns": {
 			"award": "Award",
-			"winner": "Winner",
-			"lastTeam": "Last team"
+			"winner": "Winner"
 		},
 		"summary": {
 			"mvp": "MVP",
 			"retired": "Retired"
-		}
+		},
+		"finalScore": "Final score",
+		"scoreValue": "{{champ}}-{{runnerUp}}",
+		"runnerUp": "Runner-up",
+		"scoreNote": "Champion first"
 	},
 	"historyAll": {
 		"title": "League history",
@@ -4966,10 +4984,13 @@
 		"seed": "seed {{seed}}",
 		"summary": {
 			"yourTitles": "Your titles",
-			"lastIn": "Last in {{season}}",
 			"mostTitles": "Most titles",
-			"seasonsCompleted": "Seasons completed"
-		}
+			"seasonsCompleted": "Seasons completed",
+			"yourTitlesValue": "{{count}}, last in {{season}}",
+			"mostTitlesValue": "{{name}}, {{titles}}"
+		},
+		"titles": "Titles",
+		"titlesTip": "Titles the champion had won by the end of that season"
 	},
 	"hallOfFame": {
 		"title": "Hall of fame",
@@ -4987,9 +5008,9 @@
 			"retiredWithYou": "Retired with you"
 		},
 		"summary": {
-			"mostlyWithYou": "{{count}} mostly with you",
+			"mostlyWithYou": "Mostly with you",
 			"mostMvps": "Most MVPs",
-			"mvpAwards": "{{count}} MVP awards"
+			"mostMvpsValue": "{{name}}, {{count}} MVP awards"
 		}
 	},
 	"headToHead": {
@@ -5018,8 +5039,7 @@
 	},
 	"headToHeadAll": {
 		"title": "Head to head",
-		"details": "Each row is that team's record against the team in the column",
-		"panelTitle": "All matchups",
+		"panelTitle": "Record grid",
 		"hideFormer": "Hide former teams",
 		"showFormer": "Show former teams",
 		"against": "{{team}} against {{opponent}}",
@@ -5029,7 +5049,19 @@
 			"high": "Won more"
 		},
 		"noGames": "No games yet",
-		"noGamesSeason": "No games this season yet"
+		"noGamesSeason": "No games this season yet",
+		"gridSub": "Each row is that team's record against the team in the column",
+		"yourTeam": "Your team",
+		"matchupsTitle": "Matchups",
+		"matchupsSub": "{{count}} pairs, the team that won more first",
+		"noMatchups": "No matchups to list",
+		"columns": {
+			"team": "Team",
+			"opponent": "Opponent",
+			"record": "Record",
+			"winPct": "Win pct",
+			"games": "Games"
+		}
 	},
 	"most": {
 		"formula": "Formula",
@@ -5083,19 +5115,24 @@
 		"scoreTip": "Ranked by each award's voting formula, with gaps measured from the leader",
 		"panelTitle": "Races",
 		"leader": "Leader",
-		"back": "{{gap}} back",
 		"quarterbackNote": "A quarterback can win this and MVP",
 		"pickWithYear": "{{pick}} ({{year}})",
 		"summary": {
 			"closestRace": "Closest race",
-			"leadsBy": "{{name}} leads by {{lead}}",
 			"yourContenders": "Your contenders",
-			"bestIs": "Best is {{ordinal}} for {{award}}",
 			"noneInTop": "None in the top {{count}}",
-			"allLeaguePicks": "Your all-league picks"
+			"allLeaguePicks": "Your all-league picks",
+			"closestValue": "{{award}}, {{name}} leads by {{lead}}",
+			"contendersBest": "{{count}}, best is {{ordinal}} for {{award}}"
 		},
 		"compare": "Compare",
-		"noCandidates": "No candidates yet"
+		"noCandidates": "No candidates yet",
+		"count": "{{count}} candidates",
+		"columns": {
+			"gap": "Behind leader",
+			"gapTip": "Score points behind the race leader"
+		},
+		"award": "Award"
 	},
 	"awardsRecords": {
 		"context": "Award records",
@@ -7555,9 +7592,6 @@
 			}
 		},
 		"pageTitle": "Export league",
-		"panels": {
-			"data": "Data to export"
-		},
 		"columns": {
 			"data": "Data",
 			"includes": "Includes"
@@ -7573,17 +7607,21 @@
 			"teamsOnly": "Teams only",
 			"leagueSettingsOnly": "Settings only"
 		},
-		"options": "Export options",
 		"compress": "Compress (no extra whitespace)",
 		"gzip": "Compress (gzip)",
 		"streaming": "Streaming download",
 		"streamingSupported": "Keep this enabled unless you're having trouble getting your browser to download an export.",
 		"streamingUnsupported": "This works better for large leagues, but is not supported well in your browser so it might fail.",
 		"download": "Download file",
-		"intro": "Here you can export your entire league data to a single League File. A League File can serve many purposes. You can use it as a **backup**, to **copy a league from one computer to another**, or to use as the base for a **custom roster file** to share with others. Select as much or as little information as you want to export, since any missing information will be filled in with default values when it is used.",
+		"intro": "A league file holds the selected data of this league. Use it as a backup, to move the league to another computer, or as the base of a custom roster file to share. Anything left out is filled with defaults when the file is loaded.",
 		"firefoxWarning": "**Firefox sometimes fails at streaming data to disk.** If the progress bar gets stuck and it never prompts you to save a file, please reload and try again.",
 		"processing": "Processing...",
-		"processingStore": "Processing {{store}}..."
+		"processingStore": "Processing {{store}}...",
+		"context": "League file",
+		"panel": "League file",
+		"dataHeading": "Data",
+		"fileHeading": "File",
+		"consequence": "The download is a single JSON file, and a league with many seasons makes a large file."
 	},
 	"leagueParts": {
 		"gameAttributes": "League settings",
@@ -7864,7 +7902,7 @@
 		"stat:rbwr": "Run Block Win Rate",
 		"stat:skAlw": "Sacks Allowed",
 		"stat:skAlwPct": "Sacks Allowed Per 100 Pass Block Attempts",
-		"stat:advGp": "Tracked Games, the games with advanced stats. A season that began before tracking counts only these",
+		"stat:advGp": "Tracked games, the games with advanced stats",
 		"stat:drb": "Dropbacks: pass attempts, sacks and scrambles",
 		"stat:drbEpa": "Expected Points Added on dropbacks",
 		"stat:drbEpaPer": "Expected Points Added per dropback",
@@ -8415,16 +8453,6 @@
 		},
 		"viewTitle": "View ratings and stats",
 		"age": "{{age}} yo"
-	},
-	"statCharts": {
-		"leaders": "Leaders",
-		"leadersIn": "Leaders in {{stat}}",
-		"acrossLeague": "Across the league",
-		"qualified": "{{count}} qualified",
-		"distributionOf": "Distribution of {{stat}}",
-		"empty": "Nothing to plot yet",
-		"against": "Against {{stat}}",
-		"relationship": "{{y}} against {{x}}"
 	},
 	"teamAbbrevLink": {
 		"doesNotExist": "Does not exist",
@@ -9474,7 +9502,9 @@
 		"captain1": "Captain 1",
 		"captain2": "Captain 2",
 		"noResult": "No result",
-		"times": "{{count}} times"
+		"times": "{{count}} times",
+		"games": "All-star games",
+		"noun": "game"
 	},
 	"allStarTeams": {
 		"title": "All-star teams",
@@ -9675,7 +9705,11 @@
 				"There are `min` and `max` functions you can use to compare two numbers, like `max(hr,sb)` is the largest of the player's HR and SB stats. And there is an absolute value function, like `abs(-4)` evaluates to `4`.",
 				"These functions can be used to do some clever things. Like `-abs(per-15)` gives the players whose PER is closest to 15, which is like a ranking of the most average players. You can use `min` to implement a gradual games played cutoff, like `per * min(1, gp / 60)` equals PER for someone who played 60+ games, and gradually decreases below that. If you want the cutoff to be shaper, add an exponent! `per * min(1, gp / 60)^1000` will be basically 0 for anyone under 60 games played."
 			]
-		}
+		},
+		"context": "{{season}} season",
+		"panel": "Awards",
+		"newAward": "New award",
+		"consequence": "Saving replaces the award settings of this league. Awards already given do not change unless they are edited."
 	},
 	"customizePlayer": {
 		"add": "Add",
@@ -9780,7 +9814,9 @@
 		"key": {
 			"subject": "Your team",
 			"others": "Other teams"
-		}
+		},
+		"tableTitle": "Teams on the chart",
+		"count": "{{count}} teams"
 	},
 	"leagueVote": {
 		"title": "Vote",
@@ -10182,8 +10218,7 @@
 	"exportPlayers": {
 		"unavailable": {
 			"noneSelected": "No players selected",
-			"noneChosen": "No players chosen",
-			"alreadyChosen": "Already chosen for export"
+			"noneChosen": "No players chosen"
 		},
 		"title": "Export players",
 		"panels": {
@@ -10204,12 +10239,7 @@
 		"add": "Add",
 		"removeTip": "Remove player from export",
 		"remove": "Remove",
-		"intro": "Here you can export any number of players to a JSON file which can be imported into another league.",
-		"seasonMenu": "Players can be selected from any season with the season selector above.",
-		"seasons": "When you export a player, it includes all of their seasons. Then when you import, you will be able to select whichever season you want, including the option to select multiple seasons from the same player.",
 		"addSelected": "Add {{count}} selected",
-		"selectAll": "Select all {{count}}",
-		"clearSelection": "Clear selection",
 		"none": "No players selected",
 		"exporting": "Exporting",
 		"exportCount": "Export {{count}} player",
@@ -10217,7 +10247,11 @@
 		"clearTip": "Clear players to export",
 		"clear": "Clear",
 		"removeSelected": "Remove {{count}} selected",
-		"error": "Error exporting players: {{message}}"
+		"error": "Error exporting players: {{message}}",
+		"context": "{{season}} season",
+		"availableSub": "{{count}} not yet chosen",
+		"chosenSub": "{{count}} chosen",
+		"consequence": "Exports a JSON file with every season of each player, to import into another league"
 	},
 	"importExport": {
 		"importPlayers": "Import players",
@@ -10226,8 +10260,8 @@
 	},
 	"exportStats": {
 		"title": "Export stats",
-		"details": "Download player or team stats as a spreadsheet",
-		"intro": "Here you can export your league's stats to CSV files which can be easily viewed in any spreadsheet program like Excel or {{link}}.",
+		"details": "Player stats as CSV files",
+		"intro": "The download is a CSV file that opens in any spreadsheet program, such as Excel or {{link}}.",
 		"libreOffice": "LibreOffice Calc",
 		"playerStats": "Player stats",
 		"seasonAverages": "Season averages",
@@ -10235,7 +10269,10 @@
 		"season": "Season",
 		"submit": "Export stats",
 		"exporting": "Exporting",
-		"error": "Error: {{message}}"
+		"error": "Error: {{message}}",
+		"consequence": "One file with the stats of {{span}}",
+		"spanAll": "every season",
+		"spanOne": "season {{season}}"
 	},
 	"importPlayers": {
 		"unavailable": {
@@ -10248,9 +10285,7 @@
 		"godModeOnly": "You can only import players in {{link}}.",
 		"godModeLink": "God mode",
 		"panels": {
-			"godMode": "God mode",
-			"file": "Players file",
-			"players": "Players to import"
+			"file": "Players file"
 		},
 		"columns": {
 			"number": "#",
@@ -10266,7 +10301,14 @@
 		"import": "Import {{count}} player",
 		"importPlural": "Import {{count}} players",
 		"success": "Successfully imported players!",
-		"error": "Error importing players: {{message}}"
+		"error": "Error importing players: {{message}}",
+		"headings": {
+			"file": "File",
+			"players": "Players in file",
+			"options": "Options"
+		},
+		"selected": "{{picked}} of {{count}} selected",
+		"consequence": "Importing adds the picked players to this league and changes its database."
 	},
 	"godMode": {
 		"title": "God mode",
@@ -10339,17 +10381,14 @@
 			"filterErrors": "Fix the filter errors first"
 		},
 		"title": "Advanced player search",
-		"criteria": "Criteria",
 		"fromSeason": "From season",
 		"toSeason": "To season",
 		"period": "Stats period",
-		"combined": "Combined",
 		"category": "Category",
 		"field": "Stat",
 		"operator": "Operator",
 		"value": "Value",
 		"jersey": "No. {{number}}",
-		"count": "{{count}} players",
 		"operators": {
 			">": "greater than",
 			"<": "less than",
@@ -10381,7 +10420,8 @@
 		"loading": "Loading",
 		"search": "Search",
 		"noPlayers": "No players found",
-		"mustBeNumber": "Must be a number"
+		"mustBeNumber": "Must be a number",
+		"seasons": "{{from}} to {{to}} seasons"
 	},
 	"expansionDraft": {
 		"unavailable": {
@@ -10880,5 +10920,38 @@
 			"addAction": "add to board",
 			"added": "Kalen Morris added to your board"
 		}
+	},
+	"leagueTable": {
+		"rank": "#",
+		"rankTip": "Place in the current sort",
+		"leagueAverage": "League average",
+		"findPlayer": "Find a player",
+		"findTeam": "Find a team",
+		"playerCount": "{{count}} players",
+		"axisRank": "{{stat}} rank",
+		"axisRankTip": "Place among the rows on the chart, best first",
+		"trendNeedsSeasons": "A trend needs two seasons of play"
+	},
+	"distributions": {
+		"columns": {
+			"measure": "Measure",
+			"median": "Median",
+			"lower": "25th Pctl",
+			"upper": "75th Pctl",
+			"minToMax": "Min to max"
+		},
+		"lowerTip": "A quarter of the values fall below this",
+		"upperTip": "A quarter of the values rise above this",
+		"medianTip": "Half of the values fall below this",
+		"range": "{{from}} to {{to}}",
+		"medianMark": "Median {{value}}",
+		"subjectMark": "{{who}} {{value}}",
+		"key": {
+			"median": "Median"
+		},
+		"chartAria": "Distribution of {{measure}}",
+		"sub": "{{count}} {{unit}}",
+		"empty": "No values to show yet",
+		"measures": "measures"
 	}
 }

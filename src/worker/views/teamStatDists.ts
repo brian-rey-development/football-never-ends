@@ -69,17 +69,22 @@ export default defineView({
 				"oppPtsPerDrive",
 			];
 			const teams = await getFormattedAll({
+				attrs: ["tid"],
 				seasonAttrs: ["won", "lost"],
 				stats,
 				season: inputs.season,
 			});
 
 			const statsAll: Record<string, number[]> = {};
+			const userStats: Record<string, number> = {};
 			for (const t of teams) {
 				for (const cat of ["seasonAttrs", "stats"] as const) {
 					for (const [stat, value] of Object.entries(t[cat])) {
 						if (typeof value === "number") {
 							(statsAll[stat] ??= []).push(value);
+							if (t.tid === g.get("userTid")) {
+								userStats[stat] = value;
+							}
 						}
 					}
 				}
@@ -88,6 +93,7 @@ export default defineView({
 			return {
 				season: inputs.season,
 				statsAll,
+				userStats,
 			};
 		}
 	},

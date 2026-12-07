@@ -1,15 +1,15 @@
 import type { View } from "@fne/contract";
 import {
-	Page,
-	PageHeader,
+	ExplorerLayout,
+	FilterBar,
 	Panel,
-	Table,
 	TextLink,
 	VisuallyHidden,
-	useColumnSort,
-	usePages,
 	type Column,
 } from "@fne/ui";
+import { countText } from "../../common/countText.ts";
+import { useNameSearch } from "../components/leagueTable/filters.tsx";
+import { useLeagueTable } from "../components/leagueTable/useLeagueTable.tsx";
 import { PlayerCell, TeamCell } from "../components/Cells.tsx";
 import { EMPTY } from "../components/domain/empty.ts";
 import { copy, fill } from "../copy.ts";
@@ -17,8 +17,6 @@ import { helpers } from "../util/helpers.ts";
 
 type Row = View<"allStarHistory">["allAllStars"][number];
 type Chosen = NonNullable<Row["mvp"]>;
-
-const PAGE_SIZE = 50;
 
 const overtimeSuffix = (overtimes: number) => {
 	const text = helpers.overtimeText(overtimes, undefined);
@@ -115,30 +113,45 @@ const columns: Column<Row>[] = [
 	},
 ];
 
-const AllStarHistoryTable = ({ rows }: { rows: Row[] }) => {
-	const sorted = useColumnSort(rows, columns, { key: "season", dir: "desc" });
-	const { shown, pager } = usePages(sorted.rows, PAGE_SIZE);
+const namesOf = (row: Row) =>
+	[
+		row.captain1,
+		row.captain2,
+		row.mvp,
+		...row.teamNames.map((name) => ({ name })),
+	]
+		.map((pick) => pick?.name ?? "")
+		.join(" ");
+
+const AllStarHistory = ({ allAllStars }: View<"allStarHistory">) => {
+	const search = useNameSearch(
+		allAllStars,
+		namesOf,
+		copy.leagueTable.findPlayer,
+	);
+	const table = useLeagueTable({
+		name: "all-star-history",
+		columns,
+		rows: search.rows,
+		rowKey: (row) => row.season,
+		initialSort: { key: "season", dir: "desc" },
+		resetKey: search.query,
+		empty: EMPTY.seasonsYet,
+	});
 	return (
-		<>
-			<Table
-				columns={columns}
-				rows={shown}
-				rowKey={(row) => row.season}
-				sort={sorted.sort}
-				empty={EMPTY.seasonsYet}
-			/>
-			{pager}
-		</>
+		<ExplorerLayout
+			header={{ title: copy.allStarHistory.title }}
+			filters={<FilterBar search={search.search} />}
+		>
+			<Panel
+				title={copy.allStarHistory.games}
+				sub={countText(search.rows.length, copy.allStarHistory.noun)}
+				flush
+			>
+				{table.body}
+			</Panel>
+		</ExplorerLayout>
 	);
 };
-
-const AllStarHistory = ({ allAllStars }: View<"allStarHistory">) => (
-	<Page>
-		<PageHeader title={copy.allStarHistory.title} />
-		<Panel flush>
-			<AllStarHistoryTable rows={allAllStars} />
-		</Panel>
-	</Page>
-);
 
 export default AllStarHistory;

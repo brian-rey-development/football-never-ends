@@ -2,16 +2,9 @@ import { copy } from "../../copy.ts";
 import { PlayerCell } from "../../components/Cells.tsx";
 import { fullName, navigateLeague } from "../../util/links.ts";
 import { countText } from "../../../common/countText.ts";
-import {
-	Table,
-	EntityHeader,
-	Page,
-	Panel,
-	Select,
-	usePages,
-	useColumnSort,
-	type Column,
-} from "@fne/ui";
+import { ExplorerLayout, FilterBar, Panel, Select, type Column } from "@fne/ui";
+import { useNameSearch } from "../../components/leagueTable/filters.tsx";
+import { useLeagueTable } from "../../components/leagueTable/useLeagueTable.tsx";
 import { useLocal } from "../../util/local.ts";
 import {
 	draftText,
@@ -21,8 +14,6 @@ import {
 	type Winner,
 	firstSeason,
 } from "./model.ts";
-
-const PAGE = 50;
 
 const columns: Column<Winner>[] = [
 	{
@@ -79,17 +70,28 @@ const labelOf = (view: RecordsView) =>
 const AwardsRecords = (view: RecordsView) => {
 	const { userTid, teamInfoCache } = useLocal(["userTid", "teamInfoCache"]);
 	const userAbbrev = teamInfoCache[userTid]?.abbrev;
-	const { sort, rows } = useColumnSort(view.awardsRecords, columns, {
-		key: "count",
-		dir: "desc",
+	const search = useNameSearch(
+		view.awardsRecords,
+		fullName,
+		copy.leagueTable.findPlayer,
+	);
+	const table = useLeagueTable({
+		name: `awards-records-${view.awardType}`,
+		columns,
+		rows: search.rows,
+		rowKey: (a) => a.pid,
+		isSubject: (a) => a.years.some((y) => y.team === userAbbrev),
+		initialSort: { key: "count", dir: "desc" },
+		resetKey: search.query,
+		rank: true,
+		empty: copy.awardsRecords.none,
 	});
-	const { shown, pager } = usePages(rows, PAGE);
 	return (
-		<Page>
-			<EntityHeader
-				context={copy.awardsRecords.context}
-				title={labelOf(view)}
-				actions={
+		<ExplorerLayout
+			header={{
+				title: labelOf(view),
+				context: copy.awardsRecords.context,
+				actions: (
 					<Select
 						aria-label={copy.awardsRecords.awardControl}
 						value={view.awardType}
@@ -101,27 +103,18 @@ const AwardsRecords = (view: RecordsView) => {
 							</option>
 						))}
 					</Select>
-				}
-			/>
+				),
+			}}
+			filters={<FilterBar search={search.search} />}
+		>
 			<Panel
 				title={copy.awardsRecords.winners}
-				meta={countText(
-					view.awardsRecords.length,
-					copy.league.shared.nouns.player,
-				)}
+				sub={countText(search.rows.length, copy.league.shared.nouns.player)}
 				flush
 			>
-				<Table
-					columns={columns}
-					rows={shown}
-					rowKey={(a) => a.pid}
-					isSubject={(a) => a.years.some((y) => y.team === userAbbrev)}
-					sort={sort}
-					empty={copy.awardsRecords.none}
-				/>
-				{pager}
+				{table.body}
 			</Panel>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

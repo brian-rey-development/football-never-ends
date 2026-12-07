@@ -1,23 +1,22 @@
 import { copy, fill } from "../../copy.ts";
-import type { View } from "@fne/contract";
 import {
+	AnalyticsLayout,
 	ButtonLink,
-	Table,
-	EmptyState,
-	EntityHeader,
-	Page,
+	FilterBar,
 	Panel,
-	usePages,
 	type Column,
 } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
-import { seasonColumn } from "../LeadersYears/index.tsx";
-import { LeaderCell, StatControls, statName } from "../LeadersYears/shared.tsx";
-import { RecordTrend } from "./RecordTrend.tsx";
+import { useLeagueTable } from "../../components/leagueTable/useLeagueTable.tsx";
 import { EMPTY } from "../../components/domain/empty.ts";
-
-type ProgressiveView = View<"leadersProgressive">;
-type Row = ProgressiveView["allLeaders"][number];
+import {
+	LeaderCell,
+	StatControls,
+	seasonColumn,
+	statName,
+} from "../LeadersYears/shared.tsx";
+import { latestFacts, type ProgressiveView, type Row } from "./model.ts";
+import { RecordTrend } from "./RecordTrend.tsx";
 
 const KINDS = [
 	{
@@ -44,6 +43,7 @@ const columns = (view: ProgressiveView): Column<Row>[] => [
 		label: kind.label,
 		tip: kind.tip,
 		align: "left",
+		sortValue: (row) => row[kind.key]?.stat,
 		cell: (row) => (
 			<LeaderCell
 				p={row[kind.key]}
@@ -54,60 +54,55 @@ const columns = (view: ProgressiveView): Column<Row>[] => [
 	})),
 ];
 
-const PAGE_SIZE = 25;
-
-const SeasonsTable = ({ view }: { view: ProgressiveView }) => {
-	const rows = view.allLeaders.toSorted((a, b) => b.season - a.season);
-	const { shown, pager } = usePages(rows, PAGE_SIZE);
-	return (
-		<>
-			<Table
-				columns={columns(view)}
-				rows={shown}
-				rowKey={(row) => row.season}
-				isSubject={(row) => !!row.yearByYear?.userTeam}
-			/>
-			{pager}
-		</>
-	);
-};
-
-// How the season, career and single-season marks moved over the league's history
+// How the career, active and single-season marks moved over the league's history, so a GM sees how far a player is from a record
 const LeadersProgressive = (view: ProgressiveView) => {
+	const table = useLeagueTable({
+		name: "leaders-progressive",
+		columns: columns(view),
+		rows: view.allLeaders,
+		rowKey: (row) => row.season,
+		isSubject: (row) => !!row.yearByYear?.userTeam,
+		initialSort: { key: "season", dir: "desc" },
+		resetKey: `${view.stat}-${view.statType}-${view.playoffs}`,
+		empty: EMPTY.gamesYet,
+	});
 	return (
-		<Page>
-			<EntityHeader
-				context={copy.leadersProgressive.context}
-				title={statName(view.stat)}
-				details={[copy.leadersProgressive.details]}
-				actions={
-					<>
-						<StatControls view={view} route="leaders_progressive" />
-						<ButtonLink
-							href={helpers.leagueUrl([
-								"leaders_years",
-								view.stat,
-								view.statType,
-								view.playoffs,
-							])}
-						>
-							{copy.leadersProgressive.leadersBySeason}
-						</ButtonLink>
-					</>
-				}
-			/>
-			<RecordTrend view={view} />
+		<AnalyticsLayout
+			header={{
+				title: statName(view.stat),
+				context: copy.leadersProgressive.context,
+				facts: latestFacts(view),
+				actions: (
+					<ButtonLink
+						href={helpers.leagueUrl([
+							"leaders_years",
+							view.stat,
+							view.statType,
+							view.playoffs,
+						])}
+					>
+						{copy.leadersProgressive.leadersBySeason}
+					</ButtonLink>
+				),
+			}}
+			controls={
+				<FilterBar>
+					<StatControls view={view} route="leaders_progressive" />
+				</FilterBar>
+			}
+			chart={<RecordTrend view={view} />}
+		>
 			<Panel
 				title={copy.leadersProgressive.panelTitle}
-				flush={view.allLeaders.length > 0}
+				sub={fill(copy.leadersProgressive.count, {
+					count: view.allLeaders.length,
+				})}
+				tip={copy.leadersProgressive.details}
+				flush
 			>
-				{view.allLeaders.length === 0 ? (
-					<EmptyState>{EMPTY.gamesYet}</EmptyState>
-				) : (
-					<SeasonsTable view={view} />
-				)}
+				{table.body}
 			</Panel>
-		</Page>
+		</AnalyticsLayout>
 	);
 };
 

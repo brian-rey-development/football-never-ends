@@ -2,11 +2,17 @@ import { copy } from "../../copy.ts";
 import { navigateLeague } from "../../util/links.ts";
 import { getCol } from "../../util/getCols.ts";
 import type { View } from "@fne/contract";
-import { Segmented, Select, Text } from "@fne/ui";
+import { Select, Text, type Column } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
-import { SEASON_TYPES } from "../PlayerStats/model.ts";
+import { GamesFilter } from "../../components/leagueTable/filters.tsx";
 
 type SeasonType = View<"leadersYears">["playoffs"];
+
+const SEASON_KINDS: readonly SeasonType[] = [
+	"regularSeason",
+	"playoffs",
+	"combined",
+];
 
 type StatView = {
 	stat: string;
@@ -78,12 +84,6 @@ export const StatControls = ({
 		navigateLeague([route, stat, view.statType, playoffs]);
 	return (
 		<>
-			<Segmented
-				label={copy.terms.games.label}
-				items={SEASON_TYPES}
-				value={view.playoffs}
-				onChange={(playoffs) => goTo(view.stat, playoffs)}
-			/>
 			<Select
 				aria-label={copy.leadersYears.statControl}
 				value={view.stat}
@@ -95,6 +95,27 @@ export const StatControls = ({
 					</option>
 				))}
 			</Select>
+			<GamesFilter
+				value={view.playoffs}
+				kinds={SEASON_KINDS}
+				onChange={(playoffs) => goTo(view.stat, playoffs)}
+			/>
 		</>
 	);
 };
+
+// The season a row is about, linked to that year's history when the league has awards for it
+export const seasonColumn = <
+	T extends { season: number; linkSeason: boolean },
+>(): Column<T> => ({
+	key: "season",
+	label: copy.terms.season.label,
+	align: "left",
+	sortValue: (row) => row.season,
+	cell: (row) =>
+		row.linkSeason ? (
+			<a href={helpers.leagueUrl(["history", row.season])}>{row.season}</a>
+		) : (
+			row.season
+		),
+});

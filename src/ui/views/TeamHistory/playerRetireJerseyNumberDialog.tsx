@@ -2,7 +2,7 @@ import { useState } from "react";
 import { confirmable, createConfirmation } from "react-confirm";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
-import { Button, Cluster, Dialog, Select } from "@fne/ui";
+import { Button, Cluster, Dialog, Pairs, Select, Stack, Text } from "@fne/ui";
 
 export type RetireJerseyNumberPlayer = {
 	pid: number;
@@ -34,6 +34,9 @@ const Confirm = confirmable<
 	const cancel = () => proceed(undefined);
 	const ok = () => proceed(number);
 
+	const years = (number: string) =>
+		helpers.yearRanges(p.retirableJerseyNumbers[number] ?? []).join(", ");
+
 	return (
 		<Dialog
 			open={show}
@@ -42,36 +45,44 @@ const Confirm = confirmable<
 			title={fill(copy.teamHistory.retiredJerseys.dialog.title, {
 				name: `${p.firstName} ${p.lastName}`,
 			})}
-		>
-			<form
-				onSubmit={(event) => {
-					event.preventDefault();
-					ok();
-				}}
-			>
+			footer={
 				<Cluster>
+					<Button variant="primary" onClick={ok}>
+						{copy.teamHistory.retiredJerseys.dialog.submit}
+					</Button>
+					<Button onClick={cancel}>
+						{copy.teamHistory.retiredJerseys.cancel}
+					</Button>
+				</Cluster>
+			}
+		>
+			<Stack>
+				{numbers.length > 1 ? (
 					<Select
 						aria-label={copy.teamHistory.retiredJerseys.dialog.numberLabel}
-						onChange={(event) => {
-							setNumber(event.target.value);
-						}}
+						onChange={(event) => setNumber(event.target.value)}
 						value={number}
 					>
-						{numbers.map((number) => (
-							<option key={number} value={number}>
-								#{number} (
-								{helpers
-									.yearRanges(p.retirableJerseyNumbers[number] ?? [])
-									.join(", ")}
-								)
+						{numbers.map((n) => (
+							<option key={n} value={n}>
+								#{n} ({years(n)})
 							</option>
 						))}
 					</Select>
-					<Button variant="primary" type="submit">
-						{copy.teamHistory.retiredJerseys.dialog.submit}
-					</Button>
-				</Cluster>
-			</form>
+				) : (
+					<Pairs
+						rows={[
+							{
+								label: copy.teamHistory.retiredJerseys.dialog.numberLabel,
+								value: `#${number} (${years(number ?? "")})`,
+							},
+						]}
+					/>
+				)}
+				<Text tone="sub" as="p">
+					{copy.teamHistory.retiredJerseys.permanent}
+				</Text>
+			</Stack>
 		</Dialog>
 	);
 });

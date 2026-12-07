@@ -2,16 +2,17 @@ import { copy, fill } from "../../copy.ts";
 import { navigateLeague } from "../../util/links.ts";
 import { getCols } from "../../util/getCols.ts";
 import {
-	Table,
-	EntityHeader,
-	Page,
+	AnalyticsLayout,
+	FilterBar,
 	Panel,
 	Segmented,
 	Tabs,
-	usePages,
+	useViewState,
 	type Column,
 } from "@fne/ui";
 import { TeamSelect } from "../../components/TeamSelect.tsx";
+import { GamesFilter } from "../../components/leagueTable/filters.tsx";
+import { useLeagueTable } from "../../components/leagueTable/useLeagueTable.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import {
@@ -24,23 +25,16 @@ import {
 	tableKey,
 } from "../TeamStats/model.ts";
 import { statValue, type LeagueStatsView, type SeasonRow } from "./model.ts";
-import { StatTrend } from "./StatTrend.tsx";
+import { StatPicker, StatTrend, optionFor, statOptions } from "./StatTrend.tsx";
 import { EMPTY } from "../../components/domain/empty.ts";
 
-const PAGE_SIZE = 50;
-
 type Route = Pick<LeagueStatsView, "team" | "teamOpponent" | "playoffs">;
-
-const SEASON_TYPES = [
-	{ id: "regularSeason" as const, label: copy.terms.regularSeason.label },
-	{ id: "playoffs" as const, label: copy.terms.playoffs.label },
-];
 
 const ALL_TEAMS = [
 	{ value: "all" as const, label: copy.leagueStats.wholeLeague },
 ];
 
-const goTo = ({ team, teamOpponent, playoffs }: Route, slug: string) =>
+const goTo = ({ teamOpponent, playoffs }: Route, slug: string) =>
 	navigateLeague(["league_stats", slug, teamOpponent, playoffs]);
 
 // Whole-league rows are averages per team, so wins and losses can be fractions
@@ -78,6 +72,7 @@ const statColumns = (view: LeagueStatsView): Column<SeasonRow>[] =>
 			key: stat,
 			label: col.title,
 			tip: col.desc,
+			sortValue: (s) => statValue(s, stat),
 			cell: (s) => {
 				const value = statValue(s, stat);
 				return value === undefined ? "" : helpers.roundStat(value, stat);
@@ -90,6 +85,7 @@ const columns = (view: LeagueStatsView): Column<SeasonRow>[] => [
 		key: "season",
 		label: copy.terms.season.label,
 		align: "left",
+		sortValue: (s) => s.season,
 		cell: (s) => <a href={seasonHref(view, s.season)}>{s.season}</a>,
 	},
 	...(view.team === "all"
@@ -97,6 +93,7 @@ const columns = (view: LeagueStatsView): Column<SeasonRow>[] => [
 				{
 					key: "teams",
 					label: copy.terms.teams.label,
+					sortValue: (s: SeasonRow) => s.numTeams,
 					cell: (s: SeasonRow) => s.numTeams,
 				},
 			]
@@ -105,12 +102,14 @@ const columns = (view: LeagueStatsView): Column<SeasonRow>[] => [
 		key: "record",
 		label: copy.terms.record.label,
 		tip: view.team === "all" ? copy.leagueStats.recordTip : undefined,
+		sortValue: (s) => statValue(s, "won"),
 		cell: (s) => recordText(view, s),
 	},
 	{
 		key: "age",
 		label: copy.terms.age.label,
 		tip: copy.leagueStats.ageTip,
+		sortValue: (s) => statValue(s, "avgAge"),
 		cell: (s) => statValue(s, "avgAge")?.toFixed(1) ?? "",
 	},
 	...statColumns(view),
@@ -139,17 +138,27 @@ const scopeText = (
 		: copy.leagueStats.scope.everySeason;
 };
 
-// One stat family across the league's history, for the average team or one franchise
+// One stat family across the league's history, for the average team or one franchise, with the chart on the stat picked and the table of every stat under it
 const LeagueStats = (view: LeagueStatsView) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
+	const [picked, setPicked] = useViewState<string | undefined>(
+		"stat",
+		undefined,
+	);
+	const options = statOptions(view);
+	const option = optionFor(options, picked);
 	const category = categoryOf(view.teamOpponent);
 	const side = sideOf(view.teamOpponent);
-	const seasons = view.seasons.toSorted((a, b) => b.season - a.season);
-	const { shown, pager } = usePages(
-		seasons,
-		PAGE_SIZE,
-		`${view.team}-${view.teamOpponent}-${view.playoffs}`,
-	);
+	const table = useLeagueTable({
+		name: `league-stats-${view.teamOpponent}`,
+		columns: columns(view),
+		rows: view.seasons,
+		rowKey: (s) => s.season,
+		initialSort: { key: "season", dir: "desc" },
+		resetKey: `${view.team}-${view.playoffs}`,
+		configurable: true,
+		empty: EMPTY.gamesYet,
+	});
 	const route = (next: Partial<Route>) => {
 		const merged = { ...view, ...next };
 		goTo(
@@ -158,59 +167,66 @@ const LeagueStats = (view: LeagueStatsView) => {
 		);
 	};
 	return (
-		<Page>
-			<EntityHeader
-				context={scopeText(view, teamInfoCache)}
-				title={copy.leagueStats.title}
-				actions={
+		<AnalyticsLayout
+			header={{
+				title: copy.leagueStats.title,
+				context: scopeText(view, teamInfoCache),
+				actions: (
 					<TeamSelect
 						value={view.team}
 						extra={ALL_TEAMS}
 						onChange={(team) => route({ team })}
 					/>
-				}
-				tabs={
+				),
+				tabs: (
 					<Tabs
 						items={[...CATEGORIES]}
 						value={category}
 						onChange={(id) => route({ teamOpponent: tableKey(id, side) })}
 						label={copy.terms.statCategory.label}
 					/>
-				}
-			/>
-			<StatTrend view={view} seriesLabel={seriesLabel(view, teamInfoCache)} />
+				),
+			}}
+			controls={
+				<FilterBar>
+					{option ? (
+						<StatPicker
+							options={options}
+							value={option.stat}
+							onChange={setPicked}
+						/>
+					) : null}
+					<Segmented
+						label={copy.league.shared.side}
+						items={SIDES}
+						value={side}
+						onChange={(next) =>
+							route({ teamOpponent: tableKey(category, next) })
+						}
+					/>
+					<GamesFilter
+						value={view.playoffs}
+						onChange={(playoffs) => route({ playoffs })}
+					/>
+					{table.control}
+				</FilterBar>
+			}
+			chart={
+				<StatTrend
+					view={view}
+					option={option}
+					seriesLabel={seriesLabel(view, teamInfoCache)}
+				/>
+			}
+		>
 			<Panel
 				title={categoryLabel(view.teamOpponent)}
-				actions={
-					<>
-						<Segmented
-							label={copy.league.shared.side}
-							items={SIDES}
-							value={side}
-							onChange={(next) =>
-								route({ teamOpponent: tableKey(category, next) })
-							}
-						/>
-						<Segmented
-							label={copy.terms.games.label}
-							items={SEASON_TYPES}
-							value={view.playoffs}
-							onChange={(playoffs) => route({ playoffs })}
-						/>
-					</>
-				}
+				sub={fill(copy.leagueStats.count, { count: view.seasons.length })}
 				flush
 			>
-				<Table
-					columns={columns(view)}
-					rows={shown}
-					rowKey={(s) => s.season}
-					dense
-					empty={EMPTY.gamesYet}
-				/>
-				{pager}
+				{table.body}
 			</Panel>
-		</Page>
+		</AnalyticsLayout>
 	);
 };
 

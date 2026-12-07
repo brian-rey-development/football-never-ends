@@ -38,6 +38,43 @@ const processInputs = (params: RouteParams<"history">) => {
 	};
 };
 
+// The finals decide the runner-up and the score of the last game. Seasons with the series data missing fall back to the team that won one round fewer than the champion
+const finalsOf = async <
+	Team extends { seasonAttrs: { playoffRoundsWon: number } },
+>(
+	season: number,
+	teams: Team[],
+	teamsByTid: Record<number, Team | undefined>,
+) => {
+	const playoffSeries = await idb.merged.playoffSeries.get(season);
+	const final = playoffSeries?.series.at(-1)?.[0];
+	if (!final?.away) {
+		const rounds = g.get("numGamesPlayoffSeries", season).length;
+		return {
+			runnerUp: teams.find(
+				(t) => t.seasonAttrs.playoffRoundsWon === rounds - 1,
+			),
+			score: undefined,
+		};
+	}
+	const [champ, runnerUp] =
+		final.home.won > final.away.won
+			? [final.home, final.away]
+			: [final.away, final.home];
+	const gid = final.gids?.at(-1);
+	const [game] =
+		gid === undefined ? [] : await idb.merged.games.getAll({ gids: [gid] });
+	return {
+		runnerUp: teamsByTid[runnerUp.tid],
+		score: game
+			? {
+					champ: game.won.tid === champ.tid ? game.won.pts : game.lost.pts,
+					runnerUp: game.won.tid === champ.tid ? game.lost.pts : game.won.pts,
+				}
+			: undefined,
+	};
+};
+
 const viewedSeasonSummary = async () => {
 	local.unviewedSeasonSummary = false;
 	await updatePlayMenu();
@@ -278,9 +315,15 @@ export default defineView({
 					g.get("numGamesPlayoffSeries", season).length,
 			);
 
+			const finals = champ
+				? await finalsOf(season, teams, teamsByTid)
+				: undefined;
+
 			return {
 				awards: awardsAugmented,
 				champ,
+				finalsScore: finals?.score,
+				runnerUp: finals?.runnerUp,
 				confs: g.get("confs", season),
 				invalidSeason: false as const,
 				retiredPlayers,

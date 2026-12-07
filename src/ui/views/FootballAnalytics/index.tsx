@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
+import { signed } from "@fne/kernel";
 import {
 	ANALYTICS_TABS,
 	BOX_SCORE_TABS,
@@ -6,53 +7,70 @@ import {
 	type FootballAnalytics as Data,
 } from "@fne/football";
 import type { View } from "@fne/contract";
-import { EmptyState, Grid, Page, Panel, Tabs } from "@fne/ui";
-import { teamAccentVars } from "@fne/ui";
+import {
+	AnalyticsLayout,
+	EmptyState,
+	Panel,
+	Tabs,
+	TeamMark,
+	teamAccentVars,
+	type LayoutHeader,
+} from "@fne/ui";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import { TeamSelect } from "../../components/TeamSelect.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import { realtimeUpdate } from "../../util/realtimeUpdate.ts";
 import { teamUrl } from "./format.ts";
-import { AnalyticsHeader } from "./Header.tsx";
+import type { Frame } from "./parts.ts";
 import { CompareTab } from "./CompareTab.tsx";
 import { GamesTab } from "./GamesTab.tsx";
 import { LeagueTab } from "./LeagueTab.tsx";
 import { PlayersTab } from "./PlayersTab.tsx";
 import { TeamTab } from "./TeamTab.tsx";
-import { copy } from "../../copy.ts";
+import { copy, fill } from "../../copy.ts";
+
+const TEXT = copy.footballAnalytics;
 
 const TAB_LABEL: Record<AnalyticsTab, string> = {
 	team: copy.terms.team.label,
-	league: copy.footballAnalytics.tabs.league,
+	league: TEXT.tabs.league,
 	players: copy.terms.players.label,
-	compare: copy.footballAnalytics.tabs.compare,
+	compare: TEXT.tabs.compare,
 	games: copy.terms.games.label,
 };
 
-const TAB_BODY: Partial<Record<AnalyticsTab, (data: Data) => ReactNode>> = {
-	team: (data) =>
-		data.teamTab ? <TeamTab data={data} tab={data.teamTab} /> : null,
-	compare: (data) =>
-		data.compare ? <CompareTab data={data} compare={data.compare} /> : null,
-	games: (data) =>
-		data.games ? <GamesTab data={data} games={data.games} /> : null,
-	players: (data) =>
-		data.players ? <PlayersTab data={data} players={data.players} /> : null,
-	league: (data) =>
-		data.league ? <LeagueTab data={data} league={data.league} /> : null,
+type Body = (data: Data, frame: Frame) => ReactNode;
+
+const TAB_BODY: Record<AnalyticsTab, Body> = {
+	team: (data, frame) =>
+		data.teamTab ? (
+			<TeamTab data={data} tab={data.teamTab} frame={frame} />
+		) : null,
+	league: (data, frame) =>
+		data.league ? (
+			<LeagueTab data={data} tab={data.league} frame={frame} />
+		) : null,
+	players: (data, frame) =>
+		data.players ? (
+			<PlayersTab data={data} tab={data.players} frame={frame} />
+		) : null,
+	compare: (data, frame) =>
+		data.compare ? (
+			<CompareTab data={data} tab={data.compare} frame={frame} />
+		) : null,
+	games: (data, frame) =>
+		data.games ? <GamesTab data={data} tab={data.games} frame={frame} /> : null,
 };
 
-const NotPlayed = () => (
-	<Panel span={12}>
-		<EmptyState>{copy.footballAnalytics.notPlayed}</EmptyState>
-	</Panel>
-);
-
-const bodyOf = (data: Data) => {
-	const body = TAB_BODY[data.tab];
-	return data.played && body ? body(data) : <NotPlayed />;
-};
+const notPlayed = (frame: Frame) =>
+	frame({
+		chart: (
+			<Panel>
+				<EmptyState>{TEXT.notPlayed}</EmptyState>
+			</Panel>
+		),
+	});
 
 const tabsOf = (data: Data) =>
 	(data.tracked ? ANALYTICS_TABS : BOX_SCORE_TABS).map((id) => ({
@@ -60,58 +78,81 @@ const tabsOf = (data: Data) =>
 		label: TAB_LABEL[id],
 	}));
 
-const FootballAnalytics = (props: View<"footballAnalytics">) => {
+const go = (url: string) => void realtimeUpdate([], url);
+
+const Selectors = ({ data }: { data: Data }) => (
+	<>
+		<TeamSelect
+			value={data.team.tid}
+			onChange={(_tid, slug) =>
+				go(helpers.leagueUrl(["analytics", data.tab, slug, data.season]))
+			}
+		/>
+		<SeasonSelect
+			value={data.season}
+			onChange={(season) => go(teamUrl(data.tab, data.team, season))}
+		/>
+	</>
+);
+
+const facts = ({ header }: Data) => [
+	{ label: copy.terms.record.label, value: header.record },
+	{ label: TEXT.games.control.oneScore, value: header.oneScore },
+	{
+		label: copy.terms.pointDifferential.label,
+		value: signed(header.pointDiff, 0),
+	},
+];
+
+const useHeader = (data: Data): LayoutHeader => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
-	const info = teamInfoCache[props.team.tid];
-	return (
-		<Page accent={teamAccentVars(props.team.colors ?? info?.colors ?? [])}>
-			<AnalyticsHeader
-				data={props}
-				mark={{
-					abbrev: props.team.abbrev,
+	const info = teamInfoCache[data.team.tid];
+	return {
+		title: TEXT.title,
+		context: fill(TEXT.context, {
+			team: `${data.team.region} ${data.team.name}`,
+			season: data.season,
+		}),
+		media: (
+			<TeamMark
+				team={{
+					abbrev: data.team.abbrev,
 					imgURL: info?.imgURL,
 					imgURLSmall: info?.imgURLSmall,
-					color: props.team.colors?.[0],
+					color: data.team.colors?.[0],
 				}}
-				actions={
-					<>
-						<TeamSelect
-							value={props.team.tid}
-							onChange={(tid, slug) =>
-								void realtimeUpdate(
-									[],
-									helpers.leagueUrl([
-										"analytics",
-										props.tab,
-										slug,
-										props.season,
-									]),
-								)
-							}
-						/>
-						<SeasonSelect
-							value={props.season}
-							onChange={(season) =>
-								void realtimeUpdate([], teamUrl(props.tab, props.team, season))
-							}
-						/>
-					</>
-				}
-				tabs={
-					props.played ? (
-						<Tabs
-							label={copy.footballAnalytics.viewsLabel}
-							items={tabsOf(props)}
-							value={props.tab}
-							onChange={(tab) =>
-								realtimeUpdate([], teamUrl(tab, props.team, props.season))
-							}
-						/>
-					) : null
-				}
+				size="lg"
 			/>
-			<Grid>{bodyOf(props)}</Grid>
-		</Page>
+		),
+		facts: facts(data),
+		accent: teamAccentVars(data.team.colors ?? info?.colors ?? []),
+		actions: <Selectors data={data} />,
+		tabs: data.played ? (
+			<Tabs
+				label={TEXT.viewsLabel}
+				items={tabsOf(data)}
+				value={data.tab}
+				onChange={(tab) => go(teamUrl(tab, data.team, data.season))}
+			/>
+		) : null,
+	};
+};
+
+// Every tab reads the same way: the team and season first, the controls that pick the measure, one chart across the page, then the table of the same numbers
+const FootballAnalytics = (data: View<"footballAnalytics">) => {
+	const header = useHeader(data);
+	const frame: Frame = ({ controls, chart, body }) => (
+		<AnalyticsLayout header={header} controls={controls} chart={chart}>
+			{body}
+		</AnalyticsLayout>
+	);
+	return (
+		<Fragment
+			key={[data.tab, data.team.tid, data.season, data.detail].join("/")}
+		>
+			{(data.played ? TAB_BODY[data.tab](data, frame) : null) ??
+				notPlayed(frame)}
+		</Fragment>
 	);
 };
 

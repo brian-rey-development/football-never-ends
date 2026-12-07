@@ -11,7 +11,6 @@ import {
 const leader = (retiredYear: number, hof = false) => ({
 	abbrev: "ATL",
 	pos: "QB",
-	season: undefined,
 	hof,
 	retiredYear,
 });
@@ -36,8 +35,8 @@ describe("Football leaders model", () => {
 		assert.isFalse(statusMarks(young, true).active);
 		const mixed = [leader(Infinity), leader(2020, true)];
 		const marks = statusMarks(mixed, true);
-		assert.equal(leaderNote(mixed[0]!, marks), "ATL · QB · Active");
-		assert.equal(leaderNote(mixed[1]!, marks), "ATL · QB · Hall of Fame");
-		assert.equal(leaderNote(mixed[1]!, statusMarks(mixed, false)), "ATL · QB");
+		assert.equal(leaderNote(mixed[0]!, marks), "ATL, QB, Active");
+		assert.equal(leaderNote(mixed[1]!, marks), "ATL, QB, Hall of Fame");
+		assert.equal(leaderNote(mixed[1]!, statusMarks(mixed, false)), "ATL, QB");
 	});
 });

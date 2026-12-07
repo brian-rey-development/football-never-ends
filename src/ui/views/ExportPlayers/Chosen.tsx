@@ -1,27 +1,19 @@
-import {
-	Button,
-	Cluster,
-	Panel,
-	Table,
-	Text,
-	useColumnSort,
-	usePages,
-} from "@fne/ui";
+import { Button, Cluster, Text, WorkspacePane } from "@fne/ui";
+import { useLeagueTable } from "../../components/leagueTable/useLeagueTable.tsx";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
-import { listColumns, rowButton } from "./columns.tsx";
-import { listed } from "./model.ts";
+import { listColumns, rowAction } from "./columns.tsx";
+import { listed, nameOf } from "./model.ts";
 import type { ExportPlayersState } from "./useExportPlayersState.ts";
 
-const PAGE_SIZE = 50;
-
-const Actions = ({ state }: { state: ExportPlayersState }) => {
+const Toolbar = ({ state }: { state: ExportPlayersState }) => {
 	const count = state.selected.length;
 	const ticked = state.tickedChosen.size;
 	return (
 		<Cluster>
 			<Button
+				variant="quiet"
 				busy={state.exporting}
 				disabled={ticked === 0}
 				reason={copy.exportPlayers.unavailable.noneSelected}
@@ -32,6 +24,7 @@ const Actions = ({ state }: { state: ExportPlayersState }) => {
 				})}
 			</Button>
 			<Button
+				variant="quiet"
 				title={copy.exportPlayers.clearTip}
 				busy={state.exporting}
 				disabled={count === 0}
@@ -40,23 +33,29 @@ const Actions = ({ state }: { state: ExportPlayersState }) => {
 			>
 				{copy.exportPlayers.clear}
 			</Button>
-			<Button
-				variant="primary"
-				busy={state.exporting}
-				disabled={count === 0}
-				reason={copy.exportPlayers.unavailable.noneChosen}
-				onClick={() => void state.runExport()}
-			>
-				{state.exporting
-					? copy.exportPlayers.exporting
-					: fill(
-							count === 1
-								? copy.exportPlayers.exportCount
-								: copy.exportPlayers.exportCountPlural,
-							{ count },
-						)}
-			</Button>
 		</Cluster>
+	);
+};
+
+const ExportButton = ({ state }: { state: ExportPlayersState }) => {
+	const count = state.selected.length;
+	return (
+		<Button
+			variant="primary"
+			busy={state.exporting}
+			disabled={count === 0}
+			reason={copy.exportPlayers.unavailable.noneChosen}
+			onClick={() => void state.runExport()}
+		>
+			{state.exporting
+				? copy.exportPlayers.exporting
+				: fill(
+						count === 1
+							? copy.exportPlayers.exportCount
+							: copy.exportPlayers.exportCountPlural,
+						{ count },
+					)}
+		</Button>
 	);
 };
 
@@ -68,46 +67,51 @@ export const Chosen = ({
 	state: ExportPlayersState;
 }) => {
 	const { challengeNoRatings } = useLocal(["challengeNoRatings"]);
-	const columns = listColumns({
-		season,
-		challengeNoRatings,
-		numbered: true,
-		ticked: state.tickedChosen,
-		tick: state.tickChosen,
-		locked: () => state.exporting,
-		action: rowButton({
+	const players = state.selected.map(({ p }) => p);
+	const table = useLeagueTable({
+		name: "export-players-chosen",
+		columns: listColumns({ season, challengeNoRatings, numbered: true }),
+		rows: listed(players),
+		rowKey: ({ p }) => p.pid,
+		initialSort: { key: "n", dir: "asc" },
+		empty: copy.exportPlayers.none,
+		check: {
+			isChecked: ({ p }) => state.tickedChosen.has(p.pid),
+			onCheck: ({ p }, on) => state.tickChosen(p.pid, on),
+			allChecked:
+				players.length > 0 &&
+				players.every((p) => state.tickedChosen.has(p.pid)),
+			onCheckAll: state.tickAllChosen,
+			name: ({ p }) => nameOf(p),
+		},
+		rowActions: rowAction({
 			label: copy.exportPlayers.remove,
 			tip: copy.exportPlayers.removeTip,
 			busy: state.exporting,
 			onClick: (p) => state.remove(new Set([p.pid])),
 		}),
 	});
-	const { sort, rows } = useColumnSort(
-		listed(state.selected.map(({ p }) => p)),
-		columns,
-		{ key: "n", dir: "asc" },
-	);
-	const { shown, pager } = usePages(rows, PAGE_SIZE);
 	return (
-		<Panel
-			span={6}
+		<WorkspacePane
 			title={copy.exportPlayers.panels.chosen}
-			flush
-			actions={<Actions state={state} />}
+			sub={fill(copy.exportPlayers.chosenSub, {
+				count: helpers.numberWithCommas(players.length),
+			})}
+			actions={<ExportButton state={state} />}
+			toolbar={<Toolbar state={state} />}
+			footer={
+				<>
+					<Text tone="sub">{copy.exportPlayers.consequence}</Text>
+					{table.pager}
+				</>
+			}
 		>
-			<Table
-				columns={columns}
-				rows={shown}
-				rowKey={({ p }) => p.pid}
-				sort={sort}
-				empty={copy.exportPlayers.none}
-			/>
-			{pager}
+			{table.table}
 			{state.error ? (
 				<Text tone="worse" as="p">
 					{fill(copy.exportPlayers.error, { message: state.error })}
 				</Text>
 			) : null}
-		</Panel>
+		</WorkspacePane>
 	);
 };

@@ -48,6 +48,9 @@ export const Overview = ({
 			<Panel title={copy.gameLog.teamStats} flush>
 				<SavedComparison game={game} />
 			</Panel>
+			<Panel title={copy.liveGame.scoring.title} flush>
+				<SavedScoring game={game} />
+			</Panel>
 			<Panel title={PANELS.gameLeaders}>
 				<GameLeaders teams={game.teams} pictures={pictures} />
 			</Panel>

@@ -1,6 +1,6 @@
 import { assert, describe, test } from "vitest";
 import { sortRows } from "@fne/ui";
-import { rangeMid, summaryItems, type Injured } from "./model.ts";
+import { rangeMid, summaryFacts, type Injured } from "./model.ts";
 
 const injured = (over: Partial<Injured> & { tid: number; games: number }) =>
 	({
@@ -21,17 +21,15 @@ describe("injuries model", () => {
 		injured({ tid: 1, games: 2 }),
 	];
 
-	test("right now counts who is out, the user's games still to miss and the longest absence", () => {
-		const [out, own, longest] = summaryItems(list, "current", 1);
-		assert.strictEqual(out!.value, 3);
-		assert.strictEqual(out!.note, "1 playing through");
-		assert.strictEqual(own!.value, "2 out");
-		assert.strictEqual(own!.note, "5 games still to miss");
-		assert.strictEqual(longest!.value, "9 games");
+	test("right now names the user's players out with the games still to miss, the longest absence and who plays through it", () => {
+		const [own, longest, through] = summaryFacts(list, "current", 1);
+		assert.strictEqual(own!.value, "2 out, 5 games still to miss");
+		assert.strictEqual(longest!.value, "9 games, Sam Player9, Sprained Ankle");
+		assert.strictEqual(through!.value, 1);
 	});
 
 	test("a past season totals the games lost", () => {
-		const [, own, lost] = summaryItems(list, 2025, 3);
+		const [own, lost] = summaryFacts(list, 2025, 3);
 		assert.strictEqual(own!.value, "Healthy");
 		assert.strictEqual(lost!.value, 14);
 	});

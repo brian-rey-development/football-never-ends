@@ -6,6 +6,7 @@ import {
 	FormField,
 	Select,
 	Stack,
+	Text,
 	TextField,
 } from "@fne/ui";
 import { copy } from "../../copy.ts";
@@ -142,6 +143,9 @@ export const RetiredNumberDialog = ({
 						{form.linkToPlayer ? (
 							<PlayerFields form={form} set={set} players={players} />
 						) : null}
+						<Text tone="sub" as="p">
+							{copy.teamHistory.retiredJerseys.permanent}
+						</Text>
 					</Stack>
 				</form>
 			) : null}

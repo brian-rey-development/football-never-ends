@@ -3,19 +3,13 @@ import playerRetireJerseyNumberDialog, {
 	type RetireJerseyNumberPlayer,
 } from "./playerRetireJerseyNumberDialog.tsx";
 
-// The only number is retired straight away; with several, the user picks one
+// The dialog names the player and the number and states that the honor is permanent, so a number is never retired by a stray click
 export const retireJersey = async (
 	p: RetireJerseyNumberPlayer,
 	tid: number,
 	season: number,
 ) => {
-	let number: string | undefined;
-	const numbers = Object.keys(p.retirableJerseyNumbers);
-	if (numbers.length === 1) {
-		number = numbers[0];
-	} else if (numbers.length > 1) {
-		number = await playerRetireJerseyNumberDialog(p);
-	}
+	const number = await playerRetireJerseyNumberDialog(p);
 	if (!number) {
 		return;
 	}

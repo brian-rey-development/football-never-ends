@@ -1,9 +1,14 @@
 import { copy, fill } from "../../copy.ts";
 import { navigateLeague } from "../../util/links.ts";
 import type { View } from "@fne/contract";
-import { EntityHeader, Page, Panel, Tabs, domainOf } from "@fne/ui";
+import { AnalyticsLayout, Tabs } from "@fne/ui";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
-import { DistTable, statLabel, type DistRow } from "./shared.tsx";
+import {
+	useDistributions,
+	type DistRow,
+} from "../../components/distributions/useDistributions.tsx";
+import { statLabel } from "../../components/distributions/labels.ts";
+import { helpers } from "../../util/helpers.ts";
 
 type StatDistsView = View<"playerStatDists">;
 
@@ -28,46 +33,51 @@ const rowsOf = (view: StatDistsView): DistRow[] =>
 		key: stat,
 		...statLabel(stat),
 		values,
-		domain: domainOf(values),
-		stat,
+		format: (value) => helpers.roundStat(value, stat),
 	}));
 
-// How one stat family is spread across the players who recorded it this season
-const PlayerStatDists = (view: StatDistsView) => {
+const Screen = (view: StatDistsView) => {
+	const panels = useDistributions({
+		name: `player-stat-dists-${view.statType}`,
+		rows: rowsOf(view),
+		unit: copy.terms.players.label,
+		tableTitle:
+			CATEGORIES.find((c) => c.id === view.statType)?.label ??
+			copy.terms.stats.label,
+	});
 	return (
-		<Page>
-			<EntityHeader
-				context={fill(copy.players.shared.seasonContext, {
+		<AnalyticsLayout
+			header={{
+				title: copy.playerStatDists.title,
+				context: fill(copy.players.shared.seasonContext, {
 					season: view.season,
-				})}
-				title={copy.playerStatDists.title}
-				details={[copy.playerStatDists.details]}
-				actions={
+				}),
+				meta: copy.playerStatDists.details,
+				actions: (
 					<SeasonSelect
 						value={view.season}
 						onChange={(season) => goTo(season, view.statType)}
 					/>
-				}
-				tabs={
+				),
+				tabs: (
 					<Tabs
 						label={copy.terms.statCategory.label}
 						items={CATEGORIES}
 						value={view.statType}
 						onChange={(id) => goTo(view.season, id)}
 					/>
-				}
-			/>
-			<Panel
-				title={
-					CATEGORIES.find((c) => c.id === view.statType)?.label ??
-					copy.terms.stats.label
-				}
-				flush
-			>
-				<DistTable rows={rowsOf(view)} />
-			</Panel>
-		</Page>
+				),
+			}}
+			chart={panels.chart}
+		>
+			{panels.table}
+		</AnalyticsLayout>
 	);
 };
+
+// How one stat family is spread across the players who recorded it this season, so a stat line can be read against the league
+const PlayerStatDists = (view: StatDistsView) => (
+	<Screen key={view.statType} {...view} />
+);
 
 export default PlayerStatDists;

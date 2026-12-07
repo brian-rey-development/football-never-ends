@@ -1,53 +1,90 @@
 import type { View } from "@fne/contract";
-import {
-	Page,
-	PageHeader,
-	Panel,
-	Table,
-	useColumnSort,
-	usePages,
-} from "@fne/ui";
+import { ExplorerLayout, Panel } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
+import { useNameSearch } from "../../components/leagueTable/filters.tsx";
+import { useLeagueTable } from "../../components/leagueTable/useLeagueTable.tsx";
+import { fullName } from "../../util/links.ts";
 import type { ResultRow } from "./columns.tsx";
-import { SearchForm } from "./SearchForm.tsx";
+import { SearchControls } from "./SearchControls.tsx";
 import {
 	usePlayerFetch,
 	useSearchInputs,
+	type SearchInputs,
 	type SearchRun,
 } from "./useAdvancedPlayerSearch.ts";
 import { useResultTable } from "./useResultTable.ts";
 
-const PAGE_SIZE = 50;
+type Props = {
+	inputs: SearchInputs;
+	rendered: SearchRun;
+	fetchingPlayers: boolean;
+	updatePlayers: () => Promise<void>;
+};
 
-const ResultsTable = ({ rendered }: { rendered: SearchRun }) => {
+const contextOf = ({ seasonStart, seasonEnd }: SearchRun) =>
+	seasonStart === seasonEnd
+		? fill(copy.players.shared.seasonContext, { season: seasonEnd })
+		: fill(copy.advancedPlayerSearch.seasons, {
+				from: seasonStart,
+				to: seasonEnd,
+			});
+
+// Keyed by the run, so each search starts its table with its own columns, sort and page
+const Results = ({
+	inputs,
+	rendered,
+	fetchingPlayers,
+	updatePlayers,
+}: Props) => {
 	const { columns, rows, initialSort } = useResultTable(rendered);
-	const sorted = useColumnSort(rows ?? [], columns, {
-		key: initialSort,
-		dir: "desc",
+	const search = useNameSearch(
+		rows ?? [],
+		({ player }) => fullName(player),
+		copy.leagueTable.findPlayer,
+	);
+	const table = useLeagueTable<ResultRow>({
+		name: "advanced-player-search",
+		columns,
+		rows: search.rows,
+		rowKey: (row) => row.index,
+		initialSort: { key: initialSort, dir: "desc" },
+		resetKey: search.query,
+		rank: true,
+		configurable: true,
+		empty: copy.advancedPlayerSearch.noPlayers,
 	});
-	const { shown, pager } = usePages(sorted.rows, PAGE_SIZE);
-	if (!rows) {
-		return null;
-	}
 	return (
-		<Panel
-			title={copy.terms.players.label}
-			meta={fill(copy.advancedPlayerSearch.count, { count: rows.length })}
-			flush
+		<ExplorerLayout
+			header={{
+				title: copy.advancedPlayerSearch.title,
+				context: contextOf(rendered),
+			}}
+			filters={
+				<SearchControls
+					inputs={inputs}
+					fetchingPlayers={fetchingPlayers}
+					updatePlayers={updatePlayers}
+					search={search.search}
+					columns={table.control}
+				/>
+			}
 		>
-			<Table
-				columns={columns}
-				rows={shown}
-				rowKey={(row: ResultRow) => row.index}
-				sort={sorted.sort}
-				empty={copy.advancedPlayerSearch.noPlayers}
-				dense
-			/>
-			{pager}
-		</Panel>
+			{rows ? (
+				<Panel
+					title={copy.terms.players.label}
+					sub={fill(copy.leagueTable.playerCount, {
+						count: search.rows.length,
+					})}
+					flush
+				>
+					{table.body}
+				</Panel>
+			) : null}
+		</ExplorerLayout>
 	);
 };
 
+// Players that meet custom stat criteria across seasons. The criteria are edited in the strip and run on Search, which also writes them to the address so a search can be shared
 const AdvancedPlayerSearch = (props: View<"advancedPlayerSearch">) => {
 	const inputs = useSearchInputs(props);
 	const { fetchingPlayers, rendered, updatePlayers } = usePlayerFetch(
@@ -55,15 +92,13 @@ const AdvancedPlayerSearch = (props: View<"advancedPlayerSearch">) => {
 		props,
 	);
 	return (
-		<Page>
-			<PageHeader title={copy.advancedPlayerSearch.title} />
-			<SearchForm
-				inputs={inputs}
-				fetchingPlayers={fetchingPlayers}
-				updatePlayers={updatePlayers}
-			/>
-			<ResultsTable key={rendered.run} rendered={rendered} />
-		</Page>
+		<Results
+			key={rendered.run}
+			inputs={inputs}
+			rendered={rendered}
+			fetchingPlayers={fetchingPlayers}
+			updatePlayers={updatePlayers}
+		/>
 	);
 };
 

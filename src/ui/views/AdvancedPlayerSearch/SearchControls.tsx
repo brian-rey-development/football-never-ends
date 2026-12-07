@@ -1,17 +1,18 @@
 import {
 	Button,
-	Cluster,
-	Panel,
+	FilterBar,
 	SectionHeading,
 	Select,
 	Stack,
 	Text,
 } from "@fne/ui";
+import type { FormEvent, ReactNode } from "react";
 import { copy } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import { realtimeUpdate } from "../../util/realtimeUpdate.ts";
-import { PERIOD_CHOICES, PLAYOFF_CHOICES, findChoice } from "./choices.ts";
+import { PERIOD_CHOICES, findChoice } from "./choices.ts";
+import { GamesFilter } from "../../components/leagueTable/filters.tsx";
 import { filtersFromEditable } from "./filterEditing.ts";
 import { Filters } from "./Filters.tsx";
 import { ShowStatTypes } from "./ShowStatTypes.tsx";
@@ -84,25 +85,6 @@ const SingleSeasonSelect = ({ inputs }: { inputs: SearchInputs }) => (
 	</Select>
 );
 
-const PlayoffsSelect = ({ inputs }: { inputs: SearchInputs }) => (
-	<Select
-		aria-label={copy.terms.games.label}
-		value={inputs.playoffs}
-		onChange={(event) => {
-			const next = findChoice(PLAYOFF_CHOICES, event.target.value);
-			if (next) {
-				inputs.setPlayoffs(next);
-			}
-		}}
-	>
-		{PLAYOFF_CHOICES.map((x) => (
-			<option key={x.key} value={x.key}>
-				{x.label}
-			</option>
-		))}
-	</Select>
-);
-
 const updateUrl = (inputs: SearchInputs) => {
 	const actualFilters = filtersFromEditable(inputs.filters);
 	realtimeUpdate(
@@ -127,25 +109,45 @@ const updateUrl = (inputs: SearchInputs) => {
 	);
 };
 
-export const SearchForm = ({
+const FORM_ID = "advanced-player-search-filters";
+
+const runSearch =
+	(inputs: SearchInputs, updatePlayers: () => Promise<void>) =>
+	async (event: FormEvent) => {
+		event.preventDefault();
+		updateUrl(inputs);
+		await updatePlayers();
+	};
+
+// The season range, period, games and the filters that decide who is found, in the strip over the results. Search runs them, and the name search and Columns control sit on the same row
+export const SearchControls = ({
 	inputs,
 	fetchingPlayers,
 	updatePlayers,
-}: FormProps) => (
-	<Panel title={copy.advancedPlayerSearch.criteria}>
-		<form
-			onSubmit={async (event) => {
-				event.preventDefault();
-				updateUrl(inputs);
-				await updatePlayers();
-			}}
-		>
-			<Stack gap="lg">
-				<Cluster>
-					<SeasonRangeSelect inputs={inputs} />
-					<SingleSeasonSelect inputs={inputs} />
-					<PlayoffsSelect inputs={inputs} />
-				</Cluster>
+	search,
+	columns,
+}: FormProps & { search: ReactNode; columns: ReactNode }) => (
+	<Stack gap="md">
+		<FilterBar search={search}>
+			<SeasonRangeSelect inputs={inputs} />
+			<SingleSeasonSelect inputs={inputs} />
+			<GamesFilter value={inputs.playoffs} onChange={inputs.setPlayoffs} />
+			{columns}
+			<Button
+				type="submit"
+				form={FORM_ID}
+				variant="primary"
+				busy={fetchingPlayers}
+				disabled={inputs.filters.some((f) => f.errorMessage)}
+				reason={copy.advancedPlayerSearch.unavailable.filterErrors}
+			>
+				{fetchingPlayers
+					? copy.advancedPlayerSearch.loading
+					: copy.advancedPlayerSearch.search}
+			</Button>
+		</FilterBar>
+		<form id={FORM_ID} onSubmit={runSearch(inputs, updatePlayers)}>
+			<Stack gap="md">
 				<Stack>
 					<SectionHeading>{copy.advancedPlayerSearch.filters}</SectionHeading>
 					<Filters filters={inputs.filters} setFilters={inputs.setFilters} />
@@ -159,20 +161,7 @@ export const SearchForm = ({
 						setShowStatTypes={inputs.setShowStatTypes}
 					/>
 				</Stack>
-				<div>
-					<Button
-						type="submit"
-						variant="primary"
-						busy={fetchingPlayers}
-						disabled={inputs.filters.some((f) => f.errorMessage)}
-						reason={copy.advancedPlayerSearch.unavailable.filterErrors}
-					>
-						{fetchingPlayers
-							? copy.advancedPlayerSearch.loading
-							: copy.advancedPlayerSearch.search}
-					</Button>
-				</div>
 			</Stack>
 		</form>
-	</Panel>
+	</Stack>
 );

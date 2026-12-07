@@ -1,23 +1,12 @@
 import type { View } from "@fne/contract";
-import {
-	Button,
-	FilterBar,
-	Panel,
-	SearchField,
-	Select,
-	TextButton,
-	Table,
-	useColumnSort,
-	usePages,
-} from "@fne/ui";
+import { Button, FilterBar, SearchField, Select, WorkspacePane } from "@fne/ui";
+import { useLeagueTable } from "../../components/leagueTable/useLeagueTable.tsx";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
-import { listColumns, rowButton } from "./columns.tsx";
-import { ALL_POSITIONS, listed, positionsOf } from "./model.ts";
+import { listColumns, rowAction } from "./columns.tsx";
+import { ALL_POSITIONS, listed, nameOf, positionsOf } from "./model.ts";
 import type { ExportPlayersState } from "./useExportPlayersState.ts";
-
-const PAGE_SIZE = 50;
 
 type Props = { view: View<"exportPlayers">; state: ExportPlayersState };
 
@@ -48,26 +37,8 @@ const Filters = ({ view, state }: Props) => (
 				</option>
 			))}
 		</Select>
-		<TickAll state={state} />
 	</FilterBar>
 );
-
-const TickAll = ({ state }: { state: ExportPlayersState }) => {
-	const all =
-		state.availableCount > 0 && state.ticked.size >= state.availableCount;
-	return (
-		<TextButton
-			disabled={state.availableCount === 0}
-			onClick={() => state.tickAll(!all)}
-		>
-			{all
-				? copy.exportPlayers.clearSelection
-				: fill(copy.exportPlayers.selectAll, {
-						count: helpers.numberWithCommas(state.availableCount),
-					})}
-		</TextButton>
-	);
-};
 
 const AddTicked = ({ state }: { state: ExportPlayersState }) => {
 	const count = state.ticked.size;
@@ -87,48 +58,41 @@ const AddTicked = ({ state }: { state: ExportPlayersState }) => {
 
 export const Available = ({ view, state }: Props) => {
 	const { challengeNoRatings } = useLocal(["challengeNoRatings"]);
-	const columns = listColumns({
-		season: view.season,
-		challengeNoRatings,
-		ticked: state.ticked,
-		tick: state.tick,
-		locked: (p) => state.chosenPids.has(p.pid) || state.exporting,
-		action: rowButton({
+	const table = useLeagueTable({
+		name: "export-players-available",
+		columns: listColumns({ season: view.season, challengeNoRatings }),
+		rows: listed(state.available),
+		rowKey: ({ p }) => p.pid,
+		initialSort: { key: "player", dir: "asc" },
+		resetKey: JSON.stringify(state.filters),
+		empty: copy.exportPlayers.noMatches,
+		check: {
+			isChecked: ({ p }) => state.ticked.has(p.pid),
+			onCheck: ({ p }, on) => state.tick(p.pid, on),
+			allChecked:
+				state.available.length > 0 &&
+				state.available.every((p) => state.ticked.has(p.pid)),
+			onCheckAll: state.tickAll,
+			name: ({ p }) => nameOf(p),
+		},
+		rowActions: rowAction({
 			label: copy.exportPlayers.add,
 			tip: copy.exportPlayers.addTip,
 			busy: state.exporting,
-			blocked: (p) =>
-				state.chosenPids.has(p.pid)
-					? copy.exportPlayers.unavailable.alreadyChosen
-					: undefined,
 			onClick: (p) => state.add([p]),
 		}),
 	});
-	const { sort, rows } = useColumnSort(listed(state.matching), columns, {
-		key: "player",
-		dir: "asc",
-	});
-	const { shown, pager } = usePages(
-		rows,
-		PAGE_SIZE,
-		JSON.stringify(state.filters),
-	);
 	return (
-		<Panel
-			span={6}
+		<WorkspacePane
 			title={copy.exportPlayers.panels.available}
-			flush
+			sub={fill(copy.exportPlayers.availableSub, {
+				count: helpers.numberWithCommas(state.available.length),
+			})}
 			actions={<AddTicked state={state} />}
+			toolbar={<Filters view={view} state={state} />}
+			footer={table.pager}
 		>
-			<Filters view={view} state={state} />
-			<Table
-				columns={columns}
-				rows={shown}
-				rowKey={({ p }) => p.pid}
-				sort={sort}
-				empty={copy.exportPlayers.noMatches}
-			/>
-			{pager}
-		</Panel>
+			{table.table}
+		</WorkspacePane>
 	);
 };

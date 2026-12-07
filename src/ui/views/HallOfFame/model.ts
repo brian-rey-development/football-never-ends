@@ -1,6 +1,6 @@
 import { copy, fill } from "../../copy.ts";
 import type { View } from "@fne/contract";
-import type { StatItem } from "@fne/ui";
+import type { DetailPair } from "@fne/ui";
 
 export type HofView = View<"hallOfFame">;
 export type Inductee = HofView["players"][number];
@@ -40,31 +40,28 @@ export const tieTo = (p: Inductee, userTid: number) => {
 		: undefined;
 };
 
-export const summaryItems = (
+export const summaryPairs = (
 	players: Inductee[],
 	userTid: number,
-): StatItem[] => {
+): DetailPair[] => {
 	const ours = players.filter((p) => p.statsTids.includes(userTid));
 	const mvps = players.toSorted((a, b) => b.countMvp - a.countMvp)[0];
+	const topMvp = mvps && mvps.countMvp > 0 ? mvps : undefined;
 	return [
 		{ label: copy.hallOfFame.inductees, value: players.length },
+		{ label: copy.hallOfFame.playedForYou, value: ours.length },
 		{
-			label: copy.hallOfFame.playedForYou,
-			value: ours.length,
-			note: fill(copy.hallOfFame.summary.mostlyWithYou, {
-				count: players.filter((p) => p.legacyTid === userTid).length,
-			}),
+			label: copy.hallOfFame.summary.mostlyWithYou,
+			value: players.filter((p) => p.legacyTid === userTid).length,
 		},
 		{
 			label: copy.hallOfFame.summary.mostMvps,
-			value:
-				mvps && mvps.countMvp > 0
-					? `${mvps.firstName} ${mvps.lastName}`
-					: copy.league.shared.none,
-			note:
-				mvps && mvps.countMvp > 0
-					? fill(copy.hallOfFame.summary.mvpAwards, { count: mvps.countMvp })
-					: undefined,
+			value: topMvp
+				? fill(copy.hallOfFame.summary.mostMvpsValue, {
+						name: `${topMvp.firstName} ${topMvp.lastName}`,
+						count: topMvp.countMvp,
+					})
+				: copy.league.shared.none,
 		},
 	];
 };

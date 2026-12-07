@@ -28,7 +28,8 @@ const list = (tid: number, games: Game[]) =>
 
 describe("game log model", () => {
 	test("a row reads from the listed team's side", () => {
-		const row = logRow(game(5, 17, 21), list(1, []));
+		const row = logRow(game(5, 17, 21), list(1, []), 3);
+		assert.strictEqual(row.no, 3);
 		assert.strictEqual(row.opponent, "ATL");
 		assert.isTrue(row.away);
 		assert.strictEqual(row.result, "W");

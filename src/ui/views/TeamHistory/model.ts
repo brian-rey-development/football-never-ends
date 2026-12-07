@@ -2,7 +2,7 @@ import { copy, fill } from "../../copy.ts";
 import { countText } from "../../../common/countText.ts";
 import { PLAYER } from "../../../common/constants.ts";
 import type { View } from "@fne/contract";
-import type { StatItem } from "@fne/ui";
+import type { DetailPair, StatItem } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 
 export type TeamHistoryView = View<"teamHistory">;
@@ -74,6 +74,17 @@ export const summaryItems = (totals: Totals): StatItem[] => [
 		note: totals.worstRecord ? String(totals.worstRecord.season) : undefined,
 	},
 ];
+
+const FACTS_PER_ROW = 3;
+
+// The totals as labeled facts for the franchise band, in two rows so the long record line does not crowd the rest
+export const summaryPairs = (totals: Totals): DetailPair[][] => {
+	const pairs = summaryItems(totals).map(({ label, value, note }) => ({
+		label,
+		value: note ? `${value} (${note})` : value,
+	}));
+	return [pairs.slice(0, FACTS_PER_ROW), pairs.slice(FACTS_PER_ROW)];
+};
 
 export type Franchise = NonNullable<TeamHistoryView["franchise"]>;
 

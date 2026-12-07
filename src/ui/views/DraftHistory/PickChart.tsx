@@ -51,7 +51,6 @@ export const PickChart = ({
 	return (
 		<Panel
 			title={copy.draftHistory.chart.title}
-			span={12}
 			actions={
 				<Key>
 					{points.some((p) => p.subject) ? (

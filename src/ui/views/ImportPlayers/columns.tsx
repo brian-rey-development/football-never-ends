@@ -1,12 +1,4 @@
-import {
-	Button,
-	Checkbox,
-	NumberField,
-	Select,
-	Cluster,
-	VisuallyHidden,
-	type Column,
-} from "@fne/ui";
+import { Button, NumberField, Select, Cluster, type Column } from "@fne/ui";
 import { PLAYER } from "../../../common/constants.ts";
 import { copy, fill } from "../../copy.ts";
 import {
@@ -130,6 +122,18 @@ const ExpCell = ({ row, context }: { row: ImportRow; context: Context }) =>
 		/>
 	) : null;
 
+export const cloneButton =
+	(state: ImportPlayersState) =>
+	({ row }: Listed) => (
+		<Button
+			variant="quiet"
+			busy={state.busy}
+			onClick={() => state.clone(row.id)}
+		>
+			{copy.importPlayers.clone}
+		</Button>
+	);
+
 export const importColumns = (context: Context): Column<Listed>[] => [
 	{
 		key: "n",
@@ -144,26 +148,8 @@ export const importColumns = (context: Context): Column<Listed>[] => [
 		align: "left",
 		fill: true,
 		ascendingFirst: true,
-		cell: ({ row }) => (
-			<Checkbox
-				label={nameOf(row)}
-				checked={row.picked}
-				onChange={(picked) => context.state.update(row.id, { picked })}
-			/>
-		),
+		cell: ({ row }) => nameOf(row),
 		sortValue: ({ row }) => nameOf(row),
-	},
-	{
-		key: "clone",
-		label: <VisuallyHidden>{copy.importPlayers.clone}</VisuallyHidden>,
-		cell: ({ row }) => (
-			<Button
-				busy={context.state.busy}
-				onClick={() => context.state.clone(row.id)}
-			>
-				{copy.importPlayers.clone}
-			</Button>
-		),
 	},
 	{
 		key: "pos",
