@@ -1,6 +1,6 @@
-import { copy } from "../../copy.ts";
+import { copy, fill } from "../../copy.ts";
 import type { View } from "@fne/contract";
-import type { StatItem } from "@fne/ui";
+import type { DetailPair } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 
 export type YearsView = View<"leadersYears">;
@@ -29,7 +29,7 @@ const mostTitles = (rows: SeasonLeaders[]) => {
 	return [...counts.values()].toSorted((a, b) => b.n - a.n)[0];
 };
 
-export const summaryItems = (view: YearsView): StatItem[] => {
+export const summaryFacts = (view: YearsView): DetailPair[] => {
 	const best = bestSeason(view.allLeaders);
 	const most = mostTitles(view.allLeaders);
 	const mine = view.allLeaders.filter((row) => row.leaders[0]?.userTeam).length;
@@ -37,17 +37,26 @@ export const summaryItems = (view: YearsView): StatItem[] => {
 		{
 			label: copy.terms.bestSeason.label,
 			value: best
-				? helpers.roundStat(best.leaders[0]!.stat, view.stat, true)
+				? `${helpers.roundStat(best.leaders[0]!.stat, view.stat, true)}, ${leaderName(best.leaders[0]!)}, ${best.season}`
 				: copy.league.shared.none,
-			note: best
-				? `${leaderName(best.leaders[0]!)}, ${best.season}`
-				: undefined,
 		},
 		{
 			label: copy.leadersYears.summary.mostTimesFirst,
-			value: most ? most.n : 0,
-			note: most ? leaderName(most.p) : undefined,
+			value: most
+				? fill(copy.leadersYears.summary.timesFirst, {
+						name: leaderName(most.p),
+						count: most.n,
+					})
+				: copy.league.shared.none,
 		},
 		{ label: copy.leadersYears.summary.yourTeamLeads, value: mine },
 	];
+};
+
+// The user's highest place among the season's leaders, with the player who earned it
+export const bestFinish = (row: SeasonLeaders) => {
+	const index = row.leaders.findIndex((p) => p.userTeam);
+	return index < 0
+		? undefined
+		: { place: index + 1, leader: row.leaders[index]! };
 };

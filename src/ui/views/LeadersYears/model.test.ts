@@ -1,5 +1,5 @@
 import { assert, describe, test } from "vitest";
-import { summaryItems, type YearsView } from "./model.ts";
+import { bestFinish, summaryFacts, type YearsView } from "./model.ts";
 
 const leader = (pid: number, stat: number, userTeam = false) => ({
 	pid,
@@ -19,9 +19,18 @@ describe("yearly leaders model", () => {
 				{ season: 2027, leaders: [leader(2, 4200)] },
 			],
 		} as unknown as YearsView;
-		const [best, most, mine] = summaryItems(view);
-		assert.strictEqual(best!.note, "P 1, 2026");
-		assert.strictEqual(most!.value, 2);
+		const [best, most, mine] = summaryFacts(view);
+		assert.include(String(best!.value), "P 1, 2026");
+		assert.include(String(most!.value), "2");
 		assert.strictEqual(mine!.value, 1);
+	});
+
+	test("the user's best finish is his highest place among the leaders", () => {
+		const row = {
+			season: 2026,
+			leaders: [leader(1, 9), leader(2, 8, true), leader(3, 7, true)],
+		} as unknown as Parameters<typeof bestFinish>[0];
+		assert.strictEqual(bestFinish(row)?.place, 2);
+		assert.strictEqual(bestFinish({ ...row, leaders: [] }), undefined);
 	});
 });

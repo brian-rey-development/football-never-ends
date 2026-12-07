@@ -1,7 +1,7 @@
-import { Panel } from "@fne/ui";
-import { Lines } from "@fne/ui";
+import { EmptyState, Lines, Panel } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
+import { EMPTY } from "../../components/domain/empty.ts";
 import { seasonMarkers } from "./markers.ts";
 import { leaderName, type YearsView } from "./model.ts";
 import { statName } from "./shared.tsx";
@@ -15,12 +15,16 @@ export const LeaderTrend = ({ view }: { view: YearsView }) => {
 		.filter((row) => row.leaders[0])
 		.toSorted((a, b) => a.season - b.season);
 	if (rows.length < MIN_SEASONS) {
-		return null;
+		return (
+			<Panel title={copy.leadersYears.chart.title}>
+				<EmptyState>{EMPTY.seasonsYet}</EmptyState>
+			</Panel>
+		);
 	}
 	const name = statName(view.stat);
 	const value = (i: number) => rows[i]!.leaders[0]!;
 	return (
-		<Panel title={copy.leadersYears.chart.title}>
+		<Panel title={copy.leadersYears.chart.title} sub={name}>
 			<Lines
 				x={rows.map((row) => ({
 					key: row.season,
