@@ -7888,7 +7888,9 @@
 		"noLeagues": "You need to {{link}} before you play an exhibition game.",
 		"createLeague": "create a league",
 		"noUsableLeagues": "Unable to load any of your leagues. Their data may be missing or corrupted. You need to {{link}} before you play an exhibition game.",
-		"createNewLeague": "create a new league"
+		"createNewLeague": "create a new league",
+		"keyPlayers": "Key players, {{team}} {{season}}",
+		"matchupTitle": "Matchup"
 	},
 	"keyboardShortcuts": {
 		"unavailable": {

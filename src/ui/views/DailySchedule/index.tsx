@@ -7,9 +7,8 @@ import {
 	Cluster,
 	Table,
 	EmptyState,
-	EntityHeader,
+	ExplorerLayout,
 	OddsBar,
-	Page,
 	Panel,
 	Select,
 	TeamLabel,
@@ -370,37 +369,39 @@ const CompletedPanel = ({ view }: { view: DayView }) => {
 	);
 };
 
-// One week of the league at a glance: the lines before kickoff, the scores after, the user's game on top
+const Filters = ({ view }: { view: DayView }) => (
+	<>
+		<SeasonSelect
+			value={view.season}
+			onChange={(s) => goTo(s, undefined, view.cid)}
+		/>
+		{view.days.length > 0 ? <WeekPicker view={view} /> : null}
+		<ConfSelect view={view} />
+	</>
+);
+
+// Explorer: one week of the league at a glance, the lines before kickoff, the scores after and the user's game on top
 const DailySchedule = (view: DayView) => {
 	const hasUpcoming = view.upcoming.some(
 		(g) => !isEvent(g) || isTradeDeadline(g.teams[0].tid, g.teams[1].tid),
 	);
 	const hasCompleted = view.completed.some((g) => !isEvent(g));
 	return (
-		<Page>
-			<EntityHeader
-				context={fill(
+		<ExplorerLayout
+			header={{
+				title:
+					view.days.length === 0
+						? copy.schedule.title
+						: fill(copy.gameShared.weekNumber, { week: view.day }),
+				context: fill(
 					isPlayoffWeek(view)
 						? copy.dailySchedule.context.playoffs
 						: copy.dailySchedule.context.season,
 					{ season: view.season },
-				)}
-				title={
-					view.days.length === 0
-						? copy.schedule.title
-						: fill(copy.gameShared.weekNumber, { week: view.day })
-				}
-				actions={
-					<>
-						<SeasonSelect
-							value={view.season}
-							onChange={(s) => goTo(s, undefined, view.cid)}
-						/>
-						{view.days.length > 0 ? <WeekPicker view={view} /> : null}
-						<ConfSelect view={view} />
-					</>
-				}
-			/>
+				),
+			}}
+			filters={<Filters view={view} />}
+		>
 			{hasUpcoming ? <UpcomingPanel view={view} /> : null}
 			{hasCompleted ? <CompletedPanel view={view} /> : null}
 			{hasUpcoming || hasCompleted ? null : (
@@ -408,7 +409,7 @@ const DailySchedule = (view: DayView) => {
 					<EmptyState>{copy.dailySchedule.noGames}</EmptyState>
 				</Panel>
 			)}
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

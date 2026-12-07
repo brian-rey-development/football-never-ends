@@ -1,5 +1,12 @@
 import { last } from "@fne/kernel";
-import { StatGrid, Table, TeamMark, Text, type Column } from "@fne/ui";
+import {
+	Pairs,
+	Table,
+	TeamMark,
+	Text,
+	type Column,
+	type DetailPair,
+} from "@fne/ui";
 import type { ExhibitionTeam } from "../../../common/exhibitionTypes.ts";
 import type { Player } from "../../../common/types/player.ts";
 import { PlayerNameLabels } from "../../components/PlayerNameLabels.tsx";
@@ -21,27 +28,24 @@ export const TeamLogo = ({ t }: { t: ExhibitionTeam }) => (
 const ovrOf = ({ t, healInjuries }: Preview & { t: ExhibitionTeam }) =>
 	healInjuries ? t.ovrHealthy : t.ovr;
 
+const summaryPairs = ({ t, healInjuries }: Preview & { t: ExhibitionTeam }) => {
+	const pairs: DetailPair[] = [
+		{ label: copy.exhibition.ovr, value: ovrOf({ t, healInjuries }) },
+	];
+	if (t.seasonInfo) {
+		pairs.push({
+			label: copy.terms.record.label,
+			value:
+				t.seasonInfo.roundsWonText === undefined
+					? helpers.formatRecord(t.seasonInfo)
+					: `${helpers.formatRecord(t.seasonInfo)}, ${t.seasonInfo.roundsWonText}`,
+		});
+	}
+	return pairs;
+};
+
 export const TeamSummary = ({ t, healInjuries }: Preview) =>
-	t ? (
-		<StatGrid
-			size="sm"
-			items={[
-				{ label: copy.exhibition.ovr, value: ovrOf({ t, healInjuries }) },
-				...(t.seasonInfo
-					? [
-							{
-								label: copy.terms.record.label,
-								value: helpers.formatRecord(t.seasonInfo),
-								note:
-									t.seasonInfo.roundsWonText === undefined
-										? undefined
-										: helpers.upperCaseFirstLetter(t.seasonInfo.roundsWonText),
-							},
-						]
-					: []),
-			]}
-		/>
-	) : null;
+	t ? <Pairs rows={summaryPairs({ t, healInjuries })} /> : null;
 
 const keyStatsOf = (p: Player) => {
 	const stats = p.stats.at(-1);
