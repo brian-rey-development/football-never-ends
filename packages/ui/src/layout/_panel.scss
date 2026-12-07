@@ -89,8 +89,9 @@
 .ds-panel-titles .ds-sub {
 	margin: 2px 0 0;
 }
+// A basis wider than a title and its mark lets a head with controls wrap them under the title on a narrow screen, where a zero basis let them overlap it
 .ds-panel-ident {
-	flex: 1;
+	flex: 1 1 10rem;
 	min-width: 0;
 	display: flex;
 	align-items: center;
