@@ -1,7 +1,7 @@
 import { copy, fill } from "../../copy.ts";
 import { countText } from "../../../common/countText.ts";
 import type { View } from "@fne/contract";
-import type { StatItem } from "@fne/ui";
+import type { DetailPair } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 
 export type HistoryView = View<"historyAll">;
@@ -15,8 +15,8 @@ const nthTime = (count: number) =>
 export const finalistName = (t: Finalist) =>
 	t.missing ? t.region : `${t.region} ${t.name}`;
 
-// The count is how many titles the team had won by that season, so the first one needs no mention
-export const finalistNote = (t: Finalist) => {
+// The count is how many times the team had reached this place by that season, so the first one needs no mention
+export const finalistNote = (t: Finalist, showCount = true) => {
 	if (t.missing) {
 		return undefined;
 	}
@@ -25,7 +25,7 @@ export const finalistNote = (t: Finalist) => {
 		t.seed === undefined
 			? undefined
 			: fill(copy.historyAll.seed, { seed: t.seed }),
-		t.count > 1 ? nthTime(t.count) : undefined,
+		showCount && t.count > 1 ? nthTime(t.count) : undefined,
 	];
 	return parts.filter(Boolean).join(", ");
 };
@@ -50,27 +50,31 @@ const mostTitles = (seasons: SeasonRow[]) => {
 		.toSorted((a, b) => b.titles - a.titles)[0];
 };
 
-export const summaryItems = (
+export const summaryPairs = (
 	seasons: SeasonRow[],
 	userTid: number,
-): StatItem[] => {
+): DetailPair[] => {
 	const done = played(seasons).toSorted((a, b) => b.season - a.season);
 	const mine = done.filter((row) => row.champ.tid === userTid);
 	const top = mostTitles(seasons);
 	return [
 		{
 			label: copy.historyAll.summary.yourTitles,
-			value: mine.length,
-			note: mine[0]
-				? fill(copy.historyAll.summary.lastIn, { season: mine[0].season })
-				: undefined,
+			value: mine[0]
+				? fill(copy.historyAll.summary.yourTitlesValue, {
+						count: mine.length,
+						season: mine[0].season,
+					})
+				: mine.length,
 		},
 		{
 			label: copy.historyAll.summary.mostTitles,
-			value: top ? finalistName(top.team) : copy.league.shared.noneYet,
-			note: top
-				? countText(top.titles, copy.league.shared.nouns.title)
-				: undefined,
+			value: top
+				? fill(copy.historyAll.summary.mostTitlesValue, {
+						name: finalistName(top.team),
+						titles: countText(top.titles, copy.league.shared.nouns.title),
+					})
+				: copy.league.shared.noneYet,
 		},
 		{ label: copy.historyAll.summary.seasonsCompleted, value: done.length },
 	];
