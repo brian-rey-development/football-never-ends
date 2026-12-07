@@ -3,9 +3,6 @@ import { BACKGROUNDS } from "../../../common/executiveBackgrounds.ts";
 import {
 	BACKGROUND_LABEL,
 	baseText,
-	bestRecord,
-	hiredIn,
-	longestTenure,
 	METRICS,
 	recordText,
 	tenureText,
@@ -23,18 +20,6 @@ const job = (won: number, lost: number, tied = 0) => ({
 	titles: 0,
 });
 
-const gm = (
-	name: string,
-	start: number | undefined,
-	won: number,
-	lost: number,
-) => ({
-	firstName: name,
-	lastName: "Smith",
-	tenureStartSeason: start,
-	job: job(won, lost),
-});
-
 test("record and win rate read as a record and a rounded share", () => {
 	assert.equal(recordText(job(10, 7)), "10–7");
 	assert.equal(recordText(job(9, 7, 1)), "9–7–1");
@@ -49,17 +34,6 @@ test("quote dates name the game week and leave the offseason to the occasion", (
 	assert.equal(whenLabel(2030, 0), "2030");
 	assert.equal(weekLabel(8), "Week 8");
 	assert.equal(weekLabel(23), undefined);
-});
-
-test("league summary ignores GMs without a record or a tenure start", () => {
-	const rows = [
-		gm("A", 2020, 12, 5),
-		gm("B", 2028, 0, 0),
-		gm("C", undefined, 3, 14),
-	];
-	assert.equal(hiredIn(rows, 2028), 1);
-	assert.deepEqual(longestTenure(rows), { name: "A Smith", seasons: 1 });
-	assert.equal(bestRecord(rows)?.name, "A Smith");
 });
 
 test("the background label table covers every background and counts read in the singular", () => {

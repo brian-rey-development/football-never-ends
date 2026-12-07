@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import type { View } from "@fne/contract";
 import {
 	ButtonLink,
-	EntityHeader,
 	Portrait,
 	StatGrid,
 	type DetailPair,
@@ -20,6 +19,7 @@ import {
 	winRateText,
 } from "./labels.ts";
 import type { StrategyState } from "./useGmStrategy.ts";
+import { useTeamBrand } from "../../util/teamMark.ts";
 
 type Props = Pick<View<"gm">, "gm" | "team" | "overview"> & {
 	season: number;
@@ -136,24 +136,26 @@ const JobContext = ({ team }: Pick<Props, "team">) =>
 		copy.gm.header.noTeam
 	);
 
-export const Header = (props: Props) => {
+// The GM's identity band on his team's colors: face, team, role and tenure, the roster link, then his record in the job
+export const useIdentity = (props: Props) => {
 	const { gm, team } = props;
-	return (
-		<EntityHeader
-			media={<GmFace gm={gm} />}
-			context={<JobContext team={team} />}
-			title={fullName(gm)}
-			facts={factsOf(props)}
-			details={tenureOf(props) === undefined ? [leftText(props)] : undefined}
-			actions={
-				team ? (
-					<ButtonLink href={rosterUrl(team)}>
-						{copy.gm.header.roster}
-					</ButtonLink>
-				) : null
-			}
-			summary={<StatGrid items={assessment(props)} />}
-			tabs={props.tabs}
-		/>
-	);
+	return {
+		brand: useTeamBrand(team?.tid),
+		media: <GmFace gm={gm} />,
+		context: <JobContext team={team} />,
+		name: fullName(gm),
+		facts: [
+			factsOf(props),
+			...(tenureOf(props) === undefined
+				? [[{ label: HEADER.labels.left, value: leftText(props) }]]
+				: []),
+		],
+		actions: team ? (
+			<ButtonLink variant="primary" href={rosterUrl(team)}>
+				{copy.gm.header.roster}
+			</ButtonLink>
+		) : null,
+		summary: <StatGrid items={assessment(props)} />,
+		tabs: props.tabs,
+	};
 };

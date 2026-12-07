@@ -6,7 +6,6 @@ type Props = Pick<View<"coach">, "grades" | "gradedAmong">;
 
 const SKILLS = ["offense", "development", "defense"] as const;
 type Skill = (typeof SKILLS)[number];
-const SEGMENTS = 5;
 
 const columnsOf = ({ grades, gradedAmong }: Props): Column<Skill>[] => [
 	{
@@ -23,24 +22,23 @@ const columnsOf = ({ grades, gradedAmong }: Props): Column<Skill>[] => [
 		cell: (skill) => <GradeSegments value={grades[skill].stars} />,
 	},
 	{
-		key: "value",
-		label: copy.coach.assessment.score,
-		cell: (skill) =>
-			fill(copy.coach.assessment.gradeValue, {
-				grade: grades[skill].stars,
-				max: SEGMENTS,
-			}),
-	},
-	{
 		key: "rank",
-		label: fill(copy.coach.assessment.rank, { count: gradedAmong }),
-		cell: (skill) => grades[skill].rank,
+		label: copy.coach.assessment.rank,
+		cell: (skill) =>
+			fill(copy.coach.assessment.rankValue, {
+				rank: grades[skill].rank,
+				count: gradedAmong,
+			}),
 	},
 ];
 
-// Each skill as five segments, its grade out of five and its place among every graded head coach, each number under its own heading
+// Each hidden skill as five segments and its place among every graded head coach, never as a number of its own
 export const Assessment = (props: Props) => (
-	<Panel title={copy.coach.assessment.title} span={6} flush>
+	<Panel
+		title={copy.coach.assessment.title}
+		tip={copy.staffTerms.grades.tip}
+		flush
+	>
 		<Table
 			columns={columnsOf(props)}
 			rows={[...SKILLS]}

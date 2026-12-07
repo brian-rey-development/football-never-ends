@@ -2,15 +2,20 @@ import { useState } from "react";
 import type { View } from "@fne/contract";
 import { MeetingDialog } from "../../components/MeetingDialog/index.tsx";
 import { MeetingHistory } from "../../components/MeetingHistory.tsx";
-import { Grid, HeaderBackContext, Icon, Page, TextLink } from "@fne/ui";
-import { teamAccentVars } from "@fne/ui";
+import {
+	HeaderBackContext,
+	Icon,
+	ProfileLayout,
+	teamAccentVars,
+	TextLink,
+} from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { fullName } from "../../util/links.ts";
 import { useLocal } from "../../util/local.ts";
 import { Assessment } from "./Assessment.tsx";
 import { CareerTable } from "./CareerTable.tsx";
-import { Header } from "./Header.tsx";
+import { useIdentity } from "./Header.tsx";
 import { Philosophy } from "./Philosophy.tsx";
 import { RecordChart } from "./RecordChart.tsx";
 
@@ -30,50 +35,74 @@ const historyOf = (props: Props) =>
 		name: fullName(props.coach),
 	}));
 
+const relationshipOf = (props: Props) =>
+	props.meetings
+		? copy.staffTerms.relationship[props.meetings.options.relationship]
+		: undefined;
+
+const CoachMeeting = ({
+	props,
+	open,
+	onClose,
+}: {
+	props: Props;
+	open: boolean;
+	onClose: () => void;
+}) => {
+	const { teamInfoCache } = useLocal(["teamInfoCache"]);
+	const info = props.team ? teamInfoCache[props.team.tid] : undefined;
+	return (
+		<MeetingDialog
+			open={open}
+			onClose={onClose}
+			person={{ ...props.coach, born: { year: props.coach.born } }}
+			kind="coach"
+			colors={info?.colors as [string, string, string] | undefined}
+			abbrev={info?.abbrev}
+			logo={info?.imgURLSmall ?? info?.imgURL}
+			season={props.season}
+			teamName={
+				props.team ? `${props.team.region} ${props.team.name}` : undefined
+			}
+			record={props.seasons.find((row) => row.season === props.season)}
+		/>
+	);
+};
+
+// Who the coach is and what he runs on the narrow side, how well he coaches and his record on the wide side, and the meetings with him under them when he is yours
 const Coach = (props: Props) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	const [meeting, setMeeting] = useState(false);
-	const info = props.team ? teamInfoCache[props.team.tid] : undefined;
 	const own = props.meetings !== undefined;
-	const current = props.seasons.find((row) => row.season === props.season);
+	const colors = props.team ? teamInfoCache[props.team.tid]?.colors : undefined;
+	const identity = useIdentity({
+		...props,
+		relationship: relationshipOf(props),
+		onMeet: own ? () => setMeeting(true) : undefined,
+	});
 	return (
 		<HeaderBackContext.Provider value={own ? <BackToStaff /> : null}>
-			<Page accent={teamAccentVars(info?.colors ?? [])}>
-				<Header
-					{...props}
-					relationship={
-						props.meetings
-							? copy.staffTerms.relationship[
-									props.meetings.options.relationship
-								]
-							: undefined
-					}
-					onMeet={own ? () => setMeeting(true) : undefined}
-				/>
-				<Grid>
-					<Assessment {...props} />
-					<Philosophy {...props} />
-					<CareerTable {...props} />
-					<RecordChart {...props} />
-					{own ? <MeetingHistory rows={historyOf(props)} /> : null}
-				</Grid>
+			<ProfileLayout
+				identity={identity}
+				accent={teamAccentVars(colors ?? [])}
+				side={<Philosophy {...props} />}
+				main={
+					<>
+						<Assessment {...props} />
+						<CareerTable {...props} />
+						<RecordChart {...props} />
+					</>
+				}
+			>
+				{own ? <MeetingHistory rows={historyOf(props)} /> : null}
 				{own ? (
-					<MeetingDialog
+					<CoachMeeting
+						props={props}
 						open={meeting}
 						onClose={() => setMeeting(false)}
-						person={{ ...props.coach, born: { year: props.coach.born } }}
-						kind="coach"
-						colors={info?.colors as [string, string, string] | undefined}
-						abbrev={info?.abbrev}
-						logo={info?.imgURLSmall ?? info?.imgURL}
-						season={props.season}
-						teamName={
-							props.team ? `${props.team.region} ${props.team.name}` : undefined
-						}
-						record={current}
 					/>
 				) : null}
-			</Page>
+			</ProfileLayout>
 		</HeaderBackContext.Provider>
 	);
 };
