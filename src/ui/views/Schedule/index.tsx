@@ -10,7 +10,14 @@ import {
 import type { Phase } from "../../../common/types/phase.ts";
 import type { View } from "@fne/contract";
 import { ForceWinChoice } from "../../components/ForceWinChoice.tsx";
-import { Button, Grid, GridColumn, Page, type Span } from "@fne/ui";
+import {
+	Button,
+	OverviewLayout,
+	Panel,
+	TeamMark,
+	useViewState,
+	type Span,
+} from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
 import { usePredictionSettings } from "../../hooks/usePredictionSettings.ts";
 import { useLocal } from "../../util/local.ts";
@@ -19,10 +26,11 @@ import { ForceAll } from "./ForceAll.tsx";
 import { TeamSelect } from "../../components/TeamSelect.tsx";
 import { MarginBlock, RemainingBlock } from "./Charts.tsx";
 import { recordText } from "./format.ts";
-import { Header } from "./Header.tsx";
+import { figures, phaseLine } from "./Header.tsx";
+import { Timeline } from "./Timeline.tsx";
 import { keyPlayersFor, MatchupBlock, type MatchupInjury } from "./Matchup.tsx";
 import { ScheduleTable } from "./Table.tsx";
-import { copy } from "../../copy.ts";
+import { copy, fill } from "../../copy.ts";
 
 type Upcoming = View<"schedule">["upcoming"][number];
 
@@ -174,43 +182,64 @@ const HeaderActions = ({
 	);
 };
 
+// Overview: how the season is going in four figures, the games still to play beside the matchup that comes next. A game picked in the table or on the season line becomes the matchup
 const Schedule = (props: View<"schedule">) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	const { summary, season, phase } = useSummary(props);
-	const [picked, setPicked] = useState<number>();
+	const [picked, setPicked] = useViewState<number | undefined>(
+		"picked",
+		undefined,
+	);
 	const [forceWinKey, setForceWinKey] = useState(0);
 	const ahead = upcomingGames(summary);
 	const selected = ahead.find((g) => g.gid === picked) ?? ahead[0];
 	const team = teamInfoCache[props.tid];
 	return (
-		<Page accent={teamAccentVars(team?.colors ?? [])}>
-			<Header
-				summary={summary}
-				team={team}
-				season={season}
-				phase={phase}
-				tid={props.tid}
-				teams={teamInfoCache}
-				selectedGid={selected?.gid}
-				nextGid={ahead[0]?.gid}
-				onSelect={setPicked}
-				actions={
+		<OverviewLayout
+			header={{
+				title: copy.schedule.title,
+				context: fill(copy.schedule.header.context, {
+					team: team ? `${team.region} ${team.name}` : "",
+					phase: phaseLine(summary, season, phase),
+				}),
+				media: team ? (
+					<TeamMark team={{ ...team, color: team.colors?.[0] }} size="lg" />
+				) : undefined,
+				actions: (
 					<HeaderActions
 						props={props}
 						onForced={() => setForceWinKey((key) => key + 1)}
 					/>
-				}
-			/>
-			<Grid>
-				<ScheduleTable
-					rows={summary.rows}
-					tid={props.tid}
-					teams={teamInfoCache}
-					selectedGid={selected?.gid}
-					onSelect={setPicked}
-					onSimTo={(gid) => toWorker("actions", "simToGame", gid)}
-				/>
-				<GridColumn span={4}>
+				),
+				accent: teamAccentVars(team?.colors ?? []),
+			}}
+			figures={figures(summary)}
+			main={
+				<>
+					{summary.rows.length > 0 ? (
+						<Panel title={copy.schedule.timeline.title}>
+							<Timeline
+								rows={summary.rows}
+								tid={props.tid}
+								teams={teamInfoCache}
+								selectedGid={selected?.gid}
+								nextGid={ahead[0]?.gid}
+								onSelect={setPicked}
+							/>
+						</Panel>
+					) : null}
+					<ScheduleTable
+						rows={summary.rows}
+						tid={props.tid}
+						teams={teamInfoCache}
+						selectedGid={selected?.gid}
+						onSelect={setPicked}
+						onSimTo={(gid) => toWorker("actions", "simToGame", gid)}
+					/>
+				</>
+			}
+			side={
+				<>
 					{selected ? (
 						<Matchup
 							props={props}
@@ -221,9 +250,9 @@ const Schedule = (props: View<"schedule">) => {
 					) : null}
 					<RemainingBlock summary={summary} teams={teamInfoCache} />
 					<MarginBlock summary={summary} teams={teamInfoCache} />
-				</GridColumn>
-			</Grid>
-		</Page>
+				</>
+			}
+		/>
 	);
 };
 

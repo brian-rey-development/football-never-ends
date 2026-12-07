@@ -1369,7 +1369,8 @@
 			"preseason": "{{season}} preseason",
 			"playoffs": "{{season}} playoffs",
 			"season": "{{season}} season",
-			"regularWeek": "{{season}} regular season, week {{week}} of {{total}}"
+			"regularWeek": "{{season}} regular season, week {{week}} of {{total}}",
+			"context": "{{team}} / {{phase}}"
 		},
 		"actions": {
 			"watch": "Watch game",
@@ -1422,14 +1423,17 @@
 			"winProbability": "Win prob",
 			"empty": "Set when the regular season starts",
 			"gamesShown": "Games shown",
-			"noMatch": "No games match this filter"
+			"noMatch": "No games match this filter",
+			"title": "Games",
+			"count": "{{count}} games"
 		},
 		"timeline": {
 			"label": "Season timeline",
 			"playoffsShort": "PO",
 			"tradeDeadlineShort": "TD",
 			"gameTitle": "{{week}}, {{where}} {{region}}{{result}}",
-			"result": ", {{outcome}} {{score}}"
+			"result": ", {{outcome}} {{score}}",
+			"title": "Season"
 		}
 	},
 	"dailySchedule": {
@@ -3579,7 +3583,8 @@
 		"teamRecords": "Team records",
 		"draftPicks": "Your draft picks",
 		"span": "{{first}} to {{last}}",
-		"playersMeta": "Career totals while you were GM"
+		"playersMeta": "Career totals while you were GM",
+		"career": "Career"
 	},
 	"inbox": {
 		"pageTitle": "Inbox",
@@ -4178,8 +4183,8 @@
 		"cap": {
 			"hardTip": "Hard cap, exceeded only for minimum contracts ({{min}})",
 			"softTip": "Soft cap, exceeded for re-signings, some trades and minimum contracts ({{min}})",
-			"over": "Over the cap",
-			"note": "Cap {{amount}}"
+			"hard": "Hard cap",
+			"soft": "Soft cap"
 		},
 		"tiles": {
 			"payrollShare": "{{percent}}% of the cap",
@@ -4213,7 +4218,7 @@
 				"cap": "Salary cap",
 				"luxuryLine": "Luxury tax line"
 			},
-			"released": "{{pos}}, released",
+			"released": "Released",
 			"over": "{{amount}} over",
 			"left": "{{amount}} left",
 			"committed": "Committed",
@@ -4221,7 +4226,9 @@
 				"label": "Cap %",
 				"tip": "This season's salary as a share of the cap"
 			},
-			"empty": "No contracts"
+			"empty": "No contracts",
+			"unit": "contracts",
+			"count": "{{count}} contracts"
 		},
 		"budget": {
 			"labels": {
@@ -4317,6 +4324,18 @@
 			},
 			"seasonTitle": "{{season}} season",
 			"thisSeason": "This season"
+		},
+		"outlook": {
+			"committed": "Committed in {{season}}",
+			"payrollNow": "Payroll now {{amount}}",
+			"projectedSpace": "Projected cap space, {{season}}",
+			"spaceNow": "{{amount}} now",
+			"expiringStarters": "Expiring starters",
+			"expiringTip": "Starters whose contracts end this season",
+			"expiringNote": "{{count}} expiring contracts, {{amount}} comes off the payroll",
+			"potentialSavings": "Potential savings",
+			"savingsTip": "Cap freed next season by releasing every player outside your starting lineup, after dead money",
+			"savingsNote": "From releasing every backup"
 		}
 	},
 	"trade": {
@@ -4881,7 +4900,7 @@
 	},
 	"headToHead": {
 		"context": {
-			"allSeasons": "Head to head, all seasons",
+			"allSeasons": "All seasons",
 			"season": "Head to head, {{season}}"
 		},
 		"opponents": "Opponents",
@@ -4900,7 +4919,9 @@
 			"toughestMatchup": "Toughest matchup",
 			"matchupNote": "{{record}}, {{margin}} a game",
 			"needsMeetings": "Needs {{count}} meetings"
-		}
+		},
+		"title": "Head to head",
+		"count": "{{count}} opponents"
 	},
 	"headToHeadAll": {
 		"title": "Head to head",
