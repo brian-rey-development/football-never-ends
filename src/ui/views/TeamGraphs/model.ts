@@ -5,6 +5,7 @@ import { helpers } from "../../util/helpers.ts";
 import type { StatChoice } from "../PlayerGraphs/AxisRow.tsx";
 import type { TooltipData } from "../PlayerGraphs/ScatterPlot.tsx";
 import { teamGraphsCols } from "./columns.ts";
+import type { PlotAxis } from "../../components/leagueTable/plotted.tsx";
 
 const suffixes = {
 	Home: "Home",
@@ -82,7 +83,7 @@ const addPrefixForStat = (statType: string, stat: string) => {
 	return `stat:${stat.endsWith("Max") ? stat.replace("Max", "") : stat}`;
 };
 
-export const getStatsWithLabels = (
+const getStatsWithLabels = (
 	stats: string[],
 	statType: string,
 	prefixOpp: boolean,
@@ -249,4 +250,17 @@ export const plottedTeams = <T extends Team>({
 				]
 			: [];
 	});
+};
+
+export const plotAxis = (
+	stat: string,
+	statType: string,
+): PlotAxis<ViewProps["teamsX"][number]> => {
+	const col = getStatsWithLabels([stat], statType, true)[0]!;
+	return {
+		title: col.title,
+		desc: col.desc,
+		lowFirst: col.sortSequence?.[0] === "asc" || isRankStat(stat, statType),
+		format: (value) => getFormattedStat(value, stat, statType),
+	};
 };
