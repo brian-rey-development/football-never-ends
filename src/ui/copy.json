@@ -4901,8 +4901,7 @@
 	},
 	"headToHead": {
 		"context": {
-			"allSeasons": "All seasons",
-			"season": "Head to head, {{season}}"
+			"allSeasons": "All seasons"
 		},
 		"opponents": "Opponents",
 		"total": "Total",
