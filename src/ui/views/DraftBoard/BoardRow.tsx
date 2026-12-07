@@ -5,7 +5,6 @@ import {
 	type BoardEntry,
 	type BoardProspect,
 	type BoardTag,
-	type BoardTier,
 } from "../../../common/draftBoard.ts";
 import {
 	NoteDialog,
@@ -13,7 +12,7 @@ import {
 	noteLabel,
 } from "../../components/NoteDialog.tsx";
 import {
-	CompactSelect,
+	Button,
 	Menu,
 	RankShift,
 	RoomCell,
@@ -30,8 +29,14 @@ import { playerUrl } from "../../util/links.ts";
 import { useLocal } from "../../util/local.ts";
 import { markOfInfo } from "../../util/teamMark.ts";
 import { ProspectCell } from "./columns.tsx";
-import { assignTier, differenceOf, removeEntry, setTag } from "./model.ts";
-import type { BoardEdit } from "./useBoard.ts";
+import {
+	assignTier,
+	differenceOf,
+	sectionsOf,
+	setTag,
+	tierName,
+} from "./model.ts";
+import { inspectOf, type Room } from "./useRoom.ts";
 
 const BOARD = copy.draftBoard.board;
 
@@ -41,31 +46,33 @@ const TAG_ICON = {
 	avoid: "alert",
 } as const;
 
+// What the live draft lets a board row do while the user's pick is on the clock
+export type PickAction = {
+	onClock: boolean;
+	busy: boolean;
+	draft: (pid: number) => void;
+};
+
 const DraftedBy = ({
 	drafted,
 }: {
 	drafted: NonNullable<BoardProspect["drafted"]>;
 }) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
+	const team = teamInfoCache[drafted.tid];
 	return (
 		<RowNote tone="sub">
 			{BOARD.drafted}
-			<TeamMark team={markOfInfo(teamInfoCache[drafted.tid])} size="sm" />
-			{fill(BOARD.draftedPick, drafted)}
+			<TeamMark team={markOfInfo(team)} size="sm" />
+			{fill(BOARD.draftedPick, { ...drafted, team: team?.abbrev ?? "" })}
 		</RowNote>
 	);
 };
 
-// The tag and the note sit under the name, so a row stays one line wide and still says what the user thinks of him
-const RowDetail = ({
-	entry,
-	p,
-}: {
-	entry: BoardEntry | undefined;
-	p: BoardProspect;
-}) => (
+// The tag and the note sit under the name, so a row stays narrow and still says what the user thinks of him
+const RowDetail = ({ entry, p }: { entry: BoardEntry; p: BoardProspect }) => (
 	<>
-		{entry?.tag ? (
+		{entry.tag ? (
 			<RowTag>
 				<Tag tone={entry.tag === "avoid" ? "alert" : "neutral"}>
 					{BOARD.tags[entry.tag]}
@@ -81,36 +88,7 @@ const RowDetail = ({
 	</>
 );
 
-export const TierSelect = ({
-	pid,
-	tier,
-	label,
-	tiers,
-	block,
-	onChange,
-}: {
-	pid: number;
-	tier: number;
-	label: string;
-	tiers: BoardTier[];
-	block?: boolean;
-	onChange: (pid: number, tier: number) => void;
-}) => (
-	<CompactSelect
-		block={block}
-		aria-label={label}
-		value={tier}
-		onChange={(event) => onChange(pid, Number(event.target.value))}
-	>
-		{tiers.map((t, index) => (
-			<option key={t.id} value={t.id}>
-				{t.name || fill(BOARD.tierShort, { number: index + 1 })}
-			</option>
-		))}
-	</CompactSelect>
-);
-
-const tagItems = (entry: BoardEntry, edit: BoardEdit): MenuItem[] =>
+const tagItems = (entry: BoardEntry, room: Room): MenuItem[] =>
 	BOARD_TAGS.map((tag: BoardTag) => ({
 		id: tag,
 		label: BOARD.tags[tag],
@@ -118,43 +96,84 @@ const tagItems = (entry: BoardEntry, edit: BoardEdit): MenuItem[] =>
 		icon: TAG_ICON[tag],
 		checked: entry.tag === tag,
 		onSelect: () =>
-			void edit((state) =>
+			void room.edit((state) =>
 				setTag(state, entry.pid, entry.tag === tag ? undefined : tag),
 			),
 	}));
 
-const RowMenu = ({
+// The tier is changed here or by dragging, so a row carries no tier control of its own
+const tierItems = (entry: BoardEntry, room: Room): MenuItem[] =>
+	sectionsOf(room.state)
+		.filter((section) => section.tier.id !== entry.tier)
+		.map((section) => ({
+			id: `tier-${section.tier.id}`,
+			label: fill(BOARD.moveTo, {
+				tier: tierName(section.tier, section.index),
+			}),
+			icon: "tiers",
+			onSelect: () =>
+				void room.edit((state) =>
+					assignTier(state, entry.pid, section.tier.id),
+				),
+		}));
+
+const rowItems = (
+	entry: BoardEntry,
+	p: BoardProspect,
+	room: Room,
+	onNote: () => void,
+): MenuItem[] => [
+	{
+		id: "profile",
+		label: BOARD.profile,
+		icon: "scouting",
+		href: playerUrl(p.pid),
+	},
+	{ id: "note", label: noteLabel(p.note), icon: "edit", onSelect: onNote },
+	...tagItems(entry, room),
+	...tierItems(entry, room),
+	{
+		id: "remove",
+		label: BOARD.remove,
+		icon: "trash",
+		danger: true,
+		onSelect: () => void room.actions.remove(entry.pid),
+	},
+];
+
+const RowActions = ({
 	entry,
 	p,
-	edit,
-	onNote,
+	room,
+	pick,
 }: {
 	entry: BoardEntry;
 	p: BoardProspect;
-	edit: BoardEdit;
-	onNote: () => void;
-}) => (
-	<Menu
-		label={fill(BOARD.rowMenu, { name: p.name })}
-		items={[
-			{
-				id: "profile",
-				label: BOARD.profile,
-				icon: "scouting",
-				href: playerUrl(p.pid),
-			},
-			{ id: "note", label: noteLabel(p.note), icon: "edit", onSelect: onNote },
-			...tagItems(entry, edit),
-			{
-				id: "remove",
-				label: BOARD.remove,
-				icon: "trash",
-				danger: true,
-				onSelect: () => void edit((state) => removeEntry(state, entry.pid)),
-			},
-		]}
-	/>
-);
+	room: Room;
+	pick: PickAction | undefined;
+}) => {
+	const [noteOpen, setNoteOpen] = useState(false);
+	return (
+		<>
+			{pick?.onClock && !p.drafted ? (
+				<Button busy={pick.busy} onClick={() => pick.draft(p.pid)}>
+					{copy.draft.prospects.draft}
+				</Button>
+			) : null}
+			<Menu
+				label={fill(BOARD.rowMenu, { name: p.name })}
+				items={rowItems(entry, p, room, () => setNoteOpen(true))}
+			/>
+			<NoteDialog
+				open={noteOpen}
+				onClose={() => setNoteOpen(false)}
+				info={{ type: "player", pid: p.pid }}
+				note={p.note}
+				title={fill(copy.draftBoard.note.title, { name: p.name })}
+			/>
+		</>
+	);
+};
 
 // Only the vertical move is kept, so a row slides along its column
 const rowStyle = (
@@ -165,85 +184,49 @@ const rowStyle = (
 		? { transform: `translate3d(0, ${transform.y}px, 0)`, transition }
 		: undefined;
 
-const Handle = ({
-	sortable,
-	name,
-}: {
-	sortable: ReturnType<typeof useSortable>;
-	name: string;
-}) => (
-	<RoomHandle
-		ref={sortable.setActivatorNodeRef}
-		{...sortable.attributes}
-		{...sortable.listeners}
-		label={fill(BOARD.move, { name })}
-	/>
-);
+const Diff = ({ rank, p }: { rank: number; p: BoardProspect }) =>
+	p.drafted ? null : (
+		<RankShift rank={null} shift={differenceOf(rank, p.publicRank)} />
+	);
 
 export const BoardRow = ({
 	entry,
 	rank,
-	prospect,
-	tiers,
-	edit,
+	p,
+	room,
+	pick,
 }: {
 	entry: BoardEntry;
 	rank: number;
-	prospect: BoardProspect;
-	tiers: BoardTier[];
-	edit: BoardEdit;
+	p: BoardProspect;
+	room: Room;
+	pick: PickAction | undefined;
 }) => {
 	const sortable = useSortable({ id: String(entry.pid) });
-	const [noteOpen, setNoteOpen] = useState(false);
-	const ranked = prospect.drafted === undefined;
 	return (
 		<RoomRow
 			ref={sortable.setNodeRef}
 			style={rowStyle(sortable.transform, sortable.transition)}
 			dragging={sortable.isDragging}
-			faded={!ranked}
+			struck={p.drafted !== undefined}
+			inspect={inspectOf(room, p.pid)}
 		>
-			<Handle sortable={sortable} name={prospect.name} />
+			<RoomHandle
+				ref={sortable.setActivatorNodeRef}
+				{...sortable.attributes}
+				{...sortable.listeners}
+				label={fill(BOARD.move, { name: p.name })}
+			/>
 			<RoomCell>{rank}</RoomCell>
 			<RoomCell align="left">
-				<ProspectCell
-					p={prospect}
-					detail={<RowDetail entry={entry} p={prospect} />}
-				/>
+				<ProspectCell p={p} detail={<RowDetail entry={entry} p={p} />} />
+			</RoomCell>
+			<RoomCell>{p.drafted ? null : p.publicRank}</RoomCell>
+			<RoomCell>
+				<Diff rank={rank} p={p} />
 			</RoomCell>
 			<RoomCell>
-				{ranked ? (
-					<RankShift
-						rank={prospect.publicRank}
-						shift={differenceOf(rank, prospect.publicRank)}
-					/>
-				) : null}
-			</RoomCell>
-			<RoomCell align="left">
-				<TierSelect
-					pid={entry.pid}
-					tier={entry.tier}
-					label={fill(BOARD.tierLabel, { name: prospect.name })}
-					tiers={tiers}
-					onChange={(pid, tier) =>
-						void edit((state) => assignTier(state, pid, tier))
-					}
-				/>
-			</RoomCell>
-			<RoomCell>
-				<RowMenu
-					entry={entry}
-					p={prospect}
-					edit={edit}
-					onNote={() => setNoteOpen(true)}
-				/>
-				<NoteDialog
-					open={noteOpen}
-					onClose={() => setNoteOpen(false)}
-					info={{ type: "player", pid: prospect.pid }}
-					note={prospect.note}
-					title={fill(copy.draftBoard.note.title, { name: prospect.name })}
-				/>
+				<RowActions entry={entry} p={p} room={room} pick={pick} />
 			</RoomCell>
 		</RoomRow>
 	);

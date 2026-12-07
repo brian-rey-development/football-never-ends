@@ -1,84 +1,63 @@
-import { useState } from "react";
 import type { View } from "@fne/contract";
-import { EntityHeader, Page, Segmented, TeamMark, Text } from "@fne/ui";
-import { teamAccentVars } from "@fne/ui";
-import { copy, fill } from "../../copy.ts";
-import { useLocal } from "../../util/local.ts";
-import { markOfInfo } from "../../util/teamMark.ts";
-import { DraftTabs } from "../Draft/DraftTabs.tsx";
+import { Button, WorkspaceLayout, useViewState } from "@fne/ui";
+import { copy } from "../../copy.ts";
+import { useRoomHeader } from "../Draft/roomHeader.tsx";
+import { BoardPane } from "./Board.tsx";
 import { Capital } from "./Capital.tsx";
 import { ReferencesContext } from "./columns.tsx";
-import { Mock } from "./Mock.tsx";
-import { Room } from "./Room.tsx";
+import { RoomDnd } from "./Dnd.tsx";
+import { MockPane } from "./Mock.tsx";
+import { PoolPane } from "./Pool.tsx";
+import { ProspectSheet } from "./Sheet.tsx";
+import { useRoom } from "./useRoom.ts";
 
-type Mode = "board" | "mock";
+type Props = View<"draftBoard">;
 
-const MODES: { id: Mode; label: string }[] = [
-	{ id: "board", label: copy.draftBoard.views.board },
-	{ id: "mock", label: copy.draftBoard.views.mock },
-];
+const MOCK = copy.draftBoard.mock;
 
-const factsOf = (props: View<"draftBoard">) => [
+const factsOf = (props: Props) => [
 	{
 		label: copy.draftBoard.stageLabel,
 		value: copy.draftBoard.stage[props.stage],
 	},
+	...(props.inCollege
+		? [{ label: copy.draftBoard.classLabel, value: copy.draftBoard.inCollege }]
+		: []),
 ];
 
-const Header = ({
-	props,
-	mode,
-	setMode,
-}: {
-	props: View<"draftBoard">;
-	mode: Mode;
-	setMode: (mode: Mode) => void;
-}) => {
-	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
-	const info = teamInfoCache[userTid];
+// The draft room's board: the user's own ranking of the coming class in tiers, the wider pane, beside the class in the league's order, each scrolling on its own, with a prospect opened in a sheet that leaves both in sight. The mock draft takes the wide pane when it is open, the board beside it
+const DraftBoard = (props: Props) => {
+	const room = useRoom(props);
+	const [mocking, setMocking] = useViewState("mocking", false);
+	const header = useRoomHeader({
+		page: "draft_board",
+		season: props.draftYear,
+		facts: factsOf(props),
+		actions: (
+			<Button onClick={() => setMocking(!mocking)}>
+				{mocking ? MOCK.close : MOCK.open}
+			</Button>
+		),
+	});
+	const board = <BoardPane room={room} />;
 	return (
-		<EntityHeader
-			media={<TeamMark team={markOfInfo(info)} size="xl" />}
-			context={
-				<>
-					{info ? <span>{`${info.region} ${info.name}`}</span> : null}
-					<Text tone="muted">
-						{fill(copy.draft.seasonDraft, { season: props.draftYear })}
-					</Text>
-				</>
-			}
-			title={copy.draftBoard.pageTitle}
-			facts={factsOf(props)}
-			details={props.inCollege ? [copy.draftBoard.inCollege] : undefined}
-			actions={
-				<Segmented
-					label={copy.draftBoard.views.label}
-					items={MODES}
-					value={mode}
-					onChange={setMode}
+		<ReferencesContext value={props.references}>
+			<RoomDnd room={room}>
+				<WorkspaceLayout
+					header={header}
+					strip={<Capital slots={props.userSlots} />}
+					primary={
+						mocking ? (
+							<MockPane mock={props.mock} draftYear={props.draftYear} />
+						) : (
+							board
+						)
+					}
+					secondary={mocking ? board : <PoolPane room={room} />}
 				/>
-			}
-			tabs={<DraftTabs value="draft_board" />}
-		/>
-	);
-};
-
-// The user's own ranking of the coming draft class in tiers beside the whole class, and a mock draft that plays the board against the other teams
-const DraftBoard = (props: View<"draftBoard">) => {
-	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
-	const [mode, setMode] = useState<Mode>("board");
-	return (
-		<Page accent={teamAccentVars(teamInfoCache[userTid]?.colors ?? [])}>
-			<Header props={props} mode={mode} setMode={setMode} />
-			<Capital slots={props.userSlots} draftYear={props.draftYear} />
-			<ReferencesContext value={props.references}>
-				{mode === "board" ? (
-					<Room props={props} />
-				) : (
-					<Mock mock={props.mock} draftYear={props.draftYear} />
-				)}
-			</ReferencesContext>
-		</Page>
+			</RoomDnd>
+			<ProspectSheet room={room} />
+		</ReferencesContext>
 	);
 };
 

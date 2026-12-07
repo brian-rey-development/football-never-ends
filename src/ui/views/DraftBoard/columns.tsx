@@ -3,45 +3,44 @@ import { createContext, use, type ReactNode } from "react";
 import type { BoardProspect } from "../../../common/draftBoard.ts";
 import { isEvaluated, rangeLabel } from "@fne/football";
 import { RoleCell } from "../../components/ScoutedRange.tsx";
-import { NameButton, StateMark, Tip, Text } from "@fne/ui";
-import { copy } from "../../copy.ts";
+import { RowName, StateMark, Tip, Text } from "@fne/ui";
+import { copy, fill } from "../../copy.ts";
 import { rangeTitle } from "../../util/gradeText.ts";
 import type { RankedColumn } from "../FreeAgents/MarketTable.tsx";
 
 export type ProspectColumn = RankedColumn<BoardProspect>;
 
 const COLUMNS = copy.draftBoard.columns;
-const SUB_SEPARATOR = " · ";
 
 // A starter's ovr by position, so an estimate reads as the role it would fill, as on Prospects
 export const ReferencesContext = createContext<
 	Record<string, number | undefined>
 >({});
 
-// Opens the prospect drawer, so a name on the board or in the pool is looked at without leaving the room
-export const InspectContext = createContext<(pid: number) => void>(() => {});
+export const subLine = (p: Pick<BoardProspect, "pos" | "college">) =>
+	p.college
+		? fill(copy.draftBoard.sub, { pos: p.pos, college: p.college })
+		: p.pos;
 
+// The name leads, struck through once another team drafts him, with his position and school under it
 export const ProspectCell = ({
 	p,
 	detail,
 }: {
 	p: BoardProspect;
 	detail?: ReactNode;
-}) => {
-	const inspect = use(InspectContext);
-	return (
-		<>
-			<NameButton onClick={() => inspect(p.pid)}>{p.name}</NameButton>
+}) => (
+	<>
+		<RowName>
+			{p.name}
 			{p.watch ? (
 				<StateMark icon="starFilled" label={copy.market.marks.watching} />
 			) : null}
-			<Text tone="sub">
-				{[p.pos, p.college].filter(Boolean).join(SUB_SEPARATOR)}
-			</Text>
-			{detail}
-		</>
-	);
-};
+		</RowName>
+		<Text tone="sub">{subLine(p)}</Text>
+		{detail}
+	</>
+);
 
 const Estimate = ({
 	range,

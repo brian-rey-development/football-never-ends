@@ -21,7 +21,7 @@ const TIER_MIX_TOP = 100;
 const TIER_MIX_STEP = 25;
 const TIER_MIX_FLOOR = 20;
 
-export const tierMix = (index: number) =>
+const tierMix = (index: number) =>
 	`${Math.max(TIER_MIX_FLOOR, TIER_MIX_TOP - index * TIER_MIX_STEP)}%`;
 
 const TierName = ({
