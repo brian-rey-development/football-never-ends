@@ -1,4 +1,5 @@
 import type { PlayByPlayEventOutput } from "@fne/football";
+import { Text } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { richInline } from "../richText.tsx";
 import { helpers } from "../helpers.ts";
@@ -51,7 +52,7 @@ const fumbleRecoveryText = (
 			<>
 				{event.lost ? (
 					<>
-						<span className="text-danger">{T.turnover}</span>{" "}
+						<Text tone="alert">{T.turnover}</Text>{" "}
 					</>
 				) : (
 					""
@@ -66,7 +67,7 @@ const fumbleRecoveryText = (
 	if (event.lost) {
 		return (
 			<>
-				<span className="text-danger">{T.turnover}</span>{" "}
+				<Text tone="alert">{T.turnover}</Text>{" "}
 				{richInline(T.recoveredFumble, { name: event.names[0] })}
 				{event.td && event.yds < 1
 					? ` in the endzone for ${touchdownText}!`
@@ -139,9 +140,9 @@ const runText = (
 
 const interceptionText = (event: EventOfType<"interception">) => (
 	<>
-		<span className="text-danger">
+		<Text tone="alert">
 			{richInline(T.intercepted, { name: event.names[0] })}
-		</span>
+		</Text>
 		{formatLiveGameStat(
 			[event.totalPssInt, event.totalDefInt],
 			["PssInt", "DefInt"],

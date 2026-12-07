@@ -1,6 +1,7 @@
 import { navigateLeague } from "../../util/links.ts";
 import { useState } from "react";
 import {
+	MatchFrame,
 	ButtonLink,
 	Cluster,
 	Table,
@@ -19,7 +20,6 @@ import {
 } from "@fne/ui";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import { TeamSelect } from "../../components/TeamSelect.tsx";
-import { MatchScope } from "../../components/MatchScope.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import { BoxScore } from "../LiveGame/BoxScore.tsx";
@@ -171,7 +171,7 @@ const GameReport = ({ view, game }: { view: LogView; game: SavedGame }) => {
 	const [section, setSection] = useState<Section>("overview");
 	const colors = [game.teams[0].colors, game.teams[1].colors] as const;
 	return (
-		<MatchScope colors={colors}>
+		<MatchFrame colors={colors} embedded>
 			<Grid>
 				<GridColumn span={12}>
 					<Board view={view} game={game} />
@@ -193,7 +193,7 @@ const GameReport = ({ view, game }: { view: LogView; game: SavedGame }) => {
 					games={scoreGames({ ...view.extras, season: view.season })}
 				/>
 			) : null}
-		</MatchScope>
+		</MatchFrame>
 	);
 };
 

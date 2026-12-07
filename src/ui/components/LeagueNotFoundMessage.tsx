@@ -1,3 +1,4 @@
+import { ButtonLink, Split } from "@fne/ui";
 import { GAME_NAME } from "../../common/constants.ts";
 import { copy, fill } from "../copy.ts";
 import { richInline } from "../util/richText.tsx";
@@ -13,22 +14,21 @@ export const LeagueNotFoundMessage = () => {
 	return (
 		<>
 			<h2>{T.title}</h2>
-			<div className="my-5 text-center">
+			<div className="app-not-found-actions">
 				<h3>{fill(T.playNow, values)}</h3>
-				<a href="/new_league" className="btn btn-success btn-lg m-2">
+				<ButtonLink variant="primary" href="/new_league">
 					{T.createNew}
-				</a>
-				<span className="d-none d-sm-inline me-5" />
-				<a href="/" className="btn btn-primary btn-lg m-2">
+				</ButtonLink>
+				<ButtonLink variant="primary" href="/">
 					{T.loadExisting}
-				</a>
+				</ButtonLink>
 			</div>
-			<div className="row">
-				<div className="col-md-6">
+			<Split>
+				<div>
 					<h3>{fill(T.newTo, values)}</h3>
 					<p>{fill(T.intro, values)}</p>
-					<div className="row">
-						<div className="col-sm-6 col-md-12 col-lg-6">
+					<Split>
+						<div>
 							<h3>{T.strategyTitle}</h3>
 							<p>{T.strategyIntro}</p>
 							<ol>
@@ -38,15 +38,15 @@ export const LeagueNotFoundMessage = () => {
 							</ol>
 							<p>{T.strategyOutro}</p>
 						</div>
-						<div className="col-sm-6 col-md-12 col-lg-6">
+						<div>
 							<h3>{T.qualityTitle}</h3>
 							<p>{fill(T.qualityFree, values)}</p>
 							<p>{T.qualityNoSpam}</p>
 							<p>{T.qualityGoal}</p>
 						</div>
-					</div>
+					</Split>
 				</div>
-				<div className="col-md-6">
+				<div>
 					<h3>{T.expectingTitle}</h3>
 					<p>{richInline(T.storage, values)}</p>
 					<p>
@@ -57,7 +57,7 @@ export const LeagueNotFoundMessage = () => {
 					</p>
 					<p>{T.backup}</p>
 				</div>
-			</div>
+			</Split>
 		</>
 	);
 };

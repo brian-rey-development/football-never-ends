@@ -1,0 +1,495 @@
+// Rules for the app's own chrome and small components in src/ui/components and src/ui/util, written on the design tokens of packages/ui/src/tokens.scss so both themes come from the same rules. Class names stay literal in the components because PurgeCSS reads the bundle
+
+$app-narrow-max: 575px;
+$app-wide-min: 576px;
+
+// Shell, the column that holds the sidebar and the page
+.app-shell {
+	display: flex;
+	height: 100%;
+}
+.app-shell-column,
+.app-shell-main {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	// A flex child never shrinks below its content, which keeps wide tables from scrolling inside their own box
+	min-width: 0;
+}
+.app-shell-column {
+	height: 100%;
+}
+.app-shell-view {
+	position: relative;
+	flex-grow: 1;
+	width: 100%;
+	height: 100%;
+	margin: var(--space-2) auto 0;
+	padding-left: var(--view-gutter);
+	padding-right: var(--view-gutter);
+}
+.app-shell-body {
+	display: flex;
+	min-height: 100%;
+}
+#actual-actual-content {
+	display: flow-root;
+}
+
+// Top bar and sidebar
+.shell-bar {
+	position: fixed;
+	top: 0;
+	right: 0;
+	left: 0;
+}
+.shell-spacer {
+	flex: 1 1 auto;
+}
+.sidebar {
+	flex-shrink: 0;
+}
+// Team switcher pinned to the bottom right while the user runs several teams
+.multi-team-menu {
+	position: fixed;
+	right: 6px;
+	z-index: 1000;
+	display: flex;
+	align-items: flex-end;
+	padding-bottom: var(--space-2);
+	border-radius: var(--radius-md) var(--radius-md) 0 0;
+	background: var(--surface-raised);
+	opacity: 0.9;
+}
+.multi-team-step {
+	margin-bottom: var(--space-1);
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--ink);
+	cursor: pointer;
+}
+.multi-team-select {
+	flex: 1 1 auto;
+	padding: 0 var(--space-1);
+}
+
+// Command palette
+.palette-results {
+	padding: var(--space-2) 0;
+}
+.palette-inset {
+	padding: 0 var(--space-4);
+}
+.palette-hint {
+	margin: 0 0 var(--space-2);
+	padding: 0 var(--space-4) var(--space-2);
+	border-bottom: var(--stroke-hairline) solid var(--line);
+	color: var(--ink-3);
+}
+.palette-key {
+	color: var(--ink);
+}
+.ds-dialog-sticky-head.palette-head {
+	padding: var(--space-1) 0 var(--space-1) var(--space-4);
+}
+.palette-form {
+	flex: 1 1 auto;
+}
+.palette-field {
+	display: flex;
+	align-items: stretch;
+	width: 100%;
+	padding-left: var(--space-1);
+}
+.palette-mode {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 21px;
+	padding: var(--space-2) var(--space-1);
+	border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+	background: var(--surface-sunken);
+	color: var(--ink);
+	white-space: nowrap;
+}
+.palette-input {
+	flex: 1 1 auto;
+	width: 1%;
+	min-width: 0;
+	padding: var(--space-2) 0 var(--space-2) var(--space-1);
+	border: 0;
+	outline: 0;
+	background: transparent;
+	color: var(--ink);
+	font-size: var(--text-base);
+	line-height: var(--leading-base);
+}
+.palette-list {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+}
+.palette-item {
+	display: flex;
+	padding: var(--space-2) var(--space-4);
+	background: var(--surface);
+	color: var(--ink);
+	white-space: nowrap;
+	text-decoration: none;
+	cursor: pointer;
+}
+.palette-item:hover,
+.palette-item-active {
+	background: var(--surface-sunken);
+	color: var(--ink);
+	text-decoration: none;
+}
+.palette-select-hint {
+	margin-left: auto;
+	padding-left: var(--space-1);
+}
+.palette-result-text {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.palette-group {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	background: var(--surface);
+}
+.palette-group + .palette-group {
+	margin-top: var(--space-2);
+	padding-top: var(--space-2);
+	border-top: var(--stroke-hairline) solid var(--line);
+}
+.palette-group-head {
+	padding: var(--space-2) var(--space-4);
+}
+.palette-group-title {
+	font-weight: 700;
+	text-transform: uppercase;
+}
+
+// Buttons that stay in view at the bottom of a long form
+.sticky-buttons {
+	position: sticky;
+	// Above a sticky column in a table
+	z-index: 10;
+	display: flex;
+	gap: var(--space-2);
+	padding: var(--space-3) var(--space-4);
+	border-top: var(--stroke-hairline) solid var(--line);
+	border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+	background: var(--surface);
+	box-shadow: var(--shadow-menu);
+}
+@media (max-width: 991px) {
+	.sticky-buttons {
+		margin: 0 calc(-1 * var(--space-2));
+		border-radius: 0;
+	}
+}
+
+// An action button that swaps its label for a spinner without changing width, both states share one grid cell
+.ds-btn.app-action-grid {
+	display: inline-grid;
+}
+.app-action-layer {
+	grid-area: 1 / 1;
+	text-align: center;
+}
+.app-hidden {
+	opacity: 0;
+}
+.app-spinner {
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+	border: 0.2em solid currentcolor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	vertical-align: -0.125em;
+	animation: app-spin 0.75s linear infinite;
+}
+@keyframes app-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.app-spinner {
+		animation-duration: 1.5s;
+	}
+}
+
+// Status lines under a league file field, each one a line below the one before
+.app-upload-status {
+	max-width: 400px;
+}
+.app-upload-status > * {
+	margin-top: var(--space-4);
+}
+
+.app-not-found-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-3);
+	margin: var(--space-7) 0;
+	text-align: center;
+}
+.app-not-found-actions > h3 {
+	flex-basis: 100%;
+}
+
+// Player names, the marks beside them and the small gaps between those marks
+.app-inline-gap {
+	margin-left: var(--space-1);
+}
+.app-inline-gap-wide {
+	margin-left: var(--space-2);
+}
+.app-icon-gap {
+	margin-right: var(--space-1);
+}
+.app-name-row {
+	display: flex;
+}
+.app-name-row-start {
+	margin-right: auto;
+}
+.app-name-row-end {
+	margin-left: auto;
+}
+.app-jersey-number {
+	text-align: left;
+}
+.app-narrow-only {
+	display: inline-block;
+}
+.app-wide-only {
+	display: none;
+}
+.jersey-number-name.app-wide-only-block {
+	display: none;
+}
+@media (min-width: #{$app-wide-min}) {
+	.app-narrow-only {
+		display: none;
+	}
+	.app-wide-only {
+		display: inline;
+	}
+	.jersey-number-name.app-wide-only-block {
+		display: inline-block;
+	}
+}
+
+.app-caution {
+	color: var(--caution);
+}
+
+// The parts of a clock line in the play by play, the first one being the clock itself
+.app-clock-part {
+	padding-left: var(--space-4);
+}
+.app-clock-lead {
+	font-weight: 700;
+}
+
+// The strip added above a screenshot, which html2canvas draws from the DOM
+.app-shot-brand {
+	display: flex;
+	align-items: center;
+	padding: var(--space-2) var(--space-4);
+	border-radius: var(--radius-lg);
+	background: var(--surface-sunken);
+}
+.app-shot-brand > a {
+	padding: var(--space-1) 0;
+	font-size: var(--text-xl);
+	white-space: nowrap;
+	color: var(--ink);
+	text-decoration: none;
+}
+.app-shot-title {
+	margin-bottom: var(--space-2);
+	padding: var(--space-2) 0;
+	border-bottom: var(--stroke-hairline) solid var(--line-soft);
+}
+.app-shot-title > h1 {
+	margin: 0;
+}
+
+// A screen that does not put the page on the canvas still reads as one panel
+body:not(.ds-canvas) #actual-actual-content {
+	margin-bottom: var(--space-6);
+	padding: var(--space-4) var(--panel-pad) var(--panel-pad);
+	border-radius: var(--radius-lg);
+	background: var(--surface);
+}
+
+// Menu entries and swatches that only exist in God Mode
+.god-mode,
+select.god-mode:focus {
+	background-color: var(--god-mode);
+	color: var(--on-god-mode);
+}
+a.god-mode:hover,
+a.god-mode.active {
+	background-color: var(--god-mode-strong);
+	color: var(--on-god-mode);
+	text-decoration: none;
+}
+
+// A button that looks like the bare icon inside it, declared before .watch so the flag color wins
+.icon-button {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+}
+.watch,
+.watch:hover {
+	margin-left: var(--space-1);
+	color: var(--ink-4);
+	text-decoration: none;
+	cursor: pointer;
+}
+@for $i from 1 through 8 {
+	.watch-active-#{$i},
+	.watch-active-#{$i}:hover {
+		color: var(--watch-#{$i});
+	}
+}
+
+.jersey-number-name {
+	display: inline-block;
+	min-width: 15px;
+	font-size: var(--text-xs);
+	line-height: 18px;
+	vertical-align: 2%;
+}
+.legend-square {
+	position: relative;
+	bottom: -2.5px;
+	display: inline-block;
+	width: 15px;
+	height: 15px;
+}
+.cursor-pointer {
+	cursor: pointer;
+}
+.highlight-leader {
+	font-weight: bold;
+	color: #{pick(inherit, var(--star))};
+}
+
+// Season marks beside a player or team name
+.text-yellow {
+	color: var(--star);
+}
+.ring::after {
+	content: "\274d";
+	font-weight: bold;
+	color: var(--star);
+}
+
+@media (min-width: #{$app-wide-min}) {
+	.small-scrollbar {
+		scrollbar-color: var(--ink-4) var(--line);
+		scrollbar-width: thin;
+	}
+	.small-scrollbar::-webkit-scrollbar {
+		width: 3px;
+		height: 6px;
+	}
+	.small-scrollbar:hover::-webkit-scrollbar {
+		width: 10px;
+	}
+	.small-scrollbar::-webkit-scrollbar-track {
+		border-radius: var(--radius-lg);
+		background: var(--line);
+	}
+	.small-scrollbar::-webkit-scrollbar-thumb {
+		border-radius: var(--radius-lg);
+		background: var(--ink-4);
+	}
+	.small-scrollbar::-webkit-scrollbar-thumb:hover {
+		background: var(--ink-3);
+	}
+}
+
+#confetti {
+	position: fixed;
+	inset: 0;
+	z-index: 1050;
+}
+
+// Cell shading from poor to good, as comma separated channels so the gradient can set its own alpha
+:root {
+	--gradient-base-danger: #{pick("235, 140, 149", "124, 21, 31")};
+	--gradient-base-success: #{pick("46, 216, 137", "25, 105, 44")};
+}
+
+// The color picker reads its colors from these variables
+.w-color-sketch {
+	--sketch-background: var(--surface-raised) !important;
+}
+.w-color-swatch {
+	--sketch-swatch-border-top: var(--stroke-hairline) solid var(--line) !important;
+}
+.w-color-editable-input {
+	--editable-input-color: var(--ink) !important;
+	--editable-input-label-color: var(--ink-3) !important;
+	--editable-input-box-shadow: var(--line) 0 0 0 1px inset !important;
+}
+
+// The multiple select on Compare players draws its own control, so it reads the tokens here
+.dark-select__control,
+.dark-select__menu,
+.dark-select__menu-list {
+	background-color: var(--surface) !important;
+	color: var(--ink) !important;
+}
+.dark-select__option {
+	background-color: var(--surface);
+	color: var(--ink) !important;
+}
+.dark-select__control {
+	border-color: var(--line) !important;
+}
+.dark-select__control--is-focused {
+	border-color: var(--focus) !important;
+	box-shadow: var(--focus) 0 0 1px !important;
+}
+.dark-select__single-value,
+.dark-select__input,
+.dark-select__multi-value__label {
+	color: var(--ink) !important;
+}
+.dark-select__multi-value__remove {
+	color: var(--ink);
+}
+.dark-select__indicator svg {
+	color: var(--ink-4) !important;
+}
+.dark-select__indicator-separator {
+	background-color: var(--line) !important;
+}
+.dark-select__option--is-selected {
+	background-color: var(--accent) !important;
+	color: var(--on-accent) !important;
+}
+.dark-select__option--is-selected:hover {
+	background-color: var(--accent-strong) !important;
+}
+.dark-select__multi-value {
+	background-color: var(--surface-strong) !important;
+}

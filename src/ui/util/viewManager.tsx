@@ -86,18 +86,6 @@ const ErrorMessage = ({ errorMessage }: Record<string, unknown>) => (
 	</Page>
 );
 
-// The old title bar keeps what the last screen that used it set, so a new screen starts with it empty and a migrated screen never shows a stale bar
-const CLEAR_TITLE_BAR = {
-	title: undefined,
-	customMenu: undefined,
-	hideNewWindow: false,
-	jumpTo: false,
-	jumpToSeason: undefined,
-	dropdown: undefined,
-	moreInfoSeason: undefined,
-	moreInfoTid: undefined,
-};
-
 // There are two ways a page gets loaded:
 //
 // - Navigation: going to a URL, either from the router (like clicking a link) or from realtimeUpdate with a url. The latest navigation wins, and any load that started before it is discarded when it finishes.
@@ -417,9 +405,6 @@ class ViewManager {
 			return;
 		}
 
-		if (this.idLoaded !== id) {
-			localActions.update(CLEAR_TITLE_BAR);
-		}
 		actions.reset(vars);
 		this.idLoaded = id;
 		this.viewData = vars.data;

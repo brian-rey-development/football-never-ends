@@ -34,18 +34,18 @@ const xs = (count: number) => {
 	);
 };
 
-const Row = ({
-	count,
-	y,
-	className,
-}: {
-	count: number;
-	y: number;
-	className: string;
-}) => (
+type Dot = "offense" | "defense" | "support";
+
+const DOT_CLASS: Record<Dot, string> = {
+	offense: "cp-dot-off",
+	defense: "cp-dot-def",
+	support: "cp-dot-def cp-dot-soft",
+};
+
+const Row = ({ count, y, dot }: { count: number; y: number; dot: Dot }) => (
 	<>
 		{xs(count).map((x) => (
-			<circle key={x} cx={x} cy={y} r={RADIUS} className={className} />
+			<circle key={x} cx={x} cy={y} r={RADIUS} className={DOT_CLASS[dot]} />
 		))}
 	</>
 );
@@ -64,12 +64,7 @@ export const Formation = ({ scheme }: { scheme: CoachScheme }) => {
 			aria-label={copy.coach.philosophy.alignment}
 		>
 			{offense.map((count, i) => (
-				<Row
-					key={`o${i}`}
-					count={count}
-					y={TOP + i * ROW_GAP}
-					className="cp-dot-off"
-				/>
+				<Row key={`o${i}`} count={count} y={TOP + i * ROW_GAP} dot="offense" />
 			))}
 			<line className="cp-scrimmage" x1="0" x2={WIDTH} y1={lineY} y2={lineY} />
 			{defense.map((count, i) => (
@@ -77,7 +72,7 @@ export const Formation = ({ scheme }: { scheme: CoachScheme }) => {
 					key={`d${i}`}
 					count={count}
 					y={lineY + ROW_GAP * (i + 0.8)}
-					className={i === 0 ? "cp-dot-def" : "cp-dot-def cp-dot-soft"}
+					dot={i === 0 ? "defense" : "support"}
 				/>
 			))}
 		</svg>

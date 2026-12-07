@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { showNotification } from "./showNotification.ts";
+import { Button, Cluster, Stack, Text } from "@fne/ui";
 import { copy } from "../copy.ts";
 
 const T = copy.persistentStorage;
@@ -9,47 +10,53 @@ const PersistentStorageNotification = () => {
 		"init",
 	);
 
+	const enable = async () => {
+		setStatus("waiting");
+		const result = await navigator.storage.persist();
+		setStatus(result ? "success" : "fail");
+	};
+
 	let contents;
 	if (status === "success") {
 		contents = (
 			<>
-				<b className="text-success">{T.successLabel}</b> {T.settingsHint}
+				<b>
+					<Text tone="win">{T.successLabel}</Text>
+				</b>{" "}
+				{T.settingsHint}
 			</>
 		);
 	} else if (status === "fail") {
 		contents = (
 			<>
-				<b className="text-danger">{T.failLabel}</b> {T.settingsHint}
+				<b>
+					<Text tone="alert">{T.failLabel}</Text>
+				</b>{" "}
+				{T.settingsHint}
 			</>
 		);
 	} else {
 		contents = (
-			<>
+			<Stack gap="sm">
 				<div>{T.explanation}</div>
-				<button
-					className="btn btn-primary mt-2"
-					disabled={status === "waiting"}
-					onClick={async () => {
-						setStatus("waiting");
-						const result = await navigator.storage.persist();
-						if (result) {
-							setStatus("success");
-						} else {
-							setStatus("fail");
-						}
-					}}
-				>
-					{T.enable}
-				</button>
-			</>
+				<Cluster>
+					<Button
+						variant="primary"
+						busy={status === "waiting"}
+						onClick={enable}
+					>
+						{T.enable}
+					</Button>
+				</Cluster>
+			</Stack>
 		);
 	}
 
 	return (
-		<>
+		<Stack gap="sm">
 			<b>{T.title}</b>
-			<div className="mt-2">{contents}</div>
-		</>
+			<div>{contents}</div>
+		</Stack>
 	);
 };
 

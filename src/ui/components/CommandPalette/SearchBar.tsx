@@ -16,12 +16,9 @@ const SearchInput = ({
 }) => (
 	<input
 		ref={focusOnMount}
-		className="form-control shadow-none border-0 ps-1 pe-0"
+		className="palette-input"
 		type="text"
 		placeholder={`${copy.commandPalette.search} ${mode?.description ?? copy.commandPalette.pages}...`}
-		style={{
-			fontSize: 15,
-		}}
 		value={value}
 		onChange={(event) => onChange(event.target.value)}
 		onKeyDown={(event: KeyboardEvent) => {
@@ -45,7 +42,7 @@ export const SearchBar = ({
 	onSubmit: () => void;
 	value: string;
 }) => (
-	<div className="ds-dialog-sticky-head ps-3 pe-0 py-1">
+	<div className="ds-dialog-sticky-head palette-head">
 		<span
 			className="glyphicon glyphicon-search"
 			style={{
@@ -53,21 +50,14 @@ export const SearchBar = ({
 			}}
 		></span>
 		<form
-			className="flex-grow-1"
+			className="palette-form"
 			onSubmit={(event) => {
 				event.preventDefault();
 				onSubmit();
 			}}
 		>
-			<div className="input-group ps-1">
-				{mode ? (
-					<span
-						className="input-group-text px-1 border-0 rounded-3 justify-content-center"
-						style={{ minWidth: 21 }}
-					>
-						{mode.key}
-					</span>
-				) : null}
+			<div className="palette-field">
+				{mode ? <span className="palette-mode">{mode.key}</span> : null}
 				<SearchInput
 					mode={mode}
 					onBackspace={onBackspace}

@@ -3,7 +3,12 @@ import type { FaceConfig } from "facesjs";
 import type { TeamNum } from "@fne/football";
 import { helpers } from "../../util/helpers.ts";
 import type { TeamLabel } from "./format.ts";
-import { Text } from "@fne/ui";
+import {
+	LeaderGroup,
+	LeaderList,
+	PlayerAvatar,
+	type LeaderEntry,
+} from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 
 const COLOR_COUNT = 3;
@@ -51,7 +56,7 @@ export const LeaderAvatar = ({
 }) => {
 	const picture = pictures?.[pid];
 	return (
-		<span className="mc-avatar" aria-hidden>
+		<PlayerAvatar>
 			{picture ? (
 				<Avatar
 					kind="player"
@@ -61,7 +66,7 @@ export const LeaderAvatar = ({
 					side={sideOf(t)}
 				/>
 			) : null}
-		</span>
+		</PlayerAvatar>
 	);
 };
 
@@ -124,34 +129,36 @@ const leaderOf = (team: RosterTeam, category: Category) =>
 		)
 		.toSorted((a, b) => category.yards(b) - category.yards(a))[0];
 
-const LeaderRow = ({
-	player,
-	team,
-	tn,
-	category,
-	pictures,
-}: {
-	player: LeaderPlayer;
-	team: RosterTeam;
-	tn: TeamNum;
-	category: Category;
-	pictures: Pictures | undefined;
-}) => (
-	<li className={`t${tn}`}>
+const entryOf = (
+	tn: TeamNum,
+	team: RosterTeam,
+	player: LeaderPlayer,
+	category: Category,
+	pictures: Pictures | undefined,
+): LeaderEntry => ({
+	key: player.pid,
+	side: tn,
+	avatar: (
 		<LeaderAvatar pid={player.pid} team={team} t={tn} pictures={pictures} />
-		<span className="who">
-			<a href={helpers.leagueUrl(["player", player.pid])}>{player.name}</a>
-			<small>
-				<b className="mc-team-ink">{team.abbrev}</b> {player.pos} ·{" "}
-				{category.detail(player)}
-			</small>
-		</span>
-		<span className="yds">
-			<b>{category.yards(player)}</b>
-			<small>{copy.liveGame.leaders.yds}</small>
-		</span>
-	</li>
-);
+	),
+	href: helpers.leagueUrl(["player", player.pid]),
+	name: player.name,
+	abbrev: team.abbrev,
+	pos: player.pos,
+	detail: category.detail(player),
+	value: category.yards(player),
+	unit: copy.liveGame.leaders.yds,
+});
+
+const entriesOf = (
+	teams: readonly [RosterTeam, RosterTeam],
+	category: Category,
+	pictures: Pictures | undefined,
+) =>
+	([1, 0] as const).flatMap((tn) => {
+		const player = leaderOf(teams[tn], category);
+		return player ? [entryOf(tn, teams[tn], player, category, pictures)] : [];
+	});
 
 export const GameLeaders = ({
 	teams,
@@ -160,35 +167,14 @@ export const GameLeaders = ({
 	teams: readonly [RosterTeam, RosterTeam];
 	pictures: Pictures | undefined;
 }) => (
-	<div className="mc-leaders">
-		{CATEGORIES.map((category) => {
-			const rows = ([1, 0] as const).flatMap((tn) => {
-				const player = leaderOf(teams[tn], category);
-				return player ? [{ tn, player }] : [];
-			});
-			return (
-				<section key={category.id}>
-					<h3 className="mc-h3">{category.title}</h3>
-					{rows.length === 0 ? (
-						<Text tone="muted" as="p" className="mc-none">
-							{copy.liveGame.leaders.none}
-						</Text>
-					) : (
-						<ul>
-							{rows.map(({ tn, player }) => (
-								<LeaderRow
-									key={player.pid}
-									player={player}
-									team={teams[tn]}
-									tn={tn}
-									category={category}
-									pictures={pictures}
-								/>
-							))}
-						</ul>
-					)}
-				</section>
-			);
-		})}
-	</div>
+	<LeaderList>
+		{CATEGORIES.map((category) => (
+			<LeaderGroup
+				key={category.id}
+				title={category.title}
+				none={copy.liveGame.leaders.none}
+				entries={entriesOf(teams, category, pictures)}
+			/>
+		))}
+	</LeaderList>
 );

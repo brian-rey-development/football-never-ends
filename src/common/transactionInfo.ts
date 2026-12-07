@@ -3,39 +3,30 @@ import type { LogEventType } from "./types/events.ts";
 export const categories = {
 	award: {
 		text: "Awards",
-		className: "bg-warning",
 	},
 	draft: {
 		text: "Draft",
-		className: "bg-darkblue",
 	},
 	league: {
 		text: "League",
-		className: "bg-secondary",
 	},
 	injury: {
 		text: "Injuries",
-		className: "bg-danger",
 	},
 	playerFeat: {
 		text: "Player feats",
-		className: "bg-info",
 	},
 	playoffs: {
 		text: "Playoffs",
-		className: "bg-orange",
 	},
 	rare: {
 		text: "Rare events",
-		className: "bg-dark",
 	},
 	transaction: {
 		text: "Transactions",
-		className: "bg-success",
 	},
 	team: {
 		text: "Teams",
-		className: "bg-light",
 	},
 };
 

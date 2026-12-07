@@ -1,5 +1,5 @@
 import { signed } from "@fne/kernel";
-import { KeyItem } from "@fne/ui";
+import { FieldFrame, FieldLogo, KeyItem } from "@fne/ui";
 import { memo } from "react";
 import type { PassLocation, RunLane, TeamNum } from "@fne/football";
 import type { MatchState, Play } from "../../util/matchCenter/index.ts";
@@ -207,14 +207,11 @@ const Stadium = ({ logo }: { logo: string | undefined }) => (
 			filter="url(#mc-grass)"
 		/>
 		{logo ? (
-			<image
-				className="logo"
+			<FieldLogo
 				href={logo}
 				x={WIDTH / 2 - LOGO_SIZE / 2}
 				y={MID - LOGO_SIZE / 2}
-				width={LOGO_SIZE}
-				height={LOGO_SIZE}
-				preserveAspectRatio="xMidYMid meet"
+				size={LOGO_SIZE}
 			/>
 		) : null}
 	</g>
@@ -503,19 +500,9 @@ export const Field = ({
 	teams: Teams;
 	qbLabels: readonly [string, string];
 }) => (
-	<div className="mc-field">
-		<svg
-			viewBox={`${-APRON} ${-APRON} ${WIDTH + 2 * APRON} ${HEIGHT + 2 * APRON}`}
-			role="img"
-			aria-label={copy.liveGame.field.label}
-		>
-			<Turf teams={teams} />
-			{isScrimmageSnap(state.current) ? (
-				<Snap state={state} play={state.current} qbLabels={qbLabels} />
-			) : null}
-		</svg>
-		<div className="mc-field-key">
-			<span className="ds-key">
+	<FieldFrame
+		legend={
+			<>
 				<KeyItem kind="dot" color="var(--ink-2)">
 					{copy.liveGame.field.key.offense}
 				</KeyItem>
@@ -533,7 +520,18 @@ export const Field = ({
 				<KeyItem kind="line" color="var(--ink-2)">
 					{copy.liveGame.field.key.ballCarrier}
 				</KeyItem>
-			</span>
-		</div>
-	</div>
+			</>
+		}
+	>
+		<svg
+			viewBox={`${-APRON} ${-APRON} ${WIDTH + 2 * APRON} ${HEIGHT + 2 * APRON}`}
+			role="img"
+			aria-label={copy.liveGame.field.label}
+		>
+			<Turf teams={teams} />
+			{isScrimmageSnap(state.current) ? (
+				<Snap state={state} play={state.current} qbLabels={qbLabels} />
+			) : null}
+		</svg>
+	</FieldFrame>
 );

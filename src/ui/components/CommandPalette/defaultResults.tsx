@@ -68,7 +68,7 @@ const getMenuResult = (
 	const prefix =
 		menuItem.prefix ??
 		(menuItem.godMode ? (
-			<span className="legend-square god-mode me-1" />
+			<span className="legend-square god-mode app-icon-gap" />
 		) : undefined);
 
 	const search = category ? `${category} ${text}` : text;

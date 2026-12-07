@@ -1,4 +1,5 @@
 import { clamp } from "@fne/kernel";
+import { YardTracker } from "@fne/ui";
 import { countText } from "../../../common/countText.ts";
 import type { TeamNum } from "@fne/football";
 import type { Drive, Play } from "../../util/matchCenter/index.ts";
@@ -26,39 +27,19 @@ const hasFirstDownLine = (play: Play) =>
 	play.down > 0 &&
 	play.scrimmage + play.toGo < YARDS;
 
-const DriveBar = ({
-	play,
-	drive,
-}: {
-	play: Play;
-	drive: Drive | undefined;
-}) => {
+const driveSpan = (play: Play, drive: Drive | undefined) => {
 	if (!drive || drive.t !== play.t) {
-		return null;
+		return undefined;
 	}
 	const [a, b] = [xPct(play.t, drive.start), xPct(play.t, play.scrimmage)];
-	return (
-		<u
-			className={`drive t${play.t}`}
-			style={{ left: `${Math.min(a, b)}%`, width: `${Math.abs(a - b)}%` }}
-		/>
-	);
+	return { side: play.t, left: Math.min(a, b), width: Math.abs(a - b) };
 };
 
-const Markers = ({ play }: { play: Play }) => (
-	<>
-		{hasFirstDownLine(play) ? (
-			<b
-				className="fd"
-				style={{ left: `${xPct(play.t, play.scrimmage + play.toGo)}%` }}
-			/>
-		) : null}
-		<i
-			className={`ball t${play.t}`}
-			style={{ left: `${xPct(play.t, play.scrimmage)}%` }}
-		/>
-	</>
-);
+const TICKS = TICK_YARDS.map((y) => ({
+	at: xPct(1, y),
+	label: yardLabel(y),
+	mid: y === MIDFIELD,
+}));
 
 export const DriveTracker = ({
 	play,
@@ -67,28 +48,16 @@ export const DriveTracker = ({
 	play: Play;
 	drive: Drive | undefined;
 }) => (
-	<div className="mc-trk" aria-hidden>
-		<div className="bar">
-			<span className="ez t1" />
-			<span className="ez t0" />
-			{TICK_YARDS.map((y) => (
-				<s
-					key={y}
-					className={y === MIDFIELD ? "mid" : undefined}
-					style={{ left: `${xPct(1, y)}%` }}
-				/>
-			))}
-			<DriveBar play={play} drive={drive} />
-			<Markers play={play} />
-		</div>
-		<div className="nums">
-			{TICK_YARDS.map((y) => (
-				<span key={y} style={{ left: `${xPct(1, y)}%` }}>
-					{yardLabel(y)}
-				</span>
-			))}
-		</div>
-	</div>
+	<YardTracker
+		ticks={TICKS}
+		drive={driveSpan(play, drive)}
+		firstDown={
+			hasFirstDownLine(play)
+				? xPct(play.t, play.scrimmage + play.toGo)
+				: undefined
+		}
+		ball={{ side: play.t, at: xPct(play.t, play.scrimmage) }}
+	/>
 );
 
 export const driveText = (

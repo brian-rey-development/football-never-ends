@@ -1,30 +1,12 @@
-// The screen pattern of ARCHITECTURE.md, as one ESLint rule. Nothing in src/ui imports react-bootstrap, the old DataTable or useTitleBar, and no file in src/ui/views sets className, except on the SVG elements of the art files listed under svgArt. Files not yet migrated are listed per rule in tools/screen-allowlist.json, and a listed file that no longer breaks its rule fails, so the list can only shrink. Plain JS so eslint.config.js can import it.
+// The screen pattern of ARCHITECTURE.md, as one ESLint rule. No file in src/ui/views sets className, except on the SVG elements of the art files listed under svgArt in tools/screen-allowlist.json, which holds that one list and nothing else. A listed file with no drawing left fails, so the list can only shrink. Plain JS so eslint.config.js can import it.
 import { existsSync } from "node:fs";
 import path from "node:path";
 
 export const ALLOWLIST_FILE = "tools/screen-allowlist.json";
 const VIEWS = "src/ui/views/";
-const SEE = "See Screens in ARCHITECTURE.md.";
-
-const IMPORT_RULES = {
-	bootstrap: {
-		matches: (source) =>
-			source === "react-bootstrap" || source.startsWith("react-bootstrap/"),
-		message: `react-bootstrap is leaving the app. Build the control from @fne/ui. ${SEE}`,
-	},
-	dataTable: {
-		matches: (source) => /\/components\/DataTable(\/|$)/.test(source),
-		message: `The old DataTable is replaced by Table from @fne/ui, with usePages and FilterBar. ${SEE}`,
-	},
-	titleBar: {
-		matches: (source) => /\/hooks\/useTitleBar(\.tsx)?$/.test(source),
-		message: `useTitleBar is replaced by PageHeader, whose title also names the browser tab and the back link. ${SEE}`,
-	},
-};
-
-const RULE_KINDS = [...Object.keys(IMPORT_RULES), "className"];
-
-const CLASS_NAME_MESSAGE = `A screen styles itself through @fne/ui components and their props, never className. ${SEE}`;
+const LIST = "svgArt";
+const MESSAGE =
+	"A screen styles itself through @fne/ui components and their props, never className. See Screens in ARCHITECTURE.md.";
 
 // Elements whose look is the drawing itself, so a field diagram or an icon can keep classes for its strokes and fills
 const SVG_TAGS = new Set([
@@ -63,39 +45,7 @@ const isSvgElement = (attribute) => {
 const relativeFile = (filename, root) =>
 	path.relative(root, filename).split(path.sep).join("/");
 
-const cleanMessage = (file, kind) =>
-	`${file} no longer breaks the ${kind} rule. Remove it from "${kind}" in ${ALLOWLIST_FILE}, so the list only shrinks.`;
-
-const reportKind = (context, program, scope, kind) => {
-	const nodes = scope.found[kind];
-	if (!scope.options[kind].includes(scope.file)) {
-		const message = IMPORT_RULES[kind]?.message ?? CLASS_NAME_MESSAGE;
-		nodes.forEach((node) => context.report({ node, message }));
-	} else if (nodes.length === 0) {
-		context.report({ node: program, message: cleanMessage(scope.file, kind) });
-	}
-};
-
-const reportAll = (context, program, scope) => {
-	RULE_KINDS.forEach((kind) => reportKind(context, program, scope, kind));
-	if (scope.art && scope.artUses === 0) {
-		context.report({
-			node: program,
-			message: cleanMessage(scope.file, "svgArt"),
-		});
-	}
-};
-
-const onImport = (scope) => (node) => {
-	const source = node.source?.type === "Literal" ? node.source.value : "";
-	for (const [kind, rule] of Object.entries(IMPORT_RULES)) {
-		if (typeof source === "string" && rule.matches(source)) {
-			scope.found[kind].push(node);
-		}
-	}
-};
-
-const onClassName = (scope) => (node) => {
+const onClassName = (context, scope) => (node) => {
 	if (!scope.inViews) {
 		return;
 	}
@@ -103,47 +53,42 @@ const onClassName = (scope) => (node) => {
 		scope.artUses += 1;
 		return;
 	}
-	scope.found.className.push(node);
+	context.report({ node, message: MESSAGE });
 };
 
-const scopeOf = (context) => {
-	const options = context.options[0];
-	const file = relativeFile(context.filename, options.root);
-	return {
-		file,
-		options,
-		inViews: file.startsWith(VIEWS),
-		art: options.svgArt.includes(file),
-		artUses: 0,
-		found: Object.fromEntries(RULE_KINDS.map((kind) => [kind, []])),
-	};
+const onExit = (context, scope) => (program) => {
+	if (scope.art && scope.artUses === 0) {
+		context.report({
+			node: program,
+			message: `${scope.file} has no SVG drawing left. Remove it from "${LIST}" in ${ALLOWLIST_FILE}, so the list only shrinks.`,
+		});
+	}
 };
 
 const create = (context) => {
-	const scope = scopeOf(context);
-	const importListener = onImport(scope);
-	const classNameListener = onClassName(scope);
+	const { root, svgArt } = context.options[0];
+	const file = relativeFile(context.filename, root);
+	const scope = {
+		file,
+		inViews: file.startsWith(VIEWS),
+		art: svgArt.includes(file),
+		artUses: 0,
+	};
+	const listener = onClassName(context, scope);
 	return {
-		ImportDeclaration: importListener,
-		ImportExpression: importListener,
-		ExportNamedDeclaration: importListener,
-		ExportAllDeclaration: importListener,
-		"JSXAttribute[name.name='className']": classNameListener,
-		"ObjectExpression > Property[key.name='className']": classNameListener,
-		"Program:exit": (program) => reportAll(context, program, scope),
+		"JSXAttribute[name.name='className']": listener,
+		"ObjectExpression > Property[key.name='className']": listener,
+		"Program:exit": onExit(context, scope),
 	};
 };
-
-const FILE_LIST = { type: "array", items: { type: "string" } };
-const LISTS = ["svgArt", ...RULE_KINDS];
 
 const OPTIONS_SCHEMA = {
 	type: "object",
 	properties: {
 		root: { type: "string" },
-		...Object.fromEntries(LISTS.map((name) => [name, FILE_LIST])),
+		[LIST]: { type: "array", items: { type: "string" } },
 	},
-	required: ["root", ...LISTS],
+	required: ["root", LIST],
 	additionalProperties: false,
 };
 
@@ -157,20 +102,26 @@ export const screenPlugin = {
 	},
 };
 
-const listProblems = (name, files, root) => [
+const listProblems = (files, root) => [
 	...files
 		.filter((file) => !existsSync(path.join(root, file)))
-		.map((file) => `${file} in "${name}" does not exist`),
+		.map((file) => `${file} in "${LIST}" does not exist`),
 	...(files.some((file, i) => i > 0 && files[i - 1] >= file)
-		? [`"${name}" must be sorted with no repeats`]
+		? [`"${LIST}" must be sorted with no repeats`]
 		: []),
 ];
 
-// A deleted or renamed file left in the list would hide nothing and never fail its own lint, so loading the config fails instead
+const keyProblems = (allowlist) =>
+	Object.keys(allowlist)
+		.filter((key) => key !== LIST)
+		.map((key) => `"${key}" is not allowed, only "${LIST}" may be listed`);
+
+// A deleted or renamed file left in the list would hide nothing and never fail its own lint, and any other key would let a screen opt out of the pattern, so loading the config fails instead
 export const checkAllowlist = (allowlist, root) => {
-	const problems = LISTS.flatMap((name) =>
-		listProblems(name, allowlist[name] ?? [], root),
-	);
+	const problems = [
+		...keyProblems(allowlist),
+		...listProblems(allowlist[LIST] ?? [], root),
+	];
 	if (problems.length > 0) {
 		throw new Error(`${ALLOWLIST_FILE}: ${problems.join("; ")}`);
 	}

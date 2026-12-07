@@ -44,7 +44,7 @@
 	width: 90%;
 	margin: 0 auto 4px;
 	font-size: var(--text-base);
-	color: var(--bs-secondary-color);
+	color: var(--ink-3);
 }
 .mc-notice button {
 	padding: 0;
@@ -813,8 +813,7 @@ body.focus-mode .mc-notice {
 }
 
 // A ds panel already pads its body sideways, so match center blocks inside one give up their own side padding and line up with the panel title
-.ds-panel
-	:is(.mc-cmp, .mc-leaders, .mc-wp-body, .mc-dh, .mc-split, .mc-pair, .mc-mod) {
+.ds-panel :is(.mc-cmp, .mc-leaders, .mc-wp-body, .mc-dh, .mc-split, .mc-mod) {
 	padding-inline: 0;
 }
 .ds-panel .mc-wp-swing {

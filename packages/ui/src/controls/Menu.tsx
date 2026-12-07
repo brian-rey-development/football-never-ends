@@ -8,6 +8,7 @@ import {
 	useState,
 	type CSSProperties,
 	type KeyboardEvent,
+	type ReactNode,
 	type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
@@ -26,6 +27,8 @@ export type MenuItem = {
 	icon: IconName;
 	// A setting that stays on, such as keeping the depth chart sorted, shows a check at the end while it is on
 	checked?: boolean;
+	// The keys that pick the item without opening the menu, shown muted at the end of the row
+	shortcut?: string;
 };
 
 const STEP: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
@@ -94,6 +97,9 @@ const EntryContent = ({ item }: { item: MenuItem }) => (
 	<>
 		<Icon name={item.icon} />
 		{item.label}
+		{item.shortcut === undefined ? null : (
+			<span className="ds-menu-shortcut">{item.shortcut}</span>
+		)}
 		{item.checked ? (
 			<span className="ds-menu-check">
 				<Icon name="check" />
@@ -109,7 +115,7 @@ const MenuEntry = ({ item, close }: { item: MenuItem; close: () => void }) => {
 		item.onSelect?.();
 	};
 	return item.href && !item.disabled ? (
-		<a role="menuitem" className={className} href={item.href} onClick={close}>
+		<a role="menuitem" className={className} href={item.href} onClick={select}>
 			<EntryContent item={item} />
 		</a>
 	) : (
@@ -196,9 +202,17 @@ const useMenu = () => {
 	return { open, setOpen, ref, listRef, close, onKeyDown, style };
 };
 
+const triggerClass = (trigger: string | undefined, face: boolean) => {
+	if (face) {
+		return "ds-menu-face";
+	}
+	return trigger ? "ds-btn ds-btn-secondary" : "ds-menu-button";
+};
+
 const MenuTrigger = ({
 	label,
 	trigger,
+	face,
 	disabled,
 	open,
 	controls,
@@ -206,6 +220,7 @@ const MenuTrigger = ({
 }: {
 	label: string;
 	trigger?: string;
+	face?: ReactNode;
 	disabled?: boolean;
 	open: boolean;
 	controls: string;
@@ -213,15 +228,16 @@ const MenuTrigger = ({
 }) => (
 	<button
 		type="button"
-		className={trigger ? "ds-btn ds-btn-secondary" : "ds-menu-button"}
-		aria-label={trigger ? undefined : label}
+		className={triggerClass(trigger, face !== undefined)}
+		aria-label={trigger || face !== undefined ? undefined : label}
 		disabled={disabled}
 		aria-haspopup="menu"
 		aria-expanded={open}
 		aria-controls={open ? controls : undefined}
 		onClick={onToggle}
 	>
-		{trigger ? (
+		{face ?? null}
+		{face !== undefined ? null : trigger ? (
 			<>
 				{trigger}
 				<Icon name="chevronDown" />
@@ -233,21 +249,22 @@ const MenuTrigger = ({
 );
 
 // Row actions behind one button, so a long list shows data instead of repeated buttons. Destructive items go last, after a separator. Clicks stay inside, so a selectable row under it is not selected
-// Opens from a more icon by default. With trigger text it opens from a labeled button, for menus that are a page action rather than a row action
+// Opens from a more icon by default. With trigger text it opens from a labeled button, for menus that are a page action rather than a row action. A face replaces the whole button content, for a menu that opens from what it switches, such as the user's team in the sidebar
 export const Menu = ({
 	label,
 	items,
 	trigger,
+	face,
 	disabled,
 }: {
 	label: string;
 	items: MenuItem[];
 	trigger?: string;
+	face?: ReactNode;
 	disabled?: boolean;
 }) => {
 	const menu = useMenu();
 	const id = useId();
-	const root = useOverlayRoot();
 	return (
 		<div
 			className="ds-menu"
@@ -259,23 +276,90 @@ export const Menu = ({
 			<MenuTrigger
 				label={label}
 				trigger={trigger}
+				face={face}
 				disabled={disabled}
 				open={menu.open}
 				controls={id}
 				onToggle={() => menu.setOpen(!menu.open)}
 			/>
-			{menu.open
-				? createPortal(
-						<MenuList
-							id={id}
-							items={items}
-							listRef={menu.listRef}
-							close={menu.close}
-							style={menu.style}
-						/>,
-						root,
-					)
-				: null}
+			<OpenList id={id} items={items} menu={menu} />
+		</div>
+	);
+};
+
+type MenuState = ReturnType<typeof useMenu>;
+
+type OpenListProps = { id: string; items: MenuItem[]; menu: MenuState };
+
+const OpenList = ({ id, items, menu }: OpenListProps) => {
+	const root = useOverlayRoot();
+	const list = (
+		<MenuList
+			id={id}
+			items={items}
+			listRef={menu.listRef}
+			close={menu.close}
+			style={menu.style}
+		/>
+	);
+	return menu.open ? createPortal(list, root) : null;
+};
+
+const SplitCaret = ({
+	id,
+	label,
+	menu,
+}: {
+	id: string;
+	label: string;
+	menu: MenuState;
+}) => (
+	<button
+		type="button"
+		className="ds-splitbutton-caret"
+		aria-label={label}
+		aria-haspopup="menu"
+		aria-expanded={menu.open}
+		aria-controls={menu.open ? id : undefined}
+		onClick={() => menu.setOpen(!menu.open)}
+	/>
+);
+
+type SplitButtonProps = {
+	children: ReactNode;
+	title?: string;
+	onClick: () => void;
+	menuLabel: string;
+	items: MenuItem[];
+	tone?: "accent" | "alert";
+};
+
+const SplitMain = ({ title, onClick, children }: SplitButtonProps) => (
+	<button
+		type="button"
+		className="ds-splitbutton-main"
+		title={title}
+		onClick={onClick}
+	>
+		{children}
+	</button>
+);
+
+// One main action with its alternatives behind a caret, such as Continue and the other ways to play on. The alert tone warns that the action is not the usual one
+export const SplitButton = (props: SplitButtonProps) => {
+	const menu = useMenu();
+	const id = useId();
+	const tone = props.tone === "alert" && "ds-splitbutton-alert";
+	return (
+		<div
+			className={clsx("ds-splitbutton", tone)}
+			role="presentation"
+			ref={menu.ref}
+			onKeyDown={menu.onKeyDown}
+		>
+			<SplitMain {...props} />
+			<SplitCaret id={id} label={props.menuLabel} menu={menu} />
+			<OpenList id={id} items={props.items} menu={menu} />
 		</div>
 	);
 };
