@@ -56,7 +56,7 @@ export const ResultText = ({
 	}
 
 	return (
-		<div className="text-truncate" style={{ minWidth: 0 }}>
+		<div className="palette-result-text">
 			{prefix}
 			{highlightLines(textArray, searchText).map((line, i) => {
 				return (

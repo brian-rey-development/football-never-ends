@@ -1,4 +1,5 @@
 import type { PlayByPlayEventOutput } from "@fne/football";
+import { Text } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { getPeriodName } from "../../../common/getPeriodName.ts";
 import { helpers } from "../helpers.ts";
@@ -31,7 +32,7 @@ export const getGameFlowText = (
 		case "twoMinuteWarning":
 			return "Two minute warning";
 		case "turnoverOnDowns":
-			return <span className="text-danger">{T.turnoverOnDowns}</span>;
+			return <Text tone="alert">{T.turnoverOnDowns}</Text>;
 		default:
 			return UNHANDLED;
 	}

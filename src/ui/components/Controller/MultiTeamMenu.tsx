@@ -3,6 +3,7 @@ import { toWorker } from "../../util/toWorker.ts";
 import { realtimeUpdate } from "../../util/realtimeUpdate.ts";
 import { orderBy } from "../../../common/utils.ts";
 import { useLocal } from "../../util/local.ts";
+import { Select } from "@fne/ui";
 import { copy } from "../../copy.ts";
 
 const setUserTid = async (userTid: number) => {
@@ -57,18 +58,19 @@ export const MultiTeamMenu = () => {
 	};
 
 	return (
-		<div className="multi-team-menu d-flex align-items-end">
+		<div className="multi-team-menu">
 			<button
-				className="btn btn-link text-black p-0 mb-1"
+				type="button"
+				className="multi-team-step"
 				onClick={prev}
 				title={copy.multiTeamMenu.previous}
 				aria-label={copy.multiTeamMenu.previous}
 			>
 				<span className="glyphicon glyphicon-menu-left" />
 			</button>
-			<div className="flex-fill px-1">
-				<select
-					className="form-select"
+			<div className="multi-team-select">
+				<Select
+					aria-label={copy.terms.team.label}
 					onChange={handleChange}
 					value={state.userTid}
 				>
@@ -77,10 +79,11 @@ export const MultiTeamMenu = () => {
 							{t.region} {t.name}
 						</option>
 					))}
-				</select>
+				</Select>
 			</div>
 			<button
-				className="btn btn-link text-black p-0 mb-1"
+				type="button"
+				className="multi-team-step"
 				onClick={next}
 				title={copy.multiTeamMenu.next}
 				aria-label={copy.multiTeamMenu.next}

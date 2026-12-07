@@ -37,9 +37,7 @@ const takeScreenshotChunk = async () => {
 		throw new Error("Missing DOM element #actual-actual-content");
 	}
 
-	const logo = document.querySelector(
-		".shell-brand .logo-spinner img, .navbar-brand .logo-spinner img",
-	);
+	const logo = document.querySelector(".shell-brand .logo-spinner img");
 	if (!(logo instanceof HTMLImageElement)) {
 		throw new Error("Should never happen");
 	}
@@ -49,8 +47,8 @@ const takeScreenshotChunk = async () => {
 	contentEl.style.display = "inline-block";
 	const watermark = document.createElement("div");
 	const logoHTML = `<img src="${logoSrc}" width="18" height="18"> `;
-	watermark.innerHTML = `<nav class="navbar navbar-light bg-light rounded-3 px-3"><a class="navbar-brand me-auto" href="#">${logoHTML}${GAME_NAME}</a></nav>
-	<nav class="navbar navbar-border navbar-light mb-2 px-0"><h1 class="mb-0"></h1></nav>`;
+	watermark.innerHTML = `<nav class="app-shot-brand"><a href="#">${logoHTML}${GAME_NAME}</a></nav>
+	<nav class="app-shot-title"><h1></h1></nav>`;
 	const titleEl = watermark.querySelector("h1");
 	if (!titleEl) {
 		throw new Error("Should never happen");

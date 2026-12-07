@@ -5,7 +5,7 @@ import SelectMultiple from "../../components/SelectMultiple/index.tsx";
 import { ActionButton } from "../../components/ActionButton.tsx";
 import { formatName } from "../CustomizePlayer/RelativesForm.tsx";
 import type { DropdownOption } from "../../../common/dropdownTypes.ts";
-import { dropdownOptions } from "../../hooks/useDropdownOptions.tsx";
+import { pickOptions } from "../../util/pickOptions.ts";
 import {
 	MIN_PLAYERS,
 	replaceAt,
@@ -70,7 +70,7 @@ const PlayerRow = ({ form, i }: { form: Form; i: number }) => {
 					}
 				}}
 			>
-				{dropdownOptions.playoffsCombined.map((option) => (
+				{pickOptions.playoffsCombined.map((option) => (
 					<option key={option.key} value={option.key}>
 						{labelOf(option)}
 					</option>
@@ -97,6 +97,7 @@ const MorePlayers = ({ form }: { form: Form }) => (
 			<ActionButton
 				processing={form.loadState === "loading"}
 				disabled={form.loadState === "done"}
+				reason={copy.terms.unavailable.alreadyLoaded}
 				onClick={form.loadRetired}
 				type="button"
 				variant="secondary"

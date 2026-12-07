@@ -183,7 +183,8 @@
 			"pickTeam": "Pick a team first",
 			"alreadyFirst": "Already first in the list",
 			"alreadyLast": "Already last in the list",
-			"noChanges": "No changes to save"
+			"noChanges": "No changes to save",
+			"alreadyLoaded": "Already loaded"
 		},
 		"player": {
 			"label": "Player"
@@ -8125,9 +8126,6 @@
 	"sideBar": {
 		"navigation": "Side navigation"
 	},
-	"titleBar": {
-		"openInNewWindow": "Open in new window"
-	},
 	"colorPicker": {
 		"hex": "Hex",
 		"pick": "Pick a color",
@@ -8152,10 +8150,6 @@
 	},
 	"negotiationModal": {
 		"label": "Contract negotiation"
-	},
-	"nextPrevButtons": {
-		"previous": "Previous",
-		"next": "Next"
 	},
 	"playMenu": {
 		"continue": "Continue",
@@ -8307,24 +8301,7 @@
 				"short": "All",
 				"long": "All teams"
 			},
-			"playoffs": {
-				"short": "Playoffs",
-				"long": "Remaining playoff teams"
-			},
-			"watch": {
-				"short": "Watch",
-				"long": "Watchlist"
-			},
-			"yourTeams": "Your teams",
 			"inactive": "{{name}} (inactive)"
-		},
-		"seasons": {
-			"current": "Current",
-			"career": "Career",
-			"all": {
-				"short": "All",
-				"long": "All seasons"
-			}
 		},
 		"playoffs": {
 			"regularSeason": {
@@ -8358,72 +8335,6 @@
 				"short": "Opp",
 				"long": "Opponent"
 			}
-		},
-		"eventType": {
-			"all": {
-				"short": "All",
-				"long": "All types"
-			},
-			"draft": "Draft",
-			"freeAgent": "FA signed",
-			"reSigned": "Re-signed",
-			"release": "Released",
-			"trade": "Trades"
-		},
-		"newestOldestFirst": {
-			"newest": "Newest first",
-			"oldest": "Oldest first"
-		},
-		"newsLevels": {
-			"big": "Only big news",
-			"normal": "Normal",
-			"all": {
-				"short": "All",
-				"long": "All stories"
-			}
-		},
-		"notesType": {
-			"draftPick": "Draft picks",
-			"game": "Games",
-			"player": "Players",
-			"teamSeason": "Teams"
-		},
-		"playerProfile": {
-			"overview": "Overview",
-			"gameLog": "Game log"
-		},
-		"shows": {
-			"past10": "Past 10 seasons"
-		},
-		"standingsType": {
-			"league": {
-				"short": "Leag",
-				"long": "League"
-			},
-			"conf": {
-				"short": "Conf",
-				"long": "Conference"
-			},
-			"div": {
-				"short": "Div",
-				"long": "Division"
-			}
-		},
-		"teamRecordType": {
-			"byTeam": "By team",
-			"byConf": {
-				"short": "By Conf",
-				"long": "By conference"
-			},
-			"byDiv": {
-				"short": "By Div",
-				"long": "By division"
-			}
-		},
-		"typeFreeAgents": {
-			"available": "Available",
-			"signed": "Signed",
-			"both": "Both"
 		}
 	},
 	"appErrors": {
@@ -8808,6 +8719,216 @@
 			"prose": "Running text such as an owner's letter keeps a readable measure of about seventy characters, so a line never runs across the whole panel.",
 			"fieldPlayer": "Player",
 			"fieldSeason": "Season"
+		},
+		"matchParts": {
+			"title": "Match center parts",
+			"meta": "The pieces every match center panel shares",
+			"module": "Pass defense",
+			"pass": "Pass",
+			"run": "Run",
+			"ypc": "Yards per carry",
+			"none": "No scoring plays yet",
+			"home": "SEA",
+			"away": "ARI",
+			"flowTitle": "Match center play by play",
+			"flowMeta": "Last play, scoring, feed, drives and the yard tracker",
+			"breakdownTitle": "Match center breakdowns",
+			"breakdownMeta": "Lane map, personnel, downs, fronts and the win chart pieces",
+			"termTip": "Expected points added by the play",
+			"info": "About fronts",
+			"infoTip": "How the defense lines up before the snap",
+			"lastHeading": "Pass, 1st quarter, 9:12",
+			"lastTitle": "Complete to the 34",
+			"lastMore": "2nd and 7 at ARI 41",
+			"epa": "EPA",
+			"epaValue": "+0.4",
+			"winProb": "Win probability",
+			"winValue": "-1.2%",
+			"scoringTitle": "Scoring",
+			"period": "Q1",
+			"touchdown": "Touchdown, 12 yard pass",
+			"extra": "Kick good",
+			"fieldGoal": "Field goal, 41 yards",
+			"noScoring": "No scoring plays yet",
+			"feedDrive": " - Drive 2",
+			"feedMeta": "Q1, 5 plays, 38 yards",
+			"feedResult": "Touchdown",
+			"feedLoss": "Fumble",
+			"liningUp": "Lining up",
+			"clockNow": "9:12",
+			"clockEarlier": "9:40",
+			"feedRun": "Run up the middle",
+			"feedContext": "1st and 10 at SEA 25",
+			"feedYards": "+5",
+			"feedScore": "ARI 0 / 7 SEA",
+			"own": "Own",
+			"opp": "Opp",
+			"start": "Start",
+			"driveTitle": "First quarter, 38 yards, 3:10, Touchdown",
+			"driveCount": "5 plays",
+			"regionHome": "Seattle",
+			"regionAway": "Arizona",
+			"laneLeft": "4.2",
+			"laneNone": "-",
+			"laneAttempts": "5 att",
+			"laneTitle": "Left end, 5 carries, 21 yards",
+			"quarterback": "QB",
+			"runningBack": "RB",
+			"grouping": "Personnel",
+			"groupingNote": "12 snaps, 58% pass, 6.1 per play",
+			"groupingPercent": "25%",
+			"downFirst": "1st",
+			"downNote": "75% pass, 4 plays",
+			"downYards": "5.0 per play",
+			"front": "4-3-4 Base",
+			"swingTitle": "Biggest swing",
+			"swingDetail": "Q3 SEA Sack",
+			"swingChange": "+12%",
+			"period1": "Q1",
+			"period2": "Q2",
+			"moment": "Touchdown SEA",
+			"logo": "/img/logos-primary/SEA.svg"
+		},
+		"matchStatsParts": {
+			"tablesTitle": "Box score and players",
+			"tablesMeta": "Line score, box tables, player table and charts",
+			"boardTitle": "Scoreboard and layout",
+			"boardMeta": "Board parts, surfaces, notice and head",
+			"awayRegion": "Arizona",
+			"awayName": "Cardinals",
+			"awayAbbrev": "ARI",
+			"homeRegion": "Seattle",
+			"homeName": "Seahawks",
+			"homeAbbrev": "SEA",
+			"periods": ["Q1", "Q2", "Q3", "Q4"],
+			"total": "Total",
+			"teamLine": "Team",
+			"none": "No players yet",
+			"showAll": "Show all 12",
+			"passing": "Passing",
+			"carries": "Carry share",
+			"dropbacks": "Dropback outcomes",
+			"attempts": "C/Att",
+			"yards": "Yds",
+			"touchdowns": "TD",
+			"player": "Player",
+			"passerName": "J. Smith",
+			"passerPos": "QB",
+			"runnerName": "A. Brown",
+			"runnerPos": "RB",
+			"passerLine": "18/25 · 2 TD",
+			"complete": "Complete",
+			"incomplete": "Incomplete",
+			"sack": "Sack",
+			"outcomeTitle": "Complete, 18",
+			"comparisonGroup": "Production",
+			"totalYards": "Total yards",
+			"passingYards": "Passing yards",
+			"yardShare": "Yard share",
+			"kpiYards": "Total yards",
+			"kpiPlays": "61 plays",
+			"kpiYpp": "Yards per play",
+			"kpiSuccess": "Success rate 47%",
+			"factsCarries": "Carries",
+			"period": "Period",
+			"periodAll": "All",
+			"periodFirst": "First quarter",
+			"headTitle": "Analytics",
+			"headSubtitle": "Arizona Cardinals · All periods · Final",
+			"timeoutsLeft": "2 timeouts left",
+			"hasBall": "ARI has the ball",
+			"live": "Live",
+			"situation": "2nd and 7 at SEA 34",
+			"quarter": "3rd quarter",
+			"clock": "8:41",
+			"driveText": "6 plays, 41 yards",
+			"focusEnter": "Focus",
+			"focusExit": "Show page",
+			"controlsCount": "61 plays · 3rd quarter",
+			"notice": "Leaving this game saves its result as it stands",
+			"dismiss": "Dismiss",
+			"winNow": "62%",
+			"winChange": "+4 pp since halftime",
+			"teamViewTitle": "Seattle Seahawks",
+			"snapshot": "Snapshot",
+			"surface": "The field, controls and last play go here"
+		},
+		"collegeParts": {
+			"title": "College parts",
+			"meta": "Score tiles, board rows and the prospect name cell",
+			"tiles": {
+				"heading": "Semifinal",
+				"kind": "Playoff",
+				"awayName": "Oregon",
+				"homeName": "Ohio State",
+				"awayRecord": "11-2",
+				"homeRecord": "12-1",
+				"awayRank": "Ranked 3",
+				"homeRank": "Ranked 1",
+				"boxScore": "Box score",
+				"boxLabel": "Box score, Oregon at Ohio State"
+			},
+			"board": {
+				"title": "Prospect board",
+				"meta": "Taller rows, the school mark on a disc and a watch flag that shows on hover",
+				"rank": "Rank",
+				"player": "Player",
+				"season": "Season",
+				"first": "Marcus Hale",
+				"firstSub": "Jr, 21",
+				"second": "Devin Cole",
+				"secondSub": "So, 20",
+				"watch": "Watch",
+				"separator": " · ",
+				"tackles": "TKL",
+				"tacklesForLoss": "TFL"
+			},
+			"programs": {
+				"title": "Program cells",
+				"meta": "A leader's name, the stars of a program and the line under its name",
+				"leader": "Jordan Ames",
+				"leaderSub": "Senior",
+				"name": "Ohio State",
+				"under": "Big Ten East",
+				"stars": "4 of 5 stars"
+			},
+			"brief": {
+				"title": "Narrow text",
+				"meta": "A long form that gives way to a short one below 600 px, and a part that goes away",
+				"rankFull": "No. 3",
+				"rankBrief": "#3",
+				"teamFull": "Ohio State Buckeyes",
+				"teamBrief": "OSU",
+				"conference": "Big Ten"
+			},
+			"specimens": {
+				"title": "Token specimens",
+				"meta": "How the catalog draws a color, a type step, a space, a radius and the icon set",
+				"group": "Ink",
+				"role": "Body text",
+				"sample": "The quick brown fox",
+				"glyph": "Star"
+			},
+			"series": {
+				"title": "Series marks",
+				"meta": "The stroke and the points of a line drawn inside a chart frame",
+				"label": "Expected points added by season"
+			}
+		},
+		"menuParts": {
+			"title": "Menus",
+			"meta": "A split button whose arrow opens more ways to play, and a menu opened from a custom face",
+			"play": "Play one week",
+			"stop": "Stop",
+			"more": "More ways to play",
+			"week": "Until next week",
+			"weekKeys": "Alt+W",
+			"playoffs": "Until playoffs",
+			"playoffsKeys": "Alt+P",
+			"switcher": "Team and league",
+			"team": "Chicago Bears",
+			"switchTeam": "Switch team",
+			"switchLeague": "Switch league"
 		},
 		"teamPicking": {
 			"title": "Team picking",

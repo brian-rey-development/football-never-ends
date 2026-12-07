@@ -2,7 +2,9 @@ import {
 	Table,
 	Grid,
 	GridColumn,
+	LeaderCell,
 	Panel,
+	ProspectBoard,
 	ScoreboardRow,
 	Scoreboard,
 	StatLine,
@@ -216,13 +218,12 @@ const AwardsPanel = ({ awards }: { awards: Award[] }) => (
 type LeaderRow = Board["rows"][number];
 
 const LeaderName = ({ row }: { row: LeaderRow }) => (
-	<span className="cp-name col-leader">
-		<ProgramMark abbrev={row.program.abbrev} name={row.program.name} />
-		<span>
-			<PlayerLink pid={row.pid} name={row.name} />
-			{row.classLabel ? <Text tone="sub">{row.classLabel}</Text> : null}
-		</span>
-	</span>
+	<LeaderCell
+		mark={<ProgramMark abbrev={row.program.abbrev} name={row.program.name} />}
+	>
+		<PlayerLink pid={row.pid} name={row.name} />
+		{row.classLabel ? <Text tone="sub">{row.classLabel}</Text> : null}
+	</LeaderCell>
 );
 
 const leaderColumns = (board: Board): Column<LeaderRow>[] => [
@@ -277,14 +278,14 @@ const DraftClassPanel = ({ draftClass }: { draftClass: DraftClass }) => (
 		flush
 		actions={<TextLink href={draftClassUrl()}>{text.fullBoard}</TextLink>}
 	>
-		<div className="cp-board">
+		<ProspectBoard>
 			<Table
 				dense
 				columns={previewColumns(draftClass.rows)}
 				rows={draftClass.rows}
 				rowKey={(row) => row.pid}
 			/>
-		</div>
+		</ProspectBoard>
 	</Panel>
 );
 

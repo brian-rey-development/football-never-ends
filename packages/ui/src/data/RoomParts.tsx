@@ -102,17 +102,3 @@ export const SheetIntro = ({
 		{children}
 	</header>
 );
-
-// A control with its name above it
-export const LabeledField = ({
-	label,
-	children,
-}: {
-	label: string;
-	children: ReactNode;
-}) => (
-	<label className="ds-labeled">
-		<span>{label}</span>
-		{children}
-	</label>
-);

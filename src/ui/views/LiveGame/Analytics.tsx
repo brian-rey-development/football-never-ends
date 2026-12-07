@@ -1,6 +1,13 @@
 import { pct, signed, sum } from "@fne/kernel";
 import { countText } from "../../../common/countText.ts";
 import { useState } from "react";
+import {
+	AnalyticsHead,
+	AnalyticsPage,
+	MatchSelect,
+	MatchSurface,
+	ModuleGrid,
+} from "@fne/ui";
 import type { TeamNum } from "@fne/football";
 import type { MatchState, Play } from "../../util/matchCenter/index.ts";
 import { DefenseModule } from "./Defense.tsx";
@@ -84,31 +91,6 @@ const snapshot = (plays: readonly Play[], t: TeamNum): Stat[] => {
 	];
 };
 
-const Select = <K extends string>({
-	label,
-	value,
-	options,
-	onChange,
-}: {
-	label: string;
-	value: K;
-	options: readonly [K, string][];
-	onChange: (value: K) => void;
-}) => (
-	<select
-		className="mc-select"
-		aria-label={label}
-		value={value}
-		onChange={(e) => onChange(e.currentTarget.value as K)}
-	>
-		{options.map(([key, text]) => (
-			<option key={key} value={key}>
-				{text}
-			</option>
-		))}
-	</select>
-);
-
 const filterText = (filters: Filters) =>
 	[PERIODS, SITUATIONS]
 		.map(
@@ -140,43 +122,38 @@ export const Analytics = ({
 	const plays = filterPlays(state.plays, filters, numPeriods);
 	const hasOvertime = state.plays.some((p) => p.quarter > numPeriods);
 	return (
-		<div className="mc-analytics">
-			<header className="mc-an-head">
-				<div>
-					<h2>{copy.liveGame.matchCenter.tabs.analytics}</h2>
-					<p>
-						{teams[t].region} {teams[t].name} · {filterText(filters)}
-						{through ? ` · ${through}` : ""}
-					</p>
-				</div>
-				<div className="mc-an-controls">
-					<Select<PeriodKey>
-						label={copy.liveGame.analytics.period}
-						value={filters.period}
-						options={PERIODS.filter(([k]) => k !== "ot" || hasOvertime)}
-						onChange={(period) => setFilters({ ...filters, period })}
-					/>
-					<Select<SituationKey>
-						label={copy.liveGame.analytics.situation}
-						value={filters.situation}
-						options={SITUATIONS}
-						onChange={(situation) => setFilters({ ...filters, situation })}
-					/>
-					<TeamToggle teams={teams} t={t} onChange={setT} />
-				</div>
-			</header>
-			<section
-				className={`mc-surface mc-snapshot t${t}`}
-				aria-label={copy.liveGame.analytics.snapshot}
+		<AnalyticsPage>
+			<AnalyticsHead
+				title={copy.liveGame.matchCenter.tabs.analytics}
+				subtitle={`${teams[t].region} ${teams[t].name} · ${filterText(filters)}${through ? ` · ${through}` : ""}`}
+			>
+				<MatchSelect<PeriodKey>
+					label={copy.liveGame.analytics.period}
+					value={filters.period}
+					options={PERIODS.filter(([k]) => k !== "ot" || hasOvertime)}
+					onChange={(period) => setFilters({ ...filters, period })}
+				/>
+				<MatchSelect<SituationKey>
+					label={copy.liveGame.analytics.situation}
+					value={filters.situation}
+					options={SITUATIONS}
+					onChange={(situation) => setFilters({ ...filters, situation })}
+				/>
+				<TeamToggle teams={teams} t={t} onChange={setT} />
+			</AnalyticsHead>
+			<MatchSurface
+				kind="snapshot"
+				side={t}
+				label={copy.liveGame.analytics.snapshot}
 			>
 				<Kpis stats={snapshot(plays, t)} size="lg" />
-			</section>
-			<div className="mc-modules">
+			</MatchSurface>
+			<ModuleGrid>
 				<PassingModule plays={plays} t={t} />
 				<RushingModule plays={plays} t={t} />
 				<PersonnelModule plays={plays} t={t} />
 				<DefenseModule plays={plays} t={t} />
-			</div>
-		</div>
+			</ModuleGrid>
+		</AnalyticsPage>
 	);
 };

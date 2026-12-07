@@ -1,5 +1,13 @@
 import { countText } from "../../../common/countText.ts";
-import { EmptyState } from "@fne/ui";
+import {
+	EmptyState,
+	FeedGroup,
+	FeedGroupHead,
+	FeedList,
+	FeedLivePlay,
+	FeedPlay,
+	type FeedResultTone,
+} from "@fne/ui";
 import type { RefObject } from "react";
 import { formatClock } from "../../../common/formatClock.ts";
 import type { TeamNum } from "@fne/football";
@@ -20,7 +28,7 @@ export type FeedEntry = LiveGameEntry & { key: number };
 
 type Teams = readonly [TeamLabel, TeamLabel];
 
-type FeedGroup = {
+type Possession = {
 	key: string;
 	t: TeamNum;
 	drive: Drive | undefined;
@@ -53,7 +61,7 @@ const visible = (play: Play) => play.kind !== "other" || !play.closed;
 // A kickoff opens the possession that follows it, and a conversion try closes the drive that scored
 const feedGroups = (plays: readonly Play[], drives: readonly Drive[]) => {
 	const index = driveIndex(drives);
-	const groups: FeedGroup[] = [];
+	const groups: Possession[] = [];
 	let kickoffs: Play[] = [];
 	for (const play of plays.filter(visible)) {
 		const drive = index.get(play.id);
@@ -121,18 +129,16 @@ const PlayRow = ({ play, teams }: { play: Play; teams: Teams }) => {
 	const level = levelOf(play);
 	const yards = playYards(play);
 	return (
-		<li className={`mc-play ${level} t${play.t}`}>
-			<time>{formatClock(play.clock)}</time>
-			<PlayIcon name={text.icon} />
-			<div>
-				<p className="what">{text.title}</p>
-				<p className="ctx">{subText(play, teams, text.detail)}</p>
-				{level === "score" ? (
-					<p className="sc">{scoreLine(play, teams)}</p>
-				) : null}
-			</div>
-			<span className="yds">{yards}</span>
-		</li>
+		<FeedPlay
+			side={play.t}
+			level={level}
+			clock={formatClock(play.clock)}
+			icon={<PlayIcon name={text.icon} />}
+			title={text.title}
+			context={subText(play, teams, text.detail)}
+			score={level === "score" ? scoreLine(play, teams) : undefined}
+			yards={yards}
+		/>
 	);
 };
 
@@ -151,20 +157,15 @@ const LiveRow = ({
 	entries: readonly FeedEntry[];
 	teams: Teams;
 }) => (
-	<li className={`mc-play live t${play.t}`}>
-		<time>{formatClock(play.clock)}</time>
-		<i className="mc-live-dot" aria-hidden />
-		<div>
-			<p className="what">
-				{latestText(entries) ?? copy.liveGame.feed.liningUp}
-			</p>
-			<p className="ctx">{subText(play, teams, undefined)}</p>
-		</div>
-		<span className="yds" />
-	</li>
+	<FeedLivePlay
+		side={play.t}
+		clock={formatClock(play.clock)}
+		title={latestText(entries) ?? copy.liveGame.feed.liningUp}
+		context={subText(play, teams, undefined)}
+	/>
 );
 
-const groupMeta = (group: FeedGroup, numPeriods: number) => {
+const groupMeta = (group: Possession, numPeriods: number) => {
 	const first = group.plays[0]!;
 	const drive = group.drive;
 	const parts = [periodLabel(first.quarter, numPeriods)];
@@ -178,13 +179,15 @@ const groupMeta = (group: FeedGroup, numPeriods: number) => {
 	return parts.join(" · ");
 };
 
-const resultClass = (result: DriveResult | undefined) =>
+const resultTone = (
+	result: DriveResult | undefined,
+): FeedResultTone | undefined =>
 	result === undefined
 		? undefined
 		: SCORE_RESULTS.has(result)
-			? "mc-team-ink"
+			? "team"
 			: LOSS_RESULTS.has(result)
-				? "ds-loss"
+				? "loss"
 				: undefined;
 
 const GroupHead = ({
@@ -193,29 +196,30 @@ const GroupHead = ({
 	live,
 	numPeriods,
 }: {
-	group: FeedGroup;
+	group: Possession;
 	teams: Teams;
 	live: boolean;
 	numPeriods: number;
 }) => {
 	const result = group.drive?.result;
 	return (
-		<summary>
-			<span className="who">
-				<b className="mc-team-ink">{teams[group.t].abbrev}</b>
-				{group.drive
+		<FeedGroupHead
+			team={teams[group.t].abbrev}
+			drive={
+				group.drive
 					? ` · ${fill(copy.liveGame.feed.drive, { n: group.drive.id + 1 })}`
-					: ` · ${copy.liveGame.feed.kickoff}`}
-			</span>
-			<span className="meta">{groupMeta(group, numPeriods)}</span>
-			<span className={`res ${resultClass(result) ?? ""}`}>
-				{live
+					: ` · ${copy.liveGame.feed.kickoff}`
+			}
+			meta={groupMeta(group, numPeriods)}
+			result={
+				live
 					? copy.liveGame.driveResults.inProgress.long
 					: result
 						? RESULT_SHORT[result]
-						: ""}
-			</span>
-		</summary>
+						: ""
+			}
+			resultTone={resultTone(result)}
+		/>
 	);
 };
 
@@ -252,37 +256,37 @@ export const Feed = ({
 		return <EmptyState>{copy.liveGame.feed.kickoffPending}</EmptyState>;
 	}
 	return (
-		<div className="mc-feed" ref={feedRef}>
+		<FeedList listRef={feedRef}>
 			{groups.map((group, i) => {
 				const live = i === 0 && !gameOver;
 				const rows = group.plays.toReversed();
 				const open = rows[0] && !rows[0].closed && live ? rows[0] : undefined;
 				return (
-					<details
+					<FeedGroup
 						key={group.key}
-						open={live}
-						className={`mc-group t${group.t}${live ? " live" : ""}`}
+						side={group.t}
+						live={live}
+						head={
+							<GroupHead
+								group={group}
+								teams={teams}
+								live={live}
+								numPeriods={numPeriods}
+							/>
+						}
 					>
-						<GroupHead
-							group={group}
-							teams={teams}
-							live={live}
-							numPeriods={numPeriods}
-						/>
-						<ol>
-							{open ? (
-								<LiveRow play={open} entries={entries} teams={teams} />
-							) : null}
-							{rows
-								.filter((p) => p !== open)
-								.map((play) => (
-									<PlayRow key={play.id} play={play} teams={teams} />
-								))}
-						</ol>
-					</details>
+						{open ? (
+							<LiveRow play={open} entries={entries} teams={teams} />
+						) : null}
+						{rows
+							.filter((p) => p !== open)
+							.map((play) => (
+								<PlayRow key={play.id} play={play} teams={teams} />
+							))}
+					</FeedGroup>
 				);
 			})}
-		</div>
+		</FeedList>
 	);
 };
 

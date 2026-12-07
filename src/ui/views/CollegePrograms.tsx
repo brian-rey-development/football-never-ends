@@ -11,6 +11,7 @@ import {
 	Select,
 	Sparkline,
 	recordText,
+	UnderMark,
 	usePages,
 	type Column,
 	Text,
@@ -112,9 +113,9 @@ const COLUMNS: Column<Row>[] = [
 		cell: (row) => (
 			<>
 				<ProgramLabel abbrev={row.abbrev} name={row.name} />
-				<Text tone="sub" className="cp-under-mark">
+				<UnderMark>
 					{row.conference} {row.division}
-				</Text>
+				</UnderMark>
 			</>
 		),
 	},

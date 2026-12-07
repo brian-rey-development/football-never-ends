@@ -2,8 +2,7 @@ import { useState } from "react";
 import { confirmable, createConfirmation } from "react-confirm";
 import { PHASE, PHASE_TEXT } from "../../common/constants.ts";
 import { helpers } from "./helpers.ts";
-import { selectOnMount } from "./refCallbacks.ts";
-import { Dialog } from "@fne/ui";
+import { Button, Dialog, FormGrid, Select, Stack, TextInput } from "@fne/ui";
 import { copy } from "../copy.ts";
 
 const Confirm = confirmable<
@@ -65,40 +64,34 @@ const Confirm = confirmable<
 			label={copy.dialogLabels.autoPlay}
 			footer={
 				<>
-					<button className="btn btn-secondary" onClick={cancel}>
-						{copy.buttons.cancel}
-					</button>
-					<button className="btn btn-primary" onClick={ok}>
+					<Button onClick={cancel}>{copy.buttons.cancel}</Button>
+					<Button variant="primary" onClick={ok}>
 						{copy.autoPlay.simulate}
-					</button>
+					</Button>
 				</>
 			}
 		>
-			{copy.autoPlay.prompt}
-			<form
-				className="mt-3"
-				onSubmit={(event) => {
-					event.preventDefault();
-					ok();
-				}}
-			>
-				<div className="row gx-2">
-					<div className="col">
-						<input
-							ref={selectOnMount}
-							type="number"
-							className="form-control"
+			<Stack>
+				{copy.autoPlay.prompt}
+				<form
+					onSubmit={(event) => {
+						event.preventDefault();
+						ok();
+					}}
+				>
+					<FormGrid>
+						<TextInput
+							label={copy.terms.season.label}
 							placeholder={copy.terms.season.label}
+							onFocus={(event) => event.currentTarget.select()}
 							onChange={(event) => {
 								setSeason(event.target.value);
 							}}
 							value={season}
 							inputMode="numeric"
 						/>
-					</div>
-					<div className="col">
-						<select
-							className="form-select"
+						<Select
+							aria-label={copy.terms.phase.label}
 							onChange={(event) => {
 								setPhase(event.target.value);
 							}}
@@ -109,10 +102,10 @@ const Confirm = confirmable<
 									{text}
 								</option>
 							))}
-						</select>
-					</div>
-				</div>
-			</form>
+						</Select>
+					</FormGrid>
+				</form>
+			</Stack>
 		</Dialog>
 	);
 });

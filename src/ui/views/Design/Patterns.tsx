@@ -16,6 +16,8 @@ import {
 	Pregame,
 	RefLine,
 	Scoreboard,
+	SeriesDot,
+	SeriesPath,
 	StatGrid,
 	Tabs,
 	TeamMark,
@@ -266,14 +268,13 @@ const ChartPattern = () => (
 							format={String}
 						/>
 						<RefLine y1={y(LEAGUE_AVERAGE)} x2={inner.width} />
-						<path d={path} className="ds-series" />
+						<SeriesPath d={path} />
 						{SEASONS.map((s) => (
-							<circle
+							<SeriesDot
 								key={s.season}
 								cx={x(s.season)}
 								cy={y(s.epa)}
 								r={3.5}
-								className="ds-series-dot"
 							/>
 						))}
 					</>

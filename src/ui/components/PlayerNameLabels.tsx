@@ -8,6 +8,8 @@ import type { Player } from "../../common/types/player.ts";
 import { InjuryIcon } from "./InjuryIcon.tsx";
 import { SeasonIcons } from "./SeasonIcons.tsx";
 import { CountryFlag } from "./CountryFlag.tsx";
+import clsx from "clsx";
+import { Tag, Text } from "@fne/ui";
 import { useEffect, useState } from "react";
 import { useLocal } from "../util/local.ts";
 
@@ -102,8 +104,8 @@ const getFirstLastNames = (props: Props) => {
 const CountBadge = ({ count }: { count: number }) => {
 	if (count > 1) {
 		return (
-			<div className="ms-1">
-				<span className="badge bg-secondary align-text-bottom">{count}</span>
+			<div className="app-inline-gap">
+				<Tag>{count}</Tag>
 			</div>
 		);
 	}
@@ -221,8 +223,8 @@ export const PlayerNameLabels = (props: Props) => {
 			<>
 				{firstNameShort && !fullNames ? (
 					<>
-						<span className="d-inline-block d-sm-none">{firstNameShort}</span>
-						<span className="d-none d-sm-inline">{firstName}</span>
+						<span className="app-narrow-only">{firstNameShort}</span>
+						<span className="app-wide-only">{firstName}</span>
 					</>
 				) : (
 					firstName
@@ -235,13 +237,15 @@ export const PlayerNameLabels = (props: Props) => {
 	const nameLabelsBlock = (
 		<span style={style}>
 			{Object.hasOwn(props, "jerseyNumber") ? (
-				<span
-					className={`text-body-secondary jersey-number-name text-start${
-						!fullNames ? " d-none d-sm-inline-block" : ""
-					}`}
+				<Text
+					tone="muted"
+					className={clsx(
+						"jersey-number-name app-jersey-number",
+						!fullNames && "app-wide-only-block",
+					)}
 				>
 					{jerseyNumber}
-				</span>
+				</Text>
 			) : null}
 			{typeof pos === "string" ? `${pos} ` : null}
 			{!disableNameLink && pid !== undefined ? (
@@ -266,26 +270,30 @@ export const PlayerNameLabels = (props: Props) => {
 				tid={tid}
 				abbrev={abbrev}
 				season={season}
-				className="ms-1"
+				className="app-inline-gap"
 			/>
 			{alwaysShowCountry && !neverShowCountry && pid !== undefined ? (
-				<CountryFlagPid pid={pid} className="ms-2" />
+				<CountryFlagPid pid={pid} className="app-inline-gap-wide" />
 			) : null}
 		</span>
 	);
 
 	if (awards) {
 		return (
-			<div className="d-flex">
+			<div className="app-name-row">
 				{nameLabelsBlock}
-				<div className="ms-auto">
+				<div className="app-name-row-end">
 					<SeasonIcons
-						className="ms-1"
+						className="app-inline-gap"
 						awards={awards}
 						season={awardsSeason}
 						playoffs
 					/>
-					<SeasonIcons className="ms-1" awards={awards} season={awardsSeason} />
+					<SeasonIcons
+						className="app-inline-gap"
+						awards={awards}
+						season={awardsSeason}
+					/>
 				</div>
 			</div>
 		);
@@ -293,8 +301,8 @@ export const PlayerNameLabels = (props: Props) => {
 
 	if (count !== undefined) {
 		return (
-			<div className="d-flex">
-				<div className="me-auto">{nameLabelsBlock}</div>
+			<div className="app-name-row">
+				<div className="app-name-row-start">{nameLabelsBlock}</div>
 				<CountBadge count={count} />
 			</div>
 		);

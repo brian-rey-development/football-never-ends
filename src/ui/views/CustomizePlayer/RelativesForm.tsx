@@ -164,6 +164,11 @@ const RelativesForm = ({
 				<ActionButton
 					processing={allPlayersState === "loading"}
 					disabled={allPlayersState === "done" || !godMode}
+					reason={
+						godMode
+							? copy.terms.unavailable.alreadyLoaded
+							: copy.terms.unavailable.godMode
+					}
 					onClick={async () => {
 						setAllPlayersState("loading");
 						try {
