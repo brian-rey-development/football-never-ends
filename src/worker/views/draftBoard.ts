@@ -18,6 +18,7 @@ import {
 } from "../core/draft/boardClass.ts";
 import { projectOrder } from "../core/draft/mockDraft.ts";
 import { idb } from "../db/idb.ts";
+import { rosterNeeds } from "@fne/football";
 import { defineView } from "../util/defineView.ts";
 import g from "../util/g.ts";
 import { roundOf } from "./collegeDraftClass.ts";
@@ -41,9 +42,12 @@ const emptyBoard = (draftYear: number): DraftBoard => ({
 export const getBoard = async (draftYear: number) =>
 	(await idb.cache.draftBoards.get(draftYear)) ?? emptyBoard(draftYear);
 
-const collegeName = (p: Player, teams: Map<number, CollegeTeam>) => {
+const collegeOf = (p: Player, teams: Map<number, CollegeTeam>) => {
 	const team = teams.get(p.collegeCareer?.ctid ?? -1);
-	return team?.name ?? (p.college || undefined);
+	return {
+		college: team?.name ?? (p.college || undefined),
+		collegeAbbrev: team?.abbrev,
+	};
 };
 
 type Sources = { teams: Map<number, CollegeTeam> };
@@ -59,7 +63,7 @@ const prospectOf = (
 		name: `${p.firstName} ${p.lastName}`,
 		pos,
 		age: g.get("season") - p.born.year,
-		college: collegeName(p, teams),
+		...collegeOf(p, teams),
 		publicRank,
 		round: roundOf(publicRank),
 		ovr,
@@ -173,6 +177,7 @@ export const loadDraftBoard = async (): Promise<DraftBoardView> => {
 	const board = await getBoard(draftYear);
 	const ranked = rankedOf(board, prospects);
 	const unranked = unrankedOf(prospects, ranked);
+	const roster = await userPositions();
 	return {
 		draftYear,
 		inCollege: cls.inCollege,
@@ -182,8 +187,9 @@ export const loadDraftBoard = async (): Promise<DraftBoardView> => {
 		unranked,
 		positions: [...new Set([...prospects.values()].map((p) => p.pos))].sort(),
 		references: Object.fromEntries(
-			(await userPositions()).map((slot) => [slot.pos, slot.starterOvr]),
+			roster.map((slot) => [slot.pos, slot.starterOvr]),
 		),
+		needs: rosterNeeds(roster),
 		userSlots: await userSlotsOf(draftYear),
 		stage: stageOf(),
 		mock: board.mock

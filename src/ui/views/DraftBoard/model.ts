@@ -253,3 +253,85 @@ export const assignTier = (
 // Positive when the user ranks a player higher than the league's public order does
 export const differenceOf = (rank: number, publicRank: number) =>
 	publicRank - rank;
+
+// Puts a removed entry back at its old place, or at the end of the board when its tier is gone since
+export const restoreEntry = (
+	state: BoardState,
+	entry: BoardEntry,
+	at: number,
+): BoardState => {
+	if (state.entries.some((e) => e.pid === entry.pid)) {
+		return state;
+	}
+	if (!state.tiers.some((t) => t.id === entry.tier)) {
+		return addEntries(state, [entry.pid]);
+	}
+	const next = [...state.entries];
+	next.splice(Math.min(at, next.length), 0, entry);
+	return normalize({ ...state, entries: next });
+};
+
+export const removeEntries = (state: BoardState, pids: number[]) => ({
+	...state,
+	entries: state.entries.filter((e) => !pids.includes(e.pid)),
+});
+
+export type Coverage = { pos: string; count: number; need: boolean };
+
+// Every position, so one with nobody on the board still shows at 0. Only prospects still available count, so a drafted one stops covering his position
+export const coverageOf = (
+	state: BoardState,
+	prospects: Map<number, BoardProspect>,
+	positions: readonly string[],
+	needs: readonly string[],
+): Coverage[] => {
+	const counts = new Map<string, number>();
+	for (const entry of state.entries) {
+		const p = prospects.get(entry.pid);
+		if (p && p.drafted === undefined) {
+			counts.set(p.pos, (counts.get(p.pos) ?? 0) + 1);
+		}
+	}
+	return positions.map((pos) => ({
+		pos,
+		count: counts.get(pos) ?? 0,
+		need: needs.includes(pos),
+	}));
+};
+
+export type Confidence = "high" | "moderate" | "low";
+
+// A scouted range spans 90% of the scouts' belief, so its width is about 3.3 standard deviations. The cuts match the scouting reports: high up to 1.5 points of deviation, moderate up to 3
+const HIGH_MAX_WIDTH = 5;
+const MODERATE_MAX_WIDTH = 10;
+
+export const confidenceOf = ({
+	lo,
+	hi,
+}: {
+	lo: number;
+	hi: number;
+}): Confidence => {
+	const width = hi - lo;
+	if (width <= HIGH_MAX_WIDTH) {
+		return "high";
+	}
+	return width <= MODERATE_MAX_WIDTH ? "moderate" : "low";
+};
+
+const DOMAIN_FLOOR = 40;
+const DOMAIN_STEP = 10;
+const RATING_MAX = 100;
+
+// The scale an estimate is drawn on starts at 40, or lower when the scouts' range reaches below it
+export const estimateDomain = (lo: number) =>
+	[
+		Math.min(DOMAIN_FLOOR, Math.floor(lo / DOMAIN_STEP) * DOMAIN_STEP),
+		RATING_MAX,
+	] as const;
+
+export const ticksOf = ([from, to]: readonly [number, number]) =>
+	Array.from(
+		{ length: (to - from) / DOMAIN_STEP + 1 },
+		(_, i) => from + i * DOMAIN_STEP,
+	);

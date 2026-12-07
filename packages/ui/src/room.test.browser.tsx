@@ -62,6 +62,76 @@ describe("room table pieces", () => {
 		assert.deepStrictEqual(cells, ["ds-handle", "ds-pick-col", "ds-left", ""]);
 	});
 
+	test("RoomRow strikes a row and opens an inspectable one on a click or Enter, but not from its controls", async () => {
+		const opened: string[] = [];
+		const el = await render(
+			table(
+				<>
+					<RoomRow
+						struck
+						inspect={{ open: true, onOpen: () => opened.push("a") }}
+					>
+						<RoomCell>
+							A<button type="button">Menu</button>
+						</RoomCell>
+					</RoomRow>
+					<RoomRow inspect={{ open: false, onOpen: () => opened.push("b") }}>
+						<RoomCell>B</RoomCell>
+					</RoomRow>
+				</>,
+				null,
+			),
+		);
+		const [first, second] = [...el.querySelectorAll("tr")];
+		assert.isTrue(first?.classList.contains("ds-row-struck"));
+		assert.isTrue(first?.classList.contains("ds-inspected"));
+		assert.strictEqual(first?.getAttribute("aria-current"), "true");
+		assert.strictEqual(second?.getAttribute("tabindex"), "0");
+		await act(() => el.querySelector("button")?.click());
+		assert.deepStrictEqual(opened, []);
+		await act(() => second?.click());
+		assert.deepStrictEqual(opened, ["b"]);
+		await act(() =>
+			second?.dispatchEvent(
+				new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+			),
+		);
+		assert.deepStrictEqual(opened, ["b", "b"]);
+	});
+
+	test("the arrows move between inspectable rows, and the open row takes the sheet with it", async () => {
+		const opened: string[] = [];
+		const el = await render(
+			table(
+				<>
+					<RoomRow inspect={{ open: true, onOpen: () => opened.push("a") }}>
+						<RoomCell>A</RoomCell>
+					</RoomRow>
+					<RoomRow inspect={{ open: false, onOpen: () => opened.push("b") }}>
+						<RoomCell>B</RoomCell>
+					</RoomRow>
+				</>,
+				null,
+			),
+		);
+		const [first, second] = [...el.querySelectorAll("tr")];
+		first?.focus();
+		await act(() =>
+			first?.dispatchEvent(
+				new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
+			),
+		);
+		assert.strictEqual(document.activeElement, second);
+		assert.deepStrictEqual(opened, ["b"]);
+		await act(() =>
+			second?.dispatchEvent(
+				new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }),
+			),
+		);
+		assert.strictEqual(document.activeElement, first);
+		assert.deepStrictEqual(opened, ["b"]);
+	});
+
 	test("RoomRow carries its state as classes and RoomCell its alignment", async () => {
 		const el = await render(
 			table(

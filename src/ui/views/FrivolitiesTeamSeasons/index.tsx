@@ -1,7 +1,7 @@
 import { copy } from "../../copy.ts";
-import { Table, Page, Panel, useColumnSort, usePages } from "@fne/ui";
+import { ExplorerLayout, Panel, Table, useColumnSort, usePages } from "@fne/ui";
 import { useLocal } from "../../util/local.ts";
-import { FrivolityHeader } from "../Frivolities/shared.tsx";
+import { frivolityHeader } from "../Frivolities/shared.tsx";
 import { columns } from "./columns.tsx";
 import type { SeasonsView } from "./model.ts";
 
@@ -11,14 +11,17 @@ const PAGE_SIZE = 50;
 const FrivolitiesTeamSeasons = (view: SeasonsView) => {
 	const { userTid } = useLocal(["userTid"]);
 	const cols = columns(view);
-	const { sort, rows } = useColumnSort(view.teamSeasons, cols, {
-		key: "rank",
-		dir: "asc",
-	});
-	const { shown, pager } = usePages(rows, PAGE_SIZE, view.type);
+	const { sort, rows } = useColumnSort(
+		view.teamSeasons,
+		cols,
+		{ key: "rank", dir: "asc" },
+		"seasons",
+	);
+	const { shown, pager } = usePages(rows, PAGE_SIZE, view.type, "seasons");
 	return (
-		<Page>
-			<FrivolityHeader title={view.title} meta={view.description} />
+		<ExplorerLayout
+			header={frivolityHeader({ title: view.title, meta: view.description })}
+		>
 			<Panel
 				title={copy.terms.seasons.label}
 				meta={copy.frivolitiesTeamSeasons.panelMeta}
@@ -34,7 +37,7 @@ const FrivolitiesTeamSeasons = (view: SeasonsView) => {
 				/>
 				{pager}
 			</Panel>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

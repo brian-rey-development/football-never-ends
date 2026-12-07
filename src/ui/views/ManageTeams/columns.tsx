@@ -67,7 +67,7 @@ const TextCell = ({
 const RegionCell = ({ t, edit }: { t: ManageTeam; edit: Edit }) => {
 	const [moving, setMoving] = useState(false);
 	return (
-		<Cluster gap="xs">
+		<Cluster gap="xs" nowrap>
 			<TextCell
 				t={t}
 				field="region"

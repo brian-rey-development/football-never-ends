@@ -43,6 +43,8 @@ export type BoardProspect = {
 	pos: string;
 	age: number;
 	college: string | undefined;
+	// The program's abbreviation, which names its logo
+	collegeAbbrev: string | undefined;
 	publicRank: number;
 	round: string;
 	ovr: Range;
@@ -99,6 +101,8 @@ export type DraftBoardView = {
 	positions: string[];
 	// A starter's ovr at each position on the user's team, which turns an estimate into a role
 	references: Record<string, number | undefined>;
+	// The user's roster needs by position, most urgent first
+	needs: string[];
 	userSlots: UserSlot[];
 	stage: BoardStage;
 	mock: MockView | undefined;

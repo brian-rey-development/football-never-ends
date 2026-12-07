@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { MockSlot, MockView } from "../../../common/draftBoard.ts";
 import { PlayerCell, TeamCell } from "../../components/Cells.tsx";
 import {
@@ -6,9 +5,11 @@ import {
 	CheckboxGroup,
 	Table,
 	EmptyState,
-	Panel,
+	Stack,
 	Tag,
+	WorkspacePane,
 	usePages,
+	useViewState,
 	type Column,
 	Text,
 } from "@fne/ui";
@@ -78,7 +79,7 @@ const columns: Column<MockSlot>[] = [
 ];
 
 const Notices = ({ mock }: { mock: MockView }) => (
-	<>
+	<Stack gap="xs">
 		{mock.stale ? (
 			<Text tone="sub" as="p">
 				{MOCK.stale}
@@ -89,39 +90,33 @@ const Notices = ({ mock }: { mock: MockView }) => (
 				{MOCK.projectedOrder}
 			</Text>
 		) : null}
-	</>
+	</Stack>
 );
 
 // A page holds one round, the way a draft is read
 const picksPerRound = (mock: MockView) =>
 	Math.max(1, mock.slots.filter((slot) => slot.round === FIRST_ROUND).length);
 
-const SlotTable = ({
-	mock,
-	onlyMine,
-}: {
-	mock: MockView;
-	onlyMine: boolean;
-}) => {
-	const slots = onlyMine ? mock.slots.filter((slot) => slot.mine) : mock.slots;
-	const { shown, pager } = usePages(slots, picksPerRound(mock));
-	return (
-		<>
-			<Table
-				columns={columns}
-				rows={shown}
-				rowKey={(slot) => `${slot.round}-${slot.pick}`}
-				isSubject={(slot) => slot.mine}
-				groupOf={(slot) => ({
-					key: String(slot.round),
-					label: fill(copy.draftBoard.picks.round, { round: slot.round }),
-				})}
-				empty={MOCK.emptyMine}
-			/>
-			{pager}
-		</>
-	);
+const useSlots = (mock: MockView | undefined, onlyMine: boolean) => {
+	const all = mock?.slots ?? [];
+	const slots = onlyMine ? all.filter((slot) => slot.mine) : all;
+	const perPage = mock ? picksPerRound(mock) : 1;
+	return usePages(slots, perPage, String(onlyMine), "mock");
 };
+
+const SlotTable = ({ shown }: { shown: MockSlot[] }) => (
+	<Table
+		columns={columns}
+		rows={shown}
+		rowKey={(slot) => `${slot.round}-${slot.pick}`}
+		isSubject={(slot) => slot.mine}
+		groupOf={(slot) => ({
+			key: String(slot.round),
+			label: fill(copy.draftBoard.picks.round, { round: slot.round }),
+		})}
+		empty={MOCK.emptyMine}
+	/>
+);
 
 const Actions = ({
 	mock,
@@ -168,19 +163,19 @@ const Actions = ({
 	);
 };
 
-// Every pick of the coming draft played out in order, taking the user's board for the user's own picks
-export const Mock = ({
+// Every pick of the coming draft played out in order, taking the user's board for the user's own picks. It takes the wide pane while it is open, with the board beside it to compare
+export const MockPane = ({
 	mock,
 	draftYear,
 }: {
 	mock: MockView | undefined;
 	draftYear: number;
 }) => {
-	const [onlyMine, setOnlyMine] = useState(false);
+	const [onlyMine, setOnlyMine] = useViewState("mock:mine", false);
+	const { shown, pager } = useSlots(mock, onlyMine);
 	return (
-		<Panel
+		<WorkspacePane
 			title={MOCK.title}
-			flush
 			actions={
 				<Actions
 					mock={mock}
@@ -189,15 +184,14 @@ export const Mock = ({
 					setOnlyMine={setOnlyMine}
 				/>
 			}
+			toolbar={mock ? <Notices mock={mock} /> : undefined}
+			footer={pager}
 		>
 			{mock ? (
-				<>
-					<Notices mock={mock} />
-					<SlotTable mock={mock} onlyMine={onlyMine} />
-				</>
+				<SlotTable shown={shown} />
 			) : (
 				<EmptyState>{MOCK.empty}</EmptyState>
 			)}
-		</Panel>
+		</WorkspacePane>
 	);
 };

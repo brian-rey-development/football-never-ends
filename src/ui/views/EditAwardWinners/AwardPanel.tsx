@@ -1,6 +1,14 @@
 import type { View } from "@fne/contract";
 import { POSITIONS } from "@fne/football";
-import { Button, FormField, FormGrid, Panel, Select, Stack } from "@fne/ui";
+import {
+	Button,
+	FormField,
+	FormGrid,
+	SectionHeading,
+	Select,
+	Stack,
+	Text,
+} from "@fne/ui";
 import { formatPlayerAwardName } from "../../../common/awards.ts";
 import SelectMultiple from "../../components/SelectMultiple/index.tsx";
 import { copy, fill } from "../../copy.ts";
@@ -14,8 +22,6 @@ import {
 } from "./model.ts";
 
 const COPY = copy.editAwardWinners;
-
-const PANEL_SPAN = 4;
 
 type Roster = Pick<
 	View<"editAwardWinners">,
@@ -112,26 +118,30 @@ const groupName = ({ target, confs, divs }: Props) => {
 	return group.type === "conf" ? confs[group.cid]?.name : divs[group.did]?.name;
 };
 
+// One award of the form, set apart by its heading and a hairline, since the whole form is one panel
 export const AwardPanel = (props: Props) => {
 	const { target, onAdd } = props;
+	const group = groupName(props);
 	return (
-		<Panel
-			title={formatPlayerAwardName({
-				name: target.award.name,
-				numTeams: target.award.numTeams,
-				rank: (target.teamIndex ?? 0) + 1,
-			})}
-			sub={groupName(props)}
-			span={PANEL_SPAN}
-		>
-			<Stack>
-				{winnersOf(target).map((winner, index) => (
-					<WinnerRow key={index} {...props} winner={winner} index={index} />
-				))}
-				<div>
-					<Button onClick={() => onAdd(target)}>{COPY.addPlayer}</Button>
-				</div>
-			</Stack>
-		</Panel>
+		<Stack gap="sm">
+			<SectionHeading>
+				{formatPlayerAwardName({
+					name: target.award.name,
+					numTeams: target.award.numTeams,
+					rank: (target.teamIndex ?? 0) + 1,
+				})}
+			</SectionHeading>
+			{group ? (
+				<Text tone="sub" as="p">
+					{group}
+				</Text>
+			) : null}
+			{winnersOf(target).map((winner, index) => (
+				<WinnerRow key={index} {...props} winner={winner} index={index} />
+			))}
+			<div>
+				<Button onClick={() => onAdd(target)}>{COPY.addPlayer}</Button>
+			</div>
+		</Stack>
 	);
 };

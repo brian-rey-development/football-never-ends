@@ -44,7 +44,6 @@
 	},
 	"deprecatedText": {
 		"packages/ui/src/data/_rank-list.scss": 2,
-		"packages/ui/src/data/_room.scss": 1,
 		"packages/ui/src/data/_stat.scss": 1,
 		"packages/ui/src/identity/_pregame.scss": 1,
 		"packages/ui/src/identity/_scoreboard.scss": 4,

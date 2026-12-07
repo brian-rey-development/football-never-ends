@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { copy } from "../../copy.ts";
+import { copy, fill } from "../../copy.ts";
+import {
+	confirmConsequence,
+	leagueName,
+} from "../../util/confirmConsequence.tsx";
 import { showNotification } from "../../util/showNotification.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import { useAction } from "../../util/useAction.ts";
@@ -35,18 +39,39 @@ export const useDeleteOldDataState = () => {
 	const [checked, setChecked] = useState(everything(true));
 	const { busy: deleting, run } = useAction();
 
-	const submit = () =>
-		run(async () => {
+	const chosen = CHOICES.filter((choice) => checked[choice]);
+
+	const confirmed = () =>
+		confirmConsequence({
+			title: fill(copy.deleteOldData.confirm.title, { league: leagueName() }),
+			consequences: [
+				fill(copy.deleteOldData.confirm.deletes, {
+					kinds: chosen
+						.map((choice) => copy.deleteOldData.choices[choice].toLowerCase())
+						.join(", "),
+				}),
+				...copy.deleteOldData.confirm.lines,
+			],
+			confirmLabel: copy.deleteOldData.submit,
+		});
+
+	const submit = async () => {
+		if (!(await confirmed())) {
+			return;
+		}
+		await run(async () => {
 			await toWorker("main", "deleteOldData", checked);
 			showNotification({
 				type: "success",
 				text: copy.deleteOldData.deleted,
 			});
 		});
+	};
 
 	return {
 		checked,
 		deleting,
+		anyChosen: chosen.length > 0,
 		toggle: (key: Choice, value: boolean) =>
 			setChecked((prev) => ({ ...prev, [key]: value })),
 		setAll: (value: boolean) => setChecked(everything(value)),

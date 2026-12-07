@@ -1,7 +1,7 @@
 import { copy, fill } from "../../copy.ts";
 import { useEffect } from "react";
 import type { View } from "@fne/contract";
-import { Table, Page, PageHeader, Panel, type Column, Text } from "@fne/ui";
+import { ExplorerLayout, Panel, Table, Text, type Column } from "@fne/ui";
 import {
 	DIFFICULTIES,
 	achievementId,
@@ -54,16 +54,14 @@ const useLinkedSlug = () => {
 const Achievements = ({ achievements }: View<"achievements">) => {
 	const linked = useLinkedSlug();
 	return (
-		<Page>
-			<PageHeader
-				title={copy.achievements.title}
-				facts={completionFacts(achievements)}
-			/>
-			<Panel
-				title={copy.achievements.panelTitle}
-				sub={copy.achievements.rules}
-				flush
-			>
+		<ExplorerLayout
+			header={{
+				title: copy.achievements.title,
+				meta: copy.achievements.rules,
+				facts: completionFacts(achievements),
+			}}
+		>
+			<Panel title={copy.achievements.panelTitle} flush>
 				<Table
 					columns={columns}
 					rows={achievements}
@@ -72,7 +70,7 @@ const Achievements = ({ achievements }: View<"achievements">) => {
 					isSubject={(a) => a.slug === linked}
 				/>
 			</Panel>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

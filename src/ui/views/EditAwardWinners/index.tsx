@@ -1,6 +1,6 @@
 import { useId } from "react";
 import type { View } from "@fne/contract";
-import { Button, Grid, Page, PageHeader } from "@fne/ui";
+import { Button, DecisionFlowLayout, Stack } from "@fne/ui";
 import { groupByUnique } from "../../../common/utils.ts";
 import { isCurrentSeasonComplete } from "../../../common/seasons.ts";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
@@ -46,22 +46,23 @@ const EditAwardWinners = (view: View<"editAwardWinners">) => {
 	const formId = useId();
 	const playersByPid = groupByUnique(players, "pid");
 	return (
-		<Page>
-			<PageHeader
-				title={COPY.title}
-				actions={
-					<>
-						<SeasonSelect
-							value={season}
-							range={range}
-							onChange={(next) => navigateLeague(["edit_award_winners", next])}
-						/>
-						<Button type="submit" form={formId} variant="primary" busy={saving}>
-							{saving ? COPY.saving : COPY.save}
-						</Button>
-					</>
-				}
-			/>
+		<DecisionFlowLayout
+			header={{
+				title: COPY.title,
+				actions: (
+					<SeasonSelect
+						value={season}
+						range={range}
+						onChange={(next) => navigateLeague(["edit_award_winners", next])}
+					/>
+				),
+			}}
+			actions={
+				<Button type="submit" form={formId} variant="primary" busy={saving}>
+					{saving ? COPY.saving : COPY.save}
+				</Button>
+			}
+		>
 			<form
 				id={formId}
 				key={season}
@@ -70,7 +71,7 @@ const EditAwardWinners = (view: View<"editAwardWinners">) => {
 					save();
 				}}
 			>
-				<Grid>
+				<Stack gap="lg">
 					{targetsOf(edited).map(({ key, target }) => (
 						<AwardPanel
 							key={key}
@@ -85,9 +86,9 @@ const EditAwardWinners = (view: View<"editAwardWinners">) => {
 							onSet={set}
 						/>
 					))}
-				</Grid>
+				</Stack>
 			</form>
-		</Page>
+		</DecisionFlowLayout>
 	);
 };
 

@@ -2,16 +2,13 @@ import {
 	Button,
 	Checkbox,
 	Cluster,
+	DecisionFlowLayout,
 	Notice,
-	Page,
-	PageHeader,
-	Panel,
 	Stack,
 	Text,
 } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
-import { richInline } from "../../util/richText.tsx";
 import {
 	CHOICES,
 	useDeleteOldDataState,
@@ -70,35 +67,35 @@ const Selection = ({ state }: { state: DeleteOldDataState }) => (
 const DeleteOldData = () => {
 	const state = useDeleteOldDataState();
 	return (
-		<Page narrow>
-			<PageHeader
-				title={copy.deleteOldData.title}
-				meta={copy.deleteOldData.details}
-			/>
-			<Panel
-				title={copy.deleteOldData.panel}
-				actions={<Selection state={state} />}
-			>
-				<Stack>
-					<p>{copy.deleteOldData.intro}</p>
-					<Choices state={state} />
-					<Notice tone="danger">
-						{richInline(copy.deleteOldData.warning)}
-					</Notice>
-					<div>
-						<Button
-							variant="danger"
-							busy={state.deleting}
-							onClick={() => void state.submit()}
-						>
-							{state.deleting
-								? copy.deleteOldData.deleting
-								: copy.deleteOldData.submit}
-						</Button>
-					</div>
-				</Stack>
-			</Panel>
-		</Page>
+		<DecisionFlowLayout
+			header={{
+				title: copy.deleteOldData.title,
+				meta: copy.deleteOldData.details,
+			}}
+			title={copy.deleteOldData.panel}
+			actions={
+				<Button
+					variant="danger"
+					busy={state.deleting}
+					disabled={!state.anyChosen}
+					reason={copy.deleteOldData.unavailable.nothingChosen}
+					onClick={() => void state.submit()}
+				>
+					{state.deleting
+						? copy.deleteOldData.deleting
+						: copy.deleteOldData.submit}
+				</Button>
+			}
+		>
+			<Stack gap="lg">
+				<Text tone="sub" as="p">
+					{copy.deleteOldData.intro}
+				</Text>
+				<Selection state={state} />
+				<Choices state={state} />
+				<Notice tone="danger">{copy.deleteOldData.warning}</Notice>
+			</Stack>
+		</DecisionFlowLayout>
 	);
 };
 

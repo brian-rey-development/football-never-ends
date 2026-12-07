@@ -1,22 +1,27 @@
+import type { ReactNode } from "react";
 import type { DraftProspect } from "@fne/football";
 import { PlayerCell } from "../../components/Cells.tsx";
 import {
 	Button,
+	Cluster,
 	Icon,
 	Menu,
-	Panel,
 	StateMark,
+	Table,
 	Tag,
+	WorkspacePane,
 	type MenuItem,
 	VisuallyHidden,
+	usePages,
+	useColumnSort,
 } from "@fne/ui";
+import { countText } from "../../../common/countText.ts";
 import { copy, fill } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
 import { compareItem, watchItem } from "../FreeAgents/actions.ts";
 import { ageColumn, scoutedColumns } from "../FreeAgents/columns.tsx";
 import {
 	PositionSelect,
-	useMarketTable,
 	type RankedColumn,
 } from "../FreeAgents/MarketTable.tsx";
 import { ALL_POSITIONS } from "../FreeAgents/model.ts";
@@ -29,14 +34,14 @@ export type PickContext = {
 	pick: (pid: number, simAfter: boolean) => void;
 };
 
-const rankColumn: ProspectColumn = {
+const rankColumn = (compact: boolean): ProspectColumn => ({
 	key: "rank",
 	ascendingFirst: true,
-	...copy.terms.scoutRank,
+	...(compact ? copy.draft.prospects.rank : copy.terms.scoutRank),
 	cell: (p) => p.rank,
 	sortable: true,
 	sortValue: (p) => p.rank,
-};
+});
 
 const TOP_OF_BOARD = 1;
 
@@ -75,8 +80,12 @@ const prospectMarks = (p: DraftProspect, onTop: boolean) => (
 	</>
 );
 
+const subOf = (p: DraftProspect, compact: boolean) =>
+	compact ? [p.pos, fill(copy.draft.prospects.age, { age: p.age })] : [p.pos];
+
 const identityColumn = (
 	boardRanks: Record<number, number>,
+	compact: boolean,
 ): ProspectColumn => ({
 	key: "player",
 	ascendingFirst: true,
@@ -86,8 +95,8 @@ const identityColumn = (
 		<PlayerCell
 			pid={p.pid}
 			name={p.name}
-			marks={prospectMarks(p, boardRanks[p.pid] === TOP_OF_BOARD)}
-			sub={[p.pos]}
+			marks={prospectMarks(p, !compact && boardRanks[p.pid] === TOP_OF_BOARD)}
+			sub={subOf(p, compact)}
 		/>
 	),
 	sortable: true,
@@ -130,49 +139,74 @@ const withoutUnknownPotential = (
 		? columns
 		: columns.filter((col) => col.key !== "pot");
 
-const pickingColumns = (ctx: PickContext, season: number): ProspectColumn[] => [
-	...(ctx.onClock ? [draftColumn(ctx)] : []),
+const ProspectMenu = ({
+	p,
+	ctx,
+	season,
+}: {
+	p: DraftProspect;
+	ctx: PickContext;
+	season: number;
+}) => (
+	<Menu
+		label={fill(copy.market.actions.menuLabel, { name: p.name })}
+		items={prospectActions(p, ctx, season)}
+	/>
+);
+
+const pickingColumns = (
+	ctx: PickContext,
+	season: number,
+	compact: boolean,
+): ProspectColumn[] => [
+	...(ctx.onClock && !compact ? [draftColumn(ctx)] : []),
 	{
 		key: "actions",
 		label: <VisuallyHidden>{copy.market.columns.actions.label}</VisuallyHidden>,
 		cell: (p) => (
-			<Menu
-				label={fill(copy.market.actions.menuLabel, { name: p.name })}
-				items={prospectActions(p, ctx, season)}
-			/>
+			<Cluster gap="xs" nowrap>
+				{ctx.onClock && compact ? (
+					<Button busy={ctx.busy} onClick={() => ctx.pick(p.pid, false)}>
+						{copy.draft.prospects.draft}
+					</Button>
+				) : null}
+				<ProspectMenu p={p} ctx={ctx} season={season} />
+			</Cluster>
 		),
 	},
 ];
 
-const useColumns = (
-	prospects: DraftProspect[],
-	references: Record<string, number | undefined>,
-	boardRanks: Record<number, number>,
-	ctx: PickContext,
-): ProspectColumn[] => {
+type ColumnInput = {
+	prospects: DraftProspect[];
+	references: Record<string, number | undefined>;
+	boardRanks: Record<number, number>;
+	ctx: PickContext;
+	compact: boolean;
+};
+
+// Beside the board the pane is narrow, so the board rank, which the board itself shows, is left out, the age moves under the name and the pick button joins the menu
+const useColumns = ({
+	prospects,
+	references,
+	boardRanks,
+	ctx,
+	compact,
+}: ColumnInput): ProspectColumn[] => {
 	const { season, spectator } = useLocal(["season", "spectator"]);
 	return [
-		rankColumn,
-		boardColumn(boardRanks),
-		identityColumn(boardRanks),
-		ageColumn(),
+		rankColumn(compact),
+		...(compact ? [] : [boardColumn(boardRanks)]),
+		identityColumn(boardRanks, compact),
+		...(compact ? [] : [ageColumn<DraftProspect>()]),
 		...withoutUnknownPotential(
 			scoutedColumns<DraftProspect>(references),
 			prospects,
 		),
-		...(spectator ? [] : pickingColumns(ctx, season)),
+		...(spectator ? [] : pickingColumns(ctx, season, compact)),
 	];
 };
 
-export const Prospects = ({
-	prospects,
-	positions,
-	references,
-	boardRanks,
-	pos,
-	setPos,
-	ctx,
-}: {
+type ProspectsProps = {
 	prospects: DraftProspect[];
 	positions: string[];
 	references: Record<string, number | undefined>;
@@ -180,26 +214,57 @@ export const Prospects = ({
 	pos: string;
 	setPos: (pos: string) => void;
 	ctx: PickContext;
-}) => {
-	const { table } = useMarketTable({
-		players: prospects.filter((p) => pos === ALL_POSITIONS || p.pos === pos),
-		columns: useColumns(prospects, references, boardRanks, ctx),
-		empty:
-			pos === ALL_POSITIONS
-				? copy.draft.prospects.emptyAll
-				: copy.draft.prospects.emptyPosition,
-		initialSort: "rank",
-		resetKey: pos,
-	});
+	// The pane's other view, such as the pick order, chosen from its header. A pane with views sits beside the board, so its table is compact
+	views?: ReactNode;
+};
+
+const PAGE_SIZE = 50;
+
+// The class still on the board, ranked by the user's scouts, with the pick made from its row. The pager sits under the scrolling list, so it stays in reach
+export const Prospects = ({
+	pos,
+	setPos,
+	ctx,
+	views,
+	...props
+}: ProspectsProps) => {
+	const rows = props.prospects.filter(
+		(p) => pos === ALL_POSITIONS || p.pos === pos,
+	);
+	const columns = useColumns({ ...props, ctx, compact: views !== undefined });
+	const sorted = useColumnSort(
+		rows,
+		columns,
+		{ key: "rank", dir: "asc" },
+		"prospects",
+	);
+	const { shown, pager } = usePages(sorted.rows, PAGE_SIZE, pos, "prospects");
 	return (
-		<Panel
+		<WorkspacePane
 			title={copy.terms.prospects.label}
-			flush
-			actions={
-				<PositionSelect value={pos} onChange={setPos} positions={positions} />
+			sub={countText(rows.length, copy.draftBoard.pool.prospect)}
+			actions={views}
+			toolbar={
+				<PositionSelect
+					value={pos}
+					onChange={setPos}
+					positions={props.positions}
+				/>
 			}
+			footer={pager}
 		>
-			{table}
-		</Panel>
+			<Table
+				dense={views !== undefined}
+				columns={columns}
+				rows={shown}
+				rowKey={(p) => p.pid}
+				sort={sorted.sort}
+				empty={
+					pos === ALL_POSITIONS
+						? copy.draft.prospects.emptyAll
+						: copy.draft.prospects.emptyPosition
+				}
+			/>
+		</WorkspacePane>
 	);
 };

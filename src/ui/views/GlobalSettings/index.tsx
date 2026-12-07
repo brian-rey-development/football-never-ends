@@ -4,22 +4,19 @@ import {
 	ButtonLink,
 	CheckboxGroup,
 	FormField,
-	Grid,
-	GridColumn,
-	Page,
-	PageHeader,
-	Panel,
-	SaveBar,
+	DecisionFlowLayout,
 	Select,
 	Stack,
 	TextButton,
 	Cluster,
 } from "@fne/ui";
+import { useId } from "react";
 import { PHASE, PHASE_TEXT } from "../../../common/constants.ts";
 import type { Phase } from "../../../common/types/phase.ts";
 import { copy } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { AlertChoices } from "./AlertChoices.tsx";
+import { Section } from "./Section.tsx";
 import Storage from "./Storage.tsx";
 import {
 	parseNameDisplay,
@@ -43,7 +40,7 @@ const HeaderLinks = () => (
 type StateProps = { state: GlobalSettingsState };
 
 const Appearance = ({ state }: StateProps) => (
-	<Panel title={T.panels.appearance}>
+	<Section title={T.panels.appearance}>
 		<Stack gap="md">
 			<FormField label={T.colorScheme} htmlFor="options-color-scheme">
 				<Select
@@ -80,7 +77,7 @@ const Appearance = ({ state }: StateProps) => (
 				</Select>
 			</FormField>
 		</Stack>
-	</Panel>
+	</Section>
 );
 
 const redirectLabel = (phase: Phase) => {
@@ -99,7 +96,7 @@ const RedirectChoices = ({ state }: StateProps) => {
 		label: redirectLabel(phase),
 	}));
 	return (
-		<Panel
+		<Section
 			title={T.autoRedirect}
 			tip={T.autoRedirectHelp}
 			actions={
@@ -128,56 +125,58 @@ const RedirectChoices = ({ state }: StateProps) => {
 					)
 				}
 			/>
-		</Panel>
+		</Section>
 	);
 };
 
 const StoragePanel = () => (
-	<Panel title={T.persistentStorage}>
+	<Section title={T.persistentStorage}>
 		<Storage />
-	</Panel>
+	</Section>
 );
 
-const SaveActions = ({ state }: StateProps) => (
-	<SaveBar status={state.dirty ? T.status.dirty : T.status.clean}>
-		<Button
-			variant="primary"
-			type="submit"
-			disabled={!state.dirty}
-			reason={copy.terms.unavailable.noChanges}
-		>
-			{T.save}
-		</Button>
-	</SaveBar>
+const SaveAction = ({ state, formId }: StateProps & { formId: string }) => (
+	<Button
+		variant="primary"
+		type="submit"
+		form={formId}
+		disabled={!state.dirty}
+		reason={copy.terms.unavailable.noChanges}
+	>
+		{T.save}
+	</Button>
 );
 
 const GlobalSettings = (props: View<"globalSettings">) => {
 	const state = useGlobalSettingsState(props);
+	const formId = useId();
 	return (
-		<Page>
-			<PageHeader title={T.title} meta={T.details} actions={<HeaderLinks />} />
+		<DecisionFlowLayout
+			header={{
+				title: T.title,
+				meta: T.details,
+				actions: <HeaderLinks />,
+			}}
+			actions={<SaveAction state={state} formId={formId} />}
+		>
 			<form
+				id={formId}
 				onSubmit={(event) => {
 					event.preventDefault();
 					void state.submit();
 				}}
 			>
-				<Grid>
-					<GridColumn span={6}>
-						<Appearance state={state} />
-						<StoragePanel />
-					</GridColumn>
-					<GridColumn span={6}>
-						<RedirectChoices state={state} />
-						<AlertChoices
-							muted={state.choices.mutedAlerts}
-							onChange={(muted) => state.change("mutedAlerts", muted)}
-						/>
-					</GridColumn>
-				</Grid>
-				<SaveActions state={state} />
+				<Stack gap="lg">
+					<Appearance state={state} />
+					<RedirectChoices state={state} />
+					<AlertChoices
+						muted={state.choices.mutedAlerts}
+						onChange={(muted) => state.change("mutedAlerts", muted)}
+					/>
+					<StoragePanel />
+				</Stack>
 			</form>
-		</Page>
+		</DecisionFlowLayout>
 	);
 };
 

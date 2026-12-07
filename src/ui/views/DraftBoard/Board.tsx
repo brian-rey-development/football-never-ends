@@ -2,21 +2,21 @@ import {
 	SortableContext,
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import type { BoardProspect } from "../../../common/draftBoard.ts";
 import {
 	Button,
 	Icon,
-	PanelFoot,
-	Panel,
 	RoomHead,
+	Stack,
 	TableShell,
-	usePages,
 	VisuallyHidden,
-	Text,
+	WorkspacePane,
+	usePages,
 	type RoomColumn,
 } from "@fne/ui";
-import { copy, fill } from "../../copy.ts";
-import { BoardRow } from "./BoardRow.tsx";
+import { countText } from "../../../common/countText.ts";
+import { copy } from "../../copy.ts";
+import { BoardRow, type PickAction } from "./BoardRow.tsx";
+import { Coverage } from "./Coverage.tsx";
 import {
 	TIERS_MAX,
 	addTier,
@@ -26,7 +26,7 @@ import {
 	type RankWindow,
 } from "./model.ts";
 import { TierEmpty, TierHead } from "./Tier.tsx";
-import type { BoardEdit } from "./useBoard.ts";
+import type { Room } from "./useRoom.ts";
 
 const BOARD = copy.draftBoard.board;
 const COLUMNS = copy.draftBoard.columns;
@@ -41,49 +41,40 @@ const HEAD: RoomColumn[] = [
 	},
 	{ key: "rank", ...COLUMNS.rank },
 	{ key: "prospect", align: "left", label: COLUMNS.prospect.label },
-	{ key: "consensus", ...COLUMNS.consensus, tip: COLUMNS.difference.tip },
-	{ key: "tier", align: "left", label: COLUMNS.tier.label },
+	{ key: "consensus", ...COLUMNS.consensus },
+	{ key: "diff", ...COLUMNS.diff },
 	{
 		key: "actions",
 		label: <VisuallyHidden>{copy.market.columns.actions.label}</VisuallyHidden>,
 	},
 ];
 
-type Props = {
-	state: BoardState;
-	edit: BoardEdit;
-	prospects: Map<number, BoardProspect>;
-};
+type BoardProps = { room: Room; pick?: PickAction };
 
-const Tiers = ({
-	state,
-	edit,
-	prospects,
-	window,
-}: Props & { window: RankWindow }) => (
-	<TableShell scroll>
+const Tiers = ({ room, pick, window }: BoardProps & { window: RankWindow }) => (
+	<TableShell>
 		<RoomHead columns={HEAD} />
-		{pageSections(sectionsOf(state), window).map((section) => (
+		{pageSections(sectionsOf(room.state), window).map((section) => (
 			<tbody key={section.tier.id}>
 				<TierHead
 					section={section}
 					span={SPAN}
-					removable={state.tiers.length > 1}
-					edit={edit}
+					removable={room.state.tiers.length > 1}
+					edit={room.edit}
 				/>
 				{section.size === 0 ? (
 					<TierEmpty tier={section.tier.id} span={SPAN} />
 				) : null}
 				{section.rows.map(({ entry, rank }) => {
-					const prospect = prospects.get(entry.pid);
-					return prospect ? (
+					const p = room.prospects.get(entry.pid);
+					return p ? (
 						<BoardRow
 							key={entry.pid}
 							entry={entry}
 							rank={rank}
-							prospect={prospect}
-							tiers={state.tiers}
-							edit={edit}
+							p={p}
+							room={room}
+							pick={pick}
 						/>
 					) : null;
 				})}
@@ -98,40 +89,40 @@ const windowOf = (entries: BoardState["entries"], shown: typeof entries) => {
 	return { from, to: from + shown.length - 1 };
 };
 
-// The user's own ranking, grouped in tiers of players worth about the same pick. Rows are dragged within it, and players dragged in from the pool
-export const Board = (props: Props) => {
-	const { state, edit } = props;
-	const { shown, pager } = usePages(state.entries, PAGE_SIZE);
+const AddTier = ({ room }: { room: Room }) => (
+	<Button
+		variant="quiet"
+		disabled={room.state.tiers.length >= TIERS_MAX}
+		reason={copy.draftBoard.unavailable.maxTiers}
+		onClick={() => void room.edit(addTier)}
+	>
+		<Icon name="plus" />
+		{BOARD.addTier}
+	</Button>
+);
+
+// The user's own ranking, grouped in tiers of players worth about the same pick, with how it covers each position at its foot. Rows are dragged within it, and prospects dragged in from the pool
+export const BoardPane = ({ room, pick }: BoardProps) => {
+	const { entries } = room.state;
+	const { shown, pager } = usePages(entries, PAGE_SIZE, "", "board");
 	return (
-		<Panel
+		<WorkspacePane
 			title={BOARD.title}
-			sub={BOARD.sub}
-			meta={fill(BOARD.count, { count: state.entries.length })}
-			actions={
-				<Button
-					variant="quiet"
-					disabled={state.tiers.length >= TIERS_MAX}
-					reason={copy.draftBoard.unavailable.maxTiers}
-					onClick={() => void edit(addTier)}
-				>
-					<Icon name="plus" />
-					{BOARD.addTier}
-				</Button>
+			sub={countText(entries.length, BOARD.ranked)}
+			actions={<AddTier room={room} />}
+			footer={
+				<Stack gap="sm">
+					{pager}
+					<Coverage room={room} />
+				</Stack>
 			}
-			flush
 		>
 			<SortableContext
-				items={state.entries.map((e) => String(e.pid))}
+				items={entries.map((e) => String(e.pid))}
 				strategy={verticalListSortingStrategy}
 			>
-				<Tiers {...props} window={windowOf(state.entries, shown)} />
+				<Tiers room={room} pick={pick} window={windowOf(entries, shown)} />
 			</SortableContext>
-			<PanelFoot>
-				<Text tone="muted">
-					{state.entries.length === 0 ? BOARD.empty : BOARD.hint}
-				</Text>
-				{pager}
-			</PanelFoot>
-		</Panel>
+		</WorkspacePane>
 	);
 };

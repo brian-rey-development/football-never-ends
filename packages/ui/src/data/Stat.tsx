@@ -48,8 +48,9 @@ export const StatGrid = ({
 		)}
 		style={columns ? ({ "--ds-cols": columns } as CSSProperties) : undefined}
 	>
-		{items.map((item) => (
-			<div key={item.label} className="ds-stat">
+		{items.map((item, i) => (
+			// Two figures can share a label, such as two picks in one round
+			<div key={`${i}:${item.label}`} className="ds-stat">
 				<dt>
 					<Label label={item.label} tip={item.tip} />
 				</dt>

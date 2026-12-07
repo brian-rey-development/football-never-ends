@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from "react";
+import { useState } from "react";
 import type { View } from "@fne/contract";
 import { copy } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
@@ -38,8 +38,7 @@ export const useNewTeam = (props: Props) => {
 	if (tid === undefined && props.teams?.[0]) {
 		setTid(props.teams[0].tid);
 	}
-	const submit = async (event: SubmitEvent) => {
-		event.preventDefault();
+	const submit = async () => {
 		if (tid === undefined) {
 			return;
 		}

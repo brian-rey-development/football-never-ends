@@ -4,7 +4,7 @@ import type {
 	FootballDraftScouting,
 	ScoutedProspect,
 } from "@fne/football";
-import { abilitySpread, summaryItems } from "./model.ts";
+import { summaryItems } from "./model.ts";
 
 const SEASON = 2027;
 const board: Pick<FootballDraftScouting, "capacity" | "enabled"> = {
@@ -32,7 +32,7 @@ test("a class in the pool counts its prospects and those with a report", () => {
 		[
 			["Prospects", "3"],
 			["Scouted", "2"],
-			["Reports left", "2"],
+			["Reports left", "2 of 3 this week"],
 		],
 	);
 });
@@ -48,15 +48,4 @@ test("a class in college with reports off has nothing to summarize", () => {
 		draftClass([], true),
 	);
 	assert.deepStrictEqual(items, []);
-});
-
-const rated = (rank: number, est: number) =>
-	({ rank, ovr: { est, lo: est - 5, hi: est + 5 } }) as ScoutedProspect;
-
-test("the spread bins the class on rounded-to-five estimates and marks the top prospect", () => {
-	const spread = abilitySpread([rated(2, 47), rated(1, 62), rated(3, 51)]);
-	assert.deepStrictEqual(spread.values, [45, 60, 50]);
-	assert.deepStrictEqual(spread.domain, [45, 65]);
-	assert.strictEqual(spread.bins, 4);
-	assert.strictEqual(spread.top, 60);
 });

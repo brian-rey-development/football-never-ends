@@ -93,6 +93,10 @@
 	top: 0;
 	z-index: 1;
 }
+// The body runs to the pane's edges for a table, so a message in place of the table keeps the panel's inset
+.ds-pane-body > .ds-empty {
+	padding: var(--space-2) var(--panel-pad);
+}
 .ds-pane-foot {
 	flex: none;
 	padding: var(--space-2) var(--panel-pad);
@@ -115,6 +119,12 @@
 .ds-flow > .ds-panel {
 	width: 100%;
 	max-width: 720px;
+}
+.ds-flow-wide {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	min-width: 0;
 }
 .ds-flow-actions {
 	display: flex;

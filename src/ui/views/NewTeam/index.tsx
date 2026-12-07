@@ -3,18 +3,19 @@ import { PlayerCell } from "../../components/Cells.tsx";
 import { fullName } from "../../util/links.ts";
 import {
 	Button,
-	Table,
+	DecisionFlowLayout,
+	Divider,
 	EmptyState,
-	Cluster,
-	Grid,
 	KeyValues,
-	Page,
-	PageHeader,
-	Panel,
-	Select,
+	SectionHeading,
 	Stack,
+	Table,
+	TeamGrid,
+	TeamHero,
 	usePages,
 	type Column,
+	type DetailPair,
+	type TeamSection,
 } from "@fne/ui";
 import { PopText } from "../../components/PopText.tsx";
 import { SafeHtml } from "../../components/SafeHtml.tsx";
@@ -67,10 +68,11 @@ const playerColumns = (
 // A team holds seven picks a season for several seasons, so the list opens on the nearest season only
 const PICKS_PER_SEASON = 7;
 
-const PicksPanel = ({ picks }: { picks: Candidate["draftPicks"] }) => {
+const Picks = ({ picks }: { picks: Candidate["draftPicks"] }) => {
 	const { shown, pager } = usePages(picks, PICKS_PER_SEASON);
 	return (
-		<Panel title={copy.newTeam.upcomingPicks} span={6}>
+		<Stack gap="sm">
+			<SectionHeading>{copy.newTeam.upcomingPicks}</SectionHeading>
 			{picks.length === 0 ? (
 				<EmptyState>{copy.newTeam.noPicks}</EmptyState>
 			) : (
@@ -83,17 +85,40 @@ const PicksPanel = ({ picks }: { picks: Candidate["draftPicks"] }) => {
 				</Stack>
 			)}
 			{pager}
-		</Panel>
+		</Stack>
 	);
 };
 
-const TeamPanels = ({ view, t }: { view: NewTeamView; t: Candidate }) => {
+const nameOf = (t: Candidate) => `${t.region} ${t.name}`;
+
+const markOf = (t: Candidate) => ({
+	abbrev: t.abbrev,
+	imgURL: t.imgURL,
+	imgURLSmall: t.imgURLSmall,
+});
+
+const sectionsOf = (view: NewTeamView, userTid: number): TeamSection[] =>
+	view.confs
+		.map((conf) => ({
+			label: conf.name,
+			teams: view.teams
+				.filter((t) => t.cid === conf.cid)
+				.map((t) => ({
+					id: t.tid,
+					name: optionLabel(t, view, userTid),
+					mark: markOf(t),
+				})),
+		}))
+		.filter(({ teams }) => teams.length > 0)
+		.map(({ label, teams }) => ({ label, groups: [{ label: "", teams }] }));
+
+const useHeroFacts = (view: NewTeamView, t: Candidate): DetailPair[] => {
 	const { challengeNoRatings, userTid } = useLocal([
 		"challengeNoRatings",
 		"userTid",
 	]);
 	const isNew = view.expansion && t.tid !== userTid;
-	const teamItems = [
+	return [
 		{
 			label: copy.newTeam.lastSeason,
 			value: isNew ? copy.newTeam.newExpansion : lastSeasonText(t),
@@ -118,94 +143,98 @@ const TeamPanels = ({ view, t }: { view: NewTeamView; t: Candidate }) => {
 			),
 		},
 	];
+};
+
+const History = ({ t }: { t: Candidate }) => (
+	<Stack gap="sm">
+		<SectionHeading>{copy.newTeam.franchiseHistory}</SectionHeading>
+		<KeyValues items={historyItems(t.total)} />
+		<KeyValues
+			items={historyItems(t.user).map((item) => ({
+				...item,
+				label: fill(copy.newTeam.yourHistory, {
+					label: item.label.toLowerCase(),
+				}),
+			}))}
+		/>
+	</Stack>
+);
+
+const TopPlayers = ({ view, t }: { view: NewTeamView; t: Candidate }) => {
+	const { challengeNoRatings } = useLocal(["challengeNoRatings"]);
 	return (
-		<Grid>
-			<Panel title={`${t.region} ${t.name}`} span={6}>
-				<KeyValues items={teamItems} />
-			</Panel>
-			<Panel title={copy.newTeam.franchiseHistory} span={6}>
-				<KeyValues items={historyItems(t.total)} />
-				<KeyValues
-					items={historyItems(t.user).map((item) => ({
-						...item,
-						label: fill(copy.newTeam.yourHistory, {
-							label: item.label.toLowerCase(),
-						}),
-					}))}
-				/>
-			</Panel>
-			<Panel title={copy.newTeam.topPlayers} span={6} flush>
-				<Table
-					columns={playerColumns(!challengeNoRatings, view.starterOvrs)}
-					rows={t.players}
-					rowKey={(p) => p.pid}
-					dense
-				/>
-			</Panel>
-			<PicksPanel picks={t.draftPicks} />
-		</Grid>
+		<Stack gap="sm">
+			<SectionHeading>{copy.newTeam.topPlayers}</SectionHeading>
+			<Table
+				columns={playerColumns(!challengeNoRatings, view.starterOvrs)}
+				rows={t.players}
+				rowKey={(p) => p.pid}
+				dense
+			/>
+		</Stack>
 	);
 };
 
-const Chooser = ({
+const TeamChoice = ({
 	view,
 	state,
+	t,
 }: {
 	view: NewTeamView;
 	state: ReturnType<typeof useNewTeam>;
+	t: Candidate;
 }) => {
 	const { userTid } = useLocal(["userTid"]);
+	const facts = useHeroFacts(view, t);
 	return (
-		<form onSubmit={state.submit}>
-			<Cluster>
-				<Select
-					aria-label={copy.newTeam.teamLabel}
-					value={state.tid}
-					onChange={(event) =>
-						state.setTid(Number.parseInt(event.currentTarget.value))
-					}
-				>
-					{view.teams.map((t) => (
-						<option key={t.tid} value={t.tid}>
-							{optionLabel(t, view, userTid)}
-						</option>
-					))}
-				</Select>
-				<Button
-					type="submit"
-					variant="primary"
-					busy={state.submitting}
-					disabled={state.tid === undefined}
-					reason={copy.terms.unavailable.pickTeam}
-				>
-					{sentenceCase(state.submitText)}
-				</Button>
-			</Cluster>
-		</form>
+		<Stack gap="lg">
+			<TeamHero team={markOf(t)} name={nameOf(t)} facts={facts} />
+			<TeamGrid
+				label={copy.newTeam.teamLabel}
+				sections={sectionsOf(view, userTid)}
+				value={t.tid}
+				onChange={state.setTid}
+			/>
+			<Divider />
+			<History t={t} />
+			<TopPlayers view={view} t={t} />
+			<Picks picks={t.draftPicks} />
+		</Stack>
 	);
 };
 
-// Where a fired, promoted or displaced GM picks the next job
+const Submit = ({ state }: { state: ReturnType<typeof useNewTeam> }) => (
+	<Button
+		variant="primary"
+		busy={state.submitting}
+		disabled={state.tid === undefined}
+		reason={copy.terms.unavailable.pickTeam}
+		onClick={() => void state.submit()}
+	>
+		{sentenceCase(state.submitText)}
+	</Button>
+);
+
+// Where a fired, promoted or displaced GM picks the next job, laid out like the team choice of a new league, with the history behind the pick below it
 const NewTeam = (view: NewTeamView) => {
 	const situation = useLocal(["gameOver", "godMode", "phase", "userTid"]);
 	const state = useNewTeam(view);
 	const blocked = blockedReason(view, situation);
 	const t = view.teams.find((team) => team.tid === state.tid);
 	return (
-		<Page>
-			<PageHeader
-				title={sentenceCase(state.title)}
-				meta={blocked ? undefined : situationText(view, situation)}
-				actions={blocked ? undefined : <Chooser view={view} state={state} />}
-			/>
+		<DecisionFlowLayout
+			header={{
+				title: sentenceCase(state.title),
+				meta: blocked ? undefined : situationText(view, situation),
+			}}
+			actions={blocked || !t ? undefined : <Submit state={state} />}
+		>
 			{blocked ? (
-				<Panel>
-					<EmptyState>{blocked}</EmptyState>
-				</Panel>
+				<EmptyState>{blocked}</EmptyState>
 			) : t ? (
-				<TeamPanels view={view} t={t} />
+				<TeamChoice view={view} state={state} t={t} />
 			) : null}
-		</Page>
+		</DecisionFlowLayout>
 	);
 };
 

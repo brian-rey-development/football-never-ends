@@ -1,8 +1,8 @@
 import { copy, fill } from "../../copy.ts";
 import { getCols } from "../../util/getCols.ts";
-import { Table, Page, Panel, usePages, useColumnSort } from "@fne/ui";
+import { ExplorerLayout, Panel, Table, usePages, useColumnSort } from "@fne/ui";
 import { useLocal } from "../../util/local.ts";
-import { FrivolityHeader } from "../Frivolities/shared.tsx";
+import { frivolityHeader } from "../Frivolities/shared.tsx";
 import { columns } from "./columns.tsx";
 import { PLURALS, TITLES, type GroupType, type GroupsView } from "./model.ts";
 
@@ -19,18 +19,24 @@ export const genView = (type: GroupType) => {
 		const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
 		const abbrevOf = (tid: number) => teamInfoCache[tid]?.abbrev;
 		const cols = columns(type, view, abbrevOf);
-		const { sort, rows } = useColumnSort(view.infos, cols, {
-			key: "total",
-			dir: "desc",
-		});
-		const { shown, pager } = usePages(rows, PAGE);
+		const { sort, rows } = useColumnSort(
+			view.infos,
+			cols,
+			{
+				key: "total",
+				dir: "desc",
+			},
+			"groups",
+		);
+		const { shown, pager } = usePages(rows, PAGE, "", "groups");
 		return (
-			<Page>
-				<FrivolityHeader
-					title={TITLES[type]}
-					meta={copy.colleges.descriptions[type]}
-					facts={[rankedBy(view)]}
-				/>
+			<ExplorerLayout
+				header={frivolityHeader({
+					title: TITLES[type],
+					meta: copy.colleges.descriptions[type],
+					facts: [rankedBy(view)],
+				})}
+			>
 				<Panel
 					title={fill(copy.colleges.panelTitle, {
 						count: view.infos.length,
@@ -49,7 +55,7 @@ export const genView = (type: GroupType) => {
 					/>
 					{pager}
 				</Panel>
-			</Page>
+			</ExplorerLayout>
 		);
 	};
 	return Groups;

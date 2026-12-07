@@ -1,13 +1,5 @@
 import { Fragment } from "react";
-import {
-	Button,
-	Cluster,
-	GridColumn,
-	Notice,
-	Panel,
-	Table,
-	usePages,
-} from "@fne/ui";
+import { Button, Cluster, Notice, Panel, Table, usePages } from "@fne/ui";
 import type { View } from "@fne/contract";
 import { StickyBottomButtons } from "../../components/StickyBottomButtons.tsx";
 import { copy } from "../../copy.ts";
@@ -16,6 +8,11 @@ import { teamColumns } from "./columns.tsx";
 import type { ManageTeam } from "./useManageTeamsState.ts";
 
 const TEAMS_PER_PAGE = 50;
+
+const matches = (t: ManageTeam, query: string) =>
+	`${t.region} ${t.name} ${t.abbrev}`
+		.toLowerCase()
+		.includes(query.trim().toLowerCase());
 
 const getUniqueAbbrevsMessage = (teams: { abbrev: string }[]) => {
 	const duplicates = [...Map.groupBy(teams, (t) => t.abbrev)]
@@ -44,6 +41,7 @@ const getUniqueAbbrevsMessage = (teams: { abbrev: string }[]) => {
 
 type Props = Pick<View<"manageTeams">, "confs" | "divs"> & {
 	teams: ManageTeam[];
+	query: string;
 	godMode: boolean;
 	disableStatus: boolean;
 	saving: boolean;
@@ -55,13 +53,15 @@ export const TeamsPanel = ({
 	confs,
 	divs,
 	teams,
+	query,
 	godMode,
 	disableStatus,
 	saving,
 	edit,
 	onSave,
 }: Props) => {
-	const { shown, pager } = usePages(teams, TEAMS_PER_PAGE);
+	const visible = teams.filter((t) => matches(t, query));
+	const { shown, pager } = usePages(visible, TEAMS_PER_PAGE, query, "teams");
 	const abbrevsMessage = getUniqueAbbrevsMessage(teams);
 
 	const columns = teamColumns({
@@ -73,14 +73,14 @@ export const TeamsPanel = ({
 	});
 
 	return (
-		<GridColumn span={12}>
+		<>
 			<form
 				onSubmit={async (e) => {
 					e.preventDefault();
 					await onSave();
 				}}
 			>
-				<Panel title={copy.manageTeams.editTitle} flush>
+				<Panel flush>
 					<Table dense columns={columns} rows={shown} rowKey={(t) => t.tid} />
 					{pager}
 				</Panel>
@@ -95,6 +95,6 @@ export const TeamsPanel = ({
 					</Cluster>
 				</StickyBottomButtons>
 			</form>
-		</GridColumn>
+		</>
 	);
 };
