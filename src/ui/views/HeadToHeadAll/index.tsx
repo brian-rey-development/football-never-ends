@@ -21,7 +21,13 @@ import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import { markOfInfo, type TeamInfo } from "../../util/teamMark.ts";
 import { SEASON_TYPES } from "../PlayerStats/model.ts";
-import { gamesOf, matchupsOf, type Matchup, type MatrixTeam } from "./model.ts";
+import {
+	gamesOf,
+	matchupsOf,
+	type Matchup,
+	type MatrixTeam,
+	type MatrixView,
+} from "./model.ts";
 
 const ALL_SEASONS = [
 	{ value: "all" as const, label: copy.terms.allSeasons.label },
