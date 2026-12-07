@@ -1,26 +1,26 @@
-import { Button, Panel, Table, useColumnSort, usePages } from "@fne/ui";
+import { Button, Panel, TextButton } from "@fne/ui";
 import { PLAYER } from "../../../common/constants.ts";
 import { orderBy } from "../../../common/utils.ts";
+import { useLeagueTable } from "../../components/leagueTable/useLeagueTable.tsx";
 import { copy, fill } from "../../copy.ts";
 import { confirm } from "../../util/confirm.tsx";
 import { toWorker } from "../../util/toWorker.ts";
-import { retiredColumns, type RetiredActions } from "./retiredColumns.tsx";
+import { retiredColumns } from "./retiredColumns.tsx";
 import { RetiredNumberDialog } from "./RetiredNumberDialog.tsx";
 import type { FranchisePlayer, RetiredRow } from "./model.ts";
 import { useRetiredNumberForm } from "./useRetiredNumberForm.ts";
 
-const PAGE_SIZE = 25;
 const RETIRED = copy.teamHistory.retiredJerseys;
 
 type Props = {
 	rows: RetiredRow[];
-	players: FranchisePlayer[];
+	players: readonly FranchisePlayer[];
 	tid: number;
 	season: number;
 	canEdit: boolean;
 };
 
-const retiredPlayers = (players: FranchisePlayer[]) =>
+const retiredPlayers = (players: readonly FranchisePlayer[]) =>
 	orderBy(
 		players.filter((p) => p.tid === PLAYER.RETIRED),
 		["lastName", "firstName"],
@@ -29,7 +29,9 @@ const retiredPlayers = (players: FranchisePlayer[]) =>
 const unretire = async (tid: number, row: RetiredRow) => {
 	const proceed = await confirm(
 		fill(RETIRED.unretireConfirm, { number: row.number }),
-		{ okText: RETIRED.unretire },
+		{
+			okText: RETIRED.unretire,
+		},
 	);
 	if (proceed) {
 		await toWorker("main", "retiredJerseyNumberDelete", {
@@ -37,33 +39,6 @@ const unretire = async (tid: number, row: RetiredRow) => {
 			i: row.index,
 		});
 	}
-};
-
-const NumbersTable = ({
-	rows,
-	actions,
-}: {
-	rows: RetiredRow[];
-	actions: RetiredActions | undefined;
-}) => {
-	const columns = retiredColumns(actions);
-	const { sort, rows: sorted } = useColumnSort(rows, columns, {
-		key: "retired",
-		dir: "asc",
-	});
-	const { shown, pager } = usePages(sorted, PAGE_SIZE);
-	return (
-		<>
-			<Table
-				columns={columns}
-				rows={shown}
-				rowKey={(row) => row.index}
-				sort={sort}
-				empty={copy.teamHistory.noNumbersRetired}
-			/>
-			{pager}
-		</>
-	);
 };
 
 export const RetiredNumbers = ({
@@ -79,13 +54,29 @@ export const RetiredNumbers = ({
 		season,
 		firstPid: candidates[0]?.pid,
 	});
-	const actions = canEdit
-		? { edit: state.startEdit, remove: (row: RetiredRow) => unretire(tid, row) }
-		: undefined;
+	const table = useLeagueTable({
+		name: "team-history-retired",
+		columns: retiredColumns,
+		rows,
+		rowKey: (row) => row.index,
+		initialSort: { key: "retired", dir: "asc" },
+		rowActions: canEdit
+			? (row) => (
+					<>
+						<TextButton onClick={() => state.startEdit(row)}>
+							{RETIRED.editRow}
+						</TextButton>{" "}
+						<TextButton onClick={() => void unretire(tid, row)}>
+							{RETIRED.deleteRow}
+						</TextButton>
+					</>
+				)
+			: undefined,
+		empty: copy.teamHistory.noNumbersRetired,
+	});
 	return (
 		<Panel
 			title={copy.teamHistory.retiredNumbers}
-			span={12}
 			flush
 			actions={
 				canEdit ? (
@@ -93,7 +84,7 @@ export const RetiredNumbers = ({
 				) : undefined
 			}
 		>
-			<NumbersTable rows={rows} actions={actions} />
+			{table.body}
 			<RetiredNumberDialog state={state} players={candidates} />
 		</Panel>
 	);
