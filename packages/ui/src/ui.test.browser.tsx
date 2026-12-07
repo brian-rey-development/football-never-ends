@@ -1125,6 +1125,17 @@ const openDialog = async () => {
 };
 
 describe("Dialog", () => {
+	test("every size keeps its own width class", async () => {
+		await render(
+			<Dialog open size="xl" label="Review" onClose={() => undefined}>
+				<p>Terms</p>
+			</Dialog>,
+		);
+		assert.isTrue(
+			document.body.querySelector("dialog")?.classList.contains("ds-dialog-xl"),
+		);
+	});
+
 	test("opens as a modal, shows its content and closes from its button", async () => {
 		let closed = 0;
 		await render(
@@ -1675,6 +1686,21 @@ describe("archetype layouts", () => {
 		],
 	];
 
+	test("a workspace set to even splits its panes into equal columns", async () => {
+		const el = await render(
+			<WorkspaceLayout
+				even
+				header={HEADER}
+				primary={<WorkspacePane title="Yours">Rows</WorkspacePane>}
+				secondary={<WorkspacePane title="Theirs">Rows</WorkspacePane>}
+			/>,
+		);
+		assert.strictEqual(
+			el.querySelector(".ds-panes")?.getAttribute("data-split"),
+			"even",
+		);
+	});
+
 	test.each(layouts)(
 		"%s renders its title as the h1 and names its archetype",
 		async (kind, titleSelector, node) => {
@@ -2023,6 +2049,36 @@ const InspectTable = ({
 		/>
 	);
 };
+
+describe("Table with a control inside an inspectable row", () => {
+	test("a click on a checkbox in a cell never inspects the row", async () => {
+		const inspected: string[] = [];
+		const columns: Column<Prospect>[] = [
+			{
+				key: "pick",
+				label: "Pick",
+				cell: (p) => <input type="checkbox" aria-label={`Pick ${p.name}`} />,
+			},
+			{ key: "name", label: "Name", cell: (p) => p.name },
+		];
+		const el = await render(
+			<Table
+				columns={columns}
+				rows={PROSPECTS}
+				rowKey={(p) => p.id}
+				inspect={{
+					isOpen: () => false,
+					onInspect: (p) => inspected.push(p.name),
+					name: (p) => p.name,
+				}}
+			/>,
+		);
+		await userEvent.click(must(el.querySelector("[aria-label='Pick Ann']")));
+		assert.deepEqual(inspected, []);
+		await userEvent.click(must(el.querySelector("tbody tr td:nth-child(2)")));
+		assert.deepEqual(inspected, ["Ann"]);
+	});
+});
 
 describe("Table with check, inspect and row actions", () => {
 	const newCalls = (): TableCalls => ({
