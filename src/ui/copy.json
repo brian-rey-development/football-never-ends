@@ -4354,16 +4354,15 @@
 				"tip": "Annual salary and final contract season",
 				"through": "Through {{exp}}"
 			},
-			"pickActions": "Actions for this pick",
 			"emptyPicks": "No draft picks",
 			"excludeTip": "The AI leaves this asset out of counter offers",
 			"allowInCounters": "Allow in counter offers",
-			"keepOutOfCounters": "Keep out of counter offers"
+			"keepOutOfCounters": "Keep out of counter offers",
+			"group": "In the deal ({{count}})"
 		},
 		"deal": {
 			"get": "You get",
 			"give": "You give",
-			"remove": "Remove",
 			"contractLine": "{{amount}} through {{exp}}",
 			"payrollAfter": "Your payroll after",
 			"undoChanges": "Undo their changes",
@@ -4434,7 +4433,6 @@
 			"needs": "Your needs ({{list}})",
 			"lockTip": "Kept out of counter offers",
 			"picks": "Picks",
-			"inDeal": "In the deal ({{count}})",
 			"rest": "Rest of the roster"
 		},
 		"sheet": {
@@ -4443,7 +4441,9 @@
 			"lastSeason": "{{season}} season",
 			"noGames": "No games yet",
 			"keyStats": "Key stats",
-			"shareOfCap": "Share of cap"
+			"shareOfCap": "Share of cap",
+			"putOnBlock": "Put on the block",
+			"takeOffBlock": "Take off the block"
 		},
 		"ledger": {
 			"title": "After the deal",
@@ -4546,23 +4546,23 @@
 	},
 	"tradingBlock": {
 		"unavailable": {
-			"empty": "Add players or picks to the block first"
+			"empty": "Add players or picks to the block first",
+			"noList": "Nothing chosen in the list"
 		},
 		"offers": {
 			"title": "Offers",
-			"empty": "No team made an offer"
+			"empty": "No team made an offer",
+			"count": "{{count}} from the league",
+			"notAsked": "Ask for offers to see what the league would pay"
 		},
 		"block": {
 			"title": "On the block",
-			"assetLine": "{{pos}} · {{amount}} through {{exp}}",
-			"asset": "Players and picks",
-			"empty": "Check players or picks to shop them",
-			"clearMenu": "Clear",
-			"clearEverything": "Clear everything",
-			"clearBlock": "Clear the block",
+			"clearBlock": "Clear block",
 			"clearList": "Clear list",
 			"ask": "Ask for offers",
-			"salary": "Block salary"
+			"salary": "Block salary",
+			"anything": "Anything",
+			"chosen": "{{count}} chosen"
 		},
 		"want": {
 			"title": "Looking for",
@@ -4572,6 +4572,12 @@
 			"draftPicks": "Draft picks",
 			"prospects": "Prospects",
 			"bestCurrentPlayers": "Best current players"
+		},
+		"assets": {
+			"inDeal": "On the block",
+			"addPlayer": "Put {{name}} on the block",
+			"addPick": "Put this pick on the block",
+			"group": "On the block ({{count}})"
 		}
 	},
 	"transactions": {

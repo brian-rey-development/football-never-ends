@@ -23,7 +23,7 @@ import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { whenBlocked } from "../../util/whenBlocked.ts";
 import { compareItem } from "../FreeAgents/actions.ts";
-import type { Toggle } from "./Assets.tsx";
+import type { Toggle } from "./assetTypes.ts";
 import { money } from "../../components/domain/money.ts";
 
 const S = copy.trade.sheet;
@@ -38,6 +38,8 @@ type SheetTeam = {
 };
 
 type SheetProps = {
+	// The trading block opens the same sheet, where the one action puts the player on the block and nothing is kept out of counter offers
+	block?: boolean;
 	player: TradePlayer | undefined;
 	team: SheetTeam;
 	starterOvr: number | undefined;
@@ -151,12 +153,20 @@ const Season = ({ p }: { p: TradePlayer }) => (
 	</>
 );
 
+const labelsOf = (block: boolean | undefined, included: boolean) => {
+	if (block) {
+		return included ? S.takeOffBlock : S.putOnBlock;
+	}
+	return included ? S.remove : S.add;
+};
+
 // The bar holds adding or removing the player, the one action of the sheet, and keeping him out of counter offers, a toggle. Comparing him sits in the menu
 const BarActions = ({
 	p,
 	toggle,
 	season,
-}: Pick<SheetProps, "toggle" | "season"> & { p: TradePlayer }) => (
+	block,
+}: Pick<SheetProps, "toggle" | "season" | "block"> & { p: TradePlayer }) => (
 	<>
 		<Button
 			variant={p.included ? "secondary" : "primary"}
@@ -164,18 +174,20 @@ const BarActions = ({
 			onClick={() => toggle("pids", p.pid)}
 		>
 			<Icon name={p.included ? "close" : "plus"} />
-			{p.included ? S.remove : S.add}
+			{labelsOf(block, p.included)}
 		</Button>
-		<IconButton
-			icon="lock"
-			pressed={p.excluded}
-			label={
-				p.excluded
-					? copy.trade.assets.allowInCounters
-					: copy.trade.assets.keepOutOfCounters
-			}
-			onClick={() => toggle("pidsExcluded", p.pid)}
-		/>
+		{block ? null : (
+			<IconButton
+				icon="lock"
+				pressed={p.excluded}
+				label={
+					p.excluded
+						? copy.trade.assets.allowInCounters
+						: copy.trade.assets.keepOutOfCounters
+				}
+				onClick={() => toggle("pidsExcluded", p.pid)}
+			/>
+		)}
 		<Menu
 			label={fill(copy.players.shared.actionsFor, { name: p.name })}
 			items={[compareItem(p, season)]}
@@ -217,6 +229,7 @@ export const TradeSheet = (props: SheetProps) => (
 					p={props.player}
 					toggle={props.toggle}
 					season={props.season}
+					block={props.block}
 				/>
 			) : undefined
 		}

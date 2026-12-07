@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { TradePlayer } from "@fne/football";
 import type { View } from "@fne/contract";
 import type { MarkTeam } from "@fne/ui";
-import type { Toggle } from "./Assets.tsx";
+import type { Toggle } from "./assetTypes.ts";
 import type { CapState } from "./cap.ts";
 import type { PositionChange } from "./impact.ts";
 import type { Side } from "./model.ts";

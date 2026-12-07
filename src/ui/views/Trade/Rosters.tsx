@@ -21,8 +21,9 @@ import { SafeHtml } from "../../components/SafeHtml.tsx";
 import { InDeal } from "./InDeal.tsx";
 import { copy, fill } from "../../copy.ts";
 import { rosterNeeds } from "../FreeAgents/model.ts";
-import type { Toggle, TradePick } from "./Assets.tsx";
+import type { Toggle, TradePick } from "./assetTypes.ts";
 import type { Side } from "./model.ts";
+import { pinned } from "./pinned.ts";
 import { EMPTY } from "../../components/domain/empty.ts";
 import { money } from "../../components/domain/money.ts";
 
@@ -33,6 +34,8 @@ const NEEDS = "needs";
 
 export type RosterProps = {
 	side: Side;
+	// The same pane serves the trading block, where nothing is counter-offered and the checkbox puts an asset on the block
+	block?: boolean;
 	title: string;
 	media: ReactNode;
 	players: TradePlayer[];
@@ -68,15 +71,18 @@ const NameCell = ({ p }: { p: TradePlayer }) => (
 	</Cluster>
 );
 
-const dealColumn = (toggle: Toggle): Column<TradePlayer> => ({
+const labelsOf = (block: boolean | undefined) =>
+	block ? copy.tradingBlock.assets : copy.trade.assets;
+
+const dealColumn = (props: RosterProps): Column<TradePlayer> => ({
 	key: "deal",
-	label: <VisuallyHidden>{copy.trade.assets.inDeal}</VisuallyHidden>,
+	label: <VisuallyHidden>{labelsOf(props.block).inDeal}</VisuallyHidden>,
 	cell: (p) => (
 		<InDeal
-			label={fill(copy.trade.assets.addPlayer, { name: p.name })}
+			label={fill(labelsOf(props.block).addPlayer, { name: p.name })}
 			checked={p.included}
 			blocked={p.untradable}
-			onToggle={() => toggle("pids", p.pid)}
+			onToggle={() => props.toggle("pids", p.pid)}
 		/>
 	),
 });
@@ -100,7 +106,7 @@ const playerColumns = (
 	props: RosterProps,
 	references: Record<string, number | undefined>,
 ): Column<TradePlayer>[] => [
-	dealColumn(props.toggle),
+	dealColumn(props),
 	{
 		key: "player",
 		...copy.terms.player,
@@ -137,23 +143,6 @@ const referencesOf = (slots: RosterSlot[]) =>
 const matches = (p: TradePlayer, pos: string, needs: string[]) =>
 	pos === ALL || (pos === NEEDS ? needs.includes(p.pos) : p.pos === pos);
 
-const dealLabel = (players: TradePlayer[]) =>
-	fill(copy.trade.rosters.inDeal, { count: players.length });
-
-// What changes hands stays at the top of the list whatever the filter hides, so the deal is always in view in the pane that sends it
-const pinned = (rows: TradePlayer[], all: TradePlayer[]) => {
-	const sent = all.filter((p) => p.included);
-	return sent.length === 0
-		? { rows, groupOf: undefined }
-		: {
-				rows: [...sent, ...rows.filter((p) => !p.included)],
-				groupOf: (p: TradePlayer) =>
-					p.included
-						? { key: "in", label: dealLabel(sent) }
-						: { key: "rest", label: copy.trade.rosters.rest },
-			};
-};
-
 const PlayersTable = ({ props, pos }: { props: RosterProps; pos: string }) => {
 	const columns = playerColumns(props, referencesOf(props.slots));
 	const needs = rosterNeeds(props.slots);
@@ -163,7 +152,11 @@ const PlayersTable = ({ props, pos }: { props: RosterProps; pos: string }) => {
 		{ key: "ovr", dir: "desc" },
 		`${props.side}:sort`,
 	);
-	const shown = pinned(rows, props.players);
+	const shown = pinned(rows, props.players, {
+		sent: fill(labelsOf(props.block).group, {
+			count: props.players.filter((p) => p.included).length,
+		}),
+	});
 	return (
 		<Table
 			columns={columns}
@@ -199,13 +192,13 @@ const LockButton = ({ pick, toggle }: { pick: TradePick; toggle: Toggle }) => (
 	/>
 );
 
-const pickColumns = (toggle: Toggle): Column<TradePick>[] => [
+const pickColumns = ({ block, toggle }: RosterProps): Column<TradePick>[] => [
 	{
 		key: "deal",
-		label: <VisuallyHidden>{copy.trade.assets.inDeal}</VisuallyHidden>,
+		label: <VisuallyHidden>{labelsOf(block).inDeal}</VisuallyHidden>,
 		cell: (dp) => (
 			<InDeal
-				label={copy.trade.assets.addPick}
+				label={labelsOf(block).addPick}
 				checked={dp.included}
 				blocked={undefined}
 				onToggle={() => toggle("dpids", dp.dpid)}
@@ -219,17 +212,23 @@ const pickColumns = (toggle: Toggle): Column<TradePick>[] => [
 		fill: true,
 		cell: (dp) => <SafeHtml dirty={dp.desc} />,
 	},
-	{
-		key: "lock",
-		label: <VisuallyHidden>{copy.trade.assets.excludeTip}</VisuallyHidden>,
-		cell: (dp) => <LockButton pick={dp} toggle={toggle} />,
-	},
+	...(block
+		? []
+		: [
+				{
+					key: "lock",
+					label: (
+						<VisuallyHidden>{copy.trade.assets.excludeTip}</VisuallyHidden>
+					),
+					cell: (dp: TradePick) => <LockButton pick={dp} toggle={toggle} />,
+				},
+			]),
 ];
 
 const PicksTable = ({ props }: { props: RosterProps }) => (
 	<Table
 		dense
-		columns={pickColumns(props.toggle)}
+		columns={pickColumns(props)}
 		rows={[
 			...props.picks.filter((dp) => dp.included),
 			...props.picks.filter((dp) => !dp.included),
