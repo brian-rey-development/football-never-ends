@@ -2151,6 +2151,16 @@ describe("useColumnChoice", () => {
 });
 
 describe("Metric", () => {
+	test("a note sits under the value as one more line of context", async () => {
+		const el = await render(
+			<Metric label="Payroll" value="$264M" note="88% of the cap" />,
+		);
+		assert.strictEqual(
+			el.querySelector(".ds-metric-rank")?.textContent,
+			"88% of the cap",
+		);
+	});
+
 	const metric = (
 		average: { diff: number; text: string; higherIsBetter: boolean },
 		rank = { rank: 8, count: 32, group: "teams" },

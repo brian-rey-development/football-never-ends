@@ -4,38 +4,37 @@ import type { View } from "@fne/contract";
 import {
 	Button,
 	Cluster,
-	EntityHeader,
-	Grid,
-	GridColumn,
-	Page,
+	Metric,
+	OverviewLayout,
 	Panel,
-	StatGrid,
-	TeamMark,
-	type StatItem,
+	Text,
+	teamAccentVars,
 } from "@fne/ui";
-import { Bullet } from "@fne/ui";
 import {
 	NegotiationModal,
 	useNegotiationModal,
 } from "../../components/NegotiationModal.tsx";
 import { showUndoNotification } from "../../components/UndoNotification.tsx";
-import { teamAccentVars } from "@fne/ui";
 import { countText } from "../../../common/countText.ts";
 import { copy, fill } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
 import { showNotification } from "../../util/showNotification.ts";
 import { toWorker } from "../../util/toWorker.ts";
-import { markOfInfo } from "../../util/teamMark.ts";
-import { resigningActions } from "../FreeAgents/actions.ts";
 import {
-	actionsColumn,
+	availability,
+	sign,
+	signBlock,
+	type MarketActionContext,
+} from "../FreeAgents/actions.ts";
+import {
 	contractColumns,
 	moodColumn,
 	playerColumns,
 	salaryColumn,
 	type MarketColumn,
 } from "../FreeAgents/columns.tsx";
-import { useMarketTable } from "../FreeAgents/MarketTable.tsx";
+import { MarketSheet } from "../FreeAgents/MarketSheet.tsx";
+import { useMarketTable, useOpenPlayer } from "../FreeAgents/MarketTable.tsx";
 import { ALL_POSITIONS, type CapRules } from "../FreeAgents/model.ts";
 import { Positions } from "../FreeAgents/Positions.tsx";
 import { useNegotiationListState } from "./useNegotiationListState.ts";
@@ -44,6 +43,7 @@ import { isOverHardCap, toSignRequest, totalAsk, willingOf } from "./model.ts";
 import {
 	money,
 	moneyMillions,
+	moneySigned,
 	THOUSANDS_PER_MILLION,
 } from "../../components/domain/money.ts";
 
@@ -120,35 +120,55 @@ const useSigning = (props: Props) => {
 
 type Signing = ReturnType<typeof useSigning>;
 
-const SignRookies = ({ signing }: { signing: Signing }) => (
-	<Button
-		disabled={isOverHardCap(signing.rookies, signing.rules.space, signing.hard)}
-		reason={copy.negotiationList.unavailable.overHardCap}
-		onClick={() =>
-			void signAll(
-				signing.rookies,
-				fill(copy.negotiationList.buttons.signedRookies, {
-					rookies: countText(signing.rookies.length, "rookie"),
-				}),
-			)
-		}
-	>
-		{copy.negotiationList.buttons.signRookies}
-	</Button>
-);
+const overHardCapReason = (signing: Signing, players: MarketPlayer[]) =>
+	fill(copy.negotiationList.unavailable.overHardCap, {
+		amount: money(totalAsk(willingOf(players)) - signing.rules.space),
+	});
+
+const SignRookies = ({ signing }: { signing: Signing }) => {
+	const over = isOverHardCap(
+		signing.rookies,
+		signing.rules.space,
+		signing.hard,
+	);
+	return (
+		<Button
+			{...availability(
+				over
+					? { text: overHardCapReason(signing, signing.rookies) }
+					: undefined,
+			)}
+			onClick={() =>
+				void signAll(
+					signing.rookies,
+					fill(copy.negotiationList.buttons.signedRookies, {
+						rookies: countText(signing.rookies.length, "rookie"),
+					}),
+				)
+			}
+		>
+			{copy.negotiationList.buttons.signRookies}
+		</Button>
+	);
+};
+
+const signWillingReason = (signing: Signing) => {
+	const { willing, rules, hard } = signing;
+	if (willing.length === 0) {
+		return copy.negotiationList.unavailable.noneWilling;
+	}
+	return isOverHardCap(willing, rules.space, hard)
+		? overHardCapReason(signing, willing)
+		: undefined;
+};
 
 const SignWilling = ({ signing }: { signing: Signing }) => {
-	const { willing, rules, hard, verbs } = signing;
-	const over = isOverHardCap(willing, rules.space, hard);
+	const { willing, verbs } = signing;
+	const reason = signWillingReason(signing);
 	return (
 		<Button
 			variant="primary"
-			disabled={willing.length === 0 || over}
-			reason={
-				willing.length === 0
-					? copy.negotiationList.unavailable.noneWilling
-					: copy.negotiationList.unavailable.overHardCap
-			}
+			{...availability(reason ? { text: reason } : undefined)}
 			onClick={() =>
 				void signAll(
 					willing,
@@ -180,61 +200,7 @@ const useDetails = (props: Props) => {
 	if (spectator) {
 		return [copy.negotiationList.details.spectator];
 	}
-	const space = props.capSpace * THOUSANDS_PER_MILLION;
-	const hard = salaryCapType === "hard";
-	const short = isOverHardCap(
-		willingOf(props.footballMarket.players),
-		space,
-		hard,
-	);
-	return [
-		...(salaryCapType === "soft" ? [copy.negotiationList.details.softCap] : []),
-		...(short ? [copy.negotiationList.details.short] : []),
-	];
-};
-
-const BAR_HEADROOM = 1.1;
-
-const AskBar = ({ ask, space }: { ask: number; space: number }) => (
-	<Bullet
-		value={ask}
-		domain={[0, Math.max(ask, space) * BAR_HEADROOM]}
-		target={space}
-		targetLabel={copy.terms.capSpace.label}
-		tone={ask > space ? "worse" : "accent"}
-		label={copy.negotiationList.tiles.askBar}
-		format={money}
-	/>
-);
-
-const summaryItems = (props: Props, capped: boolean): StatItem[] => {
-	const willing = willingOf(props.footballMarket.players);
-	const ask = totalAsk(willing);
-	return [
-		{
-			label: copy.terms.capSpace.label,
-			value: moneyMillions(props.capSpace),
-			note: fill(copy.market.tiles.payroll, {
-				amount: moneyMillions(props.payroll),
-			}),
-		},
-		{
-			label: copy.market.tiles.openSpots,
-			value: String(props.numRosterSpots),
-		},
-		{
-			label: copy.negotiationList.tiles.signingAll,
-			value: money(ask),
-			bar:
-				capped && ask > 0 ? (
-					<AskBar ask={ask} space={props.capSpace * THOUSANDS_PER_MILLION} />
-				) : undefined,
-			note: fill(copy.negotiationList.tiles.willing, {
-				willing: willing.length,
-				total: props.footballMarket.players.length,
-			}),
-		},
-	];
+	return salaryCapType === "soft" ? [copy.negotiationList.details.softCap] : [];
 };
 
 const useSignAll = (props: Props) => {
@@ -244,117 +210,173 @@ const useSignAll = (props: Props) => {
 	);
 };
 
-const Header = ({ props }: { props: Props }) => {
-	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
-	const rookiesNeedSigning = useRookiesNeedSigning(props);
-	const details = useDetails(props);
-	const actions = useSignAll(props);
+// Cap space now and after re-signing every willing player come first, since the desk exists to spend the cap on the right people
+const useFigures = (props: Props) => {
 	const { salaryCapType } = useLocal(["salaryCapType"]);
-	return (
-		<EntityHeader
-			media={<TeamMark team={markOfInfo(teamInfoCache[userTid])} size="xl" />}
-			context={copy.negotiationList.context}
-			title={
-				rookiesNeedSigning
-					? copy.negotiationList.rookieTitle
-					: copy.negotiationList.pageTitle
-			}
-			details={details}
-			actions={actions}
-			summary={
-				<StatGrid
-					items={summaryItems(props, salaryCapType !== "none")}
-					size="sm"
-				/>
-			}
-		/>
-	);
-};
-
-type Negotiate = (pid: number) => Promise<void>;
-
-const useActionColumns = (props: Props, negotiate: Negotiate) => {
-	const { gameSimInProgress, season, spectator } = useLocal([
-		"gameSimInProgress",
-		"season",
-		"spectator",
-	]);
-	const rules = useCapRules(props);
-	if (spectator) {
-		return [];
+	const willing = willingOf(props.footballMarket.players);
+	const ask = totalAsk(willing);
+	const space = props.capSpace * THOUSANDS_PER_MILLION;
+	const after = space - ask;
+	const T = copy.negotiationList.figures;
+	if (salaryCapType === "none") {
+		return [
+			<Metric key="spots" label={T.spots} value={props.numRosterSpots} />,
+			<Metric
+				key="willing"
+				label={T.willing}
+				value={fill(T.willingValue, {
+					willing: willing.length,
+					total: props.footballMarket.players.length,
+				})}
+			/>,
+		];
 	}
-	const env = { rules, busy: gameSimInProgress, season, negotiate };
-	return [actionsColumn(resigningActions(env, release))];
+	return [
+		<Metric
+			key="space"
+			label={copy.terms.capSpace.label}
+			value={moneyMillions(props.capSpace)}
+		/>,
+		<Metric key="ask" label={T.ask} value={money(ask)} />,
+		<Metric
+			key="after"
+			label={T.after}
+			value={
+				<Text tone={after < 0 ? "worse" : undefined}>{moneySigned(after)}</Text>
+			}
+		/>,
+		<Metric
+			key="willing"
+			label={T.willing}
+			value={fill(T.willingValue, {
+				willing: willing.length,
+				total: props.footballMarket.players.length,
+			})}
+		/>,
+	];
 };
 
-const useColumns = (props: Props, negotiate: Negotiate): MarketColumn[] => {
+const useColumns = (props: Props): MarketColumn[] => {
 	const references = Object.fromEntries(
 		props.footballMarket.positions.map((slot) => [slot.pos, slot.starterOvr]),
 	);
 	return [
-		...playerColumns(references),
+		...playerColumns(references).filter(
+			(col) => col.key !== "pot" && col.key !== "production",
+		),
 		moodColumn,
 		LAST_SALARY,
 		...contractColumns(copy.market.columns.asking.label),
-		...useActionColumns(props, negotiate),
 	];
 };
 
-type PanelProps = { props: Props; pos: string; negotiate: Negotiate };
+const resignAction = (ctx: MarketActionContext) => (p: MarketPlayer) => (
+	<Button
+		variant="quiet"
+		{...availability(signBlock(p, ctx))}
+		onClick={() => void sign(p)}
+	>
+		{p.rookie ? copy.market.actions.sign : copy.market.actions.resign}
+	</Button>
+);
 
-const ContractsPanel = ({ props, pos, negotiate }: PanelProps) => {
+const useDesk = (props: Props, pos: string, ctx: MarketActionContext) => {
+	const [open, setOpen] = useOpenPlayer();
 	const { table } = useMarketTable({
 		players: props.footballMarket.players.filter(
 			(p) => pos === ALL_POSITIONS || p.pos === pos,
 		),
-		columns: useColumns(props, negotiate),
+		columns: useColumns(props),
 		empty:
 			pos === ALL_POSITIONS
 				? copy.negotiationList.empty.all
 				: copy.negotiationList.empty.position,
 		resetKey: pos,
+		name: "expiring",
+		inspect: { open, onOpen: setOpen, name: (p) => p.name },
+		rowActions: ctx.lock ? undefined : resignAction(ctx),
 	});
-	return (
-		<Panel title={copy.market.panels.expiringContracts} flush>
-			{table}
-		</Panel>
-	);
+	return {
+		table,
+		open: props.footballMarket.players.find((p) => p.pid === open),
+		close: () => setOpen(undefined),
+	};
 };
 
-type DeskProps = PanelProps & { setPos: (pos: string) => void };
+const useActionContext = (
+	props: Props,
+	negotiate: (pid: number) => Promise<void>,
+): MarketActionContext => {
+	const { gameSimInProgress, season, spectator } = useLocal([
+		"gameSimInProgress",
+		"season",
+		"spectator",
+	]);
+	return {
+		rules: useCapRules(props),
+		busy: gameSimInProgress,
+		season,
+		negotiate,
+		lock: spectator ? copy.negotiationList.details.spectator : undefined,
+	};
+};
 
-const Desk = ({ props, pos, setPos, negotiate }: DeskProps) => (
-	<Grid>
-		<GridColumn span={9}>
-			<ContractsPanel props={props} pos={pos} negotiate={negotiate} />
-		</GridColumn>
-		<GridColumn span={3} sticky>
-			<Positions
-				slots={props.footballMarket.positions}
-				active={pos}
-				onSelect={(next) => setPos(next === pos ? ALL_POSITIONS : next)}
-			/>
-		</GridColumn>
-	</Grid>
-);
-
-// The re-signing desk: every expiring contract with what he asks, whether he will stay, and what keeping everyone costs against the cap
+// The re-signing desk: what keeping everyone costs against the cap first, then every expiring contract with what he asks and whether he will stay
 const NegotiationList = (props: Props) => {
-	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
+	const { teamInfoCache, userTid, salaryCapType } = useLocal([
+		"teamInfoCache",
+		"userTid",
+		"salaryCapType",
+	]);
 	const { pos, setPos } = useNegotiationListState();
 	const modal = useNegotiationModal();
-	const colors = teamInfoCache[userTid]?.colors ?? [];
+	const ctx = useActionContext(props, modal.negotiate);
+	const desk = useDesk(props, pos, ctx);
+	const details = useDetails(props);
+	const figures = useFigures(props);
+	const signAllButtons = useSignAll(props);
+	const rookies = useRookiesNeedSigning(props);
 	return (
-		<Page accent={teamAccentVars(colors)}>
-			<Header props={props} />
-			<Desk
-				props={props}
-				pos={pos}
-				setPos={setPos}
-				negotiate={modal.negotiate}
+		<OverviewLayout
+			header={{
+				title: rookies
+					? copy.negotiationList.rookieTitle
+					: copy.negotiationList.pageTitle,
+				context: copy.negotiationList.context,
+				meta: details.length > 0 ? details.join(". ") : undefined,
+				accent: teamAccentVars(teamInfoCache[userTid]?.colors ?? []),
+				actions: signAllButtons,
+			}}
+			figures={figures}
+			main={
+				<Panel title={copy.market.panels.expiringContracts} flush>
+					{desk.table}
+				</Panel>
+			}
+			side={
+				<Positions
+					compact
+					slots={props.footballMarket.positions}
+					active={pos}
+					onSelect={(next) => setPos(next === pos ? ALL_POSITIONS : next)}
+				/>
+			}
+		>
+			<MarketSheet
+				player={desk.open}
+				positions={props.footballMarket.positions}
+				cap={{
+					space: ctx.rules.space,
+					noCap: salaryCapType === "none",
+					spots: props.numRosterSpots,
+				}}
+				mode="resign"
+				ctx={ctx}
+				release={release}
+				onClose={desk.close}
 			/>
 			<NegotiationModal {...modal.props} />
-		</Page>
+		</OverviewLayout>
 	);
 };
 

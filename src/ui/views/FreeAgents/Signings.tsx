@@ -3,9 +3,8 @@ import type { MarketPlayer } from "../../../common/footballMarket.ts";
 import type { View } from "@fne/contract";
 import {
 	Cluster,
+	ExplorerLayout,
 	FilterBar,
-	Page,
-	PageHeader,
 	Panel,
 	Select,
 	Text,
@@ -102,23 +101,23 @@ const factsOf = (signings: readonly MarketPlayer[]): DetailPair[] => [
 
 const signed = (props: Props) => props.market.players.filter((p) => p.signing);
 
-const Header = ({ props }: { props: Props }) => {
+const useHeader = (props: Props) => {
 	const seasons = useFreeAgencySeasons();
-	return (
-		<PageHeader
-			title={copy.freeAgents.signingsTitle}
-			meta={useOffseasonLabel(props)}
-			facts={factsOf(signed(props))}
-			actions={
-				<Cluster gap="md">
-					<SeasonPicker value={props.season} options={seasons} />
-					<TextLink href={helpers.leagueUrl(["free_agents"])}>
-						{copy.freeAgents.links.freeAgents}
-					</TextLink>
-				</Cluster>
-			}
-		/>
-	);
+	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
+	return {
+		title: copy.freeAgents.signingsTitle,
+		context: useOffseasonLabel(props),
+		facts: factsOf(signed(props)),
+		accent: teamAccentVars(teamInfoCache[userTid]?.colors ?? []),
+		actions: (
+			<Cluster gap="md">
+				<SeasonPicker value={props.season} options={seasons} />
+				<TextLink href={helpers.leagueUrl(["free_agents"])}>
+					{copy.freeAgents.links.freeAgents}
+				</TextLink>
+			</Cluster>
+		),
+	};
 };
 
 type PanelProps = { props: Props; state: FreeAgentsState };
@@ -137,6 +136,7 @@ const useSigningsTable = ({ props, state }: PanelProps) => {
 	const { season } = useLocal(["season"]);
 	const all = state.filters.pos === ALL_POSITIONS;
 	return useMarketTable({
+		name: "signings",
 		players: signed(props).filter((p) => matchesSearch(p, state.filters)),
 		columns: signingColumns(viewingActions(season)),
 		empty: all ? copy.freeAgents.empty.signings : EMPTY.filtered("players"),
@@ -150,7 +150,6 @@ const SigningsPanel = (panel: PanelProps) => {
 	const table = useSigningsTable(panel);
 	return (
 		<Panel title={copy.terms.signings.label} flush>
-			<SigningsFilters {...panel} />
 			{table}
 		</Panel>
 	);
@@ -158,12 +157,13 @@ const SigningsPanel = (panel: PanelProps) => {
 
 // Every contract signed in one free agency, biggest first, the going rate by position and age
 export const Signings = ({ props }: { props: Props }) => {
-	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
 	const state = useFreeAgentsState();
 	return (
-		<Page accent={teamAccentVars(teamInfoCache[userTid]?.colors ?? [])}>
-			<Header props={props} />
+		<ExplorerLayout
+			header={useHeader(props)}
+			filters={<SigningsFilters props={props} state={state} />}
+		>
 			<SigningsPanel props={props} state={state} />
-		</Page>
+		</ExplorerLayout>
 	);
 };

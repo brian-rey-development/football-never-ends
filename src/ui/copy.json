@@ -1370,7 +1370,8 @@
 			"preseason": "{{season}} preseason",
 			"playoffs": "{{season}} playoffs",
 			"season": "{{season}} season",
-			"regularWeek": "{{season}} regular season, week {{week}} of {{total}}"
+			"regularWeek": "{{season}} regular season, week {{week}} of {{total}}",
+			"context": "{{team}} / {{phase}}"
 		},
 		"actions": {
 			"watch": "Watch game",
@@ -1423,14 +1424,17 @@
 			"winProbability": "Win prob",
 			"empty": "Set when the regular season starts",
 			"gamesShown": "Games shown",
-			"noMatch": "No games match this filter"
+			"noMatch": "No games match this filter",
+			"title": "Games",
+			"count": "{{count}} games"
 		},
 		"timeline": {
 			"label": "Season timeline",
 			"playoffsShort": "PO",
 			"tradeDeadlineShort": "TD",
 			"gameTitle": "{{week}}, {{where}} {{region}}{{result}}",
-			"result": ", {{outcome}} {{score}}"
+			"result": ", {{outcome}} {{score}}",
+			"title": "Season"
 		}
 	},
 	"dailySchedule": {
@@ -2350,7 +2354,7 @@
 		}
 	},
 	"roster": {
-		"context": "Roster",
+		"context": "{{team}} / {{season}}",
 		"noteTitle": "Note on the {{season}} season",
 		"past": {
 			"ovr": {
@@ -2367,11 +2371,10 @@
 			},
 			"country": "Country",
 			"acquired": "Acquired",
-			"context": "{{season}} season",
+			"context": "{{team}} / {{season}}",
 			"gamesShown": "Games shown"
 		},
-		"columnsLabel": "Columns",
-		"search": "Search players",
+		"search": "Find player",
 		"tableLayout": "Table layout",
 		"layouts": {
 			"grouped": "By position",
@@ -2401,26 +2404,19 @@
 		},
 		"header": {
 			"teamRatingTip": "Range implied by your scouts' player ranges",
-			"hardCap": "Hard cap {{amount}}",
-			"softCap": "Soft cap {{amount}}",
+			"hardCap": "Hard cap",
+			"softCap": "Soft cap",
 			"rosterSpots": "Roster spots",
-			"rosterSpotsValue": "{{count}} / {{max}}",
-			"open": "{{count}} open",
+			"rosterSpotsValue": "{{count}} of {{max}}",
 			"averageAge": "Average age",
 			"teamRating": "Team rating",
-			"outOf100": "Out of 100",
-			"minimum": "Salary floor {{amount}}",
-			"belowFloor": "{{amount}} below the salary floor",
+			"belowFloor": "{{amount}} short",
 			"rankConference": "{{rank}} in the conference",
 			"rankLeague": "{{rank}} in the league",
 			"pairs": {
 				"record": "Record",
 				"standing": "Standing"
-			},
-			"compositionLabel": "Roster composition, select a position to filter"
-		},
-		"workspace": {
-			"playersCount": "{{shown}} of {{total}}"
+			}
 		},
 		"charts": {
 			"ageProfile": "Age profile",
@@ -2465,7 +2461,6 @@
 			"abilityTip": "The role your scouts see the player filling now, against starters at the position",
 			"trendName": "Trend",
 			"trendTip": "Overall change since last season, under three points reads as steady",
-			"salaryName": "Salary",
 			"shareOfCap": "Share of cap",
 			"capPct": "Cap %",
 			"contractThrough": "Contract through",
@@ -2478,7 +2473,15 @@
 			"missedTip": "Games missed to injury this season",
 			"careerInjuriesName": "Career injuries",
 			"injuries": "Injuries",
-			"injuriesTip": "Injuries over the player's career"
+			"injuriesTip": "Injuries over the player's career",
+			"ovr": "OVR",
+			"pot": "POT",
+			"capHit": "Cap hit",
+			"capHitName": "Cap hit",
+			"capHitTip": "What the contract counts against this season's salary cap",
+			"years": "Yrs",
+			"yearsLeftName": "Years left",
+			"yearsTip": "Seasons left on the contract, this one included"
 		},
 		"inspector": {
 			"gamesValue": "{{gp}}",
@@ -2489,7 +2492,8 @@
 			"starts": "{{gs}} starts",
 			"through": "Through {{exp}}",
 			"av": "AV",
-			"startsOne": "{{gs}} start"
+			"startsOne": "{{gs}} start",
+			"title": "Player"
 		},
 		"medical": {
 			"title": "Medical policy",
@@ -2517,8 +2521,16 @@
 			"owed": "Owed money through {{exp}}",
 			"deadMoney": "Dead money {{amount}}",
 			"nothingOwed": "No salary owed",
-			"capSavings": "{{amount}} off the cap this season"
-		}
+			"capSavings": "{{amount}} off the cap this season",
+			"releaseTitle": "Release {{name}}?",
+			"releaseOwed": "The contract is owed through {{exp}}.",
+			"releaseConfirm": "Release"
+		},
+		"title": "Roster",
+		"panel": "Active roster",
+		"count": "{{total}} players",
+		"countFiltered": "{{shown}} of {{total}} players",
+		"positionOption": "{{group}}, {{count}} of {{target}}"
 	},
 	"depth": {
 		"title": "Depth chart",
@@ -2538,7 +2550,8 @@
 			"position": "Sort {{position}}",
 			"all": "Sort every position",
 			"keep": "Keep sorted",
-			"keepTip": "Re-sort every position after each roster change"
+			"keepTip": "Re-sort every position after each roster change",
+			"allConfirm": "Sort every position? Your manual order is replaced for all of them."
 		},
 		"show": {
 			"all": "Show all {{count}}",
@@ -3262,7 +3275,7 @@
 			"search": "Search players"
 		},
 		"panels": {
-			"available": "Available",
+			"available": "Available free agents",
 			"roster": "Your roster",
 			"signedThisOffseason": "Signed this offseason",
 			"recentSignings": "Recent signings",
@@ -3600,7 +3613,8 @@
 		"teamRecords": "Team records",
 		"draftPicks": "Your draft picks",
 		"span": "{{first}} to {{last}}",
-		"playersMeta": "Career totals while you were GM"
+		"playersMeta": "Career totals while you were GM",
+		"career": "Career"
 	},
 	"inbox": {
 		"pageTitle": "Inbox",
@@ -3679,7 +3693,7 @@
 		"marks": {
 			"watching": "On your watchlist",
 			"out": "Out {{games}}",
-			"rookieContract": "{{pos}} · Rookie contract"
+			"rookieContract": "Rookie contract"
 		},
 		"mood": {
 			"willing": "Willing",
@@ -3692,19 +3706,21 @@
 		},
 		"actions": {
 			"menuLabel": "Actions for {{name}}",
-			"sign": "Sign for {{salary}} through {{exp}}",
+			"sign": "Sign",
 			"negotiate": "Negotiate",
 			"watchAdd": "Add to watchlist",
 			"watchRemove": "Remove from watchlist",
 			"compare": "Compare player",
 			"reportRequest": "Request scouting report",
 			"reportCancel": "Cancel scouting report",
-			"release": "Let go"
+			"release": "Let go",
+			"resign": "Re-sign"
 		},
 		"blocked": {
-			"overCap": "Over your cap space, and above the minimum contract",
+			"overCap": "Insufficient cap space, short {{amount}}",
 			"simRunning": "Stop the simulation to sign players",
-			"refuses": "Refuses to negotiate with your team"
+			"refuses": "Refuses to negotiate with your team",
+			"capFix": "Open roster"
 		},
 		"positionFilter": {
 			"label": "Position",
@@ -3729,6 +3745,31 @@
 			"tip": "Players on the roster against the target, starter spots shaded",
 			"target": "Target",
 			"aria": "{{pos}} players on the roster"
+		},
+		"sheet": {
+			"capHeading": "Cap and roster",
+			"capNow": "Cap space now",
+			"capAfter": "Cap space after signing",
+			"capAfterResign": "Cap space after re-signing",
+			"capProjected": "Projected cap space",
+			"capProjectedAfter": "After the ask",
+			"noCap": "No cap",
+			"shortBy": "Short by {{amount}}",
+			"minimumContract": "Minimum contract, allowed over the cap",
+			"spotsNow": "Open roster spots",
+			"spotsAfter": "After signing",
+			"noSpot": "No open roster spot",
+			"evaluationHeading": "Evaluation",
+			"depthHeading": "Your depth at {{pos}}",
+			"depthValue": "{{count}} of {{target}} target",
+			"depthStarters": "{{starters}} starting spots",
+			"contractHeading": "Contract ask",
+			"askNote": "Through {{exp}}",
+			"lastSalary": "Last salary",
+			"production": "Last season",
+			"traits": "Cares about {{traits}}",
+			"overCapAllowed": "Over the cap, allowed for your own players",
+			"productionValue": "{{season}}, {{games}} games, {{av}} AV"
 		}
 	},
 	"message": {
@@ -3790,7 +3831,7 @@
 	},
 	"negotiationList": {
 		"unavailable": {
-			"overHardCap": "Asks exceed cap space under the hard cap",
+			"overHardCap": "Insufficient cap space, the willing players ask {{amount}} more than you have",
 			"noneWilling": "No players are willing to sign"
 		},
 		"pageTitle": "Re-sign players",
@@ -3802,13 +3843,7 @@
 		},
 		"details": {
 			"spectator": "The AI re-signs players in spectator mode",
-			"softCap": "You can go over the cap to re-sign your own players until free agency",
-			"short": "Not enough cap space to sign everyone willing"
-		},
-		"tiles": {
-			"signingAll": "Signing all willing",
-			"willing": "{{willing}} of {{total}} willing",
-			"askBar": "Ask of all willing players against cap space"
+			"softCap": "You can go over the cap to re-sign your own players until free agency"
 		},
 		"buttons": {
 			"signRookies": "Sign all rookies",
@@ -3822,7 +3857,14 @@
 			"all": "Nobody left to re-sign",
 			"position": "Nobody to re-sign at this position"
 		},
-		"released": "Released {{name}}"
+		"released": "Released {{name}}",
+		"figures": {
+			"spots": "Open roster spots",
+			"ask": "Asks of willing players",
+			"after": "Cap space after re-signing",
+			"willing": "Willing to re-sign",
+			"willingValue": "{{willing}} of {{total}}"
+		}
 	},
 	"newTeam": {
 		"teamLabel": "Team",
@@ -4199,8 +4241,8 @@
 		"cap": {
 			"hardTip": "Hard cap, exceeded only for minimum contracts ({{min}})",
 			"softTip": "Soft cap, exceeded for re-signings, some trades and minimum contracts ({{min}})",
-			"over": "Over the cap",
-			"note": "Cap {{amount}}"
+			"hard": "Hard cap",
+			"soft": "Soft cap"
 		},
 		"tiles": {
 			"payrollShare": "{{percent}}% of the cap",
@@ -4234,7 +4276,7 @@
 				"cap": "Salary cap",
 				"luxuryLine": "Luxury tax line"
 			},
-			"released": "{{pos}}, released",
+			"released": "Released",
 			"over": "{{amount}} over",
 			"left": "{{amount}} left",
 			"committed": "Committed",
@@ -4242,7 +4284,9 @@
 				"label": "Cap %",
 				"tip": "This season's salary as a share of the cap"
 			},
-			"empty": "No contracts"
+			"empty": "No contracts",
+			"unit": "contracts",
+			"count": "{{count}} contracts"
 		},
 		"budget": {
 			"labels": {
@@ -4338,6 +4382,18 @@
 			},
 			"seasonTitle": "{{season}} season",
 			"thisSeason": "This season"
+		},
+		"outlook": {
+			"committed": "Committed in {{season}}",
+			"payrollNow": "Payroll now {{amount}}",
+			"projectedSpace": "Projected cap space, {{season}}",
+			"spaceNow": "{{amount}} now",
+			"expiringStarters": "Expiring starters",
+			"expiringTip": "Starters whose contracts end this season",
+			"expiringNote": "{{count}} expiring contracts, {{amount}} comes off the payroll",
+			"potentialSavings": "Potential savings",
+			"savingsTip": "Cap freed next season by releasing every player outside your starting lineup, after dead money",
+			"savingsNote": "From releasing every backup"
 		}
 	},
 	"trade": {
@@ -4620,22 +4676,17 @@
 		"picker": "Contracts ending after",
 		"askLabel": "Projected ask",
 		"askTip": "What the player would ask your team per season, before negotiation",
-		"tiles": {
-			"projectedCap": "Projected for {{season}}",
-			"expiring": "Expiring contracts",
-			"ownExpiring": "Own expiring",
-			"ownWilling": "{{count}} willing to re-sign with you"
-		},
-		"waterfall": {
-			"title": "Cap space after {{season}}",
-			"label": "Cap space, expiring contracts and re-sign asks, ending at cap space after re-signing",
-			"start": "Cap space",
-			"expiring": "Expiring",
+		"empty": "No contracts end that season",
+		"facts": {
+			"projected": "Cap space, current contracts",
+			"ending": "Your contracts ending",
+			"afterEnding": "Cap space after they end",
 			"asks": "Re-sign asks",
-			"end": "After re-signing",
-			"yTitle": "Cap space"
+			"afterResigning": "After re-signing"
 		},
-		"empty": "No contracts end that season"
+		"negotiateLocked": "Negotiations open when the re-signing phase starts",
+		"panel": "Expiring contracts",
+		"count": "{{shown}} of {{total}} players"
 	},
 	"league": {
 		"shared": {
@@ -4902,8 +4953,7 @@
 	},
 	"headToHead": {
 		"context": {
-			"allSeasons": "Head to head, all seasons",
-			"season": "Head to head, {{season}}"
+			"allSeasons": "All seasons"
 		},
 		"opponents": "Opponents",
 		"total": "Total",
@@ -4921,7 +4971,9 @@
 			"toughestMatchup": "Toughest matchup",
 			"matchupNote": "{{record}}, {{margin}} a game",
 			"needsMeetings": "Needs {{count}} meetings"
-		}
+		},
+		"title": "Head to head",
+		"count": "{{count}} opponents"
 	},
 	"headToHeadAll": {
 		"title": "Head to head",
@@ -5250,12 +5302,12 @@
 			"items": {
 				"cut": {
 					"title": "Roster size",
-					"detail": "{{players}} signed · {{max}} allowed",
+					"detail": "{{players}} signed, {{max}} allowed",
 					"action": "Roster"
 				},
 				"sign": {
 					"title": "Roster size",
-					"detail": "{{players}} signed · {{min}} required",
+					"detail": "{{players}} signed, {{min}} required",
 					"action": "Free agents"
 				},
 				"cap": {
@@ -5305,17 +5357,17 @@
 				},
 				"needsOne": {
 					"title": "Roster needs",
-					"detail": "Weak at {{positions}} · {{freeAgents}} at the position",
+					"detail": "Weak at {{positions}}. {{freeAgents}} at the position",
 					"action": "Free agents"
 				},
 				"needsFew": {
 					"title": "Roster needs",
-					"detail": "Weak at {{positions}} · {{freeAgents}} at those positions",
+					"detail": "Weak at {{positions}}. {{freeAgents}} at those positions",
 					"action": "Free agents"
 				},
 				"needsMore": {
 					"title": "Roster needs",
-					"detail": "Weak at {{positions}} and {{more}} more · {{freeAgents}} at those positions",
+					"detail": "Weak at {{positions}} and {{more}} more. {{freeAgents}} at those positions",
 					"action": "Free agents"
 				}
 			}
@@ -5329,18 +5381,27 @@
 			"delete": "Delete {{text}}",
 			"done": "Done {{when}}"
 		},
-		"panel": {
-			"open": "Office"
-		},
 		"watchlist": {
 			"title": "Watchlist",
 			"empty": "No watched players",
-			"more": "See {{n}} more"
+			"more": "See {{n}} more",
+			"count": "{{n}} players"
 		},
 		"notes": {
 			"title": "Notes",
 			"empty": "No notes yet",
-			"more": "See {{n}} more"
+			"more": "See {{n}} more",
+			"count": "{{n}} notes"
+		},
+		"season": "Season",
+		"figures": {
+			"teams": "teams",
+			"noneUrgent": "None urgent",
+			"completed": "{{n}} completed",
+			"matters": "Pending matters"
+		},
+		"panel": {
+			"open": "Office"
 		}
 	},
 	"settings": {
@@ -7888,7 +7949,9 @@
 		"noLeagues": "You need to {{link}} before you play an exhibition game.",
 		"createLeague": "create a league",
 		"noUsableLeagues": "Unable to load any of your leagues. Their data may be missing or corrupted. You need to {{link}} before you play an exhibition game.",
-		"createNewLeague": "create a new league"
+		"createNewLeague": "create a new league",
+		"keyPlayers": "Key players, {{team}} {{season}}",
+		"matchupTitle": "Matchup"
 	},
 	"keyboardShortcuts": {
 		"unavailable": {

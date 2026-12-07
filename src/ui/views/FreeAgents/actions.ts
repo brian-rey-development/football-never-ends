@@ -1,13 +1,13 @@
 import { catchAction } from "../../util/runAction.ts";
 import type { ScoutingStatus } from "@fne/football";
 import type { MarketPlayer } from "../../../common/footballMarket.ts";
-import { type MenuItem } from "@fne/ui";
+import type { Availability, Fix, MenuItem } from "@fne/ui";
 import { showSignUndo } from "../../components/NegotiateButtons.tsx";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { showNotification } from "../../util/showNotification.ts";
 import { toWorker } from "../../util/toWorker.ts";
-import { canAfford, type CapRules } from "./model.ts";
+import { canAfford, shortfall, type CapRules } from "./model.ts";
 import { money } from "../../components/domain/money.ts";
 
 export type MarketActionContext = {
@@ -15,7 +15,12 @@ export type MarketActionContext = {
 	busy: boolean;
 	season: number;
 	negotiate: (pid: number) => Promise<void>;
+	// Why signing is closed for the whole screen, such as the phase or spectator mode, said before any per-player reason
+	lock?: string;
 };
+
+// Why an action is unavailable, in words that name the consequence, and the screen that lifts the block when there is one
+export type Block = { text: string; fix?: Fix };
 
 const {
 	overCap: OVER_CAP,
@@ -23,7 +28,7 @@ const {
 	refuses: REFUSES,
 } = copy.market.blocked;
 
-const sign = (p: MarketPlayer) =>
+export const sign = (p: MarketPlayer) =>
 	catchAction(async () => {
 		const response = await toWorker("main", "acceptContractNegotiation", {
 			pid: p.pid,
@@ -37,42 +42,41 @@ const sign = (p: MarketPlayer) =>
 		}
 	});
 
-const blockedReason = (p: MarketPlayer, ctx: MarketActionContext) => {
+const lockBlock = (p: MarketPlayer, ctx: MarketActionContext) => {
+	if (ctx.lock) {
+		return { text: ctx.lock };
+	}
 	if (ctx.busy) {
-		return SIM_RUNNING;
+		return { text: SIM_RUNNING };
 	}
-	if (!p.mood?.willing) {
-		return REFUSES;
-	}
-	return canAfford(p.asking, ctx.rules) ? undefined : OVER_CAP;
+	return p.mood?.willing ? undefined : { text: REFUSES };
 };
 
-const signItem = (p: MarketPlayer, ctx: MarketActionContext): MenuItem => {
-	const blocked = blockedReason(p, ctx);
+export const negotiateBlock = (
+	p: MarketPlayer,
+	ctx: MarketActionContext,
+): Block | undefined => lockBlock(p, ctx);
+
+export const signBlock = (
+	p: MarketPlayer,
+	ctx: MarketActionContext,
+): Block | undefined => {
+	const locked = lockBlock(p, ctx);
+	if (locked || canAfford(p.asking, ctx.rules)) {
+		return locked;
+	}
 	return {
-		id: "sign",
-		label: fill(copy.market.actions.sign, {
-			salary: money(p.asking),
-			exp: p.exp,
-		}),
-		icon: "check",
-		disabled: blocked !== undefined,
-		title: blocked,
-		onSelect: () => void sign(p),
+		text: fill(OVER_CAP, { amount: money(shortfall(p.asking, ctx.rules)) }),
+		fix: {
+			href: helpers.leagueUrl(["roster"]),
+			label: copy.market.blocked.capFix,
+		},
 	};
 };
 
-const negotiateItem = (
-	p: MarketPlayer,
-	ctx: MarketActionContext,
-): MenuItem => ({
-	id: "negotiate",
-	label: copy.market.actions.negotiate,
-	icon: "transactions",
-	disabled: ctx.busy || !p.mood?.willing,
-	title: ctx.busy ? SIM_RUNNING : p.mood?.willing ? undefined : REFUSES,
-	onSelect: () => void ctx.negotiate(p.pid),
-});
+// The props a Button takes, so a blocked action is disabled with its reason and an open one carries nothing
+export const availability = (block: Block | undefined): Availability =>
+	block ? { disabled: true, reason: block.text } : {};
 
 export const watchItem = (
 	p: Pick<MarketPlayer, "pid" | "watch">,
@@ -132,34 +136,6 @@ export const reportItem = (p: Scoutable): MenuItem => {
 
 const reportItems = (p: MarketPlayer): MenuItem[] =>
 	p.scouting ? [reportItem({ pid: p.pid, scouting: p.scouting })] : [];
-
-export const signingActions =
-	(ctx: MarketActionContext) =>
-	(p: MarketPlayer): MenuItem[] => [
-		signItem(p, ctx),
-		negotiateItem(p, ctx),
-		...reportItems(p),
-		watchItem(p),
-		compareItem(p, ctx.season),
-	];
-
-const releaseItem = (
-	p: MarketPlayer,
-	release: (p: MarketPlayer) => Promise<unknown>,
-): MenuItem => ({
-	id: "release",
-	label: copy.market.actions.release,
-	icon: "release",
-	danger: true,
-	onSelect: () => void release(p),
-});
-
-export const resigningActions =
-	(ctx: MarketActionContext, release: (p: MarketPlayer) => Promise<unknown>) =>
-	(p: MarketPlayer): MenuItem[] => [
-		...signingActions(ctx)(p),
-		releaseItem(p, release),
-	];
 
 export const viewingActions =
 	(season: number) =>

@@ -6,10 +6,11 @@ import {
 	ClampText,
 	EmptyState,
 	LineList,
-	LineRow,
-	SheetSection,
+	Panel,
+	Table,
 	Text,
 	TextLink,
+	type Column,
 } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
@@ -29,19 +30,30 @@ const useWhere = () => {
 	};
 };
 
-const WatchRow = ({ p }: { p: WatchedPlayer }) => {
+const useColumns = (): Column<WatchedPlayer>[] => {
 	const where = useWhere();
-	return (
-		<LineRow>
-			<span>
+	return [
+		{
+			key: "player",
+			...copy.terms.player,
+			align: "left",
+			fill: true,
+			cell: (p) => (
 				<PlayerCell pid={p.pid} name={p.name} sub={[p.pos, where(p)]} />
-			</span>
-			<RoleCell
-				range={p.college?.eligible === false ? undefined : p.ovr}
-				starterOvr={p.starterOvr}
-			/>
-		</LineRow>
-	);
+			),
+		},
+		{
+			key: "role",
+			...copy.terms.currentRole,
+			align: "left",
+			cell: (p) => (
+				<RoleCell
+					range={p.college?.eligible === false ? undefined : p.ovr}
+					starterOvr={p.starterOvr}
+				/>
+			),
+		},
+	];
 };
 
 const MoreLink = ({
@@ -60,25 +72,35 @@ const MoreLink = ({
 	) : null;
 
 // Players the GM follows from any player menu, whatever team, school or market they are in
-export const Watchlist = ({ watched }: { watched: WatchedPlayer[] }) => (
-	<SheetSection title={copy.office.watchlist.title} meta={watched.length}>
-		{watched.length === 0 ? (
-			<EmptyState>{copy.office.watchlist.empty}</EmptyState>
-		) : (
-			<LineList>
-				{watched.slice(0, SHOWN).map((p) => (
-					<WatchRow key={p.pid} p={p} />
-				))}
-			</LineList>
-		)}
-		<MoreLink
-			shown={SHOWN}
-			total={watched.length}
-			href={helpers.leagueUrl(["watch_list"])}
-			label={copy.office.watchlist.more}
-		/>
-	</SheetSection>
-);
+export const Watchlist = ({ watched }: { watched: WatchedPlayer[] }) => {
+	const columns = useColumns();
+	return (
+		<Panel
+			title={copy.office.watchlist.title}
+			sub={fill(copy.office.watchlist.count, { n: watched.length })}
+			flush={watched.length > 0}
+			actions={
+				<MoreLink
+					shown={SHOWN}
+					total={watched.length}
+					href={helpers.leagueUrl(["watch_list"])}
+					label={copy.office.watchlist.more}
+				/>
+			}
+		>
+			{watched.length === 0 ? (
+				<EmptyState>{copy.office.watchlist.empty}</EmptyState>
+			) : (
+				<Table
+					dense
+					columns={columns}
+					rows={watched.slice(0, SHOWN)}
+					rowKey={(p) => p.pid}
+				/>
+			)}
+		</Panel>
+	);
+};
 
 const NoteRow = ({ note }: { note: OfficeNote }) => (
 	<li>
@@ -90,7 +112,18 @@ const NoteRow = ({ note }: { note: OfficeNote }) => (
 
 // Every note the GM wrote on a player, team season, pick or game, newest first
 export const Notes = ({ notes }: { notes: OfficeNote[] }) => (
-	<SheetSection title={copy.office.notes.title} meta={notes.length}>
+	<Panel
+		title={copy.office.notes.title}
+		sub={fill(copy.office.notes.count, { n: notes.length })}
+		actions={
+			<MoreLink
+				shown={SHOWN}
+				total={notes.length}
+				href={helpers.leagueUrl(["notes"])}
+				label={copy.office.notes.more}
+			/>
+		}
+	>
 		{notes.length === 0 ? (
 			<EmptyState>{copy.office.notes.empty}</EmptyState>
 		) : (
@@ -100,11 +133,5 @@ export const Notes = ({ notes }: { notes: OfficeNote[] }) => (
 				))}
 			</LineList>
 		)}
-		<MoreLink
-			shown={SHOWN}
-			total={notes.length}
-			href={helpers.leagueUrl(["notes"])}
-			label={copy.office.notes.more}
-		/>
-	</SheetSection>
+	</Panel>
 );

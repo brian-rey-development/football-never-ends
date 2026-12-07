@@ -3,13 +3,10 @@ import PastSeasonRoster from "./PastSeasonRoster.tsx";
 import { NoteButton } from "../../components/NoteDialog.tsx";
 import { markOfInfo } from "../../util/teamMark.ts";
 import { navigateLeague, teamSlug } from "../../util/links.ts";
-import { useState, type ReactNode } from "react";
-import type {
-	FootballRoster as RosterModel,
-	RosterPlayer,
-} from "@fne/football";
+import type { ReactNode } from "react";
+import type { FootballRoster as RosterModel } from "@fne/football";
 import type { View } from "@fne/contract";
-import { CheckboxGroup, Grid, GridColumn, Page, Tabs } from "@fne/ui";
+import { ExplorerLayout, Grid, GridColumn, TeamMark, Tabs } from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import { TeamSelect } from "../../components/TeamSelect.tsx";
@@ -21,204 +18,108 @@ import {
 	PositionalSpending,
 	TalentAllocation,
 } from "./Charts.tsx";
-import {
-	DEFAULT_COLUMNS,
-	columnCatalog,
-	pickColumns,
-	type RosterColumn,
-} from "./columns.tsx";
-import { RosterHeader } from "./Header.tsx";
+import { DEFAULT_COLUMNS, columnCatalog, pickColumns } from "./columns.tsx";
+import { rosterFacts, type TeamRecord } from "./Header.tsx";
 import { InjuryReport } from "./InjuryReport.tsx";
-import { PlayerSheet } from "./PlayerSheet.tsx";
 import { MedicalPolicy } from "./MedicalPolicy.tsx";
-import {
-	ALL_POSITIONS,
-	TABS,
-	visibleRows,
-	type RosterTab,
-	type SortValue,
-} from "./model.ts";
+import { ALL_POSITIONS, TABS, type RosterTab } from "./model.ts";
+import { PlayerSheet } from "./PlayerSheet.tsx";
 import { PositionTables } from "./Performance.tsx";
-import { useCustomColumns, useWorkspaceState } from "./useRosterState.ts";
-import { Workspace, type WorkspaceState } from "./Workspace.tsx";
+import { RosterFilters, RosterTable } from "./RosterTable.tsx";
+import { useRosterState, type RosterState } from "./useRosterState.ts";
 
 type Props = View<"roster"> & { roster: RosterModel };
 
-type Context = {
-	props: Props;
-	colors: [string, string, string] | undefined;
-	roster: RosterModel;
-	rows: RosterPlayer[];
-	catalog: RosterColumn[];
-	state: WorkspaceState;
-};
+type TabProps = { props: Props; state: RosterState };
 
-const LOCKED = new Set(["player"]);
+const activePos = (state: RosterState) =>
+	state.filters.pos === ALL_POSITIONS ? undefined : state.filters.pos;
 
-// Any stat column of any position sorts by its key, so the catalog only has to know the shared columns
-const sortValueFor = (catalog: RosterColumn[], key: string) =>
-	catalog.find((column) => column.key === key)?.sortValue ??
-	((p: RosterPlayer): SortValue => p.stats[key]);
-
-const CustomColumns = ({
-	catalog,
-	value,
-	onChange,
-}: {
-	catalog: RosterColumn[];
-	value: string[];
-	onChange: (value: string[]) => void;
-}) => (
-	<CheckboxGroup
-		label={copy.roster.columnsLabel}
-		options={catalog.map((column) => ({
-			id: column.key,
-			label: column.name,
-			locked: LOCKED.has(column.key),
-		}))}
-		value={value}
-		onChange={(next) =>
-			onChange(
-				catalog
-					.map((column) => column.key)
-					.filter((key) => next.includes(key) || LOCKED.has(key)),
-			)
-		}
-	/>
-);
-
-const WithPlayerSheet = ({ ctx, main }: { ctx: Context; main: ReactNode }) => (
-	<>
-		{main}
-		<PlayerSheet
-			player={ctx.roster.players.find((p) => p.pid === ctx.state.selected)}
-			roster={ctx.roster}
-			actions={playerActions(ctx.roster, ctx.props.season)}
-			colors={ctx.colors}
-			onClose={ctx.state.clearSelection}
-		/>
-	</>
-);
-
-const TableBody = ({
-	ctx,
-	keys,
-	extra,
-}: {
-	ctx: Context;
-	keys: string[];
-	extra?: ReactNode;
-}) => (
-	<WithPlayerSheet
-		ctx={ctx}
-		main={
-			<Workspace
-				roster={ctx.roster}
-				rows={ctx.rows}
-				columns={pickColumns(ctx.catalog, keys)}
-				state={ctx.state}
-				extra={extra}
-				span={12}
-			/>
-		}
-	/>
-);
-
-const CustomBody = ({ ctx }: { ctx: Context }) => {
-	const [keys, setKeys] = useCustomColumns(DEFAULT_COLUMNS.custom);
-	return (
-		<TableBody
-			ctx={ctx}
-			keys={keys}
-			extra={
-				<CustomColumns catalog={ctx.catalog} value={keys} onChange={setKeys} />
-			}
+const useTable = ({ props, state }: TabProps) => {
+	const { roster, season } = props;
+	const catalog = columnCatalog(roster, season);
+	const actions = playerActions(roster, season);
+	const table = (keys: string[], hidden?: string[]) => (
+		<RosterTable
+			key={state.tab}
+			roster={roster}
+			state={state}
+			columns={pickColumns(catalog, keys)}
+			hidden={hidden}
+			actions={actions}
 		/>
 	);
+	return { catalog, table };
 };
 
-const activePos = (ctx: Context) =>
-	ctx.state.filters.pos === ALL_POSITIONS ? undefined : ctx.state.filters.pos;
-
-const TAB_BODY: Record<RosterTab, (ctx: Context) => ReactNode> = {
-	overview: (ctx) => <TableBody ctx={ctx} keys={DEFAULT_COLUMNS.overview} />,
-	performance: (ctx) => (
-		<WithPlayerSheet
-			ctx={ctx}
-			main={
-				<GridColumn span={12}>
-					<PositionTables
-						roster={ctx.roster}
-						rows={ctx.rows}
-						catalog={ctx.catalog}
-						state={ctx.state}
-					/>
-				</GridColumn>
-			}
+const Contracts = ({ props, state }: TabProps) => (
+	<Grid>
+		<PositionalSpending
+			roster={props.roster}
+			active={activePos(state)}
+			span={5}
 		/>
-	),
-	contracts: (ctx) => (
-		<>
-			<PositionalSpending
-				roster={ctx.roster}
-				active={activePos(ctx)}
-				span={5}
-			/>
-			<TalentAllocation
-				players={ctx.rows}
-				selected={ctx.state.selected}
-				onSelect={ctx.state.onSelect}
-				span={7}
-			/>
-			<TableBody ctx={ctx} keys={DEFAULT_COLUMNS.contracts} />
-		</>
-	),
-	development: (ctx) => (
-		<>
-			<AgeProfile players={ctx.rows} span={12} />
-			<TableBody ctx={ctx} keys={DEFAULT_COLUMNS.development} />
-		</>
-	),
-	health: (ctx) => (
-		<>
-			<AvailableDepth roster={ctx.roster} span={7} />
-			<GridColumn span={5}>
-				<MedicalPolicy
-					tid={ctx.props.tid}
-					policy={ctx.roster.medical}
-					editable={ctx.roster.own}
-				/>
-				<InjuryReport players={ctx.roster.players} />
-			</GridColumn>
-			<TableBody ctx={ctx} keys={DEFAULT_COLUMNS.health} />
-		</>
-	),
-	custom: (ctx) => <CustomBody ctx={ctx} />,
-};
+		<TalentAllocation
+			players={props.roster.players}
+			selected={state.open}
+			onSelect={state.setOpen}
+			span={7}
+		/>
+	</Grid>
+);
 
-const useRosterContext = (props: Props): Context => {
-	const { roster } = props;
-	const raw = useWorkspaceState();
-	const catalog = columnCatalog(roster);
-	const rows = visibleRows(
-		roster.players,
-		raw.filters,
-		raw.sort,
-		sortValueFor(catalog, raw.sort.key),
-		raw.layout === "grouped",
-	);
-	const { teamInfoCache } = useLocal(["teamInfoCache"]);
-	return {
-		props,
-		colors: teamInfoCache[props.tid]?.colors,
-		roster,
-		rows,
-		catalog,
-		state: raw,
+const Health = ({ props }: TabProps) => (
+	<Grid>
+		<AvailableDepth roster={props.roster} span={7} />
+		<GridColumn span={5}>
+			<MedicalPolicy
+				tid={props.tid}
+				policy={props.roster.medical}
+				editable={props.roster.own}
+			/>
+			<InjuryReport players={props.roster.players} />
+		</GridColumn>
+	</Grid>
+);
+
+const TabBody = (tabProps: TabProps) => {
+	const { props, state } = tabProps;
+	const { catalog, table } = useTable(tabProps);
+	const allKeys = catalog.map((c) => c.key);
+	const body: Record<RosterTab, ReactNode> = {
+		overview: table(DEFAULT_COLUMNS.overview),
+		performance: (
+			<PositionTables roster={props.roster} catalog={catalog} state={state} />
+		),
+		contracts: (
+			<>
+				{table(DEFAULT_COLUMNS.contracts)}
+				<Contracts {...tabProps} />
+			</>
+		),
+		development: (
+			<>
+				{table(DEFAULT_COLUMNS.development)}
+				<Grid>
+					<AgeProfile players={props.roster.players} span={12} />
+				</Grid>
+			</>
+		),
+		health: (
+			<>
+				{table(DEFAULT_COLUMNS.health)}
+				<Health {...tabProps} />
+			</>
+		),
+		custom: table(
+			allKeys,
+			allKeys.filter((key) => !DEFAULT_COLUMNS.custom.includes(key)),
+		),
 	};
+	return body[state.tab];
 };
 
-const recordOf = ({ t, playoffsByConf }: Props) => ({
+const recordOf = ({ t, playoffsByConf }: Props): TeamRecord => ({
 	won: t.seasonAttrs.won,
 	lost: t.seasonAttrs.lost,
 	tied: t.seasonAttrs.tied,
@@ -226,76 +127,66 @@ const recordOf = ({ t, playoffsByConf }: Props) => ({
 	byConf: Boolean(playoffsByConf),
 });
 
-const RosterPickers = ({
-	tid,
-	season,
-	note,
-}: {
-	tid: number;
-	season: number;
-	note: string | undefined;
-}) => (
+const RosterPickers = ({ props }: { props: Props }) => (
 	<>
 		<NoteButton
-			info={{ type: "teamSeason", tid, season }}
-			note={note}
-			title={fill(copy.roster.noteTitle, { season })}
+			info={{ type: "teamSeason", tid: props.tid, season: props.season }}
+			note={props.t.seasonAttrs.note}
+			title={fill(copy.roster.noteTitle, { season: props.season })}
 		/>
 		<TeamSelect
-			value={tid}
-			onChange={(_, slug) => navigateLeague(["roster", slug, season])}
+			value={props.tid}
+			onChange={(_, slug) => navigateLeague(["roster", slug, props.season])}
 		/>
 		<SeasonSelect
-			value={season}
-			onChange={(next) => navigateLeague(["roster", teamSlug(tid), next])}
+			value={props.season}
+			onChange={(next) => navigateLeague(["roster", teamSlug(props.tid), next])}
 		/>
 	</>
 );
 
-// A football operations workspace: the team at a glance, a filterable roster that opens a player in a side sheet, and one analysis per tab
+// Explorer: the roster as one dense table with a tab per question the GM asks of it. The player opens in a side sheet, so the table keeps its place
 const CurrentRoster = (props: Props) => {
-	const [tab, setTab] = useState<RosterTab>("overview");
-	const ctx = useRosterContext(props);
+	const state = useRosterState();
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	const info = teamInfoCache[props.tid];
-	const togglePos = (pos: string) =>
-		ctx.state.setFilters({
-			...ctx.state.filters,
-			pos: ctx.state.filters.pos === pos ? ALL_POSITIONS : pos,
-		});
+	const { roster } = props;
 	return (
-		<Page accent={teamAccentVars(info?.colors ?? [])}>
-			<RosterHeader
-				roster={props.roster}
-				team={markOfInfo(info)}
-				colors={info?.colors}
-				title={`${props.t.region} ${props.t.name}`}
-				record={recordOf(props)}
-				activePos={activePos(ctx)}
-				onPos={togglePos}
-				actions={
-					<RosterPickers
-						tid={props.tid}
-						season={props.season}
-						note={props.t.seasonAttrs.note}
-					/>
-				}
-				note={props.t.seasonAttrs.note}
-				tabs={
+		<ExplorerLayout
+			header={{
+				title: copy.roster.title,
+				context: fill(copy.roster.context, {
+					team: `${props.t.region} ${props.t.name}`,
+					season: props.season,
+				}),
+				media: <TeamMark team={markOfInfo(info)} size="lg" />,
+				facts: rosterFacts(roster, recordOf(props)),
+				actions: <RosterPickers props={props} />,
+				accent: teamAccentVars(info?.colors ?? []),
+				tabs: (
 					<Tabs
 						label={copy.roster.tabs.label}
 						items={TABS}
-						value={tab}
-						onChange={setTab}
+						value={state.tab}
+						onChange={state.setTab}
 					/>
-				}
+				),
+			}}
+			filters={<RosterFilters roster={roster} state={state} />}
+		>
+			<TabBody props={props} state={state} />
+			<PlayerSheet
+				player={roster.players.find((p) => p.pid === state.open)}
+				roster={roster}
+				actions={playerActions(roster, props.season)}
+				colors={info?.colors}
+				onClose={() => state.setOpen(undefined)}
 			/>
-			<Grid>{TAB_BODY[tab](ctx)}</Grid>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 
-// The current season has its own workspace, past seasons keep the shared table
+// The current season has its own screen, past seasons keep the shared table
 const Roster = (props: View<"roster">) =>
 	props.footballRoster ? (
 		<CurrentRoster {...props} roster={props.footballRoster} />

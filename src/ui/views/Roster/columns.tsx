@@ -6,6 +6,7 @@ import {
 	type RosterStatColumn,
 	type RosterTrend,
 	formatProfileValue,
+	positionIndex,
 } from "@fne/football";
 import {
 	Icon,
@@ -49,6 +50,9 @@ const TREND_ORDER: Record<RosterTrend, number> = { down: 0, flat: 1, up: 2 };
 
 const NO_GAMES = "–";
 
+// A contract in its last season is the one a GM has to act on before it lapses
+const EXPIRING = 1;
+
 const PlayerCell = ({ p }: { p: RosterPlayer }) => (
 	<>
 		<a href={helpers.leagueUrl(["player", p.pid])}>{p.name}</a>
@@ -65,9 +69,6 @@ const PlayerCell = ({ p }: { p: RosterPlayer }) => (
 				</Tag>
 			</>
 		) : null}
-		<Text tone="sub">
-			{p.jerseyNumber ? `${p.pos} · #${p.jerseyNumber}` : p.pos}
-		</Text>
 	</>
 );
 
@@ -88,7 +89,18 @@ const generalColumns = (roster: FootballRoster): RosterColumn[] => [
 		fill: true,
 		cell: (p) => <PlayerCell p={p} />,
 		sortable: true,
+		ascendingFirst: true,
 		sortValue: (p) => p.name,
+	},
+	{
+		key: "pos",
+		name: copy.terms.pos.label,
+		label: copy.terms.pos.label,
+		align: "left",
+		cell: (p) => <Text tone="muted">{p.pos}</Text>,
+		sortable: true,
+		ascendingFirst: true,
+		sortValue: (p) => positionIndex(p.pos),
 	},
 	{
 		key: "age",
@@ -96,12 +108,13 @@ const generalColumns = (roster: FootballRoster): RosterColumn[] => [
 		label: copy.terms.age.label,
 		cell: (p) => p.age,
 		sortable: true,
+		ascendingFirst: true,
 		sortValue: (p) => p.age,
 	},
 	{
 		key: "ovr",
 		name: copy.terms.currentRole.label,
-		label: copy.terms.currentRole.label,
+		label: copy.roster.columns.ovr,
 		tip: copy.roster.columns.abilityTip,
 		align: "left",
 		cell: (p) => (
@@ -112,8 +125,9 @@ const generalColumns = (roster: FootballRoster): RosterColumn[] => [
 	},
 	{
 		key: "pot",
-		name: copy.players.shared.potentialRange,
-		label: copy.terms.potentialRole.label,
+		name: copy.terms.potentialRole.label,
+		label: copy.roster.columns.pot,
+		tip: copy.terms.potentialRole.tip,
 		align: "left",
 		cell: (p) => (
 			<RoleCell
@@ -137,11 +151,18 @@ const generalColumns = (roster: FootballRoster): RosterColumn[] => [
 	},
 ];
 
-const contractColumns = (roster: FootballRoster): RosterColumn[] => [
+const yearsLeft = (p: RosterPlayer, season: number) =>
+	Math.max(1, p.exp - season + 1);
+
+const contractColumns = (
+	roster: FootballRoster,
+	season: number,
+): RosterColumn[] => [
 	{
-		key: "salary",
-		name: copy.roster.columns.salaryName,
-		label: copy.terms.salary.label,
+		key: "capHit",
+		name: copy.roster.columns.capHitName,
+		label: copy.roster.columns.capHit,
+		tip: copy.roster.columns.capHitTip,
 		cell: (p) => money(p.salary),
 		sortable: true,
 		sortValue: (p) => p.salary,
@@ -155,15 +176,29 @@ const contractColumns = (roster: FootballRoster): RosterColumn[] => [
 		sortValue: (p) => p.salary,
 	},
 	{
+		key: "years",
+		name: copy.roster.columns.yearsLeftName,
+		label: copy.roster.columns.years,
+		tip: copy.roster.columns.yearsTip,
+		cell: (p) => {
+			const left = yearsLeft(p, season);
+			return left === EXPIRING ? <Text tone="worse">{left}</Text> : left;
+		},
+		sortable: true,
+		ascendingFirst: true,
+		sortValue: (p) => yearsLeft(p, season),
+	},
+	{
 		key: "exp",
 		name: copy.roster.columns.contractThrough,
 		label: copy.terms.through.label,
 		cell: (p) => p.exp,
 		sortable: true,
+		ascendingFirst: true,
 		sortValue: (p) => p.exp,
 	},
 	{
-		key: "years",
+		key: "tenure",
 		name: copy.roster.columns.seasonsWithTeam,
 		label: copy.roster.columns.withTeam,
 		cell: (p) => p.yearsWithTeam,
@@ -177,6 +212,7 @@ const contractColumns = (roster: FootballRoster): RosterColumn[] => [
 		align: "left",
 		cell: (p) => p.draft,
 		sortable: true,
+		ascendingFirst: true,
 		sortValue: (p) => p.draft,
 	},
 ];
@@ -251,9 +287,12 @@ export const statColumn = (column: RosterStatColumn): RosterColumn => ({
 	sortValue: (p) => p.stats[column.key] ?? 0,
 });
 
-export const columnCatalog = (roster: FootballRoster): RosterColumn[] => [
+export const columnCatalog = (
+	roster: FootballRoster,
+	season: number,
+): RosterColumn[] => [
 	...generalColumns(roster),
-	...contractColumns(roster),
+	...contractColumns(roster, season),
 	...usageColumns(),
 	...healthColumns(),
 ];
@@ -262,20 +301,21 @@ export const DEFAULT_COLUMNS: Record<
 	Exclude<RosterTab, "performance">,
 	string[]
 > = {
-	overview: ["player", "age", "ovr", "pot", "salary", "exp", "av"],
+	overview: ["player", "pos", "age", "ovr", "capHit", "years"],
 	contracts: [
 		"player",
+		"pos",
 		"age",
 		"ovr",
-		"salary",
+		"capHit",
 		"capShare",
-		"exp",
 		"years",
+		"exp",
 		"draft",
 	],
-	development: ["player", "age", "ovr", "pot", "trend", "years"],
-	health: ["player", "age", "status", "missed", "careerInjuries", "gp"],
-	custom: ["player", "age", "ovr", "salary", "exp", "av"],
+	development: ["player", "pos", "age", "ovr", "pot", "trend", "tenure"],
+	health: ["player", "pos", "age", "status", "missed", "careerInjuries", "gp"],
+	custom: ["player", "pos", "age", "ovr", "capHit", "years", "av"],
 };
 
 export const pickColumns = (catalog: RosterColumn[], keys: string[]) =>

@@ -1,32 +1,16 @@
 import type { View } from "@fne/contract";
-import { PlayerProfile } from "./Profile.tsx";
+import { ProfileLayout } from "@fne/ui";
+import { usePlayerPage } from "./Profile.tsx";
 
-const Player = ({
-	events,
-	feats,
-	franchise,
-	player,
-	profile,
-	scoutingReport,
-	teamColors,
-	teamJersey,
-	teamName,
-	teamURL,
-	willingToSign,
-}: View<"player">) => {
+const Player = (props: View<"player">) => {
+	const page = usePlayerPage(props);
 	return (
-		<PlayerProfile
-			player={player}
-			profile={profile}
-			scoutingReport={scoutingReport}
-			events={events}
-			feats={feats}
-			teamColors={teamColors}
-			teamJersey={teamJersey}
-			teamName={teamName}
-			teamURL={teamURL}
-			franchise={franchise}
-			willingToSign={willingToSign}
+		<ProfileLayout
+			key={props.player.pid}
+			identity={page.identity}
+			accent={page.accent}
+			side={page.side}
+			main={page.main}
 		/>
 	);
 };

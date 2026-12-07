@@ -1,19 +1,22 @@
 import type { View } from "@fne/contract";
 import {
 	Button,
+	DecisionFlowLayout,
 	EmptyState,
-	Grid,
+	FormGrid,
 	Page,
 	PageHeader,
 	Panel,
+	SectionHeading,
 	Stack,
 } from "@fne/ui";
-import { copy } from "../../copy.ts";
+import { copy, fill } from "../../copy.ts";
 import { richInline } from "../../util/richText.tsx";
 import { CustomizeDialog } from "./CustomizeDialog.tsx";
 import { GameAttributesPicker } from "./GameAttributesPicker.tsx";
 import { GameOptions } from "./GameOptions.tsx";
 import { SelectTeam } from "./SelectTeam.tsx";
+import { TopPlayers } from "./TeamPreview.tsx";
 import {
 	useExhibitionState,
 	type ExhibitionState,
@@ -85,15 +88,42 @@ const SimButton = ({ state }: { state: ExhibitionState }) => (
 	</Button>
 );
 
-const SettingsPanel = ({ state }: { state: ExhibitionState }) => (
-	<Panel title={copy.exhibition.gameSimSettings} span={12}>
+const KeyPlayers = ({
+	state,
+	slot,
+}: {
+	state: ExhibitionState;
+	slot: 1 | 0;
+}) => {
+	const t = state.teams[slot]?.t;
+	return (
 		<Stack gap="sm">
-			<GameAttributesPicker {...state} />
-			<GameOptions {...state} />
+			<SectionHeading>
+				{t
+					? fill(copy.exhibition.keyPlayers, {
+							team: `${t.region} ${t.name}`,
+							season: t.season,
+						})
+					: getHeading(state, slot)}
+			</SectionHeading>
+			<TopPlayers
+				t={t}
+				healInjuries={state.healInjuries}
+				season={t?.season ?? 0}
+			/>
 		</Stack>
-	</Panel>
+	);
+};
+
+const Settings = ({ state }: { state: ExhibitionState }) => (
+	<Stack gap="sm">
+		<SectionHeading>{copy.exhibition.gameSimSettings}</SectionHeading>
+		<GameAttributesPicker {...state} />
+		<GameOptions {...state} />
+	</Stack>
 );
 
+// Decision flow: pick the two sides and the conditions, see who plays for each, then sim. Nothing here counts toward any league
 const Exhibition = ({ defaultSettings, realTeamInfo }: View<"exhibition">) => {
 	const state = useExhibitionState(defaultSettings);
 
@@ -106,19 +136,27 @@ const Exhibition = ({ defaultSettings, realTeamInfo }: View<"exhibition">) => {
 	}
 
 	return (
-		<Page>
-			<PageHeader
-				title={copy.exhibition.pageTitle}
-				meta={copy.exhibition.details}
+		<>
+			<DecisionFlowLayout
+				header={{
+					title: copy.exhibition.pageTitle,
+					context: copy.exhibition.details,
+				}}
+				title={copy.exhibition.matchupTitle}
 				actions={<SimButton state={state} />}
-			/>
-			<Grid>
-				<TeamSlot state={state} slot={1} realTeamInfo={realTeamInfo} />
-				<TeamSlot state={state} slot={0} realTeamInfo={realTeamInfo} />
-				<SettingsPanel state={state} />
-			</Grid>
+			>
+				<Stack gap="lg">
+					<FormGrid columns={2}>
+						<TeamSlot state={state} slot={1} realTeamInfo={realTeamInfo} />
+						<TeamSlot state={state} slot={0} realTeamInfo={realTeamInfo} />
+					</FormGrid>
+					<KeyPlayers state={state} slot={1} />
+					<KeyPlayers state={state} slot={0} />
+					<Settings state={state} />
+				</Stack>
+			</DecisionFlowLayout>
 			<CustomizeDialog state={state} defaultSettings={defaultSettings} />
-		</Page>
+		</>
 	);
 };
 

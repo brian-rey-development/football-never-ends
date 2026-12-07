@@ -21,3 +21,10 @@ export const capPath = (
 	expiring: view.expiringAmount,
 	asks: willingAsks(players, userTid),
 });
+
+// Cap space once the ending contracts are off the books, the base any new ask is judged against
+export const spaceAfterExpiry = (path: CapPath) => path.space + path.expiring;
+
+// Cap space left after every willing player of the user's own re-signs at his ask
+export const spaceAfterResigning = (path: CapPath) =>
+	spaceAfterExpiry(path) - path.asks;

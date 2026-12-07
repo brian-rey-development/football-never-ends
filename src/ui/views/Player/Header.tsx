@@ -10,13 +10,13 @@ import { countText } from "../../../common/countText.ts";
 import { useState, type ReactNode } from "react";
 import {
 	Button,
-	EntityHeader,
 	EntityNote,
 	Portrait,
 	StatGrid,
 	Tip,
 	type DetailPair,
 	type EntityBrand,
+	type ProfileIdentity,
 	type StatItem,
 	Text,
 	TextButton,
@@ -45,7 +45,7 @@ import { UNKNOWN_ABILITY_TITLE } from "../../components/ScoutedRange.tsx";
 import { roleText, roleTitle } from "../../util/gradeText.ts";
 import { money } from "../../components/domain/money.ts";
 
-type HeaderProps = Pick<
+export type HeaderProps = Pick<
 	View<"player">,
 	| "player"
 	| "teamColors"
@@ -56,7 +56,6 @@ type HeaderProps = Pick<
 	| "willingToSign"
 > & {
 	profile: FootballProfile;
-	tabs: ReactNode;
 };
 
 type P = View<"player">["player"];
@@ -362,43 +361,39 @@ const TeamContext = ({
 	</>
 );
 
-export const Header = ({
-	player: p,
-	profile,
-	franchise,
-	teamColors,
-	teamJersey,
-	teamName,
-	teamURL,
-	willingToSign,
-	tabs,
-}: HeaderProps) => (
-	<EntityHeader
-		brand={brandOf(franchise, teamColors)}
-		media={
-			<Portrait>
-				<Avatar
-					kind="player"
-					age={p.age}
-					face={p.face}
-					imgURL={p.imgURL}
-					colors={teamColors}
-					number={p.jerseyNumber}
-				/>
-			</Portrait>
-		}
-		context={
-			<TeamContext
-				franchise={franchise}
-				teamName={teamName}
-				teamURL={teamURL}
+// The identity the profile layout draws: the team's band, the portrait, the facts, the note, the figures that sum the player up and the one action that fits where he is
+export const playerIdentity = (
+	{
+		player: p,
+		profile,
+		franchise,
+		teamColors,
+		teamName,
+		teamURL,
+		willingToSign,
+	}: HeaderProps,
+	tabs: ReactNode,
+): ProfileIdentity => ({
+	brand: brandOf(franchise, teamColors),
+	media: (
+		<Portrait>
+			<Avatar
+				kind="player"
+				age={p.age}
+				face={p.face}
+				imgURL={p.imgURL}
+				colors={teamColors}
+				number={p.jerseyNumber}
 			/>
-		}
-		title={p.name}
-		facts={[rolePairs(p, profile), bioPairs(p, profile)]}
-		extra={<NoteRow pid={p.pid} note={p.note} name={p.name} />}
-		actions={<Actions p={p} willingToSign={willingToSign} />}
-		summary={<Assessment p={p} profile={profile} />}
-		tabs={tabs}
-	/>
-);
+		</Portrait>
+	),
+	context: (
+		<TeamContext franchise={franchise} teamName={teamName} teamURL={teamURL} />
+	),
+	name: p.name,
+	facts: [rolePairs(p, profile), bioPairs(p, profile)],
+	extra: <NoteRow pid={p.pid} note={p.note} name={p.name} />,
+	actions: <Actions p={p} willingToSign={willingToSign} />,
+	summary: <Assessment p={p} profile={profile} />,
+	tabs,
+});

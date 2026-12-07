@@ -1,5 +1,12 @@
 import type { ReactNode } from "react";
-import { Table, Select, usePages, useColumnSort, type Column } from "@fne/ui";
+import {
+	Table,
+	Select,
+	usePages,
+	useColumnSort,
+	useViewState,
+	type Column,
+} from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { ALL_POSITIONS } from "./model.ts";
 
@@ -33,7 +40,17 @@ export type RankedColumn<Row> = Column<Row>;
 const firstDirOf = <Row,>(columns: readonly Column<Row>[], key: string) =>
 	columns.find((col) => col.key === key)?.ascendingFirst ? "asc" : "desc";
 
-// A player list sorted by any column, best ability first, that opens on its top rows and grows on request
+// The player whose side sheet is open, kept with the route so coming back to the list finds the same sheet
+export const useOpenPlayer = () =>
+	useViewState<number | undefined>("open", undefined);
+
+type Inspecting<Row> = {
+	open: number | undefined;
+	onOpen: (pid: number | undefined) => void;
+	name: (row: Row) => string;
+};
+
+// A player list sorted by any column, best ability first, that opens on its top rows and grows on request. Its sort and page survive leaving the screen, and a row can open a player in the side sheet beside a quiet action of its own
 export const useMarketTable = <Row extends { pid: number }>({
 	players,
 	columns,
@@ -41,6 +58,9 @@ export const useMarketTable = <Row extends { pid: number }>({
 	initialSort = "ovr",
 	initialDir,
 	resetKey,
+	name,
+	inspect,
+	rowActions,
 }: {
 	players: Row[];
 	columns: RankedColumn<Row>[];
@@ -48,12 +68,20 @@ export const useMarketTable = <Row extends { pid: number }>({
 	initialSort?: string;
 	initialDir?: "asc" | "desc";
 	resetKey?: string;
+	name?: string;
+	inspect?: Inspecting<Row>;
+	rowActions?: (row: Row) => ReactNode;
 }) => {
-	const { sort, rows } = useColumnSort(players, columns, {
-		key: initialSort,
-		dir: initialDir ?? firstDirOf(columns, initialSort),
-	});
-	const { shown, pager } = usePages(rows, PAGE_SIZE, resetKey);
+	const { sort, rows } = useColumnSort(
+		players,
+		columns,
+		{
+			key: initialSort,
+			dir: initialDir ?? firstDirOf(columns, initialSort),
+		},
+		name,
+	);
+	const { shown, pager } = usePages(rows, PAGE_SIZE, resetKey, name);
 	const table = (
 		<>
 			<Table
@@ -62,9 +90,17 @@ export const useMarketTable = <Row extends { pid: number }>({
 				rowKey={(p) => p.pid}
 				sort={sort}
 				empty={empty}
+				inspect={
+					inspect && {
+						isOpen: (row) => row.pid === inspect.open,
+						onInspect: (row) => inspect.onOpen(row.pid),
+						name: inspect.name,
+					}
+				}
+				rowActions={rowActions}
 			/>
 			{pager}
 		</>
 	);
-	return { table };
+	return { table, total: rows.length };
 };

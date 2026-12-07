@@ -1,85 +1,64 @@
-import type { Matter, MatterIcon } from "../../../common/officeTypes.ts";
+import type { Matter } from "../../../common/officeTypes.ts";
 import {
-	ActionLink,
-	ActionRow,
-	ActionRows,
-	Cluster,
 	EmptyState,
+	Panel,
+	Table,
 	Tag,
-	Icon,
-	SheetSection,
-	type IconName,
+	Text,
+	TextLink,
+	type Column,
 } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 import { matterText } from "./matterText.ts";
-import { pendingText, urgentCount } from "./model.ts";
-import { copy, fill } from "../../copy.ts";
+import { pendingText } from "./model.ts";
+import { copy } from "../../copy.ts";
 
-const ICON: Record<MatterIcon, IconName> = {
-	roster: "helmet",
-	cap: "finances",
-	depth: "playbook",
-	contracts: "schedule",
-	talks: "negotiation",
-	draft: "draft",
-	scouting: "scouting",
-	needs: "freeAgency",
-	mail: "reports",
-};
-
-const MatterRow = ({ matter }: { matter: Matter }) => {
-	const { title, detail, action } = matterText(matter);
-	return (
-		<ActionRow
-			urgent={matter.urgent}
-			icon={
-				<Icon
-					name={matter.urgent ? "alert" : ICON[matter.icon]}
-					label={matter.urgent ? copy.office.matters.urgent : undefined}
-				/>
-			}
-			title={title}
-			detail={detail}
-			action={
-				<ActionLink
-					href={helpers.leagueUrl(matter.link)}
-					urgent={matter.urgent}
-				>
-					{action}
-				</ActionLink>
-			}
-		/>
-	);
-};
-
-const PendingMeta = ({ matters }: { matters: Matter[] }) => {
-	const urgent = urgentCount(matters);
-	return (
-		<Cluster gap="xs">
-			{urgent > 0 ? (
-				<Tag tone="alert">
-					{fill(copy.office.matters.urgentCount, { n: urgent })}
-				</Tag>
-			) : null}
-			{pendingText(matters)}
-		</Cluster>
-	);
-};
+const COLUMNS: Column<Matter>[] = [
+	{
+		key: "matter",
+		label: copy.office.matters.columns.matter,
+		align: "left",
+		fill: true,
+		wrap: true,
+		cell: (matter) => {
+			const { title, detail } = matterText(matter);
+			return (
+				<>
+					<strong>{title}</strong>
+					{matter.urgent ? (
+						<>
+							{" "}
+							<Tag tone="alert">{copy.office.matters.urgent}</Tag>
+						</>
+					) : null}
+					<Text tone="sub">{detail}</Text>
+				</>
+			);
+		},
+	},
+	{
+		key: "next",
+		label: copy.office.matters.columns.next,
+		align: "right",
+		cell: (matter) => (
+			<TextLink href={helpers.leagueUrl(matter.link)}>
+				{matterText(matter).action}
+			</TextLink>
+		),
+	},
+];
 
 // What league state asks of the GM right now, urgent first, each one a link to the screen that settles it
 export const Matters = ({ matters }: { matters: Matter[] }) => (
-	<SheetSection
+	<Panel
 		title={copy.office.matters.title}
-		meta={<PendingMeta matters={matters} />}
+		sub={pendingText(matters)}
+		flush={matters.length > 0}
 	>
 		{matters.length === 0 ? (
 			<EmptyState>{copy.office.matters.empty}</EmptyState>
 		) : (
-			<ActionRows>
-				{matters.map((matter) => (
-					<MatterRow key={matter.key} matter={matter} />
-				))}
-			</ActionRows>
+			<Table columns={COLUMNS} rows={matters} rowKey={(m) => m.key} />
 		)}
-	</SheetSection>
+	</Panel>
 );
