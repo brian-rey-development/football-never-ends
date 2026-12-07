@@ -1,7 +1,6 @@
 import { pct } from "@fne/kernel";
 import { copy, fill } from "../../copy.ts";
 import { navigateLeague } from "../../util/links.ts";
-import type { View } from "@fne/contract";
 import {
 	AnalyticsLayout,
 	Button,
@@ -23,8 +22,6 @@ import { useLocal } from "../../util/local.ts";
 import { markOfInfo, type TeamInfo } from "../../util/teamMark.ts";
 import { SEASON_TYPES } from "../PlayerStats/model.ts";
 import { gamesOf, matchupsOf, type Matchup, type MatrixTeam } from "./model.ts";
-
-type MatrixView = View<"headToHeadAll">;
 
 const ALL_SEASONS = [
 	{ value: "all" as const, label: copy.terms.allSeasons.label },
