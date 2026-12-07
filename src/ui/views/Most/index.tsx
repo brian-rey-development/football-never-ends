@@ -1,8 +1,8 @@
 import { copy } from "../../copy.ts";
-import { Table, Page, Panel, usePages, useColumnSort } from "@fne/ui";
+import { ExplorerLayout, Panel, Table, usePages, useColumnSort } from "@fne/ui";
 import { SafeHtml } from "../../components/SafeHtml.tsx";
 import { useLocal } from "../../util/local.ts";
-import { FrivolityHeader } from "../Frivolities/shared.tsx";
+import { frivolityHeader } from "../Frivolities/shared.tsx";
 import { columns, extraInfo } from "./columns.tsx";
 import GOATFormula from "./GOATFormula.tsx";
 import type { MostView } from "./model.ts";
@@ -42,18 +42,21 @@ const Most = (view: MostView) => {
 	]);
 	const input = { view, challengeNoRatings };
 	const cols = columns(input);
-	const { sort, rows } = useColumnSort(view.players, cols, {
-		key: "rank",
-		dir: "asc",
-	});
-	const { shown, pager } = usePages(rows, PAGE, view.type);
+	const { sort, rows } = useColumnSort(
+		view.players,
+		cols,
+		{ key: "rank", dir: "asc" },
+		"players",
+	);
+	const { shown, pager } = usePages(rows, PAGE, view.type, "players");
 	return (
-		<Page>
-			<FrivolityHeader
-				title={view.title}
-				meta={view.description ? <SafeHtml dirty={view.description} /> : null}
-				facts={rankedBy(view)}
-			/>
+		<ExplorerLayout
+			header={frivolityHeader({
+				title: view.title,
+				meta: view.description ? <SafeHtml dirty={view.description} /> : null,
+				facts: rankedBy(view),
+			})}
+		>
 			<Formula view={view} />
 			<Panel
 				title={copy.terms.players.label}
@@ -71,7 +74,7 @@ const Most = (view: MostView) => {
 				/>
 				{pager}
 			</Panel>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

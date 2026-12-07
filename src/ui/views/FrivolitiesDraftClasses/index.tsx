@@ -1,10 +1,17 @@
 import { copy, fill } from "../../copy.ts";
 import type { View } from "@fne/contract";
 import { last } from "@fne/kernel";
-import { Table, Page, Panel, usePages, type Column, Text } from "@fne/ui";
+import {
+	AnalyticsLayout,
+	Panel,
+	Table,
+	Text,
+	usePages,
+	type Column,
+} from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
-import { FrivolityHeader } from "../Frivolities/shared.tsx";
+import { frivolityHeader } from "../Frivolities/shared.tsx";
 import { ClassValueChart } from "./ClassValueChart.tsx";
 import { statusText } from "../Most/model.ts";
 
@@ -78,11 +85,12 @@ const PAGE_SIZE = 25;
 const FrivolitiesDraftClasses = (view: ClassesView) => {
 	const { userTid } = useLocal(["userTid"]);
 	const ranked = view.draftClasses.map((c, i) => ({ ...c, rank: i + 1 }));
-	const { shown, pager } = usePages(ranked, PAGE_SIZE);
+	const { shown, pager } = usePages(ranked, PAGE_SIZE, "", "classes");
 	return (
-		<Page>
-			<FrivolityHeader title={copy.frivolitiesDraftClasses.title} />
-			<ClassValueChart classes={view.draftClasses} />
+		<AnalyticsLayout
+			header={frivolityHeader({ title: copy.frivolitiesDraftClasses.title })}
+			chart={<ClassValueChart classes={view.draftClasses} />}
+		>
 			<Panel
 				title={copy.frivolitiesDraftClasses.panelTitle}
 				meta={copy.frivolitiesDraftClasses.panelMeta}
@@ -97,7 +105,7 @@ const FrivolitiesDraftClasses = (view: ClassesView) => {
 				/>
 				{pager}
 			</Panel>
-		</Page>
+		</AnalyticsLayout>
 	);
 };
 

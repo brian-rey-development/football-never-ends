@@ -1,16 +1,13 @@
 import type { View } from "@fne/contract";
 import {
 	Button,
-	Cluster,
-	Grid,
-	GridColumn,
+	DecisionFlowLayout,
 	Notice,
-	Page,
-	PageHeader,
-	Panel,
+	SectionHeading,
 	Stack,
 	TextLink,
 } from "@fne/ui";
+import { useId, type ReactNode } from "react";
 import { copy } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { richInline } from "../../util/richText.tsx";
@@ -48,10 +45,23 @@ const GodModeNotice = () => (
 	</Notice>
 );
 
+const Section = ({
+	title,
+	children,
+}: {
+	title: string;
+	children: ReactNode;
+}) => (
+	<Stack gap="md">
+		<SectionHeading>{title}</SectionHeading>
+		{children}
+	</Stack>
+);
+
 const AttributesPanel = ({ form, props }: ScreenProps) => {
 	const section = sectionOf(form);
 	return (
-		<Panel title={copy.customizePlayer.attributes}>
+		<Section title={copy.customizePlayer.attributes}>
 			<Stack>
 				<NameFields {...section} teams={props.teams} />
 				<PositionJerseyFields
@@ -68,12 +78,12 @@ const AttributesPanel = ({ form, props }: ScreenProps) => {
 				/>
 				<HealthFields {...section} />
 			</Stack>
-		</Panel>
+		</Section>
 	);
 };
 
 const ContractPanel = ({ form, props }: ScreenProps) => (
-	<Panel title={copy.terms.contract.label}>
+	<Section title={copy.terms.contract.label}>
 		<ContractField
 			state={form.state}
 			setState={form.setState}
@@ -84,30 +94,30 @@ const ContractPanel = ({ form, props }: ScreenProps) => (
 			handleChange={form.handleChange}
 			onToggleVariable={form.handleContractVariableChange}
 		/>
-	</Panel>
+	</Section>
 );
 
 const MoodPanel = ({ form, props }: ScreenProps) => {
 	const section = sectionOf(form);
 	return (
-		<Panel title={copy.customizePlayer.mood}>
+		<Section title={copy.customizePlayer.mood}>
 			<Stack>
 				{props.playerMoodTraits ? <MoodTraitsField {...section} /> : null}
 				<CustomMoodItemsField {...section} />
 			</Stack>
-		</Panel>
+		</Section>
 	);
 };
 
 const AppearancePanel = ({ form }: Pick<ScreenProps, "form">) => (
-	<Panel title={copy.customizePlayer.appearance}>
+	<Section title={copy.customizePlayer.appearance}>
 		<AppearanceSection
 			{...sectionOf(form)}
 			appearanceOption={form.state.appearanceOption}
 			onChangeOption={form.handleChangeAppearanceOption}
 			randomizeFace={form.randomizeFace}
 		/>
-	</Panel>
+	</Section>
 );
 
 const RatingsAndRelatives = ({ form, props }: ScreenProps) => (
@@ -117,13 +127,13 @@ const RatingsAndRelatives = ({ form, props }: ScreenProps) => (
 			autoPos={form.autoPos}
 			adjustRatings={form.adjustRatings}
 		/>
-		<Panel title={copy.customizePlayer.relativesHeading}>
+		<Section title={copy.customizePlayer.relativesHeading}>
 			<RelativesForm
 				handleChange={form.handleChange}
 				initialPlayers={props.playersRelativesList}
 				relatives={form.state.p.relatives}
 			/>
-		</Panel>
+		</Section>
 	</>
 );
 
@@ -134,31 +144,32 @@ const CustomizePlayer = (props: View<"customizePlayer">) => {
 			? copy.customizePlayer.createTitle
 			: copy.customizePlayer.editTitle;
 
+	const formId = useId();
 	return (
-		<Page>
-			<PageHeader title={title} meta={copy.customizePlayer.intro} />
-			{form.godMode ? null : <GodModeNotice />}
-			<form onSubmit={form.handleSubmit}>
-				<Stack>
-					<Grid>
-						<GridColumn span={7}>
-							<AttributesPanel form={form} props={props} />
-							<ContractPanel form={form} props={props} />
-							<MoodPanel form={form} props={props} />
-							<AppearancePanel form={form} />
-						</GridColumn>
-						<GridColumn span={5}>
-							<RatingsAndRelatives form={form} props={props} />
-						</GridColumn>
-					</Grid>
-					<Cluster>
-						<Button type="submit" variant="primary" busy={form.state.saving}>
-							{title}
-						</Button>
-					</Cluster>
+		<DecisionFlowLayout
+			header={{ title, meta: copy.customizePlayer.intro }}
+			actions={
+				<Button
+					type="submit"
+					form={formId}
+					variant="primary"
+					busy={form.state.saving}
+				>
+					{title}
+				</Button>
+			}
+		>
+			<form id={formId} onSubmit={form.handleSubmit}>
+				<Stack gap="lg">
+					{form.godMode ? null : <GodModeNotice />}
+					<AttributesPanel form={form} props={props} />
+					<ContractPanel form={form} props={props} />
+					<MoodPanel form={form} props={props} />
+					<AppearancePanel form={form} />
+					<RatingsAndRelatives form={form} props={props} />
 				</Stack>
 			</form>
-		</Page>
+		</DecisionFlowLayout>
 	);
 };
 

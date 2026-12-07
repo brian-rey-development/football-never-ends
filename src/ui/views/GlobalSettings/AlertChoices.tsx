@@ -1,6 +1,7 @@
-import { CheckboxGroup, Cluster, Panel, TextButton } from "@fne/ui";
+import { CheckboxGroup, Cluster, TextButton } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { ALERT_GROUP_KEYS, type AlertGroup } from "../../util/alertPrefs.ts";
+import { Section } from "./Section.tsx";
 
 type Props = {
 	muted: readonly AlertGroup[];
@@ -26,7 +27,7 @@ const shownGroups = (muted: readonly AlertGroup[]) =>
 
 // Which kinds of pop-up show during the season, saved in this browser for every league
 export const AlertChoices = ({ muted, onChange }: Props) => (
-	<Panel
+	<Section
 		title={copy.alerts.title}
 		tip={copy.alerts.tip}
 		actions={<AllOrNone onChange={onChange} />}
@@ -39,5 +40,5 @@ export const AlertChoices = ({ muted, onChange }: Props) => (
 				onChange(ALERT_GROUP_KEYS.filter((group) => !shown.includes(group)))
 			}
 		/>
-	</Panel>
+	</Section>
 );

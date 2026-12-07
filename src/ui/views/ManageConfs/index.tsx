@@ -1,4 +1,4 @@
-import { Button, Page, PageHeader, TextLink } from "@fne/ui";
+import { Button, DecisionFlowLayout, Notice, Panel, TextLink } from "@fne/ui";
 import type { NonEmptyArray } from "@fne/kernel";
 import type { View } from "@fne/contract";
 import { PHASE } from "../../../common/constants.ts";
@@ -11,50 +11,28 @@ import { Conferences } from "../NewLeague/CustomizeTeams/Conferences.tsx";
 import { EditTeamModal } from "./EditTeamModal.tsx";
 import { useManageConfsState } from "./useManageConfsState.ts";
 
-const ManageConfs = (props: View<"manageConfs">) => {
-	const state = useManageConfsState(props);
+const Editor = ({
+	state,
+}: {
+	state: ReturnType<typeof useManageConfsState>;
+}) => {
 	const { confs, divs, teams, editTeam } = state;
-
-	if (props.autoRelocate) {
-		return (
-			<Page>
-				<PageHeader
-					title={copy.manageConfs.title}
-					meta={richInline(copy.manageConfs.relocationPending, {
-						link: (
-							<TextLink href={helpers.leagueUrl(["auto_relocate"])}>
-								{copy.manageTeams.relocationVote}
-							</TextLink>
-						),
-					})}
-				/>
-			</Page>
-		);
-	}
-
 	return (
-		<Page>
-			<PageHeader
-				title={copy.manageConfs.title}
-				meta={
-					props.actualPhase >= PHASE.PLAYOFFS
-						? copy.manageTeams.nextSeasonWarning
-						: undefined
-				}
-			/>
-
-			<Conferences
-				confs={confs}
-				divs={divs}
-				teams={teams}
-				dispatch={state.dispatch}
-				allowDeleteTeams={false}
-				addTeam={undefined}
-				editTeam={(tid) => {
-					state.setEditTeam(teams.find((t) => t.tid === tid));
-				}}
-				abbrevsUsedMultipleTimes={state.abbrevsUsedMultipleTimes}
-			/>
+		<>
+			<Panel>
+				<Conferences
+					confs={confs}
+					divs={divs}
+					teams={teams}
+					dispatch={state.dispatch}
+					allowDeleteTeams={false}
+					addTeam={undefined}
+					editTeam={(tid) => {
+						state.setEditTeam(teams.find((t) => t.tid === tid));
+					}}
+					abbrevsUsedMultipleTimes={state.abbrevsUsedMultipleTimes}
+				/>
+			</Panel>
 
 			<StickyBottomButtons>
 				<Button
@@ -81,7 +59,39 @@ const ManageConfs = (props: View<"manageConfs">) => {
 				onCancel={() => state.setEditTeam(undefined)}
 				teams={teams}
 			/>
-		</Page>
+		</>
+	);
+};
+
+const ManageConfs = (props: View<"manageConfs">) => {
+	const state = useManageConfsState(props);
+
+	const header = {
+		title: copy.manageConfs.title,
+		meta:
+			props.actualPhase >= PHASE.PLAYOFFS
+				? copy.manageTeams.nextSeasonWarning
+				: undefined,
+	};
+
+	return (
+		<DecisionFlowLayout header={header} wide>
+			{props.autoRelocate ? (
+				<Panel>
+					<Notice tone="warning">
+						{richInline(copy.manageConfs.relocationPending, {
+							link: (
+								<TextLink href={helpers.leagueUrl(["auto_relocate"])}>
+									{copy.manageTeams.relocationVote}
+								</TextLink>
+							),
+						})}
+					</Notice>
+				</Panel>
+			) : (
+				<Editor state={state} />
+			)}
+		</DecisionFlowLayout>
 	);
 };
 

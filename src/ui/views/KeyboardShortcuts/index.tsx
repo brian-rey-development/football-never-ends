@@ -1,8 +1,15 @@
 import { useState } from "react";
 import type { View } from "@fne/contract";
 import type { KeyboardShortcutCategories } from "../../../common/keyboardShortcuts.ts";
-import { Button, Grid, Page, PageHeader, Panel, Table } from "@fne/ui";
-import { copy } from "../../copy.ts";
+import {
+	Button,
+	DecisionFlowLayout,
+	SectionHeading,
+	Stack,
+	Table,
+} from "@fne/ui";
+import { copy, fill } from "../../copy.ts";
+import { confirmConsequence } from "../../util/confirmConsequence.tsx";
 import { shortcutColumns } from "./columns.tsx";
 import {
 	rowsByCategory,
@@ -43,45 +50,60 @@ const KeyboardShortcuts = ({
 		}
 	};
 
+	const editCount = Object.keys(edits).length;
+	const resetAll = async () => {
+		const confirmed = await confirmConsequence({
+			title: copy.keyboardShortcuts.confirm.title,
+			consequences: [
+				fill(copy.keyboardShortcuts.confirm.count, { count: editCount }),
+				...copy.keyboardShortcuts.confirm.lines,
+			],
+			confirmLabel: copy.keyboardShortcuts.resetAll,
+		});
+		if (confirmed) {
+			change({});
+		}
+	};
+
 	return (
-		<Page>
-			<PageHeader
-				title={copy.keyboardShortcuts.pageTitle}
-				actions={
-					<Button
-						variant="danger"
-						disabled={Object.keys(edits).length === 0}
-						reason={copy.keyboardShortcuts.unavailable.noEdits}
-						onClick={() => change({})}
-					>
-						{copy.keyboardShortcuts.resetAll}
-					</Button>
-				}
-			/>
-			<Grid>
+		<DecisionFlowLayout
+			header={{
+				title: copy.keyboardShortcuts.pageTitle,
+				meta: copy.keyboardShortcuts.details,
+			}}
+			actions={
+				<Button
+					variant="danger"
+					disabled={editCount === 0}
+					reason={copy.keyboardShortcuts.unavailable.noEdits}
+					onClick={() => void resetAll()}
+				>
+					{copy.keyboardShortcuts.resetAll}
+				</Button>
+			}
+		>
+			<Stack gap="lg">
 				{rowsByCategory(edits).map(({ category, rows }) => (
-					<Panel
-						key={category}
-						title={copy.keyboardShortcuts.categories[category]}
-						span={6}
-						flush
-					>
+					<Stack key={category} gap="sm">
+						<SectionHeading>
+							{copy.keyboardShortcuts.categories[category]}
+						</SectionHeading>
 						<Table<ShortcutRow>
 							dense
 							columns={columns}
 							rows={rows}
 							rowKey={(row) => row.id}
 						/>
-					</Panel>
+					</Stack>
 				))}
-			</Grid>
+			</Stack>
 			<ShortcutDialog
 				target={targetKey(target)}
 				initialShortcut={dialogShortcut}
 				cancel={() => setTarget(undefined)}
 				save={save}
 			/>
-		</Page>
+		</DecisionFlowLayout>
 	);
 };
 

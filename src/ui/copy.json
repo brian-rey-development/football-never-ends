@@ -1026,7 +1026,6 @@
 			"sack": "sack",
 			"attempt": "attempt",
 			"timeout": "timeout",
-			"league": "league",
 			"game": "game",
 			"player": "player"
 		},
@@ -1644,7 +1643,8 @@
 			"cloned": "Cloned as \"{{name}}\"",
 			"deleteConfirm": "Delete \"{{name}}\"? Every season, player and game in it is lost for good.",
 			"deleteOk": "Delete league"
-		}
+		},
+		"leagues": "Leagues"
 	},
 	"leagueDashboard": {
 		"ownerGoals": {
@@ -7870,7 +7870,7 @@
 		"clear": "Clear shortcut",
 		"none": "None",
 		"reset": "Reset",
-		"resetAll": "Reset all",
+		"resetAll": "Reset all shortcuts",
 		"conflict": "Conflict",
 		"changed": "Changed",
 		"columns": {
@@ -7884,6 +7884,12 @@
 			"playPauseNext": "Play/pause/next",
 			"commandPallete": "Command palette",
 			"boxScore": "Box score"
+		},
+		"details": "Edits save as they are made",
+		"confirm": {
+			"title": "Reset every keyboard shortcut?",
+			"lines": ["Every custom shortcut returns to its default."],
+			"count": "Custom shortcuts removed: {{count}}."
 		}
 	},
 	"scoutingReports": {
@@ -7998,10 +8004,6 @@
 		"persistentStorage": "Persistent storage",
 		"panels": {
 			"appearance": "Appearance"
-		},
-		"status": {
-			"clean": "No unsaved changes",
-			"dirty": "You have unsaved changes"
 		},
 		"save": "Save global settings",
 		"updated": "Settings successfully updated.",
@@ -9663,46 +9665,51 @@
 		"saved": "Saved team info.",
 		"relocationPending": "You cannot edit teams while a {{link}} is pending.",
 		"relocationVote": "team relocation vote",
-		"godModeHint": "Enable {{link}} to access additional features, such as creating new teams and activating/inactivating existing teams.",
+		"godModeHint": "Add and disable teams in {{link}}.",
 		"godMode": "God mode",
-		"editTitle": "Teams",
 		"update": "Update team info",
 		"addRemove": {
 			"added": "Added new team.",
-			"phaseWarning": "You can only add or remove teams during the preseason, after draft, re-signing, or free agency game phases.",
-			"addTitle": "Add team",
-			"addIntro": "After you add a team here, it will become available to edit in the form below. Created teams start with no players. You can use God mode to set up the roster, or start simulating and the AI will sign free agents.",
-			"expansionBetter": "An {{link}} is generally a better way to add a team.",
-			"expansionDraft": "expansion draft",
 			"addButton": "Add team",
-			"removeTitle": "Remove team",
-			"disableHow": "You can disable a team by changing its **Status** from \"Active\" to \"Inactive\" in the table below. This can be done at any time except during the regular season, playoffs, or draft.",
-			"disableEffect": "When a team is disabled, all its players become free agents. Because of this, the best time to disable a team is right after the playoffs finish. Then the draft and free agency can proceed like normal, just with fewer teams.",
-			"historyKept": "Team history is preserved for disabled teams, and disabled teams can be re-enabled in the future, either here or in an {{link}}."
+			"disable": "Set a team to Inactive to disable it. Its players become free agents and its history is kept. Disable teams right after the playoffs, or add them through an {{link}}.",
+			"expansionDraft": "expansion draft"
+		},
+		"facts": {
+			"teams": "Teams",
+			"active": "Active"
+		},
+		"search": {
+			"label": "Search teams",
+			"placeholder": "Search teams"
 		}
 	},
 	"multiTeamMode": {
 		"title": "Multi team mode",
 		"detail": "Control more than one team, switching between them from the team menu",
-		"switchHint": "Switch between teams you control using the menu below:",
-		"needGodMode": "You cannot switch to a new team now unless you enable {{link}}.",
+		"switchHint": "Switch between your teams from the team menu.",
+		"needGodMode": "Switching teams needs {{link}}.",
 		"godMode": "God mode",
-		"resigning": "Changing your teams while re-signing players currently breaks things. Please play until free agency and then you can switch teams.",
-		"statusDisabled": "{{label}} To enable it, select all the teams you want to control below.",
-		"disabledLabel": "Multi team mode disabled!",
-		"statusEnabled": "{{label}} To disable it, unselect all but one team or click the button below.",
-		"enabledLabel": "Multi team mode enabled!",
-		"statusError": "{{label}} Select at least one team!",
-		"errorLabel": "Error!",
+		"resigning": "Changing teams during re-signing breaks rosters. Play on to free agency, then switch.",
+		"facts": {
+			"mode": "Multi team mode",
+			"controlled": "Teams controlled",
+			"enabled": "Enabled",
+			"disabled": "Disabled"
+		},
+		"hints": {
+			"disabled": "Select every team to control.",
+			"enabled": "Clear all but one team, or disable multi team mode, to control a single team.",
+			"error": "Select at least one team."
+		},
 		"reasons": {
-			"control": "Extreme control - if you want to control how other teams behave",
-			"local": "Live in-person multiplayer - two people sharing one computer can play in the same league together",
-			"online": "Online multiplayer - a bunch of people coordinate in a chat group to run a whole league of teams, and then one person manually controls all the teams in the game"
+			"control": "Control how the other teams behave",
+			"local": "Two people share one computer and play in the same league",
+			"online": "A group runs a league in a chat, and one person controls every team"
 		},
 		"selectAll": "Select all",
 		"disable": "Disable multi team mode",
 		"controlsTitle": "Multi team controls",
-		"controlsIntro": "These actions will apply to all teams controlled by multi team mode.",
+		"controlsIntro": "These actions apply to every team you control.",
 		"autoSort": "Auto sort depth charts",
 		"teamsTitle": "Controlled teams",
 		"usesTitle": "Uses"
@@ -9808,87 +9815,129 @@
 			"regularSeasonOnly": "Only available during the regular season"
 		},
 		"title": "Danger zone",
-		"details": "Settings and actions that can break a league. Export a backup first",
-		"godModeOnly": "These features are only available in {{link}}.",
+		"details": "Actions that can break a league. Export a backup first",
+		"godModeOnly": "These actions need {{link}}.",
 		"godModeLink": "God mode",
-		"regularSeasonOnly": "This only works during the regular season.",
 		"skip": {
 			"title": "Skip ahead",
-			"warning": "**Warning!** Skipping ahead might break your league! It's only here in case your league is already broken, in which case sometimes these drastic measures might save it.",
+			"desc": "Jumps the league to a later phase without playing the games in between.",
+			"warning": "Skipping can break a league. Use it only to repair one that is already broken.",
 			"playoffs": "Playoffs",
 			"beforeDraft": "Before draft",
 			"afterDraft": "After draft",
-			"preseason": "Preseason"
+			"preseason": "Preseason",
+			"destinations": {
+				"playoffs": "the playoffs",
+				"beforeDraft": "before the draft",
+				"afterDraft": "after the draft",
+				"preseason": "the preseason"
+			},
+			"confirm": {
+				"title": "Skip {{league}} to {{destination}}?",
+				"lines": [
+					"Every game and phase before then is skipped without being played.",
+					"Skipping can break the league, and it cannot be undone."
+				]
+			}
 		},
 		"tradeDeadline": {
 			"title": "Trade deadline",
-			"desc": "This will not sim any games, it will just toggle whether the trade deadline has passed or not this season, and delete any scheduled trade deadline later this season.",
-			"toBefore": "Switch to before trade deadline",
-			"toAfter": "Switch to after trade deadline"
+			"desc": "Marks the trade deadline as passed or not for this season without simulating games, and removes any deadline still scheduled.",
+			"toBefore": "Switch to before deadline",
+			"toAfter": "Switch to after deadline"
 		},
 		"allStar": {
 			"title": "All-Star Game",
-			"desc": "If the All-Star Game has not yet happened, you can move it up to right now, so that it will happen before the next currently scheduled game. This also works if the current season has no All-Star Game - it will add one, and it will happen before the next game.",
-			"extra": "If the All-Star Game has already happened and you add another one... I guess you get an extra All-Star Game?",
+			"desc": "Moves the All-Star Game to the next scheduled game, or adds one when the season has none. A game already played is played again.",
 			"scheduled": "The All-Star Game has been scheduled.",
-			"schedule": "Schedule All-Star Game now"
+			"schedule": "Schedule now"
 		},
 		"randomizeContracts": {
 			"title": "Randomize contracts",
-			"desc": "This gives every player a new contract based on their value and your finance settings, similar to a new random players league.",
-			"done": "Contracts have been randomized."
+			"desc": "Gives every player a new contract from their value and the league's finance settings.",
+			"action": "Randomize contracts",
+			"done": "Contracts have been randomized.",
+			"confirm": {
+				"title": "Randomize every contract in {{league}}?",
+				"lines": [
+					"Every player's current contract is replaced, and the old terms are lost.",
+					"This cannot be undone."
+				]
+			}
 		},
 		"autoSave": {
 			"title": "Auto save",
 			"paragraphs": [
-				"By default, your league is automatically saved as you play. Usually this is what you want. But sometimes you might want to experiment with re-playing parts of the game multiple times. When your league is saved automatically, you can't easily do that.",
-				"To enable that kind of experimentation, here you can disable auto saving. This is not well tested and could break things, but it seems to generally work.",
-				"If you play enough seasons with auto saving disabled, things will get slow because it has to keep everything in memory. But within a single season, disabling auto saving will actually make things faster.",
-				"This setting is only temporary. If you restart your browser or switch to another league, auto save will be enabled again."
+				"The league saves as it is played. Turning auto save off lets a season be replayed from the last save, but it slows the league over several seasons and can break it.",
+				"The setting lasts until the browser restarts or another league opens."
 			],
-			"status": "Current auto save status:",
-			"enabled": "enabled",
-			"disabled": "disabled",
+			"status": "Status",
+			"enabled": "Enabled",
+			"disabled": "Disabled",
 			"disable": "Disable auto save",
-			"saveAndEnable": "Save current progress and enable auto save",
-			"discard": "Go back to previous save state"
+			"saveAndEnable": "Save and enable",
+			"discard": "Discard unsaved progress",
+			"confirm": {
+				"title": "Discard unsaved progress in {{league}}?",
+				"lines": [
+					"The league returns to its last save, and everything played since auto save was turned off is lost.",
+					"This cannot be undone."
+				]
+			}
 		},
 		"workerConsole": {
 			"title": "Worker console",
-			"desc": "If all the God Mode settings aren't enough for you, you can do more advanced customization by running some code that modifies your league.",
-			"warning": "**Warning!** Please make sure the code you enter here comes from a trusted source. Malicious code could edit or delete any of your leagues.",
+			"desc": "Runs code that modifies the league, for changes the God mode tools do not cover.",
+			"warning": "Run only code from a source you trust. Malicious code can edit or delete any league.",
 			"code": "Code",
 			"output": "Output",
 			"copied": "Copied output to clipboard.",
 			"copy": "Copy to clipboard",
 			"run": "Run code",
-			"error": "Error!",
-			"done": "Done"
+			"error": "Error",
+			"done": "Done",
+			"confirm": {
+				"title": "Run this code on {{league}}?",
+				"lines": [
+					"The code runs with full access to every league in this browser.",
+					"Changes it makes cannot be undone."
+				]
+			}
 		}
 	},
 	"deleteOldData": {
 		"title": "Delete old data",
-		"details": "Shrinks a long league so it loads and saves faster",
-		"panel": "Old data",
-		"intro": "As you play multiple seasons in a league, the database can grow quite large. This used to slow down performance, but doesn't much anymore. However it does still use up hard drive space, which you can reclaim here by deleting old data from this league.",
+		"details": "Reclaims storage by removing history this league no longer reads",
+		"panel": "Data to delete",
+		"intro": "A long league grows its database and takes up storage. Deleting old data frees that space.",
 		"selectAll": "Select all",
 		"clear": "Clear",
 		"choices": {
-			"boxScores": "Delete old box scores",
-			"teamStats": "Delete old team stats",
-			"teamHistory": "Delete old team history (stuff like W/L, finances, etc)",
-			"retiredPlayersUnnotable": "Delete unnotable retired players",
-			"retiredPlayers": "Delete all retired players",
-			"playerStatsUnnotable": "Delete unnotable player info (stats, ratings, salaries, injuries)",
-			"playerStats": "Delete old player info (stats, ratings, salaries, injuries)",
-			"events": "Delete all news feed entries"
+			"boxScores": "Old box scores",
+			"teamStats": "Old team stats",
+			"teamHistory": "Old team history (record, finances)",
+			"retiredPlayersUnnotable": "Unnotable retired players",
+			"retiredPlayers": "All retired players",
+			"playerStatsUnnotable": "Unnotable player info (stats, ratings, salaries, injuries)",
+			"playerStats": "Old player info (stats, ratings, salaries, injuries)",
+			"events": "All news entries"
 		},
-		"boxScoresLink": "Done automatically by default, see League settings",
-		"keepNotable": "Won't delete your past players or players who have won awards",
-		"warning": "**Warning!** Once you delete old data, it's completely gone! There's no going back! This can impact your players making the Hall of Fame and the completion of in-progress achievements!",
+		"boxScoresLink": "Deleted automatically by default, see League settings",
+		"keepNotable": "Keeps your past players and players who have won awards",
+		"warning": "Deleted data cannot be recovered. It can affect Hall of Fame cases and achievements still in progress.",
+		"unavailable": {
+			"nothingChosen": "Select the data to delete"
+		},
+		"confirm": {
+			"title": "Delete old data from {{league}}?",
+			"deletes": "Permanently deletes {{kinds}}.",
+			"lines": [
+				"Deleted data cannot be recovered, and it can affect Hall of Fame cases and achievements still in progress."
+			]
+		},
 		"deleting": "Deleting",
 		"submit": "Delete old data",
-		"deleted": "Data successfully deleted."
+		"deleted": "Data deleted."
 	},
 	"exportPlayers": {
 		"unavailable": {
@@ -9981,56 +10030,68 @@
 	},
 	"godMode": {
 		"title": "God mode",
-		"details": "Edit anything in the league. Using it marks the league as God mode",
-		"intro": "God mode is a collection of powerful customization features that give you more control over your league. These features show up in the UI in purple.",
+		"details": "Edit anything in the league",
 		"status": "Status",
 		"enabled": "Enabled",
 		"disabled": "Disabled",
-		"achievementsWarning": "If you enable God mode within a league, you will not get credit for any {{link}}. This persists even if you disable God mode. You can only get achievements in a league where God mode has never been enabled.",
-		"achievementsLink": "achievements",
+		"achievementsWarning": "Achievements stop counting in this league once God mode has been on, and they do not come back when it is turned off. See {{link}}.",
+		"achievementsLink": "Achievements",
 		"enable": "Enable God mode",
 		"disable": "Disable God mode",
-		"links": {
-			"settings": "Tools > League settings",
-			"dangerZone": "Tools > Danger zone",
-			"createPlayer": "Tools > Create a player",
-			"draftScouting": "Tools > Draft > Draft scouting",
-			"importExportPlayers": "Tools > Import/export players",
-			"manageTeams": "Tools > Manage teams",
-			"manageConfs": "Tools > Manage confs",
-			"switchTeam": "Tools > Switch team",
-			"multiTeam": "Tools > Multi team mode",
-			"trade": "Trade",
-			"schedule": "Team > Schedule",
-			"editAwards": "Tools > Edit award winners",
-			"draftLottery": "draft lottery",
-			"playoffs": "playoff teams"
+		"confirm": {
+			"title": "Enable God mode in {{league}}?",
+			"lines": [
+				"This league stops earning achievements, and turning God mode off does not restore them.",
+				"The league is marked as a God mode league."
+			]
 		},
-		"cards": {
-			"advanced": {
-				"title": "Advanced settings",
-				"text": "Customize tons of settings at {{settings}}, and control your league even more at {{dangerZone}}."
+		"unlocks": "Tools it unlocks",
+		"columns": {
+			"area": "Area",
+			"changes": "Changes",
+			"tools": "Tools"
+		},
+		"areas": {
+			"settings": {
+				"area": "Settings",
+				"changes": "Every league setting, and recovery actions"
 			},
 			"players": {
-				"title": "Customize players",
-				"text": "Create custom players by going to {{create}}. You can also edit, delete, and clone existing players from their profile pages. Edit draft classes at {{scouting}}. Import/export players between leagues at {{importExport}}."
+				"area": "Players",
+				"changes": "Create, edit, clone and delete players, and edit draft classes"
 			},
 			"teams": {
-				"title": "Customize teams",
-				"text": "Create, disable, and edit teams in your league at {{manageTeams}}. Do the same for divisions and conferences at {{manageConfs}}."
+				"area": "Teams",
+				"changes": "Create, disable and edit teams, divisions and conferences"
 			},
-			"otherTeams": {
-				"title": "Control other teams",
-				"text": "You can become the GM of another team at any time by going to {{switchTeam}}, or you can control multiple teams simultaneously at {{multiTeam}}."
+			"control": {
+				"area": "Control",
+				"changes": "Take over another team, or run several at once"
 			},
 			"results": {
-				"title": "Force results",
-				"text": "Force any trade to go through by clicking the \"Force trade\" checkbox on the {{trade}} page. Or really play God and pick which team will win a game before it happens, from either {{schedule}} or the {{dailySchedule}} page."
+				"area": "Results",
+				"changes": "Force a trade, or pick a game's winner before it is played"
 			},
 			"edit": {
-				"title": "Edit awards, draft, playoffs...",
-				"text": "Decide who should win any end-of-season awards (or create your own awards) at {{awards}}. Rig the {{lottery}}. Pick new {{playoffs}}. And so much more!"
+				"area": "Awards and playoffs",
+				"changes": "Choose award winners, rig the draft lottery and pick the playoff teams"
 			}
+		},
+		"links": {
+			"settings": "League settings",
+			"dangerZone": "Danger zone",
+			"createPlayer": "Create player",
+			"draftScouting": "Draft scouting",
+			"importExportPlayers": "Import and export players",
+			"manageTeams": "Manage teams",
+			"manageConfs": "Manage conferences",
+			"switchTeam": "New team",
+			"multiTeam": "Multi team mode",
+			"trade": "Trade",
+			"schedule": "Schedule",
+			"editAwards": "Edit award winners",
+			"draftLottery": "Draft lottery",
+			"playoffs": "Playoffs"
 		}
 	},
 	"advancedPlayerSearch": {

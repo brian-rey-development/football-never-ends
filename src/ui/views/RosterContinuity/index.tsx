@@ -1,8 +1,14 @@
 import { copy } from "../../copy.ts";
-import { EmptyState, Heatmap, Page, Panel, type HeatCell } from "@fne/ui";
+import {
+	AnalyticsLayout,
+	EmptyState,
+	Heatmap,
+	Panel,
+	type HeatCell,
+} from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
-import { FrivolityHeader } from "../Frivolities/shared.tsx";
+import { frivolityHeader } from "../Frivolities/shared.tsx";
 import {
 	pctText,
 	shareDomain,
@@ -29,35 +35,39 @@ const RosterContinuity = (view: ContinuityView) => {
 		(_, i) => season - i,
 	);
 	return (
-		<Page>
-			<FrivolityHeader
-				title={copy.rosterContinuity.title}
-				meta={copy.rosterContinuity.details}
-			/>
-			<Panel title={copy.terms.teams.label} sub={copy.rosterContinuity.meta}>
-				{rows.length === 0 ? (
-					<EmptyState>{copy.rosterContinuity.empty}</EmptyState>
-				) : (
-					<Heatmap
-						label={copy.rosterContinuity.label}
-						rows={rows.map((row) => ({
-							key: row.abbrev,
-							subject: row.abbrev === view.userAbbrev,
-							label: (
-								<a href={helpers.leagueUrl(["team_history", row.abbrev])}>
-									{row.abbrev}
-								</a>
-							),
-						}))}
-						cols={seasons.map((s) => ({ key: String(s), label: String(s) }))}
-						cell={cellOf(rows, seasons)}
-						scale={{ kind: "sequential", domain: shareDomain(rows) }}
-						format={pctText}
-						legend={copy.rosterContinuity.legend}
-					/>
-				)}
-			</Panel>
-		</Page>
+		<AnalyticsLayout
+			header={frivolityHeader({
+				title: copy.rosterContinuity.title,
+				meta: copy.rosterContinuity.details,
+			})}
+			chart={
+				<Panel title={copy.terms.teams.label} sub={copy.rosterContinuity.meta}>
+					{rows.length === 0 ? (
+						<EmptyState>{copy.rosterContinuity.empty}</EmptyState>
+					) : (
+						<Heatmap
+							label={copy.rosterContinuity.label}
+							rows={rows.map((row) => ({
+								key: row.abbrev,
+								subject: row.abbrev === view.userAbbrev,
+								label: (
+									<a href={helpers.leagueUrl(["team_history", row.abbrev])}>
+										{row.abbrev}
+									</a>
+								),
+							}))}
+							cols={seasons.map((s) => ({ key: String(s), label: String(s) }))}
+							cell={cellOf(rows, seasons)}
+							scale={{ kind: "sequential", domain: shareDomain(rows) }}
+							format={pctText}
+							legend={copy.rosterContinuity.legend}
+						/>
+					)}
+				</Panel>
+			}
+		>
+			{null}
+		</AnalyticsLayout>
 	);
 };
 
