@@ -69,7 +69,6 @@
 		"src/ui/views/NewTeam/index.tsx": 1,
 		"src/ui/views/News/index.tsx": 1,
 		"src/ui/views/Notes/index.tsx": 1,
-		"src/ui/views/Player/index.tsx": 1,
 		"src/ui/views/PlayerBios/index.tsx": 1,
 		"src/ui/views/PlayerFeats/index.tsx": 1,
 		"src/ui/views/PlayerGameLog/index.tsx": 1,

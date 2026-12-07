@@ -1,13 +1,6 @@
 import { copy } from "../../copy.ts";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import {
-	EmptyState,
-	Panel,
-	ProfileLayout,
-	Tabs,
-	TextLink,
-	useViewState,
-} from "@fne/ui";
+import { EmptyState, Panel, Tabs, TextLink, useViewState } from "@fne/ui";
 import type { FootballProfile, ProfileStatus } from "@fne/football";
 import type { View } from "@fne/contract";
 import { SeasonTable } from "./SeasonTable.tsx";
@@ -62,7 +55,7 @@ const tabsFor = (status: ProfileStatus) =>
 const DEV_HEIGHT = 240;
 const DEV_HEIGHT_LARGE = 260;
 
-type Props = Pick<
+export type Props = Pick<
 	View<"player">,
 	| "player"
 	| "teamColors"
@@ -326,26 +319,22 @@ const BODIES: Record<TabKey, (tab: TabProps) => Body> = {
 	history: historyBody,
 };
 
-export const PlayerProfile = (props: Props) => {
+// What the profile layout draws for one player on the tab he is on, so the screen itself holds only the layout
+export const usePlayerPage = (props: Props) => {
 	const [chosen, setTab] = useViewState<TabKey>("tab", "overview");
 	const items = tabsFor(props.profile.status);
 	const tab = items.some((item) => item.id === chosen) ? chosen : "overview";
-	const name = props.player.name;
 	const body = BODIES[tab]({
 		props,
-		name,
+		name: props.player.name,
 		abbrev: props.profile.fit?.abbrev,
 	});
-	return (
-		<ProfileLayout
-			key={props.player.pid}
-			identity={playerIdentity(
-				props,
-				<SectionTabs items={items} tab={tab} setTab={setTab} />,
-			)}
-			accent={teamAccentVars(props.teamColors)}
-			side={body.side}
-			main={body.main}
-		/>
-	);
+	return {
+		identity: playerIdentity(
+			props,
+			<SectionTabs items={items} tab={tab} setTab={setTab} />,
+		),
+		accent: teamAccentVars(props.teamColors),
+		...body,
+	};
 };
