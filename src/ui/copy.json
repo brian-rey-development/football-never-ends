@@ -530,8 +530,10 @@
 				"playoffs": "Playoffs",
 				"seasonPlayoffs": "{{season}} playoffs",
 				"exhibition": "Exhibition game",
-				"weekRegularSeason": "Week {{day}} · Regular season"
+				"weekRegularSeason": "Week {{day}}, regular season"
 			},
+			"title": "{{away}} at {{home}}",
+			"lineLabel": "Pregame line",
 			"qbJersey": "QB {{jersey}}",
 			"startsAtKickoff": "Starts at kickoff",
 			"playCount": "Play {{n}}",
@@ -582,7 +584,7 @@
 				"carries": "{{n}} carries",
 				"successRate": "{{pct}} success rate",
 				"expectedPoints": "Expected points",
-				"turnoverSplit": "{{ints}} INT · {{fumbles}} fumbles"
+				"turnoverSplit": "{{ints}} INT, {{fumbles}} fumbles"
 			}
 		},
 		"columns": {
@@ -629,8 +631,8 @@
 				"5": "Nickel",
 				"6": "Dime"
 			},
-			"frontShare": "{{pct}} · {{snaps}}",
-			"frontYards": "{{value}} Y/P · {{epa}} EPA allowed",
+			"frontShare": "{{pct}}, {{snaps}}",
+			"frontYards": "{{value}} Y/P, {{epa}} EPA allowed",
 			"dropbacksFaced": "Dropbacks faced",
 			"completionRateAllowed": "Completion rate allowed",
 			"completions20": "Completions of 20+ yards",
@@ -657,14 +659,14 @@
 				"intermediate": "Intermediate",
 				"deep": "Deep"
 			},
-			"sideTotal": "{{done}}/{{attempts}} · {{yards}} yds",
+			"sideTotal": "{{done}}/{{attempts}}, {{yards}} yds",
 			"noSideAttempts": "No attempts",
 			"airYards": "{{n}} air yards",
-			"tipEpa": " · EPA {{epa}}",
+			"tipEpa": ", EPA {{epa}}",
 			"sacksTaken": "{{count}} taken",
 			"completions": "Completions",
 			"perAttempt": "{{n}} per attempt",
-			"completionsSub": "{{rate}} · {{ints}} INT",
+			"completionsSub": "{{rate}}, {{ints}} INT",
 			"legend": {
 				"complete": "Complete",
 				"incomplete": "Incomplete",
@@ -677,7 +679,7 @@
 			"snaps": "{{n}} snaps",
 			"noSnaps": "No snaps",
 			"grouping": "personnel",
-			"groupingLine": "{{snaps}} · {{pct}} pass · {{ypp}} Y/P",
+			"groupingLine": "{{snaps}}, {{pct}} pass, {{ypp}} Y/P",
 			"yardsPerPlay": "{{value}} Y/P",
 			"noPlays": "No plays",
 			"downLine": "{{pct}} pass · {{plays}}",
@@ -796,7 +798,7 @@
 			"accepted": "accepted",
 			"declined": "declined",
 			"flag": "Flag, {{name}}, {{status}}",
-			"driveLine": "{{team}} drive · {{plays}} · {{yards}} yds · {{duration}}"
+			"driveLine": "{{team}} drive, {{plays}}, {{yards}} yds, {{duration}}"
 		},
 		"driveResults": {
 			"touchdown": {
@@ -898,9 +900,9 @@
 			"live": "Live",
 			"timeoutsLeft": "{{count}} left",
 			"hasBall": "{{abbrev}} has the ball",
-			"lineEven": "Pregame line even",
-			"favored": "{{team}} favored by {{points}}",
-			"situation": "{{down}} · {{pos}}"
+			"lineEven": "Even",
+			"favored": "{{team}} by {{points}}",
+			"situation": "{{down}} at {{pos}}"
 		},
 		"scoring": {
 			"title": "Scoring plays",
@@ -911,11 +913,11 @@
 			"opp": "Opp",
 			"empty": "No drives yet",
 			"start": "Starting field position",
-			"rowTitle": "{{period}} · {{yards}} yards · {{duration}} · {{result}}"
+			"rowTitle": "{{period}}, {{yards}} yards, {{duration}}, {{result}}"
 		},
 		"lastPlay": {
 			"none": "No plays yet",
-			"heading": "Last play, {{kind}} · {{period}} {{clock}}",
+			"heading": "Last play, {{kind}}, {{period}} {{clock}}",
 			"airSuffix": ", {{n}} air yards",
 			"passDetail": "Pass {{side}}{{air}}",
 			"runDetail": "Run at {{lane}}",
@@ -6360,7 +6362,7 @@
 			"sectionsLabel": "College football sections",
 			"figures": {
 				"top": "Top-ranked program",
-				"topTip": "The program at number 1 of the national top 25, from results and strength of schedule"
+				"topTip": "The top-ranked program, from results and strength of schedule"
 			},
 			"noSeason": "No college season was played in {{season}}.",
 			"tabs": {
@@ -6544,7 +6546,6 @@
 		},
 		"programs": {
 			"title": "Programs",
-			"meta": "{{programs}} programs in {{conferences}} conferences",
 			"allPrograms": "All programs",
 			"panelMeta": "{{season}} season, {{count}} programs",
 			"empty": "No program in this conference",
@@ -6802,7 +6803,7 @@
 			"board": {
 				"rank": "RK",
 				"player": "Prospect",
-				"playerSub": "{{classLabel}} · {{age}}",
+				"playerSub": "{{classLabel}}, {{age}}",
 				"classShort": {
 					"Freshman": "Fr",
 					"Sophomore": "So",
@@ -6815,7 +6816,7 @@
 				"noRoleTip": "The league has no starter at the position to compare with",
 				"projection": "Projected pick",
 				"season": "Season production",
-				"statSeparator": " · ",
+				"statSeparator": ", ",
 				"statUnits": {
 					"sacks": "SK"
 				},

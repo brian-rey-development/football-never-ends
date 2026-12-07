@@ -96,7 +96,7 @@ const CATEGORIES: Category[] = [
 			[
 				`${stat(p, "pssCmp")}/${stat(p, "pss")}`,
 				...extras(p, "pssTD", "pssInt"),
-			].join(" · "),
+			].join(", "),
 	},
 	{
 		id: "rushing",
@@ -106,7 +106,7 @@ const CATEGORIES: Category[] = [
 			[
 				fill(copy.liveGame.leaders.carries, { n: stat(p, "rus") }),
 				...extras(p, "rusTD"),
-			].join(" · "),
+			].join(", "),
 	},
 	{
 		id: "receiving",
@@ -116,7 +116,7 @@ const CATEGORIES: Category[] = [
 			[
 				fill(copy.liveGame.leaders.receptions, { n: stat(p, "rec") }),
 				...extras(p, "recTD"),
-			].join(" · "),
+			].join(", "),
 	},
 ];
 

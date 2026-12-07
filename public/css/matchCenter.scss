@@ -36,6 +36,10 @@
 	width: 100%;
 	margin: 0;
 }
+.mc-embedded .mc-notice {
+	width: 100%;
+	margin: 0;
+}
 .mc-notice {
 	display: flex;
 	flex-wrap: wrap;
@@ -877,7 +881,7 @@ body.focus-mode .mc-notice {
 .mc-linescore td {
 	padding: 12px;
 	background: var(--surface-sunken);
-	font-size: var(--text-lg);
+	font-size: var(--text-xl);
 	text-align: right;
 	color: var(--ink-2);
 }
@@ -901,7 +905,7 @@ body.focus-mode .mc-notice {
 	line-height: 1.2;
 }
 .mc-ls-team b {
-	font-size: var(--text-lg);
+	font-size: var(--text-xl);
 	font-weight: 600;
 	color: var(--ink);
 }
@@ -1059,7 +1063,7 @@ body.focus-mode .mc-notice {
 	margin: 0 0 4px;
 }
 .mc-wp-now b {
-	font-size: var(--text-5xl);
+	font-size: var(--text-4xl);
 	font-weight: 600;
 	letter-spacing: -0.01em;
 	font-variant-numeric: tabular-nums;
@@ -1827,6 +1831,20 @@ body.focus-mode .mc-notice {
 	.mc-modules,
 	.mc-split.players {
 		grid-template-columns: minmax(0, 1fr);
+	}
+}
+// Five figures per team and a logo outgrow a phone, so the line score drops the logo and its large total
+@media (max-width: 640px) {
+	.mc-linescore th,
+	.mc-linescore td {
+		padding-inline: 6px;
+	}
+	.mc-linescore td.total {
+		width: auto;
+		font-size: var(--text-xl);
+	}
+	.mc-ls-logo {
+		display: none;
 	}
 }
 @media (max-width: 860px) {

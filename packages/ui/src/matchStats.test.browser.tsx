@@ -297,7 +297,7 @@ describe("match center stats: comparison and leaders", () => {
 		assert.isTrue(li?.classList.contains("t0"));
 		assert.strictEqual(
 			li?.querySelector(".who small")?.textContent,
-			"SEA QB · 18/25",
+			"SEA QB, 18/25",
 		);
 		assert.strictEqual(li?.querySelector(".yds b")?.textContent, "241");
 		assert.strictEqual(el.querySelector("p.mc-none")?.textContent, "None yet");

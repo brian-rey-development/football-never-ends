@@ -233,7 +233,7 @@ export const matchScoreboard = ({
 			drive,
 			teams,
 			gameOver,
-			text: [context, line].filter(Boolean).join(" · "),
+			text: [context, line].filter(Boolean).join(", "),
 			action,
 		}),
 	};

@@ -1690,6 +1690,32 @@ describe("archetype layouts", () => {
 		},
 	);
 
+	test("a profile with a lead row and only a main column keeps one wide column", async () => {
+		const el = await render(
+			<ProfileLayout
+				identity={{ name: HEADER.title }}
+				lead={<span id="lead">Lead</span>}
+				main={<span id="main">Main</span>}
+			/>,
+		);
+		const archetype = must(el.querySelector("[data-archetype]"));
+		assert.ok(archetype.querySelector("#lead"));
+		assert.ok(archetype.querySelector("#main"));
+		assert.strictEqual(archetype.querySelector(".ds-split-side"), null);
+	});
+
+	test("an overview with a lead row and no figures still renders its body", async () => {
+		const el = await render(
+			<OverviewLayout
+				header={HEADER}
+				lead={<span id="lead">Lead</span>}
+				main={<span id="main">Main</span>}
+			/>,
+		);
+		assert.ok(el.querySelector("#lead"));
+		assert.ok(el.querySelector("#main"));
+	});
+
 	test("a decision flow puts its actions last inside its panel", async () => {
 		const el = await render(
 			<DecisionFlowLayout

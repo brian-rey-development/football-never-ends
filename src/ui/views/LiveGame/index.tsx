@@ -1,5 +1,12 @@
 import { clamp } from "@fne/kernel";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+	type ReactNode,
+} from "react";
 import { helpers } from "../../util/helpers.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import type { View } from "@fne/contract";
@@ -15,11 +22,17 @@ import {
 import { Confetti } from "./Confetti.tsx";
 import { getPeriodName } from "../../../common/getPeriodName.ts";
 import { updateRecordForGameResult } from "../../../common/updateRecordForGameResult.ts";
-import { MatchCenter } from "./MatchCenter.tsx";
+import { useMatchCenter, type CenterProps } from "./MatchCenter.tsx";
 import { SpeedPresets } from "./SpeedPresets.tsx";
 import type { MatchEvent } from "../../util/matchCenter/index.ts";
 import { copy, fill } from "../../copy.ts";
-import { MatchNotice, PageLoading, usePageTitle } from "@fne/ui";
+import {
+	MatchFrame,
+	MatchNotice,
+	PageLoading,
+	ProfileLayout,
+	usePageTitle,
+} from "@fne/ui";
 
 const onLiveSimOver = () => {
 	// Send to worker, rather than doing `localActions.update({ liveGameInProgress: false });`, so it works in all tabs
@@ -40,6 +53,28 @@ const getNavigateWarning = (exhibition: boolean | undefined) => {
 	return exhibition
 		? copy.liveGame.navigateWarning.exhibition
 		: copy.liveGame.navigateWarning.saved;
+};
+
+type MatchPageProps = CenterProps & { overlay: ReactNode; notice: ReactNode };
+
+// The match page is one entity profile: the game's identity and tabs, the scoreboard, then the panels of the chosen tab
+const MatchPage = ({ overlay, notice, ...props }: MatchPageProps) => {
+	const { colors, identity, board, ...parts } = useMatchCenter(props);
+	return (
+		<MatchFrame colors={colors} embedded>
+			{overlay}
+			<ProfileLayout
+				identity={identity}
+				lead={
+					<>
+						{notice}
+						{board}
+					</>
+				}
+				{...parts}
+			/>
+		</MatchFrame>
+	);
 };
 
 export const LiveGame = (props: View<"liveGame">) => {
@@ -382,47 +417,49 @@ export const LiveGame = (props: View<"liveGame">) => {
 
 	if (boxScore.current.gid >= 0 && playback.current && props.events) {
 		return (
-			<div>
-				{confetti.display ? <Confetti colors={confetti.colors} /> : null}
-				{showWarning ? (
-					<MatchNotice
-						dismiss={copy.liveGame.notice.dismiss}
-						onDismiss={() => setShowWarning(false)}
-					>
-						{boxScore.current.exhibition
-							? copy.liveGame.notice.exhibition
-							: copy.liveGame.notice.saved}
-					</MatchNotice>
-				) : null}
-				<MatchCenter
-					boxScore={boxScore.current}
-					events={props.events as MatchEvent[]}
-					processed={playback.current.eventsPlayed}
-					quarterLength={props.quarterLength}
-					feed={playByPlayEntries.current}
-					feedRef={playByPlayDiv}
-					controls={
-						<>
-							<PlayPauseNext
-								disabled={boxScore.current.gameOver}
-								fastForwards={fastForwardMenuItems}
-								onPlay={handlePlay}
-								onPause={handlePause}
-								onNext={handleNextPlay}
-								paused={paused}
-								titlePlay={copy.liveGame.playback.resume}
-								titlePause={copy.liveGame.playback.pause}
-								titleNext={copy.liveGame.playback.next}
-							/>
-							<SpeedPresets
-								speed={Number.parseInt(speed)}
-								onChange={setSpeedValue}
-							/>
-						</>
-					}
-					pictures={props.pictures}
-				/>
-			</div>
+			<MatchPage
+				overlay={
+					confetti.display ? <Confetti colors={confetti.colors} /> : null
+				}
+				notice={
+					showWarning ? (
+						<MatchNotice
+							dismiss={copy.liveGame.notice.dismiss}
+							onDismiss={() => setShowWarning(false)}
+						>
+							{boxScore.current.exhibition
+								? copy.liveGame.notice.exhibition
+								: copy.liveGame.notice.saved}
+						</MatchNotice>
+					) : null
+				}
+				boxScore={boxScore.current}
+				events={props.events as MatchEvent[]}
+				processed={playback.current.eventsPlayed}
+				quarterLength={props.quarterLength}
+				feed={playByPlayEntries.current}
+				feedRef={playByPlayDiv}
+				controls={
+					<>
+						<PlayPauseNext
+							disabled={boxScore.current.gameOver}
+							fastForwards={fastForwardMenuItems}
+							onPlay={handlePlay}
+							onPause={handlePause}
+							onNext={handleNextPlay}
+							paused={paused}
+							titlePlay={copy.liveGame.playback.resume}
+							titlePause={copy.liveGame.playback.pause}
+							titleNext={copy.liveGame.playback.next}
+						/>
+						<SpeedPresets
+							speed={Number.parseInt(speed)}
+							onChange={setSpeedValue}
+						/>
+					</>
+				}
+				pictures={props.pictures}
+			/>
 		);
 	}
 

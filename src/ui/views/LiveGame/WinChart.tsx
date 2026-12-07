@@ -351,7 +351,7 @@ export const BiggestSwing = ({
 			title={copy.liveGame.winChart.biggestSwing}
 			detail={
 				<>
-					{periodLabel(play.quarter, numPeriods)} · {teams[play.t].abbrev}{" "}
+					{periodLabel(play.quarter, numPeriods)}, {teams[play.t].abbrev}{" "}
 					{playText(play)}
 				</>
 			}

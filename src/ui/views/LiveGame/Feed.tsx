@@ -101,7 +101,7 @@ const scoreLine = (play: Play, teams: Teams) => {
 		play.scoreBefore[0] + play.points[0],
 		play.scoreBefore[1] + play.points[1],
 	];
-	return `${teams[1].abbrev} ${after[1]} · ${after[0]} ${teams[0].abbrev}`;
+	return `${teams[1].abbrev} ${after[1]}-${after[0]} ${teams[0].abbrev}`;
 };
 
 const subText = (play: Play, teams: Teams, extra: string | undefined) => {
@@ -118,7 +118,7 @@ const subText = (play: Play, teams: Teams, extra: string | undefined) => {
 						: copy.liveGame.play.declined,
 				})
 			: undefined;
-	return [extra, situation, flag].filter(Boolean).join(" · ");
+	return [extra, situation, flag].filter(Boolean).join(", ");
 };
 
 const PlayRow = ({ play, teams }: { play: Play; teams: Teams }) => {
@@ -176,7 +176,7 @@ const groupMeta = (group: Possession, numPeriods: number) => {
 			duration(drive.seconds),
 		);
 	}
-	return parts.join(" · ");
+	return parts.join(", ");
 };
 
 const resultTone = (
@@ -207,8 +207,8 @@ const GroupHead = ({
 			team={teams[group.t].abbrev}
 			drive={
 				group.drive
-					? ` · ${fill(copy.liveGame.feed.drive, { n: group.drive.id + 1 })}`
-					: ` · ${copy.liveGame.feed.kickoff}`
+					? `, ${fill(copy.liveGame.feed.drive, { n: group.drive.id + 1 })}`
+					: `, ${copy.liveGame.feed.kickoff}`
 			}
 			meta={groupMeta(group, numPeriods)}
 			result={

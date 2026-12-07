@@ -99,7 +99,7 @@ const filterText = (filters: Filters) =>
 					([k]) => k === (i === 0 ? filters.period : filters.situation),
 				)?.[1],
 		)
-		.join(" · ");
+		.join(", ");
 
 export const Analytics = ({
 	state,
@@ -125,7 +125,7 @@ export const Analytics = ({
 		<AnalyticsPage>
 			<AnalyticsHead
 				title={copy.liveGame.matchCenter.tabs.analytics}
-				subtitle={`${teams[t].region} ${teams[t].name} · ${filterText(filters)}${through ? ` · ${through}` : ""}`}
+				subtitle={`${teams[t].region} ${teams[t].name}, ${filterText(filters)}${through ? `, ${through}` : ""}`}
 			>
 				<MatchSelect<PeriodKey>
 					label={copy.liveGame.analytics.period}

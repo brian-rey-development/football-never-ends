@@ -57,7 +57,6 @@
 		"src/ui/views/LeagueDashboard/index.tsx": 1,
 		"src/ui/views/LeagueFinances/index.tsx": 1,
 		"src/ui/views/LeagueStats/index.tsx": 1,
-		"src/ui/views/LiveGame/index.tsx": 1,
 		"src/ui/views/ManageConfs/index.tsx": 1,
 		"src/ui/views/ManageTeams/index.tsx": 1,
 		"src/ui/views/Message/index.tsx": 1,
