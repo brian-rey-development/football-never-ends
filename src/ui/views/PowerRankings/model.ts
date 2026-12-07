@@ -8,7 +8,7 @@ import {
 import type { View } from "@fne/contract";
 import { helpers } from "../../util/helpers.ts";
 import { rangeOf } from "../../util/gradeText.ts";
-import { recordText, type StatItem } from "@fne/ui";
+import { recordText, type DetailPair } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 
 export type RankingsView = View<"powerRankings">;
@@ -44,54 +44,63 @@ const ratingRank = (teams: RankedTeam[], t: RankedTeam) =>
 
 const ratingText = (t: RankedTeam) => rangeOf(t.powerRankings.ovrRange);
 
-const userItem = (view: RankingsView, user: RankedTeam | undefined): StatItem =>
-	user
-		? {
-				label: copy.terms.yourTeam.label,
-				value: helpers.ordinal(user.powerRankings.rank),
-				note: fill(copy.powerRankings.summary.ratingNote, {
-					rating: ratingText(user),
-					rank: helpers.ordinal(ratingRank(view.teams, user)),
-				}),
-			}
-		: {
-				label: copy.terms.yourTeam.label,
-				value: copy.powerRankings.summary.notRanked,
-			};
+const ratingRankOf = (view: RankingsView, user: RankedTeam) =>
+	fill(copy.powerRankings.facts.ratingValue, {
+		rating: ratingText(user),
+		rank: helpers.ordinal(ratingRank(view.teams, user)),
+		count: view.teams.length,
+	});
 
-const oddsItem = (
-	view: RankingsView,
-	user: RankedTeam | undefined,
-): StatItem | undefined =>
-	view.teamOddsAvailable && user
-		? {
-				label: copy.powerRankings.summary.playoffOdds,
-				value: oddsText(view, user.tid, "playoffs"),
-				note: fill(copy.powerRankings.summary.titleNote, {
-					odds: oddsText(view, user.tid, "title"),
-				}),
-			}
-		: undefined;
+const oddsFacts = (view: RankingsView, user: RankedTeam): DetailPair[] =>
+	view.teamOddsAvailable
+		? [
+				{
+					label: copy.powerRankings.facts.playoffOdds,
+					value: oddsText(view, user.tid, "playoffs"),
+				},
+				{
+					label: copy.powerRankings.facts.titleOdds,
+					value: oddsText(view, user.tid, "title"),
+				},
+			]
+		: [];
 
-export const summaryItems = (
-	view: RankingsView,
-	userTid: number,
-): StatItem[] => {
+// The user's own standing with its place among the league, so the table below reads against a known point
+export const factsOf = (view: RankingsView, userTid: number): DetailPair[] => {
 	const user = view.teams.find((t) => t.tid === userTid);
-	const top = view.teams.find((t) => t.powerRankings.rank === 1);
-	const items: (StatItem | undefined)[] = [
-		userItem(view, user),
-		top
-			? {
-					label: copy.powerRankings.summary.topTeam,
-					value: teamName(top),
-					note: recordOf(top),
-				}
-			: undefined,
-		oddsItem(view, user),
+	if (!user) {
+		return [];
+	}
+	return [
+		{
+			label: copy.powerRankings.facts.rank,
+			value: fill(copy.powerRankings.facts.rankValue, {
+				rank: helpers.ordinal(user.powerRankings.rank),
+				count: view.teams.length,
+			}),
+		},
+		{
+			label: copy.powerRankings.facts.rating,
+			value: ratingRankOf(view, user),
+			tip: copy.powerRankings.columns.ratingTip,
+		},
+		...oddsFacts(view, user),
 	];
-	return items.filter((item) => item !== undefined);
 };
+
+const mean = (values: readonly number[]) =>
+	values.length === 0
+		? undefined
+		: values.reduce((sum, v) => sum + v, 0) / values.length;
+
+export const leagueAverages = (view: RankingsView) => ({
+	margin: mean(view.teams.map((t) => t.stats.mov)),
+	age: mean(
+		view.teams.flatMap((t) =>
+			t.powerRankings.avgAge === undefined ? [] : [t.powerRankings.avgAge],
+		),
+	),
+});
 
 export const oddsSortValue = (
 	view: RankingsView,

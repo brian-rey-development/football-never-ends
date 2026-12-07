@@ -93,7 +93,7 @@ const OpponentCell = ({ game }: { game: Played }) => {
 
 // The widest margin of these games fills one side, so the rows compare with each other
 const MarginCell = ({ margin, max }: { margin: number; max: number }) => (
-	<Cluster gap="sm">
+	<Cluster gap="sm" nowrap>
 		<DivergingBar value={margin} max={max} tone="result" />
 		{signed(margin, 0)}
 	</Cluster>
@@ -102,7 +102,7 @@ const MarginCell = ({ margin, max }: { margin: number; max: number }) => (
 const ResultCell = ({ game }: { game: Played }) => {
 	const { userTid, season } = useLocal(["userTid", "season"]);
 	return (
-		<Cluster gap="xs">
+		<Cluster gap="xs" nowrap>
 			<OutcomeLetter outcome={game.result.outcome} />
 			<a href={boxScoreUrl(userTid, season, game)}>
 				{scoreText(game.result.pts, game.result.oppPts)}

@@ -12,6 +12,7 @@ import { NotesPanel } from "./NotesPanel.tsx";
 import { playerColumns, type PlayerNote } from "./playerColumns.tsx";
 
 type Of<T extends View<"notes">["type"]> = Extract<View<"notes">, { type: T }>;
+type Q = { query: string };
 
 const draftPickOrder = (dp: DraftPickNote) => [
 	dp.season === "fantasy" || dp.season === "expansion" ? 0 : dp.season,
@@ -25,11 +26,12 @@ const byDraftOrder = (a: DraftPickNote, b: DraftPickNote) => {
 	return orderA.map((value, i) => value - (orderB[i] ?? 0)).find(Boolean) ?? 0;
 };
 
-export const DraftPickNotes = ({ draftPicks }: Of<"draftPick">) => {
+export const DraftPickNotes = ({ draftPicks, query }: Of<"draftPick"> & Q) => {
 	const { challengeNoRatings } = useLocal(["challengeNoRatings"]);
 	return (
 		<NotesPanel
 			type="draftPick"
+			query={query}
 			rows={draftPicks.toSorted(byDraftOrder)}
 			columns={draftPickColumns(!challengeNoRatings)}
 			rowKey={(dp) => dp.dpid}
@@ -41,9 +43,10 @@ export const DraftPickNotes = ({ draftPicks }: Of<"draftPick">) => {
 	);
 };
 
-export const GameNotes = ({ games }: Of<"game">) => (
+export const GameNotes = ({ games, query }: Of<"game"> & Q) => (
 	<NotesPanel
 		type="game"
+		query={query}
 		rows={games}
 		columns={gameColumns}
 		rowKey={(game) => game.gid}
@@ -54,11 +57,18 @@ export const GameNotes = ({ games }: Of<"game">) => (
 	/>
 );
 
-export const TeamNotes = ({ teams, ties, otl, usePts }: Of<"teamSeason">) => {
+export const TeamNotes = ({
+	teams,
+	ties,
+	otl,
+	usePts,
+	query,
+}: Of<"teamSeason"> & Q) => {
 	const { userTid } = useLocal(["userTid"]);
 	return (
 		<NotesPanel
 			type="teamSeason"
+			query={query}
 			rows={teams}
 			columns={teamSeasonColumns({ ties, otl, usePts })}
 			rowKey={(t) => `${t.tid}-${t.season}`}
@@ -71,7 +81,11 @@ export const TeamNotes = ({ teams, ties, otl, usePts }: Of<"teamSeason">) => {
 	);
 };
 
-export const PlayerNotes = ({ players, collegePlayers }: Of<"player">) => {
+export const PlayerNotes = ({
+	players,
+	collegePlayers,
+	query,
+}: Of<"player"> & Q) => {
 	const { challengeNoRatings, phase } = useLocal([
 		"challengeNoRatings",
 		"phase",
@@ -83,6 +97,7 @@ export const PlayerNotes = ({ players, collegePlayers }: Of<"player">) => {
 	return (
 		<NotesPanel
 			type="player"
+			query={query}
 			rows={rows}
 			columns={playerColumns({ phase, showRatings: !challengeNoRatings })}
 			rowKey={(row) => row.p.pid}

@@ -1,5 +1,5 @@
 import type { View } from "@fne/contract";
-import type { StatItem } from "@fne/ui";
+import type { DetailPair } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 
@@ -39,7 +39,7 @@ const capNote = (type: CapRules["salaryCapType"]) =>
 		? copy.leagueFinances.tiles.hardNote
 		: copy.leagueFinances.tiles.softNote;
 
-const capItem = (rules: CapRules): StatItem =>
+const capFact = (rules: CapRules): DetailPair =>
 	rules.salaryCapType === "none"
 		? {
 				label: copy.leagueFinances.tiles.salaryCap,
@@ -48,10 +48,10 @@ const capItem = (rules: CapRules): StatItem =>
 		: {
 				label: copy.leagueFinances.tiles.salaryCap,
 				value: money(millions(rules.salaryCap)),
-				note: capNote(rules.salaryCapType),
+				tip: capNote(rules.salaryCapType),
 			};
 
-const taxItem = (rules: CapRules): StatItem =>
+const taxFact = (rules: CapRules): DetailPair =>
 	rules.salaryCapType === "hard" || rules.luxuryTax === 0
 		? {
 				label: copy.leagueFinances.tiles.luxuryTax,
@@ -60,45 +60,62 @@ const taxItem = (rules: CapRules): StatItem =>
 		: {
 				label: copy.leagueFinances.tiles.luxuryTax,
 				value: money(millions(rules.luxuryPayroll)),
-				note: fill(copy.leagueFinances.tiles.luxuryNote, {
+				tip: fill(copy.leagueFinances.tiles.luxuryNote, {
 					rate: rules.luxuryTax,
 				}),
 			};
 
-const userItem = (
+const payrollRank = (teams: FinanceTeam[], t: FinanceTeam) =>
+	teams.filter(
+		(other) =>
+			other.seasonAttrs.payrollOrSalaryPaid > t.seasonAttrs.payrollOrSalaryPaid,
+	).length + 1;
+
+const userFacts = (
 	teams: FinanceTeam[],
 	userTid: number,
 	rules: CapRules,
-): StatItem | undefined => {
+): DetailPair[] => {
 	const t = teams.find((team) => team.tid === userTid);
 	if (!t) {
-		return undefined;
+		return [];
 	}
-	const space = capSpace(t, rules);
-	return {
+	const payroll: DetailPair = {
 		label: copy.leagueFinances.tiles.yourPayroll,
-		value: money(t.seasonAttrs.payrollOrSalaryPaid),
-		note:
-			rules.salaryCapType === "none"
-				? undefined
-				: space >= 0
-					? fill(copy.leagueFinances.tiles.underCap, { amount: money(space) })
-					: fill(copy.leagueFinances.tiles.overCap, { amount: money(-space) }),
+		value: fill(copy.leagueFinances.tiles.payrollRank, {
+			payroll: money(t.seasonAttrs.payrollOrSalaryPaid),
+			rank: helpers.ordinal(payrollRank(teams, t)),
+			count: teams.length,
+		}),
 	};
+	return rules.salaryCapType === "none"
+		? [payroll]
+		: [
+				payroll,
+				{
+					label: copy.terms.capSpace.label,
+					value: money(capSpace(t, rules)),
+				},
+			];
 };
 
-export const summaryItems = (
+// The league's rules first, since they set what every row below is measured against, then where the user's payroll sits
+export const factsOf = (
 	teams: FinanceTeam[],
 	userTid: number,
 	rules: CapRules,
-): StatItem[] =>
-	[
-		capItem(rules),
-		{
-			label: copy.terms.minimumPayroll.label,
-			value: money(millions(rules.minPayroll)),
-			note: copy.leagueFinances.tiles.minimumNote,
-		},
-		taxItem(rules),
-		userItem(teams, userTid, rules),
-	].filter((item): item is StatItem => item !== undefined);
+): DetailPair[] => [
+	capFact(rules),
+	{
+		label: copy.terms.minimumPayroll.label,
+		value: money(millions(rules.minPayroll)),
+		tip: copy.leagueFinances.tiles.minimumNote,
+	},
+	taxFact(rules),
+	...userFacts(teams, userTid, rules),
+];
+
+export const mean = (
+	teams: readonly FinanceTeam[],
+	pick: (t: FinanceTeam) => number,
+) => teams.reduce((sum, t) => sum + pick(t), 0) / (teams.length || 1);

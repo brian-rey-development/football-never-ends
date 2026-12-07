@@ -1,7 +1,6 @@
 import { pct } from "@fne/kernel";
 import { countText } from "../../../common/countText.ts";
 import { copy, fill } from "../../copy.ts";
-import { fullName } from "../../util/names.ts";
 import { recordText as dsRecordText } from "@fne/ui";
 import type {
 	ExecutiveArchetype,
@@ -218,33 +217,3 @@ export const METRICS: Record<string, MetricDef | undefined> = {
 
 export const baseText = (def: MetricDef, base: number) =>
 	countText(base, def.noun[0], def.noun[1]);
-
-type Leaf = {
-	firstName: string;
-	lastName: string;
-	tenureStartSeason: number | undefined;
-	job: Job;
-};
-
-const maxBy = <T>(items: T[], score: (item: T) => number | undefined) =>
-	items
-		.flatMap((item) => {
-			const value = score(item);
-			return value === undefined ? [] : [{ item, value }];
-		})
-		.toSorted((a, b) => b.value - a.value)[0];
-
-export const longestTenure = (rows: Leaf[]) => {
-	const found = maxBy(rows, (row) =>
-		row.job.seasons > 0 ? row.job.seasons : undefined,
-	);
-	return found && { name: fullName(found.item), seasons: found.value };
-};
-
-export const bestRecord = (rows: Leaf[]) => {
-	const found = maxBy(rows, (row) => winRate(row.job));
-	return found && { name: fullName(found.item), job: found.item.job };
-};
-
-export const hiredIn = (rows: Leaf[], season: number) =>
-	rows.filter((row) => row.tenureStartSeason === season).length;

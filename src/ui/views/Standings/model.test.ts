@@ -1,5 +1,10 @@
 import { assert, describe, test } from "vitest";
-import { playoffRace, type StandingsTeam } from "./model.ts";
+import {
+	playoffRace,
+	raceBubble,
+	type Race,
+	type StandingsTeam,
+} from "./model.ts";
 
 const SEEDS = { maxPlayoffSeed: 7, maxPlayoffSeedNoPlayIn: 7 };
 const PLAY_IN = { maxPlayoffSeed: 8, maxPlayoffSeedNoPlayIn: 6 };
@@ -43,5 +48,28 @@ describe("playoffRace", () => {
 
 	test("a short league shows every team without padding", () => {
 		assert.lengthOf(playoffRace(ranked.slice(0, 5), SEEDS), 5);
+	});
+});
+
+describe("raceBubble", () => {
+	const race: Race = {
+		key: "race-0",
+		title: "AFC",
+		cid: 0,
+		rows: playoffRace(ranked, SEEDS),
+	};
+	const own = (tid: number, cid: number) =>
+		({ tid, seasonAttrs: { cid } }) as unknown as StandingsTeam;
+
+	test("names the teams either side of the playoff line", () => {
+		const bubble = raceBubble(race, SEEDS, own(2, 0));
+		assert.strictEqual(bubble.lastIn?.team.tid, 6);
+		assert.strictEqual(bubble.firstOut?.team.tid, 7);
+		assert.strictEqual(bubble.yours?.seed, 3);
+	});
+
+	test("a team in the other conference is not part of this race", () => {
+		assert.isFalse(raceBubble(race, SEEDS, own(2, 1)).includesYou);
+		assert.isTrue(raceBubble(race, SEEDS, own(2, 0)).includesYou);
 	});
 });

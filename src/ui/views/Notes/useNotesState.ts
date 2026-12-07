@@ -1,34 +1,30 @@
-import { useState } from "react";
 import { useColumnSort, usePages, type Column, type SortState } from "@fne/ui";
 
 const PAGE_SIZE = 50;
 
-// A search box only earns its place once the list needs a second page
 export const useNotesList = <Row>({
 	rows,
 	columns,
+	query,
 	searchText,
 	initialSort,
 }: {
 	rows: readonly Row[];
 	columns: readonly Column<Row>[];
+	query: string;
 	searchText: (row: Row) => string;
 	initialSort: SortState;
 }) => {
-	const [search, setSearch] = useState("");
-	const query = search.trim().toLowerCase();
-	const matching = query
-		? rows.filter((row) => searchText(row).toLowerCase().includes(query))
+	const terms = query.trim().toLowerCase();
+	const matching = terms
+		? rows.filter((row) => searchText(row).toLowerCase().includes(terms))
 		: rows;
-	const { sort, rows: sorted } = useColumnSort(matching, columns, initialSort);
-	const { shown, pager } = usePages(sorted, PAGE_SIZE, query);
-	return {
-		search,
-		setSearch,
-		searchable: rows.length > PAGE_SIZE,
-		sort,
-		shown,
-		pager,
-		total: rows.length,
-	};
+	const { sort, rows: sorted } = useColumnSort(
+		matching,
+		columns,
+		initialSort,
+		"notes",
+	);
+	const { shown, pager } = usePages(sorted, PAGE_SIZE, terms, "notes");
+	return { sort, shown, pager, matching: matching.length, total: rows.length };
 };

@@ -1,5 +1,4 @@
-import { Fragment } from "react";
-import { Cluster, Divider, Stack, TeamMark, Text, type Column } from "@fne/ui";
+import { Stack, TeamMark, Text, TextLink, type Column } from "@fne/ui";
 import { Rich } from "../../components/Rich.tsx";
 import { SafeHtml } from "../../components/SafeHtml.tsx";
 import { copy, fill } from "../../copy.ts";
@@ -57,30 +56,6 @@ const kindLabel = (item: Item) => {
 
 const isInjury = (item: Item) => kindOf(first(item))?.category === "injury";
 
-// Kind and team over the headline, the team's name opening its page
-const Kicker = ({
-	item,
-	ctx,
-	long,
-}: {
-	item: Item;
-	ctx: Ctx;
-	long?: boolean;
-}) => {
-	const team = teamOf(item, ctx);
-	const tid = team ? subjectTid(first(item)) : undefined;
-	return (
-		<Cluster gap="sm">
-			<Text tone={isInjury(item) ? "alert" : "sub"}>{kindLabel(item)}</Text>
-			{team && tid !== undefined ? (
-				<a href={teamUrl("roster", tid, first(item).season)}>
-					{long ? team.name : team.abbrev}
-				</a>
-			) : null}
-		</Cluster>
-	);
-};
-
 // A headline opens what the story is about: the box score of a game, the terms of a trade, the roster of a team, otherwise the player
 const hrefOf = (item: Item) => {
 	const story = first(item);
@@ -119,7 +94,9 @@ const Headline = ({ item, ctx }: { item: Item; ctx: Ctx }) => {
 	}
 	const href = hrefOf(item);
 	return (
-		<strong>{href === undefined ? text : <a href={href}>{text}</a>}</strong>
+		<strong>
+			{href === undefined ? text : <TextLink href={href}>{text}</TextLink>}
+		</strong>
 	);
 };
 
@@ -166,54 +143,16 @@ const Dek = ({ item, ctx }: { item: Item; ctx: Ctx }) => {
 const isTrade = (item: Item) =>
 	item.stories.length === 1 && first(item).wire?.trade !== undefined;
 
-// A trade says who got whom in a sentence, and the lead also lays out each side's haul
-const Body = ({
-	item,
-	ctx,
-	sheet,
-}: {
-	item: Item;
-	ctx: Ctx;
-	sheet?: boolean;
-}) =>
+// A trade says who got whom in a sentence, then lays out each side's haul
+const Body = ({ item, ctx }: { item: Item; ctx: Ctx }) =>
 	isTrade(item) ? (
 		<>
 			<TradeLede story={first(item)} teams={ctx.teams} />
-			{sheet ? <TradeSheet story={first(item)} teams={ctx.teams} /> : null}
+			<TradeSheet story={first(item)} teams={ctx.teams} />
 		</>
 	) : (
 		<Dek item={item} ctx={ctx} />
 	);
-
-type StoryProps = { item: Item; ctx: Ctx; sheet?: boolean; long?: boolean };
-
-const StoryBlock = ({ item, ctx, sheet, long }: StoryProps) => (
-	<Stack gap="xs">
-		<Kicker item={item} ctx={ctx} long={long} />
-		<Headline item={item} ctx={ctx} />
-		<Body item={item} ctx={ctx} sheet={sheet} />
-	</Stack>
-);
-
-// The lead lays out each side of a trade, the stories after it are one block each under a hairline
-export const StoryList = ({
-	items,
-	ctx,
-	lead,
-}: {
-	items: Item[];
-	ctx: Ctx;
-	lead?: boolean;
-}) => (
-	<Stack gap="md">
-		{items.map((item, i) => (
-			<Fragment key={item.key}>
-				{i > 0 ? <Divider /> : null}
-				<StoryBlock item={item} ctx={ctx} sheet={lead && i === 0} long={lead} />
-			</Fragment>
-		))}
-	</Stack>
-);
 
 const markCell = (ctx: Ctx) => (item: Item) => {
 	const team = teamOf(item, ctx);
@@ -232,7 +171,9 @@ export const wireColumns = (ctx: Ctx): Column<Item>[] => [
 		key: "kind",
 		label: W.desk.columns.kind,
 		align: "left",
-		cell: kindLabel,
+		cell: (item) => (
+			<Text tone={isInjury(item) ? "alert" : undefined}>{kindLabel(item)}</Text>
+		),
 	},
 	{
 		key: "story",

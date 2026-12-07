@@ -258,25 +258,6 @@ export const collegeProgram = (story: CollegeStory) => {
 	}
 };
 
-const FRONT_POOL = 16;
-const HEADLINES = 5;
-
-// The two biggest of the newest stories lead, the next newest run down the side
-export const collegeFront = (stories: CollegeStory[]) => {
-	const pool = stories.slice(0, FRONT_POOL);
-	const [lead, second] = pool.toSorted((a, b) => b.weight - a.weight);
-	const headlines = pool
-		.filter((story) => story !== lead && story !== second)
-		.slice(0, HEADLINES);
-	const front = new Set([lead, second, ...headlines]);
-	return {
-		lead,
-		second,
-		headlines,
-		rest: stories.filter((s) => !front.has(s)),
-	};
-};
-
 export const matchesQuery = (story: CollegeStory, query: string) => {
 	const text =
 		`${collegeHeadline(story)} ${plainOf(collegeDek(story) ?? "")}`.toLowerCase();

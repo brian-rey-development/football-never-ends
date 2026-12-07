@@ -1,30 +1,29 @@
 import { signed } from "@fne/kernel";
-import { useState } from "react";
 import {
-	Table,
-	EntityHeader,
-	Grid,
+	ExplorerLayout,
+	FilterBar,
 	Heatmap,
-	Page,
 	Panel,
+	Scatter,
 	Segmented,
-	StatGrid,
+	Table,
 	useColumnSort,
+	useViewState,
 	type HeatCell,
 	type MarkTeam,
+	type Option,
 } from "@fne/ui";
 import { rangeOf } from "../../util/gradeText.ts";
-import { Scatter } from "@fne/ui";
 import { navigateLeague, teamUrl } from "../../util/links.ts";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import { useLocal } from "../../util/local.ts";
 import { rankingColumns, type Ctx } from "./columns.tsx";
 import {
 	UNIT_KEYS,
+	factsOf,
 	hasMargins,
 	middleOf,
 	ratingDots,
-	summaryItems,
 	teamName,
 	unitRanks,
 	type Health,
@@ -33,7 +32,9 @@ import {
 } from "./model.ts";
 import { copy, fill } from "../../copy.ts";
 
-const HEALTH: { id: Health; label: string }[] = [
+type Show = "rankings" | "scatter" | "units";
+
+const HEALTH: Option<Health>[] = [
 	{ id: "healthy", label: copy.powerRankings.health.healthy },
 	{ id: "today", label: copy.powerRankings.health.today },
 ];
@@ -50,7 +51,7 @@ const useMarkOf = () => {
 	});
 };
 
-const RankingsTable = ({ ctx }: { ctx: Ctx }) => {
+const RankingsPanel = ({ ctx }: { ctx: Ctx }) => {
 	const { userTid } = useLocal(["userTid"]);
 	const columns = rankingColumns(ctx);
 	const { sort, rows } = useColumnSort(ctx.view.teams, columns, {
@@ -58,14 +59,15 @@ const RankingsTable = ({ ctx }: { ctx: Ctx }) => {
 		dir: "asc",
 	});
 	return (
-		<Table
-			columns={columns}
-			rows={rows}
-			rowKey={(t) => t.tid}
-			isSubject={(t) => t.tid === userTid}
-			sort={sort}
-			dense
-		/>
+		<Panel title={copy.powerRankings.rankings} flush>
+			<Table
+				columns={columns}
+				rows={rows}
+				rowKey={(t) => t.tid}
+				isSubject={(t) => t.tid === userTid}
+				sort={sort}
+			/>
+		</Panel>
 	);
 };
 
@@ -90,20 +92,17 @@ const unitCell =
 const UnitPanel = ({
 	view,
 	current,
-	span,
 }: {
 	view: RankingsView;
 	current: boolean;
-	span: 7 | 12;
 }) => {
 	const { userTid } = useLocal(["userTid"]);
-	const [health, setHealth] = useState<Health>("healthy");
+	const [health, setHealth] = useViewState<Health>("health", "healthy");
 	const size = view.teams.length;
 	return (
 		<Panel
 			title={copy.powerRankings.units.title}
 			sub={copy.powerRankings.units.sub}
-			span={span}
 			actions={
 				current ? (
 					<Segmented
@@ -123,7 +122,7 @@ const UnitPanel = ({
 					subject: t.tid === userTid,
 				}))}
 				cols={UNIT_KEYS.map((unit) => ({ key: unit, label: unit }))}
-				cell={unitCell(view, health)}
+				cell={unitCell(view, current ? health : "healthy")}
 				scale={{
 					kind: "diverging",
 					center: (size + 1) / 2,
@@ -147,7 +146,6 @@ const RatingPanel = ({ view }: { view: RankingsView }) => {
 		<Panel
 			title={copy.powerRankings.scatter.title}
 			sub={copy.powerRankings.scatter.sub}
-			span={5}
 		>
 			<Scatter
 				label={copy.powerRankings.scatter.label}
@@ -180,6 +178,23 @@ const RatingPanel = ({ view }: { view: RankingsView }) => {
 	);
 };
 
+const SHOW_LABEL: Record<Show, string> = {
+	rankings: copy.powerRankings.show.rankings,
+	scatter: copy.powerRankings.show.scatter,
+	units: copy.powerRankings.show.units,
+};
+
+const showChoices = (ratings: boolean, margins: boolean): Option<Show>[] => {
+	const ids: Show[] = ["rankings"];
+	if (ratings && margins) {
+		ids.push("scatter");
+	}
+	if (ratings) {
+		ids.push("units");
+	}
+	return ids.map((id) => ({ id, label: SHOW_LABEL[id] }));
+};
+
 // Where each team stands on results and on paper, then which units carry it, so a GM sees whether a hot start has the roster behind it
 const PowerRankings = (view: RankingsView) => {
 	const { userTid, season, challengeNoRatings } = useLocal([
@@ -188,35 +203,38 @@ const PowerRankings = (view: RankingsView) => {
 		"challengeNoRatings",
 	]);
 	const markOf = useMarkOf();
-	const margins = hasMargins(view);
-	const ctx: Ctx = {
-		view,
-		markOf,
-		showRatings: !challengeNoRatings,
-	};
+	const [chosen, setChosen] = useViewState<Show>("show", "rankings");
+	const choices = showChoices(!challengeNoRatings, hasMargins(view));
+	const show = choices.some((c) => c.id === chosen) ? chosen : "rankings";
+	const ctx: Ctx = { view, markOf, showRatings: !challengeNoRatings };
 	return (
-		<Page>
-			<EntityHeader
-				context={fill(copy.powerRankings.context, { season: view.season })}
-				title={copy.powerRankings.title}
-				details={[copy.powerRankings.method]}
-				actions={<SeasonSelect value={view.season} onChange={(s) => goTo(s)} />}
-				summary={<StatGrid items={summaryItems(view, userTid)} size="sm" />}
-			/>
-			<Panel title={copy.powerRankings.rankings} flush>
-				<RankingsTable ctx={ctx} />
-			</Panel>
-			{ctx.showRatings ? (
-				<Grid>
-					{margins ? <RatingPanel view={view} /> : null}
-					<UnitPanel
-						view={view}
-						current={view.season === season}
-						span={margins ? 7 : 12}
-					/>
-				</Grid>
+		<ExplorerLayout
+			header={{
+				title: copy.powerRankings.title,
+				context: fill(copy.powerRankings.context, { season: view.season }),
+				meta: copy.powerRankings.method,
+				facts: factsOf(view, userTid),
+			}}
+			filters={
+				<FilterBar>
+					{choices.length > 1 ? (
+						<Segmented
+							label={copy.powerRankings.show.label}
+							items={choices}
+							value={show}
+							onChange={setChosen}
+						/>
+					) : null}
+					<SeasonSelect value={view.season} onChange={goTo} />
+				</FilterBar>
+			}
+		>
+			{show === "rankings" ? <RankingsPanel ctx={ctx} /> : null}
+			{show === "scatter" ? <RatingPanel view={view} /> : null}
+			{show === "units" ? (
+				<UnitPanel view={view} current={view.season === season} />
 			) : null}
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

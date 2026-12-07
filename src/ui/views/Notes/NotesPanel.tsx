@@ -1,12 +1,4 @@
-import {
-	Button,
-	FilterBar,
-	Panel,
-	SearchField,
-	Table,
-	type Column,
-	type SortState,
-} from "@fne/ui";
+import { Button, Panel, Table, type Column, type SortState } from "@fne/ui";
 import type { NoteInfo } from "../../../common/noteInfo.ts";
 import { showUndoNotification } from "../../components/UndoNotification.tsx";
 import { copy, fill } from "../../copy.ts";
@@ -17,6 +9,7 @@ import { useNotesList } from "./useNotesState.ts";
 type Props<Row> = {
 	type: NoteInfo["type"];
 	rows: readonly Row[];
+	query: string;
 	columns: readonly Column<Row>[];
 	rowKey: (row: Row) => string | number;
 	searchText: (row: Row) => string;
@@ -24,7 +17,13 @@ type Props<Row> = {
 	isSubject?: (row: Row) => boolean;
 };
 
-const ClearButton = ({ type }: { type: NoteInfo["type"] }) => {
+const ClearButton = ({
+	type,
+	count,
+}: {
+	type: NoteInfo["type"];
+	count: number;
+}) => {
 	const { busy, run } = useAction();
 	const name = copy.notes.typeNames[type];
 	const clear = () =>
@@ -36,7 +35,12 @@ const ClearButton = ({ type }: { type: NoteInfo["type"] }) => {
 			});
 		});
 	return (
-		<Button busy={busy} onClick={() => void clear()}>
+		<Button
+			busy={busy}
+			disabled={count === 0}
+			reason={fill(copy.notes.noneToClear, { type: name })}
+			onClick={() => void clear()}
+		>
 			{fill(copy.notes.clear, { type: name })}
 		</Button>
 	);
@@ -45,39 +49,35 @@ const ClearButton = ({ type }: { type: NoteInfo["type"] }) => {
 export const NotesPanel = <Row,>({
 	type,
 	rows,
+	query,
 	columns,
 	rowKey,
 	searchText,
 	initialSort,
 	isSubject,
 }: Props<Row>) => {
-	const list = useNotesList({ rows, columns, searchText, initialSort });
+	const list = useNotesList({
+		rows,
+		columns,
+		query,
+		searchText,
+		initialSort,
+	});
+	const empty = list.total === 0 ? copy.notes.empty[type] : copy.notes.noMatch;
 	return (
 		<Panel
 			title={copy.notes.panelTitles[type]}
-			meta={fill(copy.notes.count, { count: list.total })}
-			actions={rows.length > 0 ? <ClearButton type={type} /> : undefined}
-			flush
+			sub={fill(copy.notes.count, { count: list.matching })}
+			actions={<ClearButton type={type} count={list.total} />}
+			flush={list.matching > 0}
 		>
-			{list.searchable ? (
-				<FilterBar
-					search={
-						<SearchField
-							value={list.search}
-							onChange={list.setSearch}
-							label={copy.notes.search.label}
-							placeholder={copy.notes.search.placeholder}
-						/>
-					}
-				/>
-			) : null}
 			<Table
 				columns={[...columns]}
 				rows={list.shown}
 				rowKey={rowKey}
 				sort={list.sort}
 				isSubject={isSubject}
-				empty={copy.notes.empty[type]}
+				empty={empty}
 			/>
 			{list.pager}
 		</Panel>

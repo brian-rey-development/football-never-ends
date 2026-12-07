@@ -1,17 +1,15 @@
 import type { View } from "@fne/contract";
 import {
 	Button,
-	EntityHeader,
 	Portrait,
 	StatGrid,
 	Text,
 	recordText,
-	type EntityBrand,
 	type StatItem,
 } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { fullName, teamUrl } from "../../util/links.ts";
-import { useLocal } from "../../util/local.ts";
+import { useTeamBrand } from "../../util/teamMark.ts";
 import { CoachFace } from "./CoachFace.tsx";
 import {
 	BACKGROUND_LABEL,
@@ -84,59 +82,37 @@ const summaryOf = (props: Props): StatItem[] => [
 		: []),
 ];
 
-const useBrand = (team: Props["team"]): EntityBrand | undefined => {
-	const { teamInfoCache } = useLocal(["teamInfoCache"]);
-	const info = team ? teamInfoCache[team.tid] : undefined;
-	const colors = info?.colors;
-	return team && info && colors
-		? {
-				colors,
-				mark: {
-					abbrev: team.abbrev,
-					imgURL: info.imgURL,
-					imgURLSmall: info.imgURLSmall,
-					color: colors[0],
-				},
-				watermark: team.abbrev,
-			}
-		: undefined;
-};
-
-export const Header = (props: Props) => {
+// The coach's identity band: face, where he works, his schemes, the meeting action when he is yours and his record in the job
+export const useIdentity = (props: Props) => {
 	const { coach, age } = props;
-	const brand = useBrand(props.team);
-	return (
-		<EntityHeader
-			brand={brand}
-			media={
-				<Portrait>
-					<CoachFace
-						person={{ ...coach, born: { year: coach.born } }}
-						tid={props.team?.tid}
-					/>
-				</Portrait>
-			}
-			context={<Eyebrow {...props} />}
-			title={fullName(coach)}
-			facts={[
-				[
-					{ label: LABELS.age, value: age },
-					{
-						label: LABELS.background,
-						value: BACKGROUND_LABEL[coach.background],
-					},
-					{ label: LABELS.offense, value: offenseLabel(coach.scheme) },
-					{ label: LABELS.defense, value: defenseLabel(coach.scheme) },
-				],
-			]}
-			actions={
-				props.onMeet ? (
-					<Button variant="primary" onClick={props.onMeet}>
-						{copy.meetings.hold}
-					</Button>
-				) : null
-			}
-			summary={<StatGrid items={summaryOf(props)} />}
-		/>
-	);
+	return {
+		brand: useTeamBrand(props.team?.tid),
+		media: (
+			<Portrait>
+				<CoachFace
+					person={{ ...coach, born: { year: coach.born } }}
+					tid={props.team?.tid}
+				/>
+			</Portrait>
+		),
+		context: <Eyebrow {...props} />,
+		name: fullName(coach),
+		facts: [
+			[
+				{ label: LABELS.age, value: age },
+				{
+					label: LABELS.background,
+					value: BACKGROUND_LABEL[coach.background],
+				},
+				{ label: LABELS.offense, value: offenseLabel(coach.scheme) },
+				{ label: LABELS.defense, value: defenseLabel(coach.scheme) },
+			],
+		],
+		actions: props.onMeet ? (
+			<Button variant="primary" onClick={props.onMeet}>
+				{copy.meetings.hold}
+			</Button>
+		) : null,
+		summary: <StatGrid items={summaryOf(props)} />,
+	};
 };

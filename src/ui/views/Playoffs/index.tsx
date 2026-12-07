@@ -6,14 +6,13 @@ import {
 	Button,
 	Cluster,
 	EmptyState,
-	EntityHeader,
-	Page,
+	Metric,
+	OverviewLayout,
 	Panel,
 	SectionHeading,
 	Split,
-	StatGrid,
 	TeamLabel,
-	type StatItem,
+	type MetricRank,
 } from "@fne/ui";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import type { View } from "@fne/contract";
@@ -30,53 +29,83 @@ import {
 	type BracketContext,
 } from "./bracket.tsx";
 import { seedEditor, type TeamToEdit } from "./SeedEditor.tsx";
+import { PathPanel, SeedsPanel } from "./Seeds.tsx";
 import {
 	championOf,
 	currentRound,
 	fieldSize,
 	formatNote,
 	roundName,
+	seedRows,
 	userStatus,
 	type PlayoffsView,
+	type SeedRow,
 } from "./model.ts";
 
 const goTo = (season: number) =>
 	realtimeUpdate([], helpers.leagueUrl(["playoffs", season]));
 
-const stageItem = (view: PlayoffsView): StatItem => {
+const stageFigure = (view: PlayoffsView) => {
 	const champion = championOf(view);
 	if (champion) {
-		return { label: copy.playoffs.champion, value: champion.region };
+		return (
+			<Metric
+				key="stage"
+				label={copy.playoffs.champion}
+				value={champion.region}
+			/>
+		);
 	}
-	return view.finalMatchups
-		? {
-				label: copy.playoffs.currentRound,
-				value: roundName(view, currentRound(view)),
-			}
-		: {
-				label: copy.playoffs.bracket,
-				value: copy.playoffs.projected,
-				note: copy.playoffs.projectedNote,
-			};
+	return view.finalMatchups ? (
+		<Metric
+			key="stage"
+			label={copy.playoffs.currentRound}
+			value={roundName(view, currentRound(view))}
+		/>
+	) : (
+		<Metric
+			key="stage"
+			label={copy.playoffs.bracket}
+			value={copy.playoffs.projected}
+		/>
+	);
 };
 
-const summaryItems = (view: PlayoffsView, userTid: number): StatItem[] => {
-	const status = userStatus(view, userTid);
-	const { teams } = fieldSize(view);
-	return [
-		stageItem(view),
-		{
-			label: copy.terms.yourTeam.label,
-			value: status?.value ?? copy.playoffs.notInPlayoffs,
-			note: status?.note,
-		},
-		{
-			label: copy.playoffs.field,
-			value: fill(copy.playoffs.fieldSize, { teams }),
-			note: formatNote(view),
-		},
-	];
+const seedRank = (view: PlayoffsView, rows: SeedRow[], userTid: number) => {
+	const mine = rows.find((row) => row.tid === userTid);
+	if (!mine) {
+		return undefined;
+	}
+	const field = view.playoffsByConf
+		? rows.filter((row) => row.cid === mine.cid)
+		: rows;
+	const rank: MetricRank = {
+		rank: mine.seed,
+		count: field.length,
+		group: copy.playoffs.seeds.group,
+	};
+	return rank;
 };
+
+const figures = (view: PlayoffsView, rows: SeedRow[], userTid: number) => [
+	stageFigure(view),
+	<Metric
+		key="team"
+		label={copy.terms.yourTeam.label}
+		value={userStatus(view, userTid)?.value ?? copy.playoffs.notInPlayoffs}
+		rank={seedRank(view, rows, userTid)}
+	/>,
+	<Metric
+		key="field"
+		label={copy.playoffs.field}
+		value={fill(copy.playoffs.fieldSize, { teams: fieldSize(view).teams })}
+	/>,
+	<Metric
+		key="format"
+		label={copy.playoffs.formatLabel}
+		value={formatNote(view)}
+	/>,
+];
 
 const NoPlayoffs = ({ view }: { view: PlayoffsView }) => (
 	<Panel title={copy.playoffs.bracket}>
@@ -172,19 +201,41 @@ const useSeedEditing = (view: PlayoffsView) => {
 	};
 };
 
+const BracketPanel = ({
+	view,
+	ctx,
+}: {
+	view: PlayoffsView;
+	ctx: BracketContext;
+}) => (
+	<Panel
+		title={copy.playoffs.bracket}
+		sub={view.finalMatchups ? undefined : copy.playoffs.projectedNote}
+	>
+		<Bracket
+			label={fill(copy.playoffs.bracketLabel, { season: view.season })}
+			rounds={bracketRounds(ctx)}
+			sides={sideNames(view)}
+			champion={championLabel(view)}
+		/>
+	</Panel>
+);
+
 const Playoffs = (props: View<"playoffs">) => {
 	const view = props as PlayoffsView;
 	const { userTid } = useLocal(["userTid"]);
 	const seeds = useSeedEditing(view);
 	const ctx: BracketContext = { view, userTid, edit: seeds.edit };
 	const hasBracket = view.series.length > 0;
+	const rows = seedRows(view);
 	return (
-		<Page>
-			<EntityHeader
-				context={fill(copy.playoffs.context, { season: view.season })}
-				title={copy.terms.playoffs.label}
-				actions={
+		<OverviewLayout
+			header={{
+				title: copy.terms.playoffs.label,
+				context: fill(copy.playoffs.context, { season: view.season }),
+				actions: (
 					<Cluster>
+						<SeasonSelect value={view.season} onChange={(s) => void goTo(s)} />
 						{view.canEdit ? (
 							<EditActions
 								editing={seeds.editing}
@@ -193,29 +244,31 @@ const Playoffs = (props: View<"playoffs">) => {
 								onCancel={seeds.onCancel}
 							/>
 						) : null}
-						<SeasonSelect value={view.season} onChange={(s) => void goTo(s)} />
 					</Cluster>
-				}
-				summary={
-					hasBracket ? (
-						<StatGrid items={summaryItems(view, userTid)} size="sm" />
-					) : null
-				}
-			/>
-			{hasBracket ? (
-				<Panel title={copy.playoffs.bracket}>
-					<Bracket
-						label={fill(copy.playoffs.bracketLabel, { season: view.season })}
-						rounds={bracketRounds(ctx)}
-						sides={sideNames(view)}
-						champion={championLabel(view)}
+				),
+			}}
+			figures={
+				hasBracket ? (
+					figures(view, rows, userTid)
+				) : (
+					<Metric
+						label={copy.terms.playoffs.label}
+						value={copy.playoffs.none}
 					/>
-				</Panel>
-			) : (
-				<NoPlayoffs view={view} />
-			)}
+				)
+			}
+			main={
+				hasBracket ? (
+					<SeedsPanel view={view} rows={rows} userTid={userTid} />
+				) : (
+					<NoPlayoffs view={view} />
+				)
+			}
+			side={hasBracket ? <PathPanel view={view} userTid={userTid} /> : null}
+		>
+			{hasBracket ? <BracketPanel view={view} ctx={ctx} /> : null}
 			{view.playIns && hasBracket ? <PlayInPanel ctx={ctx} /> : null}
-		</Page>
+		</OverviewLayout>
 	);
 };
 

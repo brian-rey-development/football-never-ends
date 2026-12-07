@@ -1,8 +1,5 @@
-import { Fragment } from "react";
 import {
-	Divider,
 	EmptyState,
-	GridColumn,
 	Panel,
 	Stack,
 	Table,
@@ -13,7 +10,7 @@ import {
 	type Column,
 } from "@fne/ui";
 import { Rich } from "../../components/Rich.tsx";
-import { copy } from "../../copy.ts";
+import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import type {
 	CollegeStory,
@@ -22,7 +19,6 @@ import type {
 import { markOf } from "../CollegeProgram/parts.tsx";
 import {
 	collegeDek,
-	collegeFront,
 	collegeHeadline,
 	collegeHref,
 	collegeKicker,
@@ -39,7 +35,7 @@ type StoryProps = { story: CollegeStory };
 
 const Headline = ({ story }: StoryProps) => (
 	<strong>
-		<a href={collegeHref(story)}>{collegeHeadline(story)}</a>
+		<TextLink href={collegeHref(story)}>{collegeHeadline(story)}</TextLink>
 	</strong>
 );
 
@@ -50,48 +46,6 @@ const Dek = ({ story }: StoryProps) => {
 			<Rich template={text} values={{}} />
 		</Text>
 	) : null;
-};
-
-const StoryBlock = ({ story }: StoryProps) => (
-	<Stack gap="xs">
-		<Text tone="sub">{collegeKicker(story)}</Text>
-		<Headline story={story} />
-		<Dek story={story} />
-	</Stack>
-);
-
-const StoryList = ({ stories }: { stories: CollegeStory[] }) => (
-	<Stack gap="md">
-		{stories.map((story, i) => (
-			<Fragment key={story.key}>
-				{i > 0 ? <Divider /> : null}
-				<StoryBlock story={story} />
-			</Fragment>
-		))}
-	</Stack>
-);
-
-const Front = ({ stories }: { stories: CollegeStory[] }) => {
-	const { lead, second, headlines } = collegeFront(stories);
-	if (!lead) {
-		return null;
-	}
-	return (
-		<>
-			<GridColumn span={headlines.length > 0 ? 8 : 12}>
-				<Panel title={W.front.title}>
-					<StoryList stories={second ? [lead, second] : [lead]} />
-				</Panel>
-			</GridColumn>
-			{headlines.length > 0 ? (
-				<GridColumn span={4}>
-					<Panel title={W.front.headlines}>
-						<StoryList stories={headlines} />
-					</Panel>
-				</GridColumn>
-			) : null}
-		</>
-	);
 };
 
 const COLUMNS: Column<CollegeStory>[] = [
@@ -127,10 +81,20 @@ const COLUMNS: Column<CollegeStory>[] = [
 	},
 ];
 
-const Desk = ({ stories }: { stories: CollegeStory[] }) => {
-	const { shown, pager } = usePages(stories, PAGE_SIZE);
-	return stories.length === 0 ? null : (
-		<Panel span={12} flush title={W.desk.title}>
+const Desk = ({
+	stories,
+	query,
+}: {
+	stories: CollegeStory[];
+	query: string;
+}) => {
+	const { shown, pager } = usePages(stories, PAGE_SIZE, query, "college");
+	return (
+		<Panel
+			title={W.desk.title}
+			sub={fill(W.desk.count, { count: stories.length })}
+			flush
+		>
 			<Table columns={COLUMNS} rows={shown} rowKey={(story) => story.key} />
 			{pager}
 		</Panel>
@@ -138,7 +102,7 @@ const Desk = ({ stories }: { stories: CollegeStory[] }) => {
 };
 
 const Empty = ({ text, season }: { text: string; season?: number }) => (
-	<Panel span={12}>
+	<Panel title={W.desk.title}>
 		<EmptyState>{text}</EmptyState>
 		{season === undefined ? null : (
 			<TextLink
@@ -158,22 +122,6 @@ const Empty = ({ text, season }: { text: string; season?: number }) => (
 
 type DeskProps = { wire: CollegeWire | undefined; query: string };
 
-const Stories = ({
-	stories,
-	query,
-}: {
-	stories: CollegeStory[];
-	query: string;
-}) =>
-	query === "" ? (
-		<>
-			<Front stories={stories} />
-			<Desk stories={collegeFront(stories).rest} />
-		</>
-	) : (
-		<Desk key={query} stories={stories} />
-	);
-
 // College football as its own desk of the wire, kept apart from the pro league's stories
 export const CollegeDesk = ({ wire, query }: DeskProps) => {
 	if (!wire?.enabled) {
@@ -181,7 +129,7 @@ export const CollegeDesk = ({ wire, query }: DeskProps) => {
 	}
 	const stories = wire.stories.filter((story) => matchesQuery(story, query));
 	if (stories.length > 0) {
-		return <Stories stories={stories} query={query} />;
+		return <Desk stories={stories} query={query} />;
 	}
 	return query === "" ? (
 		<Empty text={C.empty} season={wire.season} />

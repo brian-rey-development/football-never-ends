@@ -47,7 +47,7 @@ export const RecordChart = ({ coach, seasons: all }: Props) => {
 		return null;
 	}
 	return (
-		<Panel title={CHART.title} span={12}>
+		<Panel title={CHART.title}>
 			<Lines
 				x={seasons.map((row) => ({
 					key: row.season,

@@ -4,7 +4,7 @@ import {
 	lastSeasonText,
 	movingTeams,
 	potentialOf,
-	summaryItems,
+	factsOf,
 	type PreviewPlayer,
 	type PreviewTeam,
 	type PreviewView,
@@ -60,9 +60,9 @@ describe("season preview model", () => {
 	});
 
 	test("a first season has no climb item and no last season", () => {
-		const items = summaryItems(view({ teamsTop: [team(1, 0)] }));
+		const facts = factsOf(view({ teamsTop: [team(1, 0)] }));
 		assert.notInclude(
-			items.map((item) => item.label),
+			facts.map((fact) => fact.label),
 			"Biggest climb",
 		);
 		assert.strictEqual(lastSeasonText(team(1, 0)), "First season");

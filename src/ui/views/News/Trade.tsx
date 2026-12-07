@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import { Pairs, Text } from "@fne/ui";
+import { Pairs, Text, TextLink } from "@fne/ui";
 import { Rich } from "../../components/Rich.tsx";
 import { copy, fill } from "../../copy.ts";
 import { playerUrl } from "../../util/links.ts";
@@ -22,7 +22,7 @@ const PlayerName = ({ asset }: { asset: Extract<Asset, { pid: number }> }) => (
 		template={asset.pos ? T.player : "**{{name}}**"}
 		values={{
 			pos: asset.pos,
-			name: <a href={playerUrl(asset.pid)}>{asset.name}</a>,
+			name: <TextLink href={playerUrl(asset.pid)}>{asset.name}</TextLink>,
 		}}
 	/>
 );
@@ -139,7 +139,7 @@ const shortPick = (pick: Pick, sender: number, teams: WireTeam[]) =>
 const sheetAsset = (asset: Asset, sender: number, teams: WireTeam[]) =>
 	"pid" in asset ? (
 		<>
-			<a href={playerUrl(asset.pid)}>{asset.name}</a>
+			<TextLink href={playerUrl(asset.pid)}>{asset.name}</TextLink>
 			{asset.pos ? <Text tone="sub">{` ${asset.pos}`}</Text> : null}
 		</>
 	) : (

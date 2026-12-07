@@ -88,6 +88,7 @@ export const OverviewExample = () => (
 				label={TEXT.capSpace}
 				value={fill(TEXT.money, { m: (CAP.limit - CAP.used).toFixed(1) })}
 				rank={{ rank: 18, count: 32, group: TEAMS }}
+				note={fill(TEXT.payrollNote, { m: CAP.used.toFixed(1) })}
 			/>,
 			<Metric
 				key="win"

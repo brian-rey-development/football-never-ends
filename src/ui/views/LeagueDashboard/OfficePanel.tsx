@@ -14,7 +14,6 @@ import { PersonLabel } from "../../components/PersonLabel.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { copy } from "../../copy.ts";
 import { matterText } from "../Office/matterText.ts";
-import { OwnerGoals, type Goals } from "./OwnerGoals.tsx";
 
 type Desk = NonNullable<View<"leagueDashboard">["officeDesk"]>;
 
@@ -49,6 +48,7 @@ const COLUMNS: Column<Matter>[] = [
 		label: copy.office.matters.columns.matter,
 		align: "left",
 		fill: true,
+		wrap: true,
 		cell: (matter) => (
 			<PersonLabel face={<AttentionIcon matter={matter} />}>
 				<strong>{matterText(matter).title}</strong>
@@ -88,17 +88,10 @@ const OfficeLink = () => (
 );
 
 // What league state asks of the GM, under the same name the office page gives it, each item naming the screen that settles it
-export const OfficePanel = ({
-	desk,
-	goals,
-}: {
-	desk: Desk;
-	goals: Goals | undefined;
-}) => (
-	<Panel title={copy.office.matters.title} actions={<OfficeLink />}>
+export const OfficePanel = ({ desk }: { desk: Desk }) => (
+	<Panel title={copy.office.matters.title} actions={<OfficeLink />} flush>
 		<AttentionList
 			matters={desk.matters.toSorted(byUrgency).slice(0, MAX_ITEMS)}
 		/>
-		{goals ? <OwnerGoals goals={goals} /> : null}
 	</Panel>
 );

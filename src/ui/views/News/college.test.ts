@@ -2,7 +2,6 @@ import { assert, test } from "vitest";
 import type { CollegeStory } from "../../../common/collegeWireTypes.ts";
 import {
 	collegeDek,
-	collegeFront,
 	collegeHeadline,
 	collegeKicker,
 	matchesQuery,
@@ -66,11 +65,7 @@ test("postseason kickers name the stage once, season kickers add the week", () =
 	assert.strictEqual(collegeKicker(upset), "Upset · Week 6");
 });
 
-test("the heaviest of the newest stories leads, and search reads the headline", () => {
-	const light = { ...conference, key: "l", weight: 10 };
-	const { lead, rest } = collegeFront([light, playoff]);
-	assert.strictEqual(lead, playoff);
-	assert.deepEqual(rest, []);
+test("search reads the headline", () => {
 	assert.isTrue(matchesQuery(playoff, "ohio quarterfinal"));
 	assert.isFalse(matchesQuery(playoff, "georgia"));
 });

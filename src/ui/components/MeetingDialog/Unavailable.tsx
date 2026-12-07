@@ -20,7 +20,7 @@ import {
 const WHY: Record<string, string> = copy.meetings.unavailableWhy;
 
 // One reason shared by every topic is the reason the meeting is closed; mixed reasons only say that nothing is open
-const whyOf = (options: MeetingOptions, firstName: string) => {
+export const whyOf = (options: MeetingOptions, firstName: string) => {
 	const reasons = new Set(options.topics.map((t) => t.reason));
 	const [only] = reasons.size === 1 ? [...reasons] : [];
 	const key = only !== undefined && only in WHY ? only : "other";

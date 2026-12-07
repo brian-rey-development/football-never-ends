@@ -1,7 +1,6 @@
 import { signed } from "@fne/kernel";
 import { teamUrl } from "../../util/links.ts";
 import type { ReactNode } from "react";
-import { TIEBREAKERS } from "../../../common/constants.ts";
 import {
 	DivergingBar,
 	FormStrip,
@@ -13,7 +12,6 @@ import {
 import { helpers } from "../../util/helpers.ts";
 import {
 	clinchText,
-	type RaceRow,
 	type StandingsTeam,
 	type StandingsType,
 	type StandingsView,
@@ -55,7 +53,13 @@ const diff = (t: StandingsTeam) => t.stats.pts - t.stats.oppPts;
 
 type Context = Pick<
 	StandingsView,
-	"season" | "ties" | "otl" | "usePts" | "pointsFormula" | "showTiebreakers"
+	| "season"
+	| "ties"
+	| "otl"
+	| "usePts"
+	| "pointsFormula"
+	| "showTiebreakers"
+	| "tiebreakers"
 > & {
 	type: StandingsType;
 	markOf: MarkOf;
@@ -177,6 +181,12 @@ const LastTenCell = ({ t }: { t: StandingsTeam }) => {
 	);
 };
 
+// The rule is named in the list under the tables, so the cell only carries its number
+const ruleNumber = (
+	rules: StandingsView["tiebreakers"],
+	rule: StandingsTeam["tiebreaker"],
+) => (rule ? String(rules.indexOf(rule) + 1) : "");
+
 const formColumns = (ctx: Context) => [
 	col("streak", copy.standings.columns.streak, (t) => t.seasonAttrs.streak),
 	{
@@ -199,10 +209,9 @@ const formColumns = (ctx: Context) => [
 					...col(
 						"tiebreaker",
 						copy.standings.columns.tiebreaker,
-						(t) => (t.tiebreaker ? TIEBREAKERS[t.tiebreaker] : ""),
+						(t) => ruleNumber(ctx.tiebreakers, t.tiebreaker),
 						copy.standings.columns.tiebreakerTip,
 					),
-					align: "left" as const,
 				},
 			]
 		: []),
@@ -215,56 +224,4 @@ export const standingsColumns = (ctx: Context): Column<StandingsTeam>[] => [
 	...splitColumns(),
 	...scoringColumns(ctx),
 	...formColumns(ctx),
-];
-
-// The race only needs what decides a seed: the record, the distance to the line and whether it is settled
-export const raceColumns = ({
-	season,
-	markOf,
-	ties,
-	title,
-	clinched,
-}: Pick<Context, "season" | "markOf" | "ties" | "clinched"> & {
-	title: string;
-}): Column<RaceRow>[] => [
-	{
-		key: "seed",
-		label: copy.standings.columns.seed,
-		align: "left",
-		cell: (row) => row.seed,
-	},
-	{
-		key: "team",
-		label: title,
-		align: "left",
-		cell: (row) => (
-			<TeamCell t={row.team} season={season} mark={markOf(row.team)} />
-		),
-	},
-	{
-		key: "record",
-		label: copy.terms.record.label,
-		cell: ({ team: t }) =>
-			recordText(
-				t.seasonAttrs.won,
-				t.seasonAttrs.lost,
-				ties ? t.seasonAttrs.tied : 0,
-			),
-	},
-	{
-		key: "back",
-		label: copy.standings.columns.gb,
-		tip: copy.standings.columns.raceGbTip,
-		cell: (row) => (row.back === undefined ? "" : String(row.back)),
-	},
-	...(clinched
-		? [
-				{
-					key: "status",
-					label: copy.terms.status.label,
-					align: "left" as const,
-					cell: (row: RaceRow) => clinchText(row.team) ?? "",
-				},
-			]
-		: []),
 ];

@@ -11,6 +11,7 @@ import {
 import {
 	abilityOf,
 	lastSeasonText,
+	pickOrder,
 	pickText,
 	playerName,
 	potentialOf,
@@ -34,6 +35,7 @@ const changeColumn = <Row extends PreviewTeam>(ctx: Ctx): Column<Row> => ({
 	key: "dovr",
 	label: copy.seasonPreview.columns.change,
 	tip: copy.seasonPreview.columns.changeTip,
+	sortValue: (t) => roundedChange(t.dovr),
 	cell: (t) => {
 		const change = roundedChange(t.dovr);
 		return (
@@ -57,6 +59,7 @@ const ratingColumns = <Row extends PreviewTeam>(ctx: Ctx): Column<Row>[] => {
 		key: "ovr",
 		label: copy.powerRankings.columns.rating,
 		tip: copy.seasonPreview.columns.ratingTip,
+		sortValue: (t) => rangeFromTuple(t.ovr, t.ovrRange)?.est,
 		cell: (t) => <AbilityCell range={rangeFromTuple(t.ovr, t.ovrRange)} />,
 	};
 	return ctx.hasHistory ? [rating, changeColumn<Row>(ctx)] : [rating];
@@ -69,6 +72,8 @@ export const teamColumns = <Row extends PreviewTeam>(
 		key: "team",
 		label: copy.terms.team.label,
 		align: "left",
+		ascendingFirst: true,
+		sortValue: teamName,
 		cell: (t) => (
 			<TeamCell tid={t.tid} name={{ text: teamName(t) }} season={ctx.season} />
 		),
@@ -113,6 +118,7 @@ const abilityColumns = <Row extends PreviewPlayer>(ctx: Ctx): Column<Row>[] =>
 				{
 					key: "ability",
 					label: copy.terms.currentRole.label,
+					sortValue: (p) => abilityOf(p)?.est,
 					cell: (p) => (
 						<RoleCell
 							range={abilityOf(p)}
@@ -123,6 +129,7 @@ const abilityColumns = <Row extends PreviewPlayer>(ctx: Ctx): Column<Row>[] =>
 				{
 					key: "potential",
 					label: copy.terms.potentialRole.label,
+					sortValue: (p) => potentialOf(p)?.est,
 					cell: (p) => (
 						<RoleCell
 							range={potentialOf(p)}
@@ -141,9 +148,17 @@ export const playerColumns = <Row extends PreviewPlayer>(
 		key: "player",
 		label: copy.terms.player.label,
 		align: "left",
+		ascendingFirst: true,
+		sortValue: playerName,
 		cell: (p) => <StarCell p={p} />,
 	},
-	{ key: "age", label: copy.terms.age.label, cell: (p) => p.age },
+	{
+		key: "age",
+		label: copy.terms.age.label,
+		ascendingFirst: true,
+		sortValue: (p) => p.age,
+		cell: (p) => p.age,
+	},
 	...abilityColumns<Row>(ctx),
 ];
 
@@ -151,6 +166,8 @@ export const pickColumn: Column<PreviewPlayer> = {
 	key: "pick",
 	label: copy.terms.drafted.label,
 	align: "left",
+	ascendingFirst: true,
+	sortValue: pickOrder,
 	cell: pickText,
 };
 

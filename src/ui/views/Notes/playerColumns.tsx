@@ -1,5 +1,5 @@
 import type { View } from "@fne/contract";
-import { Icon, Tag, Text, type Column } from "@fne/ui";
+import { Icon, Tag, Text, TextLink, type Column } from "@fne/ui";
 import { PHASE, PLAYER } from "../../../common/constants.ts";
 import { formatKnownRating } from "../../../common/ratingRange.ts";
 import type { Phase } from "../../../common/types/phase.ts";
@@ -63,9 +63,9 @@ const identityColumn: Column<PlayerNote> = {
 			/>
 		) : (
 			<>
-				<a href={helpers.leagueUrl(["college_player", row.p.pid])}>
+				<TextLink href={helpers.leagueUrl(["college_player", row.p.pid])}>
 					{nameOf(row)}
-				</a>
+				</TextLink>
 				<PlayerMarks row={row} />
 				<Text tone="sub">{posOf(row)}</Text>
 			</>
@@ -97,9 +97,11 @@ const teamColumn: Column<PlayerNote> = {
 			<TeamAbbrevLink tid={row.p.tid} abbrev={row.p.abbrev} />
 		) : (
 			<>
-				<a href={helpers.leagueUrl(["college_program", row.p.program.abbrev])}>
+				<TextLink
+					href={helpers.leagueUrl(["college_program", row.p.program.abbrev])}
+				>
 					{row.p.program.abbrev}
-				</a>
+				</TextLink>
 				<Text tone="sub">
 					{fill(copy.watchList.collegeClass, { classLabel: row.p.classLabel })}
 				</Text>

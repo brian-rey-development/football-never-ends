@@ -1,14 +1,6 @@
 import { useState } from "react";
 import type { View } from "@fne/contract";
-import {
-	Button,
-	Cluster,
-	Grid,
-	GridColumn,
-	Page,
-	PageHeader,
-	Panel,
-} from "@fne/ui";
+import { Button, Cluster, Grid, GridColumn, Panel } from "@fne/ui";
 import type { AllStarPlayer } from "../../../common/types/allStar.ts";
 import SelectMultiple from "../../components/SelectMultiple/index.tsx";
 import { copy } from "../../copy.ts";
@@ -218,39 +210,36 @@ const EditAllStars = ({
 		(p) => p.injury.gamesRemaining <= 0,
 	);
 	return (
-		<Page>
-			<PageHeader title={copy.allStarTeams.edit} />
-			<form
-				onSubmit={async (event) => {
-					event.preventDefault();
-					await save(sections);
-					onDone();
-				}}
-			>
-				<Grid>
-					{sections.map((section, i) => (
-						<Section
-							key={i}
-							{...section}
-							selectedPIDs={selectedPIDs}
-							allPossibleHealthy={allPossibleHealthy}
-							allPossibleInjured={allPossibleInjured}
-							sectionIndex={i}
-							onChange={onChange}
-							onAdd={onAdd}
-						/>
-					))}
-					<GridColumn span={12}>
-						<Cluster>
-							<Button type="submit" variant="primary">
-								{copy.allStarTeams.update}
-							</Button>
-							<Button onClick={onDone}>{copy.buttons.cancel}</Button>
-						</Cluster>
-					</GridColumn>
-				</Grid>
-			</form>
-		</Page>
+		<form
+			onSubmit={async (event) => {
+				event.preventDefault();
+				await save(sections);
+				onDone();
+			}}
+		>
+			<Grid>
+				{sections.map((section, i) => (
+					<Section
+						key={i}
+						{...section}
+						selectedPIDs={selectedPIDs}
+						allPossibleHealthy={allPossibleHealthy}
+						allPossibleInjured={allPossibleInjured}
+						sectionIndex={i}
+						onChange={onChange}
+						onAdd={onAdd}
+					/>
+				))}
+				<GridColumn span={12}>
+					<Cluster>
+						<Button type="submit" variant="primary">
+							{copy.allStarTeams.update}
+						</Button>
+						<Button onClick={onDone}>{copy.buttons.cancel}</Button>
+					</Cluster>
+				</GridColumn>
+			</Grid>
+		</form>
 	);
 };
 

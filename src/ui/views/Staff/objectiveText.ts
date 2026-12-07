@@ -132,3 +132,74 @@ export const statusOf = ({ met }: OwnerObjective) => {
 	}
 	return met ? copy.staff.objectives.met : copy.staff.objectives.missed;
 };
+
+export type Standing = "met" | "missed" | "onTrack" | "offTrack" | "open";
+
+const gamesOf = (data: Objectives) => data.won + data.lost + data.tied;
+
+// Where a count objective finishes at the team's current rate over the full schedule
+export const paceOf = (o: OwnerObjective, data: Objectives) => {
+	const games = gamesOf(data);
+	if (o.met !== undefined || games === 0 || games >= data.numGames) {
+		return undefined;
+	}
+	if (o.kind !== "wins" && o.kind !== "youngStarts") {
+		return undefined;
+	}
+	return Math.round(((valueOf(o, data) ?? 0) / games) * data.numGames);
+};
+
+const liveStanding = (o: OwnerObjective, data: Objectives): Standing => {
+	switch (o.kind) {
+		case "payroll":
+			return data.payroll <= o.target ? "onTrack" : "offTrack";
+		case "keepPlayer":
+			return data.onTeam.includes(o.pid) ? "onTrack" : "offTrack";
+		case "wins":
+		case "youngStarts": {
+			const pace = paceOf(o, data);
+			if (pace === undefined) {
+				return "open";
+			}
+			return pace >= o.target ? "onTrack" : "offTrack";
+		}
+		default:
+			return "open";
+	}
+};
+
+// Judged objectives are met or missed; open ones are on or off track where the season so far can say
+export const standingOf = (o: OwnerObjective, data: Objectives): Standing => {
+	if (o.met !== undefined) {
+		return o.met ? "met" : "missed";
+	}
+	return liveStanding(o, data);
+};
+
+// The ask without its label, since the row names the objective
+export const askOf = (o: OwnerObjective, data: Objectives): string => {
+	switch (o.kind) {
+		case "payroll":
+			return fill(copy.staff.objectives.atMost, {
+				amount: payrollText(o.target),
+			});
+		case "profit":
+			return fill(copy.staff.objectives.atLeast, {
+				amount: profitText(o.target),
+			});
+		case "keepPlayer":
+			return o.name;
+		case "playoffRounds":
+			return playoffAsk(o, data);
+		default:
+			return String(o.target);
+	}
+};
+
+// How many objectives are met, or on track while the season is open
+export const tallyOf = (data: Objectives) => {
+	const standings = data.list.map((o) => standingOf(o, data));
+	const judged = data.list.every((o) => o.met !== undefined);
+	const good = standings.filter((s) => s === "met" || s === "onTrack").length;
+	return { judged, good, count: data.list.length };
+};

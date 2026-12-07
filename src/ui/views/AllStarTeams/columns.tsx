@@ -1,5 +1,5 @@
 import type { View } from "@fne/contract";
-import { Icon, StateMark, Tag, type Column } from "@fne/ui";
+import { Icon, StateMark, Tag, TextLink, type Column } from "@fne/ui";
 import { formatRatingRange } from "../../../common/ratingRange.ts";
 import { copy, fill } from "../../copy.ts";
 import { PlayerCell } from "../../components/Cells.tsx";
@@ -7,19 +7,31 @@ import { helpers } from "../../util/helpers.ts";
 
 export type AllStarPlayer = View<"allStarTeams">["teams"][number][number];
 
-export type AllStarRow = { p: AllStarPlayer; rank: number };
+export type AllStarGroup = { key: string; label: string; numbered: boolean };
+
+export type AllStarRow = {
+	p: AllStarPlayer;
+	rank: number | undefined;
+	group: AllStarGroup;
+};
 
 type ColumnOptions = {
 	season: number;
-	numbered: boolean;
 	showRatings: boolean;
 };
 
 // Players can be missing from a roster when one was deleted after the draft
-export const allStarRows = (players: readonly (AllStarPlayer | undefined)[]) =>
+export const allStarRows = (
+	group: AllStarGroup,
+	players: readonly (AllStarPlayer | undefined)[],
+) =>
 	players
 		.filter((p) => p !== undefined)
-		.map((p, i): AllStarRow => ({ p, rank: i + 1 }));
+		.map((p, i): AllStarRow => ({
+			p,
+			rank: group.numbered ? i + 1 : undefined,
+			group,
+		}));
 
 const PlayerMarks = ({ p }: { p: AllStarPlayer }) => (
 	<>
@@ -69,19 +81,20 @@ const teamColumn = (season: number): Column<AllStarRow> => ({
 	align: "left",
 	ascendingFirst: true,
 	cell: ({ p }) => (
-		<a href={helpers.leagueUrl(["roster", `${p.abbrev}_${p.tid}`, season])}>
+		<TextLink
+			href={helpers.leagueUrl(["roster", `${p.abbrev}_${p.tid}`, season])}
+		>
 			{p.abbrev}
-		</a>
+		</TextLink>
 	),
 	sortValue: ({ p }) => p.abbrev,
 });
 
 export const allStarColumns = ({
 	season,
-	numbered,
 	showRatings,
 }: ColumnOptions): Column<AllStarRow>[] => [
-	...(numbered ? [rankColumn] : []),
+	rankColumn,
 	playerColumn,
 	teamColumn(season),
 	{

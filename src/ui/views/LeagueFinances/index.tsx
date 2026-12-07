@@ -3,12 +3,12 @@ import { levelToAmount } from "../../../common/budgetLevels.ts";
 import { navigateLeague } from "../../util/links.ts";
 import {
 	Button,
-	Table,
-	EntityHeader,
-	Page,
+	ExplorerLayout,
+	FilterBar,
 	Panel,
-	StatGrid,
+	Table,
 	Text,
+	useColumnChoice,
 	useColumnSort,
 	type Column,
 	type SortValue,
@@ -23,8 +23,9 @@ import { capDomain, capMarkers } from "../TeamFinances/capLines.ts";
 import {
 	EXPENSES,
 	capSpace,
+	factsOf,
+	mean,
 	money,
-	summaryItems,
 	teamName,
 	type CapRules,
 	type FinanceTeam,
@@ -157,18 +158,14 @@ const expenseColumns = (ctx: Ctx): Column<FinanceTeam>[] =>
 			)
 		: [];
 
-const tradeColumn = (ctx: Ctx): Column<FinanceTeam> => ({
-	key: "trade",
-	label: "",
-	cell: (t) =>
-		t.tid === ctx.userTid ? null : (
-			<Button
-				onClick={() => void toWorker("actions", "tradeFor", { tid: t.tid })}
-			>
-				{copy.leagueFinances.columns.trade}
-			</Button>
-		),
-});
+const TradeButton = ({ t }: { t: FinanceTeam }) => (
+	<Button
+		variant="quiet"
+		onClick={() => void toWorker("actions", "tradeFor", { tid: t.tid })}
+	>
+		{copy.leagueFinances.columns.trade}
+	</Button>
+);
 
 const PAYROLL_BAR_LABEL = copy.leagueFinances.columns.payrollBar;
 
@@ -208,6 +205,15 @@ const payrollBarColumn = (ctx: Ctx): Column<FinanceTeam>[] =>
 			]
 		: [];
 
+// The budget detail stays a click away, so the trade button and the cap columns fit beside the team name
+const DETAIL_COLUMNS = [
+	"revenue",
+	"att",
+	"pop",
+	"ticketPrice",
+	...EXPENSES.map(({ key }) => key),
+];
+
 const columns = (ctx: Ctx): Column<FinanceTeam>[] => [
 	{
 		...col(
@@ -237,8 +243,51 @@ const columns = (ctx: Ctx): Column<FinanceTeam>[] => [
 	...moneyColumns(ctx),
 	...marketColumns(ctx),
 	...expenseColumns(ctx),
-	tradeColumn(ctx),
 ];
+
+type Average = {
+	pick: (t: FinanceTeam) => number;
+	format: (n: number) => string;
+};
+
+const averagesOf = (ctx: Ctx): Record<string, Average> => ({
+	payroll: { pick: (t) => t.seasonAttrs.payrollOrSalaryPaid, format: money },
+	capSpace: { pick: (t) => capSpace(t, ctx.rules), format: money },
+	rosterSpots: { pick: (t) => t.rosterSpots, format: (n) => n.toFixed(1) },
+	revenue: { pick: (t) => t.seasonAttrs.revenue, format: money },
+	profit: { pick: (t) => t.seasonAttrs.profit, format: money },
+	cash: { pick: (t) => t.seasonAttrs.cash, format: money },
+	pop: { pick: (t) => t.seasonAttrs.pop, format: (n) => `${n.toFixed(1)}M` },
+	att: {
+		pick: (t) => t.seasonAttrs.att,
+		format: (n) => helpers.numberWithCommas(Math.round(n)),
+	},
+	ticketPrice: {
+		pick: (t) => t.budget.ticketPrice,
+		format: (n) => helpers.formatCurrency(n, ""),
+	},
+	...Object.fromEntries(
+		EXPENSES.map(({ key }) => [
+			key,
+			{
+				pick: (t: FinanceTeam) => t.seasonAttrs.expenseLevels[key],
+				format: (n: number) => expenseAmount(n, ctx),
+			},
+		]),
+	),
+});
+
+// The league's mean under each column, so a team's figure reads against a middle
+const withAverages = (cols: Column<FinanceTeam>[], ctx: Ctx) => {
+	const averages = averagesOf(ctx);
+	return cols.map((c) => {
+		const avg = averages[c.key];
+		if (c.key === "team") {
+			return { ...c, note: copy.leagueFinances.leagueAverage };
+		}
+		return avg ? { ...c, note: avg.format(mean(ctx.view.teams, avg.pick)) } : c;
+	});
+};
 
 const useCtx = (view: FinancesView): Ctx => {
 	const local = useLocal([
@@ -268,35 +317,41 @@ const useCtx = (view: FinancesView): Ctx => {
 // Every team's money side by side, payroll and cap room first because those decide who can still sign or trade
 const LeagueFinances = (view: FinancesView) => {
 	const ctx = useCtx(view);
-	const cols = columns(ctx);
-	const { sort, rows } = useColumnSort(view.teams, cols, {
+	const choice = useColumnChoice(withAverages(columns(ctx), ctx), {
+		name: "league-finances",
+		hidden: DETAIL_COLUMNS,
+	});
+	const { sort, rows } = useColumnSort(view.teams, choice.columns, {
 		key: ctx.budget ? "profit" : "payroll",
 		dir: "desc",
 	});
 	return (
-		<Page>
-			<EntityHeader
-				context={fill(copy.leagueFinances.context, { season: view.season })}
-				title={copy.leagueFinances.pageTitle}
-				actions={<SeasonSelect value={view.season} onChange={(s) => goTo(s)} />}
-				summary={
-					<StatGrid
-						items={summaryItems(view.teams, ctx.userTid, ctx.rules)}
-						size="sm"
-					/>
-				}
-			/>
+		<ExplorerLayout
+			header={{
+				title: copy.leagueFinances.pageTitle,
+				context: fill(copy.leagueFinances.context, { season: view.season }),
+				facts: factsOf(view.teams, ctx.userTid, ctx.rules),
+			}}
+			filters={
+				<FilterBar>
+					<SeasonSelect value={view.season} onChange={goTo} />
+					{choice.control}
+				</FilterBar>
+			}
+		>
 			<Panel title={copy.terms.teams.label} flush>
 				<Table
-					columns={cols}
+					columns={choice.columns}
 					rows={rows}
 					rowKey={(t) => t.tid}
 					isSubject={(t) => t.tid === ctx.userTid}
 					sort={sort}
-					dense
+					rowActions={(t) =>
+						t.tid === ctx.userTid ? null : <TradeButton t={t} />
+					}
 				/>
 			</Panel>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

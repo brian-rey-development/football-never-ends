@@ -111,7 +111,6 @@ export const CareerTable = (props: Props) => {
 	return (
 		<Panel
 			title={copy.coach.career.title}
-			span={12}
 			sub={props.recordGap ? gapText(props.recordGap) : undefined}
 			flush={rows.length > 0}
 		>

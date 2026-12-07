@@ -1,13 +1,5 @@
 import type { View } from "@fne/contract";
-import {
-	EmptyState,
-	Grid,
-	GridColumn,
-	Panel,
-	StatGrid,
-	Timeline,
-	Text,
-} from "@fne/ui";
+import { EmptyState, Panel, StatGrid, Timeline, Text } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { GodModePanel } from "./GodMode.tsx";
 import {
@@ -36,7 +28,7 @@ const quoteItem = (quote: Quote) => ({
 });
 
 const QuotesPanel = ({ quotes }: { quotes: Quote[] }) => (
-	<Panel title={copy.gm.overview.quotesTitle} span={7}>
+	<Panel title={copy.gm.overview.quotesTitle}>
 		{quotes.length > 0 ? (
 			<Timeline
 				label={copy.gm.overview.quotesLabel}
@@ -76,14 +68,15 @@ const JobPanel = ({ gm, overview }: Pick<Props, "gm" | "overview">) => (
 	</Panel>
 );
 
-export const Overview = (props: Props) => (
-	<Grid>
-		<QuotesPanel quotes={props.overview.quotes} />
-		<GridColumn span={5}>
+// His public statements are the wide read on how he runs the team, with his time in the job beside them
+export const overviewOf = (props: Props) => ({
+	side: (
+		<>
 			<JobPanel gm={props.gm} overview={props.overview} />
 			{props.godMode && props.hidden ? (
 				<GodModePanel hidden={props.hidden} />
 			) : null}
-		</GridColumn>
-	</Grid>
-);
+		</>
+	),
+	main: <QuotesPanel quotes={props.overview.quotes} />,
+});

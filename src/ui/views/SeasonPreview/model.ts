@@ -1,7 +1,7 @@
 import { scoutedRating } from "../../../common/scoutedRatings.ts";
 import { GRADE_STEP } from "@fne/football";
 import type { View } from "@fne/contract";
-import type { StatItem } from "@fne/ui";
+import type { DetailPair } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 import { copy, fill } from "../../copy.ts";
 
@@ -27,6 +27,15 @@ export const pickText = (p: PreviewPlayer) =>
 				pick: p.draft.pick,
 			})
 		: copy.seasonPreview.undrafted;
+
+// Earlier picks sort first and the undrafted come last
+const UNDRAFTED_ORDER = Number.MAX_SAFE_INTEGER;
+const PICKS_PER_ROUND = 1000;
+
+export const pickOrder = (p: PreviewPlayer) =>
+	p.draft.round > 0
+		? p.draft.round * PICKS_PER_ROUND + p.draft.pick
+		: UNDRAFTED_ORDER;
 
 export const lastSeasonText = (t: PreviewTeam) => {
 	if (!t.lastSeason) {
@@ -67,31 +76,35 @@ export const movingPlayers = (view: PreviewView): MovingPlayer[] => [
 	})),
 ];
 
-const teamItem = (label: string, t: PreviewTeam | undefined): StatItem => ({
+const nameOrNone = (t: PreviewTeam | undefined) =>
+	t ? teamName(t) : copy.seasonPreview.none;
+
+const playerFact = (
+	label: string,
+	p: PreviewPlayer | undefined,
+): DetailPair => ({
 	label,
-	value: t ? teamName(t) : copy.seasonPreview.none,
-	note: t?.lastSeason ? lastSeasonText(t) : undefined,
+	value: p ? playerName(p) : copy.seasonPreview.none,
 });
 
-export const summaryItems = (view: PreviewView): StatItem[] => {
-	const star = view.playersTop[0];
-	const rookie = view.playersTopRookies[0];
+// The names the rest of the page backs up: the favorite, the climber, the best player and the best rookie
+export const factsOf = (view: PreviewView): DetailPair[] => {
 	const climber = view.teamsImproving[0];
 	return [
-		teamItem(copy.seasonPreview.summary.favorite, view.teamsTop[0]),
+		{
+			label: copy.seasonPreview.summary.favorite,
+			value: nameOrNone(view.teamsTop[0]),
+		},
 		...(climber
-			? [teamItem(copy.seasonPreview.summary.biggestClimb, climber)]
+			? [
+					{
+						label: copy.seasonPreview.summary.biggestClimb,
+						value: nameOrNone(climber),
+					},
+				]
 			: []),
-		{
-			label: copy.seasonPreview.summary.bestPlayer,
-			value: star ? playerName(star) : copy.seasonPreview.none,
-			note: star ? `${star.ratings.pos}, ${star.abbrev}` : undefined,
-		},
-		{
-			label: copy.seasonPreview.summary.topRookie,
-			value: rookie ? playerName(rookie) : copy.seasonPreview.none,
-			note: rookie ? `${rookie.ratings.pos}, ${rookie.abbrev}` : undefined,
-		},
+		playerFact(copy.seasonPreview.summary.bestPlayer, view.playersTop[0]),
+		playerFact(copy.seasonPreview.summary.topRookie, view.playersTopRookies[0]),
 	];
 };
 
