@@ -29,7 +29,7 @@ export const Capital = ({ slots }: { slots: UserSlot[] }) => {
 	const { userTid } = useLocal(["userTid"]);
 	const projected = slots.some((slot) => slot.projected);
 	return (
-		<Cluster gap="lg" nowrap>
+		<Cluster gap="lg">
 			<div>
 				<strong>{CAPITAL.title}</strong>
 				<Text tone="sub">{projected ? CAPITAL.projected : CAPITAL.set}</Text>
@@ -40,7 +40,6 @@ export const Capital = ({ slots }: { slots: UserSlot[] }) => {
 				<StatGrid
 					size="sm"
 					columns={slots.length}
-					phone="keep"
 					items={slots.map((slot) => itemOf(slot, userTid))}
 				/>
 			)}

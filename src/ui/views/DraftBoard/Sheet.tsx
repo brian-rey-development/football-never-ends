@@ -111,7 +111,7 @@ const Ranking = ({ p, placed }: { p: BoardProspect; placed: Placed }) => (
 						? SHEET.none
 						: fill(SHEET.rank, { rank: p.publicRank }),
 				},
-				{ label: SHEET.projected, value: p.round },
+				{ label: SHEET.projected, value: p.drafted ? SHEET.none : p.round },
 			]}
 		/>
 		{placed && !p.drafted ? (

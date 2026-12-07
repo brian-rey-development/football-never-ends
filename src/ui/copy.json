@@ -2848,7 +2848,12 @@
 			"draftThenSim": "Draft, then sim to your next pick",
 			"notYourTurn": "You can draft when your pick is on the clock",
 			"emptyAll": "No prospects left",
-			"emptyPosition": "No prospects left at this position"
+			"emptyPosition": "No prospects left at this position",
+			"rank": {
+				"label": "Rk",
+				"tip": "Your rank, your scouts' order of the class"
+			},
+			"age": "age {{age}}"
 		},
 		"pickLabel": "Round {{round}}, pick {{pick}}",
 		"room": {
@@ -3146,8 +3151,8 @@
 		"coverage": {
 			"title": "Board coverage",
 			"label": "Prospects on your board by position",
-			"need": "Need",
-			"openNeeds": "{{count}} roster needs with nobody on your board"
+			"need": "Roster need",
+			"openNeeds": "Roster needs with nobody on your board: {{positions}}"
 		},
 		"sheet": {
 			"label": "{{name}}, prospect details",

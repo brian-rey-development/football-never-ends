@@ -3,6 +3,7 @@ import type { DraftProspect } from "@fne/football";
 import { PlayerCell } from "../../components/Cells.tsx";
 import {
 	Button,
+	Cluster,
 	Icon,
 	Menu,
 	StateMark,
@@ -33,14 +34,14 @@ export type PickContext = {
 	pick: (pid: number, simAfter: boolean) => void;
 };
 
-const rankColumn: ProspectColumn = {
+const rankColumn = (compact: boolean): ProspectColumn => ({
 	key: "rank",
 	ascendingFirst: true,
-	...copy.terms.scoutRank,
+	...(compact ? copy.draft.prospects.rank : copy.terms.scoutRank),
 	cell: (p) => p.rank,
 	sortable: true,
 	sortValue: (p) => p.rank,
-};
+});
 
 const TOP_OF_BOARD = 1;
 
@@ -79,8 +80,12 @@ const prospectMarks = (p: DraftProspect, onTop: boolean) => (
 	</>
 );
 
+const subOf = (p: DraftProspect, compact: boolean) =>
+	compact ? [p.pos, fill(copy.draft.prospects.age, { age: p.age })] : [p.pos];
+
 const identityColumn = (
 	boardRanks: Record<number, number>,
+	compact: boolean,
 ): ProspectColumn => ({
 	key: "player",
 	ascendingFirst: true,
@@ -90,8 +95,8 @@ const identityColumn = (
 		<PlayerCell
 			pid={p.pid}
 			name={p.name}
-			marks={prospectMarks(p, boardRanks[p.pid] === TOP_OF_BOARD)}
-			sub={[p.pos]}
+			marks={prospectMarks(p, !compact && boardRanks[p.pid] === TOP_OF_BOARD)}
+			sub={subOf(p, compact)}
 		/>
 	),
 	sortable: true,
@@ -134,37 +139,70 @@ const withoutUnknownPotential = (
 		? columns
 		: columns.filter((col) => col.key !== "pot");
 
-const pickingColumns = (ctx: PickContext, season: number): ProspectColumn[] => [
-	...(ctx.onClock ? [draftColumn(ctx)] : []),
+const ProspectMenu = ({
+	p,
+	ctx,
+	season,
+}: {
+	p: DraftProspect;
+	ctx: PickContext;
+	season: number;
+}) => (
+	<Menu
+		label={fill(copy.market.actions.menuLabel, { name: p.name })}
+		items={prospectActions(p, ctx, season)}
+	/>
+);
+
+const pickingColumns = (
+	ctx: PickContext,
+	season: number,
+	compact: boolean,
+): ProspectColumn[] => [
+	...(ctx.onClock && !compact ? [draftColumn(ctx)] : []),
 	{
 		key: "actions",
 		label: <VisuallyHidden>{copy.market.columns.actions.label}</VisuallyHidden>,
 		cell: (p) => (
-			<Menu
-				label={fill(copy.market.actions.menuLabel, { name: p.name })}
-				items={prospectActions(p, ctx, season)}
-			/>
+			<Cluster gap="xs" nowrap>
+				{ctx.onClock && compact ? (
+					<Button busy={ctx.busy} onClick={() => ctx.pick(p.pid, false)}>
+						{copy.draft.prospects.draft}
+					</Button>
+				) : null}
+				<ProspectMenu p={p} ctx={ctx} season={season} />
+			</Cluster>
 		),
 	},
 ];
 
-const useColumns = (
-	prospects: DraftProspect[],
-	references: Record<string, number | undefined>,
-	boardRanks: Record<number, number>,
-	ctx: PickContext,
-): ProspectColumn[] => {
+type ColumnInput = {
+	prospects: DraftProspect[];
+	references: Record<string, number | undefined>;
+	boardRanks: Record<number, number>;
+	ctx: PickContext;
+	compact: boolean;
+};
+
+// Beside the board the pane is narrow, so the board rank, which the board itself shows, is left out, the age moves under the name and the pick button joins the menu
+const useColumns = ({
+	prospects,
+	references,
+	boardRanks,
+	ctx,
+	compact,
+}: ColumnInput): ProspectColumn[] => {
 	const { season, spectator } = useLocal(["season", "spectator"]);
 	return [
-		rankColumn,
-		boardColumn(boardRanks),
-		identityColumn(boardRanks),
-		ageColumn(),
+		rankColumn(compact),
+		...(compact ? [] : [boardColumn(boardRanks)]),
+		identityColumn(boardRanks, compact),
+		...(compact ? [] : [ageColumn<DraftProspect>()]),
 		...withoutUnknownPotential(
 			scoutedColumns<DraftProspect>(references),
 			prospects,
 		),
-		...(spectator ? [] : pickingColumns(ctx, season)),
+		...(spectator ? [] : pickingColumns(ctx, season, compact)),
 	];
 };
 
@@ -176,7 +214,7 @@ type ProspectsProps = {
 	pos: string;
 	setPos: (pos: string) => void;
 	ctx: PickContext;
-	// The pane's other view, such as the pick order, chosen from its header
+	// The pane's other view, such as the pick order, chosen from its header. A pane with views sits beside the board, so its table is compact
 	views?: ReactNode;
 };
 
@@ -193,12 +231,7 @@ export const Prospects = ({
 	const rows = props.prospects.filter(
 		(p) => pos === ALL_POSITIONS || p.pos === pos,
 	);
-	const columns = useColumns(
-		props.prospects,
-		props.references,
-		props.boardRanks,
-		ctx,
-	);
+	const columns = useColumns({ ...props, ctx, compact: views !== undefined });
 	const sorted = useColumnSort(
 		rows,
 		columns,
@@ -221,6 +254,7 @@ export const Prospects = ({
 			footer={pager}
 		>
 			<Table
+				dense={views !== undefined}
 				columns={columns}
 				rows={shown}
 				rowKey={(p) => p.pid}
