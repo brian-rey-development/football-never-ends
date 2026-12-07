@@ -112,12 +112,8 @@
 	},
 	"no-nested-panel": {},
 	"disabled-needs-reason": {
-		"src/ui/components/ActionButton.tsx": 1,
 		"src/ui/components/ColorPicker/index.tsx": 1,
-		"src/ui/components/LeagueFileUpload.tsx": 1,
-		"src/ui/components/NextPrevButtons.tsx": 2,
 		"src/ui/components/PlayPauseNext.tsx": 2,
-		"src/ui/util/requestPersistentStorage.tsx": 1,
 		"src/ui/views/ExportPlayers/Available.tsx": 1,
 		"src/ui/views/Trade/Proposal.tsx": 1
 	}

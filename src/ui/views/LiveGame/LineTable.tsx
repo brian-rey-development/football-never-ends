@@ -1,6 +1,6 @@
 import { pct, signed } from "@fne/kernel";
 import { EPA_DIGITS } from "./format.ts";
-import { EmptyState } from "@fne/ui";
+import { EmptyState, StatTable } from "@fne/ui";
 import type { ReactNode } from "react";
 import type { Line } from "../../util/matchCenter/breakdowns.ts";
 import { Term } from "./Hint.tsx";
@@ -81,29 +81,17 @@ export const LineTable = ({
 		return <EmptyState>{empty}</EmptyState>;
 	}
 	return (
-		<div className="ds-table-wrap">
-			<table className="ds-table">
-				<thead>
-					<tr>
-						<th className="ds-left">{first}</th>
-						{columns.map((c) => (
-							<th key={c.label}>
-								{c.title ? <Term tip={c.title}>{c.label}</Term> : c.label}
-							</th>
-						))}
-					</tr>
-				</thead>
-				<tbody>
-					{shown.map((line) => (
-						<tr key={line.key}>
-							<td className="ds-left">{line.key}</td>
-							{columns.map((c) => (
-								<td key={c.label}>{c.value(line)}</td>
-							))}
-						</tr>
-					))}
-				</tbody>
-			</table>
-		</div>
+		<StatTable
+			first={first}
+			columns={columns.map((c) => ({
+				key: c.label,
+				label: c.title ? <Term tip={c.title}>{c.label}</Term> : c.label,
+			}))}
+			rows={shown.map((line) => ({
+				key: line.key,
+				lead: line.key,
+				cells: columns.map((c) => c.value(line)),
+			}))}
+		/>
 	);
 };

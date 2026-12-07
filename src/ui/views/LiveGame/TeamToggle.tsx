@@ -1,6 +1,9 @@
 import type { TeamNum } from "@fne/football";
+import { Segmented } from "@fne/ui";
 import type { TeamLabel } from "./format.ts";
 import { copy } from "../../copy.ts";
+
+const SIDES = [1, 0] as const;
 
 export const TeamToggle = ({
 	teams,
@@ -11,16 +14,15 @@ export const TeamToggle = ({
 	t: TeamNum;
 	onChange: (t: TeamNum) => void;
 }) => (
-	<div className="ds-seg" role="group" aria-label={copy.liveGame.teamToggle}>
-		{([1, 0] as const).map((tn) => (
-			<button
-				key={tn}
-				type="button"
-				aria-pressed={t === tn}
-				onClick={() => onChange(tn)}
-			>
-				{teams[tn].abbrev}
-			</button>
-		))}
-	</div>
+	<Segmented
+		label={copy.liveGame.teamToggle}
+		items={SIDES.map((tn) => ({ id: String(tn), label: teams[tn].abbrev }))}
+		value={String(t)}
+		onChange={(id) => {
+			const next = SIDES.find((tn) => String(tn) === id);
+			if (next !== undefined) {
+				onChange(next);
+			}
+		}}
+	/>
 );

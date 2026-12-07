@@ -3,29 +3,30 @@ import { GAME_NAME } from "../../common/constants.ts";
 import { showNotification } from "./showNotification.ts";
 import { useState } from "react";
 import { ActionButton } from "../components/ActionButton.tsx";
+import { Cluster, Stack } from "@fne/ui";
 import { copy, fill } from "../copy.ts";
 
 const ServiceWorkerNotification = ({ workbox }: { workbox: Workbox }) => {
 	const [updating, setUpdating] = useState(false);
 
 	return (
-		<>
+		<Stack gap="sm">
 			<b>{copy.serviceWorker.updateAvailable}</b>
-			<div className="my-2">
-				{fill(copy.serviceWorker.updateReady, { gameName: GAME_NAME })}
-			</div>
-			<ActionButton
-				variant="primary"
-				processing={updating}
-				processingText={copy.serviceWorker.updating}
-				onClick={() => {
-					workbox.messageSkipWaiting();
-					setUpdating(true);
-				}}
-			>
-				{copy.serviceWorker.updateAndRefresh}
-			</ActionButton>
-		</>
+			<div>{fill(copy.serviceWorker.updateReady, { gameName: GAME_NAME })}</div>
+			<Cluster>
+				<ActionButton
+					variant="primary"
+					processing={updating}
+					processingText={copy.serviceWorker.updating}
+					onClick={() => {
+						workbox.messageSkipWaiting();
+						setUpdating(true);
+					}}
+				>
+					{copy.serviceWorker.updateAndRefresh}
+				</ActionButton>
+			</Cluster>
+		</Stack>
 	);
 };
 

@@ -1,4 +1,5 @@
 import type { TeamNum } from "@fne/football";
+import clsx from "clsx";
 import { formatClock } from "../../../common/formatClock.ts";
 import type { LiveGameEntry } from "../LiveGamePlaybackBase.ts";
 import {
@@ -40,7 +41,10 @@ const getClockEntry = (
 		<>
 			{time}
 			{textParts.map((part, i) => (
-				<span className={`ps-3${i === 0 ? " fw-bold" : ""}`} key={i}>
+				<span
+					className={clsx("app-clock-part", i === 0 && "app-clock-lead")}
+					key={i}
+				>
 					{part}
 				</span>
 			))}

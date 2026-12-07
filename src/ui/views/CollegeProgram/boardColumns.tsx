@@ -1,5 +1,4 @@
-import { Text } from "@fne/ui";
-import { Fragment } from "react";
+import { ProductionLine, ProspectCell, Text } from "@fne/ui";
 import type { View } from "@fne/contract";
 import { UNKNOWN_RATING_TEXT } from "../../../common/ratingRange.ts";
 import type { Column } from "@fne/ui";
@@ -50,21 +49,18 @@ const shortClass = (label: string) => {
 
 // The flag sits after the name and only shows on hover or once set, so an unwatched board reads clean
 const Name = ({ row }: { row: Row }) => (
-	<span className="cp-name cp-prospect">
-		<span className="cp-disc">
-			<ProgramMark abbrev={row.program.abbrev} name={row.program.name} />
-		</span>
-		<span>
-			<PlayerLink pid={row.pid} name={row.name} />
-			<Text tone="sub">
-				{fill(BOARD.playerSub, {
-					classLabel: shortClass(row.classLabel),
-					age: row.age,
-				})}
-			</Text>
-		</span>
-		<WatchBlock pid={row.pid} defaultWatch={row.watch} />
-	</span>
+	<ProspectCell
+		mark={<ProgramMark abbrev={row.program.abbrev} name={row.program.name} />}
+		flag={<WatchBlock pid={row.pid} defaultWatch={row.watch} />}
+	>
+		<PlayerLink pid={row.pid} name={row.name} />
+		<Text tone="sub">
+			{fill(BOARD.playerSub, {
+				classLabel: shortClass(row.classLabel),
+				age: row.age,
+			})}
+		</Text>
+	</ProspectCell>
 );
 
 // The cell names the most likely tier and the hover gives the scouts' range, without underlining every cell
@@ -107,14 +103,13 @@ const Production = ({ line }: { line: Row["line"] }) =>
 	line.length === 0 ? (
 		<Text tone="muted">{BOARD.noStats}</Text>
 	) : (
-		<span className="cp-production">
-			{line.map((pair, i) => (
-				<Fragment key={pair.unit}>
-					{i > 0 ? BOARD.statSeparator : null}
-					<b>{pair.value}</b> {unitText(pair.unit)}
-				</Fragment>
-			))}
-		</span>
+		<ProductionLine
+			parts={line.map((pair) => ({
+				value: pair.value,
+				unit: unitText(pair.unit),
+			}))}
+			separator={BOARD.statSeparator}
+		/>
 	);
 
 export const BOARD_COLUMNS: Column<Row>[] = [

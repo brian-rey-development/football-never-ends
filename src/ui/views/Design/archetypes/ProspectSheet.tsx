@@ -2,7 +2,7 @@ import {
 	Button,
 	Cluster,
 	CompactSelect,
-	LabeledField,
+	FormField,
 	RangeEstimate,
 	SectionHeading,
 	SheetHead,
@@ -83,12 +83,12 @@ const BoardControls = () => (
 			<SectionHeading>{TEXT.board}</SectionHeading>
 			<Text tone="better">{TEXT.onBoard}</Text>
 		</Cluster>
-		<LabeledField label={TEXT.tier}>
+		<FormField compact label={TEXT.tier}>
 			<CompactSelect block defaultValue="1">
 				<option value="1">{fill(TEXT.tierName, { n: 1 })}</option>
 				<option value="2">{fill(TEXT.tierName, { n: 2 })}</option>
 			</CompactSelect>
-		</LabeledField>
+		</FormField>
 		<Cluster spread>
 			<SectionHeading>{TEXT.notes}</SectionHeading>
 			<TextButton>{TEXT.addNote}</TextButton>

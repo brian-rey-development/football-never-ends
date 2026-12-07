@@ -1,6 +1,5 @@
 import { clamp } from "@fne/kernel";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import type { View } from "@fne/contract";
@@ -20,7 +19,7 @@ import { MatchCenter } from "./MatchCenter.tsx";
 import { SpeedPresets } from "./SpeedPresets.tsx";
 import type { MatchEvent } from "../../util/matchCenter/index.ts";
 import { copy, fill } from "../../copy.ts";
-import { PageLoading } from "@fne/ui";
+import { MatchNotice, PageLoading, usePageTitle } from "@fne/ui";
 
 const onLiveSimOver = () => {
 	// Send to worker, rather than doing `localActions.update({ liveGameInProgress: false });`, so it works in all tabs
@@ -386,14 +385,14 @@ export const LiveGame = (props: View<"liveGame">) => {
 			<div>
 				{confetti.display ? <Confetti colors={confetti.colors} /> : null}
 				{showWarning ? (
-					<p className="mc-notice">
+					<MatchNotice
+						dismiss={copy.liveGame.notice.dismiss}
+						onDismiss={() => setShowWarning(false)}
+					>
 						{boxScore.current.exhibition
 							? copy.liveGame.notice.exhibition
 							: copy.liveGame.notice.saved}
-						<button type="button" onClick={() => setShowWarning(false)}>
-							{copy.liveGame.notice.dismiss}
-						</button>
-					</p>
+					</MatchNotice>
 				) : null}
 				<MatchCenter
 					boxScore={boxScore.current}
@@ -431,10 +430,7 @@ export const LiveGame = (props: View<"liveGame">) => {
 };
 
 const LiveGameWrapper = (props: View<"liveGame">) => {
-	useTitleBar({
-		title: copy.liveGame.title,
-		hideNewWindow: true,
-	});
+	usePageTitle(copy.liveGame.title);
 
 	return <LiveGame {...props} />;
 };

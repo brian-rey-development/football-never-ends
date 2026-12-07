@@ -1,5 +1,4 @@
-import { dropdownOptions } from "../../hooks/useDropdownOptions.tsx";
-import useDropdownOptions from "../../hooks/useDropdownOptions.tsx";
+import { pickOptions, useSeasonOptions } from "../../util/pickOptions.ts";
 import { copy } from "../../copy.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import { AxisRow, OptionSelect, StatSelect, type Axis } from "./AxisRow.tsx";
@@ -12,7 +11,7 @@ const CAREER = { key: "career", label: copy.terms.career.label };
 
 const statTypesOf = () => [
 	// Keep in sync with statTypes in playerGraphs.ts
-	...dropdownOptions.statTypesAdv,
+	...pickOptions.statTypesAdv,
 	{ key: "bio", label: copy.playerGraphs.bio },
 ];
 
@@ -30,8 +29,8 @@ export const PickStat = ({
 	stats: string[];
 	change: (axis: Axis, patch: Partial<PlayerAxis>) => Promise<void>;
 }) => {
-	const seasons = useDropdownOptions({ type: "seasons" });
-	const playoffs = dropdownOptions.playoffsCombined.filter(
+	const seasons = useSeasonOptions();
+	const playoffs = pickOptions.playoffsCombined.filter(
 		(x) => x.key === "regularSeason" || !NO_PLAYOFF_VERSION.has(state.statType),
 	);
 	const draw = async (prev?: { statType: string; stat: string }) => {

@@ -1,7 +1,18 @@
 import { pct, sum } from "@fne/kernel";
 import { countText } from "../../../common/countText.ts";
 import type { TeamNum } from "@fne/football";
-import { Panel, EmptyState } from "@fne/ui";
+import {
+	DownList,
+	DownRow,
+	EmptyState,
+	GroupingList,
+	GroupingRow,
+	MatchModule,
+	ModuleHead,
+	Panel,
+	PlaySplitBar,
+	ToneKeyInline,
+} from "@fne/ui";
 import {
 	personnelLines,
 	type PersonnelLine,
@@ -32,64 +43,46 @@ const perPlay = (yards: number, plays: number) =>
 	plays === 0 ? "–" : (yards / plays).toFixed(1);
 
 const Grouping = ({ line, total }: { line: PersonnelLine; total: number }) => (
-	<li>
-		<span className="code">
-			<b>{line.key}</b>
-			<small>{copy.liveGame.personnel.grouping}</small>
-		</span>
-		<span className="body">
-			<span className="roles" aria-label={rolesOf(line.key).join(", ")}>
-				{rolesOf(line.key).map((role, i) => (
-					<i key={i} className={role.toLowerCase()}>
-						{role}
-					</i>
-				))}
-			</span>
-			<span className="mc-meter">
-				<u style={{ width: `${(line.plays / total) * 100}%` }} />
-			</span>
-			<small>
-				{fill(copy.liveGame.personnel.groupingLine, {
-					snaps: countText(line.plays, copy.gameShared.units.snap),
-					pct: pct(line.passes / line.plays),
-					ypp: perPlay(line.yards, line.plays),
-				})}
-			</small>
-		</span>
-		<b className="pct">{pct(line.plays / total)}</b>
-	</li>
+	<GroupingRow
+		code={line.key}
+		codeLabel={copy.liveGame.personnel.grouping}
+		roles={rolesOf(line.key)}
+		rolesLabel={rolesOf(line.key).join(", ")}
+		share={line.plays / total}
+		note={fill(copy.liveGame.personnel.groupingLine, {
+			snaps: countText(line.plays, copy.gameShared.units.snap),
+			pct: pct(line.passes / line.plays),
+			ypp: perPlay(line.yards, line.plays),
+		})}
+		percent={pct(line.plays / total)}
+	/>
 );
 
-const DownRow = ({ snaps, down }: { snaps: readonly Play[]; down: number }) => {
+const DownSplit = ({
+	snaps,
+	down,
+}: {
+	snaps: readonly Play[];
+	down: number;
+}) => {
 	const own = snaps.filter((p) => p.down === down);
 	const passes = own.filter((p) => p.kind !== "run").length;
 	return (
-		<li>
-			<span className="down">{ORDINAL_DOWNS[down - 1]}</span>
-			<span className="body">
-				<span className="mc-split-bar">
-					{own.length === 0 ? null : (
-						<>
-							<i className="pass" style={{ flexGrow: passes }} />
-							<i className="run" style={{ flexGrow: own.length - passes }} />
-						</>
-					)}
-				</span>
-				<small>
-					{own.length === 0
-						? copy.liveGame.personnel.noPlays
-						: fill(copy.liveGame.personnel.downLine, {
-								pct: pct(passes / own.length),
-								plays: countText(own.length, copy.gameShared.units.play),
-							})}
-				</small>
-			</span>
-			<small className="ypp">
-				{fill(copy.liveGame.personnel.yardsPerPlay, {
-					value: perPlay(sum(own.map((p) => p.yards)), own.length),
-				})}
-			</small>
-		</li>
+		<DownRow
+			down={ORDINAL_DOWNS[down - 1]}
+			bar={<PlaySplitBar pass={passes} run={own.length - passes} />}
+			note={
+				own.length === 0
+					? copy.liveGame.personnel.noPlays
+					: fill(copy.liveGame.personnel.downLine, {
+							pct: pct(passes / own.length),
+							plays: countText(own.length, copy.gameShared.units.play),
+						})
+			}
+			yards={fill(copy.liveGame.personnel.yardsPerPlay, {
+				value: perPlay(sum(own.map((p) => p.yards)), own.length),
+			})}
+		/>
 	);
 };
 
@@ -112,37 +105,34 @@ export const PersonnelModule = ({
 			{total === 0 ? (
 				<EmptyState>{copy.liveGame.personnel.noSnaps}</EmptyState>
 			) : (
-				<div className={`mc-mod t${t}`}>
-					<ul className="mc-groupings">
+				<MatchModule side={t}>
+					<GroupingList>
 						{lines.map((line) => (
 							<Grouping key={line.key} line={line} total={total} />
 						))}
-					</ul>
+					</GroupingList>
 					<div>
-						<div className="mc-mod-head">
-							<h3 className="mc-h3">
+						<ModuleHead
+							title={
 								<Term tip={copy.liveGame.glossary.playSelection}>
 									{copy.liveGame.personnel.playSelection}
 								</Term>
-							</h3>
-							<span className="ds-key">
-								<span>
-									<i className="mc-tone pass" />
-									{copy.liveGame.personnel.pass}
-								</span>
-								<span>
-									<i className="mc-tone run" />
-									{copy.liveGame.personnel.run}
-								</span>
-							</span>
-						</div>
-						<ul className="mc-downs">
+							}
+						>
+							<ToneKeyInline
+								items={[
+									{ tone: "pass", label: copy.liveGame.personnel.pass },
+									{ tone: "run", label: copy.liveGame.personnel.run },
+								]}
+							/>
+						</ModuleHead>
+						<DownList>
 							{[1, 2, 3, 4].map((down) => (
-								<DownRow key={down} snaps={snaps} down={down} />
+								<DownSplit key={down} snaps={snaps} down={down} />
 							))}
-						</ul>
+						</DownList>
 					</div>
-				</div>
+				</MatchModule>
 			)}
 		</Panel>
 	);

@@ -25,7 +25,7 @@ export const logTeamRename = (
 
 export const logTeamLogo = (t: Team, season: number) => {
 	logEvent({
-		text: `The <a href="${teamRosterUrl(t, season)}">${t.region} ${t.name}</a> got a new logo:<br><img src="${t.imgURL}" class="mt-2" style="max-width:120px;max-height:120px;">`,
+		text: `The <a href="${teamRosterUrl(t, season)}">${t.region} ${t.name}</a> got a new logo:<br><img src="${t.imgURL}" style="margin-top:8px;max-width:120px;max-height:120px;">`,
 		type: "teamLogo",
 		tids: [t.tid],
 		showNotification: false,

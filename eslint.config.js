@@ -188,9 +188,9 @@ const screenAllowlist = checkAllowlist(
 	import.meta.dirname,
 );
 
-// One way to build a screen, described under Screens in ARCHITECTURE.md. The allowlist names the files still on the old pattern and only shrinks
+// One way to build a screen, described under Screens in ARCHITECTURE.md. The allowlist names only the SVG art files and only shrinks
 const screenPattern = {
-	files: ["src/ui/**/*.{ts,tsx}"],
+	files: ["src/ui/views/**/*.{ts,tsx}"],
 	ignores: TEST_FILES,
 	plugins: { fne: screenPlugin },
 	rules: {

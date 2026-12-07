@@ -162,6 +162,19 @@ $theme-dark: false !default;
 	--focus: #{pick(#2a5bd7, #7aa2ff)};
 	--link: #{pick(#1f5fbf, #8ab4f8)};
 	--caution: #{pick(#9a6a00, #e3b341)};
+	--star: #{pick(#ffc107, #ffdb6d)};
+	--god-mode: #6f42c1;
+	--god-mode-strong: #59339d;
+	--on-god-mode: #fff;
+	// The four watch flags a player can carry, in the order the flag cycles through them
+	--watch-1: #dc3545;
+	--watch-2: #{pick(#198754, #34ce57)};
+	--watch-3: #{pick(#0d6efd, #80bdff)};
+	--watch-4: var(--star);
+	--watch-5: #{pick(#6610f2, #a471f7)};
+	--watch-6: #{pick(#d63384, #f399c2)};
+	--watch-7: #{pick(#0dcaf0, #4cd3e9)};
+	--watch-8: #{pick(#fd7e14, #fd9a47)};
 
 	--turf: #{pick(#356a47, #29523a)};
 	--turf-stripe: #{pick(#3a714d, #2d5a3f)};

@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import {
 	Composition,
 	CompositionRow,
@@ -6,8 +5,13 @@ import {
 	Lead,
 	Panel,
 	Progression,
-	type Step,
+	RadiusSamples,
+	SpaceStep,
+	Swatch,
+	SwatchGroup,
 	Text,
+	TypeSpecimen,
+	type Step,
 } from "@fne/ui";
 import { copy } from "../../copy.ts";
 
@@ -78,13 +82,6 @@ const TYPE_SCALE: { step: keyof typeof TYPE_COPY; weight: number }[] = [
 const SPACES = [1, 2, 3, 4, 5, 6, 7];
 const RADII = ["radius-sm", "radius-md", "radius-lg"];
 
-const Swatch = ({ token }: { token: string }) => (
-	<div className="dsx-swatch">
-		<i style={{ background: `var(--${token})` }} />
-		<code>{token}</code>
-	</div>
-);
-
 const Colors = () => (
 	<Panel
 		title={copy.designFoundations.color.title}
@@ -92,14 +89,11 @@ const Colors = () => (
 		span={12}
 	>
 		{COLOR_GROUPS.map((group) => (
-			<div key={group.title} className="dsx-swatches">
-				<h3 className="ds-section">{group.title}</h3>
-				<div>
-					{group.tokens.map((token) => (
-						<Swatch key={token} token={token} />
-					))}
-				</div>
-			</div>
+			<SwatchGroup key={group.title} title={group.title}>
+				{group.tokens.map((token) => (
+					<Swatch key={token} token={token} />
+				))}
+			</SwatchGroup>
 		))}
 	</Panel>
 );
@@ -111,20 +105,14 @@ const Type = () => (
 		span={7}
 	>
 		{TYPE_SCALE.map((style) => (
-			<div key={style.step} className="dsx-type">
-				<Text tone="muted">
-					<code>text-{style.step}</code> {TYPE_COPY[style.step].role}
-				</Text>
-				<span
-					style={{
-						fontSize: `var(--text-${style.step})`,
-						lineHeight: `var(--leading-${style.step})`,
-						fontWeight: style.weight,
-					}}
-				>
-					{TYPE_COPY[style.step].sample}
-				</span>
-			</div>
+			<TypeSpecimen
+				key={style.step}
+				step={style.step}
+				usage={TYPE_COPY[style.step].role}
+				weight={style.weight}
+			>
+				{TYPE_COPY[style.step].sample}
+			</TypeSpecimen>
 		))}
 	</Panel>
 );
@@ -136,19 +124,9 @@ const Space = () => (
 		span={5}
 	>
 		{SPACES.map((step) => (
-			<div key={step} className="dsx-space">
-				<code>space-{step}</code>
-				<i style={{ width: `var(--space-${step})` } as CSSProperties} />
-			</div>
+			<SpaceStep key={step} token={`space-${step}`} />
 		))}
-		<div className="dsx-radii">
-			{RADII.map((radius) => (
-				<div key={radius}>
-					<i style={{ borderRadius: `var(--${radius})` }} />
-					<code>{radius}</code>
-				</div>
-			))}
-		</div>
+		<RadiusSamples tokens={RADII} />
 	</Panel>
 );
 

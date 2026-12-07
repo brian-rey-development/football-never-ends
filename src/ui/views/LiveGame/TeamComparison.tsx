@@ -1,7 +1,12 @@
 import { pct, signed } from "@fne/kernel";
-import type { TeamNum } from "@fne/football";
+import {
+	TeamCompare,
+	type CompareGroup,
+	type CompareRow,
+	type CompareShare,
+} from "@fne/ui";
 import type { Pair, TeamSummary } from "../../util/matchCenter/index.ts";
-import { TeamLogo, type BoardTeam } from "./matchScoreboard.tsx";
+import type { BoardTeam } from "./matchScoreboard.tsx";
 import { Term } from "./Hint.tsx";
 import { duration } from "./format.ts";
 import { copy } from "../../copy.ts";
@@ -115,62 +120,33 @@ const leaderOf = (row: Row, summaries: Pair<TeamSummary>) => {
 	return a > b !== !!row.lowerIsBetter ? 0 : 1;
 };
 
-const CompareRow = ({
-	row,
-	summaries,
-}: {
-	row: Row;
-	summaries: Pair<TeamSummary>;
-}) => {
-	const lead = leaderOf(row, summaries);
-	const cell = (t: TeamNum) => (
-		<span className={lead === t ? "lead" : undefined}>
-			{row.text(summaries[t])}
-		</span>
-	);
-	return (
-		<div className="mc-cmp-row">
-			{cell(1)}
-			<em>
-				{row.title ? <Term tip={row.title}>{row.label}</Term> : row.label}
-			</em>
-			{cell(0)}
-		</div>
-	);
-};
+const compareRow = (row: Row, summaries: Pair<TeamSummary>): CompareRow => ({
+	key: row.label,
+	label: row.title ? <Term tip={row.title}>{row.label}</Term> : row.label,
+	values: [row.text(summaries[0]), row.text(summaries[1])],
+	leads: leaderOf(row, summaries),
+});
 
-const YardShare = ({
-	summaries,
-	teams,
-}: {
-	summaries: Pair<TeamSummary>;
-	teams: readonly [BoardTeam, BoardTeam];
-}) => {
+const yardShare = (
+	summaries: Pair<TeamSummary>,
+	teams: readonly [BoardTeam, BoardTeam],
+): CompareShare | undefined => {
 	const [home, away] = [
 		Math.max(0, summaries[0].yards),
 		Math.max(0, summaries[1].yards),
 	];
 	const total = home + away;
 	if (total === 0) {
-		return null;
+		return undefined;
 	}
-	return (
-		<div className="mc-share">
-			<h3 className="mc-h3">{copy.liveGame.comparison.yardShare}</h3>
-			<div className="mc-share-bar">
-				<i className="t1" style={{ flexGrow: away }} />
-				<i className="t0" style={{ flexGrow: home }} />
-			</div>
-			<div className="mc-share-vals">
-				<span className="t1 mc-team-ink">
-					{teams[1].abbrev} {pct(away / total)}
-				</span>
-				<span className="t0 mc-team-ink">
-					{pct(home / total)} {teams[0].abbrev}
-				</span>
-			</div>
-		</div>
-	);
+	return {
+		title: copy.liveGame.comparison.yardShare,
+		shares: [home, away],
+		labels: [
+			`${pct(home / total)} ${teams[0].abbrev}`,
+			`${teams[1].abbrev} ${pct(away / total)}`,
+		],
+	};
 };
 
 export const TeamComparison = ({
@@ -180,23 +156,12 @@ export const TeamComparison = ({
 	summaries: Pair<TeamSummary>;
 	teams: readonly [BoardTeam, BoardTeam];
 }) => (
-	<div className="mc-cmp">
-		<div className="mc-cmp-head">
-			{([1, 0] as const).map((tn) => (
-				<span key={tn} className={`t${tn}`}>
-					<TeamLogo team={teams[tn]} className="mc-cmp-logo" />
-					<b className="mc-team-ink">{teams[tn].abbrev}</b>
-				</span>
-			))}
-		</div>
-		{GROUPS.map((group) => (
-			<section key={group.title}>
-				<h3 className="mc-h3">{group.title}</h3>
-				{group.rows.map((row) => (
-					<CompareRow key={row.label} row={row} summaries={summaries} />
-				))}
-			</section>
-		))}
-		<YardShare summaries={summaries} teams={teams} />
-	</div>
+	<TeamCompare
+		teams={teams}
+		groups={GROUPS.map((group): CompareGroup => ({
+			title: group.title,
+			rows: group.rows.map((row) => compareRow(row, summaries)),
+		}))}
+		share={yardShare(summaries, teams)}
+	/>
 );

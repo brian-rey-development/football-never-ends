@@ -10,7 +10,6 @@
 		"packages/ui/src/data/_season-strip.scss": 1,
 		"packages/ui/src/form/_form.scss": 1,
 		"public/css/bbgm-notifications.scss": 2,
-		"public/css/light.scss": 4,
 		"public/css/matchCenter.scss": 28
 	},
 	"color": {
@@ -19,16 +18,12 @@
 		"packages/ui/src/identity/_entity-header.scss": 16,
 		"packages/ui/src/identity/_team-mark.scss": 1,
 		"packages/ui/src/layout/_dialog.scss": 1,
-		"public/css/bbgm-notifications.scss": 20,
-		"public/css/dark.scss": 32,
-		"public/css/light.scss": 9,
-		"public/css/matchCenter.scss": 24,
-		"public/css/sidebar.scss": 1
+		"public/css/bbgm-notifications.scss": 18,
+		"public/css/matchCenter.scss": 24
 	},
 	"fontSize": {
 		"packages/ui/src/identity/_team-mark.scss": 5,
-		"public/css/bbgm-notifications.scss": 2,
-		"public/css/light.scss": 13
+		"public/css/bbgm-notifications.scss": 2
 	},
 	"spacing": {
 		"packages/ui/src/charts/_key.scss": 1,
@@ -44,7 +39,6 @@
 		"packages/ui/src/text/_notice.scss": 1,
 		"public/css/bbgm-notifications.scss": 7,
 		"public/css/college-program.scss": 1,
-		"public/css/light.scss": 36,
 		"public/css/matchCenter.scss": 159,
 		"public/css/sidebar.scss": 5
 	},

@@ -2,7 +2,14 @@ import { pct, signed, sum } from "@fne/kernel";
 import { EPA_DIGITS } from "./format.ts";
 import { countText } from "../../../common/countText.ts";
 import type { TeamNum } from "@fne/football";
-import { Panel, EmptyState } from "@fne/ui";
+import {
+	EmptyState,
+	FrontList,
+	MatchHeading,
+	MatchModule,
+	ModulePair,
+	Panel,
+} from "@fne/ui";
 import type { PersonnelLine } from "../../util/matchCenter/breakdowns.ts";
 import type { Play } from "../../util/matchCenter/index.ts";
 import { Info } from "./Hint.tsx";
@@ -193,35 +200,35 @@ export const DefenseModule = ({
 			{dropbacks.length + runs.length === 0 ? (
 				<EmptyState>{copy.liveGame.defense.noSnaps}</EmptyState>
 			) : (
-				<div className={`mc-mod t${t}`}>
+				<MatchModule side={t}>
 					<Kpis stats={headline([...dropbacks, ...runs], dropbacks, runs)} />
-					<div className="mc-mod-pair">
+					<ModulePair>
 						<div>
-							<h3 className="mc-h3">{copy.liveGame.defense.passDefense}</h3>
+							<MatchHeading>{copy.liveGame.defense.passDefense}</MatchHeading>
 							<KeyValues stats={passStats(dropbacks)} />
 						</div>
 						<div>
-							<h3 className="mc-h3">{copy.liveGame.defense.runDefense}</h3>
+							<MatchHeading>{copy.liveGame.defense.runDefense}</MatchHeading>
 							<KeyValues stats={runStats(runs)} />
 						</div>
-					</div>
+					</ModulePair>
 					{total === 0 ? null : (
 						<div>
-							<h3 className="mc-h3">
+							<MatchHeading>
 								{copy.liveGame.defense.fronts}{" "}
 								<Info
 									label={copy.liveGame.defense.fronts}
 									tip={copy.liveGame.glossary.front}
 								/>
-							</h3>
-							<ul className="mc-fronts">
+							</MatchHeading>
+							<FrontList>
 								{fronts.map((line) => (
 									<Front key={line.key} line={line} total={total} />
 								))}
-							</ul>
+							</FrontList>
 						</div>
 					)}
-				</div>
+				</MatchModule>
 			)}
 		</Panel>
 	);

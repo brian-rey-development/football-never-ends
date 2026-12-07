@@ -1,4 +1,5 @@
 import { Fragment, isValidElement, type ReactNode } from "react";
+import { Notice } from "@fne/ui";
 
 export type RichValues = Readonly<Record<string, ReactNode>>;
 
@@ -64,9 +65,9 @@ const renderBlock = (block: RichBlock, values: RichValues, key: number) => {
 		);
 	}
 	return (
-		<p key={key} className="text-warning">
+		<Notice key={key} tone="warning">
 			{richInline(block.warning, values)}
-		</p>
+		</Notice>
 	);
 };
 

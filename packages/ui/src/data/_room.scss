@@ -142,13 +142,6 @@
 	font-weight: 800;
 	font-style: italic;
 }
-.ds-labeled {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-1);
-	color: var(--ink-2);
-	font-size: var(--text-sm);
-}
 .ds-table .ds-pick-col {
 	width: 36px;
 	padding-right: 0;

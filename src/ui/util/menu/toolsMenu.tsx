@@ -183,7 +183,7 @@ export const toolsMenu: MenuItemHeader = {
 				takeScreenshot();
 			},
 
-			prefix: <span className="glyphicon glyphicon-camera me-1" />,
+			prefix: <span className="glyphicon glyphicon-camera app-icon-gap" />,
 			text: "Screenshot",
 		},
 		{

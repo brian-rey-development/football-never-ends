@@ -10,7 +10,7 @@ import {
 	Cluster,
 	CompactSelect,
 	Icon,
-	LabeledField,
+	FormField,
 	RangeEstimate,
 	SectionHeading,
 	SheetHead,
@@ -209,7 +209,7 @@ const TierField = ({
 	room: Room;
 	onChange: (tier: number) => void;
 }) => (
-	<LabeledField label={SHEET.tier}>
+	<FormField compact label={SHEET.tier}>
 		<CompactSelect
 			block
 			value={value}
@@ -221,11 +221,11 @@ const TierField = ({
 				</option>
 			))}
 		</CompactSelect>
-	</LabeledField>
+	</FormField>
 );
 
 const TagField = ({ entry, room }: { entry: BoardEntry; room: Room }) => (
-	<LabeledField label={SHEET.tag}>
+	<FormField compact label={SHEET.tag}>
 		<CompactSelect
 			block
 			value={entry.tag ?? NO_TAG}
@@ -246,7 +246,7 @@ const TagField = ({ entry, room }: { entry: BoardEntry; room: Room }) => (
 				</option>
 			))}
 		</CompactSelect>
-	</LabeledField>
+	</FormField>
 );
 
 const OnBoard = ({ entry, room }: { entry: BoardEntry; room: Room }) => (
