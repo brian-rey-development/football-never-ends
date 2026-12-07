@@ -1,8 +1,8 @@
 import { copy, fill } from "../../copy.ts";
-import { Table, Page, Panel, TextLink, usePages } from "@fne/ui";
+import { ExplorerLayout, Panel, Table, TextLink, usePages } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
-import { FrivolityHeader } from "../Frivolities/shared.tsx";
+import { frivolityHeader } from "../Frivolities/shared.tsx";
 import { columns } from "./columns.tsx";
 import type { Relative, RelativesView } from "./model.ts";
 
@@ -23,21 +23,25 @@ const Relatives = (view: RelativesView) => {
 		view.pid === undefined
 			? undefined
 			: view.players.find((p) => p.pid === view.pid);
-	const { shown, pager } = usePages(view.players, PAGE, String(view.pid));
+	const { shown, pager } = usePages(
+		view.players,
+		PAGE,
+		String(view.pid),
+		"players",
+	);
 	return (
-		<Page>
-			<FrivolityHeader
-				title={titleOf(target)}
-				meta={target ? copy.relatives.familyMeta : copy.relatives.description}
-				facts={[{ label: copy.relatives.members, value: view.players.length }]}
-				actions={
-					target ? (
-						<TextLink href={helpers.leagueUrl(["frivolities", "relatives"])}>
-							{copy.relatives.everyFamily}
-						</TextLink>
-					) : undefined
-				}
-			/>
+		<ExplorerLayout
+			header={frivolityHeader({
+				title: titleOf(target),
+				meta: target ? copy.relatives.familyMeta : copy.relatives.description,
+				facts: [{ label: copy.relatives.members, value: view.players.length }],
+				actions: target ? (
+					<TextLink href={helpers.leagueUrl(["frivolities", "relatives"])}>
+						{copy.relatives.everyFamily}
+					</TextLink>
+				) : undefined,
+			})}
+		>
 			<Panel title={copy.terms.players.label} meta={copy.relatives.meta} flush>
 				<Table
 					columns={columns(view, !!target)}
@@ -48,7 +52,7 @@ const Relatives = (view: RelativesView) => {
 				/>
 				{pager}
 			</Panel>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

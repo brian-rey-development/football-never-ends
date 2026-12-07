@@ -4,9 +4,8 @@ import {
 	Button,
 	ButtonLink,
 	Cluster,
+	DecisionFlowLayout,
 	Menu,
-	Page,
-	PageHeader,
 	Panel,
 	Select,
 	Stack,
@@ -113,12 +112,14 @@ const HeaderActions = ({ state }: StateProps) => (
 const DefaultNewLeagueSettings = (props: View<"defaultNewLeagueSettings">) => {
 	const state = useDefaultSettingsState(props);
 	return (
-		<Page>
-			<PageHeader
-				title={T.title}
-				meta={T.details}
-				actions={<HeaderActions state={state} />}
-			/>
+		<DecisionFlowLayout
+			header={{
+				title: T.title,
+				meta: T.details,
+				actions: <HeaderActions state={state} />,
+			}}
+			wide
+		>
 			<Picker state={state} />
 			<SettingsForm
 				key={state.importCount}
@@ -134,7 +135,7 @@ const DefaultNewLeagueSettings = (props: View<"defaultNewLeagueSettings">) => {
 				newLeague
 				defaultNewLeagueSettings
 			/>
-		</Page>
+		</DecisionFlowLayout>
 	);
 };
 

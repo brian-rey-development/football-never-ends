@@ -5,17 +5,20 @@ import {
 	Cluster,
 	FormField,
 	Notice,
-	Panel,
 	Stack,
 	Text,
 	TextArea,
 } from "@fne/ui";
 import { ActionButton } from "../../components/ActionButton.tsx";
-import { copy } from "../../copy.ts";
+import { copy, fill } from "../../copy.ts";
+import {
+	confirmConsequence,
+	leagueName,
+} from "../../util/confirmConsequence.tsx";
 import { copyToClipboard } from "../../util/copyToClipboard.ts";
-import { richInline } from "../../util/richText.tsx";
 import { showNotification } from "../../util/showNotification.ts";
 import { toWorker } from "../../util/toWorker.ts";
+import { Block } from "./Block.tsx";
 
 const COPY = copy.dangerZone.workerConsole;
 
@@ -67,6 +70,14 @@ const WorkerConsole = ({ godMode }: { godMode: boolean }) => {
 	const disabled = status.type === "running" || !godMode;
 
 	const runCode = async () => {
+		const confirmed = await confirmConsequence({
+			title: fill(COPY.confirm.title, { league: leagueName() }),
+			consequences: COPY.confirm.lines,
+			confirmLabel: COPY.run,
+		});
+		if (!confirmed) {
+			return;
+		}
 		setStatus({ type: "running" });
 		setLogOutput(undefined);
 		try {
@@ -87,16 +98,18 @@ const WorkerConsole = ({ godMode }: { godMode: boolean }) => {
 	};
 
 	return (
-		<Panel title={COPY.title}>
-			<form
-				onSubmit={(event) => {
-					event.preventDefault();
-					runCode();
-				}}
+		<form
+			onSubmit={(event) => {
+				event.preventDefault();
+				runCode();
+			}}
+		>
+			<Block
+				title={COPY.title}
+				desc={COPY.desc}
+				note={<Notice tone="danger">{COPY.warning}</Notice>}
 			>
 				<Stack>
-					<p>{COPY.desc}</p>
-					<Notice tone="danger">{richInline(COPY.warning)}</Notice>
 					<FormField label={COPY.code}>
 						<TextArea
 							label={COPY.code}
@@ -125,8 +138,8 @@ const WorkerConsole = ({ godMode }: { godMode: boolean }) => {
 					) : null}
 					{logOutput === undefined ? null : <LogOutput value={logOutput} />}
 				</Stack>
-			</form>
-		</Panel>
+			</Block>
+		</form>
 	);
 };
 

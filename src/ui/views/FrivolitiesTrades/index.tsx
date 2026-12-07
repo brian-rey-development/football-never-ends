@@ -1,9 +1,16 @@
 import { copy } from "../../copy.ts";
-import { Table, Page, Panel, usePages, useColumnSort } from "@fne/ui";
+import {
+	ExplorerLayout,
+	FilterBar,
+	Panel,
+	Table,
+	usePages,
+	useColumnSort,
+} from "@fne/ui";
 import { TeamSelect } from "../../components/TeamSelect.tsx";
 import { navigateLeague } from "../../util/links.ts";
 import { useLocal } from "../../util/local.ts";
-import { FrivolityHeader } from "../Frivolities/shared.tsx";
+import { frivolityHeader } from "../Frivolities/shared.tsx";
 import { COLUMNS } from "./columns.tsx";
 import type { TradesView } from "./model.ts";
 
@@ -22,18 +29,27 @@ const PAGE_SIZE = 25;
 // The league's notable trades, ranked by the players involved or by how far apart the two sides' returns ended up
 const FrivolitiesTrades = ({ description, team, trades, type }: TradesView) => {
 	const { userTids } = useLocal(["userTids"]);
-	const { sort, rows } = useColumnSort(trades, COLUMNS, {
-		key: "rank",
-		dir: "asc",
-	});
-	const { shown, pager } = usePages(rows, PAGE_SIZE, `${type}-${team}`);
+	const { sort, rows } = useColumnSort(
+		trades,
+		COLUMNS,
+		{ key: "rank", dir: "asc" },
+		"trades",
+	);
+	const { shown, pager } = usePages(
+		rows,
+		PAGE_SIZE,
+		`${type}-${team}`,
+		"trades",
+	);
 	return (
-		<Page>
-			<FrivolityHeader
-				title={TITLE[type] ?? copy.terms.trades.label}
-				meta={description}
-				facts={[{ label: copy.terms.trades.label, value: trades.length }]}
-				actions={
+		<ExplorerLayout
+			header={frivolityHeader({
+				title: TITLE[type] ?? copy.terms.trades.label,
+				meta: description,
+				facts: [{ label: copy.terms.trades.label, value: trades.length }],
+			})}
+			filters={
+				<FilterBar>
 					<TeamSelect
 						value={team}
 						extra={FILTERS}
@@ -41,8 +57,9 @@ const FrivolitiesTrades = ({ description, team, trades, type }: TradesView) => {
 							navigateLeague(["frivolities", "trades", type, slug])
 						}
 					/>
-				}
-			/>
+				</FilterBar>
+			}
+		>
 			<Panel title={copy.terms.trades.label} flush>
 				<Table
 					columns={COLUMNS}
@@ -56,7 +73,7 @@ const FrivolitiesTrades = ({ description, team, trades, type }: TradesView) => {
 				/>
 				{pager}
 			</Panel>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

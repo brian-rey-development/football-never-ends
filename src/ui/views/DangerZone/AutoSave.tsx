@@ -1,19 +1,15 @@
 import { useState } from "react";
-import { Button, Cluster, Panel, Stack, Text } from "@fne/ui";
-import { copy } from "../../copy.ts";
+import { Button, Pairs } from "@fne/ui";
+import { copy, fill } from "../../copy.ts";
+import {
+	confirmConsequence,
+	leagueName,
+} from "../../util/confirmConsequence.tsx";
 import { toWorker } from "../../util/toWorker.ts";
 import { useAction } from "../../util/useAction.ts";
+import { Block } from "./Block.tsx";
 
 const COPY = copy.dangerZone.autoSave;
-
-const Status = ({ enabled }: { enabled: boolean }) => (
-	<p>
-		{COPY.status}{" "}
-		<Text tone={enabled ? "win" : "alert"}>
-			{enabled ? COPY.enabled : COPY.disabled}
-		</Text>
-	</p>
-);
 
 const AutoSave = ({
 	autoSave,
@@ -34,48 +30,66 @@ const AutoSave = ({
 			setEnabled(next);
 		});
 
+	const discard = async () => {
+		const confirmed = await confirmConsequence({
+			title: fill(COPY.confirm.title, { league: leagueName() }),
+			consequences: COPY.confirm.lines,
+			confirmLabel: COPY.discard,
+		});
+		if (confirmed) {
+			await change(false, true);
+		}
+	};
+
 	return (
-		<Panel title={COPY.title}>
-			<Stack>
-				{COPY.paragraphs.map((text) => (
-					<p key={text}>{text}</p>
-				))}
-				<Status enabled={enabled} />
-				<Cluster>
-					{enabled ? (
-						<Button
-							busy={busy}
-							disabled={!godMode}
-							reason={copy.terms.unavailable.godMode}
-							onClick={() => change(false)}
-						>
-							{COPY.disable}
-						</Button>
-					) : (
-						<>
-							<Button
-								variant="primary"
-								busy={busy}
-								disabled={!godMode}
-								reason={copy.terms.unavailable.godMode}
-								onClick={() => change(true)}
-							>
-								{COPY.saveAndEnable}
-							</Button>
-							<Button
-								variant="danger"
-								busy={busy}
-								disabled={!godMode}
-								reason={copy.terms.unavailable.godMode}
-								onClick={() => change(false, true)}
-							>
-								{COPY.discard}
-							</Button>
-						</>
-					)}
-				</Cluster>
-			</Stack>
-		</Panel>
+		<Block
+			title={COPY.title}
+			desc={
+				<>
+					{COPY.paragraphs.join(" ")}
+					<Pairs
+						rows={[
+							{
+								label: COPY.status,
+								value: enabled ? COPY.enabled : COPY.disabled,
+							},
+						]}
+					/>
+				</>
+			}
+		>
+			{enabled ? (
+				<Button
+					busy={busy}
+					disabled={!godMode}
+					reason={copy.terms.unavailable.godMode}
+					onClick={() => change(false)}
+				>
+					{COPY.disable}
+				</Button>
+			) : (
+				<>
+					<Button
+						variant="primary"
+						busy={busy}
+						disabled={!godMode}
+						reason={copy.terms.unavailable.godMode}
+						onClick={() => change(true)}
+					>
+						{COPY.saveAndEnable}
+					</Button>
+					<Button
+						variant="danger"
+						busy={busy}
+						disabled={!godMode}
+						reason={copy.terms.unavailable.godMode}
+						onClick={() => void discard()}
+					>
+						{COPY.discard}
+					</Button>
+				</>
+			)}
+		</Block>
 	);
 };
 

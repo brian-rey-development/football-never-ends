@@ -116,6 +116,12 @@
 	width: 100%;
 	max-width: 720px;
 }
+.ds-flow-wide {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	min-width: 0;
+}
 .ds-flow-actions {
 	display: flex;
 	justify-content: flex-end;

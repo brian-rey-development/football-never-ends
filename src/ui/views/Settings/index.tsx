@@ -3,7 +3,13 @@ import type { Settings as SettingsData } from "../../../common/settingsTypes.ts"
 import { showNotification } from "../../util/showNotification.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import { useBlocker } from "../../hooks/useBlocker.ts";
-import { EmptyState, Page, PageHeader, SettingsLayout, Sheet } from "@fne/ui";
+import {
+	DecisionFlowLayout,
+	EmptyState,
+	SettingsLayout,
+	Sheet,
+	type LayoutHeader,
+} from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { GodModeButton } from "./GodModeButton.tsx";
 import { SaveBar } from "./SaveBar.tsx";
@@ -19,13 +25,11 @@ const GOD_MODE = copy.settings.godMode;
 
 type ModelProps = { page: SettingsPageModel };
 
-const SettingsHeader = ({ page }: ModelProps) => (
-	<PageHeader
-		title={copy.settings.title}
-		meta={page.draft.godMode ? GOD_MODE.on : GOD_MODE.off}
-		actions={<GodModeButton page={page} />}
-	/>
-);
+const settingsHeader = (page: SettingsPageModel): LayoutHeader => ({
+	title: copy.settings.title,
+	meta: page.draft.godMode ? GOD_MODE.on : GOD_MODE.off,
+	actions: <GodModeButton page={page} />,
+});
 
 const NoMatches = ({ query }: { query: string }) => (
 	<EmptyState>{fill(copy.settings.empty, { query: query.trim() })}</EmptyState>
@@ -83,10 +87,9 @@ const Settings = ({ initialSettings }: View<"settings">) => {
 		onDirtyChange: setDirty,
 	});
 	return (
-		<Page>
-			<SettingsHeader page={page} />
+		<DecisionFlowLayout header={settingsHeader(page)} wide>
 			<SettingsWorkspace page={page} />
-		</Page>
+		</DecisionFlowLayout>
 	);
 };
 

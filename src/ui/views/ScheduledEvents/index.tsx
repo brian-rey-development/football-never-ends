@@ -1,8 +1,6 @@
 import type { View } from "@fne/contract";
 import {
-	Grid,
-	Page,
-	PageHeader,
+	ExplorerLayout,
 	Panel,
 	Table,
 	TextLink,
@@ -55,44 +53,48 @@ const ScheduledEvents = (props: View<"scheduledEvents">) => {
 		},
 		teamInfoCache,
 	});
-	const { sort, rows } = useColumnSort(scheduledEvents, columns, {
-		key: "season",
-		dir: "asc",
-	});
-	const { shown, pager } = usePages(rows, PAGE_SIZE);
+	const { sort, rows } = useColumnSort(
+		scheduledEvents,
+		columns,
+		{ key: "season", dir: "asc" },
+		"events",
+	);
+	const { shown, pager } = usePages(rows, PAGE_SIZE, "", "events");
 
 	return (
-		<Page>
-			<PageHeader
-				title={copy.scheduledEvents.pageTitle}
-				meta={godMode ? undefined : godModeNote()}
-				actions={
-					<AddEventMenu
-						disabled={!godMode}
-						onAdd={(type) => {
-							state.setEditing({ type, event: undefined });
-						}}
-					/>
-				}
-			/>
-			<Grid>
-				<Panel
-					span={12}
-					title={copy.scheduledEvents.panelTitle}
-					sub={copy.scheduledEvents.detail}
-					actions={scheduledEvents.length > 0 ? <BulkDeleteMenu /> : undefined}
-					flush
-				>
-					<Table
-						columns={columns}
-						rows={shown}
-						rowKey={(event) => event.id}
-						sort={sort}
-						empty={copy.scheduledEvents.none}
-					/>
-					{pager}
-				</Panel>
-			</Grid>
+		<ExplorerLayout
+			header={{
+				title: copy.scheduledEvents.pageTitle,
+				meta: godMode ? copy.scheduledEvents.detail : godModeNote(),
+				facts: [
+					{
+						label: copy.scheduledEvents.panelTitle,
+						value: scheduledEvents.length,
+					},
+				],
+				actions: (
+					<>
+						{scheduledEvents.length > 0 ? <BulkDeleteMenu /> : null}
+						<AddEventMenu
+							disabled={!godMode}
+							onAdd={(type) => {
+								state.setEditing({ type, event: undefined });
+							}}
+						/>
+					</>
+				),
+			}}
+		>
+			<Panel flush>
+				<Table
+					columns={columns}
+					rows={shown}
+					rowKey={(event) => event.id}
+					sort={sort}
+					empty={copy.scheduledEvents.none}
+				/>
+				{pager}
+			</Panel>
 
 			{state.editing ? (
 				<ScheduledEventEditor
@@ -110,7 +112,7 @@ const ScheduledEvents = (props: View<"scheduledEvents">) => {
 					state.setPendingDelete(undefined);
 				}}
 			/>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 
