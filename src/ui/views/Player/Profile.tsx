@@ -162,7 +162,7 @@ const confidenceFitsBeside = (grid: HTMLElement) => {
 };
 
 // Measured before paint, so the page never shows the first arrangement
-export const useConfidenceBeside = () => {
+const useConfidenceBeside = () => {
 	const gridRef = useRef<HTMLDivElement>(null);
 	const [beside, setBeside] = useState(true);
 	useLayoutEffect(() => {

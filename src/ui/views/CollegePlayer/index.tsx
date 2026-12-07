@@ -44,14 +44,9 @@ const DEV_HEIGHT_LARGE = 260;
 
 type Scouted = { page: Page; profile: FootballProfile };
 
-// The grades and the season lead the overview, and the fit and the confidence in them sit beside
+// The grades and the season lead the overview, the confidence in them sits beside and the fit table takes the wide column
 const overview = ({ page, profile }: Scouted) => ({
-	side: (
-		<>
-			{profile.fit ? <RosterFit profile={profile} fit={profile.fit} /> : null}
-			<Confidence profile={profile} />
-		</>
-	),
+	side: <Confidence profile={profile} />,
 	main: (
 		<>
 			<ScoutingProfile
@@ -59,6 +54,7 @@ const overview = ({ page, profile }: Scouted) => ({
 				groups={profile.ratingGroups}
 				span={WIDE}
 			/>
+			{profile.fit ? <RosterFit profile={profile} fit={profile.fit} /> : null}
 			<CollegeSeason page={page} />
 			<Career page={page} />
 			<Development profile={profile} height={DEV_HEIGHT} span={WIDE} />

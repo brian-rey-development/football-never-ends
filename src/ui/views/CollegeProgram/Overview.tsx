@@ -367,26 +367,26 @@ const ProspectsPanel = ({
 	);
 };
 
-// This season's standing and results sit on the side, the leaders, the years and the prospects fill the wide panel
+// The charts that read at a narrow width sit on the side, the tables and the percentile rows need the wide column
 export const overviewParts = (page: Page, season: number) => ({
 	side: (
+		<>
+			<MarginPanel margins={page.overview.margins} kept={page.resultsKept} />
+			<WinChart history={page.overview.history} program={page.header.name} />
+		</>
+	),
+	main: (
 		<>
 			<PercentilePanel
 				rows={page.overview.percentiles}
 				programs={page.tiles.programs}
 				kept={page.resultsKept}
 			/>
-			<MarginPanel margins={page.overview.margins} kept={page.resultsKept} />
-		</>
-	),
-	main: (
-		<>
 			<LeadersPanel
 				leaders={page.overview.leaders}
 				season={season}
 				kept={page.resultsKept}
 			/>
-			<WinChart history={page.overview.history} program={page.header.name} />
 			<ProspectsPanel
 				prospects={page.overview.prospects}
 				draftYear={page.overview.draftYear}

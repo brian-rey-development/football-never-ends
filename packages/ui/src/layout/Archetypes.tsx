@@ -204,6 +204,13 @@ type Identity = {
 	brand?: EntityBrand;
 };
 
+const ProfileBody = ({ main, side }: Pick<Body, "main" | "side">) => (
+	<div className={clsx(main && side && "ds-split-side")}>
+		{side ? <div className="ds-layout-side">{side}</div> : null}
+		{main ? <div className="ds-layout-main">{main}</div> : null}
+	</div>
+);
+
 // Entity profile: understand one player, coach, team or program. The identity band is the page's header, then a narrow panel of who and what beside a wide panel of how well
 export const ProfileLayout = ({
 	identity,
@@ -233,10 +240,7 @@ export const ProfileLayout = ({
 					brand={identity.brand}
 				/>
 				{lead}
-				<div className={clsx(main && side && "ds-split-side")}>
-					{side ? <div className="ds-layout-side">{side}</div> : null}
-					{main ? <div className="ds-layout-main">{main}</div> : null}
-				</div>
+				<ProfileBody main={main} side={side} />
 				{children}
 			</div>
 		</Page>
