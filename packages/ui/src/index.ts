@@ -41,6 +41,7 @@ export * from "./form/Grow.tsx";
 // data
 export * from "./data/sorting.ts";
 export * from "./data/BarList.tsx";
+export * from "./data/CountBars.tsx";
 export * from "./data/Bars.tsx";
 export * from "./data/DotStrip.tsx";
 export * from "./data/Marks.tsx";

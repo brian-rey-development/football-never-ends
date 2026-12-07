@@ -100,7 +100,7 @@
 	font-size: var(--text-sm);
 }
 .ds-pick-number {
-	font-size: var(--text-2xl);
+	font-size: var(--text-xl);
 	font-weight: 700;
 	font-variant-numeric: tabular-nums;
 }
@@ -301,4 +301,17 @@
 }
 .ds-placed-mark {
 	color: var(--accent);
+}
+// A board prospect another team took: the row stays for the record and its name is struck through
+.ds-table .ds-row-struck td {
+	color: var(--ink-3);
+}
+.ds-row-name {
+	display: block;
+	font-weight: 600;
+	color: var(--ink);
+}
+.ds-row-struck .ds-row-name {
+	color: var(--ink-3);
+	text-decoration: line-through;
 }

@@ -5,6 +5,8 @@ import type {
 	CSSProperties,
 	HTMLAttributes,
 	InputHTMLAttributes,
+	KeyboardEvent,
+	MouseEvent,
 	ReactNode,
 	Ref,
 	SelectHTMLAttributes,
@@ -57,10 +59,18 @@ export const RoomCell = ({
 	kind?: CellKind;
 }) => <td className={cellClass(align, kind)} {...rest} />;
 
+// A row that opens its entity in a side sheet: a click or Enter opens it, the arrows move between such rows, and while this row is the open one the sheet follows the arrows
+export type RowInspect = {
+	open: boolean;
+	onOpen: (row: HTMLTableRowElement) => void;
+};
+
 type RoomRowProps = HTMLAttributes<HTMLTableRowElement> & {
 	ref?: Ref<HTMLTableRowElement>;
 	// Kept for the record but needing no decision, such as a prospect already drafted
 	faded?: boolean;
+	// Gone from the decision, such as a board prospect another team drafted, so the name is struck through
+	struck?: boolean;
 	// Already placed, such as a prospect on the board
 	placed?: boolean;
 	// Can be picked up
@@ -68,32 +78,103 @@ type RoomRowProps = HTMLAttributes<HTMLTableRowElement> & {
 	// Being carried, so the row it left steps back
 	lifted?: boolean;
 	dragging?: boolean;
+	inspect?: RowInspect;
 };
 
-const rowClass = ({ faded, placed, grab, lifted, dragging }: RoomRowProps) =>
-	clsx(
-		faded && "ds-row-faded",
-		placed && "ds-row-placed",
-		grab && "ds-row-grab",
-		lifted && "ds-row-lifted",
-		dragging && "ds-dragging",
-	);
-
-export const RoomRow = ({
+const rowClass = ({
 	faded,
+	struck,
 	placed,
 	grab,
 	lifted,
 	dragging,
+	inspect,
+}: RoomRowProps) =>
+	clsx(
+		faded && "ds-row-faded",
+		struck && "ds-row-struck",
+		placed && "ds-row-placed",
+		grab && "ds-row-grab",
+		lifted && "ds-row-lifted",
+		dragging && "ds-dragging",
+		inspect && "ds-selectable",
+		inspect?.open && "ds-inspected",
+	);
+
+const CONTROL = "button, a, input, select, textarea, label";
+const OPEN_KEYS = new Set(["Enter", " "]);
+const ROW_STEP: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
+
+const neighbourOf = (row: HTMLTableRowElement, step: number) => {
+	const rows = [
+		...(row
+			.closest("table")
+			?.querySelectorAll<HTMLTableRowElement>("tr[data-inspect]") ?? []),
+	];
+	return rows[rows.indexOf(row) + step];
+};
+
+// A click on a control inside the row, such as its menu or the add button, belongs to that control
+const fromControl = (event: { target: EventTarget; currentTarget: Element }) =>
+	event.target instanceof Element &&
+	event.target.closest(CONTROL) !== null &&
+	event.currentTarget.contains(event.target.closest(CONTROL));
+
+const onRowKey = (
+	event: KeyboardEvent<HTMLTableRowElement>,
+	inspect: RowInspect,
+) => {
+	if (event.target !== event.currentTarget) {
+		return;
+	}
+	const step = ROW_STEP[event.key];
+	if (OPEN_KEYS.has(event.key)) {
+		event.preventDefault();
+		inspect.onOpen(event.currentTarget);
+	} else if (step !== undefined) {
+		event.preventDefault();
+		const next = neighbourOf(event.currentTarget, step);
+		next?.focus();
+		if (next && inspect.open) {
+			next.click();
+		}
+	}
+};
+
+const inspectProps = (inspect: RowInspect | undefined) =>
+	inspect
+		? {
+				tabIndex: 0,
+				"data-inspect": "",
+				"aria-current": inspect.open,
+				onClick: (event: MouseEvent<HTMLTableRowElement>) => {
+					if (!fromControl(event)) {
+						inspect.onOpen(event.currentTarget);
+					}
+				},
+				onKeyDown: (event: KeyboardEvent<HTMLTableRowElement>) =>
+					onRowKey(event, inspect),
+			}
+		: {};
+
+export const RoomRow = ({
+	faded,
+	struck,
+	placed,
+	grab,
+	lifted,
+	dragging,
+	inspect,
 	className,
 	...rest
 }: RoomRowProps) => (
 	<tr
 		className={clsx(
-			rowClass({ faded, placed, grab, lifted, dragging }),
+			rowClass({ faded, struck, placed, grab, lifted, dragging, inspect }),
 			className,
 		)}
 		{...rest}
+		{...inspectProps(inspect)}
 	/>
 );
 
@@ -200,6 +281,11 @@ export const CompactSelect = ({
 		className={clsx(block ? "ds-select-block" : "ds-select-compact", className)}
 		{...rest}
 	/>
+);
+
+// The name a row leads with, struck through when the row is
+export const RowName = ({ children }: { children: ReactNode }) => (
+	<span className="ds-row-name">{children}</span>
 );
 
 // A line under a name in a row, cut short instead of widening the row
