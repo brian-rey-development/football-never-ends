@@ -73,6 +73,26 @@ describe("disabled-needs-reason", () => {
 	});
 });
 
+describe("quiet-row-action", () => {
+	test("flags a primary inside a column cell", () => {
+		const source =
+			"const c = [{ cell: (l) => <ButtonLink variant='primary' /> }];";
+		expect(messages("quiet-row-action", PART, source)).toHaveLength(1);
+	});
+
+	test("flags any primary in a columns file", () => {
+		const source = "const Play = () => <Button variant='primary' />;";
+		const file = "src/ui/views/Dashboard/columns.tsx";
+		expect(messages("quiet-row-action", file, source)).toHaveLength(1);
+	});
+
+	test("leaves a quiet row action and a page primary alone", () => {
+		const source =
+			"<><Button variant='primary' />{[{ cell: () => <Button variant='quiet' /> }]}</>;";
+		expect(messages("quiet-row-action", PART, source)).toEqual([]);
+	});
+});
+
 describe("allowlist counts", () => {
 	const source = "<><button disabled /><button disabled /></>;";
 

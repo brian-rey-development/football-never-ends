@@ -51,7 +51,7 @@ const LastPlayed = ({ l }: { l: League }) =>
 const LeagueActions = ({ l, ctx }: { l: League; ctx: Ctx }) => (
 	<Cluster gap="xs" nowrap>
 		<ButtonLink
-			variant="primary"
+			variant="quiet"
 			href={`/l/${l.lid}`}
 			aria-disabled={ctx.busy !== undefined}
 			onClick={openLeague(l, ctx)}
