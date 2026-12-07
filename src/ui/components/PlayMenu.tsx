@@ -1,24 +1,15 @@
-import { useCallback, type MouseEvent } from "react";
-import { ButtonGroup, Dropdown } from "react-bootstrap";
-import { Icon } from "@fne/ui";
+import { useCallback } from "react";
+import { Icon, SplitButton, type IconName, type MenuItem } from "@fne/ui";
 import { runPlayMenuOption } from "../util/runPlayMenuOption.ts";
 import { router } from "../router/index.ts";
 import { local, useLocal } from "../util/local.ts";
 import type { Option } from "../../common/types/ui.ts";
-import clsx from "clsx";
 import {
 	formatKeyboardShortcut,
 	useKeyboardShortcuts,
 } from "../util/keyboardShortcuts.ts";
 import { confirm } from "../util/confirm.tsx";
 import { copy } from "../copy.ts";
-
-const handleOptionClick = (option: Option, event: MouseEvent) => {
-	if (!option.url) {
-		event.preventDefault();
-		void runPlayMenuOption(option.id);
-	}
-};
 
 const runOption = (option: Option) => {
 	if (option.url) {
@@ -67,33 +58,35 @@ const usePlayMenuShortcuts = (options: Option[]) => {
 	});
 };
 
-const OptionItems = ({ options }: { options: Option[] }) => {
-	const { keyboardShortcuts } = useLocal(["keyboardShortcuts"]);
-	return options.map((option, i) => (
-		<Dropdown.Item
-			key={i}
-			href={option.url}
-			onClick={(event: MouseEvent) => handleOptionClick(option, event)}
-			className="kbd-parent"
-		>
-			{option.label}
-			{option.keyboardShortcut ? (
-				<span className="text-body-secondary kbd">
-					{formatKeyboardShortcut(
-						"playMenu",
-						option.keyboardShortcut,
-						keyboardShortcuts,
-					)}
-				</span>
-			) : null}
-		</Dropdown.Item>
-	));
-};
-
 const STOP_ID = "stop";
 
+const iconOf = (option: Option): IconName => {
+	if (option.id === STOP_ID) {
+		return "pause";
+	}
+	return option.url ? "arrowRight" : "fastForward";
+};
+
+const useMenuItems = (options: Option[]): MenuItem[] => {
+	const { keyboardShortcuts } = useLocal(["keyboardShortcuts"]);
+	return options.map((option) => ({
+		id: option.id,
+		label: option.label,
+		icon: iconOf(option),
+		href: option.url,
+		onSelect: option.url ? undefined : () => runOption(option),
+		shortcut: option.keyboardShortcut
+			? formatKeyboardShortcut(
+					"playMenu",
+					option.keyboardShortcut,
+					keyboardShortcuts,
+				)
+			: undefined,
+	}));
+};
+
 // The first play option is always the natural next step, so it gets the button and the rest sit behind the caret
-// Spectators play no team of their own, so the button takes the danger color the old Play button used to warn them
+// Spectators play no team of their own, so the button takes the alert color the old Play button used to warn them
 export const ContinueMenu = ({
 	options,
 	spectator,
@@ -102,33 +95,21 @@ export const ContinueMenu = ({
 	spectator: boolean;
 }) => {
 	usePlayMenuShortcuts(options);
+	const items = useMenuItems(options);
 	const first = options[0];
 	if (!first) {
 		return null;
 	}
 	return (
-		<Dropdown
-			as={ButtonGroup}
-			align="end"
-			className={clsx("shell-continue", { spectator })}
+		<SplitButton
+			title={first.label}
+			onClick={() => runOption(first)}
+			menuLabel={copy.playMenu.moreWays}
+			items={items}
+			tone={spectator ? "alert" : "accent"}
 		>
-			<button
-				type="button"
-				className="shell-continue-main"
-				title={first.label}
-				onClick={() => runOption(first)}
-			>
-				{first.id === STOP_ID ? first.label : copy.playMenu.continue}
-				<Icon name="arrowRight" />
-			</button>
-			<Dropdown.Toggle
-				split
-				className="shell-continue-caret"
-				aria-label={copy.playMenu.moreWays}
-			/>
-			<Dropdown.Menu>
-				<OptionItems options={options} />
-			</Dropdown.Menu>
-		</Dropdown>
+			{first.id === STOP_ID ? first.label : copy.playMenu.continue}
+			<Icon name="arrowRight" />
+		</SplitButton>
 	);
 };

@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import {
 	memo,
 	useEffect,
@@ -7,11 +8,12 @@ import {
 	type RefObject,
 } from "react";
 import { normalizeIntl } from "../../../common/normalizeIntl.ts";
+import { Text } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { ResultText } from "./ResultText.tsx";
 import type { ResultGroup } from "./types.ts";
 
-const ACTIVE_CLASS = "table-bg-striped";
+const ACTIVE_CLASS = "palette-item-active";
 
 const useScrollActiveIntoView = (
 	wrapperRef: RefObject<HTMLDivElement | null>,
@@ -81,7 +83,7 @@ const ResultRows = ({
 	results: ResultGroup["results"];
 	startIndex: number;
 }) => (
-	<div className="list-group list-group-flush rounded-0">
+	<div className="palette-list">
 		{results.map((result, j) => {
 			const index = startIndex + j;
 			const active = activeIndex === index;
@@ -90,14 +92,14 @@ const ResultRows = ({
 				<a
 					key={j}
 					{...result.anchorProps}
-					className={`d-flex cursor-pointer list-group-item list-group-item-action border-0 text-nowrap ${
-						active ? ACTIVE_CLASS : ""
-					}`}
+					className={clsx("palette-item", active && ACTIVE_CLASS)}
 				>
 					{highlightedResults[index]}
 
 					{active ? (
-						<div className="ms-auto ps-1">{copy.commandPalette.select}</div>
+						<div className="palette-select-hint">
+							{copy.commandPalette.select}
+						</div>
 					) : null}
 				</a>
 			);
@@ -106,10 +108,10 @@ const ResultRows = ({
 );
 
 const GroupHeader = ({ category }: { category: string }) => (
-	<div className="card-header bg-transparent border-0">
-		<span className="fw-bold text-body-secondary text-uppercase">
+	<div className="palette-group-head">
+		<Text tone="muted" className="palette-group-title">
 			{category}
-		</span>
+		</Text>
 	</div>
 );
 
@@ -141,10 +143,7 @@ export const SearchResults = memo(
 			<div ref={wrapperRef}>
 				{resultsGrouped.map(({ category, results }, i) => {
 					return (
-						<div
-							key={category ?? i}
-							className={`card border-0${i > 0 ? " pt-2 mt-2 border-top" : ""}`}
-						>
+						<div key={category ?? i} className="palette-group">
 							{!collapseGroups && category ? (
 								<GroupHeader category={category} />
 							) : null}

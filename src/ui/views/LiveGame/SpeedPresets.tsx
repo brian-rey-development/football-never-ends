@@ -1,4 +1,6 @@
+import { Segmented } from "@fne/ui";
 import { copy } from "../../copy.ts";
+
 // Playback waits 4000 / 1.2^speed ms per event, so each preset is about four speed steps above the last, which doubles the pace
 const PRESETS = [
 	{ label: "1×", speed: 7 },
@@ -19,24 +21,19 @@ export const SpeedPresets = ({
 }: {
 	speed: number;
 	onChange: (speed: number) => void;
-}) => {
-	const active = nearest(speed);
-	return (
-		<div
-			className="ds-seg mc-speed"
-			role="group"
-			aria-label={copy.liveGame.playback.speed}
-		>
-			{PRESETS.map((preset) => (
-				<button
-					key={preset.label}
-					type="button"
-					aria-pressed={preset === active}
-					onClick={() => onChange(preset.speed)}
-				>
-					{preset.label}
-				</button>
-			))}
-		</div>
-	);
-};
+}) => (
+	<Segmented
+		label={copy.liveGame.playback.speed}
+		items={PRESETS.map((preset) => ({
+			id: preset.label,
+			label: preset.label,
+		}))}
+		value={nearest(speed).label}
+		onChange={(label) => {
+			const preset = PRESETS.find((p) => p.label === label);
+			if (preset) {
+				onChange(preset.speed);
+			}
+		}}
+	/>
+);

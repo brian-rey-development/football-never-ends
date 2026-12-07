@@ -2,11 +2,20 @@ import { useState, type ReactNode } from "react";
 import type { TeamNum } from "@fne/football";
 import { helpers } from "../../util/helpers.ts";
 import { Term } from "./Hint.tsx";
-import { TeamLogo } from "./matchScoreboard.tsx";
 import type { LeaderPlayer } from "./Leaders.tsx";
 import { periodLabel, type TeamLabel } from "./format.ts";
 import { copy, fill } from "../../copy.ts";
-import { Panel } from "@fne/ui";
+import {
+	BoxPair,
+	BoxStack,
+	BoxTable,
+	BoxTop,
+	LineScore,
+	Panel,
+	type BoxColumn,
+	type BoxPlayerRow,
+	type LineScoreRow,
+} from "@fne/ui";
 
 export type BoxTeam = TeamLabel & {
 	tid: number;
@@ -243,13 +252,31 @@ export const teamTotal = (players: readonly LeaderPlayer[]): LeaderPlayer =>
 		},
 	);
 
-const Header = ({ c }: { c: Column }) => (
-	<th className={c.lead ? "lead" : undefined}>
-		{c.title ? <Term tip={c.title}>{c.label}</Term> : c.label}
-	</th>
-);
+const periodPoints = (team: BoxTeam, periods: number) =>
+	Array.from({ length: periods }, (_, i) => team.ptsQtrs?.[i] ?? "–");
 
-const LineScore = ({
+const leaderOf = (teams: readonly [BoxTeam, BoxTeam]) =>
+	teams[0].pts === teams[1].pts
+		? undefined
+		: teams[0].pts > teams[1].pts
+			? 0
+			: 1;
+
+const lineScoreRows = (
+	teams: readonly [BoxTeam, BoxTeam],
+	periods: number,
+): LineScoreRow[] =>
+	([1, 0] as const).map((tn) => ({
+		side: tn,
+		leads: leaderOf(teams) === tn,
+		imgURL: teams[tn].imgURL,
+		region: teams[tn].region,
+		name: teams[tn].name,
+		periods: periodPoints(teams[tn], periods),
+		total: teams[tn].pts,
+	}));
+
+const BoxLineScore = ({
 	teams,
 	numPeriods,
 }: {
@@ -260,72 +287,40 @@ const LineScore = ({
 		numPeriods,
 		...teams.map((t) => t.ptsQtrs?.length ?? 0),
 	);
-	const leader =
-		teams[0].pts === teams[1].pts
-			? undefined
-			: teams[0].pts > teams[1].pts
-				? 0
-				: 1;
 	return (
-		<table className="mc-linescore">
-			<thead>
-				<tr>
-					<th className="l" />
-					{Array.from({ length: periods }, (_, i) => (
-						<th key={i}>{periodLabel(i + 1, numPeriods)}</th>
-					))}
-					<th className="total">{copy.liveGame.boxScore.total}</th>
-				</tr>
-			</thead>
-			<tbody>
-				{([1, 0] as const).map((tn) => (
-					<tr key={tn} className={`t${tn}${leader === tn ? " lead" : ""}`}>
-						<td className="l">
-							<div className="mc-ls-team">
-								<TeamLogo team={teams[tn]} className="mc-ls-logo" />
-								<span>
-									<b>{teams[tn].region}</b>
-									<small>{teams[tn].name}</small>
-								</span>
-							</div>
-						</td>
-						{Array.from({ length: periods }, (_, i) => (
-							<td key={i}>{teams[tn].ptsQtrs?.[i] ?? "–"}</td>
-						))}
-						<td className="total">{teams[tn].pts}</td>
-					</tr>
-				))}
-			</tbody>
-		</table>
+		<LineScore
+			headings={Array.from({ length: periods }, (_, i) =>
+				periodLabel(i + 1, numPeriods),
+			)}
+			totalLabel={copy.liveGame.boxScore.total}
+			rows={lineScoreRows(teams, periods)}
+		/>
 	);
 };
 
-// The scoreboard above names both teams beside their logos, so a logo alone tells the tables apart
-const BoxTeamLogo = ({ team }: { team: BoxTeam }) =>
-	team.imgURL ? (
-		<img
-			className="mc-box-logo"
-			src={team.imgURL}
-			alt={`${team.region} ${team.name}`}
-			title={`${team.region} ${team.name}`}
-		/>
-	) : (
-		<span className="mc-team-ink">{team.abbrev}</span>
-	);
+const columnsOf = (section: Section): BoxColumn[] =>
+	section.columns.map((c, i) => ({
+		key: String(i),
+		label: c.title ? <Term tip={c.title}>{c.label}</Term> : c.label,
+		lead: c.lead,
+	}));
 
-const PlayerRow = ({ p, columns }: { p: LeaderPlayer; columns: Column[] }) => (
-	<tr>
-		<td className="l">
-			<a href={helpers.leagueUrl(["player", p.pid])}>{p.name}</a>{" "}
-			<span className="pos">{p.pos}</span>
-		</td>
-		{columns.map((c, i) => (
-			<td key={i} className={c.lead ? "lead" : undefined}>
-				{c.value(p)}
-			</td>
-		))}
-	</tr>
-);
+const rowOf =
+	(section: Section) =>
+	(p: LeaderPlayer): BoxPlayerRow => ({
+		key: p.pid,
+		href: helpers.leagueUrl(["player", p.pid]),
+		name: p.name,
+		pos: p.pos,
+		cells: section.columns.map((c) => c.value(p)),
+	});
+
+// The scoreboard above names both teams beside their logos, so a logo alone tells the tables apart
+const logoOf = (team: BoxTeam) => ({
+	imgURL: team.imgURL,
+	title: `${team.region} ${team.name}`,
+	abbrev: team.abbrev,
+});
 
 const TeamTable = ({
 	section,
@@ -342,57 +337,32 @@ const TeamTable = ({
 		.toSorted((a, b) => section.rank(b) - section.rank(a));
 	const shown = open ? rows : rows.slice(0, VISIBLE_ROWS);
 	return (
-		<div className={`ds-table-wrap t${t}`}>
-			<table className="mc-box-t">
-				<thead>
-					<tr>
-						<th className="l">
-							<BoxTeamLogo team={team} />
-						</th>
-						{section.columns.map((c, i) => (
-							<Header key={i} c={c} />
-						))}
-					</tr>
-				</thead>
-				<tbody>
-					{rows.length === 0 ? (
-						<tr>
-							<td className="l none" colSpan={section.columns.length + 1}>
-								{copy.liveGame.boxScore.none}
-							</td>
-						</tr>
-					) : (
-						shown.map((p) => (
-							<PlayerRow key={p.pid} p={p} columns={section.columns} />
-						))
-					)}
-				</tbody>
-				{rows.length > 1 && section.total ? (
-					<tfoot>
-						<tr>
-							<td className="l">{copy.terms.team.label}</td>
-							{section.columns.map((c, i) => (
-								<td key={i} className={c.lead ? "lead" : undefined}>
-									{c.value(teamTotal(rows))}
-								</td>
-							))}
-						</tr>
-					</tfoot>
-				) : null}
-			</table>
-			{rows.length > VISIBLE_ROWS ? (
-				<button
-					type="button"
-					className="mc-more"
-					aria-expanded={open}
-					onClick={() => setOpen(!open)}
-				>
-					{open
-						? copy.liveGame.boxScore.showFewer
-						: fill(copy.liveGame.boxScore.showAll, { n: rows.length })}
-				</button>
-			) : null}
-		</div>
+		<BoxTable
+			side={t}
+			logo={logoOf(team)}
+			columns={columnsOf(section)}
+			rows={shown.map(rowOf(section))}
+			total={
+				rows.length > 1 && section.total
+					? {
+							label: copy.terms.team.label,
+							cells: section.columns.map((c) => c.value(teamTotal(rows))),
+						}
+					: undefined
+			}
+			none={copy.liveGame.boxScore.none}
+			more={
+				rows.length > VISIBLE_ROWS
+					? {
+							label: open
+								? copy.liveGame.boxScore.showFewer
+								: fill(copy.liveGame.boxScore.showAll, { n: rows.length }),
+							expanded: open,
+							onToggle: () => setOpen(!open),
+						}
+					: undefined
+			}
+		/>
 	);
 };
 
@@ -406,22 +376,22 @@ export const BoxScore = ({
 	numPeriods: number;
 	scoring?: ReactNode;
 }) => (
-	<div className="mc-box">
+	<BoxStack>
 		{scoring === undefined ? null : (
 			<Panel title={copy.liveGame.matchCenter.panels.boxScore}>
-				<div className="mc-box-top">
-					<LineScore teams={teams} numPeriods={numPeriods} />
+				<BoxTop>
+					<BoxLineScore teams={teams} numPeriods={numPeriods} />
 					{scoring}
-				</div>
+				</BoxTop>
 			</Panel>
 		)}
 		{SECTIONS.map((section) => (
 			<Panel key={section.title} title={section.title}>
-				<div className="mc-box-pair">
+				<BoxPair>
 					<TeamTable section={section} team={teams[1]} t={1} />
 					<TeamTable section={section} team={teams[0]} t={0} />
-				</div>
+				</BoxPair>
 			</Panel>
 		))}
-	</div>
+	</BoxStack>
 );

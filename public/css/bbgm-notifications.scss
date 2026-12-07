@@ -33,7 +33,7 @@
 	background-color: rgba(0, 0, 0, 0.8);
 
 	border-radius: 3px;
-	box-shadow: #999 0 0 12px;
+	box-shadow: var(--ink-4) 0 0 12px;
 	color: rgba(255, 255, 255, 0.7); // Match normal close button
 
 	font-size: var(--close-button-size);
@@ -60,7 +60,7 @@
 	color: rgba(255, 255, 255, 0.8);
 
 	border-radius: 3px;
-	box-shadow: #999 0 0 12px;
+	box-shadow: var(--ink-4) 0 0 12px;
 	margin: 0 0 6px;
 	padding: 6px 12px;
 	pointer-events: auto;
@@ -112,7 +112,7 @@
 	background-color: darkred;
 
 	&:hover {
-		background-color: darken(darkred, 5%);
+		background-color: color-mix(in srgb, darkred 90%, black);
 	}
 }
 

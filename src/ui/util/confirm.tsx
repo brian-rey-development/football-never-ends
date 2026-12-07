@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { confirmable, createConfirmation } from "react-confirm";
-import { Dialog } from "@fne/ui";
-import { focusOnMount, selectOnMount } from "./refCallbacks.ts";
+import { Button, Dialog, Stack, TextInput } from "@fne/ui";
+import { focusOnMount } from "./refCallbacks.ts";
 
 const Confirm = confirmable<
 	{
@@ -32,39 +32,37 @@ const Confirm = confirmable<
 			label={confirmation}
 			footer={
 				<>
-					<button className="btn btn-secondary" onClick={cancel}>
-						{cancelText}
-					</button>
-					<button
-						className="btn btn-primary"
+					<Button onClick={cancel}>{cancelText}</Button>
+					<Button
+						variant="primary"
 						onClick={ok}
 						ref={defaultValue === undefined ? focusOnMount : undefined}
 					>
 						{okText}
-					</button>
+					</Button>
 				</>
 			}
 		>
-			{confirmation}
-			{defaultValue !== undefined ? (
-				<form
-					className="mt-3"
-					onSubmit={(event) => {
-						event.preventDefault();
-						ok();
-					}}
-				>
-					<input
-						ref={selectOnMount}
-						type="text"
-						className="form-control"
-						value={controlledValue}
-						onChange={(event) => {
-							setControlledValue(event.target.value);
+			<Stack>
+				{confirmation}
+				{defaultValue !== undefined ? (
+					<form
+						onSubmit={(event) => {
+							event.preventDefault();
+							ok();
 						}}
-					/>
-				</form>
-			) : null}
+					>
+						<TextInput
+							label={confirmation}
+							onFocus={(event) => event.currentTarget.select()}
+							value={controlledValue}
+							onChange={(event) => {
+								setControlledValue(event.target.value);
+							}}
+						/>
+					</form>
+				) : null}
+			</Stack>
 		</Dialog>
 	);
 });

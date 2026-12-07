@@ -6,7 +6,6 @@ import { MultiTeamMenu } from "./MultiTeamMenu.tsx";
 import { NavBar } from "./NavBar.tsx";
 import { Notifications } from "./Notifications.tsx";
 import { SideBar } from "./SideBar.tsx";
-import { TitleBar } from "./TitleBar.tsx";
 import { useViewData } from "../../util/viewManager.tsx";
 import { ErrorBoundary } from "../ErrorBoundary.tsx";
 import { HeaderBackContext, PageTitleContext } from "@fne/ui";
@@ -16,15 +15,6 @@ import { pageTitleReporter } from "./pageTitle.ts";
 
 const loadFramerMotionFeatures = () =>
 	import("../../util/framerMotionFeatures.ts").then((res) => res.default);
-
-const minHeight100 = {
-	minHeight: "100%",
-};
-
-const minWidth0 = {
-	// Fix for responsive table not being triggered by flexbox limits https://stackoverflow.com/a/36247448/786644
-	minWidth: 0,
-};
 
 type KeepPreviousRenderWhileUpdatingProps = {
 	children: ReactNode;
@@ -101,14 +91,13 @@ export const Controller = () => {
 	return (
 		<LazyMotion strict features={loadFramerMotionFeatures}>
 			{focusMode ? null : <NavBar updating={updating} />}
-			<div className="h-100 d-flex">
+			<div className="app-shell">
 				{focusMode ? null : <SideBar pageID={sidebarPageID} />}
-				<div className="h-100 w-100 d-flex flex-column" style={minWidth0}>
-					{focusMode ? null : <TitleBar back={back} />}
-					<div className="container-fluid ds-view position-relative mt-2 flex-grow-1 h-100">
-						<div className="d-flex" style={minHeight100}>
-							<div className="w-100 d-flex flex-column" style={minWidth0}>
-								<main id="actual-actual-content" className="clearfix">
+				<div className="app-shell-column">
+					<div className="app-shell-view">
+						<div className="app-shell-body">
+							<div className="app-shell-main">
+								<main id="actual-actual-content">
 									<PageTitleContext value={pageTitleReporter}>
 										<ErrorBoundary key={idLoaded}>
 											{Component ? (

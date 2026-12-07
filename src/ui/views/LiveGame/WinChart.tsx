@@ -1,7 +1,17 @@
 import { pct } from "@fne/kernel";
 import { useState, type MouseEvent } from "react";
 import type { TeamNum } from "@fne/football";
-import { ChartTooltip, Frame, RefLine, YGrid, type ChartTip } from "@fne/ui";
+import {
+	ChartTooltip,
+	Frame,
+	MomentMark,
+	PeriodMark,
+	RefLine,
+	SwingCallout,
+	WinCurve,
+	YGrid,
+	type ChartTip,
+} from "@fne/ui";
 import { linear } from "@fne/ui";
 import type {
 	MatchState,
@@ -161,24 +171,15 @@ const Axes = ({
 		<YGrid values={TICKS} y={y} width={width} format={(v) => pct(v)} />
 		<RefLine y1={y(HALF)} x2={width} />
 		{quarterMarks(numPeriods, quarterLength, gameSeconds).map((q) => (
-			<g key={q.label}>
-				{q.start > 0 ? (
-					<line
-						className="ds-gridline"
-						x1={x(q.start)}
-						x2={x(q.start)}
-						y2={height}
-					/>
-				) : null}
-				<text
-					className="ds-tick"
-					x={x(q.mid)}
-					y={height + AXIS_GAP}
-					textAnchor="middle"
-				>
-					{q.label}
-				</text>
-			</g>
+			<PeriodMark
+				key={q.label}
+				startX={q.start > 0 ? x(q.start) : undefined}
+				labelX={x(q.mid)}
+				labelY={height + AXIS_GAP}
+				height={height}
+			>
+				{q.label}
+			</PeriodMark>
 		))}
 	</g>
 );
@@ -198,23 +199,16 @@ const Moments = ({
 	<g>
 		{placeMoments(keyMoments(state.plays), state, teams, frame, focus).map(
 			({ play, marker, text, label }) => (
-				<g key={play.id} className={`moment t${beneficiary(play)}`}>
-					{label?.leader ? (
-						<line
-							className="leader"
-							x1={marker.x}
-							x2={marker.x}
-							y1={label.leader[0]}
-							y2={label.leader[1]}
-						/>
-					) : null}
-					<circle cx={marker.x} cy={marker.y} r={MOMENT_R} />
-					{label ? (
-						<text x={label.x} y={label.baseline} textAnchor={label.anchor}>
-							{text}
-						</text>
-					) : null}
-				</g>
+				<MomentMark
+					key={play.id}
+					side={beneficiary(play)}
+					x={marker.x}
+					y={marker.y}
+					radius={MOMENT_R}
+					label={label}
+				>
+					{text}
+				</MomentMark>
 			),
 		)}
 	</g>
@@ -275,18 +269,22 @@ export const WinChart = ({
 				const path = stepPath(series, x, y, focus);
 				const area = `${path}V${y(HALF)}H${x(series[0]!.elapsed)}Z`;
 				return (
-					<g className={`mc-wp t${focus}`}>
-						<Axes
-							x={x}
-							y={y}
-							width={inner.width}
-							height={inner.height}
-							numPeriods={numPeriods}
-							quarterLength={quarterLength}
-							gameSeconds={state.gameSeconds}
-						/>
-						<path className="area" d={area} />
-						<path className="line" d={path} />
+					<WinCurve
+						side={focus}
+						axes={
+							<Axes
+								x={x}
+								y={y}
+								width={inner.width}
+								height={inner.height}
+								numPeriods={numPeriods}
+								quarterLength={quarterLength}
+								gameSeconds={state.gameSeconds}
+							/>
+						}
+						area={area}
+						line={path}
+					>
 						<Moments
 							state={state}
 							teams={teams}
@@ -303,7 +301,7 @@ export const WinChart = ({
 							onMouseMove={onMove({ x, y })}
 							onMouseLeave={clear}
 						/>
-					</g>
+					</WinCurve>
 				);
 			}}
 		</Frame>
@@ -349,17 +347,17 @@ export const BiggestSwing = ({
 	}
 	const team = beneficiary(play);
 	return (
-		<div className="mc-wp-swing">
-			<div>
-				<b>{copy.liveGame.winChart.biggestSwing}</b>
-				<small>
+		<SwingCallout
+			title={copy.liveGame.winChart.biggestSwing}
+			detail={
+				<>
 					{periodLabel(play.quarter, numPeriods)} · {teams[play.t].abbrev}{" "}
 					{playText(play)}
-				</small>
-			</div>
-			<b className={`t${team} mc-team-ink`}>
-				{teams[team].abbrev} {wpDelta(Math.abs(play.wpa!))}
-			</b>
-		</div>
+				</>
+			}
+			side={team}
+			team={teams[team].abbrev}
+			change={wpDelta(Math.abs(play.wpa!))}
+		/>
 	);
 };

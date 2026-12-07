@@ -110,7 +110,8 @@ const WorkerConsole = ({ godMode }: { godMode: boolean }) => {
 					<Cluster>
 						<ActionButton
 							type="submit"
-							disabled={disabled}
+							disabled={!godMode}
+							reason={copy.terms.unavailable.godMode}
 							processing={status.type === "running"}
 						>
 							{COPY.run}
