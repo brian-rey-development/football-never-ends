@@ -1,18 +1,10 @@
 import { copy, fill } from "../../copy.ts";
 import { PlayerCell } from "../../components/Cells.tsx";
 import { fullName } from "../../util/links.ts";
-import {
-	Table,
-	EmptyState,
-	EntityHeader,
-	Page,
-	Panel,
-	StatGrid,
-	useColumnSort,
-	usePages,
-	type Column,
-	Text,
-} from "@fne/ui";
+import { ExplorerLayout, FilterBar, Panel, type Column, Text } from "@fne/ui";
+import { countText } from "../../../common/countText.ts";
+import { useNameSearch } from "../../components/leagueTable/filters.tsx";
+import { useLeagueTable } from "../../components/leagueTable/useLeagueTable.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import {
@@ -21,13 +13,11 @@ import {
 	careerAv,
 	careerLine,
 	draftText,
-	summaryItems,
+	summaryPairs,
 	tieTo,
 	type HofView,
 	type Inductee,
 } from "./model.ts";
-
-const PAGE_SIZE = 50;
 
 const columns = (userTid: number): Column<Inductee>[] => [
 	{
@@ -102,39 +92,42 @@ const columns = (userTid: number): Column<Inductee>[] => [
 // The inductees with what put them there, career and best season side by side, and the user's own players tinted
 const HallOfFame = (view: HofView) => {
 	const { userTid } = useLocal(["userTid"]);
-	const cols = columns(userTid);
-	const { sort, rows } = useColumnSort(view.players, cols, {
-		key: "av",
-		dir: "desc",
+	const search = useNameSearch(
+		view.players,
+		fullName,
+		copy.leagueTable.findPlayer,
+	);
+	const table = useLeagueTable({
+		name: "hall-of-fame",
+		columns: columns(userTid),
+		rows: search.rows,
+		rowKey: (p) => p.pid,
+		isSubject: (p) => p.statsTids.includes(userTid),
+		initialSort: { key: "av", dir: "desc" },
+		resetKey: search.query,
+		rank: true,
+		empty: copy.hallOfFame.none,
 	});
-	const { shown, pager } = usePages(rows, PAGE_SIZE);
 	return (
-		<Page>
-			<EntityHeader
-				title={copy.hallOfFame.title}
-				details={[copy.hallOfFame.eligibility]}
-				summary={
-					view.players.length > 0 ? (
-						<StatGrid items={summaryItems(view.players, userTid)} size="sm" />
-					) : null
-				}
-			/>
-			<Panel title={copy.hallOfFame.inductees} flush>
-				{view.players.length === 0 ? (
-					<EmptyState>{copy.hallOfFame.none}</EmptyState>
-				) : (
-					<Table
-						columns={cols}
-						rows={shown}
-						rowKey={(p) => p.pid}
-						isSubject={(p) => p.statsTids.includes(userTid)}
-						sort={sort}
-						dense
-					/>
-				)}
-				{pager}
+		<ExplorerLayout
+			header={{
+				title: copy.hallOfFame.title,
+				meta: copy.hallOfFame.eligibility,
+				facts:
+					view.players.length > 0
+						? summaryPairs(view.players, userTid)
+						: undefined,
+			}}
+			filters={<FilterBar search={search.search} />}
+		>
+			<Panel
+				title={copy.hallOfFame.inductees}
+				sub={countText(search.rows.length, copy.league.shared.nouns.player)}
+				flush
+			>
+				{table.body}
 			</Panel>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 
