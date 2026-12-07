@@ -7,9 +7,21 @@ const PLAIN_LABELS: Record<string, string> = copy.playerStatDists.teamRecords;
 // Some descriptions end in the formula, which belongs in the tip rather than the row label
 const FORMULA = /\s*\(.*\)$/;
 
-export const statLabel = (stat: string) => {
+const OPPONENT_KEY = /^opp([A-Z])(.*)$/;
+
+const opponentLabel = (stat: string) => {
+	const match = stat.match(OPPONENT_KEY);
+	const base = match ? `${match[1]!.toLowerCase()}${match[2]}` : undefined;
+	return base && hasCol(`stat:${base}`)
+		? fill(copy.playerStatDists.opponentPrefix, {
+				label: statLabel(base).label,
+			})
+		: undefined;
+};
+
+export const statLabel = (stat: string): { label: string; tip?: string } => {
 	if (!hasCol(`stat:${stat}`)) {
-		return { label: PLAIN_LABELS[stat] ?? stat };
+		return { label: PLAIN_LABELS[stat] ?? opponentLabel(stat) ?? stat };
 	}
 	const col = getCols([`stat:${stat}`])[0]!;
 	const desc = col.desc ?? col.title;

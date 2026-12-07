@@ -2298,7 +2298,8 @@
 		},
 		"statTip": "{{title}}, {{desc}}",
 		"posAbility": "{{pos}} Overall",
-		"posPotential": "{{pos}} potential"
+		"posPotential": "{{pos}} potential",
+		"opponentPrefix": "Opponent {{label}}"
 	},
 	"playerStats": {
 		"title": "Player stats",
@@ -7707,7 +7708,7 @@
 		"stat:rbwr": "Run Block Win Rate",
 		"stat:skAlw": "Sacks Allowed",
 		"stat:skAlwPct": "Sacks Allowed Per 100 Pass Block Attempts",
-		"stat:advGp": "Tracked Games, the games with advanced stats. A season that began before tracking counts only these",
+		"stat:advGp": "Tracked games, the games with advanced stats",
 		"stat:drb": "Dropbacks: pass attempts, sacks and scrambles",
 		"stat:drbEpa": "Expected Points Added on dropbacks",
 		"stat:drbEpaPer": "Expected Points Added per dropback",
