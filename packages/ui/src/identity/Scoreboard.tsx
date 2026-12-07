@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { fill, uiStrings } from "../host.ts";
 import { useSurfaceGuard } from "../layout/Layout.tsx";
 import { scoreText } from "../text/format.ts";
@@ -24,8 +24,6 @@ export type BoardSide = MarkTeam & {
 	// A hero shows these under the name and beside the score, such as timeouts left and the ball
 	badge?: ReactNode;
 	marker?: ReactNode;
-	// The CSS color a hero washes this side with
-	accent?: string;
 };
 
 // Sides read left to right on a board and hero, away team first as in every box score, and top to bottom on a strip
@@ -100,9 +98,6 @@ const StripCard = ({ game }: { game: BoardGame }) => {
 	);
 };
 
-const accentStyle = (accent: string | undefined) =>
-	accent ? ({ "--board-accent": accent } as CSSProperties) : undefined;
-
 // A board reads the name and record as one phrase, and a hero sets them apart with space alone
 const SubLine = ({
 	side,
@@ -142,7 +137,6 @@ const BoardTeam = ({
 			index === 1 && "ds-board-home",
 			lost && "ds-board-lost",
 		)}
-		style={accentStyle(side.accent)}
 	>
 		<TeamMark team={side} size={MARK_SIZE[size]} />
 		<div className="ds-board-name" title={`${side.region} ${side.name}`}>

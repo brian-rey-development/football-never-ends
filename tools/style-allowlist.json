@@ -1,8 +1,7 @@
 {
 	"gradient": {
 		"packages/ui/src/controls/_tabs.scss": 1,
-		"packages/ui/src/form/_form.scss": 1,
-		"packages/ui/src/identity/_scoreboard.scss": 2
+		"packages/ui/src/form/_form.scss": 1
 	},
 	"radius": {
 		"packages/ui/src/charts/_sparkline.scss": 1,
