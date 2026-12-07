@@ -2037,7 +2037,6 @@
 		},
 		"fit": {
 			"potentialFit": "Potential roster fit",
-			"slotGradeTip": "{{grade}} next to the league's average starter, rated {{reference}}",
 			"injured": ", injured",
 			"thru": "thru {{exp}}",
 			"capSpaceAfter": "Cap space after",
