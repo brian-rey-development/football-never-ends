@@ -1,4 +1,4 @@
-import { clamp, last } from "@fne/kernel";
+import { clamp, last, randIntWith, type Rng } from "@fne/kernel";
 import { PHASE } from "../../../common/constants.ts";
 import { idb } from "../../db/idb.ts";
 import g from "../../util/g.ts";
@@ -13,7 +13,6 @@ import stats from "../player/stats.ts";
 import { statsRowIsCurrent } from "../player/statsRowIsCurrent.ts";
 import { assertDefined } from "../../../common/utils.ts";
 import getWinner from "../../../common/getWinner.ts";
-import { randInt } from "../../../common/random.ts";
 import {
 	isAllStarGame,
 	getRatingLossChance,
@@ -25,6 +24,7 @@ import addRatingsRow from "../player/addRatingsRow.ts";
 import addStatsRow from "../player/addStatsRow.ts";
 import checkStatisticalFeat from "../player/checkStatisticalFeat.ts";
 import develop from "../player/develop.ts";
+import { postGameRng } from "./gameRng.ts";
 import injury from "../player/injury.ts";
 import limitRating from "../player/limitRating.ts";
 import updateValues from "../player/updateValues.ts";
@@ -49,26 +49,26 @@ type InjuredGamePlayer = {
 	injuryAtStart?: { type: string; gamesRemaining: number };
 };
 
-const shouldReaggravate = (p: InjuredGamePlayer, p2: Player) =>
+const shouldReaggravate = (p: InjuredGamePlayer, p2: Player, rng: Rng) =>
 	p.injury.gamesRemaining > 0 &&
 	(p2.injury.gamesRemaining < p.injury.gamesRemaining ||
-		Math.random() < REAGGRAVATE_CHANCE);
+		rng() < REAGGRAVATE_CHANCE);
 
 // Rolls the new injury, which may instead reaggravate the one the player played through. Returns the extra days of a reaggravation.
-const rollInjury = async (p: InjuredGamePlayer, p2: Player) => {
+const rollInjury = async (p: InjuredGamePlayer, p2: Player, rng: Rng) => {
 	const healthLevel = await getLevelLastThree("health", {
 		tid: p2.tid,
 	});
 
-	p2.injury = injury(healthLevel);
+	p2.injury = injury(healthLevel, rng);
 
 	// Is this a reinjury or not?
-	if (!shouldReaggravate(p, p2)) {
+	if (!shouldReaggravate(p, p2, rng)) {
 		return undefined;
 	}
 
 	// Reaggravate previous injury
-	const reaggravateExtraDays = randInt(1, 10);
+	const reaggravateExtraDays = randIntWith(rng, 1, 10);
 	p2.injury.gamesRemaining = p.injury.gamesRemaining + reaggravateExtraDays;
 	p2.injury.type = p.injury.type;
 	return reaggravateExtraDays;
@@ -253,22 +253,22 @@ const capPotAtPrevious = (
 	}
 };
 
-const loseInjuryRatings = (newRatings: Player["ratings"][number]) => {
+const loseInjuryRatings = (newRatings: Player["ratings"][number], rng: Rng) => {
 	for (const rating of INJURY_RATINGS) {
 		const current: number = Reflect.get(newRatings, rating);
 		Reflect.set(
 			newRatings,
 			rating,
-			limitRating(current - randInt(1, INJURY_RATING_LOSS_MAX)),
+			limitRating(current - randIntWith(rng, 1, INJURY_RATING_LOSS_MAX)),
 		);
 	}
 };
 
-const applyRatingsLoss = (p2: Player) => {
+const applyRatingsLoss = (p2: Player, rng: Rng) => {
 	addRatingsRow(p2, p2.injuries.length - 1);
 	const newRatings = last(p2.ratings);
 
-	loseInjuryRatings(newRatings);
+	loseInjuryRatings(newRatings, rng);
 
 	// Update ovr and pot
 	develop(p2, 0);
@@ -284,15 +284,15 @@ const applyRatingsLoss = (p2: Player) => {
 // Some chance of a loss of athleticism from serious injuries
 // 100 game injury: 67% chance of losing between 0 and 10 of spd, jmp, endu
 // 50 game injury: 33% chance of losing between 0 and 5 of spd, jmp, endu
-const maybeLoseRatings = (p2: Player) => {
+const maybeLoseRatings = (p2: Player, rng: Rng) => {
 	const ratingsLossChance = getRatingLossChance(p2.injury.gamesRemaining);
 
 	if (
 		ratingsLossChance > 0 &&
-		Math.random() < ratingsLossChance &&
+		rng() < ratingsLossChance &&
 		!last(p2.ratings).locked
 	) {
-		applyRatingsLoss(p2);
+		applyRatingsLoss(p2, rng);
 		return true;
 	}
 	return false;
@@ -313,13 +313,13 @@ const recordInjury = (
 };
 
 const doInjury = async (
+	ctx: WriteContext,
 	p: InjuredGamePlayer,
 	p2: Player,
-	pidsInjuredOneGameOrLess: Set<number>,
-	injuryTexts: string[],
-	conditions: Conditions,
+	rng: Rng,
 ) => {
-	const reaggravateExtraDays = await rollInjury(p, p2);
+	const { pidsInjuredOneGameOrLess, injuryTexts, conditions } = ctx;
+	const reaggravateExtraDays = await rollInjury(p, p2, rng);
 
 	recordInjury(p, p2, pidsInjuredOneGameOrLess);
 	const stopPlay = notifyUserOfInjury(p, p2, injuryTexts);
@@ -328,7 +328,7 @@ const doInjury = async (
 
 	logInjuryEvent(p, p2, reaggravateExtraDays, p2.injury.score, conditions);
 
-	return { ratingsLoss: maybeLoseRatings(p2), stopPlay };
+	return { ratingsLoss: maybeLoseRatings(p2, rng), stopPlay };
 };
 
 type QbResult = "W" | "L" | "OTL" | "T";
@@ -463,14 +463,13 @@ type WriteContext = {
 	stopPlay: boolean;
 };
 
-const writeInjury = async (ctx: WriteContext, p: GamePlayer, p2: Player) => {
-	const output = await doInjury(
-		p,
-		p2,
-		ctx.pidsInjuredOneGameOrLess,
-		ctx.injuryTexts,
-		ctx.conditions,
-	);
+const writeInjury = async (
+	ctx: WriteContext,
+	p: GamePlayer,
+	p2: Player,
+	rng: Rng,
+) => {
+	const output = await doInjury(ctx, p, p2, rng);
 
 	if (output.stopPlay && !ctx.stopPlay) {
 		sim.requestStop();
@@ -501,11 +500,12 @@ const applyInjuryAndValue = async (
 	ctx: WriteContext,
 	p: GamePlayer,
 	p2: Player,
+	rng: Rng,
 ) => {
 	let ratingsLoss = false;
 
 	if (p.newInjury) {
-		ratingsLoss = await writeInjury(ctx, p, p2);
+		ratingsLoss = await writeInjury(ctx, p, p2, rng);
 	}
 
 	// Player value depends on ratings and regular season stats, neither of which can change in the playoffs (except for severe injuries)
@@ -536,6 +536,7 @@ type ResultContext = {
 	result: GameResults;
 	allStarGame: boolean;
 	qbgResults: Map<number, QbResult>;
+	rng: Rng;
 };
 
 type PlayerGame = {
@@ -559,7 +560,7 @@ const writePlayedGame = async (
 		updateStatsRow(psLatest as StatsRecord, p, t, rc.result, rc.qbgResults);
 	}
 
-	await applyInjuryAndValue(ctx, p, p2);
+	await applyInjuryAndValue(ctx, p, p2, rc.rng);
 
 	ctx.playersToSave.add(p2);
 };
@@ -590,6 +591,7 @@ const writeResultPlayers = async (ctx: WriteContext, result: GameResults) => {
 		result,
 		allStarGame: isAllStarGame(result.team[0].id, result.team[1].id),
 		qbgResults: getQbResults(result),
+		rng: postGameRng(result.gid),
 	};
 
 	for (const i of [0, 1] as const) {

@@ -89,7 +89,7 @@ export const TeamsPanel = ({
 						{abbrevsMessage ? (
 							<Notice tone="danger">{abbrevsMessage}</Notice>
 						) : null}
-						<Button type="submit" variant="primary" disabled={saving}>
+						<Button type="submit" variant="primary" busy={saving}>
 							{copy.manageTeams.update}
 						</Button>
 					</Cluster>

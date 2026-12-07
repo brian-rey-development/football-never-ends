@@ -1,8 +1,9 @@
 import { Text } from "../text/Text.tsx";
 import { fill, uiStrings } from "../host.ts";
-import { useState } from "react";
+import { useId } from "react";
 import { Button } from "./Controls.tsx";
-import { Cluster } from "../layout/Layout.tsx";
+import { Icon } from "../text/Icon.tsx";
+import { useViewState } from "../state/viewState.ts";
 
 type PagerProps = {
 	page: number;
@@ -13,33 +14,50 @@ type PagerProps = {
 	go: (page: number) => void;
 };
 
+// The range on the left and the page arrows on the right, as compact as the rows above them
 const Pager = ({ page, pages, from, to, total, go }: PagerProps) => {
 	const PAGER = uiStrings().pager;
 	return (
-		<nav aria-label={PAGER.label}>
-			<Cluster spread>
-				<Text tone="muted">{fill(PAGER.range, { from, to, total })}</Text>
-				<Cluster>
-					<Button disabled={page === 0} onClick={() => go(page - 1)}>
-						{PAGER.previous}
-					</Button>
-					<span>{fill(PAGER.page, { page: page + 1, pages })}</span>
-					<Button disabled={page === pages - 1} onClick={() => go(page + 1)}>
-						{PAGER.next}
-					</Button>
-				</Cluster>
-			</Cluster>
+		<nav className="ds-pager" aria-label={PAGER.label}>
+			<Text tone="muted">{fill(PAGER.range, { from, to, total })}</Text>
+			<span className="ds-pager-steps">
+				<Button
+					variant="quiet"
+					aria-label={PAGER.previous}
+					disabled={page === 0}
+					reason={PAGER.atFirst}
+					onClick={() => go(page - 1)}
+				>
+					<Icon name="chevronLeft" />
+				</Button>
+				<span className="ds-pager-page">
+					{fill(PAGER.page, { page: page + 1, pages })}
+				</span>
+				<Button
+					variant="quiet"
+					aria-label={PAGER.next}
+					disabled={page === pages - 1}
+					reason={PAGER.atLast}
+					onClick={() => go(page + 1)}
+				>
+					<Icon name="chevronRight" />
+				</Button>
+			</span>
 		</nav>
 	);
 };
 
-// Long lists show one page at a time. A new filter changes the count, which starts again from the first page. A filter that can keep the same count passes its value as resetKey
+type PageState = { page: number; total: number; resetKey: string };
+
+// Long lists show one page at a time. A new filter changes the count, which starts again from the first page. A filter that can keep the same count passes its value as resetKey. The page survives leaving the screen and coming back; name tells two lists of one screen apart
 export const usePages = <Item,>(
 	items: readonly Item[],
 	pageSize: number,
 	resetKey = "",
+	name?: string,
 ) => {
-	const [state, setState] = useState({
+	const id = useId();
+	const [state, setState] = useViewState<PageState>(`page:${name ?? id}`, {
 		page: 0,
 		total: items.length,
 		resetKey,

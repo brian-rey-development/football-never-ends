@@ -154,30 +154,27 @@ const save = async ({
 
 export const ScheduleActions = (props: EditorButtonsProps) => (
 	<Cluster>
-		<Button disabled={props.saving} onClick={() => placeAllStarGame(props)}>
+		<Button busy={props.saving} onClick={() => placeAllStarGame(props)}>
 			{copy.scheduleEditor.placeAsg}
 		</Button>
-		<Button disabled={props.saving} onClick={() => placeTradeDeadline(props)}>
+		<Button busy={props.saving} onClick={() => placeTradeDeadline(props)}>
 			{copy.scheduleEditor.placeDeadline}
 		</Button>
-		<Button disabled={props.saving} onClick={() => requestRegenerate(props)}>
+		<Button busy={props.saving} onClick={() => requestRegenerate(props)}>
 			{copy.scheduleEditor.regenerate}
 		</Button>
-		<Button disabled={props.saving} onClick={() => clearAll(props)}>
+		<Button busy={props.saving} onClick={() => clearAll(props)}>
 			{copy.scheduleEditor.clear}
 		</Button>
 		<Button onClick={() => exportScheduleCSV(props.schedule, props.teams)}>
 			{copy.scheduleEditor.exportCsv}
 		</Button>
-		<ImportCsvButton
-			disabled={props.saving}
-			onFileUpload={props.onFileUpload}
-		/>
+		<ImportCsvButton busy={props.saving} onFileUpload={props.onFileUpload} />
 	</Cluster>
 );
 
 export const SaveButton = (props: EditorButtonsProps) => (
-	<Button variant="primary" disabled={props.saving} onClick={() => save(props)}>
+	<Button variant="primary" busy={props.saving} onClick={() => save(props)}>
 		{copy.scheduleEditor.save}
 	</Button>
 );

@@ -1,4 +1,4 @@
-// Design system v2 tokens. One set of role names for every screen; dark.scss sets $theme-dark before importing light.scss, so the same names compile to night values.
+// The tokens of docs/design.md, under "Visual identity". Every component style takes its colors, sizes, spacing and radii from here, and tools/lib/styleLint.test.ts counts the raw values that remain elsewhere so they only go down. dark.scss sets $theme-dark before importing light.scss, so the same names compile to night values.
 
 $theme-dark: false !default;
 
@@ -51,13 +51,64 @@ $theme-dark: false !default;
 		U+2215, U+FEFF, U+FFFD;
 }
 
+@font-face {
+	font-family: "Archivo";
+	font-style: normal;
+	font-weight: 100 900;
+	font-stretch: 62% 125%;
+	font-display: swap;
+	src: url("../fonts/archivo-latin-ext-wdth-normal.woff2") format("woff2");
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+		U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+		U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: "Archivo";
+	font-style: normal;
+	font-weight: 100 900;
+	font-stretch: 62% 125%;
+	font-display: swap;
+	src: url("../fonts/archivo-latin-wdth-normal.woff2") format("woff2");
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+		U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: "Archivo";
+	font-style: italic;
+	font-weight: 100 900;
+	font-stretch: 62% 125%;
+	font-display: swap;
+	src: url("../fonts/archivo-latin-ext-wdth-italic.woff2") format("woff2");
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+		U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+		U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: "Archivo";
+	font-style: italic;
+	font-weight: 100 900;
+	font-stretch: 62% 125%;
+	font-display: swap;
+	src: url("../fonts/archivo-latin-wdth-italic.woff2") format("woff2");
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+		U+2215, U+FEFF, U+FFFD;
+}
+
 @function pick($light, $dark) {
 	@return if($theme-dark, $dark, $light);
 }
 
 :root {
+	// Saira sets every word and figure; Archivo, condensed, is the display face for page titles, entity names and headline figures only
 	--font-sans: "Saira", "Helvetica Neue", Arial, system-ui, sans-serif;
-	--display-stretch: 75%;
+	--font-display: "Archivo", "Saira", "Helvetica Neue", Arial, sans-serif;
+	--display-stretch: 80%;
 
 	--canvas: #{pick(#eceef1, #181b1f)};
 	--surface: #{pick(#ffffff, #23272c)};
@@ -88,8 +139,23 @@ $theme-dark: false !default;
 		var(--range-edge) #{pick(55%, 60%)},
 		var(--surface)
 	);
-	--better: #{pick(#1b6aa5, #6cb4ee)};
-	--worse: #{pick(#c0490e, #f0965a)};
+	// The data scale, red for poor through neutral grey to green for great, in seven steps. Percentiles use all seven; better and worse are its dark ends, for text that says a value is good or bad. Team colors never color data
+	--data-1: #{pick(#b42318, #f07a6e)};
+	--data-2: #{pick(#ee9b8e, #e8998f)};
+	--data-3: #{pick(#98a1ad, #7f8893)};
+	--data-4: #{pick(#9ed4ab, #8fd3a2)};
+	--data-5: #{pick(#4caf6a, #6cc488)};
+	--data-6: #{pick(#277a44, #55b877)};
+	--data-7: #{pick(#1b5e34, #4aa86b)};
+	--data-on-1: #{pick(#ffffff, #111418)};
+	--data-on-2: #{pick(#12161c, #111418)};
+	--data-on-3: #{pick(#12161c, #111418)};
+	--data-on-4: #{pick(#12161c, #111418)};
+	--data-on-5: #{pick(#12161c, #111418)};
+	--data-on-6: #{pick(#ffffff, #111418)};
+	--data-on-7: #{pick(#ffffff, #111418)};
+	--better: var(--data-6);
+	--worse: var(--data-1);
 	--win: #{pick(#1d6b46, #4fc79b)};
 	--alert: #{pick(#b3261e, #f2857b)};
 	--loss: var(--alert);
@@ -123,7 +189,7 @@ $theme-dark: false !default;
 	--line-of-scrimmage: #5aa9e6;
 	--first-down: #f2c94c;
 
-	// One named step per text size, from axis ticks (xs) up to the match center score (8xl). Body copy is md and table cells are base
+	// One named step per text size. The allowed steps and their jobs are xs ticks, sm labels and secondary text, base table cells, md body, xl panel titles, 3xl headline figures in a row, 4xl page titles and key figures, 6xl and 8xl the scoreboard. lg, 2xl, 5xl and 7xl are on the way out and only their remaining uses may keep them
 	--text-xs: 13px;
 	--leading-xs: 18px;
 	--text-sm: 14px;
@@ -158,6 +224,7 @@ $theme-dark: false !default;
 	--space-6: 32px;
 	--space-7: 48px;
 
+	// Three radii and nothing rounder: 2px for marks inside rows, 4px for controls, 6px for surfaces. Circles use 50%
 	--radius-sm: 2px;
 	--radius-md: 4px;
 	--radius-lg: 6px;
@@ -169,6 +236,7 @@ $theme-dark: false !default;
 	--content-max: 1600px;
 	--view-gutter: max(5%, (100% - var(--content-max)) / 2);
 	--panel-pad: var(--space-5);
+	--sheet-width: 420px;
 	// How far a row's tint reaches past its text, so text in a panel lines up with the panel title while a tinted row still has room around it
 	--row-bleed: var(--space-2);
 

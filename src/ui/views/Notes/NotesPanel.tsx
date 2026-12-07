@@ -36,7 +36,7 @@ const ClearButton = ({ type }: { type: NoteInfo["type"] }) => {
 			});
 		});
 	return (
-		<Button disabled={busy} onClick={() => void clear()}>
+		<Button busy={busy} onClick={() => void clear()}>
 			{fill(copy.notes.clear, { type: name })}
 		</Button>
 	);

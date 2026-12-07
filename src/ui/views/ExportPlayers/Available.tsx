@@ -72,7 +72,12 @@ const TickAll = ({ state }: { state: ExportPlayersState }) => {
 const AddTicked = ({ state }: { state: ExportPlayersState }) => {
 	const count = state.ticked.size;
 	return (
-		<Button disabled={count === 0 || state.exporting} onClick={state.addTicked}>
+		<Button
+			busy={state.exporting}
+			disabled={count === 0}
+			reason={copy.exportPlayers.unavailable.noneSelected}
+			onClick={state.addTicked}
+		>
 			{fill(copy.exportPlayers.addSelected, {
 				count: helpers.numberWithCommas(count),
 			})}
@@ -91,7 +96,11 @@ export const Available = ({ view, state }: Props) => {
 		action: rowButton({
 			label: copy.exportPlayers.add,
 			tip: copy.exportPlayers.addTip,
-			disabled: (p) => state.chosenPids.has(p.pid) || state.exporting,
+			busy: state.exporting,
+			blocked: (p) =>
+				state.chosenPids.has(p.pid)
+					? copy.exportPlayers.unavailable.alreadyChosen
+					: undefined,
 			onClick: (p) => state.add([p]),
 		}),
 	});

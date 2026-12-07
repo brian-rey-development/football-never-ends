@@ -46,6 +46,35 @@ export const CLOCK_KEEPER_PACE = {
 	dropback: { minSeconds: 21, maxSeconds: 52 },
 };
 
+// The pace of the offense that trails in the final period before the hurry-up window, indexed [deficit][minutes-left bucket] by CHASE_DEFICIT_EDGES and CHASE_MINUTE_EDGES in clockRules.ts, which a test holds equal to the edges below
+/** @internal read by the tests that hold it equal to the rules using it */
+export const FITTED_CHASE_DEFICIT_EDGES = [8, 16];
+/** @internal read by the tests that hold it equal to the rules using it */
+export const FITTED_CHASE_MINUTE_EDGES = [8, 6, 5, 4];
+export const CHASE_PACE = [
+	[
+		{ minSeconds: 21, maxSeconds: 49 },
+		{ minSeconds: 22, maxSeconds: 47 },
+		{ minSeconds: 20, maxSeconds: 48 },
+		{ minSeconds: 6, maxSeconds: 53 },
+		{ minSeconds: 9, maxSeconds: 53 },
+	],
+	[
+		{ minSeconds: 18, maxSeconds: 47 },
+		{ minSeconds: 13, maxSeconds: 44 },
+		{ minSeconds: 10, maxSeconds: 41 },
+		{ minSeconds: 4, maxSeconds: 43 },
+		{ minSeconds: 2, maxSeconds: 38 },
+	],
+	[
+		{ minSeconds: 13, maxSeconds: 45 },
+		{ minSeconds: 12, maxSeconds: 44 },
+		{ minSeconds: 12, maxSeconds: 42 },
+		{ minSeconds: 3, maxSeconds: 47 },
+		{ minSeconds: 4, maxSeconds: 46 },
+	],
+];
+
 // The chance a team calls a timeout after a snap, at the NFL's 15 minute quarters. It is flat in the order of TIMEOUT_TABLE_SHAPE, which is role (offense, defense), period (before the half, final, other), clock class (running, stopped after the play by an incomplete pass, a spike, going out of bounds when the next snap comes within ten seconds, a penalty or a turnover), margin (trailing, tied, leading, blowout), minutes-left bucket (see TIMEOUT_BUCKET_EDGES in clockRules.ts), timeouts left (1, 2, 3). It is conditional on the team having a timeout left, so it already includes the earlier timeouts of a half, challenges and the icing of kickers.
 /** @internal read by the tests that hold it equal to the rules using it */
 export const TIMEOUT_TABLE_SHAPE = {

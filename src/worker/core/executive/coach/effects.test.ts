@@ -3,6 +3,7 @@ import { COMPOSITE_WEIGHTS } from "@fne/football";
 import { TENDENCY_SD } from "@fne/football/sim";
 import { NEUTRAL_COACH_TRAITS } from "../kernel/coachSpec.ts";
 import {
+	BLITZ_LEAN_PER_AGGRESSIVENESS,
 	COACH_SKILL_SCALE,
 	DEFENSE_COMPOSITES,
 	NEUTRAL_GAME_EFFECTS,
@@ -11,11 +12,16 @@ import {
 	SCHEME_WEAKNESS_TILT,
 	coachGameEffects,
 	compositeFactorList,
+	defenseLean,
 	fourthDownTendency,
 	scaleOvrs,
 	skillFactor,
 } from "./effects.ts";
-import { DEFENSE_SCHEMES, OFFENSE_PASS_LEAN } from "../kernel/coachSpec.ts";
+import {
+	DEFENSE_CALL_LEAN,
+	DEFENSE_SCHEMES,
+	OFFENSE_PASS_LEAN,
+} from "../kernel/coachSpec.ts";
 
 const SD = 0.15;
 const OVRS = { QB: 70, RB: 60, OL: 65, DL: 72, S: 50, K: 80, P: 55, KR: 40 };
@@ -171,5 +177,39 @@ describe("scheme settings", () => {
 	test("one standard deviation of aggressiveness is one standard deviation of the team tendency", () => {
 		assert.closeTo(fourthDownTendency(0.5 + SD), TENDENCY_SD, EPSILON);
 		assert.closeTo(fourthDownTendency(0.5 - SD), -TENDENCY_SD, EPSILON);
+	});
+});
+
+describe("defensive call lean", () => {
+	test("an average coach leans his calls as his defensive scheme does", () => {
+		for (const defense of DEFENSE_SCHEMES) {
+			const effects = coachGameEffects(NEUTRAL_COACH_TRAITS, {
+				offense: "proStyle",
+				defense,
+			});
+			assert.deepEqual(effects.scheme!.defense, DEFENSE_CALL_LEAN[defense]);
+		}
+	});
+
+	test("the three schemes lean every call by nothing on average", () => {
+		for (const key of ["blitz", "front", "twoHigh"] as const) {
+			const total = DEFENSE_SCHEMES.reduce(
+				(sum, scheme) => sum + DEFENSE_CALL_LEAN[scheme][key],
+				0,
+			);
+			assert.closeTo(total, 0, EPSILON, key);
+		}
+	});
+
+	test("one standard deviation of aggressiveness sends more blitzes and moves nothing else", () => {
+		const average = defenseLean("fourThree", 0.5);
+		const aggressive = defenseLean("fourThree", 0.5 + SD);
+		assert.closeTo(
+			aggressive.blitz - average.blitz,
+			BLITZ_LEAN_PER_AGGRESSIVENESS,
+			EPSILON,
+		);
+		assert.strictEqual(aggressive.front, average.front);
+		assert.strictEqual(aggressive.twoHigh, average.twoHigh);
 	});
 });

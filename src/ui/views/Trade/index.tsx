@@ -185,6 +185,11 @@ const StepButton = ({ props, offset }: { props: Props; offset: -1 | 1 }) => {
 				back ? copy.trade.header.previousTeam : copy.trade.header.nextTeam
 			}
 			disabled={back ? index <= 0 : index >= props.teams.length - 1}
+			reason={
+				back
+					? copy.trade.unavailable.firstTeam
+					: copy.trade.unavailable.lastTeam
+			}
 			onClick={() => stepTeam(props, userTid, offset)}
 		>
 			<Icon name={back ? "chevronLeft" : "chevronRight"} />

@@ -3,13 +3,14 @@ import { copy } from "../../copy.ts";
 
 export const RandomButton = ({
 	onRandom,
-	disabled,
+	needsGodMode = false,
 }: {
 	onRandom: () => Promise<void>;
-	disabled?: boolean;
+	needsGodMode?: boolean;
 }) => (
 	<Button
-		disabled={disabled}
+		disabled={needsGodMode}
+		reason={copy.terms.unavailable.godMode}
 		onClick={async () => {
 			await onRandom();
 		}}

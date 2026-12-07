@@ -22,7 +22,9 @@ const Actions = ({ state }: { state: ExportPlayersState }) => {
 	return (
 		<Cluster>
 			<Button
-				disabled={ticked === 0 || state.exporting}
+				busy={state.exporting}
+				disabled={ticked === 0}
+				reason={copy.exportPlayers.unavailable.noneSelected}
 				onClick={state.removeTicked}
 			>
 				{fill(copy.exportPlayers.removeSelected, {
@@ -31,14 +33,18 @@ const Actions = ({ state }: { state: ExportPlayersState }) => {
 			</Button>
 			<Button
 				title={copy.exportPlayers.clearTip}
-				disabled={count === 0 || state.exporting}
+				busy={state.exporting}
+				disabled={count === 0}
+				reason={copy.exportPlayers.unavailable.noneChosen}
 				onClick={state.clear}
 			>
 				{copy.exportPlayers.clear}
 			</Button>
 			<Button
 				variant="primary"
-				disabled={count === 0 || state.exporting}
+				busy={state.exporting}
+				disabled={count === 0}
+				reason={copy.exportPlayers.unavailable.noneChosen}
 				onClick={() => void state.runExport()}
 			>
 				{state.exporting
@@ -72,7 +78,7 @@ export const Chosen = ({
 		action: rowButton({
 			label: copy.exportPlayers.remove,
 			tip: copy.exportPlayers.removeTip,
-			disabled: () => state.exporting,
+			busy: state.exporting,
 			onClick: (p) => state.remove(new Set([p.pid])),
 		}),
 	});

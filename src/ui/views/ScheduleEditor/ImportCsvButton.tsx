@@ -4,16 +4,16 @@ import { copy } from "../../copy.ts";
 import { resetFileInput } from "../../util/resetFileInput.ts";
 
 export const ImportCsvButton = ({
-	disabled,
+	busy,
 	onFileUpload,
 }: {
-	disabled: boolean;
+	busy: boolean;
 	onFileUpload: (event: ChangeEvent<HTMLInputElement>) => void;
 }) => {
 	const input = useRef<HTMLInputElement>(null);
 	return (
 		<>
-			<Button disabled={disabled} onClick={() => input.current?.click()}>
+			<Button busy={busy} onClick={() => input.current?.click()}>
 				{copy.scheduleEditor.importCsv}
 			</Button>
 			<input

@@ -1,7 +1,9 @@
 import { meanOr } from "@fne/kernel";
 import { assert, describe, test } from "vitest";
 import {
+	bucketFourthDownScore,
 	FOURTH_DOWN_DISTANCE_BUCKETS,
+	FOURTH_DOWN_SCORE_BUCKETS,
 	FOURTH_DOWN_ZONE_BUCKETS,
 } from "./fourthDownBuckets.ts";
 import {
@@ -15,16 +17,16 @@ import {
 	PHASE_FINAL_MINUTES,
 	PHASE_LATE_END,
 	PHASE_LATE_MIDDLE,
-	SCORE_BUCKETS,
 } from "./situation.ts";
 
 const mean = (xs: readonly number[]) => meanOr(xs, Number.NaN);
 
 const TABLES = { GO_RATES, KICK_FIELD_GOAL_RATES };
 const LAST_KICKABLE_ZONE = 5;
-// The two zones inside the 20 hold almost no punts, so the kick share there is mostly the parent blend and is not read as a shape
-const FIRST_MONOTONE_ZONE = 2;
 const SATURATION_TOLERANCE = 0.01;
+// Zones up to the opponent's 35, where the NFL punted 3 times in 2,427 kicks over the three seasons
+const LAST_FIELD_GOAL_ZONE = 3;
+const MIN_FIELD_GOAL_SHARE = 0.99;
 
 const cells = (table: number[][][][]) =>
 	table.flatMap((zones, dist) =>
@@ -45,7 +47,7 @@ describe.each(Object.entries(TABLES))("%s", (name, table) => {
 		for (const zones of table) {
 			assert.lengthOf(zones, FOURTH_DOWN_ZONE_BUCKETS);
 			for (const scores of zones) {
-				assert.lengthOf(scores, SCORE_BUCKETS);
+				assert.lengthOf(scores, FOURTH_DOWN_SCORE_BUCKETS);
 				for (const phases of scores) {
 					assert.lengthOf(phases, phaseCount);
 				}
@@ -88,12 +90,18 @@ describe("table shape follows football", () => {
 		const byZone = Array.from({ length: FOURTH_DOWN_ZONE_BUCKETS }, (_, zone) =>
 			meanBy(KICK_FIELD_GOAL_RATES, "zone", zone),
 		);
-		for (
-			let zone = FIRST_MONOTONE_ZONE + 1;
-			zone <= LAST_KICKABLE_ZONE;
-			zone += 1
-		) {
+		for (let zone = 1; zone <= LAST_KICKABLE_ZONE; zone += 1) {
 			assert.isAtMost(byZone[zone]!, byZone[zone - 1]! + SATURATION_TOLERANCE);
+		}
+	});
+
+	test("a team that kicks inside the opponent's 35 tries the field goal", () => {
+		for (let zone = 0; zone <= LAST_FIELD_GOAL_ZONE; zone += 1) {
+			assert.isAtLeast(
+				meanBy(KICK_FIELD_GOAL_RATES, "zone", zone),
+				MIN_FIELD_GOAL_SHARE,
+				`zone ${zone}`,
+			);
 		}
 	});
 });
@@ -109,5 +117,31 @@ describe("lookupFourthDownRates", () => {
 		for (const phase of [PHASE_LATE_MIDDLE, PHASE_LATE_END] as const) {
 			assert.deepEqual(lookupFourthDownRates({ ...situation, phase }), final);
 		}
+	});
+});
+
+describe("bucketFourthDownScore", () => {
+	test("splits the deficits by the scores they need and the leads by one score", () => {
+		const cases = [
+			[-30, 0],
+			[-17, 0],
+			[-16, 1],
+			[-9, 1],
+			[-8, 2],
+			[-4, 2],
+			[-3, 3],
+			[-1, 3],
+			[0, 4],
+			[1, 5],
+			[8, 5],
+			[9, 6],
+		] as const;
+		for (const [diff, bucket] of cases) {
+			assert.strictEqual(bucketFourthDownScore(diff), bucket, `diff ${diff}`);
+		}
+		assert.strictEqual(
+			bucketFourthDownScore(40),
+			FOURTH_DOWN_SCORE_BUCKETS - 1,
+		);
 	});
 });

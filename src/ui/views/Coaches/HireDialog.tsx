@@ -60,7 +60,7 @@ const Confirm = ({
 				</Text>
 			) : null}
 			<DialogFooter>
-				<Button variant="primary" onClick={hire} disabled={busy}>
+				<Button variant="primary" onClick={hire} busy={busy}>
 					{busy ? TEXT.working : TEXT.confirm}
 				</Button>
 				<Button onClick={onClose}>{TEXT.cancel}</Button>

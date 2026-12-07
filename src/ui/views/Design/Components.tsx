@@ -64,6 +64,7 @@ import {
 } from "./fixtures.ts";
 import { Forms } from "./Forms.tsx";
 import { DealParts } from "./DealParts.tsx";
+import { TeamPicking } from "./TeamPicking.tsx";
 import { ScoutingMarks } from "./ScoutingMarks.tsx";
 import { MatchParts } from "./MatchParts.tsx";
 import { MenuParts } from "./MenuParts.tsx";
@@ -287,7 +288,7 @@ const Controls = () => {
 				<Button>{TEXT.controls.requestReport}</Button>
 				<Button variant="quiet">{TEXT.controls.compare}</Button>
 				<IconButton icon="star" label={TEXT.controls.watch} />
-				<Button disabled title={TEXT.controls.tradeDeadlinePassed}>
+				<Button disabled reason={TEXT.controls.tradeDeadlinePassed}>
 					{TEXT.controls.tradeFor}
 				</Button>
 			</Cluster>
@@ -710,6 +711,7 @@ export const Components = () => (
 		<Strip />
 		<Odds />
 		<Sheet />
+		<TeamPicking />
 		<Identity />
 		<TextTones />
 		<Forms />

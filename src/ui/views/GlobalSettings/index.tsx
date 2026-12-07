@@ -140,7 +140,12 @@ const StoragePanel = () => (
 
 const SaveActions = ({ state }: StateProps) => (
 	<SaveBar status={state.dirty ? T.status.dirty : T.status.clean}>
-		<Button variant="primary" type="submit" disabled={!state.dirty}>
+		<Button
+			variant="primary"
+			type="submit"
+			disabled={!state.dirty}
+			reason={copy.terms.unavailable.noChanges}
+		>
 			{T.save}
 		</Button>
 	</SaveBar>

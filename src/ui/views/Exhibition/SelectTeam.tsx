@@ -125,7 +125,9 @@ const TeamControls = (props: ControlsProps) => (
 			<SeasonSelect {...props} />
 			<TeamSelect {...props} />
 			<Button
-				disabled={props.disabled || !props.league}
+				busy={props.disabled}
+				disabled={!props.league}
+				reason={copy.exhibition.unavailable.noLeague}
 				onClick={async () => {
 					await props.randomize();
 				}}

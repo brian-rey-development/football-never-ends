@@ -135,14 +135,14 @@ const HeaderActions = ({ props, state }: StateProps) => (
 	<>
 		<Button
 			variant="primary"
-			disabled={
-				(!props.expansionTeam && state.numRemaining < 0) || state.saving
-			}
+			busy={state.saving}
+			disabled={!props.expansionTeam && state.numRemaining < 0}
+			reason={copy.protectPlayers.unavailable.overProtected}
 			onClick={() => void state.start()}
 		>
 			{copy.protectPlayers.startExpansionDraft}
 		</Button>
-		<Button disabled={state.saving} onClick={() => void state.cancel()}>
+		<Button busy={state.saving} onClick={() => void state.cancel()}>
 			{copy.protectPlayers.cancelExpansionDraft}
 		</Button>
 	</>

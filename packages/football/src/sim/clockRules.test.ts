@@ -1,13 +1,21 @@
 import { assert, describe, test } from "vitest";
 import {
+	CHASE_PACE,
 	CLOCK_KEEPER_RUNNING_AFTER,
 	CLOCK_RUNNING_AFTER,
+	FITTED_CHASE_DEFICIT_EDGES,
+	FITTED_CHASE_MINUTE_EDGES,
 	FITTED_CLOCK_PHASE_EDGES,
 	FITTED_TIMEOUT_BUCKET_EDGES,
 	TIMEOUT_LAG,
 } from "../generated/clockFit.ts";
 import {
 	BLOWOUT_POINTS,
+	CHASE_BUCKETS,
+	CHASE_DEFICIT_EDGES,
+	CHASE_DEFICITS,
+	CHASE_MINUTE_EDGES,
+	chaseCell,
 	CLOCK_PHASE_EDGES,
 	CLOCK_PHASES,
 	clockPhase,
@@ -241,6 +249,8 @@ describe("clockFit.ts", () => {
 	test("was generated for the edges in clockRules.ts, so moving one without regenerating fails", () => {
 		assert.deepEqual(FITTED_CLOCK_PHASE_EDGES, [...CLOCK_PHASE_EDGES]);
 		assert.deepEqual(FITTED_TIMEOUT_BUCKET_EDGES, [...TIMEOUT_BUCKET_EDGES]);
+		assert.deepEqual(FITTED_CHASE_DEFICIT_EDGES, [...CHASE_DEFICIT_EDGES]);
+		assert.deepEqual(FITTED_CHASE_MINUTE_EDGES, [...CHASE_MINUTE_EDGES]);
 	});
 
 	test("a leader's run can still go out of bounds in the last phase, so its draw is below 1", () => {
@@ -276,5 +286,53 @@ describe("hurryUpApplies", () => {
 		assert.isTrue(hurryUpApplies(half));
 		assert.isFalse(hurryUpApplies({ ...half, scrimmage: 49 }));
 		assert.isFalse(hurryUpApplies({ ...half, periodEndsWithKickoff: false }));
+	});
+});
+
+describe("chaseCell", () => {
+	const chasing = (overrides: Partial<Parameters<typeof chaseCell>[0]> = {}) =>
+		chaseCell({
+			quarter: 4,
+			numPeriods: 4,
+			periodEndsWithKickoff: true,
+			minutesLeft: 7,
+			quarterMinutes: 15,
+			scoreDiff: -10,
+			scrimmage: 40,
+			...overrides,
+		});
+
+	test("places the deficit by scores and the clock by the minute edges", () => {
+		assert.deepEqual(chasing(), { deficit: 1, bucket: 1 });
+		assert.deepEqual(chasing({ scoreDiff: -8, minutesLeft: 12 }), {
+			deficit: 0,
+			bucket: 0,
+		});
+		assert.deepEqual(chasing({ scoreDiff: -17, minutesLeft: 4 }), {
+			deficit: 2,
+			bucket: 4,
+		});
+	});
+
+	test("scales the minutes with the quarter length", () => {
+		assert.deepEqual(chasing({ quarterMinutes: 10, minutesLeft: 3.5 }), {
+			deficit: 1,
+			bucket: 2,
+		});
+	});
+
+	test("is undefined for a leader, a tied team, inside the hurry-up window and before the final period", () => {
+		assert.isUndefined(chasing({ scoreDiff: 3 }));
+		assert.isUndefined(chasing({ scoreDiff: 0 }));
+		assert.isUndefined(chasing({ minutesLeft: 2.5 }));
+		assert.isUndefined(chasing({ quarter: 3 }));
+		assert.isUndefined(chasing({ quarter: 5 }));
+	});
+
+	test("the fitted pace has one cell for every deficit and minute bucket", () => {
+		assert.lengthOf(CHASE_PACE, CHASE_DEFICITS);
+		for (const row of CHASE_PACE) {
+			assert.lengthOf(row, CHASE_BUCKETS);
+		}
 	});
 });

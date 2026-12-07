@@ -1,6 +1,6 @@
 import type { Rng } from "@fne/kernel";
 import type { TeamNum } from "../../playByPlay.ts";
-import type { ClockSituation } from "../clockRules.ts";
+import type { ChaseCell, ClockSituation } from "../clockRules.ts";
 import type { OvertimeState } from "../fourthDownRules.ts";
 import type { LngTracker } from "../LngTracker.ts";
 import type { PassStateEffect } from "../passModel.ts";
@@ -63,7 +63,12 @@ export type GameRules = {
 	getTalentPassOdds(): number;
 	checkPenalties(playType: PenaltyPlayType, context?: PenaltyContext): boolean;
 	doTimeout(t: TeamNum, call: TimeoutCall): void;
-	drawRunoff(playType: string, hurry: boolean, keeper: boolean): number;
+	drawRunoff(
+		playType: string,
+		hurry: boolean,
+		keeper: boolean,
+		chase?: ChaseCell,
+	): number;
 	recordValuedPlay(play: ValuedPlay | undefined): void;
 };
 

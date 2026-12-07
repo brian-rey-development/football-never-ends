@@ -1,0 +1,28 @@
+.ds-team-hero {
+	display: flex;
+	align-items: center;
+	gap: var(--space-5);
+	min-width: 0;
+}
+.ds-team-hero-id {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	min-width: 0;
+}
+.ds-team-hero-name {
+	margin: 0;
+	font-size: var(--text-4xl);
+	line-height: var(--leading-4xl);
+	font-weight: 700;
+	color: var(--ink);
+}
+@media (max-width: 640px) {
+	.ds-team-hero {
+		gap: var(--space-4);
+	}
+	.ds-team-hero-name {
+		font-size: var(--text-3xl);
+		line-height: var(--leading-2xl);
+	}
+}

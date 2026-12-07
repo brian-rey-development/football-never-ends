@@ -94,7 +94,9 @@ const ImportActions = ({ state }: { state: ImportPlayersState }) => (
 		/>
 		<Button
 			variant="primary"
-			disabled={state.busy || state.picked === 0}
+			busy={state.busy}
+			disabled={state.picked === 0}
+			reason={copy.importPlayers.unavailable.nonePicked}
 			onClick={() => void state.runImport()}
 		>
 			{state.status === "importing"

@@ -1,6 +1,7 @@
 import type { playerStats } from "../stats/playerStats.ts";
 import type { teamStats } from "../stats/teamStats.ts";
 import type { Position, PlayerInjury } from "../types.ts";
+import type { DefenseLean } from "./defensiveCall.ts";
 
 export type CompositeRating =
 	| "passingAccuracy"
@@ -79,6 +80,13 @@ export type PlayerGameSim = {
 };
 export type PlayersOnField = Partial<Record<Position, PlayerGameSim[]>>;
 
+// A pro head coach's defensive scheme also leans the defense's calls. College programs have no defensive scheme, so they call the league's mix
+export type TeamScheme = {
+	passLean: number;
+	fourthDown: number;
+	defense?: DefenseLean;
+};
+
 export type TeamGameSim = {
 	id: number;
 	// Injury-adjusted, from loadTeams; the pre-game spread is built from it
@@ -88,7 +96,7 @@ export type TeamGameSim = {
 	player: PlayerGameSim[];
 	depth: Record<Position, PlayerGameSim[]>;
 	// A college program's offensive family or a pro head coach's scheme leans the play calls, in log-odds of a pass, and sets how readily the team goes for it on fourth down in place of its drawn tendency. Pro teams without a coach drawn from traits have none.
-	scheme?: { passLean: number; fourthDown: number };
+	scheme?: TeamScheme;
 	// Training camp intensity, a multiplier on every player's injury rate. Missing means 1.
 	injuryFactor?: number;
 };

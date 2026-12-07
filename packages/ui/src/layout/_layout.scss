@@ -149,7 +149,8 @@ body.ds-canvas {
 	}
 }
 // Pages with one short list, such as the league picker, read better at a measure than stretched across a wide screen
-.ds-page-narrow {
+// Doubled so it outweighs the margin of .ds-page, whose partial comes later in the cascade
+.ds-page.ds-page-narrow {
 	width: 100%;
 	max-width: 960px;
 	margin-inline: auto;

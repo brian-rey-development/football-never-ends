@@ -28,7 +28,7 @@ const RefreshButton = () => {
 	const { busy, run } = useAction();
 	return (
 		<Button
-			disabled={busy}
+			busy={busy}
 			onClick={() =>
 				run(() => toWorker("main", "incrementTradeProposalsSeed", undefined))
 			}

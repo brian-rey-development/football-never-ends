@@ -144,7 +144,13 @@ const AdvanceButton = ({ props, state }: StateProps) => {
 	return (
 		<Button
 			variant="primary"
-			disabled={state.busy || state.teams.length === 0 || blocked}
+			busy={state.busy}
+			disabled={state.teams.length === 0 || blocked}
+			reason={
+				state.teams.length === 0
+					? copy.expansionDraft.unavailable.noTeams
+					: copy.expansionDraft.unavailable.teamWarnings
+			}
 			onClick={() => void state.advance()}
 		>
 			{copy.expansionDraft.advance}

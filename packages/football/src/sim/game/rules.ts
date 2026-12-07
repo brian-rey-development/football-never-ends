@@ -25,7 +25,7 @@ export const defaultRules = (sim: GameSimHost): GameRules => ({
 	getTalentPassOdds: () => getTalentPassOdds(sim),
 	checkPenalties: (playType, context) => checkPenalties(sim, playType, context),
 	doTimeout: (t, call) => doTimeout(sim, t, call),
-	drawRunoff: (playType, hurry, keeper) =>
-		drawRunoff(sim, playType, hurry, keeper),
+	drawRunoff: (playType, hurry, keeper, chase) =>
+		drawRunoff(sim, playType, hurry, keeper, chase),
 	recordValuedPlay: (play) => recordValuedPlay(sim, play),
 });

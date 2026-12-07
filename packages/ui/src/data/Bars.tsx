@@ -136,29 +136,99 @@ type RangeBarProps = {
 	domain?: Domain;
 	reference?: number;
 	behind?: Domain;
+	// The scouts' most likely value, drawn as a mark inside the band and never without it
+	likely?: number;
 	muted?: boolean;
+	large?: boolean;
 };
 
-// A range rounded outward to the step on a fixed scale, with an optional earlier or consensus range and a reference line. Never a midpoint
+const Marker = ({
+	value,
+	domain,
+	className,
+}: {
+	value: number;
+	domain: Domain;
+	className?: string;
+}) => (
+	<em className={className} style={{ left: `${percentOf(value, domain)}%` }} />
+);
+
+// A range rounded outward to the step on a fixed scale, with an optional earlier or consensus range, a reference line and the most likely value inside the band
 export const RangeBar = ({
 	range,
 	step,
 	domain = [0, 100],
 	reference,
 	behind,
+	likely,
 	muted,
+	large,
 }: RangeBarProps) => (
 	<span
-		className={clsx("ds-range", muted && "ds-range-muted")}
+		className={clsx(
+			"ds-range",
+			muted && "ds-range-muted",
+			large && "ds-range-lg",
+		)}
 		aria-label={rangeText(...roundRangeTo(range, step))}
 		role="img"
 	>
 		{behind ? <u style={bandStyle(behind, domain, step)} /> : null}
 		<i style={bandStyle(range, domain, step)} />
 		{reference !== undefined ? (
-			<em style={{ left: `${percentOf(reference, domain)}%` }} />
+			<Marker value={reference} domain={domain} />
+		) : null}
+		{likely !== undefined ? (
+			<Marker value={likely} domain={domain} className="ds-range-likely" />
 		) : null}
 	</span>
+);
+
+type EstimateProps = {
+	range: Domain;
+	likely: number;
+	step: number;
+	domain: Domain;
+	ticks: readonly number[];
+	// The words of the piece, from the app's copy: "Estimated range" and the scouts' confidence, such as "Moderate confidence"
+	rangeLabel: string;
+	confidence: string;
+};
+
+// An estimate made visible as one: the band of what the scouts believe, the most likely value marked inside it, the scale under it, the range in figures and how sure the scouts are. A prospect never looks more known than the scouting department's information allows
+export const RangeEstimate = ({
+	range,
+	likely,
+	step,
+	domain,
+	ticks,
+	rangeLabel,
+	confidence,
+}: EstimateProps) => (
+	<div className="ds-estimate">
+		<span className="ds-estimate-confidence">{confidence}</span>
+		<span className="ds-estimate-plot">
+			<span
+				className="ds-estimate-likely"
+				style={{ left: `${percentOf(likely, domain)}%` }}
+			>
+				{likely}
+			</span>
+			<RangeBar
+				range={range}
+				likely={likely}
+				step={step}
+				domain={domain}
+				large
+			/>
+		</span>
+		<Ticks values={ticks} domain={domain} />
+		<span className="ds-estimate-foot">
+			<span>{rangeLabel}</span>
+			<strong>{rangeText(...roundRangeTo(range, step))}</strong>
+		</span>
+	</div>
 );
 
 // Tick labels placed under a bar on the same scale

@@ -24,6 +24,11 @@ export const TradeDeadline = ({
 				<div>
 					<Button
 						disabled={!godMode || !inSeason}
+						reason={
+							godMode
+								? copy.dangerZone.unavailable.regularSeasonOnly
+								: copy.terms.unavailable.godMode
+						}
 						onClick={() => {
 							toWorker("main", "toggleTradeDeadline", undefined);
 						}}

@@ -9,6 +9,7 @@ export type RunInput = {
 	runnerRushing: number;
 	blocking: number;
 	defense: number;
+	frontShift?: number;
 };
 
 // League averages weighted by carry, measured with the command above NEUTRAL in passModel.ts
@@ -40,6 +41,7 @@ export const runSkill = (input: RunInput) => {
 		) - RUN_NEUTRAL.runnerRushing;
 	return clamp(
 		BASELINE_SKILL +
+			(input.frontShift ?? 0) +
 			runMatchupTerm(input.blocking, input.defense) +
 			RUNNER_WEIGHT * runner,
 		-MAX_SKILL,

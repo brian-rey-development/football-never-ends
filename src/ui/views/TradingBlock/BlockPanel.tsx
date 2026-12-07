@@ -108,7 +108,9 @@ const AskButton = ({ panel }: { panel: BlockPanelProps }) => {
 		<Cluster gap="sm">
 			<Button
 				variant="primary"
-				disabled={empty || panel.asking}
+				busy={panel.asking}
+				disabled={empty}
+				reason={copy.tradingBlock.unavailable.empty}
 				onClick={panel.ask}
 			>
 				{panel.asking ? copy.trade.askingAround : copy.tradingBlock.block.ask}

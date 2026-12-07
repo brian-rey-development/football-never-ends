@@ -1,6 +1,7 @@
 import { Button, Icon, Popover, Stack, type IconName } from "@fne/ui";
 import { last } from "@fne/kernel";
 import { copy, fill } from "../../../copy.ts";
+import { whenBlocked } from "../../../util/whenBlocked.ts";
 import type { Player } from "../../../../common/types/player.ts";
 import { orderBy } from "../../../../common/utils.ts";
 
@@ -47,19 +48,19 @@ export const PlayersButton = ({
 export const IconAction = ({
 	icon,
 	label,
-	disabled,
+	blocked,
 	onClick,
 }: {
 	icon: IconName;
 	label: string;
-	disabled?: boolean;
+	blocked?: string;
 	onClick: () => void;
 }) => (
 	<Button
 		variant="quiet"
 		title={label}
 		aria-label={label}
-		disabled={disabled}
+		{...whenBlocked(blocked)}
 		onClick={onClick}
 	>
 		<Icon name={icon} />
@@ -82,17 +83,17 @@ export const EditButton = ({
 
 export const DeleteButton = ({
 	name,
-	disabled,
+	blocked,
 	onClick,
 }: {
 	name: string;
-	disabled?: boolean;
+	blocked?: string;
 	onClick: () => void;
 }) => (
 	<IconAction
 		icon="trash"
 		label={fill(copy.customizeTeams.deleteNamed, { name })}
-		disabled={disabled}
+		blocked={blocked}
 		onClick={onClick}
 	/>
 );

@@ -147,7 +147,7 @@ const Actions = ({
 			) : null}
 			<Button
 				variant="primary"
-				disabled={busy}
+				busy={busy}
 				onClick={() =>
 					void run(() => toWorker("main", "runMockDraft", draftYear))
 				}
@@ -156,7 +156,7 @@ const Actions = ({
 			</Button>
 			{mock ? (
 				<Button
-					disabled={busy}
+					busy={busy}
 					onClick={() =>
 						void run(() => toWorker("main", "clearMockDraft", draftYear))
 					}

@@ -13,16 +13,19 @@ const SCOUTING_DIR = "tools/scouting";
 // The scouting generators run the league through the worker, which imports the league schema that only exists after this
 const PRE_TEST = "tools/pre-test.ts";
 const DIR_ENV = "FNE_GENERATED_DIR";
-const INCLUDE_FROZEN_FLAG = "--include-frozen";
 const INPUT_CHECKSUM = /^\/\/ (\S+\.csv\.gz) sha256 ([\da-f]{64})$/gm;
 
 type Generator = { script: string; output: string };
 
-// build-pass-state.ts measures its shifts against the committed yardageFit.ts, so build-yardage-fit.ts runs first when writing
+// build-pass-state.ts measures its shifts against the committed yardageFit.ts, and build-defense-fit.ts its run shifts through the run model that reads it, so build-yardage-fit.ts runs first when writing
 const GENERATORS: readonly Generator[] = [
 	{
 		script: `${CALIBRATION_DIR}/build-yardage-fit.ts`,
 		output: "yardageFit.ts",
+	},
+	{
+		script: `${CALIBRATION_DIR}/build-defense-fit.ts`,
+		output: "defenseFit.ts",
 	},
 	{ script: `${CALIBRATION_DIR}/build-pass-rates.ts`, output: "passRates.ts" },
 	{
@@ -52,9 +55,6 @@ const GENERATORS: readonly Generator[] = [
 		output: "scoutingProcessNoiseTable.ts",
 	},
 ];
-
-// The committed prior was measured before later changes to player generation, and regenerating it moves the seeded league fingerprint, which this branch may not change. --check reports it without failing and a plain run skips it, until someone decides to recalibrate with --include-frozen
-const FROZEN = new Set(["scoutingPriorTable.ts"]);
 
 const run = (script: string, env: NodeJS.ProcessEnv) =>
 	new Promise<void>((resolve, reject) => {
@@ -115,15 +115,9 @@ const report = (withoutGenerator: string[], changed: string[]) => {
 		console.error(`x ${name} is committed but no generator writes it`);
 	}
 	for (const name of changed) {
-		if (FROZEN.has(name)) {
-			console.warn(
-				`‼ ${name} is frozen and differs from what its generator writes now`,
-			);
-		} else {
-			console.error(`x ${name} differs from what its generator writes now`);
-		}
+		console.error(`x ${name} differs from what its generator writes now`);
 	}
-	return withoutGenerator.length + changed.filter((n) => !FROZEN.has(n)).length;
+	return withoutGenerator.length + changed.length;
 };
 
 const check = async () => {
@@ -197,15 +191,9 @@ const verifyInputs = async () => {
 	process.exitCode = stale.length > 0 ? 1 : 0;
 };
 
-const write = async (includeFrozen: boolean) => {
+const write = async () => {
 	await run(PRE_TEST, process.env);
-	for (const { script, output } of GENERATORS) {
-		if (FROZEN.has(output) && !includeFrozen) {
-			console.warn(
-				`‼ skipped ${output}, it is frozen (${INCLUDE_FROZEN_FLAG})`,
-			);
-			continue;
-		}
+	for (const { script } of GENERATORS) {
 		await run(script, process.env);
 	}
 };
@@ -216,5 +204,5 @@ if (args.includes("--check")) {
 } else if (args.includes("--verify-inputs")) {
 	await verifyInputs();
 } else {
-	await write(args.includes(INCLUDE_FROZEN_FLAG));
+	await write();
 }

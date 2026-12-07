@@ -81,6 +81,7 @@ const PlayerRow = ({ form, i }: { form: Form; i: number }) => {
 				title={copy.comparePlayers.form.delete}
 				aria-label={copy.comparePlayers.form.delete}
 				disabled={form.infos.length <= MIN_PLAYERS}
+				reason={copy.comparePlayers.unavailable.minPlayers}
 				onClick={() => form.update((all) => all.filter((_, j) => j !== i))}
 			>
 				<Icon name="close" />

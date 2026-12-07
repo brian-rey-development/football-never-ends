@@ -65,7 +65,7 @@ const Storage = () => {
 			) : null}
 			{SHOWS_ENABLE.has(status) ? (
 				<Cluster>
-					<Button disabled={status === "loading"} onClick={enable}>
+					<Button busy={status === "loading"} onClick={enable}>
 						{T.enable}
 					</Button>
 				</Cluster>

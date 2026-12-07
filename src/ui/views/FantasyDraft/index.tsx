@@ -33,7 +33,7 @@ const OrderPanel = ({
 			span={7}
 			flush
 			actions={
-				<Button disabled={state.starting} onClick={state.randomize}>
+				<Button busy={state.starting} onClick={state.randomize}>
 					{copy.fantasyDraft.randomize}
 				</Button>
 			}
@@ -88,11 +88,7 @@ const FantasyDraft = ({ teams }: Props) => {
 				title={copy.fantasyDraft.title}
 				meta={copy.fantasyDraft.detail}
 				actions={
-					<Button
-						variant="primary"
-						disabled={state.starting}
-						onClick={state.start}
-					>
+					<Button variant="primary" busy={state.starting} onClick={state.start}>
 						{copy.fantasyDraft.start}
 					</Button>
 				}

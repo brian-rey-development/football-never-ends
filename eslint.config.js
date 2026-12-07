@@ -7,6 +7,11 @@ import pluginJsxA11y from "eslint-plugin-jsx-a11y";
 import importZod from "eslint-plugin-import-zod";
 import { inlineCopy } from "./tools/lib/copyLintRules.js";
 import {
+	DESIGN_ALLOWLIST_FILE,
+	checkDesignAllowlist,
+	designPlugin,
+} from "./tools/lib/designLintRules.js";
+import {
 	ALLOWLIST_FILE,
 	checkAllowlist,
 	screenPlugin,
@@ -194,6 +199,26 @@ const screenPattern = {
 			{ root: import.meta.dirname, ...screenAllowlist },
 		],
 	},
+};
+
+const designAllowlist = checkDesignAllowlist(
+	JSON.parse(
+		readFileSync(path.join(import.meta.dirname, DESIGN_ALLOWLIST_FILE), "utf8"),
+	),
+	import.meta.dirname,
+);
+
+// The design rules of docs/design.md. Each allowlist maps a file to the violations it still has, and only shrinks
+const designRules = {
+	files: ["src/ui/**/*.tsx"],
+	ignores: TEST_FILES,
+	plugins: { "fne-design": designPlugin },
+	rules: Object.fromEntries(
+		Object.entries(designAllowlist).map(([rule, allowed]) => [
+			`fne-design/${rule}`,
+			["error", { root: import.meta.dirname, allowed }],
+		]),
+	),
 };
 
 export default defineConfig(
@@ -390,5 +415,6 @@ export default defineConfig(
 	...packageTestConfigs,
 	...boundaryConfigs,
 	screenPattern,
+	designRules,
 	{ files: [FACE_ADAPTER], rules: { "no-restricted-syntax": "off" } },
 );

@@ -22,11 +22,28 @@ export type UiStrings = {
 		next: string;
 		page: string;
 		range: string;
+		atFirst: string;
+		atLast: string;
 	};
-	table: { order: string };
+	table: {
+		order: string;
+		columns: string;
+		columnsLabel: string;
+		check: string;
+		checkAll: string;
+		actions: string;
+	};
+	button: { busy: string };
+	undo: { undo: string; undone: string; failed: string };
+	metric: { rank: string; vsAverage: string; atAverage: string };
 	tip: { about: string };
 	format: { evenLine: string };
-	scoreStrip: { back: string; forward: string };
+	scoreStrip: {
+		back: string;
+		forward: string;
+		atStart: string;
+		atEnd: string;
+	};
 	scatter: { dotMenu: string; dotName: string };
 	distribution: { median: string };
 };

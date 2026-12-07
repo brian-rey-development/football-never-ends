@@ -137,10 +137,10 @@ const RandomizeTeamsModal = ({
 			title={copy.randomizeTeams.title}
 			footer={
 				<>
-					<Button disabled={randomizing} onClick={onCancel}>
+					<Button busy={randomizing} onClick={onCancel}>
 						{copy.buttons.cancel}
 					</Button>
-					<Button variant="primary" disabled={randomizing} onClick={onSubmit}>
+					<Button variant="primary" busy={randomizing} onClick={onSubmit}>
 						{randomizing
 							? copy.randomizeTeams.randomizing
 							: copy.randomizeTeams.randomize}

@@ -524,7 +524,7 @@ export const CountriesEditor = (props: CountriesProps) => {
 				onCancel={props.handleCancel}
 				onSave={props.handleSave}
 				saveLabel={copy.buttons.save}
-				disabled={items.length === 0}
+				empty={items.length === 0}
 			/>
 		</>
 	);

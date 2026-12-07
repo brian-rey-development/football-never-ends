@@ -38,6 +38,7 @@ import { Weight } from "../../components/Weight.tsx";
 import { toWorker } from "../../util/toWorker.ts";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
+import { whenBlocked } from "../../util/whenBlocked.ts";
 import { positionName } from "./labels.ts";
 import { UNKNOWN_POT_TITLE } from "../../components/ScoutingReport.tsx";
 import { UNKNOWN_ABILITY_TITLE } from "../../components/ScoutedRange.tsx";
@@ -173,6 +174,7 @@ const PrimaryAction = ({
 				<Button
 					variant="primary"
 					disabled={!willingToSign}
+					reason={copy.player.unavailable.unwilling}
 					onClick={() => negotiationModal.negotiate(p.pid)}
 				>
 					{copy.player.header.negotiate}
@@ -184,8 +186,7 @@ const PrimaryAction = ({
 	return tradeFor || p.tid === userTid ? (
 		<Button
 			variant="primary"
-			disabled={p.untradable}
-			title={p.untradableMsg}
+			{...whenBlocked(p.untradable ? p.untradableMsg : undefined)}
 			onClick={() =>
 				tradeFor
 					? toWorker("actions", "tradeFor", { pid: p.pid })

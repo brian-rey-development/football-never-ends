@@ -52,13 +52,17 @@ const ActionIcons = ({
 		<IconAction
 			icon="chevronLeft"
 			label={fill(copy.customizeTeams.moveUpNamed, { name })}
-			disabled={rest.disableMoveUp}
+			blocked={
+				rest.disableMoveUp ? copy.terms.unavailable.alreadyFirst : undefined
+			}
 			onClick={rest.onMoveUp}
 		/>
 		<IconAction
 			icon="chevronRight"
 			label={fill(copy.customizeTeams.moveDownNamed, { name })}
-			disabled={rest.disableMoveDown}
+			blocked={
+				rest.disableMoveDown ? copy.terms.unavailable.alreadyLast : undefined
+			}
 			onClick={rest.onMoveDown}
 		/>
 		<IconAction
@@ -68,7 +72,9 @@ const ActionIcons = ({
 		/>
 		<DeleteButton
 			name={name}
-			disabled={rest.disableDelete}
+			blocked={
+				rest.disableDelete ? copy.customizeTeams.unavailable.lastOne : undefined
+			}
 			onClick={rest.onDelete}
 		/>
 	</Cluster>

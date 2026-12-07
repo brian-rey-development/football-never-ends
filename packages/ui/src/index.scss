@@ -6,9 +6,11 @@
 @import "layout/page-loading";
 @import "layout/panel";
 @import "layout/page-header";
+@import "layout/archetypes";
 @import "identity/bracket";
 @import "data/stat";
 @import "data/stat-line";
+@import "data/metric";
 @import "controls/tabs";
 @import "controls/controls";
 @import "form/form";
@@ -39,8 +41,11 @@
 @import "identity/entity-header";
 @import "identity/pregame";
 @import "identity/sheet-head";
+@import "identity/team-hero";
+@import "identity/team-grid";
 @import "data/progression";
 @import "controls/filter-bar";
+@import "controls/pager";
 @import "identity/scoreboard";
 @import "controls/count-strip";
 @import "data/timeline";
@@ -51,6 +56,7 @@
 @import "data/dot-strip";
 @import "charts/heatmap";
 @import "layout/dialog";
+@import "layout/side-sheet";
 @import "text/toast";
 @import "data/grade-segments";
 @import "data/percentile-bars";

@@ -3,12 +3,16 @@ import type {
 	CoachTraits,
 	DefenseScheme,
 } from "../../../../common/executiveTypes.ts";
-import { TENDENCY_SD } from "@fne/football/sim";
+import {
+	TENDENCY_SD,
+	type DefenseLean,
+	type TeamScheme,
+} from "@fne/football/sim";
 import {
 	ATTRIBUTE_CENTER,
 	ATTRIBUTE_SPREAD,
 } from "../kernel/attributes/engine.ts";
-import { OFFENSE_PASS_LEAN } from "../kernel/coachSpec.ts";
+import { DEFENSE_CALL_LEAN, OFFENSE_PASS_LEAN } from "../kernel/coachSpec.ts";
 
 // One standard deviation of coach skill is one percent on every unit he leads, the size feat/coaching calibrated for a head coach
 export const COACH_SKILL_SCALE = 0.01;
@@ -16,6 +20,9 @@ export const COACH_SKILL_SCALE = 0.01;
 // A defensive scheme lifts its strength by one percent and pays for it with half a percent on each of the other two, so a scheme moves the shape of a defense and not its total
 export const SCHEME_STRENGTH_TILT = 0.01;
 export const SCHEME_WEAKNESS_TILT = -0.005;
+
+// One standard deviation of aggressiveness adds this to the log-odds of a blitz, the same coach who goes for it on fourth down sends more rushers
+export const BLITZ_LEAN_PER_AGGRESSIVENESS = 0.2;
 
 export const OFFENSE_COMPOSITES = [
 	"passingAccuracy",
@@ -63,7 +70,7 @@ const DEFENSE_POSITIONS: ReadonlySet<string> = new Set(["DL", "LB", "CB", "S"]);
 
 // Athleticism, speed, endurance and the kicking composites stay as rated, because a coach teaches technique and does not make a body faster or a leg stronger
 export type CoachGameEffects = {
-	scheme: { passLean: number; fourthDown: number } | undefined;
+	scheme: TeamScheme | undefined;
 	composites: Readonly<Record<string, number>> | undefined;
 	offenseOvr: number;
 	defenseOvr: number;
@@ -84,6 +91,17 @@ export const skillFactor = (skill: number) =>
 
 export const fourthDownTendency = (aggressiveness: number) =>
 	spreads(aggressiveness) * TENDENCY_SD;
+
+export const defenseLean = (
+	defense: DefenseScheme,
+	aggressiveness: number,
+): DefenseLean => {
+	const lean = DEFENSE_CALL_LEAN[defense];
+	return {
+		...lean,
+		blitz: lean.blitz + BLITZ_LEAN_PER_AGGRESSIVENESS * spreads(aggressiveness),
+	};
+};
 
 const schemeTilt = (defense: DefenseScheme, composite: TiltedComposite) =>
 	composite === SCHEME_STRENGTH[defense]
@@ -123,6 +141,7 @@ export const coachGameEffects = (
 		scheme: scheme && {
 			passLean: OFFENSE_PASS_LEAN[scheme.offense],
 			fourthDown: fourthDownTendency(traits.aggressiveness),
+			defense: defenseLean(scheme.defense, traits.aggressiveness),
 		},
 		composites: compositeFactors(offenseOvr, defenseOvr, scheme),
 		offenseOvr,

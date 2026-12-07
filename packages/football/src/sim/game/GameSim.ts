@@ -2,9 +2,11 @@ import { type Rng } from "@fne/kernel";
 import { OVERTIME_TIMEOUTS, STARTING_NUM_TIMEOUTS } from "../../constants.ts";
 import type { TeamNum } from "../../playByPlay.ts";
 import {
+	chaseCell,
 	clockPhase,
 	isClockKeeper,
 	isHurryUp,
+	type ChaseCell,
 	type ClockSituation,
 } from "../clockRules.ts";
 import type { OvertimeState } from "../fourthDownRules.ts";
@@ -376,13 +378,14 @@ export class GameSim {
 		const snap = scrimmagePlay ? this.timeoutSnap(situation) : undefined;
 		const hurry = isHurryUp(situation);
 		const keeper = scrimmagePlay && isClockKeeper(situation);
+		const chase = scrimmagePlay ? chaseCell(situation) : undefined;
 		this.startPlay(playType, situation, keeper);
 		const dt = Math.min(runPlay(this, playType) / 60, this.clockState.clock);
 		const quarter = this.team[0].stat.ptsQtrs.length;
 		// Run the clock for the play before committing it, so anything that happens after the play (penalties, timeouts, etc.) is logged at the time the play ended
 		this.clockState.clock -= dt;
 		this.commitPlay(playType, quarter);
-		this.afterPlay({ playType, quarter, dt, snap, hurry, keeper });
+		this.afterPlay({ playType, quarter, dt, snap, hurry, keeper, chase });
 	}
 
 	private startPlay(
@@ -442,6 +445,7 @@ export class GameSim {
 		snap,
 		hurry,
 		keeper,
+		chase,
 	}: {
 		playType: PlayCall;
 		quarter: number;
@@ -449,6 +453,7 @@ export class GameSim {
 		snap: TimeoutSnap | undefined;
 		hurry: boolean;
 		keeper: boolean;
+		chase: ChaseCell | undefined;
 	}) {
 		if (this.clockState.isClockRunning && hurry) {
 			this.clockState.isClockRunning = hurryUpStaysRunning(
@@ -457,7 +462,7 @@ export class GameSim {
 			);
 		}
 		const stopped = clockStoppedAfter(this, playType);
-		const runoff = this.rules.drawRunoff(playType, hurry, keeper);
+		const runoff = this.rules.drawRunoff(playType, hurry, keeper, chase);
 		this.onPlay?.({ playType, clockStopped: stopped });
 		const kneel = playType === "kneel";
 		const play: TimeoutPlay = { stopped, dt, kneel, runoff };

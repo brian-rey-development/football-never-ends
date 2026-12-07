@@ -29,7 +29,15 @@ export const AllStarGame = ({
 					<Notice tone="warning">{copy.dangerZone.regularSeasonOnly}</Notice>
 				)}
 				<div>
-					<Button disabled={!godMode || !inSeason} onClick={scheduleNow}>
+					<Button
+						disabled={!godMode || !inSeason}
+						reason={
+							godMode
+								? copy.dangerZone.unavailable.regularSeasonOnly
+								: copy.terms.unavailable.godMode
+						}
+						onClick={scheduleNow}
+					>
 						{COPY.schedule}
 					</Button>
 				</div>

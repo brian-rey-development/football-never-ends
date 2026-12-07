@@ -36,14 +36,27 @@ export const usePageTitle = (title: string) => {
 
 type PageHeaderProps = {
 	title: string;
+	// The line over the title that places the page, such as "Green Bay Packers / 2026 draft"
+	context?: ReactNode;
+	// A team mark beside the title, when the page belongs to one team
+	media?: ReactNode;
 	meta?: ReactNode;
 	facts?: PairRows;
 	actions?: ReactNode;
 };
 
-const PageHead = ({ title, meta, facts, actions }: PageHeaderProps) => (
+const PageHead = ({
+	title,
+	context,
+	media,
+	meta,
+	facts,
+	actions,
+}: PageHeaderProps) => (
 	<header className="ds-pagehead">
-		<div>
+		{media ? <div className="ds-pagehead-media">{media}</div> : null}
+		<div className="ds-pagehead-id">
+			{context ? <p className="ds-pagehead-context">{context}</p> : null}
 			<h1 className="ds-pagehead-title">{title}</h1>
 			{meta ? <p className="ds-pagehead-meta">{meta}</p> : null}
 			{facts && facts.length > 0 ? <Pairs rows={facts} /> : null}

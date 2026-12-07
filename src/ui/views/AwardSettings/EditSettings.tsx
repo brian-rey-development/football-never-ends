@@ -150,7 +150,7 @@ const FormulaRow = ({ state, disabled, set }: FormProps) => (
 			/>
 			{TEAM_AWARD_INFO.byPos ? (
 				<Button
-					disabled={disabled}
+					busy={disabled}
 					title={T.byPositionTitle}
 					onClick={() => set("showByPos", !state.showByPos)}
 				>
@@ -194,7 +194,7 @@ const PositionRow = ({
 		/>
 		<Button
 			variant="quiet"
-			disabled={form.disabled}
+			busy={form.disabled}
 			title={fill(T.deletePositionFormula, { pos })}
 			onClick={() =>
 				form.set("formulaByPos", withoutPosition(form.state.formulaByPos, pos))
@@ -374,13 +374,23 @@ const OrderButtons = ({
 	remove,
 }: Moves & { disabled: boolean }) => (
 	<Cluster>
-		<Button disabled={disabled || !canMoveUp} onClick={() => move(-1)}>
+		<Button
+			busy={disabled}
+			disabled={!canMoveUp}
+			reason={copy.terms.unavailable.alreadyFirst}
+			onClick={() => move(-1)}
+		>
 			<Icon name="arrowUp" label={T.moveUp} />
 		</Button>
-		<Button disabled={disabled || !canMoveDown} onClick={() => move(1)}>
+		<Button
+			busy={disabled}
+			disabled={!canMoveDown}
+			reason={copy.terms.unavailable.alreadyLast}
+			onClick={() => move(1)}
+		>
 			<Icon name="arrowDown" label={T.moveDown} />
 		</Button>
-		<Button disabled={disabled} onClick={remove}>
+		<Button busy={disabled} onClick={remove}>
 			{copy.buttons.delete}
 		</Button>
 	</Cluster>

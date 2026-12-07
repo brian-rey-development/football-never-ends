@@ -6,6 +6,7 @@ import {
 	clamp,
 } from "@fne/kernel";
 import { SCOUTING_CONSTANTS } from "./constants.ts";
+import { inverseNormalCdf } from "./normalQuantile.ts";
 import type { PlayerKey } from "./types.ts";
 
 type KeyedPlayer = {
@@ -18,45 +19,6 @@ type KeyedPlayer = {
 const NODE_MULTIPLIER = 0x85ebca6b;
 
 const HASH_START = ScoutingStream.noiseStart;
-
-// Acklam's rational approximation of the inverse normal CDF, good to about 1e-9, so one hash gives one normal draw
-const A = [
-	-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269,
-	-30.66479806614716, 2.506628277459239,
-] as const;
-const B = [
-	-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972,
-	-13.28068155288572,
-] as const;
-const C = [
-	-0.007784894002430293, -0.3223964580411365, -2.400758277161838,
-	-2.549732539343734, 4.374664141464968, 2.938163982698783,
-] as const;
-const D = [
-	0.007784695709041462, 0.3224671290700398, 2.445134137142996,
-	3.754408661907416,
-] as const;
-const TAIL_START = 0.02425;
-
-const tail = (q: number) =>
-	(((((C[0] * q + C[1]) * q + C[2]) * q + C[3]) * q + C[4]) * q + C[5]) /
-	((((D[0] * q + D[1]) * q + D[2]) * q + D[3]) * q + 1);
-
-const inverseNormalCdf = (u: number) => {
-	if (u < TAIL_START) {
-		return tail(Math.sqrt(-2 * Math.log(u)));
-	}
-	if (u > 1 - TAIL_START) {
-		return -tail(Math.sqrt(-2 * Math.log(1 - u)));
-	}
-	const q = u - 0.5;
-	const r = q * q;
-	return (
-		((((((A[0] * r + A[1]) * r + A[2]) * r + A[3]) * r + A[4]) * r + A[5]) *
-			q) /
-		(((((B[0] * r + B[1]) * r + B[2]) * r + B[3]) * r + B[4]) * r + 1)
-	);
-};
 
 // Draw number `node` of the stream that starts at `base`, as a standard normal. Never 0 or 1 exactly, so the tails are safe.
 const normalAt = (base: number, node: number) =>

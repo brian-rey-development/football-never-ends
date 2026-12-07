@@ -17,6 +17,11 @@ import {
 	completionProbability,
 	drawAirYards,
 } from "../passModel.ts";
+import {
+	calledSackChance,
+	callPassEffect,
+	type DefensiveCall,
+} from "../defensiveCall.ts";
 import { resolvePass } from "../passOutcome.ts";
 import { drawSackYards } from "../specialTeamsModel.ts";
 import { passStateWindowMinutes } from "../passState.ts";
@@ -30,6 +35,7 @@ import { pickPlayer, getTopPlayerOnField } from "./lineup.ts";
 import { playKey, doTackle } from "./tackle.ts";
 import { doSafety, doFumble, doInterception } from "./turnovers.ts";
 import { type BlockResult, drawBlocks, PASS_BLOCK_RULES } from "./blocking.ts";
+import { callDefense } from "./defenseCall.ts";
 
 export type PassHost = Pick<
 	GameSimHost,
@@ -247,7 +253,11 @@ export const probScramble = (sim: PassHost, qb?: PlayerGameSim) => {
 const TARGET_BY_CATCHING = 0.2;
 const DEFENDER_CREDITED_ON_INCOMPLETE = 0.28;
 
-type PassBlocks = ReturnType<typeof drawBlocks>;
+type Dropback = {
+	qb: PlayerGameSim;
+	pbw: ReturnType<typeof drawBlocks>;
+	call: DefensiveCall;
+};
 
 type Throw = {
 	target: PlayerGameSim;
@@ -265,6 +275,7 @@ const startDropback = (sim: PassHost) => {
 	if (sim.rules.checkPenalties("beforeSnap")) {
 		return undefined;
 	}
+	const call = callDefense(sim);
 	const pbw = drawBlocks(sim, PASS_BLOCK_RULES);
 	const qb = getTopPlayerOnField(sim, o, "QB");
 	sim.currentPlay.addEvent({ type: "dropback", qb, pbw });
@@ -275,14 +286,13 @@ const startDropback = (sim: PassHost) => {
 		t: o,
 		personnel: personnelOf(sim.playersOnField[o], sim.playersOnField[d]),
 	});
-	return { qb, pbw };
+	return { qb, pbw, call };
 };
 
 // The pocket can end the play before a throw, with a fumble, a sack or a scramble
 const pressureOutcome = (
 	sim: PassHost,
-	qb: PlayerGameSim,
-	pbw: PassBlocks,
+	{ qb, pbw, call }: Dropback,
 	dt: number,
 ) => {
 	if (
@@ -292,7 +302,7 @@ const pressureOutcome = (
 		const yds = sim.currentPlay.boundedYds(drawSackYards(sim.rng));
 		return dt + doFumble(sim, qb, yds, "dropback");
 	}
-	if (sim.rng() < sim.rules.probSack(qb)) {
+	if (sim.rng() < calledSackChance(sim.rules.probSack(qb), call)) {
 		return doSack(sim, qb, pbw);
 	}
 	if (
@@ -305,11 +315,11 @@ const pressureOutcome = (
 
 const resolveThrow = (
 	sim: PassHost,
-	qb: PlayerGameSim,
+	{ qb, call }: Dropback,
 	target: PlayerGameSim,
 	defender: PlayerGameSim,
 ) => {
-	const state = currentPassStateEffect(sim);
+	const state = callPassEffect(currentPassStateEffect(sim), call);
 	const requested = drawAirYds(sim, qb, target, state);
 	return resolvePass(
 		{
@@ -338,7 +348,7 @@ const resolveThrow = (
 	);
 };
 
-const throwPass = (sim: PassHost, qb: PlayerGameSim): Throw => {
+const throwPass = (sim: PassHost, dropback: Dropback): Throw => {
 	const { o, d } = sim.field;
 	const target = pickPlayer(
 		sim,
@@ -350,7 +360,7 @@ const throwPass = (sim: PassHost, qb: PlayerGameSim): Throw => {
 	const defender = pickPlayer(sim, d, "passCoverage", undefined, 2);
 	const { interception, complete, airYds, yac } = resolveThrow(
 		sim,
-		qb,
+		dropback,
 		target,
 		defender,
 	);
@@ -360,7 +370,13 @@ const throwPass = (sim: PassHost, qb: PlayerGameSim): Throw => {
 		playYds: yds,
 		incompletePass: !complete && !interception,
 	});
-	sim.currentPlay.addEvent({ type: "pss", qb, target, defender, airYds });
+	sim.currentPlay.addEvent({
+		type: "pss",
+		qb: dropback.qb,
+		target,
+		defender,
+		airYds,
+	});
 	return { target, defender, interception, complete, airYds, yds };
 };
 
@@ -449,17 +465,17 @@ export const doPass = (sim: PassHost) => {
 	if (!dropback) {
 		return 0;
 	}
-	const { qb, pbw } = dropback;
+	const { qb } = dropback;
 	const dt = randIntWith(
 		sim.rng,
 		PLAY_SECONDS.dropback.min,
 		PLAY_SECONDS.dropback.max,
 	);
-	const ended = pressureOutcome(sim, qb, pbw, dt);
+	const ended = pressureOutcome(sim, dropback, dt);
 	if (ended !== undefined) {
 		return ended;
 	}
-	const pass = throwPass(sim, qb);
+	const pass = throwPass(sim, dropback);
 	if (pass.interception) {
 		return dt + doInterception(sim, qb, pass.yds, pass.defender, pass.airYds);
 	}

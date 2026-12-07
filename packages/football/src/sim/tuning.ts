@@ -5,7 +5,16 @@ import {
 	SCRAMBLE_ONSET,
 	SCRAMBLE_TAU,
 } from "./dropbackRates.ts";
+import { DEFENSE_FIT } from "../generated/defenseFit.ts";
 import { PLAY_FIT } from "../generated/playFit.ts";
+import {
+	BLITZ_SACK_FACTOR,
+	BLITZ_SHARE,
+	BLITZ_YAC_SHIFT,
+	TWO_HIGH_AIR_SHIFT,
+	TWO_HIGH_SHARE,
+} from "./defensiveCall.ts";
+import { FRONT_THRESHOLD } from "./defenseFront.ts";
 import { GO_DOWN_PAST_FIRST_DOWN } from "./game/goDown.ts";
 import { SACK_SECONDS } from "./game/pass.ts";
 import { DEEP_RETURN_FOUL_SHIFT } from "./game/penaltyCall.ts";
@@ -236,6 +245,37 @@ export const TUNING: readonly TunedConstant[] = [
 		target:
 			"Game clock used by punts, kickoff returns, field goals and onside kicks",
 		how: "The clock stops after a kick changes possession, so the nflverse seconds between a kick and the next snap of the quarter are the kick's own. Punts and kickoff returns are fitted by least squares as a base table plus seconds per yard returned, field goals and onside kicks as a table. They replace uniform draws of 5 to 9, 4 to 6 and 2 to 5 seconds and 8 yards a second of return.",
+	},
+	{
+		name: "DEFENSE_FIT (defenseFit.ts)",
+		value: DEFENSE_FIT,
+		method: "fitted",
+		target:
+			"Sack rate per dropback and open field run classes by down and distance",
+		how: "build-defense-fit.ts counts nflverse 2023-2025 dropbacks and open field carries in six classes of down and distance (defenseClasses.ts). sackRatio is the class's sack rate over the overall one, from 0.75 on first down to 1.61 on third and seven or more, and the defense's call carries it, so a sack is as likely as in the NFL in each class while SACK_NFL_SCALE keeps the overall rate. frontSpread (0.245) is how much run skill a light front adds to a carry and a heavy one takes away, and frontCenter is the center of each class's ordered choice of fronts (defenseFront.ts). They are fitted together by maximum likelihood of the class's stuffed, normal and breakaway carries under runClassShares, measured from the skill that fits every carry with no front: the spread is the one that does best over all six classes with each class's center at its own best. A wider spread reaches third and short (23.9 percent stuffed) and third and long (18.1 percent breakaways), and it also spreads first and second down carries into both ends, which the NFL does not show, so the fit settles at 0.245. Third and short then takes a heavy front on every snap (center -8, the edge of the search) and still stuffs 21.6 percent against 23.9, and third and seven or more mostly a light one, 16.2 percent breakaways against 18.1. The run model's own shape is what stops it, since one skill cannot lower both the stuffed and the breakaway share that first down shows",
+	},
+	{
+		name: "BLITZ_SHARE, BLITZ_SACK_FACTOR, BLITZ_YAC_SHIFT (defensiveCall.ts)",
+		value: { BLITZ_SHARE, BLITZ_SACK_FACTOR, BLITZ_YAC_SHIFT },
+		method: "hand-tuned",
+		target:
+			"Blitz share, sacks and yards after the catch against the blitz, and how far a coordinator's scheme moves them",
+		how: "nflverse play-by-play has no blitz or count of pass rushers; those fields are in the participation and FTN charting files, which the calibration cache does not hold. So the league blitz share (27 percent), the extra sacks of a blitzed dropback (30 percent) and the log-odds shift of the yards after a catch against one (+0.2) are set by hand from public charting summaries. They change no league rate, because the sack factor is divided by the league mix's mean and the other dropbacks take the opposite yards shift, so they only spread the calls and let a scheme move its own rates. DEFENSE_CALL_LEAN in src/worker/core/executive/kernel/coachSpec.ts, the log-odds each scheme adds to a blitz, a lighter front and a two-high shell, and BLITZ_LEAN_PER_AGGRESSIVENESS in coach/effects.ts (+0.2 per standard deviation) are set by hand for the same reason.",
+	},
+	{
+		name: "TWO_HIGH_SHARE, TWO_HIGH_AIR_SHIFT (defensiveCall.ts)",
+		value: { TWO_HIGH_SHARE, TWO_HIGH_AIR_SHIFT },
+		method: "hand-tuned",
+		target: "Air yards against a two-high shell and a one-high shell",
+		how: "nflverse play-by-play records no coverage shell, so half of the snaps get two deep safeties and the air yards quantile moves by -0.2 in log-odds against them, set by hand. A one-high shell takes the opposite shift, so the fitted air yards tables stay the league's.",
+	},
+	{
+		name: "FRONT_THRESHOLD (defenseFront.ts)",
+		value: { FRONT_THRESHOLD },
+		method: "hand-tuned",
+		target:
+			"How often the defense plays a base front against a heavy or a light one",
+		how: "nflverse play-by-play has no count of defenders in the box, so the cut of the ordered choice between a heavy, a base and a light front is set by hand at one unit of the logistic latent either side of the class's center, which gives a base front on 46 percent of snaps at a center of zero. The spread and the centers are fitted against it (DEFENSE_FIT).",
 	},
 	{
 		name: "SACK_SECONDS (pass.ts)",

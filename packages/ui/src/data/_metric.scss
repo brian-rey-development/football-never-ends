@@ -1,0 +1,29 @@
+// A value with its context: label, figure in the display face, rank, then the difference from the average
+.ds-metric {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.ds-metric-label {
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+	color: var(--ink-3);
+}
+.ds-metric-value {
+	margin-top: 2px;
+	font-family: var(--font-display);
+	font-size: var(--text-4xl);
+	line-height: var(--leading-4xl);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink);
+}
+.ds-metric-rank,
+.ds-metric-avg {
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+}
+.ds-metric-rank {
+	margin-top: var(--space-1);
+	color: var(--ink-2);
+}

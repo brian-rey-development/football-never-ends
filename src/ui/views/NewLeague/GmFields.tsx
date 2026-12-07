@@ -4,17 +4,16 @@ import type { NewLeagueSettings } from "../../../common/settingsTypes.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import { copy } from "../../copy.ts";
 import {
-	Button,
 	Cluster,
-	FieldGroup,
-	FormField,
+	FieldRow,
 	Grow,
-	InputGroup,
-	Select,
+	IconButton,
+	Segmented,
 	Stack,
+	Text,
 	TextField,
 } from "@fne/ui";
-import { GmPortraitEditor } from "../Settings/GmPortraitEditor.tsx";
+import { Avatar } from "../../components/domain/avatar/Avatar.tsx";
 
 type Gender = NewLeagueSettings["gmGender"];
 
@@ -81,20 +80,22 @@ const NameInput = ({
 	/>
 );
 
-const NameRow = (props: Props) => (
-	<InputGroup>
-		<NameInput field="gmFirstName" props={props} />
-		<NameInput field="gmLastName" props={props} />
-		<Button
-			disabled={props.disabled}
+const Names = (props: Props) => (
+	<FieldRow>
+		<Stack gap="sm">
+			<NameInput field="gmFirstName" props={props} />
+			<NameInput field="gmLastName" props={props} />
+		</Stack>
+		<IconButton
+			icon="cycle"
+			variant="quiet"
+			label={copy.userGm.randomName}
 			onClick={() => {
 				props.onChange({ typed: false });
 				void drawName(props.gm.gmGender, props.onChange);
 			}}
-		>
-			{copy.userGm.randomName}
-		</Button>
-	</InputGroup>
+		/>
+	</FieldRow>
 );
 
 const changeGender = ({ gm, onChange }: Props, gmGender: Gender) => {
@@ -104,48 +105,49 @@ const changeGender = ({ gm, onChange }: Props, gmGender: Gender) => {
 	}
 };
 
-const GenderSelect = (props: Props) => (
-	<FormField label={copy.userGm.gender} htmlFor="new-league-gender">
-		<Select
-			id="new-league-gender"
-			disabled={props.disabled}
-			value={props.gm.gmGender}
-			onChange={(event) =>
-				changeGender(props, event.target.value === "female" ? "female" : "male")
-			}
-		>
-			{GENDERS.map((gender) => (
-				<option key={gender} value={gender}>
-					{copy.userGm.genders[gender]}
-				</option>
-			))}
-		</Select>
-	</FormField>
+const GenderChoice = (props: Props) => (
+	<Segmented
+		label={copy.userGm.gender}
+		items={GENDERS.map((id) => ({ id, label: copy.userGm.genders[id] }))}
+		value={props.gm.gmGender}
+		onChange={(gender) => changeGender(props, gender)}
+	/>
 );
 
-const Identity = (props: Props) => (
-	<Cluster gap="lg">
-		<GmPortraitEditor
+const Face = (props: Props) => (
+	<Cluster gap="xs" nowrap>
+		<Avatar
+			kind="user"
 			seed={props.gm.gmFaceSeed}
 			sex={props.gm.gmGender}
-			disabled={props.disabled}
-			onChange={(gmFaceSeed) => props.onChange({ gmFaceSeed })}
+			frame="lg"
 		/>
-		<Grow>
-			<Stack gap="md">
-				<NameRow {...props} />
-				<GenderSelect {...props} />
-			</Stack>
-		</Grow>
+		<IconButton
+			icon="cycle"
+			variant="quiet"
+			label={copy.userGm.newFace}
+			onClick={() => props.onChange({ gmFaceSeed: newFaceSeed() })}
+		/>
 	</Cluster>
 );
 
-// Who the user is in the league, named and drawn like the league's other GMs
+// Who the user is in the league, named and drawn like the league's other GMs. Each redraw sits beside what it changes
 export const GmFields = (props: Props) => {
 	useDrawnDefaults(props);
 	return (
-		<FieldGroup label={copy.userGm.title} hint={copy.userGm.tip}>
-			<Identity {...props} />
-		</FieldGroup>
+		<Cluster gap="lg" nowrap>
+			<Face {...props} />
+			<Grow>
+				<Stack gap="sm">
+					<Names {...props} />
+					<Text tone="sub" as="p">
+						{copy.userGm.tip}
+					</Text>
+					<Cluster>
+						<GenderChoice {...props} />
+					</Cluster>
+				</Stack>
+			</Grow>
+		</Cluster>
 	);
 };
