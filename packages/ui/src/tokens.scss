@@ -127,6 +127,10 @@ $theme-dark: false !default;
 	// School logos are drawn for a white ground, so in the dark theme they sit on a white disc instead of the dark surface
 	--mark-plate: #ffffff;
 	--on-accent: #{pick(#ffffff, #111418)};
+	// The primary action keeps one fixed colour on every page, since the team accent is identity and a red Sign on one page and a navy one on the next would read as two different actions
+	--primary: #{pick(#1f4e8c, #8fb0ff)};
+	--primary-strong: color-mix(in srgb, var(--primary) 80%, #{pick(#000, #fff)});
+	--on-primary: #{pick(#ffffff, #111418)};
 	--mark-grey: #{pick(#a9b0b9, #6f7883)};
 	// Scouting ranges keep one neutral slate on every team page, since a team's red or orange would read as a warning
 	--range-edge: #{pick(#2f3a48, #c9d2de)};

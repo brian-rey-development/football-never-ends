@@ -8,11 +8,10 @@ export type Objectives = NonNullable<View<"staff">["objectives"]>;
 const THOUSANDS_PER_MILLION = 1000;
 
 // Payroll is kept in thousands of dollars, profit in millions
-export const payrollText = (thousands: number) =>
+const payrollText = (thousands: number) =>
 	helpers.formatCurrency(thousands / THOUSANDS_PER_MILLION, "M");
 
-export const profitText = (millions: number) =>
-	helpers.formatCurrency(millions, "M");
+const profitText = (millions: number) => helpers.formatCurrency(millions, "M");
 
 const isTitleGame = (o: OwnerObjective, data: Objectives) =>
 	o.kind === "playoffRounds" &&
@@ -57,7 +56,7 @@ const playoffAsk = (o: OwnerObjective, data: Objectives) => {
 };
 
 // The figure the objective is measured by, the judged one once the season is over
-export const valueOf = (o: OwnerObjective, data: Objectives) => {
+const valueOf = (o: OwnerObjective, data: Objectives) => {
 	switch (o.kind) {
 		case "wins":
 			return o.actual ?? data.won;
@@ -87,27 +86,6 @@ const roundsResult = (o: OwnerObjective & { kind: "playoffRounds" }) => {
 		: fill(copy.staff.objectives.roundsWon, { n: o.actual });
 };
 
-// What the objective asks, as a short phrase
-export const targetText = (o: OwnerObjective, data: Objectives): string => {
-	switch (o.kind) {
-		case "wins":
-		case "youngStarts":
-			return fill(copy.staff.objectives.target, { target: o.target });
-		case "payroll":
-			return fill(copy.staff.objectives.ceiling, {
-				amount: payrollText(o.target),
-			});
-		case "profit":
-			return fill(copy.staff.objectives.floor, {
-				amount: profitText(o.target),
-			});
-		case "keepPlayer":
-			return fill(copy.staff.objectives.keepAsk, { name: o.name });
-		case "playoffRounds":
-			return playoffAsk(o, data);
-	}
-};
-
 // Where the team stands against it, live during the season and final once judged
 export const progressText = (o: OwnerObjective, data: Objectives): string => {
 	switch (o.kind) {
@@ -124,13 +102,6 @@ export const progressText = (o: OwnerObjective, data: Objectives): string => {
 		default:
 			return String(valueOf(o, data) ?? 0);
 	}
-};
-
-export const statusOf = ({ met }: OwnerObjective) => {
-	if (met === undefined) {
-		return copy.staff.objectives.open;
-	}
-	return met ? copy.staff.objectives.met : copy.staff.objectives.missed;
 };
 
 export type Standing = "met" | "missed" | "onTrack" | "offTrack" | "open";

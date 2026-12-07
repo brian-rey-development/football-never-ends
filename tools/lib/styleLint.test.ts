@@ -95,6 +95,16 @@ const scssFiles = (dir: string): string[] =>
 		},
 	);
 
+const RULE_BLOCK = /([^{}]+){([^{}]*)}/g;
+const PRIMARY_SELECTOR = /btn-primary|splitbutton/;
+
+// The primary action has one fixed colour, --primary, so a primary rule that reads the team accent brings back a red Sign on one page and a navy one on the next
+const primaryOnAccent = (css: string) =>
+	[...css.matchAll(RULE_BLOCK)].filter(
+		([, selector = "", body = ""]) =>
+			PRIMARY_SELECTOR.test(selector) && body.includes("--accent"),
+	).length;
+
 type Counts = Record<string, number>;
 type Allowlist = Record<string, Counts>;
 
@@ -179,6 +189,14 @@ describe("style checks", () => {
 		expect(fontSize("a { font-size: 14px } b { font-size: 0.8rem }")).toBe(2);
 	});
 
+	test("a primary rule that reads the team accent is found", () => {
+		expect(
+			primaryOnAccent(
+				".ds-btn-primary { background: var(--primary) } .ds-splitbutton-main:hover { color: var(--accent) } .ds-link { color: var(--accent) }",
+			),
+		).toBe(1);
+	});
+
 	test("spacing allows 0, 1px and 2px", () => {
 		expect(
 			spacing(
@@ -195,6 +213,14 @@ describe("style lint", () => {
 	test("the largest radius token is at most 6px", () => {
 		const tokens = readFileSync(path.join(ROOT, TOKENS_FILE), "utf8");
 		expect(largestRadiusPx(tokens)).toBeLessThanOrEqual(MAX_RADIUS_PX);
+	});
+
+	test("no primary action takes the team accent", () => {
+		expect(
+			[...SOURCES]
+				.filter(([, css]) => primaryOnAccent(css) > 0)
+				.map(([file]) => file),
+		).toStrictEqual([]);
 	});
 
 	test("no stylesheet breaks a rule more than the allowlist lists", () => {

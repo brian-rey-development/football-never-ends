@@ -81,6 +81,7 @@ export const JerseyFields = ({
 				<ColorPicker
 					key={slot}
 					disabled={toggles ? !toggles.colors.enabled : false}
+					reason={copy.terms.unavailable.colorsOff}
 					onClick={ensureFace}
 					onChange={(value) => onChange(`colors${slot}`, value)}
 					value={t.colors[slot]}

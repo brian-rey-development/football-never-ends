@@ -1,5 +1,5 @@
 import { AnimatePresence, m } from "framer-motion";
-import { Page, PageHeader, teamAccentVars } from "@fne/ui";
+import { DecisionFlowLayout, teamAccentVars } from "@fne/ui";
 import type { View } from "@fne/contract";
 import { SUB_PAGE_MOTION } from "./animation.ts";
 import { MainScreen } from "./MainScreen.tsx";
@@ -14,11 +14,10 @@ const NewLeague = (props: View<"newLeague">) => {
 	const colors = displayedTeams.find((t) => t.tid === state.tid)?.colors;
 
 	return (
-		<Page
-			narrow={currentScreen === "default"}
-			accent={teamAccentVars(colors ?? [])}
+		<DecisionFlowLayout
+			header={{ title: pageTitle, accent: teamAccentVars(colors ?? []) }}
+			wide
 		>
-			<PageHeader title={pageTitle} />
 			<div style={SLIDING_AREA}>
 				<MainScreen {...newLeague} />
 				<AnimatePresence mode="popLayout" initial={false}>
@@ -34,7 +33,7 @@ const NewLeague = (props: View<"newLeague">) => {
 					) : null}
 				</AnimatePresence>
 			</div>
-		</Page>
+		</DecisionFlowLayout>
 	);
 };
 

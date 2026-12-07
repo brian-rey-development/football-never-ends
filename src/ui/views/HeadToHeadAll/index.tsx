@@ -138,6 +138,27 @@ const matchupColumns = (
 	},
 ];
 
+type Toggle = { shown: boolean; flip: () => void } | undefined;
+
+const GridActions = ({ yours, toggle }: { yours: boolean; toggle: Toggle }) => (
+	<>
+		{yours ? (
+			<Key>
+				<KeyItem kind="band" color="var(--accent)">
+					{copy.headToHeadAll.yourTeam}
+				</KeyItem>
+			</Key>
+		) : null}
+		{toggle ? (
+			<Button onClick={toggle.flip}>
+				{toggle.shown
+					? copy.headToHeadAll.hideFormer
+					: copy.headToHeadAll.showFormer}
+			</Button>
+		) : null}
+	</>
+);
+
 const GridPanel = ({
 	view,
 	teams,
@@ -153,22 +174,10 @@ const GridPanel = ({
 		title={copy.headToHeadAll.panelTitle}
 		sub={copy.headToHeadAll.gridSub}
 		actions={
-			<>
-				{teams.some((t) => t.tid === userTid) ? (
-					<Key>
-						<KeyItem kind="band" color="var(--accent)">
-							{copy.headToHeadAll.yourTeam}
-						</KeyItem>
-					</Key>
-				) : null}
-				{toggle ? (
-					<Button onClick={toggle.flip}>
-						{toggle.shown
-							? copy.headToHeadAll.hideFormer
-							: copy.headToHeadAll.showFormer}
-					</Button>
-				) : null}
-			</>
+			<GridActions
+				yours={teams.some((t) => t.tid === userTid)}
+				toggle={toggle}
+			/>
 		}
 	>
 		{teams.length === 0 || view.infoByTidByTid.size === 0 ? (

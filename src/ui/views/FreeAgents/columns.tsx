@@ -149,9 +149,7 @@ const ProductionCell = ({ p }: { p: Production }) =>
 	);
 
 // What he did in his last season with games, so a list of players reads as production and not only as scouted ability
-export const productionColumn = <
-	Row extends Production,
->(): RankedColumn<Row> => ({
+const productionColumn = <Row extends Production>(): RankedColumn<Row> => ({
 	key: "production",
 	...copy.market.columns.production,
 	align: "left",

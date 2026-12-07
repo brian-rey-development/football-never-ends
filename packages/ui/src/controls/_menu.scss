@@ -70,8 +70,8 @@
 	display: flex;
 }
 .ds-splitbutton-alert {
-	--accent: var(--alert);
-	--on-accent: var(--on-team);
+	--primary: var(--alert);
+	--on-primary: var(--on-team);
 }
 .ds-splitbutton-main,
 .ds-splitbutton-caret {
@@ -80,8 +80,8 @@
 	gap: var(--space-2);
 	height: var(--row);
 	border: 0;
-	background: var(--accent);
-	color: var(--on-accent);
+	background: var(--primary);
+	color: var(--on-primary);
 	font-size: var(--text-md);
 	font-weight: 600;
 }
@@ -92,7 +92,7 @@
 .ds-splitbutton-caret {
 	padding: 0 var(--space-2);
 	border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
-	border-left: 1px solid color-mix(in srgb, var(--on-accent) 25%, transparent);
+	border-left: 1px solid color-mix(in srgb, var(--on-primary) 25%, transparent);
 }
 .ds-splitbutton-caret::after {
 	content: "";
@@ -102,6 +102,6 @@
 }
 .ds-splitbutton-main:hover,
 .ds-splitbutton-caret:is(:hover, :focus-visible, [aria-expanded="true"]) {
-	background: color-mix(in srgb, var(--accent) 88%, var(--ink));
-	color: var(--on-accent);
+	background: color-mix(in srgb, var(--primary) 88%, var(--ink));
+	color: var(--on-primary);
 }

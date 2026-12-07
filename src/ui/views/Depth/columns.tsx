@@ -13,7 +13,7 @@ import { getCols } from "../../util/getCols.ts";
 import { Tip, type Column, Text } from "@fne/ui";
 import { gradeText, gradeTitle, rangeTitle } from "../../util/gradeText.ts";
 import { helpers } from "../../util/helpers.ts";
-import { SlotAbility } from "../Player/Fit.tsx";
+import { RoleCell } from "../../components/ScoutedRange.tsx";
 import { isReturner, slotName } from "./model.ts";
 
 export type TableMode = "ratings" | "stats";
@@ -117,9 +117,9 @@ const baseColumns = (ctx: Context): Column<DepthPlayer>[] => [
 		tip: copy.players.shared.slotTip,
 		align: "left",
 		cell: (p) => (
-			<SlotAbility
-				row={p.ability}
-				reference={starterReference(ctx.slotOvrs, ctx.starters)}
+			<RoleCell
+				range={p.ability}
+				starterOvr={starterReference(ctx.slotOvrs, ctx.starters)}
 			/>
 		),
 	},

@@ -1,4 +1,4 @@
-// The design rules of docs/design.md that a linter can see in JSX. A screen renders one archetype layout, a Panel never sits inside another Panel, and a disabled button says why. Violations already in the code are listed per rule and file with a count in tools/design-allowlist.json. A file over its count fails, and so does a file under it, so the list can only shrink. Plain JS so eslint.config.js can import it.
+// The design rules of docs/design.md that a linter can see in JSX. A screen renders one archetype layout, a Panel never sits inside another Panel, a disabled button says why, and a table row's action is never a primary. Violations already in the code are listed per rule and file with a count in tools/design-allowlist.json. A file over its count fails, and so does a file under it, so the list can only shrink. Plain JS so eslint.config.js can import it.
 import { existsSync } from "node:fs";
 import path from "node:path";
 
@@ -90,7 +90,7 @@ const noNestedPanel = (context) => {
 };
 
 const NATIVE_MESSAGE = `A disabled native button never says why. Use Button from @fne/ui with a reason. ${SEE}`;
-const REASONED_MESSAGE = `A disabled IconButton or TextButton must say why, and neither takes a reason yet. Use Button with a reason, or give the component a reason first. ${SEE}`;
+const REASONED_MESSAGE = `A disabled IconButton or TextButton must say why. Give it a reason. ${SEE}`;
 
 const disabledFinding = (node) => {
 	const name = elementName(node);
@@ -110,6 +110,42 @@ const disabledNeedsReason = () => {
 	return {
 		listeners: {
 			JSXOpeningElement: (node) => found.push(...disabledFinding(node)),
+		},
+		findings: () => found,
+	};
+};
+
+const ROW_ACTION_MESSAGE = `A row action is a quiet button in the last column, and a page has one primary action at most, so a table cell never holds a primary. ${SEE}`;
+const COLUMNS_FILE = /(^|\/)columns\.tsx$/;
+
+const isPrimaryVariant = (attribute) =>
+	attribute.name.name === "variant" &&
+	attribute.value?.type === "Literal" &&
+	attribute.value.value === "primary";
+
+const insideCell = (context, node) =>
+	context.sourceCode
+		.getAncestors(node)
+		.some(
+			(ancestor) =>
+				ancestor.type === "Property" &&
+				ancestor.key.type === "Identifier" &&
+				ancestor.key.name === "cell",
+		);
+
+const quietRowAction = (context) => {
+	const found = [];
+	const inColumnsFile = COLUMNS_FILE.test(context.filename);
+	return {
+		listeners: {
+			JSXAttribute: (node) => {
+				if (
+					isPrimaryVariant(node) &&
+					(inColumnsFile || insideCell(context, node))
+				) {
+					found.push({ node, message: ROW_ACTION_MESSAGE });
+				}
+			},
 		},
 		findings: () => found,
 	};
@@ -174,6 +210,7 @@ export const DESIGN_RULES = [
 	"one-archetype",
 	"no-nested-panel",
 	"disabled-needs-reason",
+	"quiet-row-action",
 ];
 
 /** @type {import("eslint").ESLint.Plugin} */
@@ -185,6 +222,7 @@ export const designPlugin = {
 			"disabled-needs-reason",
 			disabledNeedsReason,
 		),
+		"quiet-row-action": makeRule("quiet-row-action", quietRowAction),
 	},
 };
 

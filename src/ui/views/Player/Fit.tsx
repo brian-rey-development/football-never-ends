@@ -1,12 +1,9 @@
-import { type Range } from "@fne/kernel";
 import { copy, fill } from "../../copy.ts";
 import {
 	Divider,
-	Grade,
 	Panel,
 	StatGrid,
 	Table,
-	Tip,
 	type Column,
 	type Span,
 	type StatItem,
@@ -16,43 +13,24 @@ import {
 	type FootballProfile,
 	type ProfileFit,
 	type ProfileFitRow,
-	gradeLabel,
-	rangeLabel,
 	starterReference,
 } from "@fne/football";
-import { gradeText, gradeTitle } from "../../util/gradeText.ts";
+import { RoleCell } from "../../components/ScoutedRange.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { money } from "../../components/domain/money.ts";
 
-// The letter answers who is better at a glance, the grey range keeps how sure the scouts are
-export const SlotAbility = ({
-	row,
-	reference,
-}: {
-	row: Range;
-	reference: number | undefined;
-}) => {
-	const range = rangeLabel(row);
-	if (reference === undefined) {
-		return <>{range}</>;
-	}
-	const grade = gradeLabel(row, reference);
-	return (
-		<span>
-			<Tip
-				tip={fill(copy.player.fit.slotGradeTip, {
-					grade: gradeTitle(grade),
-					reference,
-				})}
-			>
-				<Grade>{gradeText(grade)}</Grade>
-			</Tip>{" "}
-			<Text tone="muted">{range}</Text>
-		</span>
-	);
-};
-
 type SlotRow = ProfileFitRow & { slot: string };
+
+// The panel is a third of the page, so the contract rides under the name on its own line instead of in a column beside the tier
+const contractLine = (row: SlotRow) =>
+	row.amount !== undefined && row.exp !== undefined ? (
+		<Text tone="sub">
+			{fill(copy.player.fit.contract, {
+				amount: money(row.amount),
+				exp: row.exp,
+			})}
+		</Text>
+	) : null;
 
 const columnsOf = (reference: number | undefined): Column<SlotRow>[] => [
 	{
@@ -73,6 +51,7 @@ const columnsOf = (reference: number | undefined): Column<SlotRow>[] => [
 					{fill(copy.players.shared.age, { age: row.age })}
 					{row.injured ? copy.player.fit.injured : ""}
 				</Text>
+				{contractLine(row)}
 			</>
 		),
 	},
@@ -81,19 +60,7 @@ const columnsOf = (reference: number | undefined): Column<SlotRow>[] => [
 		label: copy.terms.ability.label,
 		tip: copy.players.shared.slotTip,
 		align: "left",
-		cell: (row) => <SlotAbility row={row} reference={reference} />,
-	},
-	{
-		key: "salary",
-		label: copy.terms.salary.label,
-		cell: (row) => (
-			<>
-				{row.amount !== undefined ? money(row.amount) : ""}
-				{row.exp !== undefined ? (
-					<Text tone="sub">{fill(copy.player.fit.thru, { exp: row.exp })}</Text>
-				) : null}
-			</>
-		),
+		cell: (row) => <RoleCell range={row} starterOvr={reference} />,
 	},
 ];
 

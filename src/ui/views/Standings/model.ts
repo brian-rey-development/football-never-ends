@@ -22,9 +22,9 @@ export const clinchText = (t: StandingsTeam) => {
 	return clinch ? CLINCH_TEXT[clinch] : undefined;
 };
 
-export type RaceGroup = "seeded" | "playIn" | "hunt";
+type RaceGroup = "seeded" | "playIn" | "hunt";
 
-export const RACE_LABEL: Record<RaceGroup, string> = {
+const RACE_LABEL: Record<RaceGroup, string> = {
 	seeded: copy.standings.race.seeded,
 	playIn: copy.standings.race.playIn,
 	hunt: copy.standings.race.hunt,

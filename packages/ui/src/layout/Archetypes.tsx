@@ -13,6 +13,7 @@ import { Page } from "./Layout.tsx";
 import { PageHeader } from "./PageHeader.tsx";
 import { Panel } from "./Panel.tsx";
 import type { PairRows } from "../text/Pairs.tsx";
+import { PaneContext } from "./paneContext.ts";
 
 // The compact header every archetype opens with: the title, the one state that limits the page, labeled facts, the selectors and actions, and tabs under it
 export type LayoutHeader = {
@@ -26,15 +27,9 @@ export type LayoutHeader = {
 	accent?: CSSProperties;
 };
 
-const Shell = ({
-	header,
-	kind,
-	children,
-}: {
-	header: LayoutHeader;
-	kind: string;
-	children: ReactNode;
-}) => {
+type ShellProps = { header: LayoutHeader; kind: string; children: ReactNode };
+
+const Shell = ({ header, kind, children }: ShellProps) => {
 	const { tabs, accent, ...head } = header;
 	useScrollMemory("page");
 	return (
@@ -187,20 +182,17 @@ type PaneProps = {
 };
 
 // One pane of a workspace: its title and filters stay put, its rows scroll under them, and its pager sits at the foot. The scroll position survives leaving the route
-export const WorkspacePane = ({
-	media,
-	title,
-	sub,
-	actions,
-	toolbar,
-	footer,
-	children,
-}: PaneProps) => {
+export const WorkspacePane = (props: PaneProps) => {
+	const { media, title, sub, actions, toolbar, footer, children } = props;
 	const body = useRef<HTMLDivElement>(null);
 	useScrollMemory(`pane:${title}`, body);
 	return (
 		<Panel media={media} title={title} sub={sub} actions={actions} flush>
-			{toolbar ? <div className="ds-pane-toolbar">{toolbar}</div> : null}
+			{toolbar ? (
+				<div className="ds-pane-toolbar">
+					<PaneContext value>{toolbar}</PaneContext>
+				</div>
+			) : null}
 			<div ref={body} className="ds-pane-body">
 				{children}
 			</div>
@@ -310,6 +302,11 @@ const StepList = ({ labels, current }: Steps) => (
 );
 
 // Decision flow: make one decision, step by step when it has steps. One centered panel holds the form, and its primary action sits at the bottom right, last in reading order. A page whose actions sit beside their content, such as a list of independent actions, leaves actions out. A form that brings its own surfaces, such as a nav beside a sheet, sets wide, so it fills the page width with no panel around it
+// The foot of a decision: its actions on one line at the bottom right, after the consequences they act on, with the primary last
+export const FlowActions = ({ children }: { children: ReactNode }) => (
+	<div className="ds-flow-actions">{children}</div>
+);
+
 export const DecisionFlowLayout = ({
 	header,
 	title,
@@ -333,7 +330,7 @@ export const DecisionFlowLayout = ({
 				<Panel title={title}>
 					{steps ? <StepList {...steps} /> : null}
 					{children}
-					{actions ? <div className="ds-flow-actions">{actions}</div> : null}
+					{actions ? <FlowActions>{actions}</FlowActions> : null}
 				</Panel>
 			</div>
 		)}

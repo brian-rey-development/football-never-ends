@@ -1,7 +1,7 @@
 import { copy, fill } from "../../copy.ts";
-import { type LineupSlot, rangeLabel } from "@fne/football";
+import { type LineupSlot } from "@fne/football";
 import { Table, WorkspacePane, type Column } from "@fne/ui";
-import { SlotAbility } from "../Player/Fit.tsx";
+import { RoleCell } from "../../components/ScoutedRange.tsx";
 import { SIDE_LABEL, isOutOfPosition } from "./model.ts";
 
 const playerText = (slot: LineupSlot) => {
@@ -17,16 +17,12 @@ const playerText = (slot: LineupSlot) => {
 		: slot.name;
 };
 
-const abilityCell = (slot: LineupSlot) => {
-	if (!slot.ability) {
-		return "";
-	}
-	return slot.reference === undefined ? (
-		rangeLabel(slot.ability)
+const abilityCell = (slot: LineupSlot) =>
+	slot.ability ? (
+		<RoleCell range={slot.ability} starterOvr={slot.reference} />
 	) : (
-		<SlotAbility row={slot.ability} reference={slot.reference} />
+		""
 	);
-};
 
 const COLUMNS: Column<LineupSlot>[] = [
 	{

@@ -4,13 +4,16 @@ import getOrCreate from "../core/allStar/getOrCreate.ts";
 import nextGameIsAllStar from "../core/allStar/nextGameIsAllStar.ts";
 import type { AllStars } from "../../common/types/allStar.ts";
 
-const gameOf = (allStars: AllStars) => {
+const yoursOf = (allStars: AllStars) => {
 	const userTids = g.get("userTids");
-	const everyone = [
+	return [
 		...allStars.teams[0],
 		...allStars.teams[1],
 		...allStars.remaining,
-	];
+	].filter((p) => userTids.includes(p.tid)).length;
+};
+
+const gameOf = (allStars: AllStars) => {
 	const sizes: [number, number] = [
 		allStars.teams[0].length,
 		allStars.teams[1].length,
@@ -19,7 +22,7 @@ const gameOf = (allStars: AllStars) => {
 		teamNames: allStars.teamNames,
 		sizes,
 		replacements: allStars.remaining.length,
-		yours: everyone.filter((p) => userTids.includes(p.tid)).length,
+		yours: yoursOf(allStars),
 		finalized: allStars.finalized,
 		gid: allStars.gid,
 		score: allStars.score,

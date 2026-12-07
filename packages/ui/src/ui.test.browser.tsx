@@ -51,6 +51,7 @@ import {
 	SeasonStrip,
 	Tabs,
 	TeamMark,
+	TaskRemove,
 	Text,
 	Tip,
 	Tooltip,
@@ -333,6 +334,38 @@ describe("components", () => {
 		assert.strictEqual(button?.title, "Add to watchlist");
 		await act(() => button?.click());
 		assert.deepEqual(clicks, ["watch"]);
+	});
+
+	test("a disabled IconButton keeps its name, says why and does not run", async () => {
+		const clicks: string[] = [];
+		const el = await render(
+			<IconButton
+				icon="step"
+				label="Next"
+				disabled
+				reason="Pause to step through one play at a time"
+				onClick={() => clicks.push("next")}
+			/>,
+		);
+		const button = el.querySelector("button");
+		assert.strictEqual(button?.getAttribute("aria-label"), "Next");
+		assert.strictEqual(button?.getAttribute("aria-disabled"), "true");
+		await act(() => button?.click());
+		assert.deepEqual(clicks, []);
+	});
+
+	test("TaskRemove names what it removes and does nothing while busy", async () => {
+		const onClick = vi.fn();
+		const el = await render(
+			<TaskRemove label="Delete Call the agent" busy onClick={onClick} />,
+		);
+		const button = el.querySelector("button");
+		assert.strictEqual(
+			button?.getAttribute("aria-label"),
+			"Delete Call the agent",
+		);
+		await act(() => button?.click());
+		assert.strictEqual(onClick.mock.calls.length, 0);
 	});
 
 	test("CellSelect shows its choice as text over a labeled native select", async () => {

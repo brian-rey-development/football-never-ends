@@ -191,7 +191,8 @@
 			"alreadyFirst": "Already first in the list",
 			"alreadyLast": "Already last in the list",
 			"noChanges": "No changes to save",
-			"alreadyLoaded": "Already loaded"
+			"alreadyLoaded": "Already loaded",
+			"colorsOff": "Tick Colors to change them"
 		},
 		"player": {
 			"label": "Player"
@@ -2037,9 +2038,8 @@
 		},
 		"fit": {
 			"potentialFit": "Potential roster fit",
-			"slotGradeTip": "{{grade}} next to the league's average starter, rated {{reference}}",
 			"injured": ", injured",
-			"thru": "thru {{exp}}",
+			"contract": "{{amount}} through {{exp}}",
 			"capSpaceAfter": "Cap space after",
 			"startingSpot": "{{count}} starting spot",
 			"startingSpots": "{{count}} starting spots",
@@ -7153,25 +7153,18 @@
 			"winRound": "Win a playoff round",
 			"winRounds": "Win {{n}} playoff rounds",
 			"payroll": "Payroll",
-			"ceiling": "Ceiling {{amount}}",
 			"atMost": "{{amount}} or less",
 			"atLeast": "{{amount}} or more",
-			"met": "Met",
-			"missed": "Missed",
-			"open": "In progress",
 			"plan": "Agreed direction",
 			"planTerms": {
 				"rebuildThrough": "Rebuild through {{year}}",
 				"contendThrough": "Contend through {{year}}",
 				"contendNow": "Contend this season"
 			},
-			"target": "Target {{target}}",
-			"floor": "Floor {{amount}}",
 			"profit": "Profit",
 			"youngStarts": "Young starts",
 			"youngStartsTip": "Regular season starts by players 24 or younger",
 			"keepPlayer": "Fan favorite",
-			"keepAsk": "Keep {{name}}",
 			"onTeam": "On the team",
 			"gone": "Gone",
 			"reachTitleGame": "Reach the title game",
@@ -8368,7 +8361,9 @@
 		"play": "Play",
 		"pause": "Pause",
 		"next": "Next",
-		"withShortcut": "{{label}} ({{shortcut}})"
+		"withShortcut": "{{label}} ({{shortcut}})",
+		"gameOver": "The game is over",
+		"pauseFirst": "Pause to step through one play at a time"
 	},
 	"popText": {
 		"withPop": "Population: {{pop}} million (#{{rank}}, {{size}})",

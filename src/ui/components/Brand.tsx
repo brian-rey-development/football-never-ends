@@ -1,11 +1,6 @@
 import clsx from "clsx";
 import { GAME_NAME } from "../../common/constants.ts";
-import {
-	CANVAS_HEIGHT,
-	MARK,
-	WORDMARK,
-	type BrandShape,
-} from "./brandShapes.ts";
+import { CANVAS_HEIGHT, MARK, type BrandShape } from "./brandShapes.ts";
 
 const LAYER_TRANSFORM = `translate(0 ${CANVAS_HEIGHT}) scale(0.1 -0.1)`;
 
@@ -36,9 +31,4 @@ export const BrandBadge = ({ busy = false }: { busy?: boolean }) => (
 		shape={MARK}
 		className={clsx("brand-badge", busy && "brand-busy")}
 	/>
-);
-
-// The mark with Football Never Ends spelled out under it, for places with room for the name
-export const BrandWordmark = () => (
-	<BrandArt shape={WORDMARK} className="brand-wordmark" />
 );

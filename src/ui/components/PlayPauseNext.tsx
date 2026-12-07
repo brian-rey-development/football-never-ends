@@ -104,13 +104,17 @@ export const PlayPauseNext = ({
 			<IconButton
 				icon={paused ? "play" : "pause"}
 				label={playPauseTitle}
-				disabled={disabled}
+				disabled={disabled === true}
+				reason={copy.playPauseNext.gameOver}
 				onClick={paused ? onPlay : onPause}
 			/>
 			<IconButton
 				icon="step"
 				label={withShortcut(titleNext, formattedShortcutNext)}
-				disabled={disabled || !paused}
+				disabled={disabled === true || !paused}
+				reason={
+					disabled ? copy.playPauseNext.gameOver : copy.playPauseNext.pauseFirst
+				}
 				onClick={onNext}
 			/>
 			{fastForwards ? (

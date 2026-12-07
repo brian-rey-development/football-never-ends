@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Page, PageHeader, Tabs } from "@fne/ui";
+import { ExplorerLayout, Tabs } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { Archetypes } from "./Archetypes.tsx";
 import { Charts } from "./Charts.tsx";
@@ -51,17 +51,18 @@ const Design = () => {
 	if (section === "archetypes") {
 		return <View />;
 	}
+	const tabs = (
+		<Tabs
+			label={copy.designIndex.sectionsLabel}
+			items={SECTIONS}
+			value={section}
+			onChange={setSection}
+		/>
+	);
 	return (
-		<Page>
-			<PageHeader title={copy.designIndex.title} />
-			<Tabs
-				label={copy.designIndex.sectionsLabel}
-				items={SECTIONS}
-				value={section}
-				onChange={setSection}
-			/>
+		<ExplorerLayout header={{ title: copy.designIndex.title, tabs }}>
 			<View />
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

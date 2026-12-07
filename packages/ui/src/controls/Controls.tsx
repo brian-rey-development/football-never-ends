@@ -61,35 +61,64 @@ export const Button = (props: ButtonProps) => {
 	return <button {...native} type={type} className={cls} />;
 };
 
-// An action that is only a glyph, such as watching a player in a sheet's bar. The label is the accessible name and the hover text, so the glyph never carries the meaning alone
+// An action that is only a glyph, such as watching a player in a sheet's bar. The label is the accessible name and the hover text, so the glyph never carries the meaning alone. Like Button, a disabled one says why through its reason, shown in place of the label on hover
 type IconButtonProps = Omit<
 	ButtonHTMLAttributes<HTMLButtonElement>,
-	"children" | "title"
-> & {
-	icon: IconName;
-	label: string;
-	variant?: ButtonVariant;
-	pressed?: boolean;
+	"children" | "title" | "disabled"
+> &
+	Availability & {
+		icon: IconName;
+		label: string;
+		variant?: ButtonVariant;
+		pressed?: boolean;
+	};
+
+type NativeButton = ButtonHTMLAttributes<HTMLButtonElement>;
+
+// Busy and blocked buttons keep their accessible name, and the reason or the wait takes the hover in place of the title
+const ReasonedButton = ({
+	native,
+	title,
+	availability,
+}: {
+	native: NativeButton;
+	title?: string;
+	availability: Availability;
+}) => {
+	const typed: NativeButton = { type: "button", ...native };
+	if (availability.busy) {
+		return <BusyButton {...typed} />;
+	}
+	return availability.disabled ? (
+		<UnavailableButton {...typed} reason={availability.reason} />
+	) : (
+		<button {...typed} title={title} />
+	);
 };
 
-export const IconButton = ({
+const iconNative = ({
 	icon,
 	label,
 	variant = "secondary",
-	type = "button",
 	pressed,
-	...rest
-}: IconButtonProps) => (
-	<button
-		type={type}
-		className={clsx("ds-btn ds-btn-icon", VARIANT_CLASS[variant])}
-		aria-label={label}
-		aria-pressed={pressed}
-		title={label}
-		{...rest}
-	>
-		<Icon name={icon} />
-	</button>
+	disabled: _disabled,
+	reason: _reason,
+	busy: _busy,
+	...native
+}: IconButtonProps): NativeButton => ({
+	...native,
+	className: clsx("ds-btn ds-btn-icon", VARIANT_CLASS[variant]),
+	"aria-label": label,
+	"aria-pressed": pressed,
+	children: <Icon name={icon} />,
+});
+
+export const IconButton = (props: IconButtonProps) => (
+	<ReasonedButton
+		availability={props}
+		title={props.label}
+		native={iconNative(props)}
+	/>
 );
 
 // Navigation styled as a button, for actions that open another page
@@ -116,14 +145,19 @@ export const TextLink = ({
 	</a>
 );
 
-// An inline action inside text or a panel head, such as "Show all"
+// An inline action inside text or a panel head, such as "Show all". A disabled one says why through its reason
 export const TextButton = ({
 	className,
-	type = "button",
 	...rest
-}: ButtonHTMLAttributes<HTMLButtonElement>) => (
-	<button type={type} className={clsx("ds-link", className)} {...rest} />
-);
+}: Omit<NativeButton, "disabled"> & Availability) => {
+	const { disabled: _disabled, reason: _reason, busy: _busy, ...native } = rest;
+	return (
+		<ReasonedButton
+			availability={rest}
+			native={{ ...native, className: clsx("ds-link", className) }}
+		/>
+	);
+};
 
 export const Select = ({
 	className,

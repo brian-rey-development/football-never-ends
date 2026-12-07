@@ -13,6 +13,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "../text/Icon.tsx";
+import type { CSSProperties } from "react";
+import { usePageAccent } from "./Layout.tsx";
 import { OverlayRootContext } from "./overlayRoot.ts";
 
 const FOCUSABLE =
@@ -235,14 +237,19 @@ const DialogInner = ({
 	);
 };
 
-const dialogAttributes = (props: DialogProps, titleId: string) => ({
-	className: `ds-dialog ${SIZE_CLASS[props.size ?? "md"]}${props.bare ? " ds-dialog-bare" : ""}`,
+const dialogAttributes = (
+	props: DialogProps,
+	titleId: string,
+	accent: CSSProperties | undefined,
+) => ({
+	style: accent,
+	className: `ds-dialog ds-accent ${SIZE_CLASS[props.size ?? "md"]}${props.bare ? " ds-dialog-bare" : ""}`,
 	"aria-modal": true,
 	"aria-label": props.label,
 	"aria-labelledby": props.title === undefined ? undefined : titleId,
 });
 
-// A modal on the native dialog element, so focus trapping, the return of focus to the opener and the backdrop come from the browser. It renders under the body, so a colored header that opens it cannot restyle its buttons. A title adds a header, and without one label names the dialog for assistive technology
+// A modal on the native dialog element, so focus trapping, the return of focus to the opener and the backdrop come from the browser. It renders under the body, so a colored header that opens it cannot restyle its buttons, and it wears the page's team accent. A title adds a header, and without one label names the dialog for assistive technology
 export const Dialog = (props: DialogProps) => {
 	const { open, onClose, dismissible = true } = props;
 	const titleId = useId();
@@ -252,7 +259,7 @@ export const Dialog = (props: DialogProps) => {
 	return createPortal(
 		<dialog
 			ref={setDialog}
-			{...dialogAttributes(props, titleId)}
+			{...dialogAttributes(props, titleId, usePageAccent())}
 			{...nativeDismiss}
 			{...backdrop}
 		>

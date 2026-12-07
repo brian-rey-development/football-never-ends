@@ -144,6 +144,15 @@ const ClassFilters = ({ props, filters, setFilters }: PanelProps) => (
 );
 
 // Next year's free agent class, read early: what the cap will be, then who will hit the market, who is likely to stay, and what each will cost
+// The sheet here only shows a player, since his team still holds his rights
+const viewOnly = (space: number, noCap: boolean, season: number) => ({
+	rules: { space, minContract: 0, noCap, minimumOnly: false },
+	busy: false,
+	season,
+	negotiate: async () => {},
+	lock: copy.upcomingFreeAgents.negotiateLocked,
+});
+
 const UpcomingFreeAgents = (props: Props) => {
 	const { teamInfoCache, userTid, salaryCapType, season } = useLocal([
 		"teamInfoCache",
@@ -185,13 +194,7 @@ const UpcomingFreeAgents = (props: Props) => {
 				positions={props.footballMarket.positions}
 				cap={{ space, noCap, projected: true }}
 				mode="view"
-				ctx={{
-					rules: { space, minContract: 0, noCap, minimumOnly: false },
-					busy: false,
-					season,
-					negotiate: async () => {},
-					lock: copy.upcomingFreeAgents.negotiateLocked,
-				}}
+				ctx={viewOnly(space, noCap, season)}
 				onClose={listing.close}
 			/>
 		</ExplorerLayout>

@@ -104,17 +104,17 @@ export const TaskCheck = ({
 
 export const TaskRemove = ({
 	label,
-	disabled,
+	busy,
 	onClick,
 }: {
 	label: string;
-	disabled: boolean;
+	busy: boolean;
 	onClick: () => void;
 }) => (
 	<TextButton
 		className="ds-task-remove"
 		aria-label={label}
-		disabled={disabled}
+		busy={busy}
 		onClick={onClick}
 	>
 		<Icon name="close" />

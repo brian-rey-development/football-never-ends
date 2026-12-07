@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { Popover } from "@fne/ui";
+import { Button, Popover, type PopoverTriggerProps } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { Sketch } from "./Sketch.tsx";
 
@@ -10,22 +10,44 @@ const swatchStyle = (hex: string, style?: CSSProperties): CSSProperties => ({
 	height: SWATCH_SIZE,
 	border: "var(--stroke-hairline) solid var(--line)",
 	borderRadius: "var(--radius-md)",
+	padding: 0,
 	cursor: "pointer",
 	...style,
 	backgroundColor: hex,
 });
 
-export const ColorPicker = ({
-	disabled,
-	onClick,
-	onChange,
-	style,
-	value,
-}: {
+type SwatchProps = {
+	hex: string;
 	disabled?: boolean;
-	onClick?: () => void;
-	onChange: (hex: string) => void;
+	reason?: string;
 	style?: CSSProperties;
+};
+
+const Swatch = ({
+	trigger,
+	hex,
+	disabled,
+	reason,
+	style,
+}: SwatchProps & { trigger: PopoverTriggerProps }) => (
+	<Button
+		{...trigger}
+		variant="quiet"
+		aria-label={copy.colorPicker.pick}
+		disabled={disabled ?? false}
+		reason={reason ?? ""}
+		style={swatchStyle(hex, style)}
+	/>
+);
+
+export const ColorPicker = ({
+	value,
+	onChange,
+	onClick,
+	...swatch
+}: Omit<SwatchProps, "hex"> & {
+	onChange: (hex: string) => void;
+	onClick?: () => void;
 	value: string;
 }) => {
 	const [hex, setHex] = useState(value);
@@ -40,19 +62,8 @@ export const ColorPicker = ({
 	return (
 		<Popover
 			label={copy.colorPicker.pick}
-			trigger={(props) => (
-				<button
-					{...props}
-					type="button"
-					aria-label={copy.colorPicker.pick}
-					disabled={disabled}
-					onClick={() => {
-						onClick?.();
-						props.onClick();
-					}}
-					style={swatchStyle(hex, style)}
-				/>
-			)}
+			onOpen={onClick}
+			trigger={(props) => <Swatch {...swatch} hex={hex} trigger={props} />}
 		>
 			<Sketch
 				color={hex}
