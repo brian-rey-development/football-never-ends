@@ -1,17 +1,17 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { TradePlayer, RosterSlot } from "@fne/football";
 import {
 	Table,
 	Cluster,
 	Icon,
 	IconButton,
-	OpenName,
-	Panel,
 	Segmented,
 	Select,
 	StateMark,
 	Tag,
 	useColumnSort,
+	useViewState,
+	WorkspacePane,
 	type Column,
 	VisuallyHidden,
 	Text,
@@ -21,7 +21,9 @@ import { SafeHtml } from "../../components/SafeHtml.tsx";
 import { InDeal } from "./InDeal.tsx";
 import { copy, fill } from "../../copy.ts";
 import { rosterNeeds } from "../FreeAgents/model.ts";
-import type { Toggle, TradePick } from "./Assets.tsx";
+import type { Toggle, TradePick } from "./assetTypes.ts";
+import type { Side } from "./model.ts";
+import { pinned } from "./pinned.ts";
 import { EMPTY } from "../../components/domain/empty.ts";
 import { money } from "../../components/domain/money.ts";
 
@@ -31,6 +33,9 @@ const ALL = "all";
 const NEEDS = "needs";
 
 export type RosterProps = {
+	side: Side;
+	// The same pane serves the trading block, where nothing is counter-offered and the checkbox puts an asset on the block
+	block?: boolean;
 	title: string;
 	media: ReactNode;
 	players: TradePlayer[];
@@ -38,6 +43,7 @@ export type RosterProps = {
 	slots: RosterSlot[];
 	showNeeds: boolean;
 	toggle: Toggle;
+	open: number | undefined;
 	inspect: (pid: number) => void;
 };
 
@@ -58,28 +64,25 @@ const Marks = ({ p }: { p: TradePlayer }) => (
 	</>
 );
 
-const NameCell = ({
-	p,
-	inspect,
-}: {
-	p: TradePlayer;
-	inspect: (pid: number) => void;
-}) => (
+const NameCell = ({ p }: { p: TradePlayer }) => (
 	<Cluster gap="sm">
-		<OpenName onClick={() => inspect(p.pid)}>{p.name}</OpenName>
+		{p.name}
 		<Marks p={p} />
 	</Cluster>
 );
 
-const dealColumn = (toggle: Toggle): Column<TradePlayer> => ({
+const labelsOf = (block: boolean | undefined) =>
+	block ? copy.tradingBlock.assets : copy.trade.assets;
+
+const dealColumn = (props: RosterProps): Column<TradePlayer> => ({
 	key: "deal",
-	label: <VisuallyHidden>{copy.trade.assets.inDeal}</VisuallyHidden>,
+	label: <VisuallyHidden>{labelsOf(props.block).inDeal}</VisuallyHidden>,
 	cell: (p) => (
 		<InDeal
-			label={fill(copy.trade.assets.addPlayer, { name: p.name })}
+			label={fill(labelsOf(props.block).addPlayer, { name: p.name })}
 			checked={p.included}
 			blocked={p.untradable}
-			onToggle={() => toggle("pids", p.pid)}
+			onToggle={() => props.toggle("pids", p.pid)}
 		/>
 	),
 });
@@ -103,14 +106,14 @@ const playerColumns = (
 	props: RosterProps,
 	references: Record<string, number | undefined>,
 ): Column<TradePlayer>[] => [
-	dealColumn(props.toggle),
+	dealColumn(props),
 	{
 		key: "player",
 		...copy.terms.player,
 		align: "left",
 		cell: (p) => (
 			<>
-				<NameCell p={p} inspect={props.inspect} />
+				<NameCell p={p} />
 				<Text tone="sub">{p.pos}</Text>
 			</>
 		),
@@ -147,15 +150,25 @@ const PlayersTable = ({ props, pos }: { props: RosterProps; pos: string }) => {
 		props.players.filter((p) => matches(p, pos, needs)),
 		columns,
 		{ key: "ovr", dir: "desc" },
+		`${props.side}:sort`,
 	);
+	const shown = pinned(rows, props.players, {
+		sent: fill(labelsOf(props.block).group, {
+			count: props.players.filter((p) => p.included).length,
+		}),
+	});
 	return (
 		<Table
-			scroll
 			columns={columns}
-			rows={rows}
+			rows={shown.rows}
 			rowKey={(p) => p.pid}
-			isSubject={(p) => p.included}
+			groupOf={shown.groupOf}
 			sort={sort}
+			inspect={{
+				isOpen: (p) => p.pid === props.open,
+				onInspect: (p) => props.inspect(p.pid),
+				name: (p) => p.name,
+			}}
 			empty={
 				pos === ALL
 					? EMPTY.players
@@ -179,13 +192,13 @@ const LockButton = ({ pick, toggle }: { pick: TradePick; toggle: Toggle }) => (
 	/>
 );
 
-const pickColumns = (toggle: Toggle): Column<TradePick>[] => [
+const pickColumns = ({ block, toggle }: RosterProps): Column<TradePick>[] => [
 	{
 		key: "deal",
-		label: <VisuallyHidden>{copy.trade.assets.inDeal}</VisuallyHidden>,
+		label: <VisuallyHidden>{labelsOf(block).inDeal}</VisuallyHidden>,
 		cell: (dp) => (
 			<InDeal
-				label={copy.trade.assets.addPick}
+				label={labelsOf(block).addPick}
 				checked={dp.included}
 				blocked={undefined}
 				onToggle={() => toggle("dpids", dp.dpid)}
@@ -199,19 +212,27 @@ const pickColumns = (toggle: Toggle): Column<TradePick>[] => [
 		fill: true,
 		cell: (dp) => <SafeHtml dirty={dp.desc} />,
 	},
-	{
-		key: "lock",
-		label: <VisuallyHidden>{copy.trade.assets.excludeTip}</VisuallyHidden>,
-		cell: (dp) => <LockButton pick={dp} toggle={toggle} />,
-	},
+	...(block
+		? []
+		: [
+				{
+					key: "lock",
+					label: (
+						<VisuallyHidden>{copy.trade.assets.excludeTip}</VisuallyHidden>
+					),
+					cell: (dp: TradePick) => <LockButton pick={dp} toggle={toggle} />,
+				},
+			]),
 ];
 
 const PicksTable = ({ props }: { props: RosterProps }) => (
 	<Table
 		dense
-		scroll
-		columns={pickColumns(props.toggle)}
-		rows={props.picks}
+		columns={pickColumns(props)}
+		rows={[
+			...props.picks.filter((dp) => dp.included),
+			...props.picks.filter((dp) => !dp.included),
+		]}
 		rowKey={(dp) => dp.dpid}
 		isSubject={(dp) => dp.included}
 		empty={copy.trade.assets.emptyPicks}
@@ -255,11 +276,9 @@ const PositionFilter = ({
 };
 
 const KindTabs = ({
-	props,
 	kind,
 	onChange,
 }: {
-	props: RosterProps;
 	kind: Kind;
 	onChange: (kind: Kind) => void;
 }) => (
@@ -280,45 +299,21 @@ const KindTabs = ({
 	/>
 );
 
-const Controls = ({
-	props,
-	kind,
-	setKind,
-	pos,
-	setPos,
-}: {
-	props: RosterProps;
-	kind: Kind;
-	setKind: (kind: Kind) => void;
-	pos: string;
-	setPos: (pos: string) => void;
-}) => (
-	<>
-		{kind === "players" ? (
-			<PositionFilter props={props} value={pos} onChange={setPos} />
-		) : null}
-		<KindTabs props={props} kind={kind} onChange={setKind} />
-	</>
-);
-
-// One team's tradable assets as a compact list built for dealing: who, what role, what the contract costs and for how long. Everything else opens in the sheet
-export const RosterPanel = (props: RosterProps) => {
-	const [kind, setKind] = useState<Kind>("players");
-	const [pos, setPos] = useState(ALL);
+// One team's tradable assets as a compact list built for dealing: who, what role, what the contract costs and for how long. What it sends sits first, and everything else opens in the sheet
+export const RosterPane = (props: RosterProps) => {
+	const [kind, setKind] = useViewState<Kind>(`${props.side}:kind`, "players");
+	const [pos, setPos] = useViewState(`${props.side}:pos`, ALL);
 	return (
-		<Panel
-			span={6}
-			flush
+		<WorkspacePane
 			media={props.media}
 			title={props.title}
 			actions={
-				<Controls
-					props={props}
-					kind={kind}
-					setKind={setKind}
-					pos={pos}
-					setPos={setPos}
-				/>
+				<Cluster gap="sm">
+					{kind === "players" ? (
+						<PositionFilter props={props} value={pos} onChange={setPos} />
+					) : null}
+					<KindTabs kind={kind} onChange={setKind} />
+				</Cluster>
 			}
 		>
 			{kind === "players" ? (
@@ -326,6 +321,6 @@ export const RosterPanel = (props: RosterProps) => {
 			) : (
 				<PicksTable props={props} />
 			)}
-		</Panel>
+		</WorkspacePane>
 	);
 };

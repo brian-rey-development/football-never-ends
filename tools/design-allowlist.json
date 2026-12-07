@@ -22,11 +22,9 @@
 		"src/ui/views/DraftHistory/index.tsx": 1,
 		"src/ui/views/DraftTeamHistory/index.tsx": 1,
 		"src/ui/views/EditAwardWinners/index.tsx": 1,
-		"src/ui/views/ExpansionDraft/index.tsx": 1,
 		"src/ui/views/ExportLeague/index.tsx": 1,
 		"src/ui/views/ExportPlayers/index.tsx": 1,
 		"src/ui/views/ExportStats/index.tsx": 1,
-		"src/ui/views/FantasyDraft/index.tsx": 1,
 		"src/ui/views/FootballAnalytics/index.tsx": 1,
 		"src/ui/views/Frivolities/index.tsx": 1,
 		"src/ui/views/FrivolitiesDraftClasses/index.tsx": 1,
@@ -65,10 +63,8 @@
 		"src/ui/views/PlayerStats/index.tsx": 1,
 		"src/ui/views/Playoffs/index.tsx": 1,
 		"src/ui/views/PowerRankings/index.tsx": 1,
-		"src/ui/views/ProtectPlayers/index.tsx": 1,
 		"src/ui/views/Relatives/index.tsx": 1,
 		"src/ui/views/RosterContinuity/index.tsx": 1,
-		"src/ui/views/SavedTrades/index.tsx": 1,
 		"src/ui/views/ScheduledEvents/index.tsx": 1,
 		"src/ui/views/SeasonPreview/index.tsx": 1,
 		"src/ui/views/Settings/index.tsx": 1,
@@ -79,10 +75,6 @@
 		"src/ui/views/TeamRecords/index.tsx": 1,
 		"src/ui/views/TeamStatDists/index.tsx": 1,
 		"src/ui/views/TeamStats/index.tsx": 1,
-		"src/ui/views/Trade/index.tsx": 1,
-		"src/ui/views/TradeProposals/index.tsx": 1,
-		"src/ui/views/TradeSummary/index.tsx": 1,
-		"src/ui/views/TradingBlock/index.tsx": 1,
 		"src/ui/views/TragicDeaths/index.tsx": 1,
 		"src/ui/views/Training/index.tsx": 1,
 		"src/ui/views/Transactions/index.tsx": 1
@@ -91,7 +83,6 @@
 	"disabled-needs-reason": {
 		"src/ui/components/ColorPicker/index.tsx": 1,
 		"src/ui/components/PlayPauseNext.tsx": 2,
-		"src/ui/views/ExportPlayers/Available.tsx": 1,
-		"src/ui/views/Trade/Proposal.tsx": 1
+		"src/ui/views/ExportPlayers/Available.tsx": 1
 	}
 }

@@ -1,9 +1,14 @@
 import { useState } from "react";
 import type { View } from "@fne/contract";
-import { Button, EntityHeader, Page, Panel, TeamMark } from "@fne/ui";
+import {
+	Button,
+	ExplorerLayout,
+	Panel,
+	TeamMark,
+	teamAccentVars,
+} from "@fne/ui";
 import type { OfferType } from "../../components/TradeOffers/Offer.tsx";
 import { TradeBlockedText } from "../../components/TradeNotAllowed.tsx";
-import { teamAccentVars } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
 import { toWorker } from "../../util/toWorker.ts";
@@ -48,23 +53,26 @@ const TradeProposals = ({ offers, seed, roster }: Props) => {
 		(offer) => !dismissed.keys.includes(offerKey(offer)),
 	);
 	return (
-		<Page accent={teamAccentVars(info?.colors ?? [])}>
-			<EntityHeader
-				media={<TeamMark team={markOfInfo(info)} size="xl" />}
-				context={info ? `${info.region} ${info.name}` : undefined}
-				title={copy.tradeProposals.pageTitle}
-				details={[
-					blocked ? (
-						<TradeBlockedText key="blocked" reason={blocked} />
-					) : (
-						copy.tradeProposals.fact
-					),
-				]}
-				actions={blocked ? undefined : <RefreshButton />}
-				tabs={<TradeTabs value="trade_proposals" />}
-			/>
+		<ExplorerLayout
+			header={{
+				media: <TeamMark team={markOfInfo(info)} size="lg" />,
+				context: info ? `${info.region} ${info.name}` : undefined,
+				title: copy.tradeProposals.pageTitle,
+				meta: blocked ? (
+					<TradeBlockedText reason={blocked} />
+				) : (
+					copy.tradeProposals.fact
+				),
+				tabs: <TradeTabs value="trade_proposals" />,
+				accent: teamAccentVars(info?.colors ?? []),
+			}}
+		>
 			{blocked ? null : (
-				<Panel title={copy.trade.tabs.proposals} flush>
+				<Panel
+					title={copy.trade.tabs.proposals}
+					actions={<RefreshButton />}
+					flush
+				>
 					<OffersTable
 						roster={roster ?? []}
 						offers={shown}
@@ -74,7 +82,7 @@ const TradeProposals = ({ offers, seed, roster }: Props) => {
 					/>
 				</Panel>
 			)}
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

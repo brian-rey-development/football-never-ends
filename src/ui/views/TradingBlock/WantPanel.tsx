@@ -1,7 +1,8 @@
 import {
+	Button,
 	CheckboxGroup,
-	Panel,
 	SectionHeading,
+	Stack,
 	type CheckOption,
 } from "@fne/ui";
 import { copy } from "../../copy.ts";
@@ -40,14 +41,23 @@ const HEADINGS: Record<CategoryKey, string> = {
 	assets: copy.tradingBlock.want.assets,
 };
 
-export const WantPanel = ({
+export const chosenCount = (state: LookingForState) =>
+	(["positions", "skills", "assets"] as const).reduce(
+		(sum, key) => sum + picked(state[key]).length,
+		0,
+	);
+
+// What the user wants back, in the popover of the strip, since it conditions the offers and is rarely changed
+export const WantFields = ({
 	state,
 	setState,
+	clear,
 }: {
 	state: LookingForState;
 	setState: SetLookingForState;
+	clear: () => void;
 }) => (
-	<Panel title={copy.tradingBlock.want.title}>
+	<Stack gap="md">
 		{(["positions", "skills", "assets"] as const).map((key) => (
 			<div key={key}>
 				<SectionHeading>{HEADINGS[key]}</SectionHeading>
@@ -64,5 +74,13 @@ export const WantPanel = ({
 				/>
 			</div>
 		))}
-	</Panel>
+		<Button
+			variant="quiet"
+			disabled={chosenCount(state) === 0}
+			reason={copy.tradingBlock.unavailable.noList}
+			onClick={clear}
+		>
+			{copy.tradingBlock.block.clearList}
+		</Button>
+	</Stack>
 );

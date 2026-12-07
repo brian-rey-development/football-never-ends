@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { View } from "@fne/contract";
 import { PHASE } from "../../../common/constants.ts";
-import { copy } from "../../copy.ts";
+import { copy, fill } from "../../copy.ts";
 import { confirm } from "../../util/confirm.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { realtimeUpdate } from "../../util/realtimeUpdate.ts";
@@ -57,7 +57,9 @@ const useConfirmedStart = (props: Props, held: Protections) => {
 			protectedPids.length < props.players.length &&
 			!spectator
 		) {
-			return askToStart(copy.protectPlayers.confirmUnused);
+			return askToStart(
+				fill(copy.protectPlayers.confirmUnused, { count: numRemaining }),
+			);
 		}
 		if (
 			userTids.length > 1 &&

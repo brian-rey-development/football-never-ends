@@ -4223,10 +4223,19 @@
 	"savedTrades": {
 		"pageTitle": "Saved trades",
 		"fact": "Save a deal from its options menu on any trade page",
-		"menu": "Remove saved trades",
 		"removeBroken": "Remove trades that no longer work",
 		"removeAll": "Remove all saved trades",
-		"empty": "No saved trades"
+		"empty": "No saved trades",
+		"unavailable": {
+			"empty": "No saved trades to remove",
+			"noneBroken": "Every saved trade still works"
+		},
+		"confirm": {
+			"title": "Remove {{what}}?",
+			"body": "Each deal is deleted from this list. You can save it again from the options menu of any trade page.",
+			"cancel": "Keep them"
+		},
+		"noun": "saved trade"
 	},
 	"teamFinances": {
 		"unavailable": {
@@ -4409,7 +4418,9 @@
 			"tradeWith": "Trade with",
 			"previousTeam": "Previous team",
 			"nextTeam": "Next team",
-			"gm": "GM {{firstName}} {{lastName}}"
+			"generalManager": "General manager",
+			"record": "Record",
+			"strategy": "Strategy"
 		},
 		"tabs": {
 			"label": "Trade pages",
@@ -4438,16 +4449,15 @@
 				"tip": "Annual salary and final contract season",
 				"through": "Through {{exp}}"
 			},
-			"pickActions": "Actions for this pick",
 			"emptyPicks": "No draft picks",
 			"excludeTip": "The AI leaves this asset out of counter offers",
 			"allowInCounters": "Allow in counter offers",
-			"keepOutOfCounters": "Keep out of counter offers"
+			"keepOutOfCounters": "Keep out of counter offers",
+			"group": "In the deal ({{count}})"
 		},
 		"deal": {
 			"get": "You get",
 			"give": "You give",
-			"remove": "Remove",
 			"contractLine": "{{amount}} through {{exp}}",
 			"payrollAfter": "Your payroll after",
 			"undoChanges": "Undo their changes",
@@ -4489,19 +4499,9 @@
 		},
 		"askingAround": "Asking around the league",
 		"proposal": {
-			"title": "Trade package",
 			"clear": "Clear offer",
 			"receives": "{{name}} receive",
-			"asset": "Asset",
-			"empty": "No assets selected",
 			"emptyHint": "Pick players or draft picks from the rosters below",
-			"remove": "Remove {{name}} from the trade",
-			"removePick": "Remove this pick from the trade",
-			"capTitle": "Salary cap",
-			"currentPayroll": {
-				"label": "Current payroll",
-				"tip": "This season's salaries before the trade"
-			},
 			"payrollChange": {
 				"label": "Payroll change",
 				"tip": "Salary taken on minus salary sent away"
@@ -4510,21 +4510,15 @@
 				"label": "Projected payroll",
 				"tip": "This season's salaries once the trade goes through"
 			},
-			"currentCapSpace": {
-				"label": "Current cap space",
-				"tip": "Salary cap minus current payroll, left of the line is over the cap"
-			},
-			"projectedCapSpace": {
-				"label": "Projected cap space",
-				"tip": "Salary cap minus projected payroll, left of the line is over the cap"
-			},
 			"current": "Current",
 			"projected": "Projected",
 			"status": {
 				"ready": "Ready to submit",
 				"blocked": "Cannot submit offer",
-				"overCap": "{{team}} exceeds the cap by {{amount}}",
-				"windowClosed": "Trade window closed"
+				"overCap": "{{team}} would be {{amount}} over the {{cap}} salary cap",
+				"windowClosed": "Trade window closed",
+				"capFix": "Open Contracts & cap",
+				"overCapWhy": "{{team}} would be {{amount}} over the {{cap}} salary cap, and the deal raises its payroll from {{before}} to {{after}}, which the hard cap does not allow"
 			},
 			"response": {
 				"label": "Negotiation response"
@@ -4533,7 +4527,8 @@
 		"rosters": {
 			"needs": "Your needs ({{list}})",
 			"lockTip": "Kept out of counter offers",
-			"picks": "Picks"
+			"picks": "Picks",
+			"rest": "Rest of the roster"
 		},
 		"sheet": {
 			"add": "Add to trade",
@@ -4541,7 +4536,34 @@
 			"lastSeason": "{{season}} season",
 			"noGames": "No games yet",
 			"keyStats": "Key stats",
-			"shareOfCap": "Share of cap"
+			"shareOfCap": "Share of cap",
+			"putOnBlock": "Put on the block",
+			"takeOffBlock": "Take off the block"
+		},
+		"ledger": {
+			"title": "After the deal",
+			"receives": {
+				"label": "Receives"
+			},
+			"payrollOf": "{{team}} payroll after the deal",
+			"capSpace": {
+				"label": "Cap space",
+				"tip": "Salary cap minus projected payroll, red is over the cap"
+			},
+			"roster": {
+				"label": "Roster",
+				"tip": "Players on the roster after the deal, against the roster limit"
+			},
+			"rosterOf": "{{count}} of {{max}}",
+			"rosterOver": "{{count}} over the limit",
+			"overCap": "{{amount}} over"
+		},
+		"confirm": {
+			"title": "Submit offer to {{team}}?",
+			"cancel": "Cancel",
+			"rosterOver": "Your roster would have {{count}} players, {{over}} over the limit of {{max}}. Release {{over}} before your next game.",
+			"consequence": "If {{team}} accept, the players and picks change teams at once. You can undo the trade right after.",
+			"forced": "Force trade is on, so the deal goes through without the other team's agreement."
 		}
 	},
 	"tradeProposals": {
@@ -4615,27 +4637,30 @@
 			"fantasyDraft": "{{season}} fantasy draft",
 			"expansionDraft": "{{season}} expansion draft",
 			"round": "{{ordinal}} round pick"
+		},
+		"value": {
+			"title": "Value since the trade"
 		}
 	},
 	"tradingBlock": {
 		"unavailable": {
-			"empty": "Add players or picks to the block first"
+			"empty": "Add players or picks to the block first",
+			"noList": "Nothing chosen in the list"
 		},
 		"offers": {
 			"title": "Offers",
-			"empty": "No team made an offer"
+			"empty": "No team made an offer",
+			"count": "{{count}} from the league",
+			"notAsked": "Ask for offers to see what the league would pay"
 		},
 		"block": {
 			"title": "On the block",
-			"assetLine": "{{pos}} · {{amount}} through {{exp}}",
-			"asset": "Players and picks",
-			"empty": "Check players or picks to shop them",
-			"clearMenu": "Clear",
-			"clearEverything": "Clear everything",
-			"clearBlock": "Clear the block",
+			"clearBlock": "Clear block",
 			"clearList": "Clear list",
 			"ask": "Ask for offers",
-			"salary": "Block salary"
+			"salary": "Block salary",
+			"anything": "Anything",
+			"chosen": "{{count}} chosen"
 		},
 		"want": {
 			"title": "Looking for",
@@ -4645,6 +4670,12 @@
 			"draftPicks": "Draft picks",
 			"prospects": "Prospects",
 			"bestCurrentPlayers": "Best current players"
+		},
+		"assets": {
+			"inDeal": "On the block",
+			"addPlayer": "Put {{name}} on the block",
+			"addPick": "Put this pick on the block",
+			"group": "On the block ({{count}})"
 		}
 	},
 	"transactions": {
@@ -10177,7 +10208,7 @@
 	"expansionDraft": {
 		"unavailable": {
 			"noTeams": "Add an expansion team first",
-			"teamWarnings": "Fix the team warnings first"
+			"teamWarnings": "{{team}} has settings that need god mode"
 		},
 		"title": "Expansion draft",
 		"phaseDisabled": "You can only do an expansion draft during the preseason or draft lottery phases.",
@@ -10193,28 +10224,32 @@
 		"blankTeam": "Blank team",
 		"inactiveTeam": "{{team}} (inactive)",
 		"addTeam": "Add team",
-		"settingsHeading": "Settings",
+		"settingsHeading": "Draft rules",
 		"numProtected": "Number of players each existing team can protect",
 		"numPerTeam": "Max number of players that can be drafted from each existing team",
 		"settingsLocked": "If you're taking control of a team, you can't change these settings unless you enable {{link}}.",
-		"advance": "Advance to player protection"
+		"advance": "Advance to player protection",
+		"consequence": "Advancing opens player protection. Every existing team can then lose any player it leaves unprotected, so real players change teams, and the new teams join the league."
 	},
 	"fantasyDraft": {
 		"title": "Fantasy draft",
-		"errorHeading": "Error",
 		"draftInProgress": "You can't start a fantasy draft while a regular draft is already in progress.",
 		"intro": "In a \"fantasy draft\", all non-retired players are put into one big pool and teams take turns drafting players, similar to a fantasy football draft. At the beginning of the draft, the order of picks is randomized. During the draft, the order of picks snakes (reverses every other round). For example, the team that picks first in the first round picks last in the second round.",
-		"fairness": "To make things as fair as possible, all traded draft picks will be returned to their original owners after the fantasy draft.",
+		"fairness": "Traded draft picks return to their original owners after the draft, so no team keeps a pick it acquired.",
 		"randomize": "Randomize order",
 		"start": "Start fantasy draft",
 		"order": "Pick order",
 		"orderSub": "Drag a team to move its first pick. Your teams are marked.",
-		"rules": "How it works",
 		"columns": {
 			"pick": "First pick"
 		},
-		"warning": "**Warning:** Once you start a fantasy draft, there is no going back!",
-		"detail": "Every player goes back into one pool and the teams draft new rosters"
+		"detail": "Every player goes back into one pool and the teams draft new rosters",
+		"confirm": {
+			"title": "Start the fantasy draft?",
+			"cancel": "Not yet",
+			"body": "Every non-retired player from all {{teams}} teams goes into one pool, and each team drafts a new roster in the order shown.",
+			"noGoingBack": "This cannot be undone. Current rosters are replaced and no team can keep its players."
+		}
 	},
 	"playoffs": {
 		"champion": "Champion",
@@ -10247,7 +10282,7 @@
 	},
 	"protectPlayers": {
 		"unavailable": {
-			"overProtected": "Too many players protected"
+			"overProtected": "You have protected {{over}} more players than the limit"
 		},
 		"title": "Protect players",
 		"instructions": "Check the box to the left of a player to protect {{pronoun}}. Any players who are not protected may be selected in the expansion draft.",
@@ -10269,8 +10304,8 @@
 		},
 		"autoSelect": "Auto select",
 		"clear": "Clear",
-		"confirmUnused": "Are you sure you want start the expansion draft without using all your protections?",
-		"confirmUnusedMulti": "Are you sure you want start the expansion draft without using all your protections for all of the teams you control with multi team mode?",
+		"confirmUnused": "Start the expansion draft with {{count}} protections unused? Any player you leave unprotected can be drafted away.",
+		"confirmUnusedMulti": "Start the expansion draft with protections unused on a team you control? Any player left unprotected can be drafted away.",
 		"startDraft": "Start draft",
 		"protectMore": "Protect more players",
 		"upcomingFreeAgents": "Upcoming free agents are available to be protected or drafted.",

@@ -1,22 +1,29 @@
-import { runAction } from "../../util/runAction.ts";
 import { useState } from "react";
+import { runAction } from "../../util/runAction.ts";
 import type { View } from "@fne/contract";
-import { EntityHeader, Grid, GridColumn, Page, Panel, TeamMark } from "@fne/ui";
+import {
+	EmptyState,
+	TeamMark,
+	useViewState,
+	WorkspaceLayout,
+	WorkspacePane,
+} from "@fne/ui";
 import type { OfferType } from "../../components/TradeOffers/Offer.tsx";
 import { TradeBlockedText } from "../../components/TradeNotAllowed.tsx";
 import { teamAccentVars } from "@fne/ui";
-import { copy } from "../../copy.ts";
+import { copy, fill } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
 import { markOfInfo } from "../../util/teamMark.ts";
 import { toWorker } from "../../util/toWorker.ts";
-import { Assets } from "../Trade/Assets.tsx";
 import { OffersTable, negotiateOffer, offerKey } from "../Trade/Offers.tsx";
 import { asImpact } from "../Trade/impact.ts";
 import { TradeTabs } from "../Trade/TradeTabs.tsx";
 import { useBlocked } from "../Trade/useBlocked.ts";
 import useLookingForState from "./useLookingForState.ts";
-import { BlockPanel, type ClearScope } from "./BlockPanel.tsx";
-import { WantPanel } from "./WantPanel.tsx";
+import type { Toggle } from "../Trade/assetTypes.ts";
+import { RosterPane } from "../Trade/Rosters.tsx";
+import { TradeSheet } from "../Trade/TradeSheet.tsx";
+import { BlockStrip, type ClearScope } from "./BlockStrip.tsx";
 
 type Props = View<"tradingBlock">;
 
@@ -42,13 +49,15 @@ const useBlock = (props: Props) => {
 		offers: props.savedTradingBlock?.offers ?? [],
 		answered: (props.savedTradingBlock?.offers.length ?? 0) > 0,
 	});
-	const toggle = (type: "pids" | "dpids", id: number) =>
-		setBlock((cur) => ({ ...cur, [type]: toggled(cur[type], id) }));
-	const clear = (scope: ClearScope) => {
-		if (scope !== "assets") {
-			resetWant();
+	const toggle: Toggle = (type, id) => {
+		if (type === "pids" || type === "dpids") {
+			setBlock((cur) => ({ ...cur, [type]: toggled(cur[type], id) }));
 		}
-		if (scope !== "lookingFor") {
+	};
+	const clear = (scope: ClearScope) => {
+		if (scope === "lookingFor") {
+			resetWant();
+		} else {
 			setBlock({ pids: [], dpids: [] });
 		}
 	};
@@ -70,30 +79,52 @@ const useBlock = (props: Props) => {
 	return { block, want, setWant, asked, toggle, clear, ask, dismiss };
 };
 
-const Header = () => {
-	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
-	const blocked = useBlocked();
-	const info = teamInfoCache[userTid];
-	return (
-		<EntityHeader
-			media={<TeamMark team={markOfInfo(info)} size="xl" />}
-			context={info ? `${info.region} ${info.name}` : undefined}
-			title={copy.terms.tradingBlock.label}
-			details={
-				blocked
-					? [<TradeBlockedText key="blocked" reason={blocked} />]
-					: undefined
-			}
-			tabs={<TradeTabs value="trading_block" />}
-		/>
-	);
-};
+const OffersPane = ({
+	props,
+	state,
+}: {
+	props: Props;
+	state: ReturnType<typeof useBlock>;
+}) => (
+	<WorkspacePane
+		title={copy.tradingBlock.offers.title}
+		sub={
+			state.asked.answered
+				? fill(copy.tradingBlock.offers.count, {
+						count: state.asked.offers.length,
+					})
+				: undefined
+		}
+	>
+		{state.asked.answered ? (
+			<OffersTable
+				offers={state.asked.offers}
+				showGive={false}
+				handlers={{ negotiate: negotiateOffer, remove: state.dismiss }}
+				empty={copy.tradingBlock.offers.empty}
+				roster={props.footballBlock.players.map(asImpact)}
+			/>
+		) : (
+			<EmptyState>{copy.tradingBlock.offers.notAsked}</EmptyState>
+		)}
+	</WorkspacePane>
+);
 
-// Shop players and picks to the whole league at once: put them on the block, say what you want back, and compare the offers
+// A workspace for shopping: your players and picks to put on the block, the offers the league sends back beside them, and a strip that holds what you ask for and the action that asks
 const TradingBlock = (props: Props) => {
-	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
+	const { teamInfoCache, userTid, salaryCap, season } = useLocal([
+		"teamInfoCache",
+		"userTid",
+		"salaryCap",
+		"season",
+	]);
+	const [open, setOpen] = useViewState<number | undefined>(
+		"block:open",
+		undefined,
+	);
 	const state = useBlock(props);
-	const blocked = useBlocked() !== undefined;
+	const blockedReason = useBlocked();
+	const info = teamInfoCache[userTid];
 	const players = props.footballBlock.players.map((p) => ({
 		...p,
 		included: state.block.pids.includes(p.pid),
@@ -106,47 +137,65 @@ const TradingBlock = (props: Props) => {
 	const references = Object.fromEntries(
 		props.footballBlock.positions.map((slot) => [slot.pos, slot.starterOvr]),
 	);
+	const inspected = players.find((p) => p.pid === open);
 	return (
-		<Page accent={teamAccentVars(teamInfoCache[userTid]?.colors ?? [])}>
-			<Header />
-			<Grid>
-				<GridColumn span={8}>
-					{state.asked.answered ? (
-						<Panel title={copy.tradingBlock.offers.title} flush>
-							<OffersTable
-								offers={state.asked.offers}
-								showGive={false}
-								handlers={{ negotiate: negotiateOffer, remove: state.dismiss }}
-								empty={copy.tradingBlock.offers.empty}
-								roster={props.footballBlock.players.map(asImpact)}
-							/>
-						</Panel>
-					) : null}
-					<Assets
-						title={copy.terms.yourTeam.label}
-						players={players}
-						picks={picks}
-						references={references}
-						toggle={(key, id) =>
-							state.toggle(key === "dpids" ? "dpids" : "pids", id)
-						}
-						excludable={false}
-					/>
-				</GridColumn>
-				<GridColumn span={4}>
-					<BlockPanel
+		<>
+			<WorkspaceLayout
+				even
+				header={{
+					title: copy.terms.tradingBlock.label,
+					media: <TeamMark team={markOfInfo(info)} size="lg" />,
+					context: info ? `${info.region} ${info.name}` : undefined,
+					meta: blockedReason ? (
+						<TradeBlockedText reason={blockedReason} />
+					) : undefined,
+					tabs: <TradeTabs value="trading_block" />,
+					accent: teamAccentVars(info?.colors ?? []),
+				}}
+				strip={
+					<BlockStrip
 						players={players.filter((p) => p.included)}
 						picks={picks.filter((dp) => dp.included)}
-						remove={state.toggle}
+						want={state.want}
+						setWant={state.setWant}
 						clear={state.clear}
 						ask={() => void state.ask()}
 						asking={state.asked.asking}
-						blocked={blocked}
+						blocked={blockedReason !== undefined}
 					/>
-					<WantPanel state={state.want} setState={state.setWant} />
-				</GridColumn>
-			</Grid>
-		</Page>
+				}
+				primary={
+					<RosterPane
+						block
+						side="user"
+						media={<TeamMark team={markOfInfo(info)} size="sm" />}
+						title={copy.terms.yourTeam.label}
+						players={players}
+						picks={picks}
+						slots={props.footballBlock.positions}
+						showNeeds={false}
+						toggle={state.toggle}
+						open={open}
+						inspect={setOpen}
+					/>
+				}
+				secondary={<OffersPane props={props} state={state} />}
+			/>
+			<TradeSheet
+				block
+				player={inspected}
+				team={{
+					mark: markOfInfo(info),
+					name: info?.name ?? "",
+					colors: info?.colors,
+				}}
+				starterOvr={inspected ? references[inspected.pos] : undefined}
+				capThousands={salaryCap}
+				season={season}
+				toggle={state.toggle}
+				onClose={() => setOpen(undefined)}
+			/>
+		</>
 	);
 };
 
