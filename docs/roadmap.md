@@ -6,6 +6,8 @@ Golden fingerprint at the start of this roadmap: `27f44254` (`pnpm golden`, seed
 
 ## Wave 8. Screens, engine and last debts
 
+Status (2026-12-06): Wave 8 is done. T8.0 to T8.10 are merged into main, the design allowlists are empty, and the closing explainer is linked from the README. The open calibration gaps (37 of 174 rates in the full bench, led by the blowout share and the late-game rates) and the remaining `Math.random` calls listed under T8.1b are the next wave.
+
 The user approved changing outcomes in this wave (2026-12-06), so the fingerprint moves here and only here. The wave must not turn into hours of profiling and full-season benches, so it follows five rules.
 
 - Fit, don't tune. A distribution comes from the nflverse cache by a generator in `tools/genFootball.ts` that runs in seconds, never from adjusting a constant and re-running games until a rate looks right.
