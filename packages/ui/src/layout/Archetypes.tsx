@@ -187,6 +187,16 @@ export type ProfileIdentity = {
 	tabs?: ReactNode;
 };
 
+const ProfileBody = ({ side, main }: { side: ReactNode; main: ReactNode }) =>
+	side ? (
+		<div className="ds-split-side">
+			<div className="ds-layout-side">{side}</div>
+			<div className="ds-layout-main">{main}</div>
+		</div>
+	) : (
+		<div className="ds-layout-main">{main}</div>
+	);
+
 // Entity profile: understand one player, coach, team or program. The identity band is the page's header, then a narrow panel of who and what beside a wide panel of how well
 export const ProfileLayout = ({
 	identity,
@@ -203,28 +213,12 @@ export const ProfileLayout = ({
 	children?: ReactNode;
 }) => {
 	useScrollMemory("page");
+	const { name, ...entity } = identity;
 	return (
 		<Page accent={accent}>
 			<div className="ds-layout" data-archetype="profile">
-				<EntityHeader
-					media={identity.media}
-					context={identity.context}
-					title={identity.name}
-					facts={identity.facts}
-					brand={identity.brand}
-					extra={identity.extra}
-					summary={identity.summary}
-					actions={identity.actions}
-					tabs={identity.tabs}
-				/>
-				{side ? (
-					<div className="ds-split-side">
-						<div className="ds-layout-side">{side}</div>
-						<div className="ds-layout-main">{main}</div>
-					</div>
-				) : (
-					<div className="ds-layout-main">{main}</div>
-				)}
+				<EntityHeader title={name} {...entity} />
+				<ProfileBody side={side} main={main} />
 				{children}
 			</div>
 		</Page>

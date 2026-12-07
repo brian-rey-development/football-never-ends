@@ -10,16 +10,20 @@ import getPayrolls from "../../core/team/getPayrolls.ts";
 
 const THOUSANDS_PER_MILLION = 1000;
 
+const spacesOf = async () => {
+	const cap = g.get("salaryCap");
+	return Object.entries(await getPayrolls()).map(([team, payroll]) => ({
+		tid: Number(team),
+		space: cap - payroll,
+	}));
+};
+
 // The user's cap space in millions with its rank among the teams and the league average, so the office can say where the team stands. Undefined without a cap
 const capFigure = async (tid: number) => {
 	if (g.get("salaryCapType") === "none") {
 		return undefined;
 	}
-	const cap = g.get("salaryCap");
-	const spaces = Object.entries(await getPayrolls()).map(([team, payroll]) => ({
-		tid: Number(team),
-		space: cap - payroll,
-	}));
+	const spaces = await spacesOf();
 	const mine = spaces.find((entry) => entry.tid === tid)?.space;
 	if (mine === undefined) {
 		return undefined;

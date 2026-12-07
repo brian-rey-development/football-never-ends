@@ -13,7 +13,6 @@
 		"src/ui/views/CollegePlayer/index.tsx": 1,
 		"src/ui/views/CollegeProgram/index.tsx": 1,
 		"src/ui/views/Colleges/index.tsx": 1,
-		"src/ui/views/ComparePlayers/index.tsx": 1,
 		"src/ui/views/CustomizePlayer/index.tsx": 1,
 		"src/ui/views/DailySchedule/index.tsx": 1,
 		"src/ui/views/DangerZone/index.tsx": 1,
@@ -51,7 +50,6 @@
 		"src/ui/views/History/index.tsx": 1,
 		"src/ui/views/HistoryAll/index.tsx": 1,
 		"src/ui/views/ImportPlayers/index.tsx": 1,
-		"src/ui/views/Inbox/index.tsx": 1,
 		"src/ui/views/Injuries/index.tsx": 1,
 		"src/ui/views/KeyboardShortcuts/index.tsx": 1,
 		"src/ui/views/Leaders/index.tsx": 1,
@@ -63,7 +61,6 @@
 		"src/ui/views/LiveGame/index.tsx": 1,
 		"src/ui/views/ManageConfs/index.tsx": 1,
 		"src/ui/views/ManageTeams/index.tsx": 1,
-		"src/ui/views/Message/index.tsx": 1,
 		"src/ui/views/Most/index.tsx": 1,
 		"src/ui/views/NewLeague/index.tsx": 1,
 		"src/ui/views/NewTeam/index.tsx": 1,
@@ -71,7 +68,6 @@
 		"src/ui/views/Notes/index.tsx": 1,
 		"src/ui/views/PlayerBios/index.tsx": 1,
 		"src/ui/views/PlayerFeats/index.tsx": 1,
-		"src/ui/views/PlayerGameLog/index.tsx": 1,
 		"src/ui/views/PlayerGraphs/index.tsx": 1,
 		"src/ui/views/PlayerRatingDists/index.tsx": 1,
 		"src/ui/views/PlayerRatings/index.tsx": 1,
@@ -103,8 +99,7 @@
 		"src/ui/views/TradingBlock/index.tsx": 1,
 		"src/ui/views/TragicDeaths/index.tsx": 1,
 		"src/ui/views/Training/index.tsx": 1,
-		"src/ui/views/Transactions/index.tsx": 1,
-		"src/ui/views/WatchList/index.tsx": 1
+		"src/ui/views/Transactions/index.tsx": 1
 	},
 	"no-nested-panel": {},
 	"disabled-needs-reason": {

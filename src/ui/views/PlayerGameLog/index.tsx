@@ -6,8 +6,8 @@ import {
 	ButtonLink,
 	Table,
 	EmptyState,
-	EntityHeader,
-	Page,
+	ExplorerLayout,
+	FilterBar,
 	Panel,
 	Segmented,
 	Select,
@@ -147,39 +147,56 @@ const GameLogBody = ({
 		</>
 	);
 
+const FamilyFilter = ({
+	groups,
+	group,
+	onChange,
+}: {
+	groups: StatGroup[];
+	group: StatGroup | undefined;
+	onChange: (name: string) => void;
+}) =>
+	groups.length > 1 ? (
+		<FilterBar>
+			<Segmented
+				label={copy.playerGameLog.statFamily}
+				items={groups.map((g) => ({ id: g.name, label: g.name }))}
+				value={group?.name ?? ""}
+				onChange={onChange}
+			/>
+		</FilterBar>
+	) : undefined;
+
+const factsOf = (view: GameLogView) =>
+	[
+		{ label: copy.terms.position.label, value: view.bestPos },
+		{ label: copy.terms.team.label, value: view.teamName },
+	].filter((pair) => pair.value);
+
 // Every game the player appeared in for one season, one stat family at a time
 const PlayerGameLog = (view: GameLogView) => {
 	const { groups, group, setChosen } = useGameLogState(view);
 	return (
-		<Page>
-			<EntityHeader
-				context={fill(copy.playerGameLog.context, { season: view.season })}
-				title={view.player.name}
-				facts={[
-					{ label: copy.terms.position.label, value: view.bestPos },
-					{ label: copy.terms.team.label, value: view.teamName },
-				].filter((pair) => pair.value)}
-				actions={
+		<ExplorerLayout
+			header={{
+				context: fill(copy.playerGameLog.context, { season: view.season }),
+				title: view.player.name,
+				facts: factsOf(view),
+				actions: (
 					<>
 						<SeasonPicker view={view} />
 						<ButtonLink href={playerUrl(view.player.pid)}>
 							{copy.playerGameLog.profile}
 						</ButtonLink>
 					</>
-				}
-				tabs={
-					groups.length > 1 ? (
-						<Segmented
-							label={copy.playerGameLog.statFamily}
-							items={groups.map((g) => ({ id: g.name, label: g.name }))}
-							value={group?.name ?? ""}
-							onChange={setChosen}
-						/>
-					) : undefined
-				}
-			/>
+				),
+			}}
+			filters={
+				<FamilyFilter groups={groups} group={group} onChange={setChosen} />
+			}
+		>
 			<GameLogBody view={view} group={group} />
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useViewState } from "@fne/ui";
 import type { WatchedPlayer, WatchStatus } from "@fne/football";
 import { copy } from "../../copy.ts";
 
@@ -25,8 +25,8 @@ const scopesOf = (players: WatchedPlayer[]) => {
 };
 
 export const useWatchListState = (players: WatchedPlayer[]) => {
-	const [scope, setScope] = useState<Scope>("all");
-	const [list, setList] = useState(ALL_LISTS);
+	const [scope, setScope] = useViewState<Scope>("scope", "all");
+	const [list, setList] = useViewState("list", ALL_LISTS);
 	const inList = players.filter(
 		(p) => list === ALL_LISTS || String(p.list) === list,
 	);

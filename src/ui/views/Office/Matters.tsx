@@ -19,6 +19,7 @@ const COLUMNS: Column<Matter>[] = [
 		label: copy.office.matters.columns.matter,
 		align: "left",
 		fill: true,
+		wrap: true,
 		cell: (matter) => {
 			const { title, detail } = matterText(matter);
 			return (

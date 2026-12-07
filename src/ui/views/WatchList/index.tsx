@@ -5,16 +5,15 @@ import {
 	Button,
 	ButtonLink,
 	Cluster,
-	EntityHeader,
+	ExplorerLayout,
+	FilterBar,
 	Menu,
-	Page,
 	Panel,
 	Segmented,
 	Select,
-	StatGrid,
 	Tip,
 	type MenuItem,
-	type StatItem,
+	type DetailPair,
 	VisuallyHidden,
 	Text,
 } from "@fne/ui";
@@ -217,7 +216,7 @@ const ListSelect = ({ lists, value, onChange }: ListSelectProps) => (
 	</Select>
 );
 
-const summaryItems = (players: WatchedPlayer[]): StatItem[] => {
+const factsOf = (players: WatchedPlayer[]): DetailPair[] => {
 	const count = (status: WatchStatus) =>
 		String(players.filter((p) => p.status === status).length);
 	return [
@@ -275,34 +274,33 @@ const WatchFilters = ({ props, view }: { props: Props; view: WatchView }) => {
 		(a, b) => a - b,
 	);
 	return (
-		<Cluster gap="sm">
-			<Segmented
-				label={copy.watchList.whereTheyAre}
-				items={view.scopes}
-				value={view.active}
-				onChange={view.setScope}
-			/>
-			{lists.length > 1 ? (
-				<ListSelect lists={lists} value={view.list} onChange={view.setList} />
-			) : null}
-		</Cluster>
+		<FilterBar>
+			<Cluster gap="sm">
+				<Segmented
+					label={copy.watchList.whereTheyAre}
+					items={view.scopes}
+					value={view.active}
+					onChange={view.setScope}
+				/>
+				{lists.length > 1 ? (
+					<ListSelect lists={lists} value={view.list} onChange={view.setList} />
+				) : null}
+			</Cluster>
+		</FilterBar>
 	);
 };
 
-const WatchPanel = ({ props, view }: { props: Props; view: WatchView }) => {
+const WatchPanel = ({ view }: { view: WatchView }) => {
 	const { inList, active } = view;
 	const { table } = useMarketTable({
 		players: inList.filter((p) => active === "all" || p.status === active),
 		columns: useColumns(inList),
 		empty: copy.watchList.empty,
 		resetKey: `${view.list}-${active}`,
+		name: "watchlist",
 	});
 	return (
-		<Panel
-			title={copy.terms.players.label}
-			flush
-			actions={<WatchFilters props={props} view={view} />}
-		>
+		<Panel title={copy.terms.players.label} flush>
 			{table}
 		</Panel>
 	);
@@ -326,24 +324,21 @@ const CollegeNotice = ({ text, view }: { text: string; view: WatchView }) => (
 // Everyone the user flagged, wherever they are now: on a roster, on the market, in a draft class, in college or retired
 const WatchList = (props: Props) => {
 	const view = useWatchListState(props.footballWatch);
-	const actions = (
-		<HeaderActions list={view.list} empty={view.inList.length === 0} />
-	);
 	const notice = collegeNotice(props.footballWatch);
 	return (
-		<Page>
-			<EntityHeader
-				title={copy.terms.watchlist.label}
-				details={
-					notice
-						? [<CollegeNotice key="college" text={notice} view={view} />]
-						: undefined
-				}
-				actions={actions}
-				summary={<StatGrid items={summaryItems(view.inList)} size="sm" />}
-			/>
-			<WatchPanel props={props} view={view} />
-		</Page>
+		<ExplorerLayout
+			header={{
+				title: copy.terms.watchlist.label,
+				meta: notice ? <CollegeNotice text={notice} view={view} /> : undefined,
+				facts: factsOf(view.inList),
+				actions: (
+					<HeaderActions list={view.list} empty={view.inList.length === 0} />
+				),
+			}}
+			filters={<WatchFilters props={props} view={view} />}
+		>
+			<WatchPanel view={view} />
+		</ExplorerLayout>
 	);
 };
 
