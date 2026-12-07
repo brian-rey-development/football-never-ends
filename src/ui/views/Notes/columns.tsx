@@ -1,5 +1,5 @@
 import type { View } from "@fne/contract";
-import { Icon, TeamLabel, type Column } from "@fne/ui";
+import { Icon, TeamLabel, TextLink, type Column } from "@fne/ui";
 import { TeamAbbrevLink } from "../../components/TeamAbbrevLink.tsx";
 import { copy } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
@@ -30,9 +30,9 @@ const tradeChain = (dp: DraftPickNote) => (
 		{(dp.trades ?? []).map((trade) => (
 			<span key={trade.eid}>
 				{" → "}
-				<a href={helpers.leagueUrl(["trade_summary", trade.eid])}>
+				<TextLink href={helpers.leagueUrl(["trade_summary", trade.eid])}>
 					{trade.abbrev}
-				</a>
+				</TextLink>
 			</span>
 		))}
 	</>
@@ -169,7 +169,7 @@ export const gameColumns: Column<GameNote>[] = [
 		key: "score",
 		label: copy.notes.columns.score,
 		cell: (game) => (
-			<a
+			<TextLink
 				href={helpers.leagueUrl([
 					"game_log",
 					`${game.home.abbrev}_${game.home.tid}`,
@@ -178,7 +178,7 @@ export const gameColumns: Column<GameNote>[] = [
 				])}
 			>
 				{game.score}
-			</a>
+			</TextLink>
 		),
 	},
 	noteColumn((game) => game.note, gameInfo),
@@ -269,14 +269,14 @@ export const teamSeasonColumns = (
 		...copy.terms.playoffs,
 		align: "left",
 		cell: (t) => (
-			<a
+			<TextLink
 				href={helpers.leagueUrl([
 					t.playoffRoundsWon >= 0 ? "playoffs" : "standings",
 					t.season,
 				])}
 			>
 				{t.roundsWonText}
-			</a>
+			</TextLink>
 		),
 		sortValue: (t) => t.playoffRoundsWon,
 	},

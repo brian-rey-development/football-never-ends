@@ -1,47 +1,71 @@
 import { useState } from "react";
-import { Button, Dialog, DialogFooter, Stack, Text } from "@fne/ui";
+import type { View } from "@fne/contract";
+import { Button, Dialog, Stack, Text } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { fullName } from "../../util/links.ts";
 import { helpers } from "../../util/helpers.ts";
 import { realtimeUpdate } from "../../util/realtimeUpdate.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import { useLocal } from "../../util/local.ts";
+import { defenseLabel, offenseLabel } from "../Coach/labels.ts";
 
-type Coach = { eid: number; firstName: string; lastName: string };
+type Coach = View<"coaches">["available"][number];
 
 const TEXT = copy.coaches.hire;
 
-const BodyText = ({
-	coach,
-	tid,
-}: {
-	coach: Coach;
-	tid: number | undefined;
-}) => {
+const Body = ({ coach, tid }: { coach: Coach; tid: number | undefined }) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	const team = tid === undefined ? undefined : teamInfoCache[tid];
 	return (
-		<p>
-			{fill(TEXT.body, {
-				name: fullName(coach),
-				team: team ? `${team.region} ${team.name}` : "",
-			})}
-		</p>
+		<Stack>
+			<p>
+				{fill(TEXT.body, {
+					name: fullName(coach),
+					team: team ? `${team.region} ${team.name}` : "",
+					offense: offenseLabel(coach.scheme).toLowerCase(),
+					defense: defenseLabel(coach.scheme).toLowerCase(),
+				})}
+			</p>
+			<Text tone="sub" as="p">
+				{TEXT.estimate} {TEXT.replace}
+			</Text>
+		</Stack>
 	);
 };
 
-const Confirm = ({
+const Footer = ({
 	coach,
-	userTid,
+	busy,
+	error,
+	onHire,
 	onClose,
 }: {
 	coach: Coach;
-	userTid: number | undefined;
+	busy: boolean;
+	error: string | undefined;
+	onHire: () => void;
 	onClose: () => void;
-}) => {
+}) => (
+	<>
+		{error ? (
+			<Text tone="alert" as="p" role="alert">
+				{error}
+			</Text>
+		) : null}
+		<Button variant="primary" onClick={onHire} busy={busy}>
+			{fill(busy ? TEXT.working : TEXT.confirm, { name: fullName(coach) })}
+		</Button>
+		<Button onClick={onClose}>{TEXT.cancel}</Button>
+	</>
+);
+
+const useHire = (coach: Coach | undefined, onClose: () => void) => {
 	const [error, setError] = useState<string>();
 	const [busy, setBusy] = useState(false);
 	const hire = async () => {
+		if (!coach) {
+			return;
+		}
 		setBusy(true);
 		const result = await toWorker("main", "hireHeadCoach", coach.eid);
 		if (result.ok) {
@@ -51,22 +75,11 @@ const Confirm = ({
 		setError(result.error);
 		setBusy(false);
 	};
-	return (
-		<Stack>
-			<BodyText coach={coach} tid={userTid} />
-			{error ? (
-				<Text tone="alert" as="p" role="alert">
-					{error}
-				</Text>
-			) : null}
-			<DialogFooter>
-				<Button variant="primary" onClick={hire} busy={busy}>
-					{busy ? TEXT.working : TEXT.confirm}
-				</Button>
-				<Button onClick={onClose}>{TEXT.cancel}</Button>
-			</DialogFooter>
-		</Stack>
-	);
+	const close = () => {
+		setError(undefined);
+		onClose();
+	};
+	return { error, busy, hire, close };
 };
 
 export const HireDialog = ({
@@ -77,10 +90,26 @@ export const HireDialog = ({
 	coach: Coach | undefined;
 	userTid: number | undefined;
 	onClose: () => void;
-}) => (
-	<Dialog open={coach !== undefined} onClose={onClose} title={TEXT.title}>
-		{coach ? (
-			<Confirm coach={coach} userTid={userTid} onClose={onClose} />
-		) : null}
-	</Dialog>
-);
+}) => {
+	const { error, busy, hire, close } = useHire(coach, onClose);
+	return (
+		<Dialog
+			open={coach !== undefined}
+			onClose={close}
+			title={coach ? fill(TEXT.title, { name: fullName(coach) }) : ""}
+			footer={
+				coach ? (
+					<Footer
+						coach={coach}
+						busy={busy}
+						error={error}
+						onHire={() => void hire()}
+						onClose={close}
+					/>
+				) : null
+			}
+		>
+			{coach ? <Body coach={coach} tid={userTid} /> : null}
+		</Dialog>
+	);
+};

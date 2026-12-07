@@ -1,5 +1,13 @@
 import type { View } from "@fne/contract";
-import { EntityHeader, Page, Tabs, type Option } from "@fne/ui";
+import {
+	ExplorerLayout,
+	FilterBar,
+	SearchField,
+	Tabs,
+	TextLink,
+	useViewState,
+	type Option,
+} from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { navigateLeague } from "../../util/links.ts";
@@ -26,17 +34,17 @@ const infoOf = (type: NoteType) => {
 		case "draftPick":
 			return richInline(copy.notes.infoDraftPick, {
 				link: (
-					<a href={helpers.leagueUrl(["draft_picks"])}>
+					<TextLink href={helpers.leagueUrl(["draft_picks"])}>
 						{copy.notes.draftPicksLink}
-					</a>
+					</TextLink>
 				),
 			});
 		case "game":
 			return richInline(copy.notes.infoGame, {
 				link: (
-					<a href={helpers.leagueUrl(["game_log"])}>
+					<TextLink href={helpers.leagueUrl(["game_log"])}>
 						{copy.notes.boxScoreLink}
-					</a>
+					</TextLink>
 				),
 			});
 		case "player":
@@ -44,13 +52,15 @@ const infoOf = (type: NoteType) => {
 		case "teamSeason":
 			return richInline(copy.notes.infoTeamSeason, {
 				link: (
-					<a href={helpers.leagueUrl(["roster"])}>{copy.notes.rosterLink}</a>
+					<TextLink href={helpers.leagueUrl(["roster"])}>
+						{copy.notes.rosterLink}
+					</TextLink>
 				),
 			});
 	}
 };
 
-const Body = (props: Props) => {
+const Body = (props: Props & { query: string }) => {
 	switch (props.type) {
 		case "draftPick":
 			return <DraftPickNotes {...props} />;
@@ -63,22 +73,38 @@ const Body = (props: Props) => {
 	}
 };
 
-const Notes = (props: Props) => (
-	<Page>
-		<EntityHeader
-			title={copy.notes.title}
-			details={[copy.notes.details, infoOf(props.type)]}
-			tabs={
-				<Tabs
-					label={copy.notes.noteType}
-					items={NOTE_TYPES}
-					value={props.type}
-					onChange={(type) => navigateLeague(["notes", type])}
+const Notes = (props: Props) => {
+	const [query, setQuery] = useViewState("query", "");
+	return (
+		<ExplorerLayout
+			header={{
+				title: copy.notes.title,
+				meta: infoOf(props.type),
+				tabs: (
+					<Tabs
+						label={copy.notes.noteType}
+						items={NOTE_TYPES}
+						value={props.type}
+						onChange={(type) => navigateLeague(["notes", type])}
+					/>
+				),
+			}}
+			filters={
+				<FilterBar
+					search={
+						<SearchField
+							value={query}
+							onChange={setQuery}
+							label={copy.notes.search.label}
+							placeholder={copy.notes.search.placeholder}
+						/>
+					}
 				/>
 			}
-		/>
-		<Body {...props} />
-	</Page>
-);
+		>
+			<Body {...props} query={query} />
+		</ExplorerLayout>
+	);
+};
 
 export default Notes;

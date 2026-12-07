@@ -1,10 +1,15 @@
-import { useState } from "react";
-import { seasonPhaseFacts } from "../../util/seasonPhaseFacts.ts";
 import type { View } from "@fne/contract";
-import { EntityHeader, Page, Tabs, type Option } from "@fne/ui";
-import { teamAccentVars } from "@fne/ui";
+import {
+	ExplorerLayout,
+	FilterBar,
+	SearchField,
+	Tabs,
+	useViewState,
+	type Option,
+} from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
+import { seasonPhaseFacts } from "../../util/seasonPhaseFacts.ts";
 import { AvailableTab } from "./AvailableTab.tsx";
 import { HeadsTab } from "./HeadsTab.tsx";
 
@@ -16,25 +21,42 @@ const TABS: Option<Tab>[] = [
 ];
 
 const Coaches = (props: View<"coaches">) => {
-	const [tab, setTab] = useState<Tab>("heads");
-	const local = useLocal(["phase", "season", "teamInfoCache", "userTid"]);
-	const colors = local.teamInfoCache[local.userTid]?.colors ?? [];
+	const [tab, setTab] = useViewState<Tab>("tab", "heads");
+	const [query, setQuery] = useViewState("query", "");
+	const { phase, season } = useLocal(["phase", "season"]);
 	return (
-		<Page accent={teamAccentVars(colors)}>
-			<EntityHeader
-				title={copy.coaches.title}
-				facts={seasonPhaseFacts(local.season, local.phase)}
-				tabs={
+		<ExplorerLayout
+			header={{
+				title: copy.coaches.title,
+				facts: seasonPhaseFacts(season, phase),
+				tabs: (
 					<Tabs
 						label={copy.coaches.tabs.label}
 						items={TABS}
 						value={tab}
 						onChange={setTab}
 					/>
-				}
-			/>
-			{tab === "heads" ? <HeadsTab {...props} /> : <AvailableTab {...props} />}
-		</Page>
+				),
+			}}
+			filters={
+				<FilterBar
+					search={
+						<SearchField
+							value={query}
+							onChange={setQuery}
+							label={copy.coaches.search.label}
+							placeholder={copy.coaches.search.placeholder}
+						/>
+					}
+				/>
+			}
+		>
+			{tab === "heads" ? (
+				<HeadsTab {...props} query={query} />
+			) : (
+				<AvailableTab {...props} query={query} />
+			)}
+		</ExplorerLayout>
 	);
 };
 

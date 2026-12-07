@@ -1,7 +1,7 @@
 import { generate } from "facesjs";
 import { useMemo } from "react";
-import { Grid, Panel } from "@fne/ui";
-import { StoryList } from "../News/Story.tsx";
+import { Grid, Panel, Table } from "@fne/ui";
+import { wireColumns } from "../News/Story.tsx";
 import { copy } from "../../copy.ts";
 import type { Story, WireTeam } from "../News/model.ts";
 
@@ -140,8 +140,12 @@ export const Editorial = () => {
 					),
 				};
 				return (
-					<Panel key={id} title={label} span={6}>
-						<StoryList items={[item]} ctx={ctx} lead />
+					<Panel key={id} title={label} span={12} flush>
+						<Table
+							columns={wireColumns(ctx)}
+							rows={[item]}
+							rowKey={(row) => row.key}
+						/>
 					</Panel>
 				);
 			})}

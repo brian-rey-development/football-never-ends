@@ -1,18 +1,28 @@
 import type { View } from "@fne/contract";
-import { Table, Panel, useColumnSort, type Column, Text } from "@fne/ui";
+import {
+	Panel,
+	Table,
+	Text,
+	TextLink,
+	usePages,
+	useColumnSort,
+	type Column,
+} from "@fne/ui";
 import { TeamCell } from "../../components/Cells.tsx";
-import { copy } from "../../copy.ts";
+import { copy, fill } from "../../copy.ts";
 import { fullName } from "../../util/links.ts";
 import { helpers } from "../../util/helpers.ts";
 import { PersonLabel } from "../../components/PersonLabel.tsx";
 import { CoachFace } from "../Coach/CoachFace.tsx";
 import { jobRecordText, winPct } from "../Coach/labels.ts";
 import { gradeColumns, SchemeCell } from "./columns.tsx";
+import { matches } from "./search.ts";
 
 type Row = View<"coaches">["heads"][number];
 
 const TEXT = copy.coaches;
 const COLUMNS = TEXT.columns;
+const PAGE_SIZE = 50;
 
 const CoachName = ({ row }: { row: Row }) =>
 	row.coach ? (
@@ -25,9 +35,14 @@ const CoachName = ({ row }: { row: Row }) =>
 				/>
 			}
 		>
-			<a href={helpers.leagueUrl(["coach", row.coach.eid])}>
+			<TextLink href={helpers.leagueUrl(["coach", row.coach.eid])}>
 				{fullName(row.coach)}
-			</a>
+			</TextLink>
+			{row.coach.since === undefined ? null : (
+				<Text tone="sub">
+					{fill(TEXT.heads.since, { season: row.coach.since })}
+				</Text>
+			)}
 		</PersonLabel>
 	) : (
 		<Text tone="sub">{TEXT.heads.vacant}</Text>
@@ -38,6 +53,7 @@ const COLUMN_LIST: Column<Row>[] = [
 		key: "team",
 		label: COLUMNS.team,
 		align: "left",
+		wrap: true,
 		cell: (row) => <TeamCell tid={row.tid} />,
 		sortValue: (row) => `${row.region} ${row.name}`,
 		ascendingFirst: true,
@@ -49,13 +65,6 @@ const COLUMN_LIST: Column<Row>[] = [
 		cell: (row) => <CoachName row={row} />,
 		sortValue: (row) =>
 			row.coach && `${row.coach.lastName} ${row.coach.firstName}`,
-		ascendingFirst: true,
-	},
-	{
-		key: "since",
-		label: COLUMNS.since,
-		cell: (row) => row.coach?.since,
-		sortValue: (row) => row.coach?.since,
 		ascendingFirst: true,
 	},
 	{
@@ -76,21 +85,37 @@ const COLUMN_LIST: Column<Row>[] = [
 	...gradeColumns<Row>((row) => row.coach?.grades),
 ];
 
-export const HeadsTab = ({ heads, userTid }: View<"coaches">) => {
-	const { sort, rows } = useColumnSort(heads, COLUMN_LIST, {
-		key: "team",
-		dir: "asc",
-	});
+const searchText = (row: Row) =>
+	`${row.region} ${row.name} ${row.coach ? fullName(row.coach) : ""}`;
+
+export const HeadsTab = ({
+	heads,
+	userTid,
+	query,
+}: View<"coaches"> & { query: string }) => {
+	const matching = heads.filter((row) => matches(searchText(row), query));
+	const { sort, rows } = useColumnSort(
+		matching,
+		COLUMN_LIST,
+		{ key: "team", dir: "asc" },
+		"heads",
+	);
+	const { shown, pager } = usePages(rows, PAGE_SIZE, query, "heads");
 	return (
-		<Panel title={TEXT.heads.panelTitle} flush={heads.length > 0}>
+		<Panel
+			title={TEXT.heads.panelTitle}
+			sub={fill(TEXT.heads.count, { count: matching.length })}
+			flush={matching.length > 0}
+		>
 			<Table
 				columns={COLUMN_LIST}
-				rows={rows}
+				rows={shown}
 				rowKey={(row) => row.tid}
 				isSubject={(row) => row.tid === userTid}
 				sort={sort}
-				empty={TEXT.heads.empty}
+				empty={heads.length === 0 ? TEXT.heads.empty : TEXT.heads.noMatch}
 			/>
+			{pager}
 		</Panel>
 	);
 };

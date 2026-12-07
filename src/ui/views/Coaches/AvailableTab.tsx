@@ -2,14 +2,15 @@ import { useState } from "react";
 import type { View } from "@fne/contract";
 import {
 	Button,
-	Table,
 	Panel,
+	Table,
+	Text,
 	TextLink,
 	useColumnSort,
+	usePages,
 	type Column,
-	Text,
 } from "@fne/ui";
-import { copy } from "../../copy.ts";
+import { copy, fill } from "../../copy.ts";
 import { fullName } from "../../util/links.ts";
 import { helpers } from "../../util/helpers.ts";
 import { PersonLabel } from "../../components/PersonLabel.tsx";
@@ -22,12 +23,14 @@ import {
 } from "../Coach/labels.ts";
 import { gradeColumns, SchemeCell } from "./columns.tsx";
 import { HireDialog } from "./HireDialog.tsx";
+import { matches } from "./search.ts";
 
 type Props = View<"coaches">;
 type Row = Props["available"][number];
 
 const TEXT = copy.coaches;
 const COLUMNS = TEXT.columns;
+const PAGE_SIZE = 50;
 
 const CoachName = ({ row }: { row: Row }) => (
 	<PersonLabel
@@ -39,7 +42,9 @@ const CoachName = ({ row }: { row: Row }) => (
 			/>
 		}
 	>
-		<a href={helpers.leagueUrl(["coach", row.eid])}>{fullName(row)}</a>
+		<TextLink href={helpers.leagueUrl(["coach", row.eid])}>
+			{fullName(row)}
+		</TextLink>
 		<Text tone="sub">{BACKGROUND_LABEL[row.background]}</Text>
 	</PersonLabel>
 );
@@ -98,42 +103,62 @@ const baseColumns: Column<Row>[] = [
 	},
 ];
 
-const hireColumn = (onHire: (row: Row) => void): Column<Row> => ({
-	key: "hire",
-	label: COLUMNS.hire,
-	align: "left",
-	cell: (row) => (
-		<Button onClick={() => onHire(row)}>{TEXT.hire.button}</Button>
-	),
-});
+const staffFix = {
+	text: TEXT.available.blocked,
+	fix: { href: helpers.leagueUrl(["staff"]), label: TEXT.available.blockedFix },
+};
 
-const Occupied = () => (
-	<Text tone="sub" as="p">
-		{TEXT.available.occupiedBefore}{" "}
-		<TextLink href={helpers.leagueUrl(["staff"])}>
-			{TEXT.available.occupiedLink}
-		</TextLink>
-	</Text>
-);
+const searchText = (row: Row) =>
+	`${fullName(row)} ${BACKGROUND_LABEL[row.background]}`;
 
-export const AvailableTab = ({ available, canHire, userTid }: Props) => {
+export const AvailableTab = ({
+	available,
+	canHire,
+	userTid,
+	query,
+}: Props & { query: string }) => {
 	const [pick, setPick] = useState<Row>();
-	const columns = canHire ? [...baseColumns, hireColumn(setPick)] : baseColumns;
-	const { sort, rows } = useColumnSort(available, columns, {
-		key: "development",
-		dir: "asc",
-	});
+	const matching = available.filter((row) => matches(searchText(row), query));
+	const { sort, rows } = useColumnSort(
+		matching,
+		baseColumns,
+		{ key: "development", dir: "asc" },
+		"available",
+	);
+	const { shown, pager } = usePages(rows, PAGE_SIZE, query, "available");
 	return (
 		<>
-			{!canHire && userTid !== undefined ? <Occupied /> : null}
-			<Panel title={TEXT.available.panelTitle} flush={available.length > 0}>
+			<Panel
+				title={TEXT.available.panelTitle}
+				sub={fill(TEXT.available.count, { count: matching.length })}
+				flush={matching.length > 0}
+			>
 				<Table
-					columns={columns}
-					rows={rows}
+					columns={baseColumns}
+					rows={shown}
 					rowKey={(row) => row.eid}
 					sort={sort}
-					empty={TEXT.available.empty}
+					empty={
+						available.length === 0
+							? TEXT.available.empty
+							: TEXT.available.noMatch
+					}
+					rowActions={
+						userTid === undefined
+							? undefined
+							: (row) => (
+									<Button
+										variant="quiet"
+										disabled={!canHire}
+										reason={staffFix}
+										onClick={() => setPick(row)}
+									>
+										{TEXT.hire.button}
+									</Button>
+								)
+					}
 				/>
+				{pager}
 			</Panel>
 			<HireDialog
 				coach={pick}
