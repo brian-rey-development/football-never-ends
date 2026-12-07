@@ -21,6 +21,16 @@ import { money } from "../../components/domain/money.ts";
 
 type SlotRow = ProfileFitRow & { slot: string };
 
+// The panel is a third of the page, so the contract rides under the name instead of in a column of its own beside the tier
+const playerLine = (row: SlotRow) =>
+	row.amount !== undefined && row.exp !== undefined
+		? fill(copy.player.fit.ageContract, {
+				age: row.age,
+				amount: money(row.amount),
+				exp: row.exp,
+			})
+		: fill(copy.players.shared.age, { age: row.age });
+
 const columnsOf = (reference: number | undefined): Column<SlotRow>[] => [
 	{
 		key: "slot",
@@ -37,7 +47,7 @@ const columnsOf = (reference: number | undefined): Column<SlotRow>[] => [
 			<>
 				<a href={helpers.leagueUrl(["player", row.pid])}>{row.name}</a>
 				<Text tone="sub">
-					{fill(copy.players.shared.age, { age: row.age })}
+					{playerLine(row)}
 					{row.injured ? copy.player.fit.injured : ""}
 				</Text>
 			</>
@@ -49,18 +59,6 @@ const columnsOf = (reference: number | undefined): Column<SlotRow>[] => [
 		tip: copy.players.shared.slotTip,
 		align: "left",
 		cell: (row) => <RoleCell range={row} starterOvr={reference} />,
-	},
-	{
-		key: "salary",
-		label: copy.terms.salary.label,
-		cell: (row) => (
-			<>
-				{row.amount !== undefined ? money(row.amount) : ""}
-				{row.exp !== undefined ? (
-					<Text tone="sub">{fill(copy.player.fit.thru, { exp: row.exp })}</Text>
-				) : null}
-			</>
-		),
 	},
 ];
 

@@ -2039,7 +2039,7 @@
 		"fit": {
 			"potentialFit": "Potential roster fit",
 			"injured": ", injured",
-			"thru": "thru {{exp}}",
+			"ageContract": "Age {{age}}, {{amount}} thru {{exp}}",
 			"capSpaceAfter": "Cap space after",
 			"startingSpot": "{{count}} starting spot",
 			"startingSpots": "{{count}} starting spots",
