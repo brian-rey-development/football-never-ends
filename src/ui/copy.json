@@ -2311,7 +2311,8 @@
 		"title": "Player stats",
 		"everySeason": "Every season",
 		"empty": "No players with these stats",
-		"combined": "Combined"
+		"combined": "Combined",
+		"count": "{{count}} players"
 	},
 	"comparePlayers": {
 		"unavailable": {
@@ -10537,5 +10538,12 @@
 			"addAction": "add to board",
 			"added": "Kalen Morris added to your board"
 		}
+	},
+	"leagueTable": {
+		"rank": "#",
+		"rankTip": "Place in the current sort",
+		"leagueAverage": "League average",
+		"findPlayer": "Find a player",
+		"findTeam": "Find a team"
 	}
 }

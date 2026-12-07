@@ -1,35 +1,29 @@
-import { copy } from "../../copy.ts";
+import { copy, fill } from "../../copy.ts";
 import { navigateLeague } from "../../util/links.ts";
 import { getCols } from "../../util/getCols.ts";
 import {
-	Table,
-	EntityHeader,
-	Page,
+	ExplorerLayout,
+	FilterBar,
 	Panel,
-	Segmented,
 	StateMark,
 	Tabs,
-	useColumnSort,
-	usePages,
-	type Column,
-	type Sort,
 	Text,
+	type Column,
 } from "@fne/ui";
-import {
-	StatCharts,
-	type ChartRow,
-} from "../../components/StatCharts/index.tsx";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import { TeamFilterSelect, teamSlug } from "../../components/TeamSelect.tsx";
+import {
+	GamesFilter,
+	useNameSearch,
+} from "../../components/leagueTable/filters.tsx";
+import { withLeagueAverage } from "../../components/leagueTable/averages.ts";
+import { useLeagueTable } from "../../components/leagueTable/useLeagueTable.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import {
 	CATEGORIES,
-	SEASON_TYPES,
-	PAIRS,
 	ageOf,
 	categoryName,
-	chartStat,
 	leadStat,
 	rowKey,
 	seasonLabel,
@@ -40,8 +34,6 @@ import {
 	type StatRow,
 	type StatsView,
 } from "./model.ts";
-
-const PAGE_SIZE = 50;
 
 const SEASON_EXTRA = [
 	{ value: "career" as const, label: copy.terms.career.label },
@@ -106,6 +98,7 @@ const columns = (view: StatsView): Column<StatRow>[] => [
 		key: "player",
 		label: copy.terms.player.label,
 		align: "left",
+		fill: true,
 		ascendingFirst: true,
 		sortValue: (row) => row.lastName,
 		cell: (row) => <PlayerCell row={row} season={view.season} />,
@@ -130,102 +123,37 @@ const columns = (view: StatsView): Column<StatRow>[] => [
 	...statColumns(view),
 ];
 
-type TableProps = {
-	view: StatsView;
-	cols: Column<StatRow>[];
-	rows: StatRow[];
-	sort: Sort;
-};
+const AVERAGE_SKIPPED = new Set(["season", "age"]);
 
-const StatsTable = ({ view, cols, rows, sort }: TableProps) => {
+const averageOf = (col: Column<StatRow>, mean: number) =>
+	AVERAGE_SKIPPED.has(col.key) ? "" : helpers.roundStat(mean, col.key);
+
+const Screen = ({ view }: { view: StatsView }) => {
 	const { userTid } = useLocal(["userTid"]);
-	const { shown, pager } = usePages(rows, PAGE_SIZE);
-	return (
-		<>
-			<Table
-				columns={cols}
-				rows={shown}
-				rowKey={(row) => rowKey(row, view.season)}
-				isSubject={(row) => teamOf(row, view.season).tid === userTid}
-				sort={sort}
-				dense
-				empty={copy.playerStats.empty}
-			/>
-			{pager}
-		</>
+	const search = useNameSearch(
+		view.players,
+		(row) => `${row.firstName} ${row.lastName}`,
+		copy.leagueTable.findPlayer,
 	);
-};
-
-const StatsPanel = (props: TableProps) => {
-	const { view } = props;
-	const route: Route = { ...view, team: teamSlug(view.team) };
-	return (
-		<Panel
-			title={categoryName(view.statType)}
-			actions={
-				<Segmented
-					label={copy.terms.games.label}
-					items={SEASON_TYPES}
-					value={view.playoffs}
-					onChange={(playoffs) => goTo({ ...route, playoffs })}
-				/>
-			}
-			flush
-		>
-			<StatsTable {...props} />
-		</Panel>
-	);
-};
-
-const chartRows = (view: StatsView, userTid: number): ChartRow[] =>
-	view.players.map((row, i) => ({
-		id: i,
-		name: `${row.firstName} ${row.lastName}`,
-		href: helpers.leagueUrl(["player", row.pid]),
-		mine: teamOf(row, view.season).tid === userTid,
-		value: (stat) => statValue(row, stat),
-	}));
-
-const measure = {
-	label: (stat: string) => getCols([`stat:${stat}`])[0]!.title,
-	name: (stat: string) => {
-		const col = getCols([`stat:${stat}`])[0]!;
-		return col.desc ?? col.title;
-	},
-	format: (stat: string, value: number) =>
-		String(helpers.roundStat(value, stat)),
-};
-
-const StatsBody = ({ view }: { view: StatsView }) => {
-	const { userTid } = useLocal(["userTid"]);
-	const cols = columns(view);
-	const { sort, rows } = useColumnSort(view.players, cols, {
-		key: leadStat(view.statType),
-		dir: "desc",
+	const table = useLeagueTable({
+		name: `player-stats-${view.statType}`,
+		columns: withLeagueAverage(columns(view), view.players, averageOf),
+		rows: search.rows,
+		rowKey: (row) => rowKey(row, view.season),
+		isSubject: (row) => teamOf(row, view.season).tid === userTid,
+		initialSort: { key: leadStat(view.statType), dir: "desc" },
+		resetKey: search.query,
+		rank: true,
+		configurable: true,
+		empty: copy.playerStats.empty,
 	});
-	return (
-		<>
-			<StatCharts
-				rows={chartRows(view, userTid)}
-				stat={chartStat(sort.key, view.statType)}
-				dir={sort.dir}
-				pair={PAIRS[view.statType]}
-				measure={measure}
-			/>
-			<StatsPanel view={view} cols={cols} rows={rows} sort={sort} />
-		</>
-	);
-};
-
-// One stat family at a time across the league, so a GM compares like with like and sorts by what matters for that group
-const PlayerStats = (view: StatsView) => {
 	const route: Route = { ...view, team: teamSlug(view.team) };
 	return (
-		<Page>
-			<EntityHeader
-				context={seasonLabel(view.season)}
-				title={copy.playerStats.title}
-				actions={
+		<ExplorerLayout
+			header={{
+				title: copy.playerStats.title,
+				context: seasonLabel(view.season),
+				actions: (
 					<>
 						<TeamFilterSelect
 							value={view.team}
@@ -237,19 +165,41 @@ const PlayerStats = (view: StatsView) => {
 							onChange={(season) => goTo({ ...route, season })}
 						/>
 					</>
-				}
-				tabs={
+				),
+				tabs: (
 					<Tabs
 						items={[...CATEGORIES]}
 						value={view.statType}
 						onChange={(statType) => goTo({ ...route, statType })}
 						label={copy.terms.statCategory.label}
 					/>
-				}
-			/>
-			<StatsBody key={view.statType} view={view} />
-		</Page>
+				),
+			}}
+			filters={
+				<FilterBar search={search.search}>
+					<GamesFilter
+						value={view.playoffs}
+						kinds={["regularSeason", "playoffs", "combined"]}
+						onChange={(playoffs) => goTo({ ...route, playoffs })}
+					/>
+					{table.control}
+				</FilterBar>
+			}
+		>
+			<Panel
+				title={categoryName(view.statType)}
+				sub={fill(copy.playerStats.count, { count: search.rows.length })}
+				flush
+			>
+				{table.body}
+			</Panel>
+		</ExplorerLayout>
 	);
 };
+
+// One stat family at a time across the league, so a GM compares like with like and sorts by what matters for that group
+const PlayerStats = (view: StatsView) => (
+	<Screen key={view.statType} view={view} />
+);
 
 export default PlayerStats;

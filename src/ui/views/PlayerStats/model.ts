@@ -1,7 +1,6 @@
 import { PLAYER_STATS_TABLES } from "../../../common/statsTables.ts";
 import { copy, fill } from "../../copy.ts";
 import type { View } from "@fne/contract";
-import type { StatPair } from "../../components/StatCharts/index.tsx";
 
 export type StatsView = View<"playerStats">;
 export type StatRow = StatsView["players"][number];
@@ -52,35 +51,6 @@ const LEAD_STAT: Record<string, string> = {
 	advancedRushingReceiving: "rusEpa",
 	advancedCoverage: "covTgt",
 };
-
-// Volume against efficiency for each family, the trade-off a scout reads first
-export const PAIRS: Record<string, StatPair> = {
-	passing: { x: "pss", y: "pssYdsPerAtt", volume: "pss" },
-	rushingReceiving: { x: "touches", y: "ydsPerTouch", volume: "touches" },
-	blocking: { x: "pbwr", y: "rbwr", volume: "pba" },
-	defense: { x: "defTck", y: "defSk", volume: "gp" },
-	kicking: { x: "fga", y: "fgPct", volume: "fga" },
-	punting: { x: "pnt", y: "pntYdsPerAtt", volume: "pnt" },
-	returns: { x: "kr", y: "krYdsPerAtt", volume: "kr" },
-	advancedPassing: { x: "cpoe", y: "drbEpaPer", volume: "drb" },
-	advancedRushingReceiving: {
-		x: "rusSuccPct",
-		y: "rusEpaPer",
-		volume: "rusPly",
-	},
-	advancedCoverage: {
-		x: "covTgt",
-		y: "covEpaPer",
-		volume: "covTgt",
-		invertY: true,
-	},
-};
-
-// Name and season stats such as age are not charted, the table's lead stat is used instead
-const UNCHARTED = new Set(["player", "age", "season", "qbRec"]);
-
-export const chartStat = (sortKey: string, statType: string) =>
-	UNCHARTED.has(sortKey) ? leadStat(statType) : sortKey;
 
 const FALLBACK_STAT = "av";
 
