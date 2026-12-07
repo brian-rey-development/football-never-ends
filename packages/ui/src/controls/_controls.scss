@@ -22,11 +22,11 @@
 	color: var(--ink);
 }
 .ds-btn-primary {
-	background: var(--accent);
-	color: var(--on-accent);
+	background: var(--primary);
+	color: var(--on-primary);
 }
 .ds-btn-primary:hover:not([aria-disabled="true"]) {
-	background: var(--accent-strong);
+	background: var(--primary-strong);
 }
 .ds-btn-block {
 	width: 100%;
