@@ -2349,7 +2349,7 @@
 		}
 	},
 	"roster": {
-		"context": "Roster",
+		"context": "{{team}} / {{season}}",
 		"noteTitle": "Note on the {{season}} season",
 		"past": {
 			"ovr": {
@@ -2366,11 +2366,10 @@
 			},
 			"country": "Country",
 			"acquired": "Acquired",
-			"context": "{{season}} season",
+			"context": "{{team}} / {{season}}",
 			"gamesShown": "Games shown"
 		},
-		"columnsLabel": "Columns",
-		"search": "Search players",
+		"search": "Find player",
 		"tableLayout": "Table layout",
 		"layouts": {
 			"grouped": "By position",
@@ -2400,26 +2399,19 @@
 		},
 		"header": {
 			"teamRatingTip": "Range implied by your scouts' player ranges",
-			"hardCap": "Hard cap {{amount}}",
-			"softCap": "Soft cap {{amount}}",
+			"hardCap": "Hard cap",
+			"softCap": "Soft cap",
 			"rosterSpots": "Roster spots",
-			"rosterSpotsValue": "{{count}} / {{max}}",
-			"open": "{{count}} open",
+			"rosterSpotsValue": "{{count}} of {{max}}",
 			"averageAge": "Average age",
 			"teamRating": "Team rating",
-			"outOf100": "Out of 100",
-			"minimum": "Salary floor {{amount}}",
-			"belowFloor": "{{amount}} below the salary floor",
+			"belowFloor": "{{amount}} short",
 			"rankConference": "{{rank}} in the conference",
 			"rankLeague": "{{rank}} in the league",
 			"pairs": {
 				"record": "Record",
 				"standing": "Standing"
-			},
-			"compositionLabel": "Roster composition, select a position to filter"
-		},
-		"workspace": {
-			"playersCount": "{{shown}} of {{total}}"
+			}
 		},
 		"charts": {
 			"ageProfile": "Age profile",
@@ -2464,7 +2456,6 @@
 			"abilityTip": "The role your scouts see the player filling now, against starters at the position",
 			"trendName": "Trend",
 			"trendTip": "Overall change since last season, under three points reads as steady",
-			"salaryName": "Salary",
 			"shareOfCap": "Share of cap",
 			"capPct": "Cap %",
 			"contractThrough": "Contract through",
@@ -2477,7 +2468,15 @@
 			"missedTip": "Games missed to injury this season",
 			"careerInjuriesName": "Career injuries",
 			"injuries": "Injuries",
-			"injuriesTip": "Injuries over the player's career"
+			"injuriesTip": "Injuries over the player's career",
+			"ovr": "OVR",
+			"pot": "POT",
+			"capHit": "Cap hit",
+			"capHitName": "Cap hit",
+			"capHitTip": "What the contract counts against this season's salary cap",
+			"years": "Yrs",
+			"yearsLeftName": "Years left",
+			"yearsTip": "Seasons left on the contract, this one included"
 		},
 		"inspector": {
 			"gamesValue": "{{gp}}",
@@ -2488,7 +2487,8 @@
 			"starts": "{{gs}} starts",
 			"through": "Through {{exp}}",
 			"av": "AV",
-			"startsOne": "{{gs}} start"
+			"startsOne": "{{gs}} start",
+			"title": "Player"
 		},
 		"medical": {
 			"title": "Medical policy",
@@ -2516,8 +2516,16 @@
 			"owed": "Owed money through {{exp}}",
 			"deadMoney": "Dead money {{amount}}",
 			"nothingOwed": "No salary owed",
-			"capSavings": "{{amount}} off the cap this season"
-		}
+			"capSavings": "{{amount}} off the cap this season",
+			"releaseTitle": "Release {{name}}?",
+			"releaseOwed": "The contract is owed through {{exp}}.",
+			"releaseConfirm": "Release"
+		},
+		"title": "Roster",
+		"panel": "Active roster",
+		"count": "{{total}} players",
+		"countFiltered": "{{shown}} of {{total}} players",
+		"positionOption": "{{group}}, {{count}} of {{target}}"
 	},
 	"depth": {
 		"title": "Depth chart",
@@ -2537,7 +2545,8 @@
 			"position": "Sort {{position}}",
 			"all": "Sort every position",
 			"keep": "Keep sorted",
-			"keepTip": "Re-sort every position after each roster change"
+			"keepTip": "Re-sort every position after each roster change",
+			"allConfirm": "Sort every position? Your manual order is replaced for all of them."
 		},
 		"show": {
 			"all": "Show all {{count}}",

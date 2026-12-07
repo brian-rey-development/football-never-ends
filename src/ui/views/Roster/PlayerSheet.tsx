@@ -63,7 +63,7 @@ const contractItems = (p: RosterPlayer, roster: FootballRoster): StatItem[] => {
 	const share = capShare(p.salary, roster);
 	return [
 		{
-			label: copy.terms.salary.label,
+			label: copy.roster.columns.capHit,
 			value: money(p.salary),
 			note: fill(I.through, { exp: p.exp }),
 		},
@@ -190,6 +190,10 @@ export const PlayerSheet = ({
 		open={p !== undefined}
 		onClose={onClose}
 		label={p?.name ?? copy.terms.player.label}
+		title={copy.roster.inspector.title}
+		returnFocus={() =>
+			document.querySelector<HTMLElement>(`tr[data-row="${p?.pid}"]`)
+		}
 		actions={p ? <BarActions p={p} items={actions(p)} /> : undefined}
 	>
 		{p ? <PlayerCard p={p} roster={roster} colors={colors} /> : null}

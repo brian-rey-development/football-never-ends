@@ -8,7 +8,6 @@ import {
 	type RosterSlot,
 	roleSpan,
 } from "@fne/football";
-import type { SortDir } from "@fne/ui";
 import { roleText } from "../../util/gradeText.ts";
 
 export type RosterTab =
@@ -32,8 +31,6 @@ export const ALL_POSITIONS = "all";
 
 export type Filters = { pos: string; query: string };
 
-export type SortState = { key: string; dir: SortDir };
-
 export type SortValue = number | string | undefined;
 
 const posIndex = (pos: string) => {
@@ -45,34 +42,12 @@ const matches = (p: RosterPlayer, { pos, query }: Filters) =>
 	(pos === ALL_POSITIONS || p.pos === pos) &&
 	p.name.toLowerCase().includes(query.trim().toLowerCase());
 
-const compareDefined = (a: number | string, b: number | string) =>
-	typeof a === "number" && typeof b === "number"
-		? a - b
-		: String(a).localeCompare(String(b));
+export const filterRows = (players: RosterPlayer[], filters: Filters) =>
+	players.filter((p) => matches(p, filters));
 
-// A player without the stat sorts last whichever way the column is sorted
-const compare = (a: SortValue, b: SortValue, sign: number) =>
-	a === undefined || b === undefined
-		? Number(a === undefined) - Number(b === undefined)
-		: sign * compareDefined(a, b);
-
-// Grouped rows keep the depth chart order of positions and sort inside each group, so the chosen sort never scatters a position across the table
-export const visibleRows = (
-	players: RosterPlayer[],
-	filters: Filters,
-	sort: SortState,
-	sortValue: (p: RosterPlayer) => SortValue,
-	grouped: boolean,
-) => {
-	const sign = sort.dir === "asc" ? 1 : -1;
-	return players
-		.filter((p) => matches(p, filters))
-		.toSorted(
-			(a, b) =>
-				(grouped ? posIndex(a.pos) - posIndex(b.pos) : 0) ||
-				compare(sortValue(a), sortValue(b), sign),
-		);
-};
+// Grouped rows keep the depth chart order of positions, and the sort already applied stays inside each group because the sort is stable
+export const inPositionOrder = (rows: RosterPlayer[]) =>
+	rows.toSorted((a, b) => posIndex(a.pos) - posIndex(b.pos));
 
 export const slotOf = (roster: FootballRoster, pos: string) =>
 	roster.slots.find((slot) => slot.pos === pos);

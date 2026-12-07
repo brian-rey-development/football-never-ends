@@ -5,26 +5,25 @@ import type { DepthPlayer, LineupSlot } from "@fne/football";
 import type { View } from "@fne/contract";
 import {
 	Cluster,
-	Table,
-	EntityHeader,
-	Grid,
-	GridColumn,
 	Menu,
-	Page,
-	Panel,
+	Pairs,
 	Segmented,
-	Select,
-	StatGrid,
+	Table,
 	Tabs,
 	TeamMark,
 	TextButton,
+	WorkspaceLayout,
+	WorkspacePane,
+	useViewState,
+	type DetailPair,
 	type MenuItem,
-	type StatItem,
 } from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
-import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import { markOfInfo } from "../../util/teamMark.ts";
+import { confirm } from "../../util/confirm.tsx";
+import { TeamSelect } from "../../components/TeamSelect.tsx";
+import { teamSlug } from "../../util/links.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import { depthColumns, type TableMode } from "./columns.tsx";
 import { Lineup } from "./Lineup.tsx";
@@ -48,7 +47,7 @@ const MODES = [
 const MAX_LISTED = 4;
 
 const goTo = (pos: string, tid: number) =>
-	navigateLeague(["depth", pos, helpers.getTeamUrlPart(tid)]);
+	navigateLeague(["depth", pos, teamSlug(tid)]);
 
 const slotList = (slots: LineupSlot[]) => {
 	const names = slots.map((slot) => slot.slot);
@@ -61,45 +60,22 @@ const slotList = (slots: LineupSlot[]) => {
 		: names.join(", ");
 };
 
-const countItem = (label: string, slots: LineupSlot[]): StatItem => ({
+const countPair = (label: string, slots: LineupSlot[]): DetailPair => ({
 	label,
-	value: slots.length === 0 ? copy.players.shared.none : String(slots.length),
-	note: slots.length === 0 ? undefined : slotList(slots),
+	value:
+		slots.length === 0
+			? copy.players.shared.none
+			: `${slots.length}, ${slotList(slots)}`,
 });
 
-const summaryItems = (lineup: LineupSlot[]): StatItem[] => [
-	countItem(copy.depth.summary.belowAverage, lineup.filter(isBelowAverage)),
-	countItem(
+const summaryPairs = (lineup: LineupSlot[]): DetailPair[] => [
+	countPair(copy.depth.summary.belowAverage, lineup.filter(isBelowAverage)),
+	countPair(
 		copy.depth.summary.injured,
 		lineup.filter((slot) => slot.injured),
 	),
-	countItem(copy.depth.summary.outOfPosition, lineup.filter(isOutOfPosition)),
+	countPair(copy.depth.summary.outOfPosition, lineup.filter(isOutOfPosition)),
 ];
-
-const TeamSelect = ({ tid, pos }: { tid: number; pos: string }) => {
-	const { teamInfoCache } = useLocal(["teamInfoCache"]);
-	const teams = teamInfoCache
-		.map((t, i) => ({
-			tid: i,
-			name: `${t.region} ${t.name}`,
-			disabled: t.disabled,
-		}))
-		.filter((t) => !t.disabled)
-		.toSorted((a, b) => a.name.localeCompare(b.name));
-	return (
-		<Select
-			aria-label={copy.terms.team.label}
-			value={tid}
-			onChange={(e) => goTo(pos, Number(e.target.value))}
-		>
-			{teams.map((t) => (
-				<option key={t.tid} value={t.tid}>
-					{t.name}
-				</option>
-			))}
-		</Select>
-	);
-};
 
 const toggleKeepSorted = async (tid: number, keep: boolean) => {
 	if (keep) {
@@ -127,7 +103,11 @@ const sortItems = (props: Props): MenuItem[] => {
 			id: "all",
 			label: copy.depth.autoSort.all,
 			icon: "sortAll",
-			onSelect: () => void toWorker("main", "autoSortRoster", undefined),
+			onSelect: async () => {
+				if (await confirm(copy.depth.autoSort.allConfirm)) {
+					await toWorker("main", "autoSortRoster", undefined);
+				}
+			},
 		},
 		{
 			id: "keep",
@@ -138,40 +118,6 @@ const sortItems = (props: Props): MenuItem[] => {
 			onSelect: () => void toggleKeepSorted(props.tid, !props.keepRosterSorted),
 		},
 	];
-};
-
-const Header = ({ props }: { props: Props }) => {
-	const { teamInfoCache } = useLocal(["teamInfoCache"]);
-	const info = teamInfoCache[props.tid];
-	return (
-		<EntityHeader
-			media={<TeamMark team={markOfInfo(info)} size="xl" />}
-			title={copy.depth.title}
-			actions={
-				<Cluster gap="sm">
-					{props.editable ? (
-						<Menu
-							label={copy.depth.autoSort.label}
-							trigger={copy.depth.autoSort.label}
-							items={sortItems(props)}
-						/>
-					) : null}
-					<TeamSelect tid={props.tid} pos={props.footballDepth.pos} />
-				</Cluster>
-			}
-			summary={
-				<StatGrid items={summaryItems(props.footballDepth.lineup)} size="sm" />
-			}
-			tabs={
-				<Tabs
-					label={copy.terms.position.label}
-					items={POSITION_TABS}
-					value={props.footballDepth.pos}
-					onChange={(pos) => goTo(pos, props.tid)}
-				/>
-			}
-		/>
-	);
 };
 
 // The order shown right after a drag, kept until the worker sends the saved depth chart back
@@ -189,7 +135,7 @@ const useOrder = (players: DepthPlayer[]) => {
 
 const useShown = (props: Props, rows: DepthPlayer[]) => {
 	const { pos, starters } = props.footballDepth;
-	const [showAll, setShowAll] = useState(false);
+	const [showAll, setShowAll] = useViewState("showAll", false);
 	const shown = showAll
 		? rows
 		: rows.filter((p, i) => isShownByDefault(p, pos, i, starters));
@@ -238,14 +184,13 @@ const useDepthTable = (props: Props, mode: TableMode) => {
 	return { table, toggle };
 };
 
-const DepthPanel = ({ props }: { props: Props }) => {
+const DepthPane = ({ props }: { props: Props }) => {
 	const depth = props.footballDepth;
-	const [mode, setMode] = useState<TableMode>("ratings");
+	const [mode, setMode] = useViewState<TableMode>("mode", "ratings");
 	const { table, toggle } = useDepthTable(props, mode);
 	return (
-		<Panel
+		<WorkspacePane
 			title={POSITION_TITLE[depth.pos] ?? depth.pos}
-			flush
 			actions={
 				<Cluster gap="sm">
 					{toggle}
@@ -255,33 +200,58 @@ const DepthPanel = ({ props }: { props: Props }) => {
 						value={mode}
 						onChange={setMode}
 					/>
+					{props.editable ? (
+						<Menu
+							label={copy.depth.autoSort.label}
+							trigger={copy.depth.autoSort.label}
+							items={sortItems(props)}
+						/>
+					) : null}
 				</Cluster>
 			}
 		>
 			{table}
-		</Panel>
+		</WorkspacePane>
 	);
 };
 
-// A coach's depth chart: one position ordered by hand, the whole starting lineup beside it, each player judged against the same slot on other teams
+// Workspace: one position ordered by hand beside the whole starting lineup, each player judged against the same slot on other teams. A drag saves at once
 const Depth = (props: Props) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
+	const info = teamInfoCache[props.tid];
+	const { pos } = props.footballDepth;
 	return (
-		<Page accent={teamAccentVars(teamInfoCache[props.tid]?.colors ?? [])}>
-			<Header props={props} />
-			<Grid>
-				<GridColumn span={8}>
-					<DepthPanel props={props} />
-				</GridColumn>
-				<GridColumn span={4} sticky>
-					<Lineup
-						lineup={props.footballDepth.lineup}
-						active={props.footballDepth.pos}
-						onSelect={(pos) => goTo(pos, props.tid)}
+		<WorkspaceLayout
+			header={{
+				title: copy.depth.title,
+				context: `${info?.region ?? ""} ${info?.name ?? ""}`.trim(),
+				media: <TeamMark team={markOfInfo(info)} size="lg" />,
+				actions: (
+					<TeamSelect
+						value={props.tid}
+						onChange={(_, slug) => navigateLeague(["depth", pos, slug])}
 					/>
-				</GridColumn>
-			</Grid>
-		</Page>
+				),
+				accent: teamAccentVars(info?.colors ?? []),
+				tabs: (
+					<Tabs
+						label={copy.terms.position.label}
+						items={POSITION_TABS}
+						value={pos}
+						onChange={(next) => goTo(next, props.tid)}
+					/>
+				),
+			}}
+			strip={<Pairs rows={summaryPairs(props.footballDepth.lineup)} />}
+			primary={<DepthPane props={props} />}
+			secondary={
+				<Lineup
+					lineup={props.footballDepth.lineup}
+					active={pos}
+					onSelect={(next) => goTo(next, props.tid)}
+				/>
+			}
+		/>
 	);
 };
 
