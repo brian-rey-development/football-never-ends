@@ -1,4 +1,3 @@
-import type { SeasonType } from "../../../common/dropdownKeys.ts";
 import { dropdownKeys } from "../../../common/dropdownKeys.ts";
 import { PLAYER_STATS_TABLES } from "../../../common/statsTables.ts";
 import { copy } from "../../copy.ts";
@@ -32,12 +31,6 @@ export const COLUMN_GROUPS: Choice[] = [
 		key,
 		label: statTypeLabel(key),
 	})),
-];
-
-export const PLAYOFF_CHOICES: Choice<SeasonType>[] = [
-	{ key: "regularSeason", label: copy.terms.regularSeason.label },
-	{ key: "playoffs", label: copy.terms.playoffs.label },
-	{ key: "combined", label: copy.advancedPlayerSearch.combined },
 ];
 
 export const PERIOD_CHOICES: Choice<"singleSeason" | "totals">[] = [
