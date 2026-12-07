@@ -114,7 +114,9 @@ $theme-dark: false !default;
 }
 
 @media (min-width: 1200px) {
+	// The docked sidebar keeps its width beside a page with a wide table, since a flex item shrinks by default and the page would slide under the menu
 	.sidebar {
+		flex-shrink: 0;
 		transition: width 0.3s ease-in-out;
 		width: 0;
 	}
