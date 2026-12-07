@@ -1,53 +1,26 @@
-import { useState } from "react";
-import { useSort } from "@fne/ui";
-import { safeLocalStorage } from "../../util/safeLocalStorage.ts";
-import type { Layout, WorkspaceState } from "./Workspace.tsx";
-import { ALL_POSITIONS, type Filters, type SortState } from "./model.ts";
+import { useViewState } from "@fne/ui";
+import { ALL_POSITIONS, type RosterTab } from "./model.ts";
 
-const COLUMNS_KEY = "fneRosterColumns";
-const DEFAULT_SORT: SortState = { key: "ovr", dir: "desc" };
-const ASCENDING_FIRST = new Set(["player", "age", "exp", "draft"]);
+export type Layout = "grouped" | "list";
 
-const readColumns = (fallback: string[]) => {
-	try {
-		const parsed: unknown = JSON.parse(
-			safeLocalStorage.getItem(COLUMNS_KEY) ?? "null",
-		);
-		return Array.isArray(parsed) && parsed.every((id) => typeof id === "string")
-			? parsed
-			: fallback;
-	} catch {
-		return fallback;
-	}
-};
-
-// The custom table is the one view a GM shapes, so its columns survive reloads
-export const useCustomColumns = (fallback: string[]) => {
-	const [columns, setColumns] = useState(() => readColumns(fallback));
-	const update = (next: string[]) => {
-		setColumns(next);
-		safeLocalStorage.setItem(COLUMNS_KEY, JSON.stringify(next));
-	};
-	return [columns, update] as const;
-};
-
-export const useWorkspaceState = (): WorkspaceState => {
-	const [filters, setFilters] = useState<Filters>({
-		pos: ALL_POSITIONS,
-		query: "",
-	});
-	const [layout, setLayout] = useState<Layout>("grouped");
-	const { key, dir, onSort } = useSort(DEFAULT_SORT, ASCENDING_FIRST);
-	const [selected, setSelected] = useState<number | undefined>(undefined);
+// Everything the GM sets on this screen survives opening a player and coming back
+export const useRosterState = () => {
+	const [tab, setTab] = useViewState<RosterTab>("tab", "overview");
+	const [query, setQuery] = useViewState("query", "");
+	const [pos, setPos] = useViewState("pos", ALL_POSITIONS);
+	const [layout, setLayout] = useViewState<Layout>("layout", "list");
+	const [open, setOpen] = useViewState<number | undefined>("open", undefined);
 	return {
-		filters,
-		setFilters,
+		tab,
+		setTab,
+		filters: { query, pos },
+		setQuery,
+		setPos,
 		layout,
 		setLayout,
-		sort: { key, dir },
-		onSort,
-		selected,
-		onSelect: setSelected,
-		clearSelection: () => setSelected(undefined),
+		open,
+		setOpen,
 	};
 };
+
+export type RosterState = ReturnType<typeof useRosterState>;

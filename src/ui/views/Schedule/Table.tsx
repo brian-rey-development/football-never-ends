@@ -1,5 +1,5 @@
 import { teamUrl } from "../../util/links.ts";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { isGame, type ScheduleEvent, type ScheduleRow } from "@fne/football";
 import {
 	Table,
@@ -10,6 +10,7 @@ import {
 	TeamLabel,
 	Text,
 	TextButton,
+	useViewState,
 	type Column,
 	type RowGroup,
 } from "@fne/ui";
@@ -22,7 +23,7 @@ import {
 } from "./format.ts";
 import { OutcomeLetter } from "./Outcome.tsx";
 import type { TeamInfo } from "../../util/teamMark.ts";
-import { copy } from "../../copy.ts";
+import { copy, fill } from "../../copy.ts";
 
 type Filter = "all" | "upcoming" | "completed";
 
@@ -172,18 +173,18 @@ export const ScheduleTable = ({
 	selectedGid: number | undefined;
 	onSelect: (gid: number) => void;
 }) => {
-	const [filter, setFilter] = useState<Filter>("all");
+	const [filter, setFilter] = useViewState<Filter>("filter", "all");
 	if (rows.length === 0) {
 		return (
-			<Panel title={copy.schedule.title} span={8}>
+			<Panel title={copy.schedule.table.title}>
 				<EmptyState>{copy.schedule.table.empty}</EmptyState>
 			</Panel>
 		);
 	}
 	return (
 		<Panel
-			title={copy.schedule.title}
-			span={8}
+			title={copy.schedule.table.title}
+			sub={fill(copy.schedule.table.count, { count: rows.length })}
 			flush
 			actions={
 				<Segmented

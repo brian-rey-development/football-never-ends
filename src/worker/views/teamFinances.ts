@@ -16,6 +16,7 @@ import getMinPayrollAmount from "../core/finances/getMinPayrollAmount.ts";
 import getContracts from "../core/team/getContracts.ts";
 import { getFormatted } from "../core/team/getFormatted.ts";
 import getPayroll from "../core/team/getPayroll.ts";
+import { getContractOutlook } from "./teamFinancesOutlook.ts";
 
 const processInputs = (params: RouteParams<"teamFinances">) => {
 	const show = validateOption(params.show, dropdownKeys.shows, "10");
@@ -252,6 +253,7 @@ export default defineView({
 				contractTotals,
 				salariesSeasons,
 				otherTeamTicketPrices,
+				outlook: await getContractOutlook(inputs.tid),
 			};
 		}
 	},

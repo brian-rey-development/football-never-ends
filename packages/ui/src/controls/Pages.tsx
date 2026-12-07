@@ -11,15 +11,19 @@ type PagerProps = {
 	from: number;
 	to: number;
 	total: number;
+	unit?: string;
 	go: (page: number) => void;
 };
 
 // The range on the left and the page arrows on the right, as compact as the rows above them
-const Pager = ({ page, pages, from, to, total, go }: PagerProps) => {
+const Pager = ({ page, pages, from, to, total, unit, go }: PagerProps) => {
 	const PAGER = uiStrings().pager;
 	return (
 		<nav className="ds-pager" aria-label={PAGER.label}>
-			<Text tone="muted">{fill(PAGER.range, { from, to, total })}</Text>
+			<Text tone="muted">
+				{fill(PAGER.range, { from, to, total })}
+				{unit ? ` ${unit}` : ""}
+			</Text>
 			<span className="ds-pager-steps">
 				<Button
 					variant="quiet"
@@ -49,12 +53,13 @@ const Pager = ({ page, pages, from, to, total, go }: PagerProps) => {
 
 type PageState = { page: number; total: number; resetKey: string };
 
-// Long lists show one page at a time. A new filter changes the count, which starts again from the first page. A filter that can keep the same count passes its value as resetKey. The page survives leaving the screen and coming back; name tells two lists of one screen apart
+// Long lists show one page at a time, and a unit such as "players" ends the range, as in "1–25 of 53 players". A new filter changes the count, which starts again from the first page. A filter that can keep the same count passes its value as resetKey. The page survives leaving the screen and coming back; name tells two lists of one screen apart
 export const usePages = <Item,>(
 	items: readonly Item[],
 	pageSize: number,
 	resetKey = "",
 	name?: string,
+	unit?: string,
 ) => {
 	const id = useId();
 	const [state, setState] = useViewState<PageState>(`page:${name ?? id}`, {
@@ -78,6 +83,7 @@ export const usePages = <Item,>(
 					from={start + 1}
 					to={Math.min(total, start + pageSize)}
 					total={total}
+					unit={unit}
 					go={go}
 				/>
 			) : null,

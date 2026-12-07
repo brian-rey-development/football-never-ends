@@ -1,10 +1,9 @@
 import type { View } from "@fne/contract";
 import {
-	EntityHeader,
-	Grid,
-	GridColumn,
-	Page,
-	StatGrid,
+	KeyValues,
+	Metric,
+	OverviewLayout,
+	Panel,
 	Tabs,
 	TeamMark,
 	Text,
@@ -19,7 +18,7 @@ import { markOfInfo } from "../../util/teamMark.ts";
 import { Budget } from "./Budget.tsx";
 import { CapBullet } from "./CapBullet.tsx";
 import { History } from "./History.tsx";
-import { Salaries } from "./Salaries.tsx";
+import { Commitments, Salaries } from "./Salaries.tsx";
 import { useTeamFinancesState, type Tab } from "./useTeamFinancesState.ts";
 import {
 	money,
@@ -30,37 +29,7 @@ import {
 type Props = View<"teamFinances">;
 
 const PCT = 100;
-
-const useCapTip = () => {
-	const { salaryCapType, minContract } = useLocal([
-		"salaryCapType",
-		"minContract",
-	]);
-	const min = money(minContract);
-	return fill(
-		salaryCapType === "hard"
-			? copy.teamFinances.cap.hardTip
-			: copy.teamFinances.cap.softTip,
-		{ min },
-	);
-};
-
-const capItem = (payroll: number, salaryCap: number, tip: string): StatItem => {
-	const room = salaryCap / THOUSANDS_PER_MILLION - payroll;
-	return {
-		label: room < 0 ? copy.teamFinances.cap.over : copy.terms.capSpace.label,
-		tip,
-		value: (
-			<Text tone={room < 0 ? "worse" : undefined}>
-				{moneyMillions(Math.abs(room))}
-			</Text>
-		),
-		note: fill(copy.teamFinances.cap.note, { amount: money(salaryCap) }),
-	};
-};
-
-const penaltyNote = (amount: number, text: string) =>
-	amount > 0 ? <Text tone="worse">{text}</Text> : undefined;
+const NEXT_SEASON = 1;
 
 type Rules = {
 	salaryCap: number;
@@ -70,62 +39,159 @@ type Rules = {
 	luxuryTax: number;
 };
 
-const payrollItem = (props: Props, local: Rules): StatItem => ({
-	label: copy.terms.payroll.label,
-	value: moneyMillions(props.payroll),
-	note:
-		local.salaryCapType === "none"
-			? undefined
-			: fill(copy.teamFinances.tiles.payrollShare, {
-					percent: Math.round(
-						(PCT * props.payroll * THOUSANDS_PER_MILLION) / local.salaryCap,
-					),
-				}),
-});
-
-const minPayrollItem = (props: Props, local: Rules): StatItem => ({
-	...copy.terms.minimumPayroll,
-	value: money(local.minPayroll),
-	note: penaltyNote(
-		props.minPayrollAmount,
-		fill(copy.teamFinances.tiles.fine, {
-			amount: moneyMillions(props.minPayrollAmount),
-		}),
-	),
-});
-
-const luxuryItem = (props: Props, local: Rules): StatItem => ({
-	label: copy.teamFinances.tiles.luxuryLine.label,
-	tip: fill(copy.teamFinances.tiles.luxuryLine.tip, {
-		rate: local.luxuryTax,
-	}),
-	value: money(local.luxuryPayroll),
-	note: penaltyNote(
-		props.luxuryTaxAmount,
-		fill(copy.teamFinances.tiles.tax, {
-			amount: moneyMillions(props.luxuryTaxAmount),
-		}),
-	),
-});
-
-const usePayrollItems = (props: Props): StatItem[] => {
-	const local = useLocal([
+const useRules = (): Rules =>
+	useLocal([
 		"salaryCap",
 		"salaryCapType",
 		"minPayroll",
 		"luxuryPayroll",
 		"luxuryTax",
 	]);
-	const capTip = useCapTip();
-	return [
-		payrollItem(props, local),
-		...(local.salaryCapType === "none"
-			? []
-			: [capItem(props.payroll, local.salaryCap, capTip)]),
-		minPayrollItem(props, local),
-		...(local.luxuryTax === 0 ? [] : [luxuryItem(props, local)]),
-	];
+
+const useCapTip = () => {
+	const { salaryCapType, minContract } = useLocal([
+		"salaryCapType",
+		"minContract",
+	]);
+	return fill(
+		salaryCapType === "hard"
+			? copy.teamFinances.cap.hardTip
+			: copy.teamFinances.cap.softTip,
+		{ min: money(minContract) },
+	);
 };
+
+const spaceIn = (committed: number, rules: Rules) =>
+	rules.salaryCap / THOUSANDS_PER_MILLION - committed;
+
+const SpaceValue = ({ space }: { space: number }) => (
+	<Text tone={space < 0 ? "worse" : undefined}>
+		{space < 0 ? "−" : ""}
+		{moneyMillions(Math.abs(space))}
+	</Text>
+);
+
+const nextSeason = (props: Props) => props.salariesSeasons[NEXT_SEASON];
+
+// The cap space the team starts the next season with, from what its contracts already commit, set against the space it has now
+const ProjectedSpace = ({ props, rules }: { props: Props; rules: Rules }) => {
+	const capTip = useCapTip();
+	const committed = props.contractTotals[NEXT_SEASON] ?? 0;
+	const now = spaceIn(props.payroll, rules);
+	if (rules.salaryCapType === "none") {
+		return (
+			<Metric
+				label={fill(copy.teamFinances.outlook.committed, {
+					season: nextSeason(props) ?? "",
+				})}
+				value={moneyMillions(committed)}
+				note={fill(copy.teamFinances.outlook.payrollNow, {
+					amount: moneyMillions(props.payroll),
+				})}
+			/>
+		);
+	}
+	return (
+		<Metric
+			label={fill(copy.teamFinances.outlook.projectedSpace, {
+				season: nextSeason(props) ?? "",
+			})}
+			tip={capTip}
+			value={<SpaceValue space={spaceIn(committed, rules)} />}
+			note={fill(copy.teamFinances.outlook.spaceNow, {
+				amount: `${now < 0 ? "−" : ""}${moneyMillions(Math.abs(now))}`,
+			})}
+		/>
+	);
+};
+
+const ExpiringStarters = ({ props }: { props: Props }) => (
+	<Metric
+		label={copy.teamFinances.outlook.expiringStarters}
+		tip={copy.teamFinances.outlook.expiringTip}
+		value={props.outlook.expiringStarters}
+		note={fill(copy.teamFinances.outlook.expiringNote, {
+			count: props.outlook.expiring,
+			amount: moneyMillions(props.outlook.expiringAmount),
+		})}
+	/>
+);
+
+const PotentialSavings = ({ props }: { props: Props }) => (
+	<Metric
+		label={copy.teamFinances.outlook.potentialSavings}
+		tip={copy.teamFinances.outlook.savingsTip}
+		value={moneyMillions(props.outlook.reserveSavings)}
+		note={copy.teamFinances.outlook.savingsNote}
+	/>
+);
+
+const PayrollNow = ({ props, rules }: { props: Props; rules: Rules }) => (
+	<Metric
+		label={copy.terms.payroll.label}
+		value={moneyMillions(props.payroll)}
+		note={
+			rules.salaryCapType === "none"
+				? undefined
+				: fill(copy.teamFinances.tiles.payrollShare, {
+						percent: Math.round(
+							(PCT * props.payroll * THOUSANDS_PER_MILLION) / rules.salaryCap,
+						),
+					})
+		}
+	/>
+);
+
+const penalty = (amount: number, text: string) =>
+	amount > 0 ? <Text tone="worse">{text}</Text> : undefined;
+
+const lineItems = (props: Props, rules: Rules): StatItem[] => [
+	...(rules.salaryCapType === "none"
+		? []
+		: [
+				{
+					label:
+						rules.salaryCapType === "hard"
+							? copy.teamFinances.cap.hard
+							: copy.teamFinances.cap.soft,
+					value: money(rules.salaryCap),
+				},
+			]),
+	{
+		...copy.terms.minimumPayroll,
+		value: money(rules.minPayroll),
+		note: penalty(
+			props.minPayrollAmount,
+			fill(copy.teamFinances.tiles.fine, {
+				amount: moneyMillions(props.minPayrollAmount),
+			}),
+		),
+	},
+	...(rules.luxuryTax === 0
+		? []
+		: [
+				{
+					label: copy.teamFinances.tiles.luxuryLine.label,
+					tip: fill(copy.teamFinances.tiles.luxuryLine.tip, {
+						rate: rules.luxuryTax,
+					}),
+					value: money(rules.luxuryPayroll),
+					note: penalty(
+						props.luxuryTaxAmount,
+						fill(copy.teamFinances.tiles.tax, {
+							amount: moneyMillions(props.luxuryTaxAmount),
+						}),
+					),
+				},
+			]),
+];
+
+const CapLines = ({ props, rules }: { props: Props; rules: Rules }) => (
+	<Panel title={copy.teamFinances.capLine.title}>
+		<CapBullet payroll={props.payroll} />
+		<KeyValues items={lineItems(props, rules)} />
+	</Panel>
+);
 
 const tabsOf = (budget: boolean) => [
 	{ id: "salaries" as const, label: copy.terms.salaries.label },
@@ -137,48 +203,6 @@ const tabsOf = (budget: boolean) => [
 
 const go = (slug: string, show: string) =>
 	navigateLeague(["team_finances", slug, show]);
-
-const FinanceTeamSelect = ({ props }: { props: Props }) => (
-	<TeamSelect value={props.tid} onChange={(_, next) => go(next, props.show)} />
-);
-
-type FinanceState = ReturnType<typeof useTeamFinancesState>;
-
-type HeaderProps = { props: Props; state: FinanceState };
-
-const FinanceTabs = ({ state }: { state: FinanceState }) => (
-	<Tabs
-		label={copy.teamFinances.tabs.label}
-		items={tabsOf(state.budget)}
-		value={state.shown}
-		onChange={state.setTab}
-	/>
-);
-
-const FinanceHeader = ({ props, state }: HeaderProps) => {
-	const { teamInfoCache } = useLocal(["teamInfoCache"]);
-	const info = teamInfoCache[props.tid];
-	const summary = (
-		<Grid>
-			<GridColumn span={12}>
-				<StatGrid size="sm" items={usePayrollItems(props)} />
-			</GridColumn>
-			<GridColumn span={12}>
-				<CapBullet payroll={props.payroll} />
-			</GridColumn>
-		</Grid>
-	);
-	return (
-		<EntityHeader
-			media={<TeamMark team={markOfInfo(info)} size="xl" />}
-			context={info ? `${info.region} ${info.name}` : undefined}
-			title={copy.teamFinances.pageTitle}
-			actions={<FinanceTeamSelect props={props} />}
-			summary={summary}
-			tabs={<FinanceTabs state={state} />}
-		/>
-	);
-};
 
 const FinanceBody = ({ props, shown }: { props: Props; shown: Tab }) => {
 	if (shown === "salaries") {
@@ -196,16 +220,45 @@ const FinanceBody = ({ props, shown }: { props: Props; shown: Tab }) => {
 	);
 };
 
-// One team's money: what its contracts commit it to against the cap, how it spends on the club, and how the books have gone
+// Overview: the contract outlook first, which says whether the payroll is sustainable, then the commitments behind it and the cap lines it is read against. The detailed tables come under it, a tab each
 const TeamFinances = (props: Props) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	const state = useTeamFinancesState();
-	const colors = teamInfoCache[props.tid]?.colors ?? [];
+	const rules = useRules();
+	const info = teamInfoCache[props.tid];
 	return (
-		<Page accent={teamAccentVars(colors)}>
-			<FinanceHeader props={props} state={state} />
+		<OverviewLayout
+			header={{
+				title: copy.teamFinances.pageTitle,
+				context: info ? `${info.region} ${info.name}` : undefined,
+				media: <TeamMark team={markOfInfo(info)} size="lg" />,
+				actions: (
+					<TeamSelect
+						value={props.tid}
+						onChange={(_, next) => go(next, props.show)}
+					/>
+				),
+				accent: teamAccentVars(info?.colors ?? []),
+				tabs: (
+					<Tabs
+						label={copy.teamFinances.tabs.label}
+						items={tabsOf(state.budget)}
+						value={state.shown}
+						onChange={state.setTab}
+					/>
+				),
+			}}
+			figures={[
+				<ProjectedSpace key="space" props={props} rules={rules} />,
+				<ExpiringStarters key="expiring" props={props} />,
+				<PotentialSavings key="savings" props={props} />,
+				<PayrollNow key="payroll" props={props} rules={rules} />,
+			]}
+			main={<Commitments {...props} />}
+			side={<CapLines props={props} rules={rules} />}
+		>
 			<FinanceBody props={props} shown={state.shown} />
-		</Page>
+		</OverviewLayout>
 	);
 };
 

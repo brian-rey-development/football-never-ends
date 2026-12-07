@@ -3,16 +3,15 @@ import { copy, fill } from "../../copy.ts";
 import { TeamCell } from "../../components/Cells.tsx";
 import { navigateLeague, teamSlug } from "../../util/links.ts";
 import {
+	ExplorerLayout,
 	Table,
-	EntityHeader,
-	Page,
 	Panel,
 	Segmented,
-	StatGrid,
 	TeamMark,
 	trendOf,
 	useColumnSort,
 	type Column,
+	type DetailPair,
 	Text,
 	type Trend,
 } from "@fne/ui";
@@ -120,52 +119,72 @@ const columns = (view: H2HView): Column<Matchup>[] => [
 	...playoffColumns(view),
 ];
 
-// How one team has done against every other, so rivalries and soft spots in the schedule stand out
+const factsOf = (view: H2HView): DetailPair[] =>
+	summaryItems(view).map((item) => ({
+		label: item.label,
+		value:
+			item.value === copy.league.shared.noneYet || !item.note ? (
+				item.value
+			) : (
+				<>
+					{item.value} <Text tone="muted">{item.note}</Text>
+				</>
+			),
+	}));
+
+// Explorer: how one team has done against every other, so rivalries and soft spots in the schedule stand out
 const HeadToHead = (view: H2HView) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	const info = teamInfoCache[view.tid];
 	const cols = columns(view);
-	const { sort, rows } = useColumnSort(view.teams, cols, {
-		key: "gp",
-		dir: "desc",
-	});
+	const { sort, rows } = useColumnSort(
+		view.teams,
+		cols,
+		{ key: "gp", dir: "desc" },
+		"opponents",
+	);
 	const route: Route = {
 		slug: teamSlug(view.tid),
 		season: view.season,
 		type: view.type,
 	};
 	return (
-		<Page>
-			<EntityHeader
-				media={<TeamMark team={markOfInfo(info)} size="xl" />}
-				context={
+		<ExplorerLayout
+			header={{
+				title: copy.headToHead.title,
+				context: `${info ? `${info.region} ${info.name}` : ""} / ${
 					view.season === "all"
 						? copy.headToHead.context.allSeasons
-						: fill(copy.headToHead.context.season, { season: view.season })
-				}
-				title={info ? `${info.region} ${info.name}` : ""}
-				actions={
+						: view.season
+				}`,
+				media: <TeamMark team={markOfInfo(info)} size="lg" />,
+				facts: factsOf(view),
+				actions: (
 					<>
-						<Segmented
-							label={copy.terms.games.label}
-							items={SEASON_TYPES}
-							value={view.type}
-							onChange={(type) => goTo({ ...route, type })}
+						<TeamSelect
+							value={view.tid}
+							onChange={(_, slug) => goTo({ ...route, slug })}
 						/>
 						<SeasonSelect
 							value={view.season}
 							extra={ALL_SEASONS}
 							onChange={(season) => goTo({ ...route, season })}
 						/>
-						<TeamSelect
-							value={view.tid}
-							onChange={(_, slug) => goTo({ ...route, slug })}
+						<Segmented
+							label={copy.terms.games.label}
+							items={SEASON_TYPES}
+							value={view.type}
+							onChange={(type) => goTo({ ...route, type })}
 						/>
 					</>
-				}
-				summary={<StatGrid items={summaryItems(view)} size="sm" />}
-			/>
-			<Panel title={copy.headToHead.opponents} flush>
+				),
+			}}
+		>
+			<Panel
+				title={copy.headToHead.opponents}
+				sub={fill(copy.headToHead.count, { count: rows.length })}
+				flush
+			>
 				<Table
 					columns={cols}
 					rows={rows}
@@ -174,7 +193,7 @@ const HeadToHead = (view: H2HView) => {
 					empty={EMPTY.gamesYet}
 				/>
 			</Panel>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

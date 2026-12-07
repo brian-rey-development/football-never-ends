@@ -1,6 +1,6 @@
 import { copy, fill } from "../../copy.ts";
 import { type LineupSlot, rangeLabel } from "@fne/football";
-import { Table, Panel, type Column } from "@fne/ui";
+import { Table, WorkspacePane, type Column } from "@fne/ui";
 import { SlotAbility } from "../Player/Fit.tsx";
 import { SIDE_LABEL, isOutOfPosition } from "./model.ts";
 
@@ -60,7 +60,7 @@ export const Lineup = ({
 	active: string;
 	onSelect: (pos: string) => void;
 }) => (
-	<Panel title={copy.depth.lineup} flush>
+	<WorkspacePane title={copy.depth.lineup}>
 		<Table
 			dense
 			columns={COLUMNS}
@@ -72,5 +72,5 @@ export const Lineup = ({
 				onSelect: (slot) => onSelect(slot.pos),
 			}}
 		/>
-	</Panel>
+	</WorkspacePane>
 );
