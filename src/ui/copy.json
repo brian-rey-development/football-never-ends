@@ -191,7 +191,8 @@
 			"alreadyFirst": "Already first in the list",
 			"alreadyLast": "Already last in the list",
 			"noChanges": "No changes to save",
-			"alreadyLoaded": "Already loaded"
+			"alreadyLoaded": "Already loaded",
+			"colorsOff": "Tick Colors to change them"
 		},
 		"player": {
 			"label": "Player"
@@ -8367,7 +8368,9 @@
 		"play": "Play",
 		"pause": "Pause",
 		"next": "Next",
-		"withShortcut": "{{label}} ({{shortcut}})"
+		"withShortcut": "{{label}} ({{shortcut}})",
+		"gameOver": "The game is over",
+		"pauseFirst": "Pause to step through one play at a time"
 	},
 	"popText": {
 		"withPop": "Population: {{pop}} million (#{{rank}}, {{size}})",

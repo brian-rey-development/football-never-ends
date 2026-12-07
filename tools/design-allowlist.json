@@ -1,11 +1,6 @@
 {
-	"one-archetype": {
-		"src/ui/views/Design/index.tsx": 1,
-		"src/ui/views/NewLeague/index.tsx": 1
-	},
+	"one-archetype": {},
 	"no-nested-panel": {},
-	"disabled-needs-reason": {
-		"src/ui/components/ColorPicker/index.tsx": 1,
-		"src/ui/components/PlayPauseNext.tsx": 2
-	}
+	"disabled-needs-reason": {},
+	"quiet-row-action": {}
 }

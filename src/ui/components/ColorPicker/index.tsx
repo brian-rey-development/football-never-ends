@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { Popover } from "@fne/ui";
+import { Button, Popover } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { Sketch } from "./Sketch.tsx";
 
@@ -10,6 +10,7 @@ const swatchStyle = (hex: string, style?: CSSProperties): CSSProperties => ({
 	height: SWATCH_SIZE,
 	border: "var(--stroke-hairline) solid var(--line)",
 	borderRadius: "var(--radius-md)",
+	padding: 0,
 	cursor: "pointer",
 	...style,
 	backgroundColor: hex,
@@ -17,12 +18,15 @@ const swatchStyle = (hex: string, style?: CSSProperties): CSSProperties => ({
 
 export const ColorPicker = ({
 	disabled,
+	reason,
 	onClick,
 	onChange,
 	style,
 	value,
 }: {
 	disabled?: boolean;
+	// Why the swatch is locked while disabled
+	reason?: string;
 	onClick?: () => void;
 	onChange: (hex: string) => void;
 	style?: CSSProperties;
@@ -41,11 +45,12 @@ export const ColorPicker = ({
 		<Popover
 			label={copy.colorPicker.pick}
 			trigger={(props) => (
-				<button
+				<Button
 					{...props}
-					type="button"
+					variant="quiet"
 					aria-label={copy.colorPicker.pick}
-					disabled={disabled}
+					disabled={disabled ?? false}
+					reason={reason ?? ""}
 					onClick={() => {
 						onClick?.();
 						props.onClick();
