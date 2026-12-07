@@ -4,6 +4,8 @@
 
 FNE, short for Football Never Ends, is a single-player American football management game that runs entirely in the browser, where you run one franchise as its general manager while an owner sets the objectives you are judged by and a head coach decides how your roster is used on Sundays. Every new league starts with the college league on, so each draft class comes out of a simulated college football world of real programs and is made of players you have followed through their college careers, while scouting reports show estimated ranges instead of exact ratings because what your staff knows about a player is always uncertain. Games play out snap by snap in a match center with play-by-play, win probability and team analytics, and the league keeps going season after season with no final whistle.
 
+A written explanation of the whole project, with diagrams, is published as [FNE explained](https://claude.ai/artifact/PtY8jTYQMz4pubdhJk96Gi).
+
 ## Screenshots
 
 <table>
