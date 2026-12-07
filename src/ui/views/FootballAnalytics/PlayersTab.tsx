@@ -5,38 +5,32 @@ import type {
 	PlayersTabData,
 } from "@fne/football";
 import {
-	BarList,
-	Table,
-	Meter,
+	FilterBar,
+	Key,
+	KeyItem,
 	Panel,
+	Scatter,
 	Segmented,
-	usePages,
+	Text,
 	type Column,
 } from "@fne/ui";
-import { Scatter } from "@fne/ui";
-import { realtimeUpdate } from "../../util/realtimeUpdate.ts";
-import { detailUrl, fmt, shortName } from "./format.ts";
+import { useNameSearch } from "../../components/leagueTable/filters.tsx";
+import { withLeagueAverage } from "../../components/leagueTable/averages.ts";
+import { useLeagueTable } from "../../components/leagueTable/useLeagueTable.tsx";
 import { playerUrl } from "../../util/links.ts";
-import { useSort } from "./useSort.ts";
+import { realtimeUpdate } from "../../util/realtimeUpdate.ts";
+import { detailUrl, fmt, metricTip, middle, shortName } from "./format.ts";
+import type { TabProps } from "./parts.ts";
 import { copy, fill } from "../../copy.ts";
 
+const TEXT = copy.footballAnalytics.players;
 const SCATTER_HEIGHT = 440;
-const LEADERS = 8;
-const PAGE_SIZE = 50;
+const VOLUME = "volume";
 
-const metricOf = (tab: PlayersTabData, key: string) =>
+type Props = { data: FootballAnalytics; tab: PlayersTabData };
+
+const metricOf = (tab: PlayersTabData, key: string): AnalyticsMetric =>
 	tab.metrics.find((m) => m.key === key)!;
-
-const middle = (values: number[]) => {
-	const sorted = values.toSorted((a, b) => a - b);
-	const mid = Math.floor(sorted.length / 2);
-	if (sorted.length === 0) {
-		return 0;
-	}
-	return sorted.length % 2 === 1
-		? sorted[mid]!
-		: (sorted[mid - 1]! + sorted[mid]!) / 2;
-};
 
 const show = (m: AnalyticsMetric, v: number) => fmt(v, m.format, m.key);
 
@@ -50,29 +44,31 @@ const axisFor = (tab: PlayersTabData, key: string) => {
 	};
 };
 
-const PlayerScatter = ({
-	data,
-	tab,
-}: {
-	data: FootballAnalytics;
-	tab: PlayersTabData;
-}) => (
+const ChartKey = ({ data }: { data: FootballAnalytics }) => (
+	<Key>
+		<KeyItem kind="ring">
+			{fill(TEXT.keyTeam, { region: data.team.region })}
+		</KeyItem>
+		<KeyItem kind="dot">{TEXT.keyOthers}</KeyItem>
+		<KeyItem kind="dashed">{copy.footballAnalytics.league.median}</KeyItem>
+	</Key>
+);
+
+const PlayerScatter = ({ data, tab }: Props) => (
 	<Panel
-		span={12}
-		title={fill(copy.footballAnalytics.players.scatterTitle, {
+		title={fill(TEXT.scatterTitle, {
 			y: metricOf(tab, tab.y).label,
 			x: metricOf(tab, tab.x).label.toLowerCase(),
 		})}
-		meta={fill(copy.footballAnalytics.players.scatterMeta, {
-			n: tab.rows.length,
-		})}
-		tip={fill(copy.footballAnalytics.players.scatterTip, {
+		sub={fill(TEXT.scatterMeta, { n: tab.rows.length })}
+		tip={fill(TEXT.scatterTip, {
 			volume: tab.volumeLabel.toLowerCase(),
 			region: data.team.region,
 		})}
+		actions={<ChartKey data={data} />}
 	>
 		<Scatter
-			label={copy.footballAnalytics.players.scatterLabel}
+			label={TEXT.scatterLabel}
 			height={SCATTER_HEIGHT}
 			labelAll
 			points={tab.rows.map((row) => ({
@@ -91,169 +87,100 @@ const PlayerScatter = ({
 	</Panel>
 );
 
-const domainOf = (values: number[]): [number, number] => [
-	Math.min(0, ...values),
-	Math.max(0.0001, ...values),
-];
-
-const Leaders = ({
-	data,
-	tab,
-	metric,
-}: {
-	data: FootballAnalytics;
-	tab: PlayersTabData;
-	metric: AnalyticsMetric;
-}) => {
-	const sign = metric.lowerIsBetter ? 1 : -1;
-	const rows = tab.rows
-		.toSorted((a, b) => sign * (a.values[metric.key]! - b.values[metric.key]!))
-		.slice(0, LEADERS);
-	const domain = domainOf(tab.rows.map((r) => r.values[metric.key]!));
-	return (
-		<Panel
-			span={6}
-			title={metric.label}
-			meta={
-				metric.lowerIsBetter
-					? copy.footballAnalytics.players.lowestFirst
-					: undefined
-			}
-		>
-			<BarList
-				label={metric.label}
-				rows={rows.map((row) => ({
-					key: String(row.pid),
-					label: <a href={playerUrl(row.pid)}>{shortName(row.name)}</a>,
-					note: row.abbrev,
-					subject: row.tid === data.team.tid,
-					bar: (
-						<Meter
-							value={row.values[metric.key]! - domain[0]}
-							domain={[0, domain[1] - domain[0]]}
-							tone={row.tid === data.team.tid ? "accent" : "grey"}
-						/>
-					),
-					value: show(metric, row.values[metric.key]!),
-				}))}
-			/>
-		</Panel>
-	);
-};
-
-const tableColumns = (tab: PlayersTabData): Column<PlayerRow>[] => [
-	{
-		key: "name",
-		label: copy.terms.player.label,
-		align: "left",
-		cell: (row) => <a href={playerUrl(row.pid)}>{row.name}</a>,
-	},
-	{
-		key: "pos",
-		label: copy.terms.pos.label,
-		align: "left",
-		cell: (row) => row.pos,
-	},
-	{
-		key: "abbrev",
-		label: copy.terms.team.label,
-		align: "left",
-		cell: (row) => row.abbrev,
-	},
-	{
-		key: "volume",
-		label: tab.volumeLabel,
-		sortable: true,
-		cell: (row) => row.volume,
-	},
-	...tab.table.map((key) => {
-		const m = metricOf(tab, key);
-		return {
-			key,
-			label: m.short,
-			tip: m.label,
-			sortable: true,
-			cell: (row: PlayerRow) => show(m, row.values[key]!),
-		};
-	}),
-];
-
-const valueFor = (row: PlayerRow, key: string) =>
-	key === "volume" ? row.volume : row.values[key]!;
-
-const PlayerTable = ({
-	data,
-	tab,
-}: {
-	data: FootballAnalytics;
-	tab: PlayersTabData;
-}) => {
-	const sort = useSort(tab.table[0]!);
-	const sign = sort.dir === "desc" ? -1 : 1;
-	const rows = tab.rows.toSorted(
-		(a, b) => sign * (valueFor(a, sort.key) - valueFor(b, sort.key)),
-	);
-	const { shown, pager } = usePages(
-		rows,
-		PAGE_SIZE,
-		`${data.team.tid}-${data.season}`,
-	);
-	return (
-		<Panel
-			span={12}
-			title={copy.footballAnalytics.players.qualifiedPlayers}
-			flush
-		>
-			<Table
-				rows={shown}
-				rowKey={(row) => row.pid}
-				columns={tableColumns(tab)}
-				sort={sort}
-				isSubject={(row) => row.tid === data.team.tid}
-				dense
-			/>
-			{pager}
-		</Panel>
-	);
-};
-
-const GroupPicker = ({
-	data,
-	tab,
-}: {
-	data: FootballAnalytics;
-	tab: PlayersTabData;
-}) => (
-	<Panel span={12}>
-		<Segmented
-			label={copy.footballAnalytics.positionGroup}
-			items={tab.groups}
-			value={tab.group}
-			onChange={(group) =>
-				realtimeUpdate([], detailUrl("players", data.team, data.season, group))
-			}
-		/>
-	</Panel>
-);
-
-export const PlayersTab = ({
-	data,
-	players,
-}: {
-	data: FootballAnalytics;
-	players: PlayersTabData;
-}) => (
+const PlayerCell = ({ row }: { row: PlayerRow }) => (
 	<>
-		<GroupPicker data={data} tab={players} />
-		<PlayerScatter data={data} tab={players} />
-		{players.bars.map((key) => (
-			<Leaders
-				key={key}
-				data={data}
-				tab={players}
-				metric={metricOf(players, key)}
-			/>
-		))}
-		<PlayerTable key={players.group} data={data} tab={players} />
+		<a href={playerUrl(row.pid)}>{row.name}</a>
+		<Text tone="sub">{`${row.pos}, ${row.abbrev}`}</Text>
 	</>
 );
+
+// The table's measures and the ones the leaders were ranked on, each once
+const shownKeys = (tab: PlayersTabData) => [
+	...new Set([...tab.table, ...tab.bars]),
+];
+
+const metricColumn = (m: AnalyticsMetric): Column<PlayerRow> => ({
+	key: m.key,
+	label: m.short,
+	name: m.label,
+	tip: metricTip(m.key) ?? m.label,
+	ascendingFirst: m.lowerIsBetter,
+	sortValue: (row) => row.values[m.key],
+	cell: (row) => show(m, row.values[m.key]!),
+});
+
+const columns = (tab: PlayersTabData): Column<PlayerRow>[] => [
+	{
+		key: "player",
+		label: copy.terms.player.label,
+		align: "left",
+		fill: true,
+		ascendingFirst: true,
+		sortValue: (row) => row.name,
+		cell: (row) => <PlayerCell row={row} />,
+	},
+	{
+		key: VOLUME,
+		label: tab.volumeLabel,
+		sortValue: (row) => row.volume,
+		cell: (row) => row.volume,
+	},
+	...shownKeys(tab).map((key) => metricColumn(metricOf(tab, key))),
+];
+
+const averageOf =
+	(tab: PlayersTabData) => (col: Column<PlayerRow>, mean: number) => {
+		const m = tab.metrics.find((metric) => metric.key === col.key);
+		return m ? show(m, mean) : mean.toFixed(0);
+	};
+
+const useTable = ({ data, tab }: Props) => {
+	const search = useNameSearch(
+		tab.rows,
+		(row) => row.name,
+		copy.leagueTable.findPlayer,
+	);
+	const table = useLeagueTable({
+		name: `analytics-players-${tab.group}`,
+		columns: withLeagueAverage(columns(tab), tab.rows, averageOf(tab)),
+		rows: search.rows,
+		rowKey: (row) => row.pid,
+		isSubject: (row) => row.tid === data.team.tid,
+		initialSort: { key: tab.table[0] ?? VOLUME, dir: "desc" },
+		resetKey: search.query,
+		rank: true,
+	});
+	return { search, table };
+};
+
+// Every qualified player of one position group, plotted on its two defining measures, then the full table sorted by any of them
+export const PlayersTab = ({ data, tab, frame }: TabProps<PlayersTabData>) => {
+	const { search, table } = useTable({ data, tab });
+	return frame({
+		controls: (
+			<FilterBar search={search.search}>
+				<Segmented
+					label={copy.footballAnalytics.positionGroup}
+					items={tab.groups}
+					value={tab.group}
+					onChange={(group) =>
+						void realtimeUpdate(
+							[],
+							detailUrl("players", data.team, data.season, group),
+						)
+					}
+				/>
+			</FilterBar>
+		),
+		chart: <PlayerScatter data={data} tab={tab} />,
+		body: (
+			<Panel
+				title={TEXT.qualifiedPlayers}
+				sub={fill(TEXT.count, { count: search.rows.length })}
+				flush
+			>
+				{table.body}
+			</Panel>
+		),
+	});
+};
