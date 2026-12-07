@@ -2,7 +2,6 @@ import { getCols } from "../../util/getCols.ts";
 import { EmptyState, Lines, Panel, Select, type LineX } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
-import { EMPTY } from "../../components/domain/empty.ts";
 import { colKey } from "../TeamStats/model.ts";
 import { statValue, type LeagueStatsView } from "./model.ts";
 
@@ -69,7 +68,7 @@ export const StatTrend = ({
 	if (!option || seasons.length < MIN_SEASONS) {
 		return (
 			<Panel title={copy.leagueStats.chart.title}>
-				<EmptyState>{EMPTY.seasonsYet}</EmptyState>
+				<EmptyState>{copy.leagueTable.trendNeedsSeasons}</EmptyState>
 			</Panel>
 		);
 	}

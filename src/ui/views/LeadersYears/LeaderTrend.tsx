@@ -1,7 +1,6 @@
 import { EmptyState, Lines, Panel } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
-import { EMPTY } from "../../components/domain/empty.ts";
 import { seasonMarkers } from "./markers.ts";
 import { leaderName, type YearsView } from "./model.ts";
 import { statName } from "./shared.tsx";
@@ -17,7 +16,7 @@ export const LeaderTrend = ({ view }: { view: YearsView }) => {
 	if (rows.length < MIN_SEASONS) {
 		return (
 			<Panel title={copy.leadersYears.chart.title}>
-				<EmptyState>{EMPTY.seasonsYet}</EmptyState>
+				<EmptyState>{copy.leagueTable.trendNeedsSeasons}</EmptyState>
 			</Panel>
 		);
 	}

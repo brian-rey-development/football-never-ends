@@ -7,7 +7,7 @@ import { listColumns, rowAction } from "./columns.tsx";
 import { listed, nameOf } from "./model.ts";
 import type { ExportPlayersState } from "./useExportPlayersState.ts";
 
-const Actions = ({ state }: { state: ExportPlayersState }) => {
+const Toolbar = ({ state }: { state: ExportPlayersState }) => {
 	const count = state.selected.length;
 	const ticked = state.tickedChosen.size;
 	return (
@@ -33,23 +33,29 @@ const Actions = ({ state }: { state: ExportPlayersState }) => {
 			>
 				{copy.exportPlayers.clear}
 			</Button>
-			<Button
-				variant="primary"
-				busy={state.exporting}
-				disabled={count === 0}
-				reason={copy.exportPlayers.unavailable.noneChosen}
-				onClick={() => void state.runExport()}
-			>
-				{state.exporting
-					? copy.exportPlayers.exporting
-					: fill(
-							count === 1
-								? copy.exportPlayers.exportCount
-								: copy.exportPlayers.exportCountPlural,
-							{ count },
-						)}
-			</Button>
 		</Cluster>
+	);
+};
+
+const ExportButton = ({ state }: { state: ExportPlayersState }) => {
+	const count = state.selected.length;
+	return (
+		<Button
+			variant="primary"
+			busy={state.exporting}
+			disabled={count === 0}
+			reason={copy.exportPlayers.unavailable.noneChosen}
+			onClick={() => void state.runExport()}
+		>
+			{state.exporting
+				? copy.exportPlayers.exporting
+				: fill(
+						count === 1
+							? copy.exportPlayers.exportCount
+							: copy.exportPlayers.exportCountPlural,
+						{ count },
+					)}
+		</Button>
 	);
 };
 
@@ -91,8 +97,14 @@ export const Chosen = ({
 			sub={fill(copy.exportPlayers.chosenSub, {
 				count: helpers.numberWithCommas(players.length),
 			})}
-			actions={<Actions state={state} />}
-			footer={table.pager}
+			actions={<ExportButton state={state} />}
+			toolbar={<Toolbar state={state} />}
+			footer={
+				<>
+					<Text tone="sub">{copy.exportPlayers.consequence}</Text>
+					{table.pager}
+				</>
+			}
 		>
 			{table.table}
 			{state.error ? (

@@ -16,7 +16,7 @@ const PlayerOrNote = ({ row }: { row: RetiredRow }) =>
 		<PlayerCell
 			pid={row.pid}
 			name={nameOf(row)}
-			sub={[row.pos]}
+			sub={[row.pos, `${COLUMNS.retired} ${row.seasonRetired}`]}
 			detail={row.text || undefined}
 		/>
 	);
@@ -46,12 +46,5 @@ export const retiredColumns: Column<RetiredRow>[] = [
 		ascendingFirst: true,
 		sortValue: (row) => row.lastName ?? row.text,
 		cell: (row) => <PlayerOrNote row={row} />,
-	},
-	{
-		key: "retired",
-		label: COLUMNS.retired,
-		ascendingFirst: true,
-		sortValue: (row) => row.seasonRetired,
-		cell: (row) => row.seasonRetired,
 	},
 ];

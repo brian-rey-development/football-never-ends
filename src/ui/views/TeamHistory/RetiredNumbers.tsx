@@ -59,7 +59,7 @@ export const RetiredNumbers = ({
 		columns: retiredColumns,
 		rows,
 		rowKey: (row) => row.index,
-		initialSort: { key: "retired", dir: "asc" },
+		initialSort: { key: "number", dir: "asc" },
 		rowActions: canEdit
 			? (row) => (
 					<>

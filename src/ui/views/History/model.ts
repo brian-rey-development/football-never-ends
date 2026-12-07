@@ -120,6 +120,7 @@ const scoreFigure = (view: SummaryView): Figure | undefined =>
 					champ: view.finalsScore.champ,
 					runnerUp: view.finalsScore.runnerUp,
 				}),
+				note: copy.history.scoreNote,
 			}
 		: undefined;
 

@@ -39,14 +39,12 @@ export const Overview = ({
 }) => (
 	<Grid>
 		<FlowPanel game={game} />
-		<GridColumn span={7}>
-			<Panel title={copy.liveGame.scoring.title} flush>
-				<SavedScoring game={game} />
-			</Panel>
-		</GridColumn>
-		<GridColumn span={5}>
+		<GridColumn span={12}>
 			<Panel title={copy.gameLog.teamStats} flush>
 				<SavedComparison game={game} />
+			</Panel>
+			<Panel title={copy.liveGame.scoring.title} flush>
+				<SavedScoring game={game} />
 			</Panel>
 			<Panel title={PANELS.gameLeaders}>
 				<GameLeaders teams={game.teams} pictures={pictures} />

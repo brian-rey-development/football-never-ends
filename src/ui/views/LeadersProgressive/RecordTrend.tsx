@@ -1,7 +1,6 @@
 import { EmptyState, Lines, Panel } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
-import { EMPTY } from "../../components/domain/empty.ts";
 import { statName } from "../LeadersYears/shared.tsx";
 import { markText, type ProgressiveView } from "./model.ts";
 
@@ -15,7 +14,7 @@ export const RecordTrend = ({ view }: { view: ProgressiveView }) => {
 	if (rows.length < MIN_SEASONS) {
 		return (
 			<Panel title={copy.leadersProgressive.chart.title}>
-				<EmptyState>{EMPTY.seasonsYet}</EmptyState>
+				<EmptyState>{copy.leagueTable.trendNeedsSeasons}</EmptyState>
 			</Panel>
 		);
 	}
