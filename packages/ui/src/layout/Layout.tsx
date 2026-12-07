@@ -43,6 +43,11 @@ const CLUSTER_GAP: Record<Gap, string> = {
 	lg: "ds-cluster ds-gap-lg",
 };
 
+const AccentContext = createContext<CSSProperties | undefined>(undefined);
+
+// A side sheet or dialog renders in a portal outside the page, so it reads the page's team accent from here to wear the same colour
+export const usePageAccent = () => use(AccentContext);
+
 // The shell already sets the view width, so a page only stacks its blocks and scopes the team accent
 // Panels are white on a grey canvas, so the page owns that background and no screen can forget it
 export const Page = ({
@@ -60,7 +65,7 @@ export const Page = ({
 			className={clsx("ds-page ds-accent", narrow && "ds-page-narrow")}
 			style={accent}
 		>
-			{children}
+			<AccentContext value={accent}>{children}</AccentContext>
 		</div>
 	);
 };

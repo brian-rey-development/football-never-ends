@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { CloseButton } from "./Dialog.tsx";
+import { usePageAccent } from "./Layout.tsx";
 
 type SideSheetProps = {
 	open: boolean;
@@ -52,7 +53,7 @@ const SheetBar = ({
 	</div>
 );
 
-// Quick inspection beside the work: docked to the right edge at the viewport's full height, with no backdrop, so the list behind it stays readable and clickable. Choosing another row changes the content without closing it, Escape or the close button closes it, and focus goes back to the row. The page behind keeps its filters, scroll and selection
+// Quick inspection beside the work: docked to the right edge at the viewport's full height, with no backdrop, so the list behind it stays readable and clickable. It wears the page's team accent, and on a wide screen the page narrows by its width so no column hides under it. Choosing another row changes the content without closing it, Escape or the close button closes it, and focus goes back to the row. The page behind keeps its filters, scroll and selection
 export const SideSheet = ({
 	open,
 	onClose,
@@ -68,6 +69,7 @@ export const SideSheet = ({
 	};
 	useEscape(open, close);
 	const focusRef = useFocusOnOpen(open);
+	const accent = usePageAccent();
 	if (!open) {
 		return null;
 	}
@@ -77,7 +79,8 @@ export const SideSheet = ({
 			role="dialog"
 			aria-label={label}
 			tabIndex={-1}
-			className="ds-sidesheet"
+			className="ds-sidesheet ds-accent"
+			style={accent}
 		>
 			<SheetBar title={title} actions={actions} onClose={close} />
 			<div className="ds-sidesheet-body">{children}</div>

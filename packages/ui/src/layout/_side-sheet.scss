@@ -18,6 +18,12 @@
 	overscroll-behavior: contain;
 	animation: ds-sidesheet-in 160ms ease-out;
 }
+// The sheet is non-modal, so on a screen wide enough for both the page gives up the sheet's width instead of losing its right columns under it
+@media (min-width: 1200px) {
+	body:has(> .ds-sidesheet) .ds-page {
+		padding-right: var(--sheet-width);
+	}
+}
 .ds-sidesheet:focus {
 	outline: none;
 }
