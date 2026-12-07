@@ -5,7 +5,12 @@ import {
 	type ReactNode,
 	type Ref,
 } from "react";
-import { Button, type ButtonVariant } from "@fne/ui";
+import {
+	type Availability,
+	Button,
+	type ButtonVariant,
+	type Reason,
+} from "@fne/ui";
 
 const ProcessingSpinner = ({ text = "Processing" }: { text?: string }) => {
 	return (
@@ -16,9 +21,15 @@ const ProcessingSpinner = ({ text = "Processing" }: { text?: string }) => {
 	);
 };
 
+type ActionAvailability =
+	| { disabled?: false; reason?: undefined }
+	| { disabled: boolean; reason: Reason };
+
+const availabilityOf = (props: ActionAvailability): Availability =>
+	props.disabled ? { disabled: true, reason: props.reason } : {};
+
 export const ActionButton = ({
 	children,
-	disabled,
 	form,
 	maintainWidth = true,
 	onClick,
@@ -27,16 +38,17 @@ export const ActionButton = ({
 	ref,
 	type,
 	variant = "primary",
+	...availability
 }: {
 	children: ReactNode;
-	disabled?: boolean;
 	maintainWidth?: boolean;
 	onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
 	processing: boolean;
 	processingText?: string;
 	ref?: Ref<HTMLButtonElement>;
 	variant?: ButtonVariant;
-} & Pick<ButtonHTMLAttributes<HTMLButtonElement>, "form" | "type">) => {
+} & ActionAvailability &
+	Pick<ButtonHTMLAttributes<HTMLButtonElement>, "form" | "type">) => {
 	// maintainWidth stacks both states in one grid cell, so the button keeps the width of the wider one (https://x.com/wesbos/status/1834242925401694490)
 	return (
 		<Button
@@ -44,7 +56,8 @@ export const ActionButton = ({
 			type={type ?? "submit"}
 			variant={variant}
 			className={maintainWidth ? "app-action-grid" : undefined}
-			disabled={disabled || processing}
+			busy={processing}
+			{...availabilityOf(availability)}
 			onClick={onClick}
 			ref={ref}
 		>

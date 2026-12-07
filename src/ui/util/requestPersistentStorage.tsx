@@ -42,7 +42,7 @@ const PersistentStorageNotification = () => {
 				<Cluster>
 					<Button
 						variant="primary"
-						disabled={status === "waiting"}
+						busy={status === "waiting"}
 						onClick={enable}
 					>
 						{T.enable}

@@ -71,7 +71,7 @@
 }
 .ds-splitbutton-alert {
 	--accent: var(--alert);
-	--on-accent: #fff;
+	--on-accent: var(--on-team);
 }
 .ds-splitbutton-main,
 .ds-splitbutton-caret {

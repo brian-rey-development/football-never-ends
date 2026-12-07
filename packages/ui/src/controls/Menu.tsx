@@ -325,11 +325,6 @@ const SplitCaret = ({
 	/>
 );
 
-const mainProps = ({ title, onClick }: SplitButtonProps) => ({
-	title,
-	onClick,
-});
-
 type SplitButtonProps = {
 	children: ReactNode;
 	title?: string;
@@ -338,6 +333,17 @@ type SplitButtonProps = {
 	items: MenuItem[];
 	tone?: "accent" | "alert";
 };
+
+const SplitMain = ({ title, onClick, children }: SplitButtonProps) => (
+	<button
+		type="button"
+		className="ds-splitbutton-main"
+		title={title}
+		onClick={onClick}
+	>
+		{children}
+	</button>
+);
 
 // One main action with its alternatives behind a caret, such as Continue and the other ways to play on. The alert tone warns that the action is not the usual one
 export const SplitButton = (props: SplitButtonProps) => {
@@ -351,13 +357,7 @@ export const SplitButton = (props: SplitButtonProps) => {
 			ref={menu.ref}
 			onKeyDown={menu.onKeyDown}
 		>
-			<button
-				type="button"
-				className="ds-splitbutton-main"
-				{...mainProps(props)}
-			>
-				{props.children}
-			</button>
+			<SplitMain {...props} />
 			<SplitCaret id={id} label={props.menuLabel} menu={menu} />
 			<OpenList id={id} items={props.items} menu={menu} />
 		</div>

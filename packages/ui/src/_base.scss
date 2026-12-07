@@ -37,20 +37,20 @@ h6 {
 	color: var(--ink);
 }
 h1 {
-	font-size: 24px;
+	font-size: var(--text-3xl);
 }
 h2 {
-	font-size: 20px;
+	font-size: var(--text-xl);
 }
 h3 {
-	font-size: 16px;
+	font-size: var(--text-md);
 }
 h4,
 h6 {
-	font-size: 14px;
+	font-size: var(--text-sm);
 }
 h5 {
-	font-size: 12px;
+	font-size: var(--text-xs);
 }
 h5,
 h6 {
@@ -92,12 +92,12 @@ strong {
 	font-weight: bolder;
 }
 small {
-	font-size: 0.875em;
+	font-size: var(--text-xs);
 }
 sub,
 sup {
 	position: relative;
-	font-size: 0.75em;
+	font-size: var(--text-xs);
 	line-height: 0;
 	vertical-align: baseline;
 }
@@ -190,6 +190,9 @@ button:not(:disabled),
 }
 select {
 	word-wrap: normal;
+}
+select:disabled {
+	opacity: 1;
 }
 textarea {
 	resize: vertical;

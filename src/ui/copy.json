@@ -183,7 +183,8 @@
 			"pickTeam": "Pick a team first",
 			"alreadyFirst": "Already first in the list",
 			"alreadyLast": "Already last in the list",
-			"noChanges": "No changes to save"
+			"noChanges": "No changes to save",
+			"alreadyLoaded": "Already loaded"
 		},
 		"player": {
 			"label": "Player"

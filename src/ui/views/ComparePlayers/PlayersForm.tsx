@@ -97,6 +97,7 @@ const MorePlayers = ({ form }: { form: Form }) => (
 			<ActionButton
 				processing={form.loadState === "loading"}
 				disabled={form.loadState === "done"}
+				reason={copy.terms.unavailable.alreadyLoaded}
 				onClick={form.loadRetired}
 				type="button"
 				variant="secondary"

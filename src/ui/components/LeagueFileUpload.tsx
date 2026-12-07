@@ -330,7 +330,7 @@ export const LeagueFileUpload = ({
 					/>
 					<Button
 						onClick={handleFileURL}
-						disabled={disabled || state.status === "checking"}
+						busy={disabled || state.status === "checking"}
 					>
 						{copy.leagueFileUpload.load}
 					</Button>
