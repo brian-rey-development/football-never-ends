@@ -1,13 +1,12 @@
 import { copy } from "../../copy.ts";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
 	EmptyState,
-	Grid,
-	GridColumn,
-	Page,
 	Panel,
+	ProfileLayout,
 	Tabs,
 	TextLink,
+	useViewState,
 } from "@fne/ui";
 import type { FootballProfile, ProfileStatus } from "@fne/football";
 import type { View } from "@fne/contract";
@@ -18,7 +17,7 @@ import { useLocal } from "../../util/local.ts";
 import { teamAccentVars } from "@fne/ui";
 import { CollegeBlock } from "./College.tsx";
 import { RosterFit } from "./Fit.tsx";
-import { Header } from "./Header.tsx";
+import { playerIdentity } from "./Header.tsx";
 import {
 	AvailabilityBlock,
 	hasInjuryHistory,
@@ -36,7 +35,7 @@ import {
 	SeasonBlock,
 } from "./Performance.tsx";
 import { Confidence, ScoutingProfile } from "./Scouting.tsx";
-import { ScoutingWorkspace } from "./Workspace.tsx";
+import { scoutingPanels } from "./Workspace.tsx";
 import { AwardsBlock, InjuriesBlock, TimelineBlock } from "./Record.tsx";
 import { ContractLedger } from "./ContractLedger.tsx";
 
@@ -79,6 +78,8 @@ type Props = Pick<
 	profile: FootballProfile;
 };
 
+type Body = { side?: ReactNode; main: ReactNode };
+
 type TabProps = { props: Props; name: string; abbrev: string | undefined };
 
 const SectionTabs = ({
@@ -97,29 +98,6 @@ const SectionTabs = ({
 		onChange={setTab}
 	/>
 );
-
-const PerformanceCharts = ({ props: { profile }, name, abbrev }: TabProps) => {
-	const perf = profile.performance;
-	if (!perf) {
-		return null;
-	}
-	const games = hasGameValues(perf.games) ? perf.games : undefined;
-	return (
-		<>
-			{perf.lead ? (
-				<LeadBlock
-					lead={perf.lead}
-					name={name}
-					abbrev={abbrev}
-					span={games ? 7 : 12}
-					season={perf.season}
-				/>
-			) : null}
-			{games ? <GamesBlock games={games} span={perf.lead ? 5 : 12} /> : null}
-			{perf.kicks ? <KickBlock kicks={perf.kicks} /> : null}
-		</>
-	);
-};
 
 const Career = ({ profile }: { profile: FootballProfile }) =>
 	profile.career ? (
@@ -177,33 +155,29 @@ export const useConfidenceBeside = () => {
 const College = ({ profile }: { profile: FootballProfile }) =>
 	profile.college ? <CollegeBlock college={profile.college} /> : null;
 
-// Each estimate appears once: the header holds ability and projection, the grades hold the attributes
-const Overview = ({ props: { profile } }: TabProps) => {
-	const { gridRef, beside } = useConfidenceBeside();
-	return (
-		<Grid ref={gridRef}>
+// Where he fits and how sure the scouts are come first, in the narrow column, because they frame the grades beside them
+const overviewBody = ({ props: { profile } }: TabProps): Body => ({
+	side: (
+		<>
+			{profile.fit ? <RosterFit profile={profile} fit={profile.fit} /> : null}
+			<Confidence profile={profile} />
+		</>
+	),
+	main: (
+		<>
 			<ScoutingProfile
 				title={copy.player.scouting.attributeGrades}
 				groups={profile.ratingGroups}
-				span={7}
+				span={12}
 			/>
-			<GridColumn span={5}>
-				{profile.fit ? <RosterFit profile={profile} fit={profile.fit} /> : null}
-				{beside ? <Confidence profile={profile} /> : null}
-			</GridColumn>
 			{profile.performance ? (
 				<SeasonBlock performance={profile.performance} pos={profile.pos} />
 			) : null}
 			{profile.status === "prospect" ? <College profile={profile} /> : null}
-			<Development
-				profile={profile}
-				height={DEV_HEIGHT}
-				span={beside ? 12 : 7}
-			/>
-			{beside ? null : <Confidence profile={profile} span={5} />}
-		</Grid>
-	);
-};
+			<Development profile={profile} height={DEV_HEIGHT} />
+		</>
+	),
+});
 
 const NoGames = ({ title }: { title: string }) => (
 	<Panel title={title} span={12}>
@@ -224,139 +198,154 @@ const CompareLink = ({ player }: { player: Props["player"] }) => {
 	);
 };
 
-const PerformanceTab = (tab: TabProps) => {
+const performanceBody = (tab: TabProps): Body => {
 	const { profile } = tab.props;
 	if (!profile.performance && !profile.advanced && !profile.career) {
-		return (
-			<Grid>
-				<NoGames title={copy.player.tabs.performance} />
-				<College profile={profile} />
-			</Grid>
-		);
+		return {
+			main: (
+				<>
+					<NoGames title={copy.player.tabs.performance} />
+					<College profile={profile} />
+				</>
+			),
+		};
 	}
-	return (
-		<Grid>
-			{profile.performance ? (
-				<SeasonBlock
-					performance={profile.performance}
-					pos={profile.pos}
-					actions={<CompareLink player={tab.props.player} />}
-				/>
-			) : null}
-			<PerformanceCharts {...tab} />
-			{profile.advanced ? (
-				<Panel title={copy.player.performance.advancedStats} span={12}>
-					<SeasonTable table={profile.advanced} />
-				</Panel>
-			) : null}
-			<Career profile={profile} />
-			<College profile={profile} />
-		</Grid>
-	);
+	const perf = profile.performance;
+	const games = perf && hasGameValues(perf.games) ? perf.games : undefined;
+	return {
+		side: games ? <GamesBlock games={games} span={12} /> : undefined,
+		main: (
+			<>
+				{perf ? (
+					<SeasonBlock
+						performance={perf}
+						pos={profile.pos}
+						actions={<CompareLink player={tab.props.player} />}
+					/>
+				) : null}
+				{perf?.lead ? (
+					<LeadBlock
+						lead={perf.lead}
+						name={tab.name}
+						abbrev={tab.abbrev}
+						span={12}
+						season={perf.season}
+					/>
+				) : null}
+				{perf?.kicks ? <KickBlock kicks={perf.kicks} /> : null}
+				{profile.advanced ? (
+					<Panel title={copy.player.performance.advancedStats} span={12}>
+						<SeasonTable table={profile.advanced} />
+					</Panel>
+				) : null}
+				<Career profile={profile} />
+				<College profile={profile} />
+			</>
+		),
+	};
 };
 
-// Two columns that end level, so a short block never leaves a hole beside a tall one
-const ContractTab = ({ props: { profile }, name, abbrev }: TabProps) => {
+// The contract and where he fits are who he is to the cap, so they stand beside the ledger and the market that explain them
+const contractBody = ({ props: { profile }, name, abbrev }: TabProps): Body => {
 	const market = profile.performance?.market;
-	return (
-		<Grid>
-			<GridColumn span={7}>
-				<ContractLedger profile={profile} name={name} />
-				{market ? (
-					<MarketBlock market={market} name={name} abbrev={abbrev} />
-				) : null}
-			</GridColumn>
-			<GridColumn span={5}>
+	return {
+		side: (
+			<>
 				<ContractTerms profile={profile} />
 				{profile.fit ? <RosterFit profile={profile} fit={profile.fit} /> : null}
 				{hasInjuryHistory(profile) ? (
 					<AvailabilityBlock profile={profile} />
 				) : null}
-			</GridColumn>
-		</Grid>
-	);
+			</>
+		),
+		main: (
+			<>
+				<ContractLedger profile={profile} name={name} />
+				{market ? (
+					<MarketBlock market={market} name={name} abbrev={abbrev} />
+				) : null}
+			</>
+		),
+	};
 };
 
-const ScoutingTab = ({ props }: TabProps) => (
-	<ScoutingWorkspace
-		profile={props.profile}
-		summary={props.scoutingReport}
-		pid={props.player.pid}
-	/>
-);
+// The evaluation first, then what the department can do about it: the attributes with their ranges against the starter, the uncertainty they carry, and the request that narrows them
+const scoutingBody = ({ props }: TabProps): Body => ({
+	...scoutingPanels({
+		profile: props.profile,
+		summary: props.scoutingReport,
+		pid: props.player.pid,
+	}),
+});
 
-const HistoryTab = ({ props }: TabProps) => (
-	<Grid>
-		<AwardsBlock awards={props.player.awards} span={4} />
-		<InjuriesBlock injuries={props.player.injuries} span={8} />
-		<TimelineBlock
-			title={copy.terms.transactions.label}
-			entries={props.events}
-			empty={copy.player.history.noTransactions}
-			span={7}
-		/>
-		<TimelineBlock
-			title={copy.player.history.feats}
-			entries={props.feats}
-			empty={copy.player.history.noFeats}
-			span={5}
-		/>
-	</Grid>
-);
+const historyBody = ({ props }: TabProps): Body => ({
+	side: (
+		<>
+			<AwardsBlock awards={props.player.awards} span={12} />
+			<TimelineBlock
+				title={copy.player.history.feats}
+				entries={props.feats}
+				empty={copy.player.history.noFeats}
+				span={12}
+			/>
+		</>
+	),
+	main: (
+		<>
+			<InjuriesBlock injuries={props.player.injuries} span={12} />
+			<TimelineBlock
+				title={copy.terms.transactions.label}
+				entries={props.events}
+				empty={copy.player.history.noTransactions}
+				span={12}
+			/>
+		</>
+	),
+});
 
-const TabBody = ({ tab, ...rest }: TabProps & { tab: TabKey }) => {
-	const { profile } = rest.props;
-	switch (tab) {
-		case "scouting":
-			return <ScoutingTab {...rest} />;
-		case "performance":
-			return <PerformanceTab {...rest} />;
-		case "development":
-			return (
-				<>
-					<Grid>
-						<Development profile={profile} height={DEV_HEIGHT_LARGE} span={8} />
-						<DevelopmentTable rows={profile.development} />
-					</Grid>
-				</>
-			);
-		case "history":
-			return <HistoryTab {...rest} />;
-		case "contract":
-			return <ContractTab {...rest} />;
-		case "games":
-			return (
-				<Grid>
-					{profile.performance?.games ? (
-						<GameLog games={profile.performance.games} />
-					) : (
-						<NoGames title={copy.player.tabs.games} />
-					)}
-				</Grid>
-			);
-		default:
-			return <Overview key={rest.props.player.pid} {...rest} />;
-	}
+const developmentBody = ({ props: { profile } }: TabProps): Body => ({
+	side: <DevelopmentTable rows={profile.development} />,
+	main: <Development profile={profile} height={DEV_HEIGHT_LARGE} />,
+});
+
+const gamesBody = ({ props: { profile } }: TabProps): Body => ({
+	main: profile.performance?.games ? (
+		<GameLog games={profile.performance.games} />
+	) : (
+		<NoGames title={copy.player.tabs.games} />
+	),
+});
+
+const BODIES: Record<TabKey, (tab: TabProps) => Body> = {
+	overview: overviewBody,
+	scouting: scoutingBody,
+	performance: performanceBody,
+	development: developmentBody,
+	contract: contractBody,
+	games: gamesBody,
+	history: historyBody,
 };
 
 export const PlayerProfile = (props: Props) => {
-	const [chosen, setTab] = useState<TabKey>("overview");
+	const [chosen, setTab] = useViewState<TabKey>("tab", "overview");
 	const items = tabsFor(props.profile.status);
 	const tab = items.some((item) => item.id === chosen) ? chosen : "overview";
-	const style = teamAccentVars(props.teamColors);
 	const name = props.player.name;
+	const body = BODIES[tab]({
+		props,
+		name,
+		abbrev: props.profile.fit?.abbrev,
+	});
 	return (
-		<Page accent={style}>
-			<Header
-				{...props}
-				tabs={<SectionTabs items={items} tab={tab} setTab={setTab} />}
-			/>
-			<TabBody
-				tab={tab}
-				props={props}
-				name={name}
-				abbrev={props.profile.fit?.abbrev}
-			/>
-		</Page>
+		<ProfileLayout
+			key={props.player.pid}
+			identity={playerIdentity(
+				props,
+				<SectionTabs items={items} tab={tab} setTab={setTab} />,
+			)}
+			accent={teamAccentVars(props.teamColors)}
+			side={body.side}
+			main={body.main}
+		/>
 	);
 };

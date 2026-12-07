@@ -8,7 +8,7 @@ import {
 } from "react";
 import clsx from "clsx";
 import { useScrollMemory } from "../state/viewState.ts";
-import { EntityHeader } from "../identity/EntityHeader.tsx";
+import { EntityHeader, type EntityBrand } from "../identity/EntityHeader.tsx";
 import { Page } from "./Layout.tsx";
 import { PageHeader } from "./PageHeader.tsx";
 import { Panel } from "./Panel.tsx";
@@ -174,11 +174,15 @@ export const WorkspacePane = ({
 	);
 };
 
-type Identity = {
+export type ProfileIdentity = {
 	media?: ReactNode;
 	context?: ReactNode;
 	name: string;
 	facts?: PairRows;
+	// What the entity band shows beyond the facts: the team's colors behind it, a note under the facts and the figures that sum the entity up
+	brand?: EntityBrand;
+	extra?: ReactNode;
+	summary?: ReactNode;
 	actions?: ReactNode;
 	tabs?: ReactNode;
 };
@@ -191,9 +195,10 @@ export const ProfileLayout = ({
 	main,
 	children,
 }: {
-	identity: Identity;
+	identity: ProfileIdentity;
 	accent?: CSSProperties;
-	side: ReactNode;
+	// A tab with nothing to say about who the entity is leaves the side out, and the main panel takes the full width
+	side?: ReactNode;
 	main: ReactNode;
 	children?: ReactNode;
 }) => {
@@ -206,13 +211,20 @@ export const ProfileLayout = ({
 					context={identity.context}
 					title={identity.name}
 					facts={identity.facts}
+					brand={identity.brand}
+					extra={identity.extra}
+					summary={identity.summary}
 					actions={identity.actions}
 					tabs={identity.tabs}
 				/>
-				<div className="ds-split-side">
-					<div className="ds-layout-side">{side}</div>
+				{side ? (
+					<div className="ds-split-side">
+						<div className="ds-layout-side">{side}</div>
+						<div className="ds-layout-main">{main}</div>
+					</div>
+				) : (
 					<div className="ds-layout-main">{main}</div>
-				</div>
+				)}
 				{children}
 			</div>
 		</Page>
