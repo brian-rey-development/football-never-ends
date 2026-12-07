@@ -1,7 +1,7 @@
 import { assert, describe, test } from "vitest";
 import { rankTrend } from "@fne/ui";
 import { rangeLabel } from "@fne/football";
-import { summaryItems, type RankingsView } from "./model.ts";
+import { factsOf, type RankingsView } from "./model.ts";
 
 const team = (tid: number, rank: number, ovr: number) => ({
 	tid,
@@ -17,17 +17,17 @@ describe("power rankings model", () => {
 		assert.strictEqual(rankTrend(28, 32), "worse");
 	});
 
-	test("the summary places the user's team by ranking and by rating", () => {
+	test("the facts place the user's team by ranking and by rating", () => {
 		const view = {
 			teams: [team(0, 1, 70), team(1, 2, 80), team(2, 3, 60)],
 			teamOddsAvailable: false,
 		} as unknown as RankingsView;
-		const [user, top] = summaryItems(view, 2);
-		assert.strictEqual(user!.value, "3rd");
+		const [rank, rating] = factsOf(view, 2);
+		assert.strictEqual(rank!.value, "3rd of 3");
 		assert.strictEqual(
-			user!.note,
-			`Rating ${rangeLabel({ lo: 55, hi: 65 })}, 3rd in the league`,
+			rating!.value,
+			`${rangeLabel({ lo: 55, hi: 65 })}, 3rd of 3`,
 		);
-		assert.strictEqual(top!.value, "City0 Team");
+		assert.lengthOf(factsOf(view, 2), 2);
 	});
 });

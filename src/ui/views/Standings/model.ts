@@ -133,7 +133,12 @@ export const sectionsFor = (view: StandingsView): Section[] => {
 	return view.type === "conf" ? confSections(view) : divSections(view);
 };
 
-export type Race = { key: string; title: string; rows: RaceRow[] };
+export type Race = {
+	key: string;
+	title: string;
+	rows: RaceRow[];
+	cid?: number;
+};
 
 // Divisions do not decide the seeds on their own, so the division view adds the race that does, one per conference when seeds are counted that way
 export const racesFor = (view: StandingsView): Race[] => {
@@ -148,6 +153,7 @@ export const racesFor = (view: StandingsView): Race[] => {
 			.map((conf) => ({
 				key: `race-${conf.cid}`,
 				title: conf.name,
+				cid: conf.cid,
 				rows: playoffRace(
 					view.rankingGroups.conf[view.confs.indexOf(conf)] ?? [],
 					view,
@@ -182,3 +188,23 @@ export const diffMax = (view: StandingsView) =>
 			Math.abs(t.stats.pts - t.stats.oppPts),
 		),
 	);
+
+export type RaceBubble = {
+	yours?: RaceRow;
+	lastIn?: RaceRow;
+	firstOut?: RaceRow;
+};
+
+// Whether the user's team plays in this race, and the teams either side of the playoff line
+export const raceBubble = (
+	race: Race,
+	view: Pick<StandingsView, "maxPlayoffSeed">,
+	own: StandingsTeam | undefined,
+): RaceBubble & { includesYou: boolean } => ({
+	includesYou:
+		own !== undefined &&
+		(race.cid === undefined || race.cid === own.seasonAttrs.cid),
+	yours: race.rows.find((row) => row.team.tid === own?.tid),
+	lastIn: race.rows.find((row) => row.seed === view.maxPlayoffSeed),
+	firstOut: race.rows.find((row) => row.seed === view.maxPlayoffSeed + 1),
+});

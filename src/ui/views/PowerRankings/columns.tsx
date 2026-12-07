@@ -13,6 +13,7 @@ import { AbilityCell } from "../../components/ScoutedRange.tsx";
 import {
 	oddsOf,
 	oddsSortValue,
+	leagueAverages,
 	oddsText,
 	recordOf,
 	teamName,
@@ -61,6 +62,7 @@ const teamColumns = (ctx: Ctx): Column<RankedTeam>[] => [
 		),
 		align: "left",
 		ascendingFirst: true,
+		note: copy.powerRankings.leagueAverage,
 	},
 ];
 
@@ -137,39 +139,47 @@ const ratingColumns = (ctx: Ctx) =>
 			]
 		: [];
 
-export const rankingColumns = (ctx: Ctx): Column<RankedTeam>[] => [
-	...teamColumns(ctx),
-	col(
-		"record",
-		copy.terms.record.label,
-		recordOf,
-		(t) => t.seasonAttrs.won - t.seasonAttrs.lost,
-	),
-	...(ctx.view.teams.some((t) => t.stats.gp > LAST_TEN)
-		? [
-				{
-					key: "lastTen",
-					label: copy.powerRankings.columns.lastTen,
-					cell: (t: RankedTeam) => t.seasonAttrs.lastTen,
-				},
-			]
-		: []),
-	col(
-		"margin",
-		copy.powerRankings.columns.margin,
-		(t) => signed(t.stats.mov, 1),
-		(t) => t.stats.mov,
-	),
-	...ratingColumns(ctx),
-	...oddsColumns(ctx),
-	{
-		...col(
-			"age",
-			copy.terms.age.label,
-			(t) => t.powerRankings.avgAge?.toFixed(1),
-			(t) => t.powerRankings.avgAge,
-			copy.powerRankings.columns.ageTip,
+export const rankingColumns = (ctx: Ctx): Column<RankedTeam>[] => {
+	const average = leagueAverages(ctx.view);
+	return [
+		...teamColumns(ctx),
+		col(
+			"record",
+			copy.terms.record.label,
+			recordOf,
+			(t) => t.seasonAttrs.won - t.seasonAttrs.lost,
 		),
-		ascendingFirst: true,
-	},
-];
+		...(ctx.view.teams.some((t) => t.stats.gp > LAST_TEN)
+			? [
+					{
+						key: "lastTen",
+						label: copy.powerRankings.columns.lastTen,
+						cell: (t: RankedTeam) => t.seasonAttrs.lastTen,
+					},
+				]
+			: []),
+		{
+			...col(
+				"margin",
+				copy.powerRankings.columns.margin,
+				(t) => signed(t.stats.mov, 1),
+				(t) => t.stats.mov,
+			),
+			note:
+				average.margin === undefined ? undefined : signed(average.margin, 1),
+		},
+		...ratingColumns(ctx),
+		...oddsColumns(ctx),
+		{
+			...col(
+				"age",
+				copy.terms.age.label,
+				(t) => t.powerRankings.avgAge?.toFixed(1),
+				(t) => t.powerRankings.avgAge,
+				copy.powerRankings.columns.ageTip,
+			),
+			ascendingFirst: true,
+			note: average.age?.toFixed(1),
+		},
+	];
+};
