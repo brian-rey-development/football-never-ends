@@ -1,62 +1,94 @@
-import type { MeetingRow } from "../../../common/meetingsTypes.ts";
 import type { View } from "@fne/contract";
 import {
-	MeetingHistory,
-	type HistoryEntry,
-} from "../../components/MeetingHistory.tsx";
-import { EntityHeader, Grid, Page, Text } from "@fne/ui";
-import { teamAccentVars } from "@fne/ui";
-import { copy } from "../../copy.ts";
+	EmptyState,
+	OverviewLayout,
+	Panel,
+	TeamMark,
+	teamAccentVars,
+	type DetailPair,
+} from "@fne/ui";
+import { copy, fill } from "../../copy.ts";
 import { fullName } from "../../util/links.ts";
 import { useLocal } from "../../util/local.ts";
-import { CoachPanel } from "./Coach.tsx";
-import { OwnerPanel } from "./Owner.tsx";
+import { markOfInfo } from "../../util/teamMark.ts";
+import { HeadCoachPanel } from "./Coach.tsx";
+import { figuresOf } from "./Figures.tsx";
+import { MeetingsPanel } from "./Meetings.tsx";
+import { ObjectivesTable } from "./ObjectivesTable.tsx";
 
 type Props = View<"staff">;
 
-const SHOWN = 24;
+const TEXT = copy.staff;
 
-type Person = { firstName: string; lastName: string };
+const planText = (plan: NonNullable<Props["plan"]>, season: number) => {
+	if (plan.direction === "rebuild") {
+		return fill(TEXT.objectives.planTerms.rebuildThrough, {
+			year: plan.through,
+		});
+	}
+	return plan.through <= season
+		? TEXT.objectives.planTerms.contendNow
+		: fill(TEXT.objectives.planTerms.contendThrough, { year: plan.through });
+};
 
-const tag = (
-	role: HistoryEntry["role"],
-	person: Person | undefined,
-	history: MeetingRow[] = [],
-): HistoryEntry[] =>
-	history.map((row) => ({
-		...row,
-		role,
-		name: person ? fullName(person) : "",
-	}));
+const factsOf = (props: Props): DetailPair[] => [
+	...(props.owner
+		? [
+				{ label: TEXT.facts.owner, value: fullName(props.owner) },
+				{ label: TEXT.facts.since, value: props.owner.since },
+				{
+					label: TEXT.facts.background,
+					value: copy.staffTerms.ownerBackground[props.owner.background],
+				},
+				{ label: TEXT.facts.age, value: props.season - props.owner.born.year },
+			]
+		: []),
+	...(props.plan
+		? [
+				{
+					label: TEXT.objectives.plan,
+					value: planText(props.plan, props.season),
+				},
+			]
+		: []),
+];
 
-const entriesOf = (props: Props): HistoryEntry[] =>
-	[
-		...tag("owner", props.owner, props.ownerMeetings?.history),
-		...tag("coach", props.coach, props.coachMeetings?.history),
-	]
-		.toSorted((a, b) => b.season - a.season || b.week - a.week)
-		.slice(0, SHOWN);
+const ObjectivesPanel = (props: Props) => (
+	<Panel
+		title={fill(TEXT.objectives.season, { season: props.season })}
+		sub={TEXT.objectives.sub}
+		flush={props.objectives !== undefined}
+	>
+		{props.objectives ? (
+			<ObjectivesTable data={props.objectives} />
+		) : (
+			<EmptyState>{TEXT.objectives.none}</EmptyState>
+		)}
+	</Panel>
+);
 
+// Where you stand with the owner and the head coach leads, then what the owner expects this season and whether to keep the coach, with the meetings beside them and their history one level down
 const Staff = (props: Props) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
-	const { team } = props;
+	const info = teamInfoCache[props.team.tid];
 	return (
-		<Page accent={teamAccentVars(teamInfoCache[team.tid]?.colors ?? [])}>
-			<EntityHeader
-				context={
-					<>
-						<span>{`${team.region} ${team.name}`}</span>
-						<Text tone="muted">{copy.staff.eyebrow}</Text>
-					</>
-				}
-				title={copy.staff.title}
-			/>
-			<Grid>
-				<OwnerPanel {...props} />
-				<CoachPanel {...props} />
-				<MeetingHistory rows={entriesOf(props)} />
-			</Grid>
-		</Page>
+		<OverviewLayout
+			header={{
+				title: TEXT.title,
+				context: `${props.team.region} ${props.team.name}`,
+				media: <TeamMark team={markOfInfo(info)} size="lg" />,
+				facts: factsOf(props),
+				accent: teamAccentVars(info?.colors ?? []),
+			}}
+			figures={figuresOf(props)}
+			main={
+				<>
+					<ObjectivesPanel {...props} />
+					<HeadCoachPanel {...props} />
+				</>
+			}
+			side={<MeetingsPanel {...props} />}
+		/>
 	);
 };
 

@@ -1,92 +1,69 @@
 import { useState } from "react";
 import type { View } from "@fne/contract";
-import { MeetingDialog } from "../../components/MeetingDialog/index.tsx";
 import {
 	Button,
 	ButtonLink,
 	Dialog,
 	EmptyState,
+	Pairs,
 	Panel,
 	recordText,
+	SectionHeading,
 	Stack,
-	StatGrid,
 	Text,
 	TextLink,
+	Tip,
 } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { fullName } from "../../util/links.ts";
-import { useLocal } from "../../util/local.ts";
 import { realtimeUpdate } from "../../util/realtimeUpdate.ts";
 import { toWorker } from "../../util/toWorker.ts";
-import {
-	FactRows,
-	GradeBars,
-	gradeRow,
-	PersonBlock,
-	type FactRow,
-} from "./parts.tsx";
+import { GradeBars, gradeRow } from "./parts.tsx";
 
 type Props = View<"staff">;
 type Coach = NonNullable<Props["coach"]>;
-type Colors = [string, string, string];
-type Dress = ReturnType<typeof useTeamDress>;
 
+const TEXT = copy.staff.coach;
 const SKILLS = ["offense", "development", "defense"] as const;
 
-const hasGames = ({ won, lost, tied }: Coach["job"]) => won + lost + tied > 0;
+const jobText = ({ won, lost, tied, seasons }: Coach["job"]) => {
+	if (won + lost + tied === 0) {
+		return TEXT.noGames;
+	}
+	const record = recordText(won, lost, tied);
+	return seasons === 1
+		? fill(TEXT.recordValueOne, { record })
+		: fill(TEXT.recordValue, { record, seasons });
+};
 
-const coachFacts = (coach: Coach, props: Props): FactRow[] => [
+const facts = (coach: Coach) => [
 	{
-		label: copy.staff.coach.offense,
+		label: TEXT.name,
+		value: (
+			<TextLink href={helpers.leagueUrl(["coach", coach.eid])}>
+				{fullName(coach)}
+			</TextLink>
+		),
+	},
+	{ label: TEXT.since, value: coach.since },
+	{
+		label: TEXT.offense,
 		value: copy.staffTerms.offenseShort[coach.scheme.offense],
 	},
 	{
-		label: copy.staff.coach.defense,
+		label: TEXT.defense,
 		value: copy.staffTerms.defenseShort[coach.scheme.defense],
 	},
-	...(props.coachMeetings
-		? [
-				{
-					label: copy.staffTerms.relationshipLabel,
-					value:
-						copy.staffTerms.relationship[
-							props.coachMeetings.options.relationship
-						],
-				},
-			]
-		: []),
+	{ label: TEXT.record, value: jobText(coach.job) },
 ];
 
-const Identity = ({
-	coach,
-	props,
-	dress,
-}: {
-	coach: Coach;
-	props: Props;
-	dress: Dress;
-}) => (
-	<PersonBlock
-		person={coach}
-		kind="coach"
-		{...dress}
-		season={props.season}
-		name={fullName(coach)}
-		meta={[
-			{ label: copy.staff.labels.role, value: copy.meetings.with.coach },
-			{ label: copy.staff.labels.since, value: coach.since },
-		]}
-	>
-		<FactRows rows={coachFacts(coach, props)} />
-		<TextLink href={helpers.leagueUrl(["coach", coach.eid])}>
-			{copy.staff.coach.profile}
-		</TextLink>
-	</PersonBlock>
-);
-
+// A hidden skill read as one to five segments with its place among the league's coaches, never as a number
 const Assessment = ({ coach }: { coach: Coach }) => (
-	<Panel title={copy.staff.grades.title} span={4}>
+	<Stack gap="sm">
+		<SectionHeading>
+			<Tip tip={copy.staffTerms.grades.tip}>{copy.staff.grades.title}</Tip>
+		</SectionHeading>
 		<GradeBars
 			label={copy.staff.grades.title}
 			rows={SKILLS.map((skill) =>
@@ -98,25 +75,10 @@ const Assessment = ({ coach }: { coach: Coach }) => (
 				),
 			)}
 		/>
-	</Panel>
+	</Stack>
 );
 
-const SeasonRecord = ({ coach }: { coach: Coach }) => (
-	<Panel title={copy.staff.coach.seasonRecord} span={3}>
-		<StatGrid
-			items={[
-				{
-					label: copy.terms.record.label,
-					value: hasGames(coach.job)
-						? recordText(coach.job.won, coach.job.lost, coach.job.tied)
-						: copy.staff.coach.noGames,
-				},
-			]}
-		/>
-	</Panel>
-);
-
-const FireDialog = ({
+const DismissDialog = ({
 	coach,
 	open,
 	onClose,
@@ -126,7 +88,7 @@ const FireDialog = ({
 	onClose: () => void;
 }) => {
 	const [error, setError] = useState<string>();
-	const fire = async () => {
+	const dismiss = async () => {
 		const result = await toWorker("main", "fireHeadCoach", undefined);
 		if (!result.ok) {
 			setError(result.error);
@@ -139,108 +101,60 @@ const FireDialog = ({
 		<Dialog
 			open={open}
 			onClose={onClose}
-			title={fill(copy.staff.coach.fireTitle, { name: fullName(coach) })}
+			title={fill(TEXT.fireTitle, { name: fullName(coach) })}
 			footer={
 				<>
-					<Button onClick={onClose}>{copy.staff.coach.cancel}</Button>
-					<Button variant="primary" onClick={() => void fire()}>
-						{copy.staff.coach.fireConfirm}
+					<Button onClick={onClose}>{TEXT.cancel}</Button>
+					<Button variant="danger" onClick={() => void dismiss()}>
+						{TEXT.fireConfirm}
 					</Button>
 				</>
 			}
 		>
-			<p>{error ?? copy.staff.coach.fireBody}</p>
+			<p>{error ?? TEXT.fireBody}</p>
 		</Dialog>
 	);
 };
 
 const Vacant = () => (
 	<Panel
-		title={copy.staff.coach.title}
-		span={12}
+		title={TEXT.title}
 		actions={
 			<ButtonLink variant="primary" href={helpers.leagueUrl(["coaches"])}>
-				{copy.staff.coach.hire}
+				{TEXT.hire}
 			</ButtonLink>
 		}
 	>
 		<Stack gap="sm">
-			<EmptyState>{copy.staff.coach.none}</EmptyState>
+			<EmptyState>{TEXT.none}</EmptyState>
 			<Text tone="sub" as="p">
-				{copy.staff.coach.noneNote}
+				{TEXT.noneNote}
 			</Text>
 		</Stack>
 	</Panel>
 );
 
-const useTeamDress = (tid: number) => {
-	const { teamInfoCache } = useLocal(["teamInfoCache"]);
-	const info = teamInfoCache[tid];
-	return {
-		colors: info?.colors as Colors | undefined,
-		abbrev: info?.abbrev,
-		logo: info?.imgURLSmall ?? info?.imgURL,
-	};
-};
-
-const CoachActions = ({
-	props,
-	onMeet,
-	onFire,
-}: {
-	props: Props;
-	onMeet: () => void;
-	onFire: () => void;
-}) => (
-	<>
-		{props.coachMeetings ? (
-			<Button onClick={onMeet}>{copy.meetings.meetWith.coach}</Button>
-		) : null}
-		<Button variant="quiet" onClick={onFire}>
-			{copy.staff.coach.fire}
-		</Button>
-	</>
-);
-
-export const CoachPanel = (props: Props) => {
-	const [sheet, setSheet] = useState<"meet" | "fire">();
-	const dress = useTeamDress(props.team.tid);
+// Whether to keep or replace the head coach: who he is, his record in the job and how the league grades him, with the dismissal beside it
+export const HeadCoachPanel = (props: Props) => {
+	const [dismissing, setDismissing] = useState(false);
 	const { coach } = props;
 	if (!coach) {
 		return <Vacant />;
 	}
 	return (
-		<>
-			<Panel
-				title={copy.staff.coach.title}
-				span={5}
-				actions={
-					<CoachActions
-						props={props}
-						onMeet={() => setSheet("meet")}
-						onFire={() => setSheet("fire")}
-					/>
-				}
-			>
-				<Identity coach={coach} props={props} dress={dress} />
-			</Panel>
-			<Assessment coach={coach} />
-			<SeasonRecord coach={coach} />
-			<MeetingDialog
-				open={sheet === "meet"}
-				onClose={() => setSheet(undefined)}
-				person={coach}
-				kind="coach"
-				{...dress}
-				season={props.season}
-				teamName={`${props.team.region} ${props.team.name}`}
-				record={hasGames(coach.job) ? coach.job : undefined}
-			/>
-			<FireDialog
+		<Panel
+			title={TEXT.title}
+			actions={<Button onClick={() => setDismissing(true)}>{TEXT.fire}</Button>}
+		>
+			<Stack>
+				<Pairs rows={facts(coach)} />
+				<Assessment coach={coach} />
+			</Stack>
+			<DismissDialog
 				coach={coach}
-				open={sheet === "fire"}
-				onClose={() => setSheet(undefined)}
+				open={dismissing}
+				onClose={() => setDismissing(false)}
 			/>
-		</>
+		</Panel>
 	);
 };
