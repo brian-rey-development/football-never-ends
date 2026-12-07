@@ -13,6 +13,7 @@ import { Page } from "./Layout.tsx";
 import { PageHeader } from "./PageHeader.tsx";
 import { Panel } from "./Panel.tsx";
 import type { PairRows } from "../text/Pairs.tsx";
+import { PaneContext } from "./paneContext.ts";
 
 // The compact header every archetype opens with: the title, the one state that limits the page, labeled facts, the selectors and actions, and tabs under it
 export type LayoutHeader = {
@@ -200,7 +201,11 @@ export const WorkspacePane = ({
 	useScrollMemory(`pane:${title}`, body);
 	return (
 		<Panel media={media} title={title} sub={sub} actions={actions} flush>
-			{toolbar ? <div className="ds-pane-toolbar">{toolbar}</div> : null}
+			{toolbar ? (
+				<div className="ds-pane-toolbar">
+					<PaneContext value>{toolbar}</PaneContext>
+				</div>
+			) : null}
 			<div ref={body} className="ds-pane-body">
 				{children}
 			</div>

@@ -17,3 +17,8 @@
 .ds-filters-search > .ds-filters-set {
 	margin-left: auto;
 }
+.ds-filters-fold {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
