@@ -1,7 +1,7 @@
 import { copy, fill } from "../../copy.ts";
 import { countText } from "../../../common/countText.ts";
 import type { View } from "@fne/contract";
-import type { StatItem } from "@fne/ui";
+import type { DetailPair } from "@fne/ui";
 
 export type InjuriesView = View<"injuries">;
 export type Injured = InjuriesView["injuries"][number];
@@ -29,57 +29,54 @@ const longest = (injuries: Injured[]) =>
 const totalGames = (injuries: Injured[]) =>
 	injuries.reduce((sum, p) => sum + p.games, 0);
 
-const longestItem = (injuries: Injured[]): StatItem => {
+const longestFact = (injuries: Injured[]): DetailPair => {
 	const top = longest(injuries);
 	return {
 		label: copy.injuries.summary.longest,
-		value: top ? gamesText(top.games) : copy.players.shared.none,
-		note: top ? `${playerName(top)}, ${top.type}` : undefined,
+		value: top
+			? `${gamesText(top.games)}, ${playerName(top)}, ${top.type}`
+			: copy.players.shared.none,
 	};
 };
 
-const ownItem = (injuries: Injured[], userTid: number, current: boolean) => {
+const ownFact = (
+	injuries: Injured[],
+	userTid: number,
+	current: boolean,
+): DetailPair => {
 	const own = injuries.filter((p) => p.stats.tid === userTid);
 	return {
 		label: copy.terms.yourTeam.label,
 		value:
 			own.length === 0
 				? copy.players.shared.healthy
-				: fill(copy.injuries.summary.ownOut, { count: own.length }),
-		note:
-			own.length === 0
-				? undefined
 				: fill(
 						current
 							? copy.injuries.summary.stillToMiss
 							: copy.injuries.summary.missed,
-						{ games: gamesText(totalGames(own)) },
+						{ count: own.length, games: gamesText(totalGames(own)) },
 					),
 	};
 };
 
 // Right now the page is a list of who is out; for a past season it is a record of what the injuries cost
-export const summaryItems = (
+export const summaryFacts = (
 	injuries: Injured[],
 	season: Scope,
 	userTid: number,
-): StatItem[] => {
+): DetailPair[] => {
 	const current = isCurrent(season);
 	const through = injuries.filter((p) => p.playingThrough).length;
-	return [
-		{
-			label: current ? copy.injuries.outNow : copy.injuries.summary.injuries,
-			value: injuries.length,
-			note:
-				current && through > 0
-					? fill(copy.injuries.summary.playingThrough, { count: through })
-					: undefined,
-		},
-		ownItem(injuries, userTid, current),
-		current
-			? longestItem(injuries)
-			: { label: copy.injuries.summary.gamesLost, value: totalGames(injuries) },
-	];
+	return current
+		? [
+				ownFact(injuries, userTid, current),
+				longestFact(injuries),
+				{ label: copy.injuries.summary.playingThroughLabel, value: through },
+			]
+		: [
+				ownFact(injuries, userTid, current),
+				{ label: copy.injuries.summary.gamesLost, value: totalGames(injuries) },
+			];
 };
 
 export const rangeMid = (range: readonly [number, number] | undefined) =>

@@ -4,35 +4,30 @@ import { navigateLeague } from "../../util/links.ts";
 import { PLAYER } from "../../../common/constants.ts";
 import { rangeOf } from "../../util/gradeText.ts";
 import {
-	Table,
-	EmptyState,
-	EntityHeader,
+	ExplorerLayout,
+	FilterBar,
 	Meter,
-	Page,
 	Panel,
-	StatGrid,
-	useColumnSort,
-	usePages,
-	type Column,
 	Text,
+	type Column,
 } from "@fne/ui";
 import { SeasonSelect } from "../../components/SeasonSelect.tsx";
 import { TeamFilterSelect, teamSlug } from "../../components/TeamSelect.tsx";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
+import { useNameSearch } from "../../components/leagueTable/filters.tsx";
+import { useLeagueTable } from "../../components/leagueTable/useLeagueTable.tsx";
 import { type TeamInfo } from "../../util/teamMark.ts";
 import {
 	isCurrent,
 	playerName,
 	scopeText,
-	summaryItems,
+	summaryFacts,
 	type Injured,
 	type InjuriesView,
 	type Scope,
 	rangeMid,
 } from "./model.ts";
-
-const PAGE_SIZE = 50;
 
 const CURRENT = [{ value: "current" as const, label: copy.injuries.rightNow }];
 
@@ -176,10 +171,12 @@ const columns = (current: boolean, ctx: Ctx): Column<Injured>[] => [
 	},
 ];
 
-const InjuryTable = ({ view }: { view: InjuriesView }) => {
-	const { teamInfoCache, userTid, challengeNoRatings } = useLocal([
+// Who is out across the league and for how long, with the user's own players tinted, so an opponent's missing starters are as easy to find as your own
+const Injuries = (view: InjuriesView) => {
+	const { teamInfoCache, userTid, season, challengeNoRatings } = useLocal([
 		"teamInfoCache",
 		"userTid",
+		"season",
 		"challengeNoRatings",
 	]);
 	const ctx: Ctx = {
@@ -187,42 +184,30 @@ const InjuryTable = ({ view }: { view: InjuriesView }) => {
 		userTid,
 		showRatings: (p) => !challengeNoRatings || p.tid === PLAYER.RETIRED,
 	};
-	const cols = columns(isCurrent(view.season), ctx);
-	const { sort, rows } = useColumnSort(view.injuries, cols, {
-		key: "games",
-		dir: "desc",
+	const current = isCurrent(view.season);
+	const search = useNameSearch(
+		view.injuries,
+		playerName,
+		copy.leagueTable.findPlayer,
+	);
+	const table = useLeagueTable({
+		name: "injuries",
+		columns: columns(current, ctx),
+		rows: search.rows,
+		rowKey: (p) => `${p.pid}-${p.type}-${p.games}`,
+		isSubject: (p) => p.stats.tid === userTid,
+		initialSort: { key: "games", dir: "desc" },
+		resetKey: `${search.query}-${view.team}-${view.season}`,
+		hideEmptyColumns: true,
+		empty: copy.injuries.empty,
 	});
-	const { shown, pager } = usePages(
-		rows,
-		PAGE_SIZE,
-		`${view.team}-${view.season}`,
-	);
 	return (
-		<>
-			<Table
-				columns={cols}
-				rows={shown}
-				rowKey={(p) => `${p.pid}-${p.type}-${p.games}`}
-				isSubject={(p) => p.stats.tid === userTid}
-				sort={sort}
-				dense
-				hideEmptyColumns
-			/>
-			{pager}
-		</>
-	);
-};
-
-// Who is out across the league and for how long, with the user's own players tinted, so an opponent's missing starters are as easy to find as your own
-const Injuries = (view: InjuriesView) => {
-	const { userTid, season } = useLocal(["userTid", "season"]);
-	const empty = view.injuries.length === 0;
-	return (
-		<Page>
-			<EntityHeader
-				context={scopeText(view.season, season)}
-				title={copy.injuries.title}
-				actions={
+		<ExplorerLayout
+			header={{
+				title: copy.injuries.title,
+				context: scopeText(view.season, season),
+				facts: summaryFacts(view.injuries, view.season, userTid),
+				actions: (
 					<>
 						<TeamFilterSelect
 							value={view.team}
@@ -231,32 +216,24 @@ const Injuries = (view: InjuriesView) => {
 						<SeasonSelect
 							value={view.season}
 							extra={CURRENT}
-							onChange={(season) => goTo(teamSlug(view.team), season)}
+							onChange={(next) => goTo(teamSlug(view.team), next)}
 						/>
 					</>
-				}
-				summary={
-					<StatGrid
-						items={summaryItems(view.injuries, view.season, userTid)}
-						size="sm"
-					/>
-				}
-			/>
+				),
+			}}
+			filters={<FilterBar search={search.search} />}
+		>
 			<Panel
-				title={
-					isCurrent(view.season)
-						? copy.injuries.outNow
-						: copy.injuries.everyInjury
-				}
+				title={current ? copy.injuries.outNow : copy.injuries.everyInjury}
+				sub={fill(
+					current ? copy.injuries.outCount : copy.injuries.injuryCount,
+					{ count: search.rows.length },
+				)}
 				flush
 			>
-				{empty ? (
-					<EmptyState>{copy.injuries.empty}</EmptyState>
-				) : (
-					<InjuryTable view={view} />
-				)}
+				{table.body}
 			</Panel>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 
