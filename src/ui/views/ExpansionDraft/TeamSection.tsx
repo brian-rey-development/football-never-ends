@@ -4,7 +4,7 @@ import {
 	Checkbox,
 	Cluster,
 	FormField,
-	Panel,
+	SectionHeading,
 	Select,
 	Stack,
 	Text,
@@ -201,7 +201,7 @@ export const godModeWarningsOf = (
 		? []
 		: getGodModeWarnings({ t: team, godModeLimits: props.godModeLimits });
 
-const teamTitle = (team: ExpansionDraftSetupTeam) =>
+export const teamTitle = (team: ExpansionDraftSetupTeam) =>
 	`${team.region} ${team.name}`.trim() || copy.expansionDraft.newTeam;
 
 export const GodModeLink = () => (
@@ -229,20 +229,19 @@ const ControlToggle = (team: TeamProps) => (
 	/>
 );
 
-export const TeamPanel = (team: TeamProps) => {
+export const TeamSection = (team: TeamProps) => {
 	const warnings = godModeWarningsOf(team.team, team.props, team.godMode);
-	const remove = (
-		<Button onClick={() => team.remove(team.index)}>
-			{copy.expansionDraft.removeTeam}
-		</Button>
-	);
 	return (
-		<Panel title={teamTitle(team.team)} span={4} actions={remove}>
-			<Stack gap="md">
-				<TeamFields {...team} />
-				<ControlToggle {...team} />
-				{warnings.length > 0 ? <Warning warnings={warnings} /> : null}
-			</Stack>
-		</Panel>
+		<Stack gap="md">
+			<Cluster spread>
+				<SectionHeading>{teamTitle(team.team)}</SectionHeading>
+				<Button variant="quiet" onClick={() => team.remove(team.index)}>
+					{copy.expansionDraft.removeTeam}
+				</Button>
+			</Cluster>
+			<TeamFields {...team} />
+			<ControlToggle {...team} />
+			{warnings.length > 0 ? <Warning warnings={warnings} /> : null}
+		</Stack>
 	);
 };

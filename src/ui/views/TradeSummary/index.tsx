@@ -1,13 +1,14 @@
 import { PHASE_TEXT } from "../../../common/constants.ts";
 import type { View } from "@fne/contract";
-import { Cluster, EntityHeader, Page, TeamMark } from "@fne/ui";
+import { Cluster, Panel, ProfileLayout, StatGrid, TeamMark } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
 import { markOfInfo } from "../../util/teamMark.ts";
 import { AfterCharts } from "./AfterCharts.tsx";
 import type { Team } from "./assets.ts";
+import { chartKinds } from "./model.ts";
 import { Exchange } from "./Exchange.tsx";
-import { SinceTrade } from "./SinceTrade.tsx";
+import { SinceTrade, avItem } from "./SinceTrade.tsx";
 
 type Props = View<"tradeSummary">;
 
@@ -26,30 +27,40 @@ const Marks = ({ teams }: { teams: readonly Team[] }) => {
 	);
 };
 
-// Three reads in order: what changed hands, what each team has gotten from it since, and how both seasons went after
+// Who has gotten more from the trade and how both seasons went after sit first, then what changed hands and each player's path since
 const TradeSummary = (props: Props) => {
 	const [a, b] = props.teams;
+	const charted = chartKinds(props.seasonsToPlot).length > 0;
+	const exchange = (
+		<Exchange
+			teams={props.teams}
+			season={props.season}
+			starterOvrs={props.starterOvrs}
+		/>
+	);
 	return (
-		<Page>
-			<EntityHeader
-				media={<Marks teams={props.teams} />}
-				context={fill(copy.tradeSummary.context, {
+		<ProfileLayout
+			identity={{
+				media: <Marks teams={props.teams} />,
+				context: fill(copy.tradeSummary.context, {
 					season: props.season,
 					phase: PHASE_TEXT[props.phase],
-				})}
-				title={fill(copy.tradeSummary.title, {
+				}),
+				name: fill(copy.tradeSummary.title, {
 					a: a?.name ?? "",
 					b: b?.name ?? "",
-				})}
-			/>
-			<Exchange
-				teams={props.teams}
-				season={props.season}
-				starterOvrs={props.starterOvrs}
-			/>
+				}),
+			}}
+			side={
+				<Panel title={copy.tradeSummary.value.title}>
+					<StatGrid items={props.teams.map(avItem)} size="sm" columns={1} />
+				</Panel>
+			}
+			main={charted ? <AfterCharts {...props} /> : exchange}
+		>
+			{charted ? exchange : null}
 			<SinceTrade teams={props.teams} season={props.season} />
-			<AfterCharts {...props} />
-		</Page>
+		</ProfileLayout>
 	);
 };
 

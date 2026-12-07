@@ -1,5 +1,5 @@
 import type { View } from "@fne/contract";
-import { Grid, GridColumn, Panel } from "@fne/ui";
+import { Panel, Stack } from "@fne/ui";
 import { Lines, type LineReference, type LineSeries } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
@@ -120,12 +120,10 @@ const CHARTS = { win: WinChart, av: AvChart };
 export const AfterCharts = (props: Props) => {
 	const charts = chartKinds(props.seasonsToPlot).map((kind) => CHARTS[kind]);
 	return charts.length === 0 ? null : (
-		<Grid>
+		<Stack gap="lg">
 			{charts.map((Chart) => (
-				<GridColumn key={Chart.name} span={charts.length === 1 ? 12 : 6}>
-					<Chart {...props} />
-				</GridColumn>
+				<Chart key={Chart.name} {...props} />
 			))}
-		</Grid>
+		</Stack>
 	);
 };
