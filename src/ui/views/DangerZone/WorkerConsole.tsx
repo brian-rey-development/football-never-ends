@@ -1,14 +1,6 @@
 import { useState } from "react";
 import useLocalStorageState from "use-local-storage-state";
-import {
-	Button,
-	Cluster,
-	FormField,
-	Notice,
-	Stack,
-	Text,
-	TextArea,
-} from "@fne/ui";
+import { Button, FormField, Notice, Stack, Text, TextArea } from "@fne/ui";
 import { ActionButton } from "../../components/ActionButton.tsx";
 import { copy, fill } from "../../copy.ts";
 import {
@@ -61,6 +53,23 @@ const Outcome = ({ status }: { status: Status }) => {
 	return status.type === "done" ? <Text tone="win">{COPY.done}</Text> : null;
 };
 
+const Result = ({
+	status,
+	logOutput,
+}: {
+	status: Status;
+	logOutput: string | undefined;
+}) => (
+	<>
+		{status.type === "error" ? (
+			<Text tone="alert" as="p">
+				{status.error.message}
+			</Text>
+		) : null}
+		{logOutput === undefined ? null : <LogOutput value={logOutput} />}
+	</>
+);
+
 const WorkerConsole = ({ godMode }: { godMode: boolean }) => {
 	const [logOutput, setLogOutput] = useState<undefined | string>();
 	const [status, setStatus] = useState<Status>({ type: "init" });
@@ -108,8 +117,7 @@ const WorkerConsole = ({ godMode }: { godMode: boolean }) => {
 				title={COPY.title}
 				desc={COPY.desc}
 				note={<Notice tone="danger">{COPY.warning}</Notice>}
-			>
-				<Stack>
+				fields={
 					<FormField label={COPY.code}>
 						<TextArea
 							label={COPY.code}
@@ -120,24 +128,18 @@ const WorkerConsole = ({ godMode }: { godMode: boolean }) => {
 							mono
 						/>
 					</FormField>
-					<Cluster>
-						<ActionButton
-							type="submit"
-							disabled={!godMode}
-							reason={copy.terms.unavailable.godMode}
-							processing={status.type === "running"}
-						>
-							{COPY.run}
-						</ActionButton>
-						<Outcome status={status} />
-					</Cluster>
-					{status.type === "error" ? (
-						<Text tone="alert" as="p">
-							{status.error.message}
-						</Text>
-					) : null}
-					{logOutput === undefined ? null : <LogOutput value={logOutput} />}
-				</Stack>
+				}
+				result={<Result status={status} logOutput={logOutput} />}
+			>
+				<Outcome status={status} />
+				<ActionButton
+					type="submit"
+					disabled={!godMode}
+					reason={copy.terms.unavailable.godMode}
+					processing={status.type === "running"}
+				>
+					{COPY.run}
+				</ActionButton>
 			</Block>
 		</form>
 	);

@@ -310,6 +310,11 @@ const StepList = ({ labels, current }: Steps) => (
 );
 
 // Decision flow: make one decision, step by step when it has steps. One centered panel holds the form, and its primary action sits at the bottom right, last in reading order. A page whose actions sit beside their content, such as a list of independent actions, leaves actions out. A form that brings its own surfaces, such as a nav beside a sheet, sets wide, so it fills the page width with no panel around it
+// The foot of a decision: its actions on one line at the bottom right, after the consequences they act on, with the primary last
+export const FlowActions = ({ children }: { children: ReactNode }) => (
+	<div className="ds-flow-actions">{children}</div>
+);
+
 export const DecisionFlowLayout = ({
 	header,
 	title,
@@ -333,7 +338,7 @@ export const DecisionFlowLayout = ({
 				<Panel title={title}>
 					{steps ? <StepList {...steps} /> : null}
 					{children}
-					{actions ? <div className="ds-flow-actions">{actions}</div> : null}
+					{actions ? <FlowActions>{actions}</FlowActions> : null}
 				</Panel>
 			</div>
 		)}
