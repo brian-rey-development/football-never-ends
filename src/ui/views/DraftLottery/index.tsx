@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { DraftType } from "../../../common/types/gameAttributes.ts";
 import type { View } from "@fne/contract";
 import { COLA_ALPHA } from "../../../common/constants.ts";
@@ -7,13 +7,11 @@ import { HelpPopover } from "../../components/HelpPopover.tsx";
 import {
 	Table,
 	EmptyState,
-	EntityHeader,
-	Grid,
-	GridColumn,
+	ExplorerLayout,
 	Menu,
-	Page,
 	Panel,
 	Select,
+	useViewState,
 	type Column,
 	type MenuItem,
 	VisuallyHidden,
@@ -27,7 +25,7 @@ import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import { navigateLeague } from "../../util/links.ts";
 import { toWorker } from "../../util/toWorker.ts";
-import { DraftTabs } from "../Draft/DraftTabs.tsx";
+import { useRoomHeader } from "../Draft/roomHeader.tsx";
 import { roundsOf, userPicks, withOverall, type OrderPick } from "./model.ts";
 
 const COLA_PAPER_URL = "https://arxiv.org/html/2602.02487";
@@ -71,7 +69,12 @@ export const getDraftTypeDescription = (
 };
 type Props = View<"draftLottery">;
 
-type Ctx = { props: Props; userTid: number; spectator: boolean };
+type Ctx = {
+	props: Props;
+	userTid: number;
+	spectator: boolean;
+	rounds: boolean;
+};
 
 const STATUS_TEXT: Record<Props["type"], string> = {
 	projected: copy.draftLottery.status.projected,
@@ -116,9 +119,12 @@ const PickTeam = ({ dp }: { dp: OrderPick }) => {
 	);
 };
 
-const PickNumber = ({ dp }: { dp: OrderPick }) => (
+// Across rounds a pick needs its round, and past the first its overall number places it in the whole draft
+const PickNumber = ({ dp, rounds }: { dp: OrderPick; rounds: boolean }) => (
 	<>
-		{dp.pick}
+		{rounds
+			? fill(copy.draft.pickLabel, { round: dp.round, pick: dp.pick })
+			: dp.pick}
 		{dp.round > 1 ? (
 			<Text tone="sub">
 				{fill(copy.draftLottery.overall, {
@@ -139,7 +145,7 @@ const columns = (ctx: Ctx): Column<OrderPick>[] => [
 		key: "pick",
 		...copy.terms.pick,
 		align: "left",
-		cell: (dp) => <PickNumber dp={dp} />,
+		cell: (dp) => <PickNumber dp={dp} rounds={ctx.rounds} />,
 	},
 	{
 		key: "team",
@@ -168,6 +174,9 @@ const columns = (ctx: Ctx): Column<OrderPick>[] => [
 	},
 ];
 
+// The list shows one round, or the user's own picks across every round
+const MINE = 0;
+
 const RoundSelect = ({
 	rounds,
 	value,
@@ -189,73 +198,39 @@ const RoundSelect = ({
 				})}
 			</option>
 		))}
+		<option value={MINE}>{copy.draftLottery.yourPicks.title}</option>
 	</Select>
 );
 
-const OrderPanel = ({ props, picks }: { props: Props; picks: OrderPick[] }) => {
-	const { userTid, userTids, spectator } = useLocal([
-		"userTid",
-		"userTids",
-		"spectator",
-	]);
-	const rounds = roundsOf(picks);
-	const [round, setRound] = useState(rounds[0] ?? 1);
-	return (
-		<Panel
-			title={copy.draft.tabs.order}
-			flush
-			actions={
-				<RoundSelect rounds={rounds} value={round} onChange={setRound} />
-			}
-		>
-			<Table
-				dense
-				columns={columns({ props, userTid, spectator })}
-				rows={picks.filter((dp) => dp.round === round)}
-				rowKey={(dp) => dp.overall}
-				isSubject={(dp) => userTids.includes(dp.tid)}
-			/>
-		</Panel>
-	);
-};
+const rowsOf = (picks: OrderPick[], round: number, userTids: number[]) =>
+	round === MINE
+		? userPicks(picks, userTids)
+		: picks.filter((dp) => dp.round === round);
 
-const YourPicks = ({ picks }: { picks: OrderPick[] }) => {
-	const { userTids, teamInfoCache } = useLocal(["userTids", "teamInfoCache"]);
-	const mine = userPicks(picks, userTids);
+const panelTitle = (round: number) =>
+	round === MINE
+		? copy.draftLottery.yourPicks.title
+		: fill(copy.draftLottery.roundOption, { ordinal: helpers.ordinal(round) });
+
+const OrderPanel = ({
+	props,
+	picks,
+	round,
+}: {
+	props: Props;
+	picks: OrderPick[];
+	round: number;
+}) => {
+	const local = useLocal(["userTid", "userTids", "spectator"]);
 	return (
-		<Panel title={copy.draftLottery.yourPicks.title} flush>
+		<Panel title={panelTitle(round)} flush>
 			<Table
 				dense
-				empty={copy.draftLottery.yourPicks.empty}
-				columns={[
-					{
-						key: "pick",
-						...copy.terms.pick,
-						align: "left",
-						cell: (dp) =>
-							fill(copy.draft.pickLabel, {
-								round: dp.round,
-								pick: dp.pick,
-							}),
-					},
-					{
-						key: "overall",
-						label: copy.draftLottery.yourPicks.overall,
-						cell: (dp) => dp.overall,
-					},
-					{
-						key: "via",
-						label: copy.draftLottery.yourPicks.via,
-						align: "left",
-						cell: (dp) =>
-							dp.originalTid === dp.tid
-								? null
-								: teamInfoCache[dp.originalTid]?.abbrev,
-					},
-				]}
-				hideEmptyColumns
-				rows={mine}
+				columns={columns({ props, ...local, rounds: round === MINE })}
+				rows={rowsOf(picks, round, local.userTids)}
 				rowKey={(dp) => dp.overall}
+				isSubject={(dp) => local.userTids.includes(dp.tid)}
+				empty={copy.draftLottery.yourPicks.empty}
 			/>
 		</Panel>
 	);
@@ -263,18 +238,8 @@ const YourPicks = ({ picks }: { picks: OrderPick[] }) => {
 
 const goTo = (season: number) => navigateLeague(["draft_lottery", season]);
 
-const Header = ({ props, live }: { props: Props; live: boolean }) => (
-	<EntityHeader
-		context={fill(copy.draft.seasonDraft, { season: props.season })}
-		title={copy.terms.draftOrder.label}
-		details={live ? [STATUS_TEXT[props.type]] : undefined}
-		actions={<SeasonSelect value={props.season} onChange={goTo} />}
-		tabs={<DraftTabs value="draft_lottery" />}
-	/>
-);
-
 const Done = ({ season }: { season: number }) => (
-	<Panel title={copy.terms.draftOrder.label} span={12}>
+	<Panel title={copy.terms.draftOrder.label}>
 		<EmptyState>
 			{fill(copy.draftLottery.done.before, { season })}{" "}
 			<a href={helpers.leagueUrl(["draft_history", season])}>
@@ -284,28 +249,50 @@ const Done = ({ season }: { season: number }) => (
 	</Panel>
 );
 
-// Every pick of one draft in order, with the record that placed it and a way to trade for it
+const factsOf = (props: Props, live: boolean, mine: number) =>
+	live
+		? [
+				{
+					label: copy.draftLottery.statusLabel,
+					value: STATUS_TEXT[props.type],
+				},
+				{ label: copy.draftLottery.yourPicks.title, value: String(mine) },
+			]
+		: [];
+
+// Every pick of one draft in order, with the record that placed it and a way to trade for it. The user's own picks are marked in every round and listed together as the last choice of the round menu
 const DraftLottery = (props: Props) => {
+	const { userTids } = useLocal(["userTids"]);
 	const picks = withOverall(props.draftPicks ?? []);
 	const live = picks.length > 0;
+	const rounds = roundsOf(picks);
+	const [chosen, setRound] = useViewState(
+		`round:${props.season}`,
+		rounds[0] ?? 1,
+	);
+	const round =
+		chosen === MINE || rounds.includes(chosen) ? chosen : (rounds[0] ?? 1);
+	const header = useRoomHeader({
+		page: "draft_lottery",
+		season: props.season,
+		facts: factsOf(props, live, userPicks(picks, userTids).length),
+		actions: <SeasonSelect value={props.season} onChange={goTo} />,
+	});
 	return (
-		<Page>
-			<Header props={props} live={live} />
-			<Grid>
-				{live ? (
-					<>
-						<GridColumn span={8}>
-							<OrderPanel key={props.season} props={props} picks={picks} />
-						</GridColumn>
-						<GridColumn span={4}>
-							<YourPicks picks={picks} />
-						</GridColumn>
-					</>
-				) : (
-					<Done season={props.season} />
-				)}
-			</Grid>
-		</Page>
+		<ExplorerLayout
+			header={header}
+			filters={
+				live ? (
+					<RoundSelect rounds={rounds} value={round} onChange={setRound} />
+				) : undefined
+			}
+		>
+			{live ? (
+				<OrderPanel props={props} picks={picks} round={round} />
+			) : (
+				<Done season={props.season} />
+			)}
+		</ExplorerLayout>
 	);
 };
 
