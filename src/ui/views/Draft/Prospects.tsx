@@ -1,22 +1,26 @@
+import type { ReactNode } from "react";
 import type { DraftProspect } from "@fne/football";
 import { PlayerCell } from "../../components/Cells.tsx";
 import {
 	Button,
 	Icon,
 	Menu,
-	Panel,
 	StateMark,
+	Table,
 	Tag,
+	WorkspacePane,
 	type MenuItem,
 	VisuallyHidden,
+	usePages,
+	useColumnSort,
 } from "@fne/ui";
+import { countText } from "../../../common/countText.ts";
 import { copy, fill } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
 import { compareItem, watchItem } from "../FreeAgents/actions.ts";
 import { ageColumn, scoutedColumns } from "../FreeAgents/columns.tsx";
 import {
 	PositionSelect,
-	useMarketTable,
 	type RankedColumn,
 } from "../FreeAgents/MarketTable.tsx";
 import { ALL_POSITIONS } from "../FreeAgents/model.ts";
@@ -164,15 +168,7 @@ const useColumns = (
 	];
 };
 
-export const Prospects = ({
-	prospects,
-	positions,
-	references,
-	boardRanks,
-	pos,
-	setPos,
-	ctx,
-}: {
+type ProspectsProps = {
 	prospects: DraftProspect[];
 	positions: string[];
 	references: Record<string, number | undefined>;
@@ -180,26 +176,61 @@ export const Prospects = ({
 	pos: string;
 	setPos: (pos: string) => void;
 	ctx: PickContext;
-}) => {
-	const { table } = useMarketTable({
-		players: prospects.filter((p) => pos === ALL_POSITIONS || p.pos === pos),
-		columns: useColumns(prospects, references, boardRanks, ctx),
-		empty:
-			pos === ALL_POSITIONS
-				? copy.draft.prospects.emptyAll
-				: copy.draft.prospects.emptyPosition,
-		initialSort: "rank",
-		resetKey: pos,
-	});
+	// The pane's other view, such as the pick order, chosen from its header
+	views?: ReactNode;
+};
+
+const PAGE_SIZE = 50;
+
+// The class still on the board, ranked by the user's scouts, with the pick made from its row. The pager sits under the scrolling list, so it stays in reach
+export const Prospects = ({
+	pos,
+	setPos,
+	ctx,
+	views,
+	...props
+}: ProspectsProps) => {
+	const rows = props.prospects.filter(
+		(p) => pos === ALL_POSITIONS || p.pos === pos,
+	);
+	const columns = useColumns(
+		props.prospects,
+		props.references,
+		props.boardRanks,
+		ctx,
+	);
+	const sorted = useColumnSort(
+		rows,
+		columns,
+		{ key: "rank", dir: "asc" },
+		"prospects",
+	);
+	const { shown, pager } = usePages(sorted.rows, PAGE_SIZE, pos, "prospects");
 	return (
-		<Panel
+		<WorkspacePane
 			title={copy.terms.prospects.label}
-			flush
-			actions={
-				<PositionSelect value={pos} onChange={setPos} positions={positions} />
+			sub={countText(rows.length, copy.draftBoard.pool.prospect)}
+			actions={views}
+			toolbar={
+				<PositionSelect
+					value={pos}
+					onChange={setPos}
+					positions={props.positions}
+				/>
 			}
+			footer={pager}
 		>
-			{table}
-		</Panel>
+			<Table
+				columns={columns}
+				rows={shown}
+				rowKey={(p) => p.pid}
+				sort={sorted.sort}
+				empty={
+					pos === ALL_POSITIONS
+						? copy.draft.prospects.emptyAll
+						: copy.draft.prospects.emptyPosition
+				}
+			/>
+		</WorkspacePane>
 	);
 };

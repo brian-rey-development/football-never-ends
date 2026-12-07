@@ -2835,7 +2835,8 @@
 			"pickActions": "Actions for pick {{pick}}",
 			"selection": "{{pos}} · {{ability}}",
 			"emptyNext": "Every pick has been made",
-			"emptyMade": "No picks made yet"
+			"emptyMade": "No picks made yet",
+			"toCome": "{{picks}} to come"
 		},
 		"prospects": {
 			"board": {
@@ -2853,6 +2854,11 @@
 		"room": {
 			"title": "Draft room",
 			"context": "{{team}}, {{season}} draft"
+		},
+		"pane": {
+			"label": "Side pane view",
+			"prospects": "Prospects",
+			"order": "Pick order"
 		}
 	},
 	"draftHistory": {
@@ -2924,9 +2930,7 @@
 		"roundOption": "{{ordinal}} round",
 		"yourPicks": {
 			"title": "Your picks",
-			"empty": "No picks in this draft",
-			"overall": "Overall",
-			"via": "Via"
+			"empty": "No picks in this draft"
 		},
 		"done": {
 			"before": "The {{season}} draft is over. See who each team took in",
@@ -2960,10 +2964,10 @@
 				"All other teams (don't make the quarterfinals, don't win a lottery pick) retain all of their chances for next season.",
 				"Traded picks are not eligible to win the lottery."
 			]
-		}
+		},
+		"statusLabel": "Order"
 	},
 	"draftPicks": {
-		"pageTitle": "Draft picks",
 		"projectedTip": "Projected from the team's strength now. Later drafts have no order yet",
 		"seasons": {
 			"fantasy": "Fantasy",
@@ -2992,13 +2996,13 @@
 			"pick": "Pick",
 			"avgAge": "Avg age",
 			"teamOvr": "Team rating"
-		}
+		},
+		"powerRankValue": "{{rank}}, {{record}}"
 	},
 	"draftBoard": {
 		"unavailable": {
 			"maxTiers": "Tier limit reached"
 		},
-		"pageTitle": "Draft room",
 		"stageLabel": "Stage",
 		"inCollege": "Prospects still in college",
 		"stage": {
@@ -3051,7 +3055,7 @@
 			},
 			"board": {
 				"label": "Board",
-				"tip": "Add the player to your board, or see that he is on it"
+				"tip": "Add the player to your board, or see that the player is on it already"
 			},
 			"yourBoard": {
 				"label": "Your board"
@@ -3061,7 +3065,6 @@
 			"title": "Your board",
 			"ranked": "ranked prospect",
 			"tierName": "Tier {{number}}",
-			"tierShort": "T{{number}}",
 			"tierRename": "Name of tier {{number}}",
 			"tierEmpty": "Drop prospects here",
 			"tierMenu": "Actions for {{name}}",
@@ -3157,7 +3160,7 @@
 			"consensus": "Consensus rank",
 			"projected": "Projected pick",
 			"rank": "#{{rank}}",
-			"notRanked": "Not ranked",
+			"notRanked": "Unranked",
 			"none": "None",
 			"level": "Level with the consensus rank",
 			"above": "{{count}} above the consensus rank",
@@ -3186,19 +3189,9 @@
 		}
 	},
 	"draftScouting": {
-		"pageTitle": "Draft prospects",
-		"context": "Upcoming draft classes",
-		"reportsOff": "Scouting reports are off in this mode",
+		"reportsOff": "Off in this mode",
 		"classLabel": "Draft class",
 		"classTitle": "{{season}} class",
-		"spread": {
-			"title": "Class Overall",
-			"meta": "Scouted estimate, rounded to five",
-			"xTitle": "Scouted Overall",
-			"yTitle": "Players",
-			"subject": "Top ranked prospect",
-			"chartLabel": "Scouted Overall for the {{season}} class, with the top ranked prospect marked"
-		},
 		"keptTitle": "Prospects kept from before the college league",
 		"columns": {
 			"reports": {
@@ -3210,7 +3203,7 @@
 		"tiles": {
 			"scouted": "Scouted",
 			"reportsLeft": "Reports left",
-			"perWeek": "{{count}} per week"
+			"remaining": "{{remaining}} of {{perWeek}} this week"
 		},
 		"empty": {
 			"all": "No prospects in this class yet",
@@ -3220,7 +3213,8 @@
 			"before": "The {{season}} class is still in college, and its players enter the draft pool when the college season ends. The",
 			"link": "college draft class",
 			"after": "lists who is expected in the next draft, and each of them can be watched and scouted from there"
-		}
+		},
+		"reportsLabel": "Scouting reports"
 	},
 	"draftTeamHistory": {
 		"chart": {
@@ -10422,7 +10416,6 @@
 			"tier": "Tier {{n}}",
 			"tierCount": "{{count}} prospects",
 			"coverage": "Position coverage",
-			"coverageCount": "On board",
 			"pool": "Prospect pool",
 			"poolCount": "{{count}} prospects",
 			"search": "Find prospect",

@@ -28,6 +28,7 @@ export const Coverage = ({ room }: { room: Room }) => {
 				{open > 0 ? fill(COVERAGE.openNeeds, { count: open }) : null}
 			</Text>
 			<CountBars
+				columns={4}
 				label={COVERAGE.label}
 				rows={rows.map(({ pos, count, need }) => ({
 					key: pos,

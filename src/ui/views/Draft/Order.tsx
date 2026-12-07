@@ -1,12 +1,13 @@
 import { catchAction } from "../../util/runAction.ts";
-import { useState } from "react";
+import type { ReactNode } from "react";
 import { type DraftSlot, rangeLabel } from "@fne/football";
 import {
 	Table,
 	Menu,
-	Panel,
 	Segmented,
+	WorkspacePane,
 	usePages,
+	useViewState,
 	type Column,
 	type MenuItem,
 	VisuallyHidden,
@@ -169,13 +170,38 @@ const EMPTY_VIEW: Record<View, string> = {
 	made: copy.draft.order.emptyMade,
 };
 
-const OrderTable = ({ order, view }: { order: DraftSlot[]; view: View }) => {
+const rowsOf = (order: DraftSlot[], view: View) =>
+	view === "next" ? openSlots(order) : madeSlots(order).toReversed();
+
+// Picks still to come in draft order, or the ones already made with the latest first
+export const Order = ({
+	order,
+	views,
+}: {
+	order: DraftSlot[];
+	views?: ReactNode;
+}) => {
 	const local = useLocal(["userTids", "userTid", "spectator"]);
-	const rows =
-		view === "next" ? openSlots(order) : madeSlots(order).toReversed();
-	const { shown, pager } = usePages(rows, PAGE_SIZE);
+	const [view, setView] = useViewState<View>("order:view", "next");
+	const rows = rowsOf(order, view);
+	const { shown, pager } = usePages(rows, PAGE_SIZE, view, "order");
 	return (
-		<>
+		<WorkspacePane
+			title={copy.terms.draftOrder.label}
+			sub={fill(copy.draft.order.toCome, {
+				picks: countText(openSlots(order).length, "pick"),
+			})}
+			actions={views}
+			toolbar={
+				<Segmented
+					label={copy.draft.order.viewLabel}
+					items={VIEWS}
+					value={view}
+					onChange={setView}
+				/>
+			}
+			footer={pager}
+		>
 			<Table
 				dense
 				columns={columns(view, { order, ...local })}
@@ -184,25 +210,6 @@ const OrderTable = ({ order, view }: { order: DraftSlot[]; view: View }) => {
 				isSubject={(slot) => isUserSlot(slot, local.userTids)}
 				empty={EMPTY_VIEW[view]}
 			/>
-			{pager}
-		</>
-	);
-};
-
-// Picks still to come in draft order, or the ones already made with the latest first
-export const Order = ({ order }: { order: DraftSlot[] }) => {
-	const [view, setView] = useState<View>("next");
-	const tabs = (
-		<Segmented
-			label={copy.draft.order.viewLabel}
-			items={VIEWS}
-			value={view}
-			onChange={setView}
-		/>
-	);
-	return (
-		<Panel title={copy.terms.draftOrder.label} flush actions={tabs}>
-			<OrderTable order={order} view={view} />
-		</Panel>
+		</WorkspacePane>
 	);
 };
