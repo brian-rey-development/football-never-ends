@@ -51,20 +51,16 @@ const Design = () => {
 	if (section === "archetypes") {
 		return <View />;
 	}
+	const tabs = (
+		<Tabs
+			label={copy.designIndex.sectionsLabel}
+			items={SECTIONS}
+			value={section}
+			onChange={setSection}
+		/>
+	);
 	return (
-		<ExplorerLayout
-			header={{
-				title: copy.designIndex.title,
-				tabs: (
-					<Tabs
-						label={copy.designIndex.sectionsLabel}
-						items={SECTIONS}
-						value={section}
-						onChange={setSection}
-					/>
-				),
-			}}
-		>
+		<ExplorerLayout header={{ title: copy.designIndex.title, tabs }}>
 			<View />
 		</ExplorerLayout>
 	);

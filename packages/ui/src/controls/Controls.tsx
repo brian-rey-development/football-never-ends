@@ -73,34 +73,53 @@ type IconButtonProps = Omit<
 		pressed?: boolean;
 	};
 
-export const IconButton = ({
+type NativeButton = ButtonHTMLAttributes<HTMLButtonElement>;
+
+// Busy and blocked buttons keep their accessible name, and the reason or the wait takes the hover in place of the title
+const ReasonedButton = ({
+	native,
+	title,
+	availability,
+}: {
+	native: NativeButton;
+	title?: string;
+	availability: Availability;
+}) => {
+	const typed: NativeButton = { type: "button", ...native };
+	if (availability.busy) {
+		return <BusyButton {...typed} />;
+	}
+	return availability.disabled ? (
+		<UnavailableButton {...typed} reason={availability.reason} />
+	) : (
+		<button {...typed} title={title} />
+	);
+};
+
+const iconNative = ({
 	icon,
 	label,
 	variant = "secondary",
-	type = "button",
 	pressed,
-	disabled,
-	reason,
-	busy,
-	...rest
-}: IconButtonProps) => {
-	const native = {
-		...rest,
-		type,
-		className: clsx("ds-btn ds-btn-icon", VARIANT_CLASS[variant]),
-		"aria-label": label,
-		"aria-pressed": pressed,
-		children: <Icon name={icon} />,
-	};
-	if (busy) {
-		return <BusyButton {...native} />;
-	}
-	return disabled && reason !== undefined ? (
-		<UnavailableButton {...native} reason={reason} />
-	) : (
-		<button {...native} title={label} />
-	);
-};
+	disabled: _disabled,
+	reason: _reason,
+	busy: _busy,
+	...native
+}: IconButtonProps): NativeButton => ({
+	...native,
+	className: clsx("ds-btn ds-btn-icon", VARIANT_CLASS[variant]),
+	"aria-label": label,
+	"aria-pressed": pressed,
+	children: <Icon name={icon} />,
+});
+
+export const IconButton = (props: IconButtonProps) => (
+	<ReasonedButton
+		availability={props}
+		title={props.label}
+		native={iconNative(props)}
+	/>
+);
 
 // Navigation styled as a button, for actions that open another page
 export const ButtonLink = ({
@@ -129,21 +148,14 @@ export const TextLink = ({
 // An inline action inside text or a panel head, such as "Show all". A disabled one says why through its reason
 export const TextButton = ({
 	className,
-	type = "button",
-	disabled,
-	reason,
-	busy,
 	...rest
-}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled"> &
-	Availability) => {
-	const native = { ...rest, type, className: clsx("ds-link", className) };
-	if (busy) {
-		return <BusyButton {...native} />;
-	}
-	return disabled && reason !== undefined ? (
-		<UnavailableButton {...native} reason={reason} />
-	) : (
-		<button {...native} />
+}: Omit<NativeButton, "disabled"> & Availability) => {
+	const { disabled: _disabled, reason: _reason, busy: _busy, ...native } = rest;
+	return (
+		<ReasonedButton
+			availability={rest}
+			native={{ ...native, className: clsx("ds-link", className) }}
+		/>
 	);
 };
 

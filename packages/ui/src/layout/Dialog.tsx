@@ -13,6 +13,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "../text/Icon.tsx";
+import type { CSSProperties } from "react";
 import { usePageAccent } from "./Layout.tsx";
 import { OverlayRootContext } from "./overlayRoot.ts";
 
@@ -236,7 +237,12 @@ const DialogInner = ({
 	);
 };
 
-const dialogAttributes = (props: DialogProps, titleId: string) => ({
+const dialogAttributes = (
+	props: DialogProps,
+	titleId: string,
+	accent: CSSProperties | undefined,
+) => ({
+	style: accent,
 	className: `ds-dialog ds-accent ${SIZE_CLASS[props.size ?? "md"]}${props.bare ? " ds-dialog-bare" : ""}`,
 	"aria-modal": true,
 	"aria-label": props.label,
@@ -250,12 +256,10 @@ export const Dialog = (props: DialogProps) => {
 	const { dialog, setDialog, shown } = useShowModal(open);
 	const nativeDismiss = useNativeDismiss({ open, onClose, dismissible });
 	const backdrop = useBackdropDismiss(onClose, dismissible);
-	const accent = usePageAccent();
 	return createPortal(
 		<dialog
 			ref={setDialog}
-			style={accent}
-			{...dialogAttributes(props, titleId)}
+			{...dialogAttributes(props, titleId, usePageAccent())}
 			{...nativeDismiss}
 			{...backdrop}
 		>

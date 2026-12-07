@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { Button, Popover } from "@fne/ui";
+import { Button, Popover, type PopoverTriggerProps } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { Sketch } from "./Sketch.tsx";
 
@@ -16,20 +16,38 @@ const swatchStyle = (hex: string, style?: CSSProperties): CSSProperties => ({
 	backgroundColor: hex,
 });
 
-export const ColorPicker = ({
+type SwatchProps = {
+	hex: string;
+	disabled?: boolean;
+	reason?: string;
+	style?: CSSProperties;
+};
+
+const Swatch = ({
+	trigger,
+	hex,
 	disabled,
 	reason,
-	onClick,
-	onChange,
 	style,
+}: SwatchProps & { trigger: PopoverTriggerProps }) => (
+	<Button
+		{...trigger}
+		variant="quiet"
+		aria-label={copy.colorPicker.pick}
+		disabled={disabled ?? false}
+		reason={reason ?? ""}
+		style={swatchStyle(hex, style)}
+	/>
+);
+
+export const ColorPicker = ({
 	value,
-}: {
-	disabled?: boolean;
-	// Why the swatch is locked while disabled
-	reason?: string;
-	onClick?: () => void;
+	onChange,
+	onClick,
+	...swatch
+}: Omit<SwatchProps, "hex"> & {
 	onChange: (hex: string) => void;
-	style?: CSSProperties;
+	onClick?: () => void;
 	value: string;
 }) => {
 	const [hex, setHex] = useState(value);
@@ -44,20 +62,8 @@ export const ColorPicker = ({
 	return (
 		<Popover
 			label={copy.colorPicker.pick}
-			trigger={(props) => (
-				<Button
-					{...props}
-					variant="quiet"
-					aria-label={copy.colorPicker.pick}
-					disabled={disabled ?? false}
-					reason={reason ?? ""}
-					onClick={() => {
-						onClick?.();
-						props.onClick();
-					}}
-					style={swatchStyle(hex, style)}
-				/>
-			)}
+			onOpen={onClick}
+			trigger={(props) => <Swatch {...swatch} hex={hex} trigger={props} />}
 		>
 			<Sketch
 				color={hex}
