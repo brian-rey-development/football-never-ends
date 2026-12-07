@@ -1,6 +1,5 @@
 import { copy, fill } from "../../copy.ts";
 import { formatPlayerAwardName } from "../../../common/awards.ts";
-import { getCols } from "../../util/getCols.ts";
 import type { View } from "@fne/contract";
 import type { DetailPair } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
@@ -44,7 +43,7 @@ export const sharesWithMvp = (award: InputAward) =>
 export const playerName = (p: Pick<Candidate, "firstName" | "lastName">) =>
 	`${p.firstName} ${p.lastName}`;
 
-export const scoreOf = (p: Candidate) =>
+const scoreOf = (p: Candidate) =>
 	p.opoyOverride ? undefined : p.currentStats.score;
 
 const statValue = (p: Candidate, stat: string) =>
@@ -84,24 +83,6 @@ export const previousStats = (
 					: false;
 		return row.playoffs === expected;
 	});
-
-// keyStats is already a sentence, other stats are joined with their short names
-export const statsLine = (p: Candidate, stats: string[]) => {
-	const shown = stats.filter((stat) => stat !== SCORE);
-	if (shown.includes("keyStats")) {
-		return String(statValue(p, "keyStats") ?? "");
-	}
-	return shown
-		.map((stat) => {
-			const value = statValue(p, stat);
-			const title = getCols([`stat:${stat}`])[0]!.title;
-			return value === undefined
-				? undefined
-				: `${helpers.roundStat(value as number, stat)} ${title}`;
-		})
-		.filter(Boolean)
-		.join(", ");
-};
 
 export const pickText = (p: Candidate, season: number) => {
 	if (p.draft.round <= 0) {
