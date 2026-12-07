@@ -1,4 +1,12 @@
-import type { BoardGame, BoardSide } from "@fne/ui";
+import {
+	BallMark,
+	BoardCenter,
+	DriveText,
+	LiveStatus,
+	TimeoutDots,
+	type BoardGame,
+	type BoardSide,
+} from "@fne/ui";
 import { teamUrl } from "../../util/links.ts";
 import { countText } from "../../../common/countText.ts";
 import type { ReactNode } from "react";
@@ -39,30 +47,15 @@ const record = (t: BoardTeam) =>
 				.join("-");
 
 const Timeouts = ({ left, tn }: { left: number; tn: TeamNum }) => (
-	<span
-		className={`mc-timeouts t${tn}`}
+	<TimeoutDots
+		side={tn}
+		left={left}
+		total={MAX_TIMEOUTS}
 		title={fill(copy.liveGame.scoreboard.timeoutsLeft, {
 			count: countText(left, copy.gameShared.units.timeout),
 		})}
-	>
-		{Array.from({ length: MAX_TIMEOUTS }, (_, i) => (
-			<i key={i} className={i < left ? "on" : undefined} />
-		))}
-	</span>
+	/>
 );
-
-export const TeamLogo = ({
-	team,
-	className,
-}: {
-	team: Pick<BoardTeam, "imgURL" | "imgURLSmall">;
-	className: string;
-}) =>
-	team.imgURL ? (
-		<img className={className} src={team.imgURL} alt="" />
-	) : (
-		<span className={className} />
-	);
 
 const sideOf = (
 	team: BoardTeam,
@@ -84,8 +77,8 @@ const sideOf = (
 			<Timeouts left={team.timeouts} tn={tn} />
 		),
 	marker: (
-		<i
-			className={`mc-ball-mark${hasBall ? "" : " off"}`}
+		<BallMark
+			held={hasBall}
 			title={
 				hasBall
 					? fill(copy.liveGame.scoreboard.hasBall, { abbrev: team.abbrev })
@@ -134,13 +127,6 @@ const situationText = (play: Play, teams: Teams) => {
 			});
 };
 
-// The middle of the board already says a finished game is final, so the footer only flags a live one
-const LiveStatus = () => (
-	<b className="mc-status live">
-		<i aria-hidden /> {copy.liveGame.scoreboard.live}
-	</b>
-);
-
 const Center = ({
 	period,
 	time,
@@ -156,13 +142,15 @@ const Center = ({
 	teams: Teams;
 	summary: ReactNode;
 }) => (
-	<div className="mc-board-center">
-		<small>{gameOver ? copy.liveGame.matchCenter.final : period}</small>
-		{gameOver ? summary : <span className="clock">{time}</span>}
-		{live ? <span className="sit">{situationText(live, teams)}</span> : null}
-	</div>
+	<BoardCenter
+		heading={gameOver ? copy.liveGame.matchCenter.final : period}
+		clock={gameOver ? undefined : time}
+		summary={summary}
+		situation={live ? situationText(live, teams) : undefined}
+	/>
 );
 
+// The middle of the board already says a finished game is final, so the footer only flags a live one
 const footOf = ({
 	live,
 	drive,
@@ -180,13 +168,13 @@ const footOf = ({
 }) => (
 	<>
 		<span>
-			{gameOver ? null : <LiveStatus />}
+			{gameOver ? null : (
+				<LiveStatus>{copy.liveGame.scoreboard.live}</LiveStatus>
+			)}
 			{text}
 		</span>
 		{live && drive && drive.t === live.t && drive.plays > 0 ? (
-			<span className={`mc-drive-text t${drive.t}`}>
-				{driveText(drive, teams)}
-			</span>
+			<DriveText side={drive.t}>{driveText(drive, teams)}</DriveText>
 		) : null}
 		{action}
 	</>

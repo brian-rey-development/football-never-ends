@@ -48,7 +48,7 @@ const MenuGroup = ({
 			<AnimatePresence initial={false}>
 				{open ? (
 					<m.ul
-						className="nav flex-column flex-nowrap overflow-hidden"
+						className="sidebar-list"
 						initial="collapsed"
 						animate="open"
 						exit="collapsed"
@@ -108,9 +108,9 @@ const MenuItem = ({
 		const anchorProps = makeAnchorProps(menuItem, onMenuItemClick);
 
 		const item = (
-			<li className="nav-item">
+			<li>
 				<a
-					className={clsx("nav-link", {
+					className={clsx("sidebar-link", {
 						active: menuItem.active ? menuItem.active(pageID) : false,
 						"god-mode": menuItem.godMode,
 					})}
@@ -277,7 +277,7 @@ export const SideBar = memo(({ pageID }: Props) => {
 		<>
 			<div ref={getNodeFade} className="sidebar-fade" />
 			<nav
-				className="sidebar flex-shrink-0"
+				className="sidebar"
 				style={accent}
 				id="sidebar"
 				ref={getNode}

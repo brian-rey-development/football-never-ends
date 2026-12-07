@@ -1,0 +1,20 @@
+// Narrow screens drop the long form of a cell for its short one. A module of a Composition narrower than 520px does the same, whatever the window width
+.ds-brief {
+	display: none;
+}
+@media (max-width: 600px) {
+	.ds-full {
+		display: none;
+	}
+	.ds-brief {
+		display: inline;
+	}
+}
+@container module (max-width: 519px) {
+	.ds-full {
+		display: none;
+	}
+	.ds-brief {
+		display: inline;
+	}
+}

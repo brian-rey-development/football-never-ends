@@ -12,7 +12,7 @@ export const ModeText = ({ inLeague }: { inLeague: boolean }) => {
 			{modes.map((mode, i) => (
 				<Fragment key={mode.key}>
 					{i === 0 ? null : i === modes.length - 1 ? ", or " : ", "}
-					<span className="text-black">{mode.key}</span>{" "}
+					<span className="palette-key">{mode.key}</span>{" "}
 					{copy.commandPalette.toSearch} {mode.description}
 				</Fragment>
 			))}

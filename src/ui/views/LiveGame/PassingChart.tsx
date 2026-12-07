@@ -3,7 +3,14 @@ import { EPA_DIGITS } from "./format.ts";
 import { countText } from "../../../common/countText.ts";
 import { useState } from "react";
 import type { TeamNum, PassLocation } from "@fne/football";
-import { KeyItem, Panel, EmptyState } from "@fne/ui";
+import {
+	EmptyState,
+	KeyItem,
+	MatchHeading,
+	MatchKey,
+	MatchModule,
+	Panel,
+} from "@fne/ui";
 import { Frame, ChartTooltip, type ChartTip, RefLine } from "@fne/ui";
 import { linear } from "@fne/ui";
 import { depthLines, passesOf } from "../../util/matchCenter/breakdowns.ts";
@@ -297,7 +304,7 @@ const passStats = (plays: readonly Play[], t: TeamNum): Stat[] => {
 };
 
 const Legend = () => (
-	<div className="ds-key mc-legend">
+	<MatchKey>
 		<KeyItem kind="dot" color="var(--mc-team)">
 			{copy.liveGame.passing.legend.complete}
 		</KeyItem>
@@ -308,7 +315,7 @@ const Legend = () => (
 		<KeyItem kind="ring" color="var(--mc-team)">
 			{copy.liveGame.passing.legend.touchdown}
 		</KeyItem>
-	</div>
+	</MatchKey>
 );
 
 export const PassingModule = ({
@@ -328,14 +335,14 @@ export const PassingModule = ({
 			{passes.length === 0 ? (
 				<EmptyState>{copy.liveGame.passing.noAttempts}</EmptyState>
 			) : (
-				<div className={`mc-mod t${t}`}>
+				<MatchModule side={t}>
 					<Kpis stats={passStats(plays, t)} />
 					<div>
 						<PassMap passes={passes} />
 						<Legend />
 					</div>
 					<div>
-						<h3 className="mc-h3">{copy.liveGame.passing.byDepth}</h3>
+						<MatchHeading>{copy.liveGame.passing.byDepth}</MatchHeading>
 						<LineTable
 							first={copy.liveGame.passing.depth}
 							lines={depthLines(plays, t)}
@@ -348,7 +355,7 @@ export const PassingModule = ({
 							]}
 						/>
 					</div>
-				</div>
+				</MatchModule>
 			)}
 		</Panel>
 	);

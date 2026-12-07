@@ -5,6 +5,7 @@ import {
 	Meter,
 	Panel,
 	Text,
+	WideOnly,
 	recordText,
 	scoreText,
 	type Column,
@@ -64,7 +65,9 @@ const ratingColumn = (top: number): Column<Row> => ({
 	cell: ({ rating }) =>
 		rating === undefined ? null : (
 			<>
-				<Meter value={rating} domain={[0, top]} tone="accent" />
+				<WideOnly>
+					<Meter value={rating} domain={[0, top]} tone="accent" />
+				</WideOnly>
 				{numberText(rating, RATING_DIGITS)}
 			</>
 		),
@@ -90,9 +93,13 @@ const columnsFor = (top: number, showRating: boolean): Column<Row>[] => [
 	},
 	{
 		key: "conference",
-		label: shared.conference,
+		label: <WideOnly>{shared.conference}</WideOnly>,
 		align: "left",
-		cell: (row) => <Text tone="muted">{row.conference}</Text>,
+		cell: (row) => (
+			<Text tone="muted">
+				<WideOnly>{row.conference}</WideOnly>
+			</Text>
+		),
 	},
 	{
 		key: "record",

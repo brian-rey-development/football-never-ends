@@ -1,7 +1,5 @@
 import type { DropdownOption } from "../../../common/dropdownTypes.ts";
-import useDropdownOptions, {
-	dropdownOptions,
-} from "../../hooks/useDropdownOptions.tsx";
+import { pickOptions, useSeasonOptions } from "../../util/pickOptions.ts";
 import { copy, fill } from "../../copy.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import {
@@ -28,7 +26,7 @@ const withStatsSuffix = (option: DropdownOption): DropdownOption => ({
 
 const statTypesOf = () => [
 	// Keep in sync with statTypes in teamGraphs.ts
-	...dropdownOptions.teamOpponentAdvanced.map(withStatsSuffix),
+	...pickOptions.teamOpponentAdvanced.map(withStatsSuffix),
 	{ key: "standings", label: copy.teamGraphs.standings },
 	{ key: "powerRankings", label: copy.teamGraphs.powerRankings },
 	{ key: "finances", label: copy.teamGraphs.finances },
@@ -47,8 +45,8 @@ export const PickStat = ({
 	seasons: [number, number];
 	change: (axis: Axis, patch: Partial<TeamAxis>) => Promise<void>;
 }) => {
-	const seasonOptions = useDropdownOptions({ type: "seasons" });
-	const playoffs = dropdownOptions.playoffs.filter(
+	const seasonOptions = useSeasonOptions();
+	const playoffs = pickOptions.playoffs.filter(
 		(x) => x.key === "regularSeason" || !NO_PLAYOFF_VERSION.has(state.statType),
 	);
 	const draw = async (prev?: { statType: string; stat: string }) => {

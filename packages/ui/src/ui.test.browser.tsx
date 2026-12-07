@@ -32,6 +32,7 @@ import {
 	KeyValues,
 	StateMark,
 	Menu,
+	SplitButton,
 	EntityHeader,
 	Portrait,
 	OddsBar,
@@ -1228,6 +1229,77 @@ const SheetHarness = () => {
 	);
 };
 
+describe("Menu faces, shortcuts and SplitButton", () => {
+	test("a face replaces the trigger content and a shortcut ends its row", async () => {
+		let picked = 0;
+		const el = await render(
+			<Menu
+				label="Switch"
+				face={<span className="face">Arizona</span>}
+				items={[
+					{
+						id: "league",
+						label: "Switch league",
+						icon: "league",
+						href: "#league",
+						shortcut: "Alt+L",
+						onSelect: () => (picked += 1),
+					},
+				]}
+			/>,
+		);
+		const trigger = el.querySelector<HTMLButtonElement>(".ds-menu-face");
+		assert.strictEqual(trigger?.textContent, "Arizona");
+		assert.isNull(trigger?.getAttribute("aria-label"));
+		await act(() => trigger?.click());
+		const link = document.querySelector<HTMLAnchorElement>("a[role=menuitem]");
+		assert.strictEqual(
+			link?.querySelector(".ds-menu-shortcut")?.textContent,
+			"Alt+L",
+		);
+		await act(() => link?.click());
+		assert.strictEqual(picked, 1);
+		assert.isNull(document.querySelector("[role=menu]"));
+	});
+
+	test("SplitButton runs its main action and opens the rest from the caret", async () => {
+		const ran: string[] = [];
+		const el = await render(
+			<SplitButton
+				onClick={() => ran.push("main")}
+				menuLabel="More ways to play"
+				tone="alert"
+				items={[
+					{
+						id: "week",
+						label: "One week",
+						icon: "fastForward",
+						onSelect: () => ran.push("week"),
+					},
+				]}
+			>
+				Continue
+			</SplitButton>,
+		);
+		assert.isTrue(
+			el
+				.querySelector(".ds-splitbutton")
+				?.classList.contains("ds-splitbutton-alert"),
+		);
+		await act(() =>
+			el.querySelector<HTMLButtonElement>(".ds-splitbutton-main")?.click(),
+		);
+		const caret = el.querySelector<HTMLButtonElement>(".ds-splitbutton-caret");
+		assert.strictEqual(caret?.getAttribute("aria-label"), "More ways to play");
+		await act(() => caret?.click());
+		assert.strictEqual(caret?.getAttribute("aria-expanded"), "true");
+		await act(() =>
+			document.querySelector<HTMLButtonElement>("[role=menuitem]")?.click(),
+		);
+		assert.deepEqual(ran, ["main", "week"]);
+	});
+});
+
 describe("Escape in a menu inside an overlay", () => {
 	const openMenu = async () => {
 		const button = document.querySelector<HTMLButtonElement>(".ds-menu-button");
@@ -1367,6 +1439,20 @@ describe("form", () => {
 		);
 		assert.strictEqual(el.querySelector("label")?.htmlFor, "units");
 		assert.include(el.textContent ?? "", "Used everywhere");
+	});
+
+	test("a compact FormField keeps the wrapping label with the compact skin", async () => {
+		const el = await render(
+			<FormField compact label="Tag">
+				<select />
+			</FormField>,
+		);
+		const field = el.querySelector("label.ds-formfield");
+		assert.isTrue(field?.classList.contains("ds-formfield-compact"));
+		assert.strictEqual(
+			field?.querySelector(".ds-formlabel")?.textContent,
+			"Tag",
+		);
 	});
 
 	test("a Switch flips through its native change event", async () => {

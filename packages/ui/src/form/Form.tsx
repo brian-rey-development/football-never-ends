@@ -16,8 +16,13 @@ type FormFieldProps = {
 	tip?: ReactNode;
 	// What is wrong with the value, in words, so color never carries it alone
 	error?: ReactNode;
+	// A small muted name over a control that fills the width, for fields in a side sheet or a settings panel beside a table
+	compact?: boolean;
 	children: ReactNode;
 };
+
+const fieldClass = (compact: boolean | undefined) =>
+	clsx("ds-formfield", compact && "ds-formfield-compact");
 
 const FieldNotes = ({
 	hint,
@@ -38,7 +43,7 @@ const FieldName = ({ label, tip }: Pick<FormFieldProps, "label" | "tip">) =>
 	tip ? <Tip tip={tip}>{label}</Tip> : label;
 
 const LinkedField = ({ htmlFor, ...props }: FormFieldProps) => (
-	<div className="ds-formfield">
+	<div className={fieldClass(props.compact)}>
 		<label className="ds-formlabel" htmlFor={htmlFor}>
 			<FieldName label={props.label} tip={props.tip} />
 		</label>
@@ -48,7 +53,7 @@ const LinkedField = ({ htmlFor, ...props }: FormFieldProps) => (
 );
 
 const WrappingField = (props: FormFieldProps) => (
-	<label className="ds-formfield">
+	<label className={fieldClass(props.compact)}>
 		<span className="ds-formlabel">
 			<FieldName label={props.label} tip={props.tip} />
 		</span>

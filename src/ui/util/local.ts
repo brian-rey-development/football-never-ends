@@ -93,7 +93,6 @@ const getLeagueState = (): Pick<
 const useLocalRaw = createWithEqualityFn<LocalStateWithActions>(
 	(set, get) => ({
 		...getLeagueState(),
-		customMenu: undefined,
 		flagOverrides: {},
 		fullNames: false,
 		gamePrediction: DEFAULT_GAME_PREDICTION,
@@ -106,13 +105,6 @@ const useLocalRaw = createWithEqualityFn<LocalStateWithActions>(
 		statusText: "Idle",
 		units: defaultUnits,
 		workerBusy: false,
-		title: undefined,
-		hideNewWindow: false,
-		jumpTo: false,
-		jumpToSeason: undefined,
-		dropdown: undefined,
-		moreInfoSeason: undefined,
-		moreInfoTid: undefined,
 		stickyFormButtons: false,
 
 		actions: {

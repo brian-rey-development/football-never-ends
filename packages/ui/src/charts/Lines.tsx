@@ -97,6 +97,35 @@ const DOT_CLASS: Record<LineTone, string> = {
 	muted: "ds-series-dot ds-series-dot-muted",
 };
 
+// The stroke of one series in a plot, in the accent or receding into grey, for a chart drawn from the frame and axes
+export const SeriesPath = ({
+	d,
+	tone = "accent",
+	dashed,
+}: {
+	d: string;
+	tone?: LineTone;
+	dashed?: boolean;
+}) => (
+	<path
+		className={clsx(SERIES_CLASS[tone], dashed && "ds-lines-dashed")}
+		d={d}
+	/>
+);
+
+// A point of a series, ringed in the surface color so it reads over the stroke
+export const SeriesDot = ({
+	cx,
+	cy,
+	r = R,
+	tone = "accent",
+}: {
+	cx: number;
+	cy: number;
+	r?: number;
+	tone?: LineTone;
+}) => <circle className={DOT_CLASS[tone]} cx={cx} cy={cy} r={r} />;
+
 const pathOf = (
 	values: (number | undefined)[],
 	x: (i: number) => number,
@@ -341,22 +370,14 @@ const Series = ({
 	onFocus: (() => void) | undefined;
 }) => (
 	<g>
-		<path
-			className={clsx(
-				SERIES_CLASS[series.tone],
-				series.dashed && "ds-lines-dashed",
-			)}
+		<SeriesPath
 			d={pathOf(series.values, x, y)}
+			tone={series.tone}
+			dashed={series.dashed}
 		/>
 		{series.values.map((v, i) =>
 			v === undefined ? null : (
-				<circle
-					key={i}
-					className={DOT_CLASS[series.tone]}
-					cx={x(i)}
-					cy={y(v)}
-					r={R}
-				/>
+				<SeriesDot key={i} cx={x(i)} cy={y(v)} tone={series.tone} />
 			),
 		)}
 		<text

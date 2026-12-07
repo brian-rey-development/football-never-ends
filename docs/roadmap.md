@@ -63,6 +63,16 @@ Each engine merge re-pins the golden checks in its own commit. The quick bench (
 | T8.3            | `b4f51a0a`    | 4,265,049 and 7,216,177                                            | 150 of 174  | `comp_pct_behind_los`, `yds_per_attempt`, `yds_per_completion`, `explosive_pass_rate`, `late_trailing_plays`, `points_per_game`, `pass_yds_per_game`, `pass_yds_sd`, `late_leading_snaps`, `late_leading_snaps_inside`, `late_leading_snaps_punt`, `late_leading_snaps_downs`, `late_leading_possessions`, `late_pass_q4_trailing_2min_air_yds`, `late_pass_q4_trailing_30s_air_yds`, `late_pass_q2_2min_air_yds`, `redzone_td_rate`, `goal_to_go_td_rate`, `fourth_punt_all_opp40`, `fourth_punt_all_in30`, `fourth_punt_2_3_in30`, `fourth_punt_4_6_opp40`, `fourth_punt_4_6_in30`, `fourth_go_7p_all` |
 | T8.1            | `80326918`    | unchanged, the bench and `golden.test.ts` seed their own `GameSim` | 150 of 174  | same as T8.3                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
+### T8.6 result
+
+Every screen is on the one pattern, and the done-when holds. The screen allowlist holds SVG art only, and the lint now refuses any other key. `bootstrap` and `react-bootstrap` are out of `package.json`, and `public/css` shrank from 4,884 to 3,550 lines. Six group agents migrated the screens, one dedupe pass merged the twin pieces, and T8.6z finished the job:
+
+- the app chrome (top bar, play menu with a new `SplitButton`) runs on `@fne/ui`, and `useTitleBar`, `TitleBar`, `Dropdown` and `useDropdownOptions` are deleted;
+- the match center and the College screens, the reference screens, moved onto `@fne/ui` pieces under `packages/ui/src/match`, `matchStats` and `college`, with before and after shots that match apart from intended fixes;
+- the responsive short and full column text came back as `Brief`.
+
+The user then judged the migrated screens and found them consistent in parts but not designed, which T8.9 answers. Two leftovers go to T8.9: `KeyValueList` and `KpiList` overlap `KeyValues`, and on the game overview the team stats numbers spill outside their panel.
+
 ### T8.7 result
 
 Scoreboard. The hero name line (name and record) ran under the score when a name was long, so it now cuts the name with an ellipsis and keeps the record, and the name block carries the full "region name" as its title (`packages/ui/src/identity/Scoreboard.tsx`, `_scoreboard.scss`). The region line already truncated. Checked at 1440, 1024 and 390 px with long and custom names. At 390 the name line is hidden by design, so "Jacksonville" reads "Jacks..." there, which a follow-up could answer with the abbreviation.

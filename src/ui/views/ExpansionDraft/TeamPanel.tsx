@@ -3,7 +3,7 @@ import {
 	Button,
 	Checkbox,
 	Cluster,
-	LabeledField,
+	FormField,
 	Panel,
 	Select,
 	Stack,
@@ -53,14 +53,14 @@ const Field = ({
 	value: string;
 	onChange: (value: string) => void;
 }) => (
-	<LabeledField label={label}>
+	<FormField compact label={label}>
 		<TextField
 			label={label}
 			placeholder={label}
 			value={value}
 			onChange={onChange}
 		/>
-	</LabeledField>
+	</FormField>
 );
 
 const NAME_FIELDS = [
@@ -75,7 +75,7 @@ const Colors = ({
 }: Pick<TeamProps, "team"> & {
 	onChange: (i: number, hex: string) => void;
 }) => (
-	<LabeledField label={copy.teamForm.colors}>
+	<FormField compact label={copy.teamForm.colors}>
 		<Cluster gap="sm">
 			{([0, 1, 2] as const).map((j) => (
 				<ColorPicker
@@ -86,7 +86,7 @@ const Colors = ({
 				/>
 			))}
 		</Cluster>
-	</LabeledField>
+	</FormField>
 );
 
 type FieldsProps = Pick<TeamProps, "index" | "team" | "edit">;
@@ -115,7 +115,7 @@ const DivisionOptions = ({
 	));
 
 const DivisionField = (team: TeamProps) => (
-	<LabeledField label={copy.teamForm.division}>
+	<FormField compact label={copy.teamForm.division}>
 		<Select
 			aria-label={copy.teamForm.division}
 			value={team.team.did}
@@ -123,7 +123,7 @@ const DivisionField = (team: TeamProps) => (
 		>
 			<DivisionOptions {...team} />
 		</Select>
-	</LabeledField>
+	</FormField>
 );
 
 const SizeFields = ({ index, team, edit }: FieldsProps) => (
@@ -157,7 +157,7 @@ const LogoFields = ({ index, team, edit }: FieldsProps) => (
 );
 
 const JerseyField = ({ index, team, edit }: FieldsProps) => (
-	<LabeledField label={copy.teamForm.jersey}>
+	<FormField compact label={copy.teamForm.jersey}>
 		<Select
 			aria-label={copy.teamForm.jersey}
 			value={team.jersey}
@@ -169,7 +169,7 @@ const JerseyField = ({ index, team, edit }: FieldsProps) => (
 				</option>
 			))}
 		</Select>
-	</LabeledField>
+	</FormField>
 );
 
 const LookFields = (fields: FieldsProps) => (

@@ -11,12 +11,7 @@ export const StickyBottomButtons = ({
 	const bottom = isInsideModal ? "calc(-1 * var(--space-5))" : 0;
 
 	return (
-		<div
-			className={`alert-bg-color alert-secondary rounded-top ${
-				isInsideModal ? "py-2" : "p-2"
-			} d-flex settings-buttons`}
-			style={{ bottom }}
-		>
+		<div className="sticky-buttons" style={{ bottom }}>
 			{children}
 		</div>
 	);
