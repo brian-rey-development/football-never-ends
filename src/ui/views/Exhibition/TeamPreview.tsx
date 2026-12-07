@@ -35,10 +35,9 @@ const summaryPairs = ({ t, healInjuries }: Preview & { t: ExhibitionTeam }) => {
 	if (t.seasonInfo) {
 		pairs.push({
 			label: copy.terms.record.label,
-			value:
-				t.seasonInfo.roundsWonText === undefined
-					? helpers.formatRecord(t.seasonInfo)
-					: `${helpers.formatRecord(t.seasonInfo)}, ${t.seasonInfo.roundsWonText}`,
+			value: t.seasonInfo.roundsWonText
+				? `${helpers.formatRecord(t.seasonInfo)}, ${t.seasonInfo.roundsWonText}`
+				: helpers.formatRecord(t.seasonInfo),
 		});
 	}
 	return pairs;

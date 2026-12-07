@@ -8,6 +8,7 @@ import {
 	Table,
 	EmptyState,
 	ExplorerLayout,
+	FilterBar,
 	OddsBar,
 	Panel,
 	Select,
@@ -370,14 +371,14 @@ const CompletedPanel = ({ view }: { view: DayView }) => {
 };
 
 const Filters = ({ view }: { view: DayView }) => (
-	<>
+	<FilterBar>
 		<SeasonSelect
 			value={view.season}
 			onChange={(s) => goTo(s, undefined, view.cid)}
 		/>
 		{view.days.length > 0 ? <WeekPicker view={view} /> : null}
 		<ConfSelect view={view} />
-	</>
+	</FilterBar>
 );
 
 // Explorer: one week of the league at a glance, the lines before kickoff, the scores after and the user's game on top

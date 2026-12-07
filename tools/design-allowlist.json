@@ -82,7 +82,6 @@
 		"src/ui/views/Relatives/index.tsx": 1,
 		"src/ui/views/RosterContinuity/index.tsx": 1,
 		"src/ui/views/SavedTrades/index.tsx": 1,
-		"src/ui/views/ScheduleEditor/index.tsx": 1,
 		"src/ui/views/ScheduledEvents/index.tsx": 1,
 		"src/ui/views/SeasonPreview/index.tsx": 1,
 		"src/ui/views/Settings/index.tsx": 1,

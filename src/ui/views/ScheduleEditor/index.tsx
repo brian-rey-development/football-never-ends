@@ -2,9 +2,8 @@ import type { View } from "@fne/contract";
 import {
 	Button,
 	EmptyState,
-	Grid,
-	Page,
-	PageHeader,
+	ExplorerLayout,
+	FilterBar,
 	Panel,
 	Table,
 	Text,
@@ -80,14 +79,7 @@ const SchedulePanel = ({ props, editor }: { props: Props; editor: Editor }) => {
 		canMove: (row: ScheduleDay) => !hasPlayedGame(row),
 	};
 	return (
-		<Panel
-			title={copy.scheduleEditor.scheduleTitle}
-			flush
-			span={12}
-			actions={
-				godMode ? <ScheduleActions {...actionProps(props, editor)} /> : null
-			}
-		>
+		<Panel title={copy.scheduleEditor.scheduleTitle} flush>
 			<Hint godMode={godMode} />
 			<Table
 				columns={columns}
@@ -113,7 +105,6 @@ const StatisticsPanel = ({
 		title={copy.scheduleEditor.statisticsHeading}
 		sub={copy.scheduleEditor.statisticsHint}
 		flush={editor.showSummaryStatistics}
-		span={12}
 	>
 		{editor.showSummaryStatistics ? (
 			<SummaryTable
@@ -135,44 +126,52 @@ const Legend = () =>
 		bold: <strong>{copy.scheduleEditor.legendBold}</strong>,
 	});
 
+const isEditablePhase = (phase: Editor["phase"]) =>
+	phase === PHASE.REGULAR_SEASON || phase === PHASE.AFTER_TRADE_DEADLINE;
+
+// Explorer, because the schedule is a grid as wide as the league: the whole editing toolbar sits under the header over one full-width table, with the statistics under it. A centered form would cut the grid off
 const ScheduleEditor = (props: Props) => {
 	const editor = useScheduleEditor(props);
 	const { phase, godMode, regen, dispatch } = editor;
-
-	if (phase !== PHASE.REGULAR_SEASON && phase !== PHASE.AFTER_TRADE_DEADLINE) {
-		return (
-			<Page>
-				<PageHeader title={copy.scheduleEditor.title} />
+	const editable = isEditablePhase(phase);
+	return (
+		<ExplorerLayout
+			header={{
+				title: copy.scheduleEditor.title,
+				context: editable ? <Legend /> : undefined,
+				actions:
+					editable && godMode ? (
+						<SaveButton {...actionProps(props, editor)} />
+					) : undefined,
+			}}
+			filters={
+				editable && godMode ? (
+					<FilterBar>
+						<ScheduleActions {...actionProps(props, editor)} />
+					</FilterBar>
+				) : undefined
+			}
+		>
+			{editable ? (
+				<>
+					<SchedulePanel props={props} editor={editor} />
+					<StatisticsPanel props={props} editor={editor} />
+					<RegenerateScheduleModal
+						show={regen.showModal}
+						onCancel={() => regen.setShowModal(false)}
+						onRegenerated={(schedule) => {
+							regen.setRegenerated(true);
+							dispatch({ type: "resetSchedule", schedule, dirty: true });
+							regen.setShowModal(false);
+						}}
+					/>
+				</>
+			) : (
 				<Panel>
 					<EmptyState>{copy.scheduleEditor.regularSeasonOnly}</EmptyState>
 				</Panel>
-			</Page>
-		);
-	}
-
-	return (
-		<Page>
-			<PageHeader
-				title={copy.scheduleEditor.title}
-				meta={<Legend />}
-				actions={
-					godMode ? <SaveButton {...actionProps(props, editor)} /> : undefined
-				}
-			/>
-			<Grid>
-				<SchedulePanel props={props} editor={editor} />
-				<StatisticsPanel props={props} editor={editor} />
-			</Grid>
-			<RegenerateScheduleModal
-				show={regen.showModal}
-				onCancel={() => regen.setShowModal(false)}
-				onRegenerated={(schedule) => {
-					regen.setRegenerated(true);
-					dispatch({ type: "resetSchedule", schedule, dirty: true });
-					regen.setShowModal(false);
-				}}
-			/>
-		</Page>
+			)}
+		</ExplorerLayout>
 	);
 };
 
