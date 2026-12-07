@@ -1,7 +1,8 @@
 import { assert, describe, test } from "vitest";
 import {
 	slotRows,
-	summaryItems,
+	figuresOf,
+	factsOf,
 	type SummaryView,
 	type TeamAward,
 	notableFirst,
@@ -32,18 +33,24 @@ describe("season summary model", () => {
 		assert.isUndefined(rows[1]!.picks[1]);
 	});
 
-	test("the summary leads with the champion and skips what a season lacks", () => {
+	test("the figures lead with the champion and skip what a season lacks", () => {
 		const view = {
 			champ: undefined,
+			runnerUp: undefined,
+			finalsScore: undefined,
 			retiredPlayers: [],
 			awards: { bestRecordConfs: new Map(), individualAwards: [] },
 		} as unknown as SummaryView;
-		const items = summaryItems(view);
+		const figures = figuresOf(view);
 		assert.deepEqual(
-			items.map((i) => i.label),
-			["Champion", "Retired"],
+			figures.map((f) => f.label),
+			["Champion"],
 		);
-		assert.strictEqual(items[0]!.value, "None");
+		assert.strictEqual(figures[0]!.value, "None");
+		assert.deepEqual(
+			factsOf(view).map((f) => f.label),
+			["Retired"],
+		);
 	});
 });
 
