@@ -6358,6 +6358,10 @@
 			"title": "College football",
 			"navTitle": "College",
 			"sectionsLabel": "College football sections",
+			"figures": {
+				"top": "Top-ranked program",
+				"topTip": "The program at number 1 of the national top 25, from results and strength of schedule"
+			},
 			"noSeason": "No college season was played in {{season}}.",
 			"tabs": {
 				"overview": "Overview",
@@ -6453,6 +6457,7 @@
 			},
 			"back": "College football",
 			"detailNeutral": "Week {{week}}, {{kind}}, neutral site",
+			"result": "Result",
 			"wins": "{{abbrev}} wins",
 			"tie": "Tie",
 			"tabs": {

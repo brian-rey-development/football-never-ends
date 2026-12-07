@@ -96,7 +96,7 @@ const overall = (games: Played[]) => {
 		: "";
 };
 
-export const ScheduleTab = ({
+export const scheduleParts = ({
 	schedule,
 	season,
 	kept,
@@ -104,34 +104,36 @@ export const ScheduleTab = ({
 	schedule: Page["schedule"];
 	season: number;
 	kept: boolean;
-}) => (
-	<>
-		<Panel
-			title={fill(SCHEDULE.title, { season })}
-			meta={overall(schedule.games)}
-			span={12}
-			flush
-		>
-			<Table
-				columns={PLAYED_COLUMNS}
-				rows={schedule.games}
-				rowKey={(row) => `${row.week}-${row.opponent.abbrev}`}
-				empty={noGamesText(kept)}
-			/>
-		</Panel>
-		{schedule.upcoming.length === 0 ? null : (
+}) => ({
+	main: (
+		<>
 			<Panel
-				title={SCHEDULE.upcoming.title}
-				meta={fill(SCHEDULE.upcoming.meta, { count: schedule.upcoming.length })}
-				span={12}
+				title={fill(SCHEDULE.title, { season })}
+				meta={overall(schedule.games)}
 				flush
 			>
 				<Table
-					columns={UPCOMING_COLUMNS}
-					rows={schedule.upcoming}
+					columns={PLAYED_COLUMNS}
+					rows={schedule.games}
 					rowKey={(row) => `${row.week}-${row.opponent.abbrev}`}
+					empty={noGamesText(kept)}
 				/>
 			</Panel>
-		)}
-	</>
-);
+			{schedule.upcoming.length === 0 ? null : (
+				<Panel
+					title={SCHEDULE.upcoming.title}
+					meta={fill(SCHEDULE.upcoming.meta, {
+						count: schedule.upcoming.length,
+					})}
+					flush
+				>
+					<Table
+						columns={UPCOMING_COLUMNS}
+						rows={schedule.upcoming}
+						rowKey={(row) => `${row.week}-${row.opponent.abbrev}`}
+					/>
+				</Panel>
+			)}
+		</>
+	),
+});

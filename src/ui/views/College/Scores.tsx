@@ -1,5 +1,12 @@
-import { useState } from "react";
-import { EmptyState, FilterBar, Grid, Panel, Select, usePages } from "@fne/ui";
+import type { ReactNode } from "react";
+import {
+	Cluster,
+	EmptyState,
+	Panel,
+	Select,
+	usePages,
+	useViewState,
+} from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { Tiles } from "./Tiles.tsx";
 import {
@@ -54,14 +61,28 @@ type WeekProps = {
 	entry: Week | undefined;
 	games: Game[];
 	conference: string;
+	filters: ReactNode;
 };
 
-const WeekPanel = ({ week, season, entry, games, conference }: WeekProps) => {
-	const { shown, pager } = usePages(games, PAGE_SIZE, `${week}-${conference}`);
+const WeekPanel = ({
+	week,
+	season,
+	entry,
+	games,
+	conference,
+	filters,
+}: WeekProps) => {
+	const { shown, pager } = usePages(
+		games,
+		PAGE_SIZE,
+		`${week}-${conference}`,
+		"scores",
+	);
 	return (
 		<Panel
 			title={weekLabel(week)}
-			meta={metaText(games.length, entry, conference)}
+			sub={metaText(games.length, entry, conference)}
+			actions={filters}
 		>
 			{games.length === 0 ? (
 				<EmptyState>{text.empty}</EmptyState>
@@ -83,7 +104,7 @@ type Picks = {
 };
 
 const Filters = (picks: Picks) => (
-	<FilterBar>
+	<Cluster>
 		<Select
 			aria-label={copy.terms.week.label}
 			value={picks.week}
@@ -107,20 +128,24 @@ const Filters = (picks: Picks) => (
 				</option>
 			))}
 		</Select>
-	</FilterBar>
+	</Cluster>
 );
 
 const Notice = ({ children }: { children: string }) => (
-	<Grid>
-		<Panel>
-			<EmptyState>{children}</EmptyState>
-		</Panel>
-	</Grid>
+	<Panel title={copy.college.league.tabs.scores}>
+		<EmptyState>{children}</EmptyState>
+	</Panel>
 );
 
 export const ScoresTab = ({ view, body }: { view: Ready; body: Scores }) => {
-	const [picked, setPicked] = useState<number>();
-	const [conference, setConference] = useState(ALL_CONFERENCES);
+	const [picked, setPicked] = useViewState<number | undefined>(
+		"scores-week",
+		undefined,
+	);
+	const [conference, setConference] = useViewState(
+		"scores-conference",
+		ALL_CONFERENCES,
+	);
 	if (view.revealedWeek === 0) {
 		return <Notice>{text.notStarted}</Notice>;
 	}
@@ -135,24 +160,22 @@ export const ScoresTab = ({ view, body }: { view: Ready; body: Scores }) => {
 			? all
 			: all.filter((row) => row.conferences.includes(conference));
 	return (
-		<>
-			<Filters
-				week={week}
-				conference={conference}
-				conferences={body.conferences}
-				revealed={view.revealedWeek}
-				onWeek={setPicked}
-				onConference={setConference}
-			/>
-			<Grid>
-				<WeekPanel
+		<WeekPanel
+			week={week}
+			season={view.season}
+			entry={entry}
+			games={games}
+			conference={conference}
+			filters={
+				<Filters
 					week={week}
-					season={view.season}
-					entry={entry}
-					games={games}
 					conference={conference}
+					conferences={body.conferences}
+					revealed={view.revealedWeek}
+					onWeek={setPicked}
+					onConference={setConference}
 				/>
-			</Grid>
-		</>
+			}
+		/>
 	);
 };

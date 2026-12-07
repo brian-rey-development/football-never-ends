@@ -2,7 +2,6 @@ import { Avatar } from "../../components/domain/avatar/Avatar.tsx";
 import type { ReactNode } from "react";
 import type { View } from "@fne/contract";
 import {
-	EntityHeader,
 	Portrait,
 	StatGrid,
 	type DetailPair,
@@ -139,27 +138,25 @@ const Context = ({ program }: { program: Page["program"] }) => (
 	</>
 );
 
-export const Header = ({ page, tabs }: { page: Page; tabs?: ReactNode }) => (
-	<EntityHeader
-		brand={brandOf(page.program)}
-		media={
-			<Portrait>
-				<Avatar
-					kind="player"
-					face={page.face}
-					imgURL={page.imgURL}
-					colors={page.program.jersey}
-					number={page.jerseyNumber}
-					program={page.program.abbrev}
-				/>
-			</Portrait>
-		}
-		context={<Context program={page.program} />}
-		title={page.name}
-		facts={[rolePairs(page), bioPairs(page)]}
-		extra={<NoteRow pid={page.pid} note={page.note} name={page.name} />}
-		actions={<Actions page={page} />}
-		summary={<StatGrid items={tilesOf(page)} />}
-		tabs={tabs}
-	/>
-);
+export const identityOf = (page: Page, tabs?: ReactNode) => ({
+	brand: brandOf(page.program),
+	media: (
+		<Portrait>
+			<Avatar
+				kind="player"
+				face={page.face}
+				imgURL={page.imgURL}
+				colors={page.program.jersey}
+				number={page.jerseyNumber}
+				program={page.program.abbrev}
+			/>
+		</Portrait>
+	),
+	context: <Context program={page.program} />,
+	name: page.name,
+	facts: [rolePairs(page), bioPairs(page)],
+	extra: <NoteRow pid={page.pid} note={page.note} name={page.name} />,
+	actions: <Actions page={page} />,
+	summary: <StatGrid items={tilesOf(page)} />,
+	tabs,
+});

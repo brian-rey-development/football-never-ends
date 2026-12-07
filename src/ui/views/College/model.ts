@@ -67,7 +67,7 @@ type Unit = { one: string; many: string };
 export const countText = (count: number, unit: Unit) =>
 	countNoun(count, unit.one, unit.many);
 
-const stageText = (view: Ready) => {
+export const stageText = (view: Ready) => {
 	const { stage } = text.header;
 	if (isOver(view)) {
 		return stage.final;
@@ -78,12 +78,9 @@ const stageText = (view: Ready) => {
 };
 
 export const headerFacts = (view: Ready): DetailPair[] => [
-	{ label: copy.terms.season.label, value: view.season },
-	{ label: text.header.labels.stage, value: stageText(view) },
 	{ label: text.header.labels.programs, value: numberText(view.programs) },
 	{
 		label: text.header.labels.conferences,
 		value: numberText(view.conferences),
 	},
-	{ label: text.header.labels.played, value: numberText(view.gamesPlayed) },
 ];

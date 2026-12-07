@@ -69,7 +69,7 @@ const columnsOf = (game: Game): Column<Row>[] => [
 
 // The best passer, rusher and receiver of the game, whichever team they played for
 export const GameLeaders = ({ game }: { game: Game }) => (
-	<Panel title={L.title} span={5} flush>
+	<Panel title={L.title} flush>
 		<Table
 			dense
 			columns={columnsOf(game)}

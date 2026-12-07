@@ -1,4 +1,5 @@
 import { Scoreboard, Tabs, Text, recordText, type BoardSide } from "@fne/ui";
+import type { DetailPair } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { markOf, nicknameOf, programHref } from "../College/model.ts";
 import type { Game, Team } from "./model.ts";
@@ -25,7 +26,7 @@ const sideOf = (team: Team): BoardSide => ({
 	href: programHref(team.abbrev),
 });
 
-const eyebrowOf = (game: Game) =>
+export const eyebrowOf = (game: Game) =>
 	fill(game.neutral ? B.detailNeutral : B.detail, {
 		week: game.week,
 		kind: game.kind,
@@ -36,30 +37,25 @@ const resultOf = (game: Game) =>
 		? B.tie
 		: fill(B.wins, { abbrev: game[game.winner].abbrev });
 
-// The two programs face each other, away on the left as in every box score, with the page's sections under them
-export const GameHeader = ({
-	game,
+export const resultFacts = (game: Game): DetailPair[] => [
+	{ label: B.result, value: resultOf(game) },
+];
+
+export const GameTabs = ({
 	tab,
 	onTab,
 }: {
-	game: Game;
 	tab: PageTab;
 	onTab: (tab: PageTab) => void;
-}) => (
+}) => <Tabs items={TABS} value={tab} onChange={onTab} label={B.tabs.label} />;
+
+// The two programs face each other, away on the left as in every box score, with the page's sections under them
+export const GameBoard = ({ game }: { game: Game }) => (
 	<Scoreboard
 		game={{
 			status: "final",
-			detail: (
-				<>
-					{copy.college.common.final}
-					<Text tone="sub">{resultOf(game)}</Text>
-					<Text tone="sub">{eyebrowOf(game)}</Text>
-				</>
-			),
+			detail: <Text tone="sub">{copy.college.common.final}</Text>,
 			sides: [sideOf(game.away), sideOf(game.home)],
 		}}
-		foot={
-			<Tabs items={TABS} value={tab} onChange={onTab} label={B.tabs.label} />
-		}
 	/>
 );

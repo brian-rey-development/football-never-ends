@@ -1,19 +1,25 @@
-import { useState } from "react";
 import type { View } from "@fne/contract";
 import {
 	EmptyState,
 	Grid,
-	HeaderBack,
 	HeaderBackContext,
 	Icon,
 	Page,
 	Panel,
+	ProfileLayout,
 	TextLink,
 	usePageTitle,
+	useViewState,
 } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { tabHref } from "../College/model.ts";
-import { GameHeader, type PageTab } from "./Header.tsx";
+import {
+	GameBoard,
+	GameTabs,
+	eyebrowOf,
+	resultFacts,
+	type PageTab,
+} from "./Header.tsx";
 import { GameLeaders } from "./Leaders.tsx";
 import { CategoryBox, TeamComparison, TeamStatistics } from "./Sections.tsx";
 import { BoxTables } from "./Tables.tsx";
@@ -24,20 +30,22 @@ type Data = View<"collegeGame">;
 const text = copy.college.box;
 const common = copy.college.common;
 
-const TabBody = ({ game, tab }: { game: Game; tab: PageTab }) => {
+const partsOf = (game: Game, tab: PageTab) => {
 	if (tab === "boxScore") {
-		return <BoxTables game={game} />;
+		return { main: <BoxTables game={game} /> };
 	}
 	if (tab === "teamStats") {
-		return <TeamStatistics game={game} />;
+		return { main: <TeamStatistics game={game} /> };
 	}
-	return (
-		<>
-			<TeamComparison game={game} />
-			<GameLeaders game={game} />
-			<CategoryBox game={game} />
-		</>
-	);
+	return {
+		side: <GameLeaders game={game} />,
+		main: (
+			<>
+				<TeamComparison game={game} />
+				<CategoryBox game={game} />
+			</>
+		),
+	};
 };
 
 const BackToScores = ({ season }: { season: number }) => (
@@ -47,18 +55,28 @@ const BackToScores = ({ season }: { season: number }) => (
 	</TextLink>
 );
 
-// The summary first and the full box score a tab away
+const nameOf = ({ away, home, neutral }: Game) =>
+	fill(neutral ? text.titleNeutral : text.title, {
+		away: away.name,
+		home: home.name,
+	});
+
+// The score first, the summary a tab away from the full box score
 const Report = ({ game, season }: { game: Game; season: number }) => {
-	const [tab, setTab] = useState<PageTab>("summary");
+	const [tab, setTab] = useViewState<PageTab>("tab", "summary");
 	return (
 		<HeaderBackContext.Provider value={<BackToScores season={season} />}>
-			<Page accent={homeAccent(game)}>
-				<HeaderBack />
-				<Grid>
-					<GameHeader game={game} tab={tab} onTab={setTab} />
-					<TabBody game={game} tab={tab} />
-				</Grid>
-			</Page>
+			<ProfileLayout
+				accent={homeAccent(game)}
+				identity={{
+					context: eyebrowOf(game),
+					name: nameOf(game),
+					facts: resultFacts(game),
+					tabs: <GameTabs tab={tab} onTab={setTab} />,
+				}}
+				lead={<GameBoard game={game} />}
+				{...partsOf(game, tab)}
+			/>
 		</HeaderBackContext.Provider>
 	);
 };
@@ -77,11 +95,7 @@ const titleOf = (data: Data) => {
 	if (!data.enabled || data.status !== "ready") {
 		return copy.college.scores.boxScore;
 	}
-	const { away, home } = data.game;
-	return fill(data.game.neutral ? text.titleNeutral : text.title, {
-		away: away.name,
-		home: home.name,
-	});
+	return nameOf(data.game);
 };
 
 const Body = (data: Data) => {
