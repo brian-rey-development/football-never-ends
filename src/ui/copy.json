@@ -5244,12 +5244,12 @@
 			"items": {
 				"cut": {
 					"title": "Roster size",
-					"detail": "{{players}} signed · {{max}} allowed",
+					"detail": "{{players}} signed, {{max}} allowed",
 					"action": "Roster"
 				},
 				"sign": {
 					"title": "Roster size",
-					"detail": "{{players}} signed · {{min}} required",
+					"detail": "{{players}} signed, {{min}} required",
 					"action": "Free agents"
 				},
 				"cap": {
@@ -5299,17 +5299,17 @@
 				},
 				"needsOne": {
 					"title": "Roster needs",
-					"detail": "Weak at {{positions}} · {{freeAgents}} at the position",
+					"detail": "Weak at {{positions}}. {{freeAgents}} at the position",
 					"action": "Free agents"
 				},
 				"needsFew": {
 					"title": "Roster needs",
-					"detail": "Weak at {{positions}} · {{freeAgents}} at those positions",
+					"detail": "Weak at {{positions}}. {{freeAgents}} at those positions",
 					"action": "Free agents"
 				},
 				"needsMore": {
 					"title": "Roster needs",
-					"detail": "Weak at {{positions}} and {{more}} more · {{freeAgents}} at those positions",
+					"detail": "Weak at {{positions}} and {{more}} more. {{freeAgents}} at those positions",
 					"action": "Free agents"
 				}
 			}
@@ -5323,18 +5323,27 @@
 			"delete": "Delete {{text}}",
 			"done": "Done {{when}}"
 		},
-		"panel": {
-			"open": "Office"
-		},
 		"watchlist": {
 			"title": "Watchlist",
 			"empty": "No watched players",
-			"more": "See {{n}} more"
+			"more": "See {{n}} more",
+			"count": "{{n}} players"
 		},
 		"notes": {
 			"title": "Notes",
 			"empty": "No notes yet",
-			"more": "See {{n}} more"
+			"more": "See {{n}} more",
+			"count": "{{n}} notes"
+		},
+		"season": "Season",
+		"figures": {
+			"teams": "teams",
+			"noneUrgent": "None urgent",
+			"completed": "{{n}} completed",
+			"matters": "Pending matters"
+		},
+		"panel": {
+			"open": "Office"
 		}
 	},
 	"settings": {

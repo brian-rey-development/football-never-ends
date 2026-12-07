@@ -6,6 +6,32 @@ import { getFootballWatchList } from "../footballWatch.ts";
 import { officeNotes } from "./notes.ts";
 import { officeMatters } from "./matters.ts";
 import { userTasks } from "./tasks.ts";
+import getPayrolls from "../../core/team/getPayrolls.ts";
+
+const THOUSANDS_PER_MILLION = 1000;
+
+// The user's cap space in millions with its rank among the teams and the league average, so the office can say where the team stands. Undefined without a cap
+const capFigure = async (tid: number) => {
+	if (g.get("salaryCapType") === "none") {
+		return undefined;
+	}
+	const cap = g.get("salaryCap");
+	const spaces = Object.entries(await getPayrolls()).map(([team, payroll]) => ({
+		tid: Number(team),
+		space: cap - payroll,
+	}));
+	const mine = spaces.find((entry) => entry.tid === tid)?.space;
+	if (mine === undefined) {
+		return undefined;
+	}
+	const total = spaces.reduce((sum, entry) => sum + entry.space, 0);
+	return {
+		space: mine / THOUSANDS_PER_MILLION,
+		rank: 1 + spaces.filter((entry) => entry.space > mine).length,
+		teams: spaces.length,
+		average: total / spaces.length / THOUSANDS_PER_MILLION,
+	};
+};
 
 const RELOAD_ON: UpdateEvents = [
 	"firstRun",
@@ -22,6 +48,7 @@ const loadOffice = async (tid: number) => ({
 	tid,
 	season: g.get("season"),
 	phase: g.get("phase"),
+	cap: await capFigure(tid),
 	tasks: await userTasks(tid),
 	matters: await officeMatters(tid),
 	notes: await officeNotes(),

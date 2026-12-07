@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import type { GmTask } from "../../../common/officeTypes.ts";
 import {
 	Button,
-	SheetSection,
+	Panel,
 	TaskAdd,
 	TaskCheck,
 	TaskItem,
@@ -98,10 +98,10 @@ export const Tasks = ({ tasks }: { tasks: GmTask[] }) => {
 	const open = openTasks(tasks);
 	const done = doneTasks(tasks);
 	return (
-		<SheetSection title={copy.office.tasks.title} meta={openText(tasks)}>
+		<Panel title={copy.office.tasks.title} sub={openText(tasks)}>
 			{open.length > 0 ? <OfficeTaskList tasks={open} /> : null}
 			<AddTask />
 			{done.length > 0 ? <OfficeTaskList tasks={done} /> : null}
-		</SheetSection>
+		</Panel>
 	);
 };
