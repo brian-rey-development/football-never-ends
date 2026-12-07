@@ -87,19 +87,18 @@ export const statusMarks = (
 });
 
 export const leaderNote = (
-	leader: Pick<Leader, "abbrev" | "pos" | "season" | "hof" | "retiredYear">,
+	leader: Pick<Leader, "abbrev" | "pos" | "hof" | "retiredYear">,
 	marks: StatusMarks,
 ): string => {
 	const parts = [
 		leader.abbrev,
 		leader.pos,
-		leader.season === undefined ? undefined : String(leader.season),
 		marks.hof && leader.hof ? copy.league.shared.hallOfFame : undefined,
 		marks.active && leader.retiredYear === Infinity
 			? copy.league.shared.active
 			: undefined,
 	];
-	return parts.filter(Boolean).join(" · ");
+	return parts.filter(Boolean).join(", ");
 };
 
 export const leaderName = (leader: {
