@@ -62,8 +62,9 @@ export const StatGrid = ({
 	</dl>
 );
 
-// A key and value on one line, for long lists of secondary figures inside a panel
-export const KeyValues = ({ items }: { items: StatItem[] }) => (
+export type KeyValuesLayout = "list" | "row";
+
+const KeyValueLines = ({ items }: { items: StatItem[] }) => (
 	<dl className="ds-kv">
 		{items.map((item) => (
 			<div key={item.label}>
@@ -76,3 +77,17 @@ export const KeyValues = ({ items }: { items: StatItem[] }) => (
 		))}
 	</dl>
 );
+
+// A key and value on one line, for long lists of secondary figures inside a panel. The row layout sets the same pairs side by side as figures, name over number, for the few headline numbers of one block
+export const KeyValues = ({
+	items,
+	layout = "list",
+}: {
+	items: StatItem[];
+	layout?: KeyValuesLayout;
+}) =>
+	layout === "row" ? (
+		<StatGrid items={items} />
+	) : (
+		<KeyValueLines items={items} />
+	);

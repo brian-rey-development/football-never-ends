@@ -1,5 +1,5 @@
 import { copy } from "../../copy.ts";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { EmptyState, Panel, Tabs, TextLink, useViewState } from "@fne/ui";
 import type { FootballProfile, ProfileStatus } from "@fne/football";
 import type { View } from "@fne/contract";
@@ -98,51 +98,6 @@ const Career = ({ profile }: { profile: FootballProfile }) =>
 			<SeasonTable table={profile.career} />
 		</Panel>
 	) : null;
-
-const heightOf = (el: Element | null | undefined) =>
-	el?.getBoundingClientRect().height ?? 0;
-
-const pixels = (value: string) => Number.parseFloat(value) || 0;
-
-// Summed from its parts, because the grid stretches a panel to its row and the stretched height says nothing about the content
-const naturalHeight = (panel: Element) => {
-	const style = getComputedStyle(panel);
-	const parts = [...panel.children];
-	return (
-		pixels(style.paddingTop) +
-		pixels(style.paddingBottom) +
-		parts.reduce((sum, part) => sum + heightOf(part), 0) +
-		pixels(style.rowGap) * Math.max(0, parts.length - 1)
-	);
-};
-
-// Grades and depth chart both grow with the position, so confidence stays under the depth chart only when that leaves the two columns closer in height
-const confidenceFitsBeside = (grid: HTMLElement) => {
-	const [grades, column] = grid.children;
-	const [fit, confidence] = column?.children ?? [];
-	if (!grades || !column || !fit || !confidence) {
-		return true;
-	}
-	const sideBySide =
-		grades.getBoundingClientRect().top === column.getBoundingClientRect().top;
-	const gap = pixels(getComputedStyle(column).rowGap);
-	const g = naturalHeight(grades);
-	const d = heightOf(fit);
-	const c = heightOf(confidence);
-	return !sideBySide || Math.abs(g - d - gap - c) <= Math.abs(g - d);
-};
-
-// Measured before paint, so the page never shows the first arrangement
-export const useConfidenceBeside = () => {
-	const gridRef = useRef<HTMLDivElement>(null);
-	const [beside, setBeside] = useState(true);
-	useLayoutEffect(() => {
-		if (gridRef.current) {
-			setBeside(confidenceFitsBeside(gridRef.current));
-		}
-	}, []);
-	return { gridRef, beside };
-};
 
 // A prospect has no Performance tab, so his college seasons, the only games he has played, sit on his overview
 const College = ({ profile }: { profile: FootballProfile }) =>

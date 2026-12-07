@@ -69,7 +69,6 @@ const TeamBoxPanel = ({ section, team }: { section: Section; team: Team }) => {
 			media={<TeamMark team={markOf(team.abbrev)} size="sm" />}
 			title={team.name}
 			meta={B.categories[section.id as Category]}
-			span={6}
 			flush
 			actions={
 				long ? (
@@ -93,7 +92,7 @@ const TeamBoxPanel = ({ section, team }: { section: Section; team: Team }) => {
 const hasRows = (category: Category, game: Game) =>
 	[game.away, game.home].some((team) => team.groups[category].length > 0);
 
-// One category for both teams, side by side
+// One category for both teams, one table under the other so every column keeps its room
 export const SideBySide = ({
 	game,
 	category,

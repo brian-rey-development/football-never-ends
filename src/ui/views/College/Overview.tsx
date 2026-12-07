@@ -1,8 +1,7 @@
 import {
 	Table,
-	Grid,
-	GridColumn,
 	LeaderCell,
+	Metric,
 	Panel,
 	ProspectBoard,
 	ScoreboardRow,
@@ -29,6 +28,7 @@ import {
 	isOver,
 	markOf,
 	nicknameOf,
+	stageText,
 	numberText,
 	programHref,
 	sentenceCase,
@@ -46,6 +46,7 @@ type DraftClass = NonNullable<Overview["draftClass"]>;
 
 const text = copy.college.overview;
 const shared = copy.college.common;
+const league = copy.college.league;
 const rankings = copy.college.rankings;
 const standings = copy.college.standings;
 const BEST_PREFIX = /^Best /;
@@ -85,7 +86,7 @@ const stripSide = (side: Headline["away"]): BoardSide => ({
 			? []
 			: [fill(copy.college.games.rankShort, { rank: side.rank })]),
 		recordText(side.won, side.lost),
-	].join(" · "),
+	].join(", "),
 });
 
 const stripGame = (game: Headline, i: number): RowGame => ({
@@ -134,11 +135,9 @@ const TOP_COLUMNS: Column<Overview["top"][number]>[] = [
 	},
 ];
 
-// Beside the awards once the season is decided, the whole row before then
 const TopPanel = ({ view, body }: { view: Ready; body: Overview }) => (
 	<Panel
 		title={isOver(view) ? rankings.finalTitle : rankings.title}
-		span={body.awards ? 5 : 12}
 		flush
 		actions={
 			<TextLink href={tabHref(view.season, "rankings")}>
@@ -205,7 +204,7 @@ const awardColumns = (awards: Award[]) =>
 		: AWARD_COLUMNS.filter((column) => column.key !== SEASON_COLUMN);
 
 const AwardsPanel = ({ awards }: { awards: Award[] }) => (
-	<Panel title={text.awardsTitle} span={7} flush>
+	<Panel title={text.awardsTitle} flush>
 		<Table
 			dense
 			columns={awardColumns(awards)}
@@ -245,7 +244,7 @@ const leaderColumns = (board: Board): Column<LeaderRow>[] => [
 ];
 
 const LeaderPanel = ({ board }: { board: Board }) => (
-	<Panel title={board.title} span={4} flush>
+	<Panel title={board.title} flush>
 		<Table
 			dense
 			columns={leaderColumns(board)}
@@ -274,7 +273,6 @@ const DraftClassPanel = ({ draftClass }: { draftClass: DraftClass }) => (
 	<Panel
 		title={fill(shared.draftClass, { year: draftClass.draftYear })}
 		sub={text.boardMeta}
-		span={12}
 		flush
 		actions={<TextLink href={draftClassUrl()}>{text.fullBoard}</TextLink>}
 	>
@@ -289,25 +287,62 @@ const DraftClassPanel = ({ draftClass }: { draftClass: DraftClass }) => (
 	</Panel>
 );
 
-export const OverviewTab = ({
-	view,
-	body,
-}: {
-	view: Ready;
-	body: Overview;
-}) => (
-	<Grid>
+const figuresOf = (view: Ready, body: Overview) => {
+	const [top] = body.top;
+	return [
+		<Metric
+			key="stage"
+			label={league.header.labels.stage}
+			value={stageText(view)}
+		/>,
+		<Metric
+			key="played"
+			label={league.header.labels.played}
+			value={numberText(view.gamesPlayed)}
+		/>,
+		...(top
+			? [
+					<Metric
+						key="top"
+						label={league.figures.top}
+						tip={league.figures.topTip}
+						value={top.name}
+						rank={{
+							rank: 1,
+							count: view.programs,
+							group: shared.units.program.many,
+						}}
+					/>,
+				]
+			: []),
+	];
+};
+
+const leadOf = (view: Ready, body: Overview) => (
+	<>
 		{body.headline ? <Scoreboard game={headlineGame(body.headline)} /> : null}
-		{body.games.length > 0 ? (
-			<GridColumn span={12}>
-				<TopGames view={view} games={body.games} />
-			</GridColumn>
-		) : null}
-		<TopPanel view={view} body={body} />
-		{body.awards ? <AwardsPanel awards={body.awards} /> : null}
-		{body.leaders.map((board) => (
-			<LeaderPanel key={board.key} board={board} />
-		))}
-		{body.draftClass ? <DraftClassPanel draftClass={body.draftClass} /> : null}
-	</Grid>
+		{body.games.length > 0 ? <TopGames view={view} games={body.games} /> : null}
+	</>
 );
+
+// The ranking and the class to follow come first, and the awards and leaders beside them are what the season has produced
+export const overviewParts = (view: Ready, body: Overview) => ({
+	figures: figuresOf(view, body),
+	lead: leadOf(view, body),
+	main: (
+		<>
+			<TopPanel view={view} body={body} />
+			{body.draftClass ? (
+				<DraftClassPanel draftClass={body.draftClass} />
+			) : null}
+		</>
+	),
+	side: (
+		<>
+			{body.awards ? <AwardsPanel awards={body.awards} /> : null}
+			{body.leaders.map((board) => (
+				<LeaderPanel key={board.key} board={board} />
+			))}
+		</>
+	),
+});

@@ -1,8 +1,6 @@
 import type { View } from "@fne/contract";
 import {
-	EntityHeader,
-	Grid,
-	Page,
+	ProfileLayout,
 	StatGrid,
 	Tabs,
 	TeamMark,
@@ -15,10 +13,10 @@ import {
 import { teamAccentVars } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { realtimeUpdate } from "../../util/realtimeUpdate.ts";
-import { OverviewTab } from "./Overview.tsx";
+import { overviewParts } from "./Overview.tsx";
 import { markOf, NoProgram, Notice, programUrl, Stars } from "./parts.tsx";
-import { RosterTab } from "./Roster.tsx";
-import { ScheduleTab } from "./Schedule.tsx";
+import { rosterParts } from "./Roster.tsx";
+import { scheduleParts } from "./Schedule.tsx";
 
 type Ready = Extract<View<"collegeProgram">, { building: false }>;
 type Page = NonNullable<Ready["page"]>;
@@ -154,82 +152,55 @@ const tilesOf = ({ header, tiles }: Page, season: number): StatItem[] => [
 const goTo = (abbrev: string, tab: Tab) =>
 	realtimeUpdate([], programUrl(abbrev, tab));
 
-const ProgramHeader = ({
-	page,
-	season,
-	tab,
-}: {
-	page: Page;
-	season: number;
-	tab: Tab;
-}) => {
+const partsOf = ({ page, season, tab }: Body) => {
+	if (tab === "roster") {
+		return rosterParts(page.roster);
+	}
+	if (tab === "schedule") {
+		return scheduleParts({
+			schedule: page.schedule,
+			season,
+			kept: page.resultsKept,
+		});
+	}
+	return overviewParts(page, season);
+};
+
+type Body = { page: Page; season: number; tab: Tab };
+
+const accentOf = (header: Page["header"]) =>
+	teamAccentVars(
+		[markOf(header.abbrev).color].filter(
+			(color): color is string => color !== undefined,
+		),
+	);
+
+const ProgramBody = (body: Body) => {
+	const { page, season, tab } = body;
 	const { header } = page;
 	return (
-		<EntityHeader
-			brand={brandOf(header)}
-			media={<TeamMark team={markOf(header.abbrev)} size="hero" />}
-			context={`${header.conference} ${header.division}`}
-			title={`${header.name} ${header.nickname}`.trim()}
-			facts={[standingPairs(page), staffPairs(page)]}
-			summary={<StatGrid items={tilesOf(page, season)} />}
-			tabs={
-				<Tabs
-					label={PROGRAM.tabsLabel}
-					items={TABS}
-					value={tab}
-					onChange={(next) => void goTo(header.abbrev, next)}
-				/>
-			}
+		<ProfileLayout
+			accent={accentOf(header)}
+			identity={{
+				brand: brandOf(header),
+				media: <TeamMark team={markOf(header.abbrev)} size="hero" />,
+				context: `${header.conference} ${header.division}`,
+				name: `${header.name} ${header.nickname}`.trim(),
+				facts: [standingPairs(page), staffPairs(page)],
+				summary: <StatGrid items={tilesOf(page, season)} />,
+				tabs: (
+					<Tabs
+						label={PROGRAM.tabsLabel}
+						items={TABS}
+						value={tab}
+						onChange={(next) => void goTo(header.abbrev, next)}
+					/>
+				),
+			}}
+			{...partsOf(body)}
 		/>
 	);
 };
-
-const TabBody = ({
-	page,
-	season,
-	tab,
-}: {
-	page: Page;
-	season: number;
-	tab: Tab;
-}) => {
-	if (tab === "roster") {
-		return <RosterTab roster={page.roster} />;
-	}
-	if (tab === "schedule") {
-		return (
-			<ScheduleTab
-				schedule={page.schedule}
-				season={season}
-				kept={page.resultsKept}
-			/>
-		);
-	}
-	return <OverviewTab page={page} season={season} />;
-};
-
-const ProgramBody = ({
-	page,
-	season,
-	tab,
-}: {
-	page: Page;
-	season: number;
-	tab: Tab;
-}) => (
-	<Page
-		accent={teamAccentVars(
-			[markOf(page.header.abbrev).color].filter(
-				(color): color is string => color !== undefined,
-			),
-		)}
-	>
-		<ProgramHeader page={page} season={season} tab={tab} />
-		<Grid>
-			<TabBody page={page} season={season} tab={tab} />
-		</Grid>
-	</Page>
-);
 
 const CollegeProgram = (props: View<"collegeProgram">) => {
 	if (!props.enabled) {

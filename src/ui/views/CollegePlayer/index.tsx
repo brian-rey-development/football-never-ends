@@ -1,12 +1,11 @@
-import { useState } from "react";
+import type { ReactNode } from "react";
 import type { FootballProfile } from "@fne/football";
 import {
 	EmptyState,
-	Grid,
-	GridColumn,
-	Page as PageShell,
 	Panel,
+	ProfileLayout,
 	Tabs,
+	useViewState,
 	type Option,
 } from "@fne/ui";
 import { teamAccentVars } from "@fne/ui";
@@ -14,7 +13,6 @@ import { copy, fill } from "../../copy.ts";
 import type { View } from "@fne/contract";
 import { RosterFit } from "../Player/Fit.tsx";
 import { Development, DevelopmentTable } from "../Player/History.tsx";
-import { useConfidenceBeside } from "../Player/Profile.tsx";
 import { ReportsBlock } from "../Player/Reports.tsx";
 import {
 	Confidence,
@@ -24,7 +22,7 @@ import {
 	ScoutingProfile,
 } from "../Player/Scouting.tsx";
 import { Career } from "./Career.tsx";
-import { Header, type Page } from "./Header.tsx";
+import { identityOf, type Page } from "./Header.tsx";
 import { CollegeCharts, CollegeSeason } from "./Performance.tsx";
 
 type Tab = "overview" | "scouting" | "career" | "development";
@@ -40,106 +38,82 @@ const TABS: Option<Tab>[] = [
 
 const ATTRIBUTE_GRADES = copy.player.scouting.attributeGrades;
 
+const WIDE = 12;
 const DEV_HEIGHT = 240;
 const DEV_HEIGHT_LARGE = 260;
-const WIDE = 12;
-const DEV_BESIDE = 7;
-const CONFIDENCE_BESIDE = 5;
 
 type Scouted = { page: Page; profile: FootballProfile };
 
-// The same arrangement as a pro player's overview, where confidence goes beside the grades or under them by which leaves the columns closer in height
-const Overview = ({ page, profile }: Scouted) => {
-	const { gridRef, beside } = useConfidenceBeside();
-	return (
-		<Grid ref={gridRef}>
+// The grades and the season lead the overview, the confidence in them sits beside and the fit table takes the wide column
+const overview = ({ page, profile }: Scouted) => ({
+	side: <Confidence profile={profile} />,
+	main: (
+		<>
 			<ScoutingProfile
 				title={ATTRIBUTE_GRADES}
 				groups={profile.ratingGroups}
-				span={7}
+				span={WIDE}
 			/>
-			<GridColumn span={5}>
-				{profile.fit ? <RosterFit profile={profile} fit={profile.fit} /> : null}
-				{beside ? <Confidence profile={profile} /> : null}
-			</GridColumn>
+			{profile.fit ? <RosterFit profile={profile} fit={profile.fit} /> : null}
 			<CollegeSeason page={page} />
 			<Career page={page} />
-			<Development
-				profile={profile}
-				height={DEV_HEIGHT}
-				span={beside ? WIDE : DEV_BESIDE}
-			/>
-			{beside ? null : (
-				<Confidence profile={profile} span={CONFIDENCE_BESIDE} />
-			)}
-		</Grid>
-	);
-};
+			<Development profile={profile} height={DEV_HEIGHT} span={WIDE} />
+		</>
+	),
+});
 
-const Scouting = ({ page, profile }: Scouted) => (
-	<Grid>
-		<ScoutingProfile
-			title={ATTRIBUTE_GRADES}
-			groups={fullReport(profile)}
-			span={7}
-		/>
-		<GridColumn span={5}>
+const scouting = ({ page, profile }: Scouted) => ({
+	side: (
+		<>
 			{hasRatingShape(profile) ? <RatingShape profile={profile} /> : null}
 			<Confidence profile={profile} />
 			{page.scoutingReport ? (
 				<ReportsBlock summary={page.scoutingReport} />
 			) : null}
-		</GridColumn>
-	</Grid>
-);
-
-const DevelopmentTab = ({ profile }: { profile: FootballProfile }) => (
-	<Grid>
-		<Development profile={profile} height={DEV_HEIGHT_LARGE} span={8} />
-		<DevelopmentTable rows={profile.development} />
-	</Grid>
-);
-
-const TabBody = ({ tab, ...scouted }: Scouted & { tab: Tab }) => {
-	if (tab === "scouting") {
-		return <Scouting {...scouted} />;
-	}
-	if (tab === "development") {
-		return <DevelopmentTab profile={scouted.profile} />;
-	}
-	if (tab === "career") {
-		return (
-			<Grid>
-				<CollegeSeason page={scouted.page} />
-				<CollegeCharts page={scouted.page} />
-				<Career page={scouted.page} />
-			</Grid>
-		);
-	}
-	return <Overview {...scouted} />;
-};
-
-const ScoutedPlayer = ({ page, profile }: Scouted) => {
-	const [tab, setTab] = useState<Tab>("overview");
-	return (
-		<>
-			<Header
-				page={page}
-				tabs={
-					<Tabs label={tabs.label} items={TABS} value={tab} onChange={setTab} />
-				}
-			/>
-			<TabBody tab={tab} page={page} profile={profile} />
 		</>
-	);
+	),
+	main: (
+		<ScoutingProfile
+			title={ATTRIBUTE_GRADES}
+			groups={fullReport(profile)}
+			span={WIDE}
+		/>
+	),
+});
+
+const career = ({ page }: Scouted) => ({
+	main: (
+		<>
+			<CollegeSeason page={page} />
+			<CollegeCharts page={page} />
+			<Career page={page} />
+		</>
+	),
+});
+
+const development = ({ profile }: Scouted) => ({
+	main: (
+		<>
+			<Development profile={profile} height={DEV_HEIGHT_LARGE} span={WIDE} />
+			<DevelopmentTable rows={profile.development} />
+		</>
+	),
+});
+
+const PARTS: Record<Tab, (scouted: Scouted) => PartsOf> = {
+	overview,
+	scouting,
+	career,
+	development,
 };
+
+type PartsOf = { side?: ReactNode; main: ReactNode };
 
 // A player who cannot be drafted yet shows only what the public knows of him
-const PublicPlayer = ({ page }: { page: Page }) => (
-	<>
-		<Header page={page} />
-		<Grid>
-			<Panel title={tabs.scouting} span={12}>
+const publicParts = (page: Page): PartsOf => ({
+	main: (
+		<>
+			<Panel title={tabs.scouting}>
 				<EmptyState>
 					{fill(copy.collegePlayer.publicNote, { year: page.draftYear })}
 				</EmptyState>
@@ -147,22 +121,28 @@ const PublicPlayer = ({ page }: { page: Page }) => (
 			<CollegeSeason page={page} />
 			<CollegeCharts page={page} />
 			<Career page={page} />
-		</Grid>
-	</>
-);
+		</>
+	),
+});
 
 const accentOf = (page: Page) =>
 	page.program.jersey ? teamAccentVars(page.program.jersey) : undefined;
 
 const CollegePlayer = ({ page }: View<"collegePlayer">) => {
+	const [tab, setTab] = useViewState<Tab>("tab", "overview");
+	const { profile } = page;
 	return (
-		<PageShell accent={accentOf(page)} key={page.pid}>
-			{page.profile ? (
-				<ScoutedPlayer page={page} profile={page.profile} />
-			) : (
-				<PublicPlayer page={page} />
+		<ProfileLayout
+			key={page.pid}
+			accent={accentOf(page)}
+			identity={identityOf(
+				page,
+				profile ? (
+					<Tabs label={tabs.label} items={TABS} value={tab} onChange={setTab} />
+				) : undefined,
 			)}
-		</PageShell>
+			{...(profile ? PARTS[tab]({ page, profile }) : publicParts(page))}
+		/>
 	);
 };
 

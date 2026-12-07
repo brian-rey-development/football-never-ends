@@ -1,15 +1,14 @@
-import { useState } from "react";
 import { helpers as commonHelpers } from "../../../common/helpers.ts";
 import type { View } from "@fne/contract";
 import { Height } from "../../components/Height.tsx";
 import { Weight } from "../../components/Weight.tsx";
 import {
 	Table,
-	FilterBar,
 	Panel,
 	Segmented,
 	StatLine,
 	usePages,
+	useViewState,
 	type Column,
 	type Option,
 	Text,
@@ -205,42 +204,45 @@ const inUnit = (unit: Unit) => (row: Row) =>
 
 const PAGE_SIZE = 50;
 
-export const RosterTab = ({ roster }: { roster: Page["roster"] }) => {
-	const [unit, setUnit] = useState<Unit>("all");
+const RosterPanel = ({ roster }: { roster: Page["roster"] }) => {
+	const [unit, setUnit] = useViewState<Unit>("roster-unit", "all");
 	const shown = roster.rows.filter(inUnit(unit));
-	const { rows, sort } = useTableSort(shown, KEYS, {
-		key: "pos",
-		dir: "asc",
-	});
-	const { shown: page, pager } = usePages(rows, PAGE_SIZE, unit);
+	const { rows, sort } = useTableSort(
+		shown,
+		KEYS,
+		{ key: "pos", dir: "asc" },
+		"roster",
+	);
+	const { shown: page, pager } = usePages(rows, PAGE_SIZE, unit, "roster");
 	return (
-		<>
-			<RosterComposition rows={roster.rows} />
-			<FilterBar>
+		<Panel
+			title={rosterTitle(roster.season)}
+			sub={countText(rows.length, copy.gameShared.units.player)}
+			actions={
 				<Segmented
 					label={copy.college.program.unitLabel}
 					items={UNITS}
 					value={unit}
 					onChange={setUnit}
 				/>
-			</FilterBar>
-			<Panel
-				title={rosterTitle(roster.season)}
-				meta={countText(rows.length, copy.gameShared.units.player)}
-				span={12}
-				flush
-			>
-				<Table
-					dense
-					columns={columns(roster.statSeason)}
-					rows={page}
-					rowKey={(row) => row.pid}
-					sort={sort}
-					empty={copy.college.program.roster.empty}
-					hideEmptyColumns
-				/>
-				{pager}
-			</Panel>
-		</>
+			}
+			flush
+		>
+			<Table
+				dense
+				columns={columns(roster.statSeason)}
+				rows={page}
+				rowKey={(row) => row.pid}
+				sort={sort}
+				empty={copy.college.program.roster.empty}
+				hideEmptyColumns
+			/>
+			{pager}
+		</Panel>
 	);
 };
+
+export const rosterParts = (roster: Page["roster"]) => ({
+	lead: <RosterComposition rows={roster.rows} />,
+	main: <RosterPanel roster={roster} />,
+});

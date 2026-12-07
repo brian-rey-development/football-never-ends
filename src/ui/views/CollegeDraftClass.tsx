@@ -1,16 +1,14 @@
-import { useState } from "react";
 import type { View } from "@fne/contract";
 import {
 	Table,
 	FilterBar,
-	Grid,
-	Page,
-	PageHeader,
+	ExplorerLayout,
 	Panel,
 	ProspectBoard,
 	Select,
 	Tip,
 	usePages,
+	useViewState,
 	type Sort,
 } from "@fne/ui";
 import { copy, fill } from "../copy.ts";
@@ -89,14 +87,9 @@ const BoardTable = ({ rows, sort }: Omit<BoardProps, "resetKey">) => (
 // One page of the class at a time, cut after the whole class is filtered and sorted, back to the first page when either changes
 const Board = ({ rows, sort, resetKey }: BoardProps) => {
 	const key = `${resetKey}|${sort.key}|${sort.dir}`;
-	const { shown, pager } = usePages(rows, PAGE_SIZE, key);
+	const { shown, pager } = usePages(rows, PAGE_SIZE, key, "class");
 	return (
-		<Panel
-			title={text.boardTitle}
-			meta={<Shown count={rows.length} />}
-			span={12}
-			flush
-		>
+		<Panel title={text.boardTitle} meta={<Shown count={rows.length} />} flush>
 			<BoardTable rows={shown} sort={sort} />
 			{pager}
 		</Panel>
@@ -123,16 +116,18 @@ const Filters = ({ view, pos, conference }: FiltersProps) => (
 );
 
 const useFiltered = (view: Ready) => {
-	const [pos, setPos] = useState(ALL);
-	const [conference, setConference] = useState(ALL);
+	const [pos, setPos] = useViewState("pos", ALL);
+	const [conference, setConference] = useViewState("conference", ALL);
 	const shown = view.rows.filter(
 		(row) =>
 			matches(pos, row.pos) && matches(conference, row.program.conference),
 	);
-	const { rows, sort } = useTableSort(shown, BOARD_KEYS, {
-		key: "rank",
-		dir: "asc",
-	});
+	const { rows, sort } = useTableSort(
+		shown,
+		BOARD_KEYS,
+		{ key: "rank", dir: "asc" },
+		"class",
+	);
 	return {
 		rows,
 		sort,
@@ -144,20 +139,19 @@ const useFiltered = (view: Ready) => {
 const BoardBody = (view: Ready) => {
 	const { rows, sort, pos, conference } = useFiltered(view);
 	return (
-		<Page>
-			<PageHeader
-				title={fill(shared.draftClass, { year: view.draftYear })}
-				meta={metaOf(view)}
+		<ExplorerLayout
+			header={{
+				title: fill(shared.draftClass, { year: view.draftYear }),
+				meta: metaOf(view),
+			}}
+			filters={<Filters view={view} pos={pos} conference={conference} />}
+		>
+			<Board
+				rows={rows}
+				sort={sort}
+				resetKey={`${pos.value}|${conference.value}`}
 			/>
-			<Grid>
-				<Filters view={view} pos={pos} conference={conference} />
-				<Board
-					rows={rows}
-					sort={sort}
-					resetKey={`${pos.value}|${conference.value}`}
-				/>
-			</Grid>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

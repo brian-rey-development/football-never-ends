@@ -71,10 +71,15 @@
 			);
 	}
 }
+// Both figures and both bars must fit a half-width panel, so the label and the bars give way and the figures keep their room
 .ds-barlist-paired {
 	grid-template-columns:
-		minmax(120px, max-content) minmax(72px, 1fr) minmax(48px, max-content)
-		minmax(72px, 1fr) minmax(48px, max-content);
+		minmax(72px, max-content) minmax(24px, 1fr) max-content minmax(24px, 1fr)
+		max-content;
+	column-gap: var(--space-3);
+}
+.ds-barlist-paired .ds-barlist-label {
+	white-space: normal;
 }
 // Five columns of minimums outgrow a phone, so the bars give up width first and a long label wraps instead of pushing the figures off the screen
 @media (max-width: 640px) {

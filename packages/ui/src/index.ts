@@ -117,7 +117,6 @@ export * from "./matchStats/LineScore.tsx";
 export * from "./matchStats/MatchLayout.tsx";
 export * from "./matchStats/MatchSurface.tsx";
 export * from "./matchStats/PlayerCharts.tsx";
-export * from "./matchStats/StatList.tsx";
 export * from "./matchStats/StatTable.tsx";
 export * from "./matchStats/TeamCompare.tsx";
 // college

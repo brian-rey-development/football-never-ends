@@ -157,7 +157,7 @@ const penaltyText = (play: Play, teams: Teams): PlayText => {
 		pen.player,
 		pen.accepted ? copy.liveGame.play.accepted : copy.liveGame.play.declined,
 	];
-	return { icon: "flag", title: name, detail: who.filter(Boolean).join(" · ") };
+	return { icon: "flag", title: name, detail: who.filter(Boolean).join(", ") };
 };
 
 const baseText = (play: Play, teams: Teams): PlayText | undefined => {

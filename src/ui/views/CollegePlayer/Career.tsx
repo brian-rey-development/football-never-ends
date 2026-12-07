@@ -74,7 +74,7 @@ const columnsOf = (page: Page): Column<Game>[] => [
 ];
 
 const GameLog = ({ page }: { page: Page }) => (
-	<Panel title={fill(text.gameLog, { season: page.gameSeason })} span={12}>
+	<Panel title={fill(text.gameLog, { season: page.gameSeason })}>
 		{page.games.length > 0 ? (
 			<Table
 				dense
@@ -89,7 +89,7 @@ const GameLog = ({ page }: { page: Page }) => (
 );
 
 const NoSeasons = () => (
-	<Panel title={text.title} span={12}>
+	<Panel title={text.title}>
 		<EmptyState>{text.empty}</EmptyState>
 	</Panel>
 );

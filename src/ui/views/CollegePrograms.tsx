@@ -1,18 +1,16 @@
-import { useState } from "react";
 import type { View } from "@fne/contract";
 import {
 	Cluster,
 	Table,
 	FilterBar,
-	Grid,
-	Page,
-	PageHeader,
+	ExplorerLayout,
 	Panel,
 	Select,
 	Sparkline,
 	recordText,
 	UnderMark,
 	usePages,
+	useViewState,
 	type Column,
 	Text,
 } from "@fne/ui";
@@ -27,6 +25,7 @@ const ALL = "all";
 const EPA_DIGITS = 2;
 const text = copy.college.programs;
 const shared = copy.college.common;
+const league = copy.college.league.header;
 const SHARE_DOMAIN = [0, 1] as const;
 const EVEN_SHARE = 0.5;
 const MIN_TREND_SEASONS = 2;
@@ -191,64 +190,93 @@ const COLUMNS: Column<Row>[] = [
 
 const PAGE_SIZE = 50;
 
+const Conferences = ({
+	value,
+	conferences,
+	onChange,
+}: {
+	value: string;
+	conferences: string[];
+	onChange: (conference: string) => void;
+}) => (
+	<FilterBar>
+		<Select
+			aria-label={shared.conference}
+			value={value}
+			onChange={(e) => onChange(e.target.value)}
+		>
+			<option value={ALL}>{shared.allConferences}</option>
+			{conferences.map((name) => (
+				<option key={name} value={name}>
+					{name}
+				</option>
+			))}
+		</Select>
+	</FilterBar>
+);
+
 const ProgramsBody = (view: Ready) => {
-	const [conference, setConference] = useState(ALL);
+	const [conference, setConference] = useViewState("conference", ALL);
 	const shown = view.rows.filter(
 		(row) => conference === ALL || row.conference === conference,
 	);
 	const columns = view.rows.some((row) => played(row).length > 0)
 		? COLUMNS
 		: COLUMNS.filter((column) => column.key !== "lastFive");
-	const { rows, sort } = useTableSort(shown, KEYS, {
-		key: "rank",
-		dir: "asc",
-	});
-	const { shown: page, pager } = usePages(rows, PAGE_SIZE, conference);
+	const { rows, sort } = useTableSort(
+		shown,
+		KEYS,
+		{ key: "rank", dir: "asc" },
+		"programs",
+	);
+	const { shown: page, pager } = usePages(
+		rows,
+		PAGE_SIZE,
+		conference,
+		"programs",
+	);
 	return (
-		<Page>
-			<PageHeader
-				title={text.title}
-				meta={fill(text.meta, {
-					programs: view.programs,
-					conferences: view.conferences.length,
+		<ExplorerLayout
+			header={{
+				title: text.title,
+				facts: [
+					{
+						label: league.labels.programs,
+						value: view.programs,
+					},
+					{
+						label: league.labels.conferences,
+						value: view.conferences.length,
+					},
+				],
+			}}
+			filters={
+				<Conferences
+					value={conference}
+					conferences={view.conferences}
+					onChange={setConference}
+				/>
+			}
+		>
+			<Panel
+				title={text.allPrograms}
+				sub={fill(text.panelMeta, {
+					season: view.season,
+					count: rows.length,
 				})}
-			/>
-			<Grid>
-				<FilterBar>
-					<Select
-						aria-label={shared.conference}
-						value={conference}
-						onChange={(e) => setConference(e.target.value)}
-					>
-						<option value={ALL}>{shared.allConferences}</option>
-						{view.conferences.map((name) => (
-							<option key={name} value={name}>
-								{name}
-							</option>
-						))}
-					</Select>
-				</FilterBar>
-				<Panel
-					title={text.allPrograms}
-					meta={fill(text.panelMeta, {
-						season: view.season,
-						count: rows.length,
-					})}
-					span={12}
-					flush
-				>
-					<Table
-						dense
-						columns={columns}
-						rows={page}
-						rowKey={(row) => row.ctid}
-						sort={sort}
-						empty={text.empty}
-					/>
-					{pager}
-				</Panel>
-			</Grid>
-		</Page>
+				flush
+			>
+				<Table
+					dense
+					columns={columns}
+					rows={page}
+					rowKey={(row) => row.ctid}
+					sort={sort}
+					empty={text.empty}
+				/>
+				{pager}
+			</Panel>
+		</ExplorerLayout>
 	);
 };
 

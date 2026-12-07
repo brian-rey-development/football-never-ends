@@ -71,7 +71,6 @@ const sideOf = (
 	record: record(team),
 	score: team.pts,
 	href: teamUrl("roster", team.tid, team.season),
-	accent: `var(--mc-t${tn})`,
 	badge:
 		team.timeouts === undefined || final ? undefined : (
 			<Timeouts left={team.timeouts} tn={tn} />
@@ -234,7 +233,7 @@ export const matchScoreboard = ({
 			drive,
 			teams,
 			gameOver,
-			text: [context, line].filter(Boolean).join(" · "),
+			text: [context, line].filter(Boolean).join(", "),
 			action,
 		}),
 	};

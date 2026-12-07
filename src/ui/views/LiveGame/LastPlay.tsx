@@ -86,7 +86,7 @@ export const LastPlay = ({
 			: situationText(play, teams);
 	const more = [text?.detail, detail(play), situation, outcome(play)]
 		.filter(Boolean)
-		.join(" · ");
+		.join(", ");
 	return (
 		<LastPlayCard side={play.t}>
 			<LastPlayText

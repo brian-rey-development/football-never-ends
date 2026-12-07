@@ -48,30 +48,48 @@ const Shell = ({
 	);
 };
 
+// The rows an overview and a profile share under their header. A lead is a row of surfaces that belong on the canvas rather than in a panel, such as a game board. Main and side are the wide panel beside the narrow one, and a page with one of them gives it the whole width
+type Body = {
+	lead?: ReactNode;
+	main?: ReactNode;
+	side?: ReactNode;
+};
+
+const OverviewBody = ({ main, side }: Pick<Body, "main" | "side">) => {
+	if (!main && !side) {
+		return null;
+	}
+	return (
+		<div className={clsx(main && side && "ds-split-main")}>
+			{main ? <div className="ds-layout-main">{main}</div> : null}
+			{side ? <div className="ds-layout-side">{side}</div> : null}
+		</div>
+	);
+};
+
 // Overview: understand a domain. Three or four key figures, then a wide panel beside a narrow one, then any further rows
 export const OverviewLayout = ({
 	header,
 	figures,
+	lead,
 	main,
 	side,
 	children,
-}: {
+}: Body & {
 	header: LayoutHeader;
-	figures: ReactNode;
-	main: ReactNode;
-	side: ReactNode;
+	figures?: ReactNode;
 	children?: ReactNode;
 }) => (
 	<Shell header={header} kind="overview">
-		<div className="ds-figures">
-			{Children.map(figures, (figure) => (
-				<div className="ds-figure">{figure}</div>
-			))}
-		</div>
-		<div className="ds-split-main">
-			<div className="ds-layout-main">{main}</div>
-			<div className="ds-layout-side">{side}</div>
-		</div>
+		{figures ? (
+			<div className="ds-figures">
+				{Children.map(figures, (figure) => (
+					<div className="ds-figure">{figure}</div>
+				))}
+			</div>
+		) : null}
+		{lead}
+		<OverviewBody main={main} side={side} />
 		{children}
 	</Shell>
 );
@@ -196,37 +214,31 @@ export type ProfileIdentity = {
 	context?: ReactNode;
 	name: string;
 	facts?: PairRows;
-	// What the entity band shows beyond the facts: the team's colors behind it, a note under the facts and the figures that sum the entity up
-	brand?: EntityBrand;
 	extra?: ReactNode;
-	summary?: ReactNode;
 	actions?: ReactNode;
+	summary?: ReactNode;
 	tabs?: ReactNode;
+	brand?: EntityBrand;
 };
 
-const ProfileBody = ({ side, main }: { side: ReactNode; main: ReactNode }) =>
-	side ? (
-		<div className="ds-split-side">
-			<div className="ds-layout-side">{side}</div>
-			<div className="ds-layout-main">{main}</div>
-		</div>
-	) : (
-		<div className="ds-layout-main">{main}</div>
-	);
+const ProfileBody = ({ main, side }: Pick<Body, "main" | "side">) => (
+	<div className={clsx(main && side && "ds-split-side")}>
+		{side ? <div className="ds-layout-side">{side}</div> : null}
+		{main ? <div className="ds-layout-main">{main}</div> : null}
+	</div>
+);
 
 // Entity profile: understand one player, coach, team or program. The identity band is the page's header, then a narrow panel of who and what beside a wide panel of how well
 export const ProfileLayout = ({
 	identity,
 	accent,
+	lead,
 	side,
 	main,
 	children,
-}: {
+}: Body & {
 	identity: ProfileIdentity;
 	accent?: CSSProperties;
-	// A tab with nothing to say about who the entity is leaves the side out, and the main panel takes the full width
-	side?: ReactNode;
-	main: ReactNode;
 	children?: ReactNode;
 }) => {
 	useScrollMemory("page");
@@ -235,7 +247,8 @@ export const ProfileLayout = ({
 		<Page accent={accent}>
 			<div className="ds-layout" data-archetype="profile">
 				<EntityHeader title={name} {...entity} />
-				<ProfileBody side={side} main={main} />
+				{lead}
+				<ProfileBody main={main} side={side} />
 				{children}
 			</div>
 		</Page>

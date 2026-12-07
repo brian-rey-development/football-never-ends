@@ -89,7 +89,7 @@ export const RosterComposition = ({ rows }: { rows: Row[] }) => {
 		GROUPS.findIndex((group) => group.id === row.group),
 	);
 	return (
-		<Panel title={TEXT.title} span={12}>
+		<Panel title={TEXT.title}>
 			<Stack>
 				<Composition
 					heading={TEXT.classYear}

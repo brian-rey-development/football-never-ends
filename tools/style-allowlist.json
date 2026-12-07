@@ -1,8 +1,7 @@
 {
 	"gradient": {
 		"packages/ui/src/controls/_tabs.scss": 1,
-		"packages/ui/src/form/_form.scss": 1,
-		"packages/ui/src/identity/_scoreboard.scss": 2
+		"packages/ui/src/form/_form.scss": 1
 	},
 	"radius": {
 		"packages/ui/src/charts/_sparkline.scss": 1,
@@ -39,7 +38,7 @@
 		"packages/ui/src/text/_notice.scss": 1,
 		"public/css/bbgm-notifications.scss": 7,
 		"public/css/college-program.scss": 1,
-		"public/css/matchCenter.scss": 159,
+		"public/css/matchCenter.scss": 154,
 		"public/css/sidebar.scss": 5
 	},
 	"deprecatedText": {
@@ -49,7 +48,6 @@
 		"packages/ui/src/identity/_scoreboard.scss": 4,
 		"packages/ui/src/layout/_deal.scss": 1,
 		"packages/ui/src/layout/_panel.scss": 1,
-		"public/css/matchCenter.scss": 3,
 		"public/css/sidebar.scss": 2
 	}
 }

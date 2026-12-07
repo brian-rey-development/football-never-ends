@@ -7,7 +7,6 @@ import {
 	FocusButton,
 	GamecastColumn,
 	GamecastGrid,
-	MatchFrame,
 	MatchSurface,
 	Panel,
 	Scoreboard,
@@ -15,7 +14,7 @@ import {
 	TeamViewSection,
 	WinBody,
 	WinNow,
-	usePageBackground,
+	useViewState,
 } from "@fne/ui";
 import { useFocusMode } from "../../hooks/useFocusMode.ts";
 import { useLocal } from "../../util/local.ts";
@@ -183,7 +182,7 @@ const Broadcast = ({
 				controls={controls}
 				count={`${fill(copy.liveGame.matchCenter.playCount, { n: snaps })}${
 					state.current
-						? ` · ${periodLabel(state.current.quarter, numPeriods)}`
+						? `, ${periodLabel(state.current.quarter, numPeriods)}`
 						: ""
 				}`}
 			/>
@@ -221,72 +220,75 @@ const throughText = (boxScore: MatchBoxScore, state: MatchState) =>
 				})
 			: undefined;
 
-const Gamecast = (props: ViewProps) => {
+// The comparison and the leaders stand beside the field, the win probability and the drive chart, and the plays run down the right as they happen
+const gamecastParts = (props: ViewProps) => {
 	const { boxScore, state, focus } = props;
 	const { teams, numPeriods } = boxScore;
 	const gameOver = !!boxScore.gameOver;
-	return (
-		<GamecastGrid>
-			<GamecastColumn kind="side">
-				<Panel
-					title={copy.liveGame.matchCenter.panels.teamComparison}
-					tip={copy.liveGame.glossary.comparison}
-					meta={<>{throughText(boxScore, state)}</>}
-				>
-					<TeamComparison summaries={state.teams} teams={teams} />
-				</Panel>
-				<Panel
-					title={copy.liveGame.matchCenter.panels.gameLeaders}
-					tip={copy.liveGame.glossary.gameLeaders}
-				>
-					<GameLeaders teams={teams} pictures={props.pictures} />
-				</Panel>
-			</GamecastColumn>
-			<GamecastColumn>
-				<Broadcast
-					boxScore={boxScore}
-					state={state}
-					controls={props.controls}
-				/>
-				<WinBlock
-					state={state}
-					teams={teams}
-					focus={focus}
-					numPeriods={numPeriods}
-					quarterLength={props.quarterLength}
-				/>
-				<Panel
-					title={copy.liveGame.matchCenter.panels.driveChart}
-					tip={copy.liveGame.glossary.driveHistory}
-					meta={<>{copy.liveGame.matchCenter.panels.driveChartMeta}</>}
-				>
-					<DriveChart
-						drives={state.drives}
-						teams={teams}
-						numPeriods={numPeriods}
-						gameOver={gameOver}
+	return {
+		main: (
+			<GamecastGrid>
+				<GamecastColumn kind="side">
+					<Panel
+						title={copy.liveGame.matchCenter.panels.teamComparison}
+						tip={copy.liveGame.glossary.comparison}
+						meta={<>{throughText(boxScore, state)}</>}
+					>
+						<TeamComparison summaries={state.teams} teams={teams} />
+					</Panel>
+					<Panel
+						title={copy.liveGame.matchCenter.panels.gameLeaders}
+						tip={copy.liveGame.glossary.gameLeaders}
+					>
+						<GameLeaders teams={teams} pictures={props.pictures} />
+					</Panel>
+				</GamecastColumn>
+				<GamecastColumn>
+					<Broadcast
+						boxScore={boxScore}
+						state={state}
+						controls={props.controls}
 					/>
-				</Panel>
-			</GamecastColumn>
-			<GamecastColumn kind="feed">
-				<Panel
-					title={copy.liveGame.matchCenter.panels.playByPlay}
-					tip={copy.liveGame.glossary.playByPlay}
-					meta={<>{feedQuarter(state.plays, numPeriods)}</>}
-				>
-					<Feed
-						plays={state.plays}
-						drives={state.drives}
-						entries={props.feed}
+					<WinBlock
+						state={state}
 						teams={teams}
+						focus={focus}
 						numPeriods={numPeriods}
-						gameOver={gameOver}
-						feedRef={props.feedRef}
+						quarterLength={props.quarterLength}
 					/>
-				</Panel>
-			</GamecastColumn>
-		</GamecastGrid>
-	);
+					<Panel
+						title={copy.liveGame.matchCenter.panels.driveChart}
+						tip={copy.liveGame.glossary.driveHistory}
+						meta={<>{copy.liveGame.matchCenter.panels.driveChartMeta}</>}
+					>
+						<DriveChart
+							drives={state.drives}
+							teams={teams}
+							numPeriods={numPeriods}
+							gameOver={gameOver}
+						/>
+					</Panel>
+				</GamecastColumn>
+				<GamecastColumn kind="feed">
+					<Panel
+						title={copy.liveGame.matchCenter.panels.playByPlay}
+						tip={copy.liveGame.glossary.playByPlay}
+						meta={<>{feedQuarter(state.plays, numPeriods)}</>}
+					>
+						<Feed
+							plays={state.plays}
+							drives={state.drives}
+							entries={props.feed}
+							teams={teams}
+							numPeriods={numPeriods}
+							gameOver={gameOver}
+							feedRef={props.feedRef}
+						/>
+					</Panel>
+				</GamecastColumn>
+			</GamecastGrid>
+		),
+	};
 };
 
 const TeamView = ({
@@ -309,49 +311,55 @@ const TeamView = ({
 	);
 };
 
-const TabBody = ({ tab, ...props }: ViewProps & { tab: TabKey }) => {
+const tabParts = (tab: TabKey, props: ViewProps) => {
 	const { teams, numPeriods } = props.boxScore;
 	if (tab === "gamecast") {
-		return <Gamecast {...props} />;
+		return gamecastParts(props);
 	}
 	if (tab === "box") {
-		return (
-			<BoxScore
-				teams={teams}
-				numPeriods={numPeriods}
-				scoring={
-					<ScoringSummary
-						plays={props.state.plays}
-						teams={teams}
-						numPeriods={numPeriods}
-					/>
-				}
-			/>
-		);
+		return {
+			main: (
+				<BoxScore
+					teams={teams}
+					numPeriods={numPeriods}
+					scoring={
+						<ScoringSummary
+							plays={props.state.plays}
+							teams={teams}
+							numPeriods={numPeriods}
+						/>
+					}
+				/>
+			),
+		};
 	}
 	if (tab === "analytics") {
-		return (
-			<Analytics
-				state={props.state}
-				teams={teams}
-				focus={props.focus}
-				numPeriods={numPeriods}
-				through={throughText(props.boxScore, props.state)}
-			/>
-		);
-	}
-	return (
-		<TeamView teams={teams} focus={props.focus}>
-			{(t) => (
-				<Players
-					team={teams[t]}
-					t={t}
-					plays={props.state.plays}
-					pictures={props.pictures}
+		return {
+			main: (
+				<Analytics
+					state={props.state}
+					teams={teams}
+					focus={props.focus}
+					numPeriods={numPeriods}
+					through={throughText(props.boxScore, props.state)}
 				/>
-			)}
-		</TeamView>
-	);
+			),
+		};
+	}
+	return {
+		main: (
+			<TeamView teams={teams} focus={props.focus}>
+				{(t) => (
+					<Players
+						team={teams[t]}
+						t={t}
+						plays={props.state.plays}
+						pictures={props.pictures}
+					/>
+				)}
+			</TeamView>
+		),
+	};
 };
 
 const useMatchState = (
@@ -392,13 +400,7 @@ const FocusToggle = ({
 	);
 };
 
-export const MatchCenter = ({
-	boxScore,
-	events,
-	processed,
-	quarterLength,
-	...rest
-}: {
+export type CenterProps = {
 	boxScore: MatchBoxScore;
 	events: readonly MatchEvent[];
 	processed: number;
@@ -407,11 +409,25 @@ export const MatchCenter = ({
 	feed: readonly FeedEntry[];
 	feedRef: RefObject<HTMLDivElement | null>;
 	pictures: Pictures | undefined;
-}) => {
-	usePageBackground();
+};
+
+const nameOf = ({ teams }: MatchBoxScore) =>
+	fill(copy.liveGame.matchCenter.title, {
+		away: `${teams[1].region} ${teams[1].name}`,
+		home: `${teams[0].region} ${teams[0].name}`,
+	});
+
+// Everything the match page puts in its archetype layout: the identity band with the tabs, the scoreboard, and the panels of the chosen tab
+export const useMatchCenter = ({
+	boxScore,
+	events,
+	processed,
+	quarterLength,
+	...rest
+}: CenterProps) => {
 	const { focusMode, toggleFocusMode } = useFocusMode();
 	const { userTid } = useLocal(["userTid"]);
-	const [tab, setTab] = useState<TabKey>("gamecast");
+	const [tab, setTab] = useViewState<TabKey>("tab", "gamecast");
 	const { spread, state } = useMatchState(
 		boxScore,
 		events,
@@ -425,38 +441,47 @@ export const MatchCenter = ({
 	);
 	const focus: TeamNum =
 		teams[0].tid === userTid ? 0 : teams[1].tid === userTid ? 1 : 0;
-	return (
-		<MatchFrame colors={colors}>
-			<Scoreboard
-				size="hero"
-				{...matchScoreboard({
-					teams,
-					period: boxScore.quarter,
-					time: boxScore.time,
-					current: state.current,
-					drive: state.drives.at(-1),
-					gameOver: !!boxScore.gameOver,
-					context: contextText(boxScore),
-					line: spread === undefined ? undefined : lineText(spread, teams),
-					action: (
-						<FocusToggle focusMode={focusMode} onClick={toggleFocusMode} />
-					),
-				})}
-			/>
+	const identity = {
+		context: contextText(boxScore),
+		name: nameOf(boxScore),
+		facts:
+			spread === undefined
+				? undefined
+				: [
+						{
+							label: copy.liveGame.matchCenter.lineLabel,
+							value: lineText(spread, teams),
+						},
+					],
+		tabs: (
 			<Tabs
 				items={TABS}
 				value={tab}
 				onChange={setTab}
 				label={copy.liveGame.matchCenter.tabsLabel}
 			/>
-			<TabBody
-				tab={tab}
-				boxScore={boxScore}
-				state={state}
-				quarterLength={quarterLength}
-				focus={focus}
-				{...rest}
-			/>
-		</MatchFrame>
+		),
+	};
+	const board = (
+		<Scoreboard
+			size="hero"
+			{...matchScoreboard({
+				teams,
+				period: boxScore.quarter,
+				time: boxScore.time,
+				current: state.current,
+				drive: state.drives.at(-1),
+				gameOver: !!boxScore.gameOver,
+				context: "",
+				line: undefined,
+				action: <FocusToggle focusMode={focusMode} onClick={toggleFocusMode} />,
+			})}
+		/>
 	);
+	return {
+		colors,
+		identity,
+		board,
+		...tabParts(tab, { boxScore, state, quarterLength, focus, ...rest }),
+	};
 };

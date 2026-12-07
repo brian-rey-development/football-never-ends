@@ -9,8 +9,14 @@ type MatchSurfaceProps = {
 	children: ReactNode;
 };
 
+// Written out in full so the stylesheet purge sees both class names
+const KIND_CLASS: Record<MatchSurfaceProps["kind"], string> = {
+	broadcast: "mc-broadcast",
+	snapshot: "mc-snapshot",
+};
+
 const surfaceClass = (kind: MatchSurfaceProps["kind"], side?: MatchSide) =>
-	clsx("mc-surface", `mc-${kind}`, side !== undefined && `t${side}`);
+	clsx("mc-surface", KIND_CLASS[kind], side !== undefined && `t${side}`);
 
 // A raised block of the match center that is not a panel, either the field with its controls or the headline numbers of one team
 export const MatchSurface = ({

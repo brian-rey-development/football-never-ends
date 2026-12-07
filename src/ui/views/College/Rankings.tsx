@@ -1,7 +1,6 @@
 import { signed } from "@fne/kernel";
 import {
 	Table,
-	Grid,
 	Meter,
 	Panel,
 	Text,
@@ -124,37 +123,35 @@ const DROPPED_COLUMNS: Column<Rankings["dropped"][number]>[] = [
 	},
 ];
 
-export const RankingsTab = ({
-	view,
-	body,
-}: {
-	view: Ready;
-	body: Rankings;
-}) => {
+const RankingsPanel = ({ view, body }: { view: Ready; body: Rankings }) => {
 	const top = Math.max(1, ...body.rows.map((row) => row.rating ?? 0));
 	return (
-		<Grid>
-			<Panel
-				title={isOver(view) ? text.finalTitle : text.title}
-				meta={metaOf(view, body.week)}
-				flush
-			>
-				<Table
-					columns={columnsFor(top, body.week > 0)}
-					rows={body.rows}
-					rowKey={(row) => row.ctid}
-					empty={text.empty}
-				/>
-			</Panel>
-			<Panel title={text.droppedTitle} span={4} flush>
-				<Table
-					dense
-					columns={DROPPED_COLUMNS}
-					rows={body.dropped}
-					rowKey={(row) => row.ctid}
-					empty={text.droppedEmpty}
-				/>
-			</Panel>
-		</Grid>
+		<Panel
+			title={isOver(view) ? text.finalTitle : text.title}
+			sub={metaOf(view, body.week)}
+			flush
+		>
+			<Table
+				columns={columnsFor(top, body.week > 0)}
+				rows={body.rows}
+				rowKey={(row) => row.ctid}
+				empty={text.empty}
+			/>
+		</Panel>
 	);
 };
+
+export const rankingsParts = (view: Ready, body: Rankings) => ({
+	main: <RankingsPanel view={view} body={body} />,
+	side: (
+		<Panel title={text.droppedTitle} flush>
+			<Table
+				dense
+				columns={DROPPED_COLUMNS}
+				rows={body.dropped}
+				rowKey={(row) => row.ctid}
+				empty={text.droppedEmpty}
+			/>
+		</Panel>
+	),
+});

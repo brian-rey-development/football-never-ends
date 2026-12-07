@@ -145,7 +145,6 @@ const PercentilePanel = ({
 	<Panel
 		title={OVERVIEW.percentiles.title}
 		meta={fill(OVERVIEW.percentiles.meta, { programs })}
-		span={6}
 	>
 		{rows.length === 0 ? (
 			<EmptyState>{noGamesText(kept)}</EmptyState>
@@ -209,7 +208,6 @@ const LeadersPanel = ({
 	<Panel
 		title={OVERVIEW.leaders.title}
 		meta={fill(OVERVIEW.leaders.meta, { season })}
-		span={6}
 		flush
 	>
 		{leaders.every((row) => !row.leader) ? (
@@ -266,12 +264,7 @@ const HISTORY_PAGE_SIZE = 25;
 const HistoryPanel = ({ history }: { history: History[] }) => {
 	const { shown, pager } = usePages(history, HISTORY_PAGE_SIZE);
 	return (
-		<Panel
-			title={OVERVIEW.history.title}
-			meta={OVERVIEW.history.meta}
-			span={12}
-			flush
-		>
+		<Panel title={OVERVIEW.history.title} meta={OVERVIEW.history.meta} flush>
 			<Table
 				dense
 				columns={HISTORY_COLUMNS}
@@ -360,7 +353,6 @@ const ProspectsPanel = ({
 					{fill(OVERVIEW.prospects.draftClass, { year: draftYear })}
 				</a>
 			}
-			span={12}
 			flush
 		>
 			<Table
@@ -375,30 +367,31 @@ const ProspectsPanel = ({
 	);
 };
 
-export const OverviewTab = ({
-	page,
-	season,
-}: {
-	page: Page;
-	season: number;
-}) => (
-	<>
-		<MarginPanel margins={page.overview.margins} kept={page.resultsKept} />
-		<PercentilePanel
-			rows={page.overview.percentiles}
-			programs={page.tiles.programs}
-			kept={page.resultsKept}
-		/>
-		<LeadersPanel
-			leaders={page.overview.leaders}
-			season={season}
-			kept={page.resultsKept}
-		/>
-		<WinChart history={page.overview.history} program={page.header.name} />
-		<HistoryPanel history={page.overview.history} />
-		<ProspectsPanel
-			prospects={page.overview.prospects}
-			draftYear={page.overview.draftYear}
-		/>
-	</>
-);
+// The charts that read at a narrow width sit on the side, the tables and the percentile rows need the wide column
+export const overviewParts = (page: Page, season: number) => ({
+	side: (
+		<>
+			<MarginPanel margins={page.overview.margins} kept={page.resultsKept} />
+			<WinChart history={page.overview.history} program={page.header.name} />
+		</>
+	),
+	main: (
+		<>
+			<PercentilePanel
+				rows={page.overview.percentiles}
+				programs={page.tiles.programs}
+				kept={page.resultsKept}
+			/>
+			<LeadersPanel
+				leaders={page.overview.leaders}
+				season={season}
+				kept={page.resultsKept}
+			/>
+			<ProspectsPanel
+				prospects={page.overview.prospects}
+				draftYear={page.overview.draftYear}
+			/>
+			<HistoryPanel history={page.overview.history} />
+		</>
+	),
+});

@@ -55,7 +55,7 @@ const BracketPanel = ({
 }) => (
 	<Panel
 		title={text.bracket}
-		meta={fill(
+		sub={fill(
 			body.field.length === FULL_FIELD ? text.fieldWithByes : text.field,
 			{ count: body.field.length },
 		)}
@@ -78,11 +78,9 @@ const BracketPanel = ({
 );
 
 const Waiting = () => (
-	<Grid>
-		<Panel title={copy.college.league.tabs.postseason}>
-			<EmptyState>{fill(text.waiting, { week: LAST_REGULAR_WEEK })}</EmptyState>
-		</Panel>
-	</Grid>
+	<Panel title={copy.college.league.tabs.postseason}>
+		<EmptyState>{fill(text.waiting, { week: LAST_REGULAR_WEEK })}</EmptyState>
+	</Panel>
 );
 
 const GamesPanel = ({
@@ -95,7 +93,7 @@ const GamesPanel = ({
 	season: number;
 }) =>
 	games.length === 0 ? null : (
-		<Panel title={title} flush>
+		<Panel title={title} span={6} flush>
 			<GameTable
 				rows={games.map((game) => ({ ...game, kind: game.label }))}
 				season={season}
@@ -103,27 +101,23 @@ const GamesPanel = ({
 		</Panel>
 	);
 
-export const PostseasonTab = ({
-	body,
-	season,
-}: {
-	body: Postseason;
-	season: number;
-}) => {
+export const postseasonParts = (body: Postseason, season: number) => {
 	if (!body.started) {
-		return <Waiting />;
+		return { main: <Waiting /> };
 	}
-	return (
-		<Grid>
-			{body.bracket ? (
-				<BracketPanel body={body} bracket={body.bracket} />
-			) : null}
-			<GamesPanel
-				title={text.titleGames}
-				games={body.titleGames}
-				season={season}
-			/>
-			<GamesPanel title={text.bowls} games={body.bowls} season={season} />
-		</Grid>
-	);
+	return {
+		main: body.bracket ? (
+			<BracketPanel body={body} bracket={body.bracket} />
+		) : undefined,
+		rows: (
+			<Grid>
+				<GamesPanel
+					title={text.titleGames}
+					games={body.titleGames}
+					season={season}
+				/>
+				<GamesPanel title={text.bowls} games={body.bowls} season={season} />
+			</Grid>
+		),
+	};
 };

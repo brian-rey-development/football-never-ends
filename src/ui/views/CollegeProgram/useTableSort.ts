@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import type { Sort, SortDir } from "@fne/ui";
+import { useId, useMemo } from "react";
+import { useViewState, type Sort, type SortDir } from "@fne/ui";
 
 type Value = number | string | undefined;
 
@@ -23,13 +23,15 @@ const compare = (a: Value, b: Value, dir: SortDir) => {
 
 const flip = (dir: SortDir): SortDir => (dir === "asc" ? "desc" : "asc");
 
-// Rows keep the order they arrive in until a column is picked, and equal values keep it too
+// Rows keep the order they arrive in until a column is picked, and equal values keep it too. The order survives leaving the screen, and name tells two tables of one screen apart
 export const useTableSort = <Row>(
 	rows: Row[],
 	keys: Record<string, SortKey<Row>>,
 	initial: State,
+	name?: string,
 ) => {
-	const [state, setState] = useState(initial);
+	const id = useId();
+	const [state, setState] = useViewState(`sort:${name ?? id}`, initial);
 	const sorted = useMemo(() => {
 		const key = keys[state.key];
 		return key

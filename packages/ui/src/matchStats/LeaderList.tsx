@@ -37,7 +37,7 @@ const Entry = ({ entry }: { entry: LeaderEntry }) => (
 		<span className="who">
 			<a href={entry.href}>{entry.name}</a>
 			<small>
-				<TeamInk strong>{entry.abbrev}</TeamInk> {entry.pos} · {entry.detail}
+				<TeamInk strong>{entry.abbrev}</TeamInk> {entry.pos}, {entry.detail}
 			</small>
 		</span>
 		<span className="yds">
