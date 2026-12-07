@@ -2,8 +2,7 @@ import { useState } from "react";
 import {
 	AddMark,
 	Button,
-	BarList,
-	Meter,
+	CountBars,
 	Cluster,
 	FilterBar,
 	PlacedMark,
@@ -88,20 +87,18 @@ const tierLabel = (tier: number) => {
 	);
 };
 
-const COVERAGE_MAX = 3;
-
-// Board coverage, as the user's concept asks: one bar per position with its count, positions not covered yet included at 0, so a gap shows before the pick is on the clock
+// Board coverage, as the user's concept asks: one compact bar per position with its count, positions not covered yet included at 0, flowing into columns so it never takes the pane
 const Coverage = () => (
-	<BarList
+	<CountBars
 		label={TEXT.coverage}
-		head={{ label: TEXT.coverage, bar: null, value: TEXT.coverageCount }}
+		columns={4}
 		rows={COVERAGE_POSITIONS.map((pos) => {
 			const count = boardRows.filter((row) => row.prospect.pos === pos).length;
 			return {
 				key: pos,
 				label: pos,
-				bar: <Meter value={count} domain={[0, COVERAGE_MAX]} tone="accent" />,
-				value: count > 0 ? count : <Text tone="worse">{count}</Text>,
+				count,
+				tone: count > 0 ? "accent" : "worse",
 			};
 		})}
 	/>
