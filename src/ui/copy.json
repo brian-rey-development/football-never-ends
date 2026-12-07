@@ -4552,6 +4552,9 @@
 			"fantasyDraft": "{{season}} fantasy draft",
 			"expansionDraft": "{{season}} expansion draft",
 			"round": "{{ordinal}} round pick"
+		},
+		"value": {
+			"title": "Value since the trade"
 		}
 	},
 	"tradingBlock": {
