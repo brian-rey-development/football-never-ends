@@ -174,6 +174,10 @@ export const SideBar = memo(({ pageID }: Props) => {
 		"lid",
 		"sidebarOpen",
 	]);
+	// Open from the first paint when it starts open, so the page never loads with the menu sliding in over it. React leaves the class alone after mount, which keeps open and close below in charge
+	const [initialClass] = useState(() =>
+		clsx("sidebar", sidebarOpen && "sidebar-open"),
+	);
 
 	const getNode = useCallback((node2: HTMLDivElement) => {
 		if (node2 !== null) {
@@ -277,7 +281,7 @@ export const SideBar = memo(({ pageID }: Props) => {
 		<>
 			<div ref={getNodeFade} className="sidebar-fade" />
 			<nav
-				className="sidebar"
+				className={initialClass}
 				style={accent}
 				id="sidebar"
 				ref={getNode}
