@@ -78,7 +78,7 @@ const TaskRow = ({ task }: { task: GmTask }) => {
 			<DoneWhen task={task} />
 			<TaskRemove
 				label={fill(copy.office.tasks.delete, { text: task.text })}
-				disabled={busy}
+				busy={busy}
 				onClick={remove}
 			/>
 		</TaskItem>

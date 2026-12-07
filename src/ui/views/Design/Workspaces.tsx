@@ -176,7 +176,7 @@ const Desk = () => {
 						</TaskCheck>
 						<TaskRemove
 							label={fill(TEXT.taskDelete, { text: TEXT.taskOne })}
-							disabled={false}
+							busy={false}
 							onClick={() => undefined}
 						/>
 					</TaskItem>

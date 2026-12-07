@@ -61,16 +61,17 @@ export const Button = (props: ButtonProps) => {
 	return <button {...native} type={type} className={cls} />;
 };
 
-// An action that is only a glyph, such as watching a player in a sheet's bar. The label is the accessible name and the hover text, so the glyph never carries the meaning alone
+// An action that is only a glyph, such as watching a player in a sheet's bar. The label is the accessible name and the hover text, so the glyph never carries the meaning alone. Like Button, a disabled one says why through its reason, shown in place of the label on hover
 type IconButtonProps = Omit<
 	ButtonHTMLAttributes<HTMLButtonElement>,
-	"children" | "title"
-> & {
-	icon: IconName;
-	label: string;
-	variant?: ButtonVariant;
-	pressed?: boolean;
-};
+	"children" | "title" | "disabled"
+> &
+	Availability & {
+		icon: IconName;
+		label: string;
+		variant?: ButtonVariant;
+		pressed?: boolean;
+	};
 
 export const IconButton = ({
 	icon,
@@ -78,19 +79,28 @@ export const IconButton = ({
 	variant = "secondary",
 	type = "button",
 	pressed,
+	disabled,
+	reason,
+	busy,
 	...rest
-}: IconButtonProps) => (
-	<button
-		type={type}
-		className={clsx("ds-btn ds-btn-icon", VARIANT_CLASS[variant])}
-		aria-label={label}
-		aria-pressed={pressed}
-		title={label}
-		{...rest}
-	>
-		<Icon name={icon} />
-	</button>
-);
+}: IconButtonProps) => {
+	const native = {
+		...rest,
+		type,
+		className: clsx("ds-btn ds-btn-icon", VARIANT_CLASS[variant]),
+		"aria-label": label,
+		"aria-pressed": pressed,
+		children: <Icon name={icon} />,
+	};
+	if (busy) {
+		return <BusyButton {...native} />;
+	}
+	return disabled && reason !== undefined ? (
+		<UnavailableButton {...native} reason={reason} />
+	) : (
+		<button {...native} title={label} />
+	);
+};
 
 // Navigation styled as a button, for actions that open another page
 export const ButtonLink = ({
@@ -116,14 +126,26 @@ export const TextLink = ({
 	</a>
 );
 
-// An inline action inside text or a panel head, such as "Show all"
+// An inline action inside text or a panel head, such as "Show all". A disabled one says why through its reason
 export const TextButton = ({
 	className,
 	type = "button",
+	disabled,
+	reason,
+	busy,
 	...rest
-}: ButtonHTMLAttributes<HTMLButtonElement>) => (
-	<button type={type} className={clsx("ds-link", className)} {...rest} />
-);
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled"> &
+	Availability) => {
+	const native = { ...rest, type, className: clsx("ds-link", className) };
+	if (busy) {
+		return <BusyButton {...native} />;
+	}
+	return disabled && reason !== undefined ? (
+		<UnavailableButton {...native} reason={reason} />
+	) : (
+		<button {...native} />
+	);
+};
 
 export const Select = ({
 	className,
