@@ -6,6 +6,8 @@ import { getCols } from "../../util/getCols.ts";
 import { helpers } from "../../util/helpers.ts";
 import type { InputAward } from "./awards.ts";
 import {
+	gapToLeader,
+	isTeamAward,
 	pickText,
 	playerName,
 	previousStats,
@@ -107,6 +109,27 @@ const statColumns = (context: Context): Column<CandidateRow>[] =>
 		};
 	});
 
+const GAP_DECIMALS = 1;
+
+const gapColumns = (award: InputAward): Column<CandidateRow>[] =>
+	award.stats.includes("score") && !isTeamAward(award)
+		? [
+				{
+					key: "gap",
+					label: copy.awardRaces.columns.gap,
+					tip: copy.awardRaces.columns.gapTip,
+					ascendingFirst: true,
+					sortValue: (row) => gapToLeader(award, row.p),
+					cell: (row) => {
+						const gap = gapToLeader(award, row.p);
+						return gap === 0
+							? copy.awardRaces.leader
+							: gap?.toFixed(GAP_DECIMALS);
+					},
+				},
+			]
+		: [];
+
 const compareHref = (p: Candidate, context: Context) => {
 	const range =
 		context.award.statRange === "playoffs"
@@ -179,6 +202,7 @@ export const candidateColumns = (context: Context): Column<CandidateRow>[] => [
 				: recordText(context, row.p),
 	},
 	...statColumns(context),
+	...gapColumns(context.award),
 	...(context.award.mip
 		? [
 				{

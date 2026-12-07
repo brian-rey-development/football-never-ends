@@ -2,7 +2,7 @@ import { copy, fill } from "../../copy.ts";
 import { formatPlayerAwardName } from "../../../common/awards.ts";
 import { getCols } from "../../util/getCols.ts";
 import type { View } from "@fne/contract";
-import type { StatItem } from "@fne/ui";
+import type { DetailPair } from "@fne/ui";
 import { helpers } from "../../util/helpers.ts";
 import type { InputAward } from "./awards.ts";
 
@@ -143,54 +143,61 @@ const leadOf = (award: InputAward) => {
 		: first - second;
 };
 
+// How far a candidate trails the race leader, undefined where the leader's score is not comparable
+export const gapToLeader = (award: InputAward, p: Candidate) => {
+	const top = award.players[0];
+	const [lead, own] = [top && scoreOf(top), scoreOf(p)];
+	return lead === undefined || own === undefined ? undefined : lead - own;
+};
+
 // The race with the smallest lead is the one a few good games can still flip
-const closestItem = (awards: InputAward[]): StatItem => {
+const closestFact = (awards: InputAward[]): DetailPair => {
 	const close = awards
 		.filter((award) => !isTeamAward(award))
 		.map((award) => ({ award, lead: leadOf(award) }))
 		.filter((race) => race.lead !== undefined)
 		.toSorted((a, b) => a.lead! - b.lead!)[0];
-	return close
-		? {
-				label: copy.awardRaces.summary.closestRace,
-				value: close.award.name,
-				note: fill(copy.awardRaces.summary.leadsBy, {
+	return {
+		label: copy.awardRaces.summary.closestRace,
+		value: close
+			? fill(copy.awardRaces.summary.closestValue, {
+					award: close.award.name,
 					name: playerName(close.award.players[0]!),
 					lead: close.lead!.toFixed(1),
-				}),
-			}
-		: {
-				label: copy.awardRaces.summary.closestRace,
-				value: copy.league.shared.noneYet,
-			};
+				})
+			: copy.league.shared.noneYet,
+	};
 };
 
-export const summaryItems = (
+const contendersFact = (placements: Placement[]): DetailPair => {
+	const best = placements.toSorted((a, b) => a.rank - b.rank)[0];
+	return {
+		label: copy.awardRaces.summary.yourContenders,
+		value: best
+			? fill(copy.awardRaces.summary.contendersBest, {
+					count: placements.length,
+					ordinal: helpers.ordinal(best.rank),
+					award: best.award,
+				})
+			: fill(copy.awardRaces.summary.noneInTop, { count: CONTENDER_RANK }),
+	};
+};
+
+export const summaryFacts = (
 	awards: InputAward[],
 	userTid: number,
-): StatItem[] => {
-	const placements = userPlacements(awards, userTid);
-	const best = placements.toSorted((a, b) => a.rank - b.rank)[0];
-	const items: StatItem[] = [
-		{
-			label: copy.awardRaces.summary.yourContenders,
-			value: placements.length,
-			note: best
-				? fill(copy.awardRaces.summary.bestIs, {
-						ordinal: helpers.ordinal(best.rank),
-						award: best.award,
-					})
-				: fill(copy.awardRaces.summary.noneInTop, { count: CONTENDER_RANK }),
-		},
-		closestItem(awards),
+): DetailPair[] => {
+	const facts = [
+		contendersFact(userPlacements(awards, userTid)),
+		closestFact(awards),
 	];
 	return awards.some(isTeamAward)
 		? [
-				...items,
+				...facts,
 				{
 					label: copy.awardRaces.summary.allLeaguePicks,
 					value: teamSelections(awards, userTid),
 				},
 			]
-		: items;
+		: facts;
 };
