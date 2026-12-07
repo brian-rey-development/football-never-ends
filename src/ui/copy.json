@@ -4151,10 +4151,19 @@
 	"savedTrades": {
 		"pageTitle": "Saved trades",
 		"fact": "Save a deal from its options menu on any trade page",
-		"menu": "Remove saved trades",
 		"removeBroken": "Remove trades that no longer work",
 		"removeAll": "Remove all saved trades",
-		"empty": "No saved trades"
+		"empty": "No saved trades",
+		"unavailable": {
+			"empty": "No saved trades to remove",
+			"noneBroken": "Every saved trade still works"
+		},
+		"confirm": {
+			"title": "Remove {{what}}?",
+			"body": "Each deal is deleted from this list. You can save it again from the options menu of any trade page.",
+			"cancel": "Keep them"
+		},
+		"noun": "saved trade"
 	},
 	"teamFinances": {
 		"unavailable": {
