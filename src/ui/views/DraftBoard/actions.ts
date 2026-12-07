@@ -49,5 +49,3 @@ export const boardActions = (
 		}
 	},
 });
-
-export type BoardActions = ReturnType<typeof boardActions>;

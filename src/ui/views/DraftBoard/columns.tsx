@@ -17,7 +17,7 @@ export const ReferencesContext = createContext<
 	Record<string, number | undefined>
 >({});
 
-export const subLine = (p: Pick<BoardProspect, "pos" | "college">) =>
+const subLine = (p: Pick<BoardProspect, "pos" | "college">) =>
 	p.college
 		? fill(copy.draftBoard.sub, { pos: p.pos, college: p.college })
 		: p.pos;
