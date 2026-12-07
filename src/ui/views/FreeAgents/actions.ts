@@ -78,33 +78,6 @@ export const signBlock = (
 export const availability = (block: Block | undefined): Availability =>
 	block ? { disabled: true, reason: block.text } : {};
 
-const signItem = (p: MarketPlayer, ctx: MarketActionContext): MenuItem => {
-	const blocked = signBlock(p, ctx);
-	return {
-		id: "sign",
-		label: fill(copy.market.actions.signFor, {
-			salary: money(p.asking),
-			exp: p.exp,
-		}),
-		icon: "check",
-		disabled: blocked !== undefined,
-		title: blocked?.text,
-		onSelect: () => void sign(p),
-	};
-};
-
-const negotiateItem = (
-	p: MarketPlayer,
-	ctx: MarketActionContext,
-): MenuItem => ({
-	id: "negotiate",
-	label: copy.market.actions.negotiate,
-	icon: "transactions",
-	disabled: negotiateBlock(p, ctx) !== undefined,
-	title: negotiateBlock(p, ctx)?.text,
-	onSelect: () => void ctx.negotiate(p.pid),
-});
-
 export const watchItem = (
 	p: Pick<MarketPlayer, "pid" | "watch">,
 ): MenuItem => ({
@@ -163,34 +136,6 @@ export const reportItem = (p: Scoutable): MenuItem => {
 
 const reportItems = (p: MarketPlayer): MenuItem[] =>
 	p.scouting ? [reportItem({ pid: p.pid, scouting: p.scouting })] : [];
-
-export const signingActions =
-	(ctx: MarketActionContext) =>
-	(p: MarketPlayer): MenuItem[] => [
-		signItem(p, ctx),
-		negotiateItem(p, ctx),
-		...reportItems(p),
-		watchItem(p),
-		compareItem(p, ctx.season),
-	];
-
-const releaseItem = (
-	p: MarketPlayer,
-	release: (p: MarketPlayer) => Promise<unknown>,
-): MenuItem => ({
-	id: "release",
-	label: copy.market.actions.release,
-	icon: "release",
-	danger: true,
-	onSelect: () => void release(p),
-});
-
-export const resigningActions =
-	(ctx: MarketActionContext, release: (p: MarketPlayer) => Promise<unknown>) =>
-	(p: MarketPlayer): MenuItem[] => [
-		...signingActions(ctx)(p),
-		releaseItem(p, release),
-	];
 
 export const viewingActions =
 	(season: number) =>

@@ -41,10 +41,10 @@ import { canAfford } from "./model.ts";
 const S = copy.market.sheet;
 
 // Sign is a new contract with a free agent, resign keeps a player already on the roster, and view only informs, as the upcoming class does
-export type SheetMode = "sign" | "resign" | "view";
+type SheetMode = "sign" | "resign" | "view";
 
 // The user's cap space in thousands and open roster spots, or his projected cap space when the sheet shows a later season
-export type SheetCap = {
+type SheetCap = {
 	space: number;
 	noCap: boolean;
 	spots?: number;

@@ -3671,8 +3671,7 @@
 			"reportRequest": "Request scouting report",
 			"reportCancel": "Cancel scouting report",
 			"release": "Let go",
-			"resign": "Re-sign",
-			"signFor": "Sign for {{salary}} through {{exp}}"
+			"resign": "Re-sign"
 		},
 		"blocked": {
 			"overCap": "Insufficient cap space, short {{amount}}",

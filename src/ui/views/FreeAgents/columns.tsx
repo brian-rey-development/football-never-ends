@@ -252,7 +252,7 @@ const signedColumn: MarketColumn = {
 	sortValue: (p) => p.signing?.tid,
 };
 
-export const actionsColumn = (
+const actionsColumn = (
 	itemsFor: (p: MarketPlayer) => MenuItem[],
 ): MarketColumn => ({
 	key: "actions",
@@ -266,16 +266,6 @@ export const actionsColumn = (
 });
 
 type ItemsFor = (p: MarketPlayer) => MenuItem[];
-
-export const marketColumns = (
-	references: Record<string, number | undefined>,
-	itemsFor: ItemsFor,
-): MarketColumn[] => [
-	...playerColumns(references),
-	moodColumn,
-	...contractColumns(copy.market.columns.asking.label),
-	actionsColumn(itemsFor),
-];
 
 export const signingColumns = (itemsFor: ItemsFor): MarketColumn[] => [
 	...playerColumns({}),
