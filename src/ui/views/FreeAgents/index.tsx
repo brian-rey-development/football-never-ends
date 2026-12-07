@@ -1,12 +1,15 @@
 import type { View } from "@fne/contract";
-import type { FootballMarket } from "../../../common/footballMarket.ts";
+import type {
+	FootballMarket,
+	MarketPlayer,
+} from "../../../common/footballMarket.ts";
 import {
+	Button,
 	CheckboxGroup,
+	ExplorerLayout,
 	FilterBar,
 	Grid,
 	GridColumn,
-	Page,
-	PageHeader,
 	Panel,
 	SearchField,
 	teamAccentVars,
@@ -20,9 +23,24 @@ import { EMPTY } from "../../components/domain/empty.ts";
 import { money, moneyMillions } from "../../components/domain/money.ts";
 import { copy, fill } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
-import { signingActions, viewingActions } from "./actions.ts";
-import { marketColumns } from "./columns.tsx";
-import { PositionSelect, useMarketTable } from "./MarketTable.tsx";
+import {
+	availability,
+	sign,
+	signBlock,
+	type MarketActionContext,
+} from "./actions.ts";
+import {
+	contractColumns,
+	moodColumn,
+	playerColumns,
+	type MarketColumn,
+} from "./columns.tsx";
+import { MarketSheet } from "./MarketSheet.tsx";
+import {
+	PositionSelect,
+	useMarketTable,
+	useOpenPlayer,
+} from "./MarketTable.tsx";
 import {
 	ALL_POSITIONS,
 	matchesFilters,
@@ -75,39 +93,39 @@ const needsText = (slots: Props["market"]["positions"]) => {
 		: shown;
 };
 
+// The cap context comes first, because every signing is judged against it
 const factsOf = (props: Props, rules: CapRules): DetailPair[] => [
 	{
 		label: copy.terms.capSpace.label,
 		value: rules.noCap ? copy.freeAgents.facts.noCap : money(rules.space),
 	},
-	{ label: copy.terms.payroll.label, value: moneyMillions(props.payroll) },
 	{ label: copy.market.tiles.openSpots, value: props.numRosterSpots },
+	{ label: copy.terms.payroll.label, value: moneyMillions(props.payroll) },
 	{ ...copy.terms.rosterNeeds, value: needsText(props.market.positions) },
 ];
 
-const Header = ({ props, state }: ScreenProps) => {
-	const restrictions = useRestrictions(props, state.open);
-	return (
-		<PageHeader
-			title={copy.freeAgents.title}
-			meta={restrictions.length > 0 ? restrictions.join(". ") : undefined}
-			facts={factsOf(props, useCapRules(props))}
-		/>
-	);
-};
-
-type Negotiate = (pid: number) => Promise<void>;
-
-const useItemsFor = (props: Props, open: boolean, negotiate: Negotiate) => {
+const useActionContext = (
+	props: Props,
+	state: FreeAgentsState,
+	negotiate: (pid: number) => Promise<void>,
+): MarketActionContext => {
 	const { gameSimInProgress, spectator, season } = useLocal([
 		"gameSimInProgress",
 		"spectator",
 		"season",
 	]);
-	const rules = useCapRules(props);
-	return open && !spectator
-		? signingActions({ rules, busy: gameSimInProgress, season, negotiate })
-		: viewingActions(season);
+	const closed = spectator
+		? copy.freeAgents.restrictions.spectator
+		: state.open
+			? undefined
+			: copy.freeAgents.restrictions.closed;
+	return {
+		rules: useCapRules(props),
+		busy: gameSimInProgress,
+		season,
+		negotiate,
+		lock: closed,
+	};
 };
 
 const AFFORDABLE = "affordable";
@@ -154,39 +172,64 @@ const references = (props: Props) =>
 		props.market.positions.map((slot) => [slot.pos, slot.starterOvr]),
 	);
 
-type MarketProps = ScreenProps & { negotiate: Negotiate };
+const columnsOf = (props: Props): MarketColumn[] => [
+	...playerColumns(references(props)),
+	moodColumn,
+	...contractColumns(copy.market.columns.asking.label),
+];
 
-const useMarket = ({ props, state, negotiate }: MarketProps) => {
-	const rules = useCapRules(props);
+// One quiet Sign beside each row, which says why it is unavailable instead of hiding. A closed market says it once in the header and the sheet, so its rows carry no button
+const signAction = (ctx: MarketActionContext) => (p: MarketPlayer) =>
+	ctx.lock ? null : (
+		<Button
+			variant="quiet"
+			{...availability(signBlock(p, ctx))}
+			onClick={() => void sign(p)}
+		>
+			{copy.market.actions.sign}
+		</Button>
+	);
+
+type MarketProps = ScreenProps & { ctx: MarketActionContext };
+
+const useMarket = ({ props, state, ctx }: MarketProps) => {
+	const [open, setOpen] = useOpenPlayer();
 	const available = props.market.players.filter((p) => !p.signing);
 	const shown = available.filter((p) =>
-		matchesFilters(p, state.filters, rules),
+		matchesFilters(p, state.filters, ctx.rules),
 	);
 	const { table } = useMarketTable({
 		players: shown,
-		columns: marketColumns(
-			references(props),
-			useItemsFor(props, state.open, negotiate),
-		),
+		columns: columnsOf(props),
 		empty: isFiltered(state) ? EMPTY.filtered("players") : EMPTY.players,
 		resetKey: state.resetKey,
+		name: "available",
+		inspect: { open, onOpen: setOpen, name: (p) => p.name },
+		rowActions: signAction(ctx),
 	});
-	return { table, shown: shown.length, total: available.length };
+	return {
+		table,
+		shown: shown.length,
+		total: available.length,
+		open: available.find((p) => p.pid === open),
+		close: () => setOpen(undefined),
+	};
 };
 
-const MarketPanel = (market: MarketProps) => {
-	const { table, shown, total } = useMarket(market);
-	return (
-		<Panel
-			title={copy.freeAgents.panels.available}
-			meta={fill(copy.freeAgents.panels.shownOfTotal, { shown, total })}
-			flush
-		>
-			<MarketFilters props={market.props} state={market.state} />
-			{table}
-		</Panel>
-	);
-};
+type Listing = ReturnType<typeof useMarket>;
+
+const MarketPanel = ({ listing }: { listing: Listing }) => (
+	<Panel
+		title={copy.freeAgents.panels.available}
+		sub={fill(copy.freeAgents.panels.shownOfTotal, {
+			shown: listing.shown,
+			total: listing.total,
+		})}
+		flush
+	>
+		{listing.table}
+	</Panel>
+);
 
 const RosterPanel = ({ props, state }: ScreenProps) => (
 	<Positions
@@ -201,29 +244,52 @@ const RosterPanel = ({ props, state }: ScreenProps) => (
 	/>
 );
 
-const MarketGrid = ({ props, state, negotiate }: MarketProps) => (
+// The roster by position and the going rate sit under the list, where a thin position and a price are checked after a candidate is found
+const Context = ({ props, state }: ScreenProps) => (
 	<Grid>
-		<GridColumn span={9}>
-			<MarketPanel props={props} state={state} negotiate={negotiate} />
-		</GridColumn>
-		<GridColumn span={3}>
+		<GridColumn span={6}>
 			<RosterPanel props={props} state={state} />
+		</GridColumn>
+		<GridColumn span={6}>
 			<RecentSignings players={props.market.players} />
 		</GridColumn>
 	</Grid>
 );
 
-// The free agent market as a general manager shops it: who is worth signing, who will talk, and what fits under the cap
-const MarketPage = ({ props }: { props: Props }) => {
+// The free agent market as a general manager shops it: what the cap and the roster allow first, then who is worth signing and who will talk
+const MarketScreen = ({ props }: { props: Props }) => {
 	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
 	const state = useFreeAgentsState();
 	const modal = useNegotiationModal();
+	const ctx = useActionContext(props, state, modal.negotiate);
+	const listing = useMarket({ props, state, ctx });
+	const restrictions = useRestrictions(props, state.open);
 	return (
-		<Page accent={teamAccentVars(teamInfoCache[userTid]?.colors ?? [])}>
-			<Header props={props} state={state} />
-			<MarketGrid props={props} state={state} negotiate={modal.negotiate} />
+		<ExplorerLayout
+			header={{
+				title: copy.freeAgents.title,
+				context: restrictions.length > 0 ? restrictions.join(". ") : undefined,
+				facts: factsOf(props, ctx.rules),
+				accent: teamAccentVars(teamInfoCache[userTid]?.colors ?? []),
+			}}
+			filters={<MarketFilters props={props} state={state} />}
+		>
+			<MarketPanel listing={listing} />
+			<Context props={props} state={state} />
+			<MarketSheet
+				player={listing.open}
+				positions={props.market.positions}
+				cap={{
+					space: ctx.rules.space,
+					noCap: ctx.rules.noCap,
+					spots: props.numRosterSpots,
+				}}
+				mode="sign"
+				ctx={ctx}
+				onClose={listing.close}
+			/>
 			<NegotiationModal {...modal.props} />
-		</Page>
+		</ExplorerLayout>
 	);
 };
 
@@ -233,7 +299,7 @@ const FreeAgents = (view: View<"freeAgents">) => {
 	return props.type === "signed" || props.season !== "current" ? (
 		<Signings props={props} />
 	) : (
-		<MarketPage props={props} />
+		<MarketScreen props={props} />
 	);
 };
 

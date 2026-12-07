@@ -5,18 +5,15 @@ import type { View } from "@fne/contract";
 import {
 	Table,
 	EmptyState,
-	EntityHeader,
-	Grid,
+	Metric,
+	OverviewLayout,
 	Key,
 	KeyItem,
-	Page,
 	Panel,
-	StatGrid,
 	RangeCell,
 	ScaleHead,
 	usePages,
 	type Column,
-	type StatItem,
 	VisuallyHidden,
 	Text,
 } from "@fne/ui";
@@ -87,25 +84,33 @@ const latestPerPlayer = (reports: Report[]): Latest[] => {
 	return [...byPid.values()];
 };
 
-const summaryItems = ({ capacity, pending, reports }: Props): StatItem[] => [
-	{
-		label: copy.scoutingReports.capacityLabel,
-		value: fill(copy.scoutingReports.capacityValue, {
+// Capacity first, because it decides how many more reports can be asked for this week
+const figuresOf = ({ capacity, pending, reports }: Props) => [
+	<Metric
+		key="capacity"
+		label={copy.scoutingReports.capacityLabel}
+		value={fill(copy.scoutingReports.capacityValue, {
 			remaining: capacity.remaining,
 			perWeek: capacity.perWeek,
-		}),
-		note: fill(copy.scoutingReports.capacityNote, { used: capacity.used }),
-	},
-	{
-		label: copy.scoutingReports.pending,
-		value: pending.length,
-		note: copy.scoutingReports.pendingNote,
-	},
-	{
-		label: copy.scoutingReports.playersScouted,
-		value: latestPerPlayer(reports).length,
-	},
-	{ label: copy.scoutingReports.delivered, value: reports.length },
+		})}
+		note={fill(copy.scoutingReports.capacityNote, { used: capacity.used })}
+	/>,
+	<Metric
+		key="pending"
+		label={copy.scoutingReports.pending}
+		value={pending.length}
+		note={copy.scoutingReports.pendingNote}
+	/>,
+	<Metric
+		key="scouted"
+		label={copy.scoutingReports.playersScouted}
+		value={latestPerPlayer(reports).length}
+	/>,
+	<Metric
+		key="delivered"
+		label={copy.scoutingReports.delivered}
+		value={reports.length}
+	/>,
 ];
 
 const pendingColumns = (
@@ -119,17 +124,9 @@ const pendingColumns = (
 	},
 	{
 		key: "ovr",
-		label: <ScaleLabel label={copy.terms.abilityRange.label} />,
+		label: copy.terms.abilityRange.label,
 		align: "left",
-		cell: (p) =>
-			p.ovrRange ? (
-				<RangeCell>
-					<RangeTrack range={p.ovrRange} domain={REPORT_DOMAIN} />
-					{rangeOf(p.ovrRange)}
-				</RangeCell>
-			) : (
-				rangeOf(p.ovrRange)
-			),
+		cell: (p) => rangeOf(p.ovrRange),
 	},
 	{
 		key: "requested",
@@ -227,7 +224,7 @@ const RangesKey = () => (
 
 const PendingPanel = ({ pending }: { pending: Pending[] }) => {
 	const abbrevOf = useAbbrevOf();
-	const { shown, pager } = usePages(pending, PAGE_SIZE);
+	const { shown, pager } = usePages(pending, PAGE_SIZE, "", "pending");
 	return (
 		<Panel
 			title={copy.scoutingReports.pendingReports}
@@ -247,7 +244,12 @@ const PendingPanel = ({ pending }: { pending: Pending[] }) => {
 
 const DeliveredPanel = ({ reports }: { reports: Report[] }) => {
 	const abbrevOf = useAbbrevOf();
-	const { shown, pager } = usePages(latestPerPlayer(reports), PAGE_SIZE);
+	const { shown, pager } = usePages(
+		latestPerPlayer(reports),
+		PAGE_SIZE,
+		"",
+		"delivered",
+	);
 	return (
 		<Panel
 			title={copy.scoutingReports.deliveredReports}
@@ -265,27 +267,22 @@ const DeliveredPanel = ({ reports }: { reports: Report[] }) => {
 	);
 };
 
-// The scouting department's desk: how much capacity is left this week, what is on order, and how far each report narrowed a player's ranges
+// The scouting department's desk: how much capacity is left this week, how far each report narrowed a player's ranges, and what is still on order
 const ScoutingReports = (props: Props) => {
 	if (!props.enabled) {
-		return (
-			<Page>
-				<EmptyState>{copy.scoutingReports.disabled}</EmptyState>
-			</Page>
-		);
+		return <EmptyState>{copy.scoutingReports.disabled}</EmptyState>;
 	}
 	return (
-		<Page accent={teamAccentVars(props.colors)}>
-			<EntityHeader
-				title={copy.scoutingReports.pageTitle}
-				facts={seasonPhaseFacts(props.season, props.phase)}
-				summary={<StatGrid items={summaryItems(props)} size="sm" />}
-			/>
-			<Grid>
-				<PendingPanel pending={props.pending} />
-				<DeliveredPanel reports={props.reports} />
-			</Grid>
-		</Page>
+		<OverviewLayout
+			header={{
+				title: copy.scoutingReports.pageTitle,
+				facts: seasonPhaseFacts(props.season, props.phase),
+				accent: teamAccentVars(props.colors),
+			}}
+			figures={figuresOf(props)}
+			main={<DeliveredPanel reports={props.reports} />}
+			side={<PendingPanel pending={props.pending} />}
+		/>
 	);
 };
 

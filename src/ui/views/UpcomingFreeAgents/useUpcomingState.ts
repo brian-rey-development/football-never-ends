@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useViewState } from "@fne/ui";
 import { copy } from "../../copy.ts";
 import { ALL_POSITIONS } from "../FreeAgents/model.ts";
 
@@ -12,7 +12,7 @@ export const SCOPES: { id: Scope; label: string }[] = [
 export type Filters = { pos: string; scope: Scope };
 
 export const useUpcomingState = () => {
-	const [filters, setFilters] = useState<Filters>({
+	const [filters, setFilters] = useViewState<Filters>("filters", {
 		pos: ALL_POSITIONS,
 		scope: "all",
 	});

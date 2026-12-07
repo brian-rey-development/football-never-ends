@@ -1,6 +1,6 @@
 import { type Range } from "@fne/kernel";
 import { copy, fill } from "../../copy.ts";
-import { Grid, GridColumn, Panel, StatGrid, Tip, type StatItem } from "@fne/ui";
+import { Panel, StatGrid, Tip, type StatItem } from "@fne/ui";
 import {
 	type FootballProfile,
 	type ProfileRating,
@@ -62,8 +62,8 @@ const facts = (
 	];
 };
 
-// The evaluation first, then what the department can do about it: the attributes with their ranges against the starter, the uncertainty they carry, and the request that narrows them
-export const ScoutingWorkspace = ({
+// The evaluation first, in the wide column: the attributes with their ranges against the starter. The narrow column holds what the department can do about them
+export const scoutingPanels = ({
 	profile,
 	summary,
 	pid,
@@ -73,21 +73,25 @@ export const ScoutingWorkspace = ({
 	pid: number;
 }) => {
 	const source = evidenceSource(summary);
-	return (
-		<Grid>
-			<Panel span={12}>
-				<StatGrid
-					items={facts(profile, source)}
-					columns={FACT_COLUMNS}
-					phone="two"
-				/>
-			</Panel>
-			<ScoutingAssessment profile={profile} source={source} />
-			<PositionEvaluation profile={profile} source={source} span={7} />
-			<GridColumn span={5}>
+	return {
+		side: (
+			<>
 				<ScoutingDepartment summary={summary} pid={pid} />
 				<EvaluationUncertainty profile={profile} source={source} />
-			</GridColumn>
-		</Grid>
-	);
+			</>
+		),
+		main: (
+			<>
+				<Panel>
+					<StatGrid
+						items={facts(profile, source)}
+						columns={FACT_COLUMNS}
+						phone="two"
+					/>
+				</Panel>
+				<ScoutingAssessment profile={profile} source={source} />
+				<PositionEvaluation profile={profile} source={source} />
+			</>
+		),
+	};
 };

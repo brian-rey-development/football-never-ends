@@ -18,7 +18,10 @@ const starterCell = (slot: RosterSlot) =>
 const barDomain = (slots: readonly RosterSlot[]) =>
 	[0, Math.max(...slots.map((s) => Math.max(s.count, s.target))) + 1] as const;
 
-const columnsOf = (slots: readonly RosterSlot[]): Column<RosterSlot>[] => {
+const columnsOf = (
+	slots: readonly RosterSlot[],
+	compact: boolean,
+): Column<RosterSlot>[] => {
 	const domain = barDomain(slots);
 	return [
 		{ key: "pos", ...copy.terms.pos, align: "left", cell: (slot) => slot.pos },
@@ -49,14 +52,18 @@ const columnsOf = (slots: readonly RosterSlot[]): Column<RosterSlot>[] => {
 				</Text>
 			),
 		},
-		{
-			key: "starter",
-			...copy.terms.leagueAvg,
-			cell: (slot) =>
-				slot.starterOvr === undefined
-					? ""
-					: rangeLabel({ lo: slot.starterOvr, hi: slot.starterOvr }),
-		},
+		...(compact
+			? []
+			: [
+					{
+						key: "starter",
+						...copy.terms.leagueAvg,
+						cell: (slot: RosterSlot) =>
+							slot.starterOvr === undefined
+								? ""
+								: rangeLabel({ lo: slot.starterOvr, hi: slot.starterOvr }),
+					},
+				]),
 	];
 };
 
@@ -65,15 +72,18 @@ export const Positions = ({
 	slots,
 	active,
 	onSelect,
+	compact = false,
 }: {
 	slots: RosterSlot[];
 	active: string;
 	onSelect: (pos: string) => void;
+	// Drops the league average column, for a narrow column beside a wide panel
+	compact?: boolean;
 }) => (
 	<Panel title={copy.freeAgents.panels.roster} flush>
 		<Table
 			dense
-			columns={columnsOf(slots)}
+			columns={columnsOf(slots, compact)}
 			rows={slots}
 			rowKey={(slot) => slot.pos}
 			groupOf={(slot) => ({ key: slot.side, label: SIDE_LABEL[slot.side] })}

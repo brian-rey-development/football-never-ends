@@ -1,27 +1,19 @@
-import type { MarketPlayer } from "../../../common/footballMarket.ts";
 import { getFirstUpcomingFreeAgentsSeason } from "../../../common/seasons.ts";
 import type { View } from "@fne/contract";
 import {
 	Cluster,
-	EntityHeader,
-	Grid,
-	GridColumn,
-	Page,
+	ExplorerLayout,
+	FilterBar,
 	Panel,
 	Segmented,
 	Select,
-	StatGrid,
-	TeamMark,
-	type StatItem,
+	teamAccentVars,
+	type DetailPair,
 } from "@fne/ui";
-import { teamAccentVars } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { useLocal } from "../../util/local.ts";
 import { navigateLeague } from "../../util/links.ts";
-import { markOfInfo } from "../../util/teamMark.ts";
-import { viewingActions } from "../FreeAgents/actions.ts";
 import {
-	actionsColumn,
 	contractColumns,
 	playerColumns,
 	projectedMoodColumns,
@@ -29,12 +21,21 @@ import {
 	teamColumn,
 	type MarketColumn,
 } from "../FreeAgents/columns.tsx";
-import { PositionSelect, useMarketTable } from "../FreeAgents/MarketTable.tsx";
+import { MarketSheet } from "../FreeAgents/MarketSheet.tsx";
+import {
+	PositionSelect,
+	useMarketTable,
+	useOpenPlayer,
+} from "../FreeAgents/MarketTable.tsx";
 import { ALL_POSITIONS } from "../FreeAgents/model.ts";
 import { SCOPES, useUpcomingState, type Filters } from "./useUpcomingState.ts";
-import { capPath } from "./capPath.ts";
-import { CapWaterfall } from "./CapWaterfall.tsx";
-import { money } from "../../components/domain/money.ts";
+import {
+	capPath,
+	spaceAfterExpiry,
+	spaceAfterResigning,
+	type CapPath,
+} from "./capPath.ts";
+import { money, moneySigned } from "../../components/domain/money.ts";
 
 type Props = View<"upcomingFreeAgents">;
 
@@ -67,52 +68,18 @@ const SeasonPicker = ({ value }: { value: number }) => {
 	);
 };
 
-const ownNote = (own: MarketPlayer[]) => {
-	const staying = own.filter((p) => p.currentMood?.willing).length;
-	return own.length === 0
-		? undefined
-		: fill(copy.upcomingFreeAgents.tiles.ownWilling, { count: staying });
-};
+const F = copy.upcomingFreeAgents.facts;
 
-const summaryItems = (props: Props, userTid: number): StatItem[] => {
-	const own = props.footballMarket.players.filter((p) => p.tid === userTid);
-	return [
-		{
-			label: copy.terms.capSpace.label,
-			value: money(props.projectedCapSpace),
-			note: fill(copy.upcomingFreeAgents.tiles.projectedCap, {
-				season: props.season,
-			}),
-		},
-		{
-			label: copy.upcomingFreeAgents.tiles.expiring,
-			value: String(props.footballMarket.players.length),
-		},
-		{
-			label: copy.upcomingFreeAgents.tiles.ownExpiring,
-			value: String(own.length),
-			note: ownNote(own),
-		},
-	];
-};
-
-const Header = ({ props }: { props: Props }) => {
-	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
-	return (
-		<EntityHeader
-			media={<TeamMark team={markOfInfo(teamInfoCache[userTid])} size="xl" />}
-			context={fill(copy.upcomingFreeAgents.context, {
-				season: props.season,
-			})}
-			title={copy.upcomingFreeAgents.pageTitle}
-			actions={<SeasonPicker value={props.season} />}
-			summary={<StatGrid items={summaryItems(props, userTid)} size="sm" />}
-		/>
-	);
-};
+// What next season's cap looks like once the contracts end and the willing players re-sign, as named figures in the order the cap moves
+const capFacts = (path: CapPath): DetailPair[] => [
+	{ label: F.projected, value: money(path.space) },
+	{ label: F.ending, value: money(path.expiring) },
+	{ label: F.afterEnding, value: money(spaceAfterExpiry(path)) },
+	{ label: F.asks, value: money(path.asks) },
+	{ label: F.afterResigning, value: moneySigned(spaceAfterResigning(path)) },
+];
 
 const useColumns = (props: Props): MarketColumn[] => {
-	const { season } = useLocal(["season"]);
 	const references = Object.fromEntries(
 		props.footballMarket.positions.map((slot) => [slot.pos, slot.starterOvr]),
 	);
@@ -125,7 +92,6 @@ const useColumns = (props: Props): MarketColumn[] => {
 			copy.upcomingFreeAgents.askLabel,
 			copy.upcomingFreeAgents.askTip,
 		).filter((col) => col.key !== "exp"),
-		actionsColumn(viewingActions(season)),
 	];
 };
 
@@ -137,73 +103,98 @@ type PanelProps = {
 
 const useClassTable = ({ props, filters }: PanelProps) => {
 	const { userTid } = useLocal(["userTid"]);
+	const [open, setOpen] = useOpenPlayer();
+	const players = props.footballMarket.players.filter(
+		(p) =>
+			(filters.pos === ALL_POSITIONS || p.pos === filters.pos) &&
+			(filters.scope === "all" || p.tid === userTid),
+	);
 	const { table } = useMarketTable({
-		players: props.footballMarket.players.filter(
-			(p) =>
-				(filters.pos === ALL_POSITIONS || p.pos === filters.pos) &&
-				(filters.scope === "all" || p.tid === userTid),
-		),
+		players,
 		columns: useColumns(props),
 		empty: copy.upcomingFreeAgents.empty,
 		resetKey: `${filters.pos}-${filters.scope}`,
+		name: "class",
+		inspect: { open, onOpen: setOpen, name: (p) => p.name },
 	});
-	return table;
+	return {
+		table,
+		shown: players.length,
+		open: props.footballMarket.players.find((p) => p.pid === open),
+		close: () => setOpen(undefined),
+	};
 };
 
 const ClassFilters = ({ props, filters, setFilters }: PanelProps) => (
-	<Cluster gap="sm">
-		<Segmented
-			label={copy.terms.teams.label}
-			items={SCOPES}
-			value={filters.scope}
-			onChange={(scope) => setFilters({ ...filters, scope })}
-		/>
-		<PositionSelect
-			value={filters.pos}
-			onChange={(pos) => setFilters({ ...filters, pos })}
-			positions={props.footballMarket.positions.map((slot) => slot.pos)}
-		/>
-	</Cluster>
+	<FilterBar>
+		<Cluster gap="sm">
+			<Segmented
+				label={copy.terms.teams.label}
+				items={SCOPES}
+				value={filters.scope}
+				onChange={(scope) => setFilters({ ...filters, scope })}
+			/>
+			<PositionSelect
+				value={filters.pos}
+				onChange={(pos) => setFilters({ ...filters, pos })}
+				positions={props.footballMarket.positions.map((slot) => slot.pos)}
+			/>
+		</Cluster>
+	</FilterBar>
 );
 
-const ClassPanel = (panel: PanelProps) => {
-	const table = useClassTable(panel);
-	return (
-		<Panel
-			title={copy.market.panels.expiringContracts}
-			flush
-			actions={<ClassFilters {...panel} />}
-		>
-			{table}
-		</Panel>
-	);
-};
-
-const CapProjection = ({ props }: { props: Props }) => {
-	const { userTid, salaryCapType } = useLocal(["userTid", "salaryCapType"]);
-	const path = capPath(props, props.footballMarket.players, userTid);
-	if (salaryCapType === "none" || (path.expiring === 0 && path.asks === 0)) {
-		return null;
-	}
-	return (
-		<Grid>
-			<GridColumn span={6}>
-				<CapWaterfall path={path} season={props.season} />
-			</GridColumn>
-		</Grid>
-	);
-};
-
-// Next year's free agent class, read early: who will hit the market, who is likely to stay, and what each will cost
+// Next year's free agent class, read early: what the cap will be, then who will hit the market, who is likely to stay, and what each will cost
 const UpcomingFreeAgents = (props: Props) => {
-	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
+	const { teamInfoCache, userTid, salaryCapType, season } = useLocal([
+		"teamInfoCache",
+		"userTid",
+		"salaryCapType",
+		"season",
+	]);
 	const { filters, setFilters } = useUpcomingState();
+	const panel = { props, filters, setFilters };
+	const listing = useClassTable(panel);
+	const path = capPath(props, props.footballMarket.players, userTid);
+	const noCap = salaryCapType === "none";
+	const space = spaceAfterExpiry(path);
 	return (
-		<Page accent={teamAccentVars(teamInfoCache[userTid]?.colors ?? [])}>
-			<Header props={props} />
-			<CapProjection props={props} />
-			<ClassPanel props={props} filters={filters} setFilters={setFilters} />
-		</Page>
+		<ExplorerLayout
+			header={{
+				title: copy.upcomingFreeAgents.pageTitle,
+				context: fill(copy.upcomingFreeAgents.context, {
+					season: props.season,
+				}),
+				facts: noCap ? undefined : capFacts(path),
+				accent: teamAccentVars(teamInfoCache[userTid]?.colors ?? []),
+				actions: <SeasonPicker value={props.season} />,
+			}}
+			filters={<ClassFilters {...panel} />}
+		>
+			<Panel
+				title={copy.upcomingFreeAgents.panel}
+				sub={fill(copy.upcomingFreeAgents.count, {
+					shown: listing.shown,
+					total: props.footballMarket.players.length,
+				})}
+				flush
+			>
+				{listing.table}
+			</Panel>
+			<MarketSheet
+				player={listing.open}
+				positions={props.footballMarket.positions}
+				cap={{ space, noCap, projected: true }}
+				mode="view"
+				ctx={{
+					rules: { space, minContract: 0, noCap, minimumOnly: false },
+					busy: false,
+					season,
+					negotiate: async () => {},
+					lock: copy.upcomingFreeAgents.negotiateLocked,
+				}}
+				onClose={listing.close}
+			/>
+		</ExplorerLayout>
 	);
 };
 

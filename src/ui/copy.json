@@ -3246,7 +3246,7 @@
 			"search": "Search players"
 		},
 		"panels": {
-			"available": "Available",
+			"available": "Available free agents",
 			"roster": "Your roster",
 			"signedThisOffseason": "Signed this offseason",
 			"recentSignings": "Recent signings",
@@ -3664,7 +3664,7 @@
 		"marks": {
 			"watching": "On your watchlist",
 			"out": "Out {{games}}",
-			"rookieContract": "{{pos}} · Rookie contract"
+			"rookieContract": "Rookie contract"
 		},
 		"mood": {
 			"willing": "Willing",
@@ -3677,19 +3677,21 @@
 		},
 		"actions": {
 			"menuLabel": "Actions for {{name}}",
-			"sign": "Sign for {{salary}} through {{exp}}",
+			"sign": "Sign",
 			"negotiate": "Negotiate",
 			"watchAdd": "Add to watchlist",
 			"watchRemove": "Remove from watchlist",
 			"compare": "Compare player",
 			"reportRequest": "Request scouting report",
 			"reportCancel": "Cancel scouting report",
-			"release": "Let go"
+			"release": "Let go",
+			"resign": "Re-sign"
 		},
 		"blocked": {
-			"overCap": "Over your cap space, and above the minimum contract",
+			"overCap": "Insufficient cap space, short {{amount}}",
 			"simRunning": "Stop the simulation to sign players",
-			"refuses": "Refuses to negotiate with your team"
+			"refuses": "Refuses to negotiate with your team",
+			"capFix": "Open roster"
 		},
 		"positionFilter": {
 			"label": "Position",
@@ -3714,6 +3716,31 @@
 			"tip": "Players on the roster against the target, starter spots shaded",
 			"target": "Target",
 			"aria": "{{pos}} players on the roster"
+		},
+		"sheet": {
+			"capHeading": "Cap and roster",
+			"capNow": "Cap space now",
+			"capAfter": "Cap space after signing",
+			"capAfterResign": "Cap space after re-signing",
+			"capProjected": "Projected cap space",
+			"capProjectedAfter": "After the ask",
+			"noCap": "No cap",
+			"shortBy": "Short by {{amount}}",
+			"minimumContract": "Minimum contract, allowed over the cap",
+			"spotsNow": "Open roster spots",
+			"spotsAfter": "After signing",
+			"noSpot": "No open roster spot",
+			"evaluationHeading": "Evaluation",
+			"depthHeading": "Your depth at {{pos}}",
+			"depthValue": "{{count}} of {{target}} target",
+			"depthStarters": "{{starters}} starting spots",
+			"contractHeading": "Contract ask",
+			"askNote": "Through {{exp}}",
+			"lastSalary": "Last salary",
+			"production": "Last season",
+			"traits": "Cares about {{traits}}",
+			"overCapAllowed": "Over the cap, allowed for your own players",
+			"productionValue": "{{season}}, {{games}} games, {{av}} AV"
 		}
 	},
 	"message": {
@@ -3775,7 +3802,7 @@
 	},
 	"negotiationList": {
 		"unavailable": {
-			"overHardCap": "Asks exceed cap space under the hard cap",
+			"overHardCap": "Insufficient cap space, the willing players ask {{amount}} more than you have",
 			"noneWilling": "No players are willing to sign"
 		},
 		"pageTitle": "Re-sign players",
@@ -3787,13 +3814,7 @@
 		},
 		"details": {
 			"spectator": "The AI re-signs players in spectator mode",
-			"softCap": "You can go over the cap to re-sign your own players until free agency",
-			"short": "Not enough cap space to sign everyone willing"
-		},
-		"tiles": {
-			"signingAll": "Signing all willing",
-			"willing": "{{willing}} of {{total}} willing",
-			"askBar": "Ask of all willing players against cap space"
+			"softCap": "You can go over the cap to re-sign your own players until free agency"
 		},
 		"buttons": {
 			"signRookies": "Sign all rookies",
@@ -3807,7 +3828,14 @@
 			"all": "Nobody left to re-sign",
 			"position": "Nobody to re-sign at this position"
 		},
-		"released": "Released {{name}}"
+		"released": "Released {{name}}",
+		"figures": {
+			"spots": "Open roster spots",
+			"ask": "Asks of willing players",
+			"after": "Cap space after re-signing",
+			"willing": "Willing to re-sign",
+			"willingValue": "{{willing}} of {{total}}"
+		}
 	},
 	"newTeam": {
 		"teamLabel": "Team",
@@ -4619,22 +4647,17 @@
 		"picker": "Contracts ending after",
 		"askLabel": "Projected ask",
 		"askTip": "What the player would ask your team per season, before negotiation",
-		"tiles": {
-			"projectedCap": "Projected for {{season}}",
-			"expiring": "Expiring contracts",
-			"ownExpiring": "Own expiring",
-			"ownWilling": "{{count}} willing to re-sign with you"
-		},
-		"waterfall": {
-			"title": "Cap space after {{season}}",
-			"label": "Cap space, expiring contracts and re-sign asks, ending at cap space after re-signing",
-			"start": "Cap space",
-			"expiring": "Expiring",
+		"empty": "No contracts end that season",
+		"facts": {
+			"projected": "Cap space, current contracts",
+			"ending": "Your contracts ending",
+			"afterEnding": "Cap space after they end",
 			"asks": "Re-sign asks",
-			"end": "After re-signing",
-			"yTitle": "Cap space"
+			"afterResigning": "After re-signing"
 		},
-		"empty": "No contracts end that season"
+		"negotiateLocked": "Negotiations open when the re-signing phase starts",
+		"panel": "Expiring contracts",
+		"count": "{{shown}} of {{total}} players"
 	},
 	"league": {
 		"shared": {
@@ -5250,12 +5273,12 @@
 			"items": {
 				"cut": {
 					"title": "Roster size",
-					"detail": "{{players}} signed · {{max}} allowed",
+					"detail": "{{players}} signed, {{max}} allowed",
 					"action": "Roster"
 				},
 				"sign": {
 					"title": "Roster size",
-					"detail": "{{players}} signed · {{min}} required",
+					"detail": "{{players}} signed, {{min}} required",
 					"action": "Free agents"
 				},
 				"cap": {
@@ -5305,17 +5328,17 @@
 				},
 				"needsOne": {
 					"title": "Roster needs",
-					"detail": "Weak at {{positions}} · {{freeAgents}} at the position",
+					"detail": "Weak at {{positions}}. {{freeAgents}} at the position",
 					"action": "Free agents"
 				},
 				"needsFew": {
 					"title": "Roster needs",
-					"detail": "Weak at {{positions}} · {{freeAgents}} at those positions",
+					"detail": "Weak at {{positions}}. {{freeAgents}} at those positions",
 					"action": "Free agents"
 				},
 				"needsMore": {
 					"title": "Roster needs",
-					"detail": "Weak at {{positions}} and {{more}} more · {{freeAgents}} at those positions",
+					"detail": "Weak at {{positions}} and {{more}} more. {{freeAgents}} at those positions",
 					"action": "Free agents"
 				}
 			}
@@ -5329,18 +5352,27 @@
 			"delete": "Delete {{text}}",
 			"done": "Done {{when}}"
 		},
-		"panel": {
-			"open": "Office"
-		},
 		"watchlist": {
 			"title": "Watchlist",
 			"empty": "No watched players",
-			"more": "See {{n}} more"
+			"more": "See {{n}} more",
+			"count": "{{n}} players"
 		},
 		"notes": {
 			"title": "Notes",
 			"empty": "No notes yet",
-			"more": "See {{n}} more"
+			"more": "See {{n}} more",
+			"count": "{{n}} notes"
+		},
+		"season": "Season",
+		"figures": {
+			"teams": "teams",
+			"noneUrgent": "None urgent",
+			"completed": "{{n}} completed",
+			"matters": "Pending matters"
+		},
+		"panel": {
+			"open": "Office"
 		}
 	},
 	"settings": {

@@ -2,8 +2,7 @@ import type { View } from "@fne/contract";
 import {
 	Table,
 	EmptyState,
-	EntityHeader,
-	Page,
+	ExplorerLayout,
 	Panel,
 	Text,
 	usePages,
@@ -47,13 +46,14 @@ const columns: Column<Message>[] = [
 
 // The owner's yearly reviews, newest first, with unread ones in bold
 const Inbox = ({ anyUnread, messages }: View<"inbox">) => {
-	const { shown, pager } = usePages(messages, PAGE_SIZE);
+	const { shown, pager } = usePages(messages, PAGE_SIZE, "", "messages");
 	return (
-		<Page>
-			<EntityHeader
-				title={copy.inbox.pageTitle}
-				details={anyUnread ? [copy.inbox.unread] : undefined}
-			/>
+		<ExplorerLayout
+			header={{
+				title: copy.inbox.pageTitle,
+				meta: anyUnread ? copy.inbox.unread : undefined,
+			}}
+		>
 			<Panel title={copy.inbox.messages} flush={messages.length > 0}>
 				{messages.length === 0 ? (
 					<EmptyState>{copy.inbox.empty}</EmptyState>
@@ -62,7 +62,7 @@ const Inbox = ({ anyUnread, messages }: View<"inbox">) => {
 				)}
 				{pager}
 			</Panel>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

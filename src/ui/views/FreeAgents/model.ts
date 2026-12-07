@@ -33,6 +33,10 @@ export const canAfford = (asking: number, rules: CapRules) => {
 	return rules.noCap || asking <= rules.space + SLACK;
 };
 
+// What the contract exceeds the cap space by, and zero when it fits or is a minimum contract
+export const shortfall = (asking: number, rules: CapRules) =>
+	canAfford(asking, rules) ? 0 : Math.max(0, asking - rules.space);
+
 export type MarketFilters = { pos: string; affordable: boolean; query: string };
 
 export const INITIAL_FILTERS: MarketFilters = {

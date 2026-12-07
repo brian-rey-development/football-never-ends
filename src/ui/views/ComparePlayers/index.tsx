@@ -2,7 +2,7 @@ import { copy } from "../../copy.ts";
 import { fullName } from "../../util/links.ts";
 import { PlayerCell } from "../../components/Cells.tsx";
 import { PLAYER } from "../../../common/constants.ts";
-import { Table, EntityHeader, Page, Panel, Tip, type Column } from "@fne/ui";
+import { Table, ExplorerLayout, Panel, Tip, type Column } from "@fne/ui";
 import { useLocal } from "../../util/local.ts";
 import PlayersForm from "./PlayersForm.tsx";
 import { goToComparison } from "./url.ts";
@@ -66,15 +66,16 @@ const useRows = (view: CompareView) => {
 const ComparePlayers = (view: CompareView) => {
 	const rows = useRows(view);
 	return (
-		<Page>
-			<EntityHeader title={copy.comparePlayers.title} />
-			<Panel title={copy.terms.players.label}>
+		<ExplorerLayout
+			header={{ title: copy.comparePlayers.title }}
+			filters={
 				<PlayersForm
 					initialAvailablePlayers={view.initialAvailablePlayers}
 					players={view.players}
 					onSubmit={(infos) => void goToComparison(infos)}
 				/>
-			</Panel>
+			}
+		>
 			{view.players.length > 0 ? (
 				<Panel
 					title={copy.comparePlayers.comparison}
@@ -90,7 +91,7 @@ const ComparePlayers = (view: CompareView) => {
 					/>
 				</Panel>
 			) : null}
-		</Page>
+		</ExplorerLayout>
 	);
 };
 
