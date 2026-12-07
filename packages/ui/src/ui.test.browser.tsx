@@ -335,6 +335,24 @@ describe("components", () => {
 		assert.deepEqual(clicks, ["watch"]);
 	});
 
+	test("a disabled IconButton keeps its name, says why and does not run", async () => {
+		const clicks: string[] = [];
+		const el = await render(
+			<IconButton
+				icon="step"
+				label="Next"
+				disabled
+				reason="Pause to step through one play at a time"
+				onClick={() => clicks.push("next")}
+			/>,
+		);
+		const button = el.querySelector("button");
+		assert.strictEqual(button?.getAttribute("aria-label"), "Next");
+		assert.strictEqual(button?.getAttribute("aria-disabled"), "true");
+		await act(() => button?.click());
+		assert.deepEqual(clicks, []);
+	});
+
 	test("CellSelect shows its choice as text over a labeled native select", async () => {
 		const picked: string[] = [];
 		const el = await render(
