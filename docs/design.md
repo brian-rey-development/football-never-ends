@@ -203,18 +203,18 @@ ESLint and tests hold the line, and every allowlist can only shrink. `fne/screen
 
 The patterns below recur on many screens, so each has one approved form and one piece in `@fne/ui`, and a deviation is fixed in that piece, never patched on the screen that shows it. The guard column names the check that keeps the form, where a machine can see it.
 
-| Pattern            | Form                                                                                            | Piece                                             | Guard                                         |
-| ------------------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------- |
-| Primary action     | One per page, in the fixed `--primary` navy on every team, white on the team band               | `Button variant="primary"`, the Play split button | `styleLint.test.ts`, no primary on `--accent` |
-| Row action         | A quiet button in the last column, never a primary                                              | `Button` or `ButtonLink` with `variant="quiet"`   | `fne-design/quiet-row-action`                 |
-| Decision foot      | The actions on one line at the bottom right, after the consequences, primary last               | `FlowActions`, `DecisionFlowLayout` `actions`     | Review                                        |
-| Team accent        | Links, tabs and the selected row of the team's own pages, carried into its sheets and dialogs   | `Page` `accent`, `usePageAccent`                  | Review                                        |
-| Side sheet         | 420 px, non-modal, the page narrowing beside it on a wide screen                                | `SideSheet`                                       | Review                                        |
-| Overall            | One of the seven tiers against the average starter at the position, the range on hover          | `RoleCell`, `RoleTrack`                           | Review                                        |
-| Filter bar         | One line, the search at the left; in a workspace pane the selects fold into one Filters popover | `FilterBar`                                       | Review                                        |
-| Unavailable action | Disabled with its reason on hover, or busy while the worker runs                                | `Button`, `IconButton`, `TextButton`              | Types, `fne-design/disabled-needs-reason`     |
-| Team band controls | A white primary, quiet outlined secondaries and pickers                                         | `EntityHeader`                                    | Review                                        |
-| Sidebar            | Docked from the first paint at 1200 px and wider, full height                                   | The shell's `SideBar`                             | Review                                        |
+| Pattern            | Form                                                                                                                           | Piece                                             | Guard                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- | --------------------------------------------- |
+| Primary action     | One per page, in the fixed `--primary` navy on every team, white on the team band                                              | `Button variant="primary"`, the Play split button | `styleLint.test.ts`, no primary on `--accent` |
+| Row action         | A quiet button in the last column, never a primary                                                                             | `Button` or `ButtonLink` with `variant="quiet"`   | `fne-design/quiet-row-action`                 |
+| Decision foot      | The actions on one line at the bottom right, after the consequences, primary last                                              | `FlowActions`, `DecisionFlowLayout` `actions`     | Review                                        |
+| Team accent        | Links, tabs and the selected row of the team's own pages, carried into its sheets and dialogs                                  | `Page` `accent`, `usePageAccent`                  | Review                                        |
+| Side sheet         | 420 px, non-modal, the page narrowing beside it on a wide screen                                                               | `SideSheet`                                       | Review                                        |
+| Overall            | One of the seven tiers against the average starter at the position, the range on hover                                         | `RoleCell`, `RoleTrack`                           | Review                                        |
+| Filter bar         | One line, the search at the left; in a workspace pane the selects fold into one Filters popover                                | `FilterBar`                                       | Review                                        |
+| Unavailable action | Disabled with its reason on hover, or busy while the worker runs                                                               | `Button`, `IconButton`, `TextButton`              | Types, `fne-design/disabled-needs-reason`     |
+| Team band controls | A white primary, quiet outlined secondaries and pickers                                                                        | `EntityHeader`                                    | Review                                        |
+| Sidebar            | Docked at its full 232 px width from 1200 px up, so it runs the full height and a page with a wide table never slides under it | The shell's `SideBar`                             | Review                                        |
 
 ## Conflicts with older rules
 
