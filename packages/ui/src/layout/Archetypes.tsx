@@ -27,15 +27,9 @@ export type LayoutHeader = {
 	accent?: CSSProperties;
 };
 
-const Shell = ({
-	header,
-	kind,
-	children,
-}: {
-	header: LayoutHeader;
-	kind: string;
-	children: ReactNode;
-}) => {
+type ShellProps = { header: LayoutHeader; kind: string; children: ReactNode };
+
+const Shell = ({ header, kind, children }: ShellProps) => {
 	const { tabs, accent, ...head } = header;
 	useScrollMemory("page");
 	return (
@@ -188,15 +182,8 @@ type PaneProps = {
 };
 
 // One pane of a workspace: its title and filters stay put, its rows scroll under them, and its pager sits at the foot. The scroll position survives leaving the route
-export const WorkspacePane = ({
-	media,
-	title,
-	sub,
-	actions,
-	toolbar,
-	footer,
-	children,
-}: PaneProps) => {
+export const WorkspacePane = (props: PaneProps) => {
+	const { media, title, sub, actions, toolbar, footer, children } = props;
 	const body = useRef<HTMLDivElement>(null);
 	useScrollMemory(`pane:${title}`, body);
 	return (

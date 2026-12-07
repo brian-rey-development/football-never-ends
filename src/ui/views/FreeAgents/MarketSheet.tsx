@@ -250,6 +250,30 @@ const injuryNotice = (p: MarketPlayer) =>
 		</Text>
 	) : undefined;
 
+const Evaluation = ({
+	p,
+	starterOvr,
+}: {
+	p: MarketPlayer;
+	starterOvr: number | undefined;
+}) => (
+	<Stack gap="sm">
+		<SectionHeading>{S.evaluationHeading}</SectionHeading>
+		<RoleBlock
+			label={copy.terms.currentRole.label}
+			range={p.ovr}
+			starterOvr={starterOvr}
+		/>
+		<RoleBlock
+			label={copy.terms.potentialRole.label}
+			range={p.pot}
+			starterOvr={starterOvr}
+			unknownTip={UNKNOWN_POT_TITLE}
+		/>
+		<StatGrid size="sm" columns={2} items={productionItem(p)} />
+	</Stack>
+);
+
 const SheetBody = ({
 	p,
 	positions,
@@ -273,21 +297,7 @@ const SheetBody = ({
 				<StatGrid size="sm" columns={2} items={capItems(p, cap, mode, ctx)} />
 				{block ? <BlockLine block={block} /> : null}
 			</Stack>
-			<Stack gap="sm">
-				<SectionHeading>{S.evaluationHeading}</SectionHeading>
-				<RoleBlock
-					label={copy.terms.currentRole.label}
-					range={p.ovr}
-					starterOvr={slot?.starterOvr}
-				/>
-				<RoleBlock
-					label={copy.terms.potentialRole.label}
-					range={p.pot}
-					starterOvr={slot?.starterOvr}
-					unknownTip={UNKNOWN_POT_TITLE}
-				/>
-				<StatGrid size="sm" columns={2} items={productionItem(p)} />
-			</Stack>
+			<Evaluation p={p} starterOvr={slot?.starterOvr} />
 			<Stack gap="sm">
 				<SectionHeading>{S.contractHeading}</SectionHeading>
 				<StatGrid size="sm" columns={2} items={contractItems(p)} />

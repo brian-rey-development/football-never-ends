@@ -17,6 +17,19 @@ import {
 } from "./model.ts";
 
 // Real seasons from before the league began have no roster to open
+const ResultCell = ({ h, gm }: { h: SeasonEntry; gm: boolean }) => (
+	<>
+		{isTitle(h) ? <strong>{h.roundsWonText}</strong> : h.roundsWonText}
+		{gm || h.note ? (
+			<Text tone="sub">
+				{[gm ? copy.teamHistory.youWereGm : "", h.note ?? ""]
+					.filter(Boolean)
+					.join(". ")}
+			</Text>
+		) : null}
+	</>
+);
+
 export const seasonColumns = (
 	gmSeasons: ReadonlySet<number>,
 	realSeasons: ReadonlySet<SeasonEntry> = new Set(),
@@ -52,21 +65,7 @@ export const seasonColumns = (
 		align: "left",
 		wrap: true,
 		sortValue: (h) => h.playoffRoundsWon,
-		cell: (h) => (
-			<>
-				{isTitle(h) ? <strong>{h.roundsWonText}</strong> : h.roundsWonText}
-				{gmSeasons.has(h.season) || h.note ? (
-					<Text tone="sub">
-						{[
-							gmSeasons.has(h.season) ? copy.teamHistory.youWereGm : "",
-							h.note ?? "",
-						]
-							.filter(Boolean)
-							.join(". ")}
-					</Text>
-				) : null}
-			</>
-		),
+		cell: (h) => <ResultCell h={h} gm={gmSeasons.has(h.season)} />,
 	},
 ];
 

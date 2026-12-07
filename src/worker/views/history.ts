@@ -39,9 +39,9 @@ const processInputs = (params: RouteParams<"history">) => {
 };
 
 // The finals decide the runner-up and the score of the last game. Seasons with the series data missing fall back to the team that won one round fewer than the champion
-const finalsOf = async <
-	Team extends { seasonAttrs: { playoffRoundsWon: number } },
->(
+type Ranked = { seasonAttrs: { playoffRoundsWon: number } };
+
+const finalsOf = async <Team extends Ranked>(
 	season: number,
 	teams: Team[],
 	teamsByTid: Record<number, Team | undefined>,
@@ -49,29 +49,32 @@ const finalsOf = async <
 	const playoffSeries = await idb.merged.playoffSeries.get(season);
 	const final = playoffSeries?.series.at(-1)?.[0];
 	if (!final?.away) {
-		const rounds = g.get("numGamesPlayoffSeries", season).length;
-		return {
-			runnerUp: teams.find(
-				(t) => t.seasonAttrs.playoffRoundsWon === rounds - 1,
-			),
-			score: undefined,
-		};
+		return { runnerUp: oneRoundShort(season, teams), score: undefined };
 	}
 	const [champ, runnerUp] =
 		final.home.won > final.away.won
 			? [final.home, final.away]
 			: [final.away, final.home];
-	const gid = final.gids?.at(-1);
+	const score = await finalScore(final.gids?.at(-1), champ.tid);
+	return { runnerUp: teamsByTid[runnerUp.tid], score };
+};
+
+const oneRoundShort = <Team extends Ranked>(season: number, teams: Team[]) => {
+	const rounds = g.get("numGamesPlayoffSeries", season).length;
+	return teams.find((t) => t.seasonAttrs.playoffRoundsWon === rounds - 1);
+};
+
+// The last game of the finals, scored from the champion's side
+const finalScore = async (gid: number | undefined, champTid: number) => {
 	const [game] =
 		gid === undefined ? [] : await idb.merged.games.getAll({ gids: [gid] });
+	if (!game) {
+		return undefined;
+	}
+	const champWon = game.won.tid === champTid;
 	return {
-		runnerUp: teamsByTid[runnerUp.tid],
-		score: game
-			? {
-					champ: game.won.tid === champ.tid ? game.won.pts : game.lost.pts,
-					runnerUp: game.won.tid === champ.tid ? game.lost.pts : game.won.pts,
-				}
-			: undefined,
+		champ: champWon ? game.won.pts : game.lost.pts,
+		runnerUp: champWon ? game.lost.pts : game.won.pts,
 	};
 };
 
