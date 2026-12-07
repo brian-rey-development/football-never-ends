@@ -9,23 +9,34 @@ const GAMES: Record<GamesKind, string> = {
 	combined: copy.playerStats.combined,
 };
 
-// Regular season against playoffs, the same control and wording on every stats screen. Screens that have no combined view leave it out
-export const GamesFilter = ({
+const ORDER: readonly GamesKind[] = ["regularSeason", "playoffs", "combined"];
+const DEFAULT_KINDS: readonly GamesKind[] = ["regularSeason", "playoffs"];
+
+// Regular season against playoffs, the same control and wording on every stats screen. Screens that have no combined view leave it out, and name the kinds they offer when they do
+export const GamesFilter = <
+	K extends GamesKind = "regularSeason" | "playoffs",
+>({
 	value,
 	onChange,
-	kinds = ["regularSeason", "playoffs"],
+	kinds,
 }: {
-	value: GamesKind;
-	onChange: (kind: GamesKind) => void;
-	kinds?: readonly GamesKind[];
-}) => (
-	<Segmented
-		label={copy.terms.games.label}
-		items={kinds.map((id) => ({ id, label: GAMES[id] }))}
-		value={value}
-		onChange={onChange}
-	/>
-);
+	value: K;
+	onChange: (kind: K) => void;
+	kinds?: readonly K[];
+}) => {
+	const offered: readonly GamesKind[] = kinds ?? DEFAULT_KINDS;
+	return (
+		<Segmented
+			label={copy.terms.games.label}
+			items={ORDER.filter((id): id is K => offered.includes(id)).map((id) => ({
+				id,
+				label: GAMES[id],
+			}))}
+			value={value}
+			onChange={onChange}
+		/>
+	);
+};
 
 // A search box on the left edge of the filter bar that narrows rows by name. What was typed survives leaving the screen
 export const useNameSearch = <Row,>(
