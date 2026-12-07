@@ -8,6 +8,7 @@ import local from "../util/local.ts";
 import { minBy } from "../../common/utils.ts";
 import { defineView } from "../util/defineView.ts";
 import { getFootballDraft } from "./footballDraft.ts";
+import { loadDraftBoard } from "./draftBoard.ts";
 import genOrder from "../core/draft/genOrder.ts";
 import getOrder from "../core/draft/getOrder.ts";
 import { loadUserValueInputs } from "../core/player/userValue.ts";
@@ -62,6 +63,8 @@ export default defineView({
 			updateEvents.has("firstRun") ||
 			updateEvents.has("playerMovement") ||
 			updateEvents.has("draftBoard") ||
+			updateEvents.has("notes") ||
+			updateEvents.has("watchList") ||
 			updateEvents.has("newPhase")
 		) {
 			const fantasyDraft = g.get("phase") === PHASE.FANTASY_DRAFT;
@@ -209,6 +212,9 @@ export default defineView({
 			});
 
 			return {
+				// A fantasy or expansion draft picks from players already in the league, so only the real draft has a board
+				board:
+					g.get("phase") === PHASE.DRAFT ? await loadDraftBoard() : undefined,
 				challengeNoDraftPicks: g.get("challengeNoDraftPicks"),
 				expansionDraftFilteredTeams,
 				footballDraft,
