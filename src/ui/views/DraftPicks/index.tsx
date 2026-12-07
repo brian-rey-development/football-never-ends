@@ -1,24 +1,19 @@
 import type { View } from "@fne/contract";
 import {
-	EntityHeader,
-	Page,
+	ExplorerLayout,
 	Panel,
-	StatGrid,
 	Table,
-	TeamMark,
 	Text,
 	rankTrend,
-	teamAccentVars,
-	type StatItem,
+	type DetailPair,
 	type Trend,
 } from "@fne/ui";
 import { TeamSelect } from "../../components/TeamSelect.tsx";
-import { copy } from "../../copy.ts";
+import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { useLocal } from "../../util/local.ts";
 import { navigateLeague } from "../../util/links.ts";
-import { markOfInfo } from "../../util/teamMark.ts";
-import { DraftTabs } from "../Draft/DraftTabs.tsx";
+import { useRoomHeader } from "../Draft/roomHeader.tsx";
 import { pickColumns } from "./columns.tsx";
 import { draftYears } from "./model.ts";
 
@@ -31,7 +26,7 @@ const TREND_TONE: Record<Trend, "better" | "worse" | undefined> = {
 };
 
 // The team's own picks follow its own record, so its power rank is the projection behind most of the page
-const strengthItem = (props: Props, count: number): StatItem | undefined => {
+const strengthItem = (props: Props, count: number): DetailPair | undefined => {
 	const own = [...props.draftPicks, ...props.draftPicksOutgoing].find(
 		(dp) => dp.originalTid === props.tid,
 	);
@@ -42,14 +37,17 @@ const strengthItem = (props: Props, count: number): StatItem | undefined => {
 		label: copy.draftPicks.tiles.powerRank,
 		value: (
 			<Text tone={TREND_TONE[rankTrend(own.powerRanking, count)]}>
-				{helpers.ordinal(own.powerRanking)}
+				{fill(copy.draftPicks.powerRankValue, {
+					rank: helpers.ordinal(own.powerRanking),
+					record: helpers.formatRecord(own.record),
+				})}
 			</Text>
 		),
-		note: helpers.formatRecord(own.record),
 	};
 };
 
-const useSummary = (props: Props): StatItem[] => {
+// The counts that frame the table, as named facts in the header, so the table starts higher
+const useFacts = (props: Props): DetailPair[] => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	const count = teamInfoCache.filter((t) => !t.disabled).length;
 	const strength = strengthItem(props, count);
@@ -81,30 +79,17 @@ const PicksTeamSelect = ({ tid }: { tid: number }) => (
 	/>
 );
 
-const PicksHeader = ({ props }: { props: Props }) => {
-	const { teamInfoCache } = useLocal(["teamInfoCache"]);
-	const info = teamInfoCache[props.tid];
-	const summary = <StatGrid items={useSummary(props)} size="sm" />;
-	return (
-		<EntityHeader
-			media={<TeamMark team={markOfInfo(info)} size="xl" />}
-			context={info ? `${info.region} ${info.name}` : undefined}
-			title={copy.draftPicks.pageTitle}
-			actions={<PicksTeamSelect tid={props.tid} />}
-			summary={summary}
-			tabs={<DraftTabs value="draft_picks" />}
-		/>
-	);
-};
-
-// One team's draft capital by year and round: which picks it holds, where each should land, and which it gave up
+// One team's draft capital by year and round: which picks it holds, where each should land, and which it gave up. Another team is one choice away, for scouting a trade partner
 const DraftPicks = (props: Props) => {
-	const { teamInfoCache } = useLocal(["teamInfoCache"]);
-	const colors = teamInfoCache[props.tid]?.colors ?? [];
 	const years = draftYears(props.draftPicks, props.draftPicksOutgoing);
+	const header = useRoomHeader({
+		page: "draft_picks",
+		tid: props.tid,
+		facts: useFacts(props),
+		actions: <PicksTeamSelect tid={props.tid} />,
+	});
 	return (
-		<Page accent={teamAccentVars(colors)}>
-			<PicksHeader props={props} />
+		<ExplorerLayout header={header}>
 			<Panel title={copy.draftPicks.capital} flush>
 				<Table
 					columns={pickColumns(years, props.tid)}
@@ -113,7 +98,7 @@ const DraftPicks = (props: Props) => {
 					empty={copy.draftPicks.empty}
 				/>
 			</Panel>
-		</Page>
+		</ExplorerLayout>
 	);
 };
 

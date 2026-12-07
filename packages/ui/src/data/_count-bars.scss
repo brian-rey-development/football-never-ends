@@ -1,0 +1,33 @@
+// Count bars: label, bar and count in short cells, as many to a line as fit, read across like the rows of a table
+.ds-count-bars {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+	column-gap: var(--space-4);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: var(--text-sm);
+	line-height: var(--leading-sm);
+}
+.ds-count-bar {
+	display: grid;
+	grid-template-columns: 3ch minmax(24px, 1fr) 2ch;
+	align-items: center;
+	column-gap: var(--space-2);
+	min-height: var(--space-5);
+}
+.ds-count-bar-label {
+	font-weight: 600;
+	white-space: nowrap;
+}
+.ds-count-bar-flagged {
+	color: var(--worse);
+}
+.ds-count-bar-value {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+.ds-count-bar .ds-meter {
+	background: var(--line-soft);
+	border-radius: var(--radius-sm);
+}

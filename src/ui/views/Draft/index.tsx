@@ -1,4 +1,4 @@
-import { useState } from "react";
+import type { ReactNode } from "react";
 import { countText } from "../../../common/countText.ts";
 import type { FootballDraft } from "@fne/football";
 import type { View } from "@fne/contract";
@@ -6,25 +6,29 @@ import {
 	Button,
 	Cluster,
 	EmptyState,
-	EntityHeader,
-	Grid,
-	GridColumn,
-	Page,
+	Segmented,
+	Stack,
 	StatGrid,
-	TeamMark,
+	Text,
+	WorkspaceLayout,
+	useViewState,
 	type StatItem,
 } from "@fne/ui";
-import { teamAccentVars } from "@fne/ui";
+import type { DraftBoardView } from "../../../common/draftBoard.ts";
+import { BoardPane } from "../DraftBoard/Board.tsx";
+import type { PickAction } from "../DraftBoard/BoardRow.tsx";
+import { RoomDnd } from "../DraftBoard/Dnd.tsx";
+import { ProspectSheet } from "../DraftBoard/Sheet.tsx";
+import { useRoom } from "../DraftBoard/useRoom.ts";
+import { useRoomHeader } from "./roomHeader.tsx";
 import { copy, fill } from "../../copy.ts";
 import { confirm } from "../../util/confirm.tsx";
 import { useLocal } from "../../util/local.ts";
-import { markOfInfo, type TeamInfo } from "../../util/teamMark.ts";
+import type { TeamInfo } from "../../util/teamMark.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import { useAction } from "../../util/useAction.ts";
 import { whenBlocked } from "../../util/whenBlocked.ts";
 import { ALL_POSITIONS } from "../FreeAgents/model.ts";
-import { Positions } from "../FreeAgents/Positions.tsx";
-import { DraftTabs } from "./DraftTabs.tsx";
 import {
 	isUserSlot,
 	nextUserSlot,
@@ -199,86 +203,84 @@ const useSimButtons = (props: Props, ctx: PickContext, run: Run) => {
 	);
 };
 
-const UserMark = () => {
-	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
-	return <TeamMark team={markOfInfo(teamInfoCache[userTid])} size="xl" />;
-};
+type PaneView = "prospects" | "order";
 
-type HeaderProps = { props: Props; ctx: PickContext; run: Run };
-
-const Header = ({ props, ctx, run }: HeaderProps) => {
-	const { season } = useLocal(["season"]);
-	const details = useDetails(props);
-	const actions = useSimButtons(props, ctx, run);
-	const summary = <StatGrid items={useSummary(props)} size="sm" />;
-	return (
-		<EntityHeader
-			media={<UserMark />}
-			context={fill(copy.draft.seasonDraft, { season })}
-			title={copy.terms.draft.label}
-			details={details}
-			actions={actions}
-			summary={summary}
-			tabs={<DraftTabs value="draft" />}
-		/>
-	);
-};
+const PANE_VIEWS: { id: PaneView; label: string }[] = [
+	{ id: "prospects", label: copy.draft.pane.prospects },
+	{ id: "order", label: copy.draft.pane.order },
+];
 
 const referencesOf = (board: FootballDraft) =>
 	Object.fromEntries(
 		board.positions.map((slot) => [slot.pos, slot.starterOvr]),
 	);
 
-const useUserAccent = () => {
-	const { teamInfoCache, userTid } = useLocal(["teamInfoCache", "userTid"]);
-	return teamAccentVars(teamInfoCache[userTid]?.colors ?? []);
-};
-
-type PickState = { pos: string; setPos: (pos: string) => void };
-
-const usePickState = (): PickState => {
-	const [pos, setPos] = useState(ALL_POSITIONS);
-	return { pos, setPos };
-};
-
-const ProspectsColumn = ({
+const ProspectsPane = ({
 	board,
 	ctx,
-	state,
+	views,
 }: {
 	board: FootballDraft;
 	ctx: PickContext;
-	state: PickState;
-}) => (
-	<Prospects
-		prospects={board.prospects}
-		positions={board.positions.map((slot) => slot.pos)}
-		references={referencesOf(board)}
-		boardRanks={board.boardRanks}
-		pos={state.pos}
-		setPos={state.setPos}
-		ctx={ctx}
-	/>
-);
+	views?: ReactNode;
+}) => {
+	const [pos, setPos] = useViewState("pos", ALL_POSITIONS);
+	return (
+		<Prospects
+			prospects={board.prospects}
+			positions={board.positions.map((slot) => slot.pos)}
+			references={referencesOf(board)}
+			boardRanks={board.boardRanks}
+			pos={pos}
+			setPos={setPos}
+			ctx={ctx}
+			views={views}
+		/>
+	);
+};
 
-const SideColumn = ({
+// Beside the board, the class still available or the pick order, one at a time, so neither is squeezed
+const SidePane = ({
 	board,
-	state,
+	ctx,
 }: {
 	board: FootballDraft;
-	state: PickState;
-}) => (
-	<>
-		<Order order={board.order} />
-		<Positions
-			slots={board.positions}
-			active={state.pos}
-			onSelect={(next) =>
-				state.setPos(next === state.pos ? ALL_POSITIONS : next)
-			}
+	ctx: PickContext;
+}) => {
+	const [view, setView] = useViewState<PaneView>("pane", "prospects");
+	const views = (
+		<Segmented
+			label={copy.draft.pane.label}
+			items={PANE_VIEWS}
+			value={view}
+			onChange={setView}
 		/>
-	</>
-);
+	);
+	return view === "prospects" ? (
+		<ProspectsPane board={board} ctx={ctx} views={views} />
+	) : (
+		<Order order={board.order} views={views} />
+	);
+};
+
+// The user's own board during the draft: drafted players struck through where they stood, and the pick made from a row or the prospect sheet when the user is on the clock
+const LiveBoard = ({
+	view,
+	pick,
+}: {
+	view: DraftBoardView;
+	pick: PickAction;
+}) => {
+	const room = useRoom(view);
+	return (
+		<>
+			<RoomDnd room={room}>
+				<BoardPane room={room} pick={pick} />
+			</RoomDnd>
+			<ProspectSheet room={room} pick={pick} />
+		</>
+	);
+};
 
 const FilteredTeamsNotice = ({
 	filtered,
@@ -293,31 +295,59 @@ const FilteredTeamsNotice = ({
 	</EmptyState>
 );
 
-// The draft board: who is on the clock, the prospects ranked by the user's scouts, and the roster holes each pick could fill
+const Strip = ({ props }: { props: Props }) => {
+	const details = useDetails(props);
+	return (
+		<Stack gap="sm">
+			<StatGrid items={useSummary(props)} size="sm" columns={4} phone="two" />
+			{details.map((text) => (
+				<Text key={text} tone="sub" as="p">
+					{text}
+				</Text>
+			))}
+			{props.expansionDraftFilteredTeams ? (
+				<FilteredTeamsNotice filtered={props.expansionDraftFilteredTeams} />
+			) : null}
+		</Stack>
+	);
+};
+
+const pickOf = (ctx: PickContext, spectator: boolean): PickAction => ({
+	onClock: ctx.onClock && !spectator,
+	busy: ctx.busy,
+	draft: (pid) => ctx.pick(pid, false),
+});
+
+// The draft room while picks are made: who is on the clock and the user's picks in a strip, the user's board as the wide pane with taken players struck, and beside it the class still available or the pick order. Fantasy and expansion drafts have no board, so the prospects take the wide pane there
 const Draft = (props: Props) => {
-	const accent = useUserAccent();
-	const state = usePickState();
+	const { spectator, season } = useLocal(["spectator", "season"]);
 	const { busy, run } = useAction();
 	const ctx = usePickContext(props, busy, run);
+	const header = useRoomHeader({
+		page: "draft",
+		season,
+		actions: useSimButtons(props, ctx, run),
+	});
+	const board = props.footballDraft;
 	return (
-		<Page accent={accent}>
-			<Header props={props} ctx={ctx} run={run} />
-			{props.expansionDraftFilteredTeams && (
-				<FilteredTeamsNotice filtered={props.expansionDraftFilteredTeams} />
-			)}
-			<Grid>
-				<GridColumn span={8}>
-					<ProspectsColumn
-						board={props.footballDraft}
-						ctx={ctx}
-						state={state}
-					/>
-				</GridColumn>
-				<GridColumn span={4}>
-					<SideColumn board={props.footballDraft} state={state} />
-				</GridColumn>
-			</Grid>
-		</Page>
+		<WorkspaceLayout
+			header={header}
+			strip={<Strip props={props} />}
+			primary={
+				props.board ? (
+					<LiveBoard view={props.board} pick={pickOf(ctx, spectator)} />
+				) : (
+					<ProspectsPane board={board} ctx={ctx} />
+				)
+			}
+			secondary={
+				props.board ? (
+					<SidePane board={board} ctx={ctx} />
+				) : (
+					<Order order={board.order} />
+				)
+			}
+		/>
 	);
 };
 

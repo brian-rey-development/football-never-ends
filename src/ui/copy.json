@@ -2831,7 +2831,8 @@
 			"prospectsLeft": "Prospects left"
 		},
 		"tabs": {
-			"label": "Draft pages",
+			"label": "Draft room pages",
+			"live": "Live draft",
 			"picks": "Picks",
 			"board": "Board",
 			"order": "Order",
@@ -2847,7 +2848,8 @@
 			"pickActions": "Actions for pick {{pick}}",
 			"selection": "{{pos}} · {{ability}}",
 			"emptyNext": "Every pick has been made",
-			"emptyMade": "No picks made yet"
+			"emptyMade": "No picks made yet",
+			"toCome": "{{picks}} to come"
 		},
 		"prospects": {
 			"board": {
@@ -2859,9 +2861,23 @@
 			"draftThenSim": "Draft, then sim to your next pick",
 			"notYourTurn": "You can draft when your pick is on the clock",
 			"emptyAll": "No prospects left",
-			"emptyPosition": "No prospects left at this position"
+			"emptyPosition": "No prospects left at this position",
+			"rank": {
+				"label": "Rk",
+				"tip": "Your rank, your scouts' order of the class"
+			},
+			"age": "age {{age}}"
 		},
-		"pickLabel": "Round {{round}}, pick {{pick}}"
+		"pickLabel": "Round {{round}}, pick {{pick}}",
+		"room": {
+			"title": "Draft room",
+			"context": "{{team}}, {{season}} draft"
+		},
+		"pane": {
+			"label": "Side pane view",
+			"prospects": "Prospects",
+			"order": "Pick order"
+		}
 	},
 	"draftHistory": {
 		"chart": {
@@ -2932,9 +2948,7 @@
 		"roundOption": "{{ordinal}} round",
 		"yourPicks": {
 			"title": "Your picks",
-			"empty": "No picks in this draft",
-			"overall": "Overall",
-			"via": "Via"
+			"empty": "No picks in this draft"
 		},
 		"done": {
 			"before": "The {{season}} draft is over. See who each team took in",
@@ -2968,10 +2982,10 @@
 				"All other teams (don't make the quarterfinals, don't win a lottery pick) retain all of their chances for next season.",
 				"Traded picks are not eligible to win the lottery."
 			]
-		}
+		},
+		"statusLabel": "Order"
 	},
 	"draftPicks": {
-		"pageTitle": "Draft picks",
 		"projectedTip": "Projected from the team's strength now. Later drafts have no order yet",
 		"seasons": {
 			"fantasy": "Fantasy",
@@ -3000,13 +3014,13 @@
 			"pick": "Pick",
 			"avgAge": "Avg age",
 			"teamOvr": "Team rating"
-		}
+		},
+		"powerRankValue": "{{rank}}, {{record}}"
 	},
 	"draftBoard": {
 		"unavailable": {
 			"maxTiers": "Tier limit reached"
 		},
-		"pageTitle": "Draft room",
 		"stageLabel": "Stage",
 		"inCollege": "Prospects still in college",
 		"stage": {
@@ -3014,20 +3028,12 @@
 			"preDraft": "Pre-draft",
 			"draft": "Draft day"
 		},
-		"views": {
-			"label": "Draft room view",
-			"board": "Board",
-			"mock": "Mock draft"
-		},
 		"capital": {
-			"title": "{{season}} draft capital",
-			"projectedCount": "{{count}} projected picks",
-			"setCount": "{{count}} picks",
-			"all": "View all picks",
+			"title": "Draft capital",
+			"projected": "Projected picks",
+			"set": "Set picks",
 			"round": "Round {{round}}",
 			"pick": "{{round}}.{{pick}}",
-			"projected": "Projected",
-			"set": "Set",
 			"from": "From {{team}}",
 			"none": "No picks in this draft"
 		},
@@ -3036,8 +3042,12 @@
 		},
 		"columns": {
 			"rank": {
-				"label": "Rank",
-				"tip": "Internal rank, the player's place on your board"
+				"label": "Rk",
+				"tip": "Your rank, the player's place on your board"
+			},
+			"poolRank": {
+				"label": "Rk",
+				"tip": "Consensus rank, the player's place in the league's public draft order"
 			},
 			"prospect": {
 				"label": "Prospect"
@@ -3049,11 +3059,9 @@
 				"label": "Consensus",
 				"tip": "Consensus rank, the player's place in the league's public draft order"
 			},
-			"difference": {
-				"tip": "Consensus rank, then places you rank above the league"
-			},
-			"tier": {
-				"label": "Tier"
+			"diff": {
+				"label": "Diff",
+				"tip": "Places you rank the player above the consensus rank, or below it"
 			},
 			"role": {
 				"label": "Current role",
@@ -3063,30 +3071,35 @@
 				"label": "Potential",
 				"tip": "What your scouts expect the player to develop into"
 			},
+			"board": {
+				"label": "Board",
+				"tip": "Add the player to your board, or see that the player is on it already"
+			},
 			"yourBoard": {
 				"label": "Your board"
 			}
 		},
 		"board": {
 			"title": "Your board",
-			"sub": "Internal ranking",
-			"count": "{{count}} ranked",
-			"empty": "No prospects ranked yet. Add them from the prospect pool with + or drag them onto a tier",
-			"hint": "Drag to reorder prospects or move them between tiers",
+			"ranked": "ranked prospect",
 			"tierName": "Tier {{number}}",
-			"tierShort": "T{{number}}",
 			"tierRename": "Name of tier {{number}}",
 			"tierEmpty": "Drop prospects here",
 			"tierMenu": "Actions for {{name}}",
 			"addTier": "Add tier",
 			"removeTier": "Remove tier",
 			"move": "Move {{name}}",
+			"moveTo": "Move to {{tier}}",
 			"rowMenu": "Actions for {{name}}",
-			"profile": "View scouting profile",
+			"profile": "Full scouting report",
 			"remove": "Remove from board",
 			"drafted": "Drafted by",
-			"draftedPick": "Round {{round}} Pick {{pick}}",
-			"tierLabel": "Tier for {{name}}",
+			"draftedPick": "{{team}}, round {{round}} pick {{pick}}",
+			"added": "{{name}} added to your board",
+			"addedMany": "{{count}} prospects added to your board",
+			"addAction": "add to board",
+			"removed": "{{name}} removed from your board",
+			"removeAction": "remove from board",
 			"tags": {
 				"none": "No tag",
 				"must": "Must have",
@@ -3104,54 +3117,31 @@
 		},
 		"pool": {
 			"title": "Prospect pool",
-			"sub": "Consensus rank order",
+			"prospect": "prospect",
 			"search": {
 				"label": "Search prospects",
 				"placeholder": "Search prospects"
 			},
 			"rounds": {
-				"label": "Projected round",
-				"all": "All rounds"
+				"label": "Projected pick",
+				"all": "Every projected pick"
 			},
-			"unrankedOnly": "Unranked only",
-			"filterLabel": "Prospect pool filter",
+			"status": {
+				"label": "Board status",
+				"all": "All prospects",
+				"off": "Not on your board",
+				"on": "On your board"
+			},
+			"selectColumn": "Select",
 			"select": "Select {{name}}",
 			"selected": "{{count}} selected",
 			"addSelected": "Add to board",
 			"clearSelection": "Clear",
 			"add": "Add {{name}} to the board",
 			"onBoard": "{{name}} is on your board",
-			"hint": "Drag a prospect onto a tier, or select several and add them together",
 			"emptyAll": "Every prospect is on the board or drafted",
 			"building": "The college class is still being put together",
 			"emptyFiltered": "No prospects match"
-		},
-		"inspect": {
-			"label": "{{name}}, prospect details",
-			"context": "{{college}} · {{position}}",
-			"prospect": "{{season}} draft prospect",
-			"consensus": "Consensus rank",
-			"consensusValue": "#{{rank}}",
-			"round": "Projected round",
-			"yourRank": "Your rank",
-			"notRanked": "Not on your board",
-			"assessment": "Scouting assessment",
-			"current": "Estimated current role",
-			"potential": "Potential",
-			"profile": "View full scouting profile",
-			"placement": "Draft board placement",
-			"assignTier": "Assign tier",
-			"tag": "Tag",
-			"add": "Add to draft board",
-			"remove": "Remove from board",
-			"note": "Note"
-		},
-		"composition": {
-			"title": "Board composition",
-			"sub": "{{count}} prospects by position and tier",
-			"yTitle": "Prospects",
-			"label": "Prospects on your board by position, split by tier",
-			"lowerTiers": "Tier {{number}} and lower"
 		},
 		"mock": {
 			"title": "Mock draft",
@@ -3159,29 +3149,67 @@
 			"runAgain": "Run again",
 			"clear": "Clear",
 			"onlyMine": "Only my picks",
-			"onlyMineLabel": "Mock draft filter",
 			"stale": "Picks have been made since this mock draft ran",
 			"projectedOrder": "Pick order is projected from the standings, or last season's record before any games",
 			"fromBoard": "From your board",
 			"alsoThere": "Also there",
 			"empty": "No mock draft yet. Running one makes every pick in order, taking your board for your own picks and the league's public order for the rest",
-			"emptyMine": "No picks of yours in this mock draft"
+			"emptyMine": "No picks of yours in this mock draft",
+			"open": "Mock draft",
+			"close": "Close mock draft",
+			"onlyMineLabel": "Mock draft filter"
+		},
+		"classLabel": "Class",
+		"sub": "{{pos}}, {{college}}",
+		"coverage": {
+			"title": "Board coverage",
+			"label": "Prospects on your board by position",
+			"need": "Roster need",
+			"openNeeds": "Roster needs with nobody on your board: {{positions}}"
+		},
+		"sheet": {
+			"label": "{{name}}, prospect details",
+			"title": "Prospect details",
+			"position": "Position",
+			"college": "College",
+			"age": "Age",
+			"drafted": "Drafted, round {{round}} pick {{pick}}",
+			"yourRank": "Your rank",
+			"consensus": "Consensus rank",
+			"projected": "Projected pick",
+			"rank": "#{{rank}}",
+			"notRanked": "Unranked",
+			"none": "None",
+			"level": "Level with the consensus rank",
+			"above": "{{count}} above the consensus rank",
+			"below": "{{count}} below the consensus rank",
+			"assessment": "Scouting assessment",
+			"role": "Estimated current role",
+			"potential": "Potential",
+			"range": "Estimated range",
+			"confidence": {
+				"high": "High scouting confidence",
+				"moderate": "Moderate scouting confidence",
+				"low": "Low scouting confidence"
+			},
+			"fullReport": "Full scouting report",
+			"board": "Draft board",
+			"onBoard": "On your board",
+			"offBoard": "Not on your board",
+			"saved": "Saved",
+			"failed": "Not saved",
+			"tier": "Tier",
+			"tag": "Tag",
+			"add": "Add to board",
+			"notes": "Notes",
+			"noNotes": "No notes yet",
+			"remove": "Remove from board"
 		}
 	},
 	"draftScouting": {
-		"pageTitle": "Draft prospects",
-		"context": "Upcoming draft classes",
-		"reportsOff": "Scouting reports are off in this mode",
+		"reportsOff": "Off in this mode",
 		"classLabel": "Draft class",
 		"classTitle": "{{season}} class",
-		"spread": {
-			"title": "Class Overall",
-			"meta": "Scouted estimate, rounded to five",
-			"xTitle": "Scouted Overall",
-			"yTitle": "Players",
-			"subject": "Top ranked prospect",
-			"chartLabel": "Scouted Overall for the {{season}} class, with the top ranked prospect marked"
-		},
 		"keptTitle": "Prospects kept from before the college league",
 		"columns": {
 			"reports": {
@@ -3193,7 +3221,7 @@
 		"tiles": {
 			"scouted": "Scouted",
 			"reportsLeft": "Reports left",
-			"perWeek": "{{count}} per week"
+			"remaining": "{{remaining}} of {{perWeek}} this week"
 		},
 		"empty": {
 			"all": "No prospects in this class yet",
@@ -3203,7 +3231,8 @@
 			"before": "The {{season}} class is still in college, and its players enter the draft pool when the college season ends. The",
 			"link": "college draft class",
 			"after": "lists who is expected in the next draft, and each of them can be watched and scouted from there"
-		}
+		},
+		"reportsLabel": "Scouting reports"
 	},
 	"draftTeamHistory": {
 		"chart": {
@@ -10551,7 +10580,6 @@
 			"tier": "Tier {{n}}",
 			"tierCount": "{{count}} prospects",
 			"coverage": "Position coverage",
-			"coverageCount": "On board",
 			"pool": "Prospect pool",
 			"poolCount": "{{count}} prospects",
 			"search": "Find prospect",

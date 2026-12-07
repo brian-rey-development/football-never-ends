@@ -15,7 +15,7 @@ const useItems = () => {
 	const { phase } = useLocal(["phase"]);
 	return [
 		...(phase === PHASE.DRAFT
-			? [{ id: "draft" as const, label: copy.terms.draft.label }]
+			? [{ id: "draft" as const, label: copy.draft.tabs.live }]
 			: []),
 		{ id: "draft_scouting" as const, label: copy.terms.prospects.label },
 		{ id: "draft_board" as const, label: copy.draft.tabs.board },
@@ -25,7 +25,7 @@ const useItems = () => {
 	];
 };
 
-// The draft pages share one set of tabs, so the board, the scouting list and the pick ledger are one click apart
+// The draft room has one row of tabs, so the board, the prospects and the picks are one click apart and no page adds a second level
 export const DraftTabs = ({ value }: { value: DraftPage }) => (
 	<RouteTabs
 		label={copy.draft.tabs.label}
