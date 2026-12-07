@@ -1,6 +1,6 @@
 import type { DraftedPlayer } from "@fne/football";
 import { countText } from "../../../common/countText.ts";
-import { Panel } from "@fne/ui";
+import { Key, KeyItem, Panel } from "@fne/ui";
 import { Columns, type ColumnDatum } from "@fne/ui";
 import { copy } from "../../copy.ts";
 
@@ -40,7 +40,16 @@ export const ClassChart = ({
 		return null;
 	}
 	return (
-		<Panel title={copy.draftTeamHistory.chart.title} span={12}>
+		<Panel
+			title={copy.draftTeamHistory.chart.title}
+			actions={
+				<Key>
+					<KeyItem kind="square" color="var(--accent)">
+						{copy.draftTeamHistory.chart.key}
+					</KeyItem>
+				</Key>
+			}
+		>
 			<Columns
 				columns={columns}
 				yLabel={copy.draftTeamHistory.chart.yLabel}
