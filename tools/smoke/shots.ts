@@ -54,7 +54,11 @@ const shoot = async (page: Page, base: string, route: string, out: string) => {
 	const settled = await waitUntilSettled(page);
 	await settleAfter(page);
 	const name = shotName(route);
-	await page.screenshot({ path: path.join(out, name), fullPage: true });
+	await page.screenshot({
+		path: path.join(out, name),
+		fullPage: true,
+		animations: "disabled",
+	});
 	console.log(`${settled ? "shot " : "slow "} ${route}`);
 	return name;
 };
