@@ -3,19 +3,18 @@ import type { View } from "@fne/contract";
 import {
 	Checkbox,
 	Cluster,
-	Grid,
-	Page,
-	PageHeader,
-	Panel,
+	DecisionFlowLayout,
+	SectionHeading,
 	Stack,
 	Text,
+	TextLink,
 } from "@fne/ui";
 import { copy, fill } from "../copy.ts";
 import { TeamLogoJerseyInfo } from "../components/TeamLogoJerseyInfo.tsx";
 import { helpers } from "../util/helpers.ts";
 import { richInline } from "../util/richText.tsx";
 import { toWorker } from "../util/toWorker.ts";
-import { useLeagueVote, VotePanel } from "./LeagueVote.tsx";
+import { useLeagueVote, VoteActions, VoteSection } from "./LeagueVote.tsx";
 
 type Props = View<"autoRelocate">;
 type Realign = NonNullable<Props["realignInfo"]>;
@@ -88,51 +87,63 @@ const Divisions = (props: DivisionsProps) => {
 	);
 };
 
+type OptionsProps = {
+	rebrand: boolean;
+	setRebrand: (rebrand: boolean) => void;
+	realign: boolean;
+	setRealign: (realign: boolean) => void;
+	hasRealign: boolean;
+	locked: boolean;
+};
+
+const Options = (props: OptionsProps) => (
+	<>
+		<SectionHeading>{copy.autoRelocate.options}</SectionHeading>
+		<Stack gap="sm">
+			<Checkbox
+				label={copy.autoRelocate.rebrand}
+				checked={props.rebrand}
+				disabled={props.locked}
+				onChange={props.setRebrand}
+			/>
+			{props.hasRealign ? (
+				<Checkbox
+					label={copy.autoRelocate.realign}
+					checked={props.realign}
+					disabled={props.locked}
+					onChange={props.setRealign}
+				/>
+			) : null}
+		</Stack>
+	</>
+);
+
 const Proposal = ({
 	currentTeam,
 	newTeam,
 	rebrand,
-	setRebrand,
-	locked,
-}: Pick<Props, "currentTeam" | "newTeam"> & {
-	rebrand: boolean;
-	setRebrand: (rebrand: boolean) => void;
-	locked: boolean;
-}) => (
-	<Panel
-		title={copy.autoRelocate.proposal}
-		span={6}
-		actions={
-			<Checkbox
-				label={copy.autoRelocate.rebrand}
-				checked={rebrand}
-				disabled={locked}
-				onChange={setRebrand}
-			/>
-		}
-	>
-		<Stack>
-			<Text tone="sub" as="p">
-				{richInline(copy.autoRelocate.wantsToMove, {
-					team: (
-						<a
-							href={helpers.leagueUrl([
-								"roster",
-								`${currentTeam.abbrev}_${currentTeam.tid}`,
-							])}
-						>
-							{currentTeam.region} {currentTeam.name}
-						</a>
-					),
-					region: <b>{newTeam.region}</b>,
-				})}
-			</Text>
-			<TeamLogoJerseyInfo
-				brandedTeam={rebrand ? newTeam : currentTeam}
-				selectedTeam={newTeam}
-			/>
-		</Stack>
-	</Panel>
+}: Pick<Props, "currentTeam" | "newTeam"> & { rebrand: boolean }) => (
+	<Stack>
+		<Text tone="sub" as="p">
+			{richInline(copy.autoRelocate.wantsToMove, {
+				team: (
+					<TextLink
+						href={helpers.leagueUrl([
+							"roster",
+							`${currentTeam.abbrev}_${currentTeam.tid}`,
+						])}
+					>
+						{currentTeam.region} {currentTeam.name}
+					</TextLink>
+				),
+				region: <b>{newTeam.region}</b>,
+			})}
+		</Text>
+		<TeamLogoJerseyInfo
+			brandedTeam={rebrand ? newTeam : currentTeam}
+			selectedTeam={newTeam}
+		/>
+	</Stack>
 );
 
 const AutoRelocate = (props: Props) => {
@@ -148,31 +159,38 @@ const AutoRelocate = (props: Props) => {
 				userVote,
 			}),
 	);
-	const locked = vote.status.type !== "init";
 	return (
-		<Page>
-			<PageHeader title={copy.autoRelocate.title} />
-			<Grid>
+		<DecisionFlowLayout
+			header={{
+				title: copy.autoRelocate.title,
+				context: `${currentTeam.region} ${currentTeam.name}`,
+			}}
+			title={copy.autoRelocate.proposal}
+			actions={
+				<VoteActions
+					vote={vote}
+					yes={fill(copy.autoRelocate.moveTo, { region: newTeam.region })}
+					no={fill(copy.autoRelocate.stayIn, { region: currentTeam.region })}
+				/>
+			}
+		>
+			<>
 				<Proposal
 					currentTeam={currentTeam}
 					newTeam={newTeam}
 					rebrand={rebrand}
+				/>
+				<Options
+					rebrand={rebrand}
 					setRebrand={setRebrand}
-					locked={locked}
+					realign={realign}
+					setRealign={setRealign}
+					hasRealign={realignInfo !== undefined}
+					locked={vote.status.type !== "init"}
 				/>
 				{realignInfo ? (
-					<Panel
-						title={copy.autoRelocate.divisionsAfter}
-						span={6}
-						actions={
-							<Checkbox
-								label={copy.autoRelocate.realign}
-								checked={realign}
-								disabled={locked}
-								onChange={setRealign}
-							/>
-						}
-					>
+					<>
+						<SectionHeading>{copy.autoRelocate.divisionsAfter}</SectionHeading>
 						<Divisions
 							realignInfo={realignInfo}
 							realign={realign}
@@ -180,17 +198,15 @@ const AutoRelocate = (props: Props) => {
 							newTeam={newTeam}
 							currentTeam={currentTeam}
 						/>
-					</Panel>
+					</>
 				) : null}
-				<VotePanel
+				<VoteSection
 					vote={vote}
-					yes={fill(copy.autoRelocate.moveTo, { region: newTeam.region })}
-					no={fill(copy.autoRelocate.stayIn, { region: currentTeam.region })}
 					approved={copy.autoRelocate.approved}
 					denied={copy.autoRelocate.denied}
 				/>
-			</Grid>
-		</Page>
+			</>
+		</DecisionFlowLayout>
 	);
 };
 

@@ -1,7 +1,15 @@
 import { useState, type ReactNode } from "react";
-import { Button, Checkbox, Cluster, Panel, Stack, Text } from "@fne/ui";
+import {
+	Button,
+	ButtonLink,
+	Checkbox,
+	SectionHeading,
+	Stack,
+	Text,
+} from "@fne/ui";
 import { wait } from "../../common/wait.ts";
 import { copy, fill } from "../copy.ts";
+import { helpers } from "../util/helpers.ts";
 import { useLocal } from "../util/local.ts";
 
 const TALLY_DELAY_MS = 2000;
@@ -32,57 +40,44 @@ export const useLeagueVote = (
 	return { override, setOverride, status, vote };
 };
 
-type VotePanelProps = {
-	vote: ReturnType<typeof useLeagueVote>;
-	yes: string;
-	no: string;
+type Vote = ReturnType<typeof useLeagueVote>;
+
+const passed = (status: Extract<VoteStatus, { type: "results" }>) =>
+	status.for > status.against;
+
+type BodyProps = {
+	vote: Vote;
 	approved: string;
 	denied: string;
-	after?: ReactNode;
 };
 
 const Results = ({
 	status,
 	approved,
 	denied,
-	after,
-}: Pick<VotePanelProps, "approved" | "denied" | "after"> & {
+}: Pick<BodyProps, "approved" | "denied"> & {
 	status: Extract<VoteStatus, { type: "results" }>;
-}) => {
-	const passed = status.for > status.against;
-	return (
-		<Stack gap="sm">
-			<Text tone={passed ? "win" : "loss"} as="p">
-				<b>{passed ? approved : denied}</b>
-			</Text>
-			<Text tone={undefined} as="p">
-				{fill(copy.leagueVote.finalVote, {
-					for: status.for,
-					against: status.against,
-				})}
-			</Text>
-			{passed ? after : null}
-		</Stack>
-	);
-};
+}) => (
+	<Stack gap="sm">
+		<Text tone={passed(status) ? "win" : "loss"} as="p">
+			<b>{passed(status) ? approved : denied}</b>
+		</Text>
+		<Text tone={undefined} as="p">
+			{fill(copy.leagueVote.finalVote, {
+				for: status.for,
+				against: status.against,
+			})}
+		</Text>
+	</Stack>
+);
 
-const Ballot = ({
-	vote: { override, setOverride, vote },
-	yes,
-	no,
-}: Pick<VotePanelProps, "vote" | "yes" | "no">) => {
+const Ballot = ({ vote: { override, setOverride } }: { vote: Vote }) => {
 	const { godMode } = useLocal(["godMode"]);
 	return (
 		<Stack gap="sm">
 			<Text tone="sub" as="p">
 				{copy.leagueVote.question}
 			</Text>
-			<Cluster>
-				<Button variant="primary" onClick={() => void vote(true)}>
-					{yes}
-				</Button>
-				<Button onClick={() => void vote(false)}>{no}</Button>
-			</Cluster>
 			{godMode ? (
 				<Checkbox
 					label={copy.leagueVote.forceResult}
@@ -94,30 +89,54 @@ const Ballot = ({
 	);
 };
 
-export const VotePanel = ({
-	vote,
-	yes,
-	no,
-	approved,
-	denied,
-	after,
-}: VotePanelProps) => (
-	<Panel title={copy.leagueVote.title} span={12}>
-		{vote.status.type === "init" ? (
-			<Ballot vote={vote} yes={yes} no={no} />
-		) : null}
+// The vote's question and, once cast, its tally, as a section of the decision panel
+export const VoteSection = ({ vote, approved, denied }: BodyProps) => (
+	<>
+		<SectionHeading>{copy.leagueVote.title}</SectionHeading>
+		{vote.status.type === "init" ? <Ballot vote={vote} /> : null}
 		{vote.status.type === "voted" ? (
 			<Text tone="sub" as="p">
 				{copy.leagueVote.gathering}
 			</Text>
 		) : null}
 		{vote.status.type === "results" ? (
-			<Results
-				status={vote.status}
-				approved={approved}
-				denied={denied}
-				after={after}
-			/>
+			<Results status={vote.status} approved={approved} denied={denied} />
 		) : null}
-	</Panel>
+	</>
 );
+
+type ActionsProps = {
+	vote: Vote;
+	yes: string;
+	no: string;
+	onPassed?: ReactNode;
+};
+
+const OverviewLink = () => (
+	<ButtonLink variant="primary" href={helpers.leagueUrl([])}>
+		{copy.leagueVote.overview}
+	</ButtonLink>
+);
+
+// The ballot while the vote is open, then the one way forward once it has been counted
+export const VoteActions = ({ vote, yes, no, onPassed }: ActionsProps) => {
+	const { status } = vote;
+	if (status.type === "init") {
+		return (
+			<>
+				<Button onClick={() => void vote.vote(false)}>{no}</Button>
+				<Button variant="primary" onClick={() => void vote.vote(true)}>
+					{yes}
+				</Button>
+			</>
+		);
+	}
+	if (status.type === "voted") {
+		return (
+			<Button variant="primary" busy>
+				{copy.leagueVote.voted}
+			</Button>
+		);
+	}
+	return passed(status) && onPassed ? onPassed : <OverviewLink />;
+};
