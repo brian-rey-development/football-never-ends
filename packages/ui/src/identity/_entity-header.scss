@@ -192,18 +192,21 @@
 	background: rgb(255 255 255 / 18%);
 	color: var(--ink-3);
 }
-.ds-entity-band a {
+.ds-entity-band a:not(.ds-btn) {
 	color: inherit;
 }
-// Pickers on the band read as part of it, a quiet outline with white text, and the open list keeps the page's own ink
-.ds-entity-band .ds-select {
+// Pickers and secondary actions on the band read as part of it, a quiet outline with white text, since a white button would carry the weight of the primary. The open list keeps the page's own ink
+.ds-entity-band :is(.ds-select, .ds-btn-secondary) {
 	border-color: rgb(255 255 255 / 32%);
 	background-color: rgb(0 0 0 / 14%);
 	color: var(--ink);
+}
+.ds-entity-band .ds-select {
 	font-weight: 500;
 }
-.ds-entity-band .ds-select:hover {
+.ds-entity-band :is(.ds-select, .ds-btn-secondary):hover {
 	border-color: rgb(255 255 255 / 56%);
+	color: var(--ink);
 }
 .ds-entity-band .ds-select option {
 	color: #12161c;
