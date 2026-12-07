@@ -82,8 +82,9 @@
 	color: var(--ink);
 	margin-right: auto;
 }
+// A basis keeps the titles from shrinking to nothing beside wide actions, so the actions wrap under them instead
 .ds-panel-titles {
-	flex: 1;
+	flex: 1 1 160px;
 	min-width: 0;
 }
 .ds-panel-titles .ds-sub {
