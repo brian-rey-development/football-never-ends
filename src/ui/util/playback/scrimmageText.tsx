@@ -185,7 +185,9 @@ export const getScrimmageText = (
 		case "passComplete":
 			return passCompleteText(event, context);
 		case "passIncomplete":
-			return `Incomplete pass to ${event.names[1]}`;
+			return event.names[1]
+				? `Incomplete pass to ${event.names[1]}`
+				: `${event.names[0]} threw the ball away`;
 		case "handoff":
 			return handoffText(event);
 		case "run":

@@ -1,4 +1,4 @@
-import type { TeamNum } from "../../playByPlay.ts";
+import type { TeamNum, PassLocation } from "../../playByPlay.ts";
 import { drawPassLocation } from "../playLocation.ts";
 import {
 	drawFumbleReturnYards,
@@ -10,7 +10,7 @@ import type { PlayerGameSim } from "../types.ts";
 import { boundedYdsBallCarrier } from "./goDown.ts";
 import type { GameSimHost, RulesHost } from "./host.ts";
 import { pickPlayer } from "./lineup.ts";
-import { doTackle, playKey } from "./tackle.ts";
+import { addTackle, doTackle, playKey } from "./tackle.ts";
 
 export type TurnoversHost = Pick<
 	GameSimHost,
@@ -224,6 +224,7 @@ const logInterception = (
 	ydsPass: number,
 	p: PlayerGameSim,
 	airYds?: number,
+	loc?: PassLocation,
 ) => {
 	sim.playByPlay.logEvent({
 		type: "interception",
@@ -239,8 +240,19 @@ const logInterception = (
 		twoPointConversionTeam: sim.twoPointConversionTeam,
 		yds: ydsPass,
 		airYds,
-		loc: drawPassLocation(playKey(sim, ydsPass), "interception", airYds),
+		loc: loc ?? drawPassLocation(playKey(sim, ydsPass), "interception", airYds),
 	});
+};
+
+const tackleReturn = (
+	sim: TurnoversHost,
+	tacklers: readonly PlayerGameSim[] | undefined,
+) => {
+	if (tacklers) {
+		addTackle(sim, tacklers, false);
+	} else {
+		doTackle(sim, { ydsFromScrimmage: undefined });
+	}
 };
 
 // Returns true when the intercepting player fumbles the return
@@ -248,6 +260,7 @@ const resolveInterceptionReturn = (
 	sim: TurnoversHost,
 	p: PlayerGameSim,
 	{ td, touchback }: Pick<FumbleRecoveryOutcome, "td" | "touchback">,
+	tacklers?: readonly PlayerGameSim[],
 ) => {
 	if (touchback) {
 		sim.currentPlay.addEvent({ type: "touchbackInt" });
@@ -260,7 +273,7 @@ const resolveInterceptionReturn = (
 	if (sim.rng() < sim.rules.probFumble(p)) {
 		return true;
 	}
-	doTackle(sim, { ydsFromScrimmage: undefined });
+	tackleReturn(sim, tacklers);
 	return false;
 };
 
@@ -281,14 +294,21 @@ const logInterceptionReturn = (
 	});
 };
 
+type ResolvedReturn = {
+	returnYds: number;
+	loc: PassLocation;
+	tacklers: readonly PlayerGameSim[];
+};
+
 export const doInterception = (
 	sim: TurnoversHost,
 	qb: PlayerGameSim,
 	ydsPass: number,
 	p: PlayerGameSim,
 	airYds?: number,
+	resolved?: ResolvedReturn,
 ) => {
-	logInterception(sim, qb, ydsPass, p, airYds);
+	logInterception(sim, qb, ydsPass, p, airYds, resolved?.loc);
 
 	sim.currentPlay.addEvent({
 		type: "possessionChange",
@@ -296,10 +316,10 @@ export const doInterception = (
 		yds: ydsPass,
 	});
 
-	const yds = boundedYdsBallCarrier(
-		sim,
-		drawReturnYards("interception", sim.rng),
-	);
+	// A resolved return is not clipped, or a pick in the end zone could not stay there
+	const yds =
+		resolved?.returnYds ??
+		boundedYdsBallCarrier(sim, drawReturnYards("interception", sim.rng));
 	let dt = Math.abs(yds) / 8;
 
 	const { td, touchback } = sim.currentPlay.addEvent({
@@ -309,7 +329,12 @@ export const doInterception = (
 		ydsReturn: yds,
 	});
 
-	const fumble = resolveInterceptionReturn(sim, p, { td, touchback });
+	const fumble = resolveInterceptionReturn(
+		sim,
+		p,
+		{ td, touchback },
+		resolved?.tacklers,
+	);
 
 	logInterceptionReturn(sim, p, { td, touchback, yds });
 

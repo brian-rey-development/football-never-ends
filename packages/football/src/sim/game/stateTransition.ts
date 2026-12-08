@@ -172,12 +172,14 @@ const SCRIMMAGE_TRANSITIONS: Transitions = {
 	rus: (event, state, snap) => {
 		state.incrementDown();
 		state.scrimmage += event.yds;
-		state.isClockRunning = keepsClockRunning(
-			snap,
-			snap.clockKeeperAtSnap
-				? CLOCK_KEEPER_RUNNING_AFTER
-				: CLOCK_RUNNING_AFTER.run,
-		);
+		state.isClockRunning =
+			!event.outOfBounds &&
+			keepsClockRunning(
+				snap,
+				snap.clockKeeperAtSnap
+					? CLOCK_KEEPER_RUNNING_AFTER
+					: CLOCK_RUNNING_AFTER.run,
+			);
 	},
 	// The clock of a kneel runs in GameSim's own time step
 	kneel: (event, state) => {
@@ -192,10 +194,9 @@ const SCRIMMAGE_TRANSITIONS: Transitions = {
 	dropback: (_event, state) => state.incrementDown(),
 	pssCmp: (event, state, snap) => {
 		state.scrimmage += event.yds;
-		state.isClockRunning = keepsClockRunning(
-			snap,
-			CLOCK_RUNNING_AFTER.completion,
-		);
+		state.isClockRunning =
+			!event.outOfBounds &&
+			keepsClockRunning(snap, CLOCK_RUNNING_AFTER.completion);
 	},
 	pssInc: (_event, state) => {
 		state.isClockRunning = false;

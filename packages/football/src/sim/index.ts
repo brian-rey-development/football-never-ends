@@ -63,6 +63,7 @@ export { teamGoTendency, TENDENCY_SD } from "./fourthDownTendency.ts";
 export { timeoutAdjustment, timeoutLag } from "./game/clock.ts";
 export { GameSim } from "./game/GameSim.ts";
 export type { PlayObserver } from "./game/GameSim.ts";
+export type { PlayResolver, SnapInput, SnapResult } from "./game/resolver.ts";
 export { pickPlayer } from "./game/lineup.ts";
 export { passProtection } from "./game/pass.ts";
 export { Play } from "./game/Play.ts";

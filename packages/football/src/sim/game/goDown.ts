@@ -45,6 +45,14 @@ export const getNumKneelsToRunOutClock = (
 	});
 };
 
+// The gain at which a carrier goes down, for a resolver that has to act it out
+export const goDownGain = (sim: GoDownHost) => {
+	const spot = getScrimmageToGoDown(sim);
+	return spot === undefined
+		? undefined
+		: spot - sim.currentPlay.state.current.scrimmage;
+};
+
 // Like Play.boundedYds, but late in the game if the winning team can kneel out the clock, it's better to go down somewhere safe rather than scoring a TD, because scoring gives the opponent the ball back with a chance to score
 export const boundedYdsBallCarrier = (sim: GoDownHost, ydsRaw: number) => {
 	const yds = sim.currentPlay.boundedYds(ydsRaw);

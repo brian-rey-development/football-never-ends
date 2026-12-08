@@ -55,6 +55,7 @@ export type PlayEvent =
 			type: "rus";
 			p: PlayerGameSim;
 			yds: number;
+			outOfBounds?: boolean;
 			rbw?: Map<PlayerGameSim, { won: boolean }>;
 	  }
 	| {
@@ -81,15 +82,17 @@ export type PlayEvent =
 	| {
 			type: "pss";
 			qb: PlayerGameSim;
-			target: PlayerGameSim;
-			defender: PlayerGameSim;
-			airYds: number;
+			// A throwaway targets nobody
+			target: PlayerGameSim | undefined;
+			defender: PlayerGameSim | undefined;
+			airYds: number | undefined;
 	  }
 	| {
 			type: "pssCmp";
 			qb: PlayerGameSim;
 			target: PlayerGameSim;
 			yds: number;
+			outOfBounds?: boolean;
 	  }
 	| {
 			type: "pssInc";

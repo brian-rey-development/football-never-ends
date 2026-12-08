@@ -80,7 +80,7 @@ const eventOf = <K extends Play["events"][number]["event"]["type"]>(
 
 const passOf = (play: Play): PassCredit | undefined => {
 	const pss = eventOf(play, "pss");
-	if (!pss) {
+	if (!pss?.target || !pss.defender || pss.airYds === undefined) {
 		return undefined;
 	}
 	const cmp = eventOf(play, "pssCmp");

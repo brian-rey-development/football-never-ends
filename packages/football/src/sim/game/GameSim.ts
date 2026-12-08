@@ -1,3 +1,6 @@
+import { doResolvedPass } from "./resolvedPass.ts";
+import { doResolvedRun } from "./resolvedRun.ts";
+import type { PlayResolver } from "./resolver.ts";
 import { type Rng } from "@fne/kernel";
 import { OVERTIME_TIMEOUTS, STARTING_NUM_TIMEOUTS } from "../../constants.ts";
 import type { TeamNum } from "../../playByPlay.ts";
@@ -93,10 +96,12 @@ type GameSimOptions = {
 	rng: Rng;
 	rules?: Partial<GameRules>;
 	onPlay?: PlayObserver;
+	resolver?: PlayResolver;
 };
 
 // Plays one game. The game state lives here and every rule lives in a module that reads and writes it, so this class only runs the periods and the plays in order
 export class GameSim {
+	private readonly resolver: PlayResolver | undefined;
 	readonly id: number;
 	readonly day: number | undefined;
 	readonly allStarGame: boolean;
@@ -155,6 +160,7 @@ export class GameSim {
 		rng,
 		rules,
 		onPlay,
+		resolver,
 	}: GameSimOptions) {
 		this.id = gid;
 		this.day = day;
@@ -165,6 +171,7 @@ export class GameSim {
 		this.rng = rng;
 		this.rules = { ...defaultRules(this), ...rules };
 		this.onPlay = onPlay;
+		this.resolver = resolver;
 		this.clockState = {
 			clock: settings.quarterLength,
 			isClockRunning: false,
@@ -515,11 +522,15 @@ export class GameSim {
 	}
 
 	doPass() {
-		return doPass(this);
+		const { resolver } = this;
+		return resolver ? doResolvedPass(this, resolver) : doPass(this);
 	}
 
 	doRun(qbScramble?: boolean) {
-		return doRun(this, qbScramble);
+		const { resolver } = this;
+		return resolver && !qbScramble
+			? doResolvedRun(this, resolver)
+			: doRun(this, qbScramble);
 	}
 
 	finishAdvancedStats() {

@@ -1,3 +1,4 @@
+import type { PlayerGameSim } from "../types.ts";
 import type { Position } from "../../types.ts";
 import type { PlayKey } from "../playLocation.ts";
 import type { GameSimHost } from "./host.ts";
@@ -43,6 +44,21 @@ const getTacklerPositions = (r: number, ydsFromScrimmage: number) => {
 	return r < 0.9
 		? (["S", "CB"] satisfies Position[])
 		: (["S", "CB", "LB"] satisfies Position[]);
+};
+
+// A play can end with nobody to credit, out of bounds or on a slide
+export const addTackle = (
+	sim: TackleHost,
+	tacklers: readonly PlayerGameSim[],
+	loss: boolean,
+) => {
+	if (tacklers.length > 0) {
+		sim.currentPlay.addEvent({
+			type: "tck",
+			tacklers: new Set(tacklers),
+			loss,
+		});
+	}
 };
 
 export const doTackle = (

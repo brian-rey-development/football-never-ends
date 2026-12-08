@@ -1,3 +1,4 @@
+import type { PassLocation } from "../../playByPlay.ts";
 import { randIntWith, choiceWith, clamp } from "@fne/kernel";
 import type { TeamNum } from "../../playByPlay.ts";
 import { PLAY_SECONDS } from "../clockRules.ts";
@@ -94,18 +95,14 @@ const pickSackBlocker = (
 	return ol;
 };
 
-const doSack = (
-	sim: PassHost,
-	qb: PlayerGameSim,
-	pbw: Map<PlayerGameSim, BlockResult>,
-) => {
-	const { d } = sim.currentPlay.state.initial;
+type Sack = {
+	qb: PlayerGameSim;
+	p: PlayerGameSim;
+	ol: PlayerGameSim | undefined;
+	yds: number;
+};
 
-	const p = pickPlayer(sim, d, "passRushing", undefined, 5);
-	const yds = sim.currentPlay.boundedYds(drawSackYards(sim.rng));
-
-	const ol = pickSackBlocker(sim, d, p, pbw);
-
+export const finishSack = (sim: PassHost, { qb, p, ol, yds }: Sack) => {
 	const { safety } = sim.currentPlay.addEvent({
 		type: "sk",
 		qb,
@@ -113,11 +110,9 @@ const doSack = (
 		ol,
 		yds,
 	});
-
 	if (safety) {
 		doSafety(sim, p);
 	}
-
 	sim.playByPlay.logEvent({
 		type: "sack",
 		clock: sim.clockState.clock,
@@ -129,8 +124,19 @@ const doSack = (
 		t: sim.currentPlay.state.initial.o,
 		yds,
 	});
-
 	return randIntWith(sim.rng, SACK_SECONDS.min, SACK_SECONDS.max);
+};
+
+const doSack = (
+	sim: PassHost,
+	qb: PlayerGameSim,
+	pbw: Map<PlayerGameSim, BlockResult>,
+) => {
+	const { d } = sim.currentPlay.state.initial;
+	const p = pickPlayer(sim, d, "passRushing", undefined, 5);
+	const yds = sim.currentPlay.boundedYds(drawSackYards(sim.rng));
+	const ol = pickSackBlocker(sim, d, p, pbw);
+	return finishSack(sim, { qb, p, ol, yds });
 };
 
 export const passProtection = (sim: PassHost) => {
@@ -380,11 +386,22 @@ const throwPass = (sim: PassHost, dropback: Dropback): Throw => {
 	return { target, defender, interception, complete, airYds, yds };
 };
 
+export type Catch = {
+	qb: PlayerGameSim;
+	target: PlayerGameSim;
+	yds: number;
+	airYds: number;
+	dt: number;
+	// Left out, the side of the field is drawn for the commentary
+	loc?: PassLocation;
+	outOfBounds?: boolean;
+	tackle: () => void;
+};
+
 // Logged only after every stat is in, so the live box score does not run ahead of the play
 const completionEvent = (
 	sim: PassHost,
-	qb: PlayerGameSim,
-	{ target, yds, airYds }: Throw,
+	{ qb, target, yds, airYds, loc }: Catch,
 	{ td, safety }: { td: boolean; safety: boolean },
 ) => ({
 	type: "passComplete" as const,
@@ -397,10 +414,10 @@ const completionEvent = (
 	yds,
 	airYds,
 	yac: yds - airYds,
-	loc: drawPassLocation(playKey(sim, yds), "complete", airYds),
+	loc: loc ?? drawPassLocation(playKey(sim, yds), "complete", airYds),
 });
 
-const totalTDs = (sim: PassHost, qb: PlayerGameSim, target: PlayerGameSim) => ({
+const totalTDs = (sim: PassHost, { qb, target }: Catch) => ({
 	totalPssTD: sim.allStarGame
 		? undefined
 		: qb.seasonStats["pssTD"] + qb.stat["pssTD"],
@@ -409,36 +426,46 @@ const totalTDs = (sim: PassHost, qb: PlayerGameSim, target: PlayerGameSim) => ({
 		: target.seasonStats["recTD"] + target.stat["recTD"],
 });
 
-// A fumble after the catch only happens on a plain completion, the rest is too tangled to replay
-const completePass = (
+const logScoredCatch = (
 	sim: PassHost,
-	qb: PlayerGameSim,
-	pass: Throw,
-	dt: number,
+	pass: Catch,
+	scored: { td: boolean; safety: boolean },
 ) => {
-	const { target, yds } = pass;
-	const scored = sim.currentPlay.addEvent({ type: "pssCmp", qb, target, yds });
-	const { td, safety } = scored;
-	const event = completionEvent(sim, qb, pass, scored);
-	if (!td && !safety && sim.rng() < sim.rules.probFumble(target)) {
-		sim.playByPlay.logEvent({
-			totalPssTD: undefined,
-			totalRecTD: undefined,
-			...event,
-		});
-		return dt + doFumble(sim, target, 0, "catch");
-	}
-	if (td) {
+	const { qb, target } = pass;
+	const event = completionEvent(sim, pass, scored);
+	if (scored.td) {
 		sim.currentPlay.addEvent({ type: "pssTD", qb, target });
 	}
 	// Before the log, or the safety's points show up on the kickoff after it
-	if (safety) {
+	if (scored.safety) {
 		doSafety(sim);
 	}
-	sim.playByPlay.logEvent({ ...totalTDs(sim, qb, target), ...event });
-	if (!td && !safety) {
-		doTackle(sim, { ydsFromScrimmage: yds });
+	sim.playByPlay.logEvent({ ...totalTDs(sim, pass), ...event });
+	if (!scored.td && !scored.safety) {
+		pass.tackle();
 	}
+};
+
+// A fumble after the catch only happens on a plain completion, the rest is too tangled to replay. Nobody loses the ball after stepping out with it
+export const finishCatch = (sim: PassHost, pass: Catch) => {
+	const { qb, target, yds, dt, outOfBounds } = pass;
+	const scored = sim.currentPlay.addEvent({
+		type: "pssCmp",
+		qb,
+		target,
+		yds,
+		outOfBounds,
+	});
+	const inPlay = !scored.td && !scored.safety && !outOfBounds;
+	if (inPlay && sim.rng() < sim.rules.probFumble(target)) {
+		sim.playByPlay.logEvent({
+			totalPssTD: undefined,
+			totalRecTD: undefined,
+			...completionEvent(sim, pass, scored),
+		});
+		return dt + doFumble(sim, target, 0, "catch");
+	}
+	logScoredCatch(sim, pass, scored);
 	return dt;
 };
 
@@ -482,7 +509,16 @@ export const doPass = (sim: PassHost) => {
 	const elapsed =
 		dt + Math.abs(pass.yds) / PLAY_SECONDS.dropback.yardsPerSecond;
 	if (pass.complete) {
-		return completePass(sim, qb, pass, elapsed);
+		const { target, yds, airYds } = pass;
+		const tackle = () => doTackle(sim, { ydsFromScrimmage: yds });
+		return finishCatch(sim, {
+			qb,
+			target,
+			yds,
+			airYds,
+			dt: elapsed,
+			tackle,
+		});
 	}
 	incompletePass(sim, qb, pass);
 	return elapsed;

@@ -187,7 +187,9 @@ const SCRIMMAGE_HANDLERS: StatHandlers = {
 	sk: sackStats,
 	pss: (event, state) => [
 		[state.o, event.qb, "pss"],
-		[state.o, event.target, "tgt"],
+		...(event.target
+			? [[state.o, event.target, "tgt"] satisfies StatChange]
+			: []),
 	],
 	pssCmp: (event, state) => [
 		[state.o, event.qb, "pssCmp"],
