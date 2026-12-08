@@ -34,16 +34,6 @@ export const COACH_ADDED_KEYS = [
 
 export const COACH_ALL_KEYS = [...COACH_KEYS, ...COACH_ADDED_KEYS] as const;
 
-// The skills a front office grades a head coach on, the rest are style or not yet in play
-export const COACH_SKILLS = [
-	"development",
-	"offense",
-	"defense",
-	"discipline",
-] as const satisfies readonly (typeof COACH_ALL_KEYS)[number][];
-
-export type CoachSkill = (typeof COACH_SKILLS)[number];
-
 export const COACH_ARCHETYPES = [
 	"offensiveMind",
 	"defensiveMind",

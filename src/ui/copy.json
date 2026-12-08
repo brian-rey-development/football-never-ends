@@ -35,13 +35,13 @@
 			"available": "Available",
 			"retired": "Retired",
 			"college": "Head coach at {{program}}",
-			"role": "Head coach",
 			"labels": {
 				"age": "Age",
 				"background": "Background",
 				"offense": "Offense",
 				"defense": "Defense"
-			}
+			},
+			"former": "Not on a staff"
 		},
 		"summary": {
 			"season": "Current season",
@@ -56,17 +56,22 @@
 			"rank": "League rank",
 			"rankValue": "{{rank}} of {{count}}",
 			"skills": {
-				"offense": "Offensive coaching",
 				"development": "Player development",
-				"defense": "Defensive coaching",
-				"discipline": "Discipline"
+				"discipline": "Discipline",
+				"passingKnowledge": "Passing game",
+				"rushingKnowledge": "Run game",
+				"qbDevelopment": "Quarterback development",
+				"passRushKnowledge": "Pass rush",
+				"coverageKnowledge": "Pass coverage",
+				"runDefenseKnowledge": "Run defense",
+				"playerDevelopment": "Player development"
 			}
 		},
 		"philosophy": {
 			"title": "Coaching philosophy",
 			"offense": "Offense",
 			"defense": "Defense",
-			"alignment": "A representative alignment of the offense and the defense"
+			"alignment": "A representative alignment of the scheme"
 		},
 		"chart": {
 			"title": "Record by season",
@@ -80,12 +85,12 @@
 		},
 		"career": {
 			"title": "Career record",
-			"empty": "No games as head coach yet",
+			"empty": "No games coached yet",
 			"college": "College program",
 			"stintSpan": "{{start}} to {{end}}",
 			"stintOpen": "{{start}} to present",
-			"gap": "Head coach of the {{team}} since {{since}}. Results are kept from {{first}}, the league's first season.",
-			"gapEnded": "Head coach of the {{team}} from {{since}} to {{until}}. Results are kept from {{first}}, the league's first season.",
+			"gap": "{{role}} of the {{team}} since {{since}}. Results are kept from {{first}}, the league's first season.",
+			"gapEnded": "{{role}} of the {{team}} from {{since}} to {{until}}. Results are kept from {{first}}, the league's first season.",
 			"columns": {
 				"season": "Season",
 				"team": "Team",
@@ -111,16 +116,8 @@
 		"rankNote": "No. {{rank}}",
 		"tabs": {
 			"label": "Coach lists",
-			"heads": "Head coaches",
+			"employed": "Employed",
 			"available": "Available"
-		},
-		"heads": {
-			"panelTitle": "Head coaches",
-			"vacant": "No head coach",
-			"empty": "No teams in this league",
-			"count": "{{count}} head coaches",
-			"noMatch": "No head coaches match the search",
-			"since": "Since {{season}}"
 		},
 		"available": {
 			"panelTitle": "Available coaches",
@@ -132,7 +129,6 @@
 		},
 		"columns": {
 			"team": "Team",
-			"coach": "Head coach",
 			"record": "Record",
 			"recordTip": "Regular season record as head coach of this team",
 			"scheme": "Scheme",
@@ -153,6 +149,34 @@
 		"search": {
 			"label": "Search coaches",
 			"placeholder": "Search coaches or teams"
+		},
+		"roles": {
+			"label": "Coaching role",
+			"coach": "HC",
+			"oc": "OC",
+			"dc": "DC"
+		},
+		"employed": {
+			"empty": "No teams in this league",
+			"since": "Since {{season}}",
+			"coach": {
+				"panelTitle": "Head coaches",
+				"count": "{{count}} head coaches",
+				"vacant": "No head coach",
+				"noMatch": "No head coaches match the search"
+			},
+			"oc": {
+				"panelTitle": "Offensive coordinators",
+				"count": "{{count}} offensive coordinators",
+				"vacant": "No offensive coordinator",
+				"noMatch": "No offensive coordinators match the search"
+			},
+			"dc": {
+				"panelTitle": "Defensive coordinators",
+				"count": "{{count}} defensive coordinators",
+				"vacant": "No defensive coordinator",
+				"noMatch": "No defensive coordinators match the search"
+			}
 		}
 	},
 	"userGm": {
@@ -7071,9 +7095,18 @@
 			"collegeHeadCoach": "Former college head coach",
 			"positionCoach": "Former position coach",
 			"specialTeams": "Former special teams coordinator",
-			"formerPlayer": "Former player"
+			"formerPlayer": "Former player",
+			"quarterbacksCoach": "Former quarterbacks coach",
+			"receiversCoach": "Former receivers coach",
+			"runningBacksCoach": "Former running backs coach",
+			"offensiveLineCoach": "Former offensive line coach",
+			"defensiveLineCoach": "Former defensive line coach",
+			"linebackersCoach": "Former linebackers coach",
+			"defensiveBacksCoach": "Former defensive backs coach",
+			"collegeCoordinator": "Former college coordinator"
 		},
-		"coordinator": {
+		"role": {
+			"coach": "Head coach",
 			"oc": "Offensive coordinator",
 			"dc": "Defensive coordinator"
 		},
@@ -7097,14 +7130,39 @@
 		"relationshipLabel": "Relationship",
 		"grades": {
 			"development": "Development",
-			"offense": "Offense",
-			"defense": "Defense",
 			"discipline": "Discipline",
+			"passingKnowledge": "Passing",
+			"rushingKnowledge": "Rushing",
+			"qbDevelopment": "QB development",
+			"passRushKnowledge": "Pass rush",
+			"coverageKnowledge": "Coverage",
+			"runDefenseKnowledge": "Run defense",
+			"playerDevelopment": "Development",
 			"rank": "{{rank}} of {{count}}",
 			"gradeHead": "Grade",
 			"rankHead": "League rank",
 			"notGraded": "Not graded",
-			"tip": "Public estimate from results, sharper with each season as head coach"
+			"tip": "Public estimate from results, sharper with each season coached"
+		},
+		"tendencies": {
+			"fourthDown": {
+				"label": "Fourth downs",
+				"low": "Conservative",
+				"even": "Balanced",
+				"high": "Aggressive"
+			},
+			"youth": {
+				"label": "Playing time",
+				"low": "Favors veterans",
+				"even": "No preference",
+				"high": "Favors youth"
+			},
+			"blitz": {
+				"label": "Blitz rate",
+				"low": "Low",
+				"even": "Average",
+				"high": "High"
+			}
 		}
 	},
 	"staff": {
@@ -7151,12 +7209,9 @@
 		},
 		"coordinators": {
 			"title": "Coordinators",
-			"columns": {
-				"name": "Name",
-				"scheme": "Scheme",
-				"age": "Age",
-				"since": "Since"
-			}
+			"scheme": "Scheme",
+			"age": "Age",
+			"since": "Since"
 		},
 		"grades": {
 			"title": "Coaching assessment"
@@ -7530,8 +7585,10 @@
 			"injuriesNote": "In games"
 		},
 		"coach": {
-			"title": "Head coach",
-			"development": "Development",
+			"title": "Development coaching",
+			"quarterbacks": "Quarterbacks",
+			"defense": "Defense",
+			"others": "Other players",
 			"focus": "Focus",
 			"intensity": "Intensity",
 			"none": "No head coach"
@@ -8716,6 +8773,7 @@
 	},
 	"designComponents": {
 		"scoutingMarks": {
+			"gradeColumn": "Grade",
 			"title": "Scouting marks",
 			"meta": "Grades, ranges with figures, empty tracks and tinted seasons",
 			"rangeFigures": "55 to 70",

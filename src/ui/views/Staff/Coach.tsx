@@ -8,24 +8,22 @@ import {
 	Pairs,
 	Panel,
 	recordText,
-	SectionHeading,
 	Stack,
 	Text,
 	TextLink,
-	Tip,
 } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { helpers } from "../../util/helpers.ts";
 import { fullName } from "../../util/links.ts";
 import { realtimeUpdate } from "../../util/realtimeUpdate.ts";
 import { toWorker } from "../../util/toWorker.ts";
-import { GradeBars, gradeRow } from "./parts.tsx";
+import { tendencyPairs } from "../../components/tendencyPairs.ts";
+import { Assessment } from "./parts.tsx";
 
 type Props = View<"staff">;
 type Coach = NonNullable<Props["coach"]>;
 
 const TEXT = copy.staff.coach;
-const SKILLS = ["offense", "development", "defense", "discipline"] as const;
 
 const jobText = ({ won, lost, tied, seasons }: Coach["job"]) => {
 	if (won + lost + tied === 0) {
@@ -56,27 +54,8 @@ const facts = (coach: Coach) => [
 		value: copy.staffTerms.defenseShort[coach.scheme.defense],
 	},
 	{ label: TEXT.record, value: jobText(coach.job) },
+	...tendencyPairs(coach.tendencies),
 ];
-
-// A hidden skill read as one to five segments with its place among the league's coaches, never as a number
-const Assessment = ({ coach }: { coach: Coach }) => (
-	<Stack gap="sm">
-		<SectionHeading>
-			<Tip tip={copy.staffTerms.grades.tip}>{copy.staff.grades.title}</Tip>
-		</SectionHeading>
-		<GradeBars
-			label={copy.staff.grades.title}
-			rows={SKILLS.map((skill) =>
-				gradeRow(
-					skill,
-					copy.staffTerms.grades[skill],
-					coach.grades?.[skill],
-					coach.gradedAmong,
-				),
-			)}
-		/>
-	</Stack>
-);
 
 const DismissDialog = ({
 	coach,
@@ -148,7 +127,7 @@ export const HeadCoachPanel = (props: Props) => {
 		>
 			<Stack>
 				<Pairs rows={facts(coach)} />
-				<Assessment coach={coach} />
+				<Assessment staffRole="coach" coach={coach} />
 			</Stack>
 			<DismissDialog
 				coach={coach}

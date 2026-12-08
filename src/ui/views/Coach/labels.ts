@@ -1,21 +1,25 @@
 import { countText } from "../../../common/countText.ts";
-import type {
-	CoachBackground,
-	CoachScheme,
-} from "../../../common/executiveTypes.ts";
+import type { CoachScheme } from "../../../common/executiveTypes.ts";
+import type { StaffBackground } from "../../../common/staffSkills.ts";
 import { copy, fill } from "../../copy.ts";
 import { recordText } from "@fne/ui";
 
 type Job = { won: number; lost: number; tied?: number };
 
-export const BACKGROUND_LABEL: Record<CoachBackground, string> =
+export const BACKGROUND_LABEL: Record<StaffBackground, string> =
 	copy.staffTerms.coachBackground;
 
-export const offenseLabel = (scheme: CoachScheme) =>
+export const offenseLabel = (scheme: Pick<CoachScheme, "offense">) =>
 	copy.staffTerms.offense[scheme.offense];
 
-export const defenseLabel = (scheme: CoachScheme) =>
+export const defenseLabel = (scheme: Pick<CoachScheme, "defense">) =>
 	copy.staffTerms.defense[scheme.defense];
+
+// The sides a coach has a scheme for, offense first
+export const sideLabels = ({ offense, defense }: Partial<CoachScheme>) => [
+	...(offense ? [offenseLabel({ offense })] : []),
+	...(defense ? [defenseLabel({ defense })] : []),
+];
 
 const gamesPlayed = (job: Job) => job.won + job.lost + (job.tied ?? 0);
 

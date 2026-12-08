@@ -67,7 +67,7 @@ const recordCell = (record: {
 const baseColumns: Column<Row>[] = [
 	{
 		key: "coach",
-		label: COLUMNS.coach,
+		label: copy.staffTerms.role.coach,
 		align: "left",
 		cell: (row) => <CoachName row={row} />,
 		sortValue: (row) => `${row.lastName} ${row.firstName}`,
@@ -88,7 +88,7 @@ const baseColumns: Column<Row>[] = [
 		sortValue: (row) => row.scheme.offense,
 		ascendingFirst: true,
 	},
-	...gradeColumns<Row>((row) => row.grades),
+	...gradeColumns<Row>("coach", (row) => row.grades),
 	{
 		key: "pro",
 		label: COLUMNS.pro,

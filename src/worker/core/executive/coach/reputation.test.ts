@@ -2,6 +2,8 @@ import { assert, describe, test } from "vitest";
 import { reputationOf, recordScore } from "./reputation.ts";
 import { SEASON, SEED, coachOf, tenureOf } from "../testing/coachKit.ts";
 import type { JobSeason } from "../kernel/jobRecord.ts";
+import type { CoachExecutive } from "../../../../common/executiveTypes.ts";
+import { setTraitMode } from "../testing/switches.ts";
 
 const TID = 3;
 const FIRST = SEASON - 10;
@@ -77,6 +79,26 @@ describe("reputationOf", () => {
 		const strong = reputationOf(coachOf(7, base, 0.9), [], SEASON, SEED);
 		const weak = reputationOf(coachOf(8, base, 0.1), [], SEASON, SEED);
 		assert.isAbove(strong.reputation, weak.reputation);
+	});
+
+	test("a drawn league rates the graded skills and one without traits keeps the old three", () => {
+		const base = coachOf(7, { tenures: [tenureOf(TID, FIRST, FIRST + 8)] });
+		const rate = (traits: Partial<CoachExecutive["traits"]>) =>
+			reputationOf(
+				{ ...base, traits: { ...base.traits, ...traits } },
+				[],
+				SEASON,
+				SEED,
+			).reputation;
+		assert.strictEqual(rate({ offense: 0.9, defense: 0.9 }), rate({}));
+		assert.isAbove(rate({ discipline: 0.9 }), rate({}));
+		setTraitMode("neutral");
+		try {
+			assert.strictEqual(rate({ discipline: 0.9 }), rate({}));
+			assert.isAbove(rate({ offense: 0.9, defense: 0.9 }), rate({}));
+		} finally {
+			setTraitMode("drawn");
+		}
 	});
 
 	test("is stable", () => {

@@ -10,6 +10,7 @@ import { setTraitMode } from "../executive/testing/switches.ts";
 import { resetExecutiveState } from "../executive/index.ts";
 import loadTeams from "./loadTeams.ts";
 import { OFFENSE_PASS_LEAN } from "../executive/testing/internals.ts";
+import type { OcTraits } from "../../../common/executiveTypes.ts";
 
 const TID = 0;
 const OTHER_TID = 1;
@@ -29,14 +30,21 @@ type Loaded = TeamGameSim & {
 const load = async (tid: number) =>
 	(await loadTeams([tid], {}))[tid] as unknown as Loaded;
 
+type CoordinatorTraits = Partial<Pick<OcTraits, "passingKnowledge">>;
+
 const hireCoach = async (
 	traits: Partial<ReturnType<typeof makeCoach>["traits"]>,
-	tid = TID,
+	offense: CoordinatorTraits = {},
 ) => {
-	const coach = makeCoach(COACH_EID, tid);
+	const coach = makeCoach(COACH_EID, TID);
 	coach.traits = { ...coach.traits, ...traits };
 	coach.scheme = { offense: "airRaid", defense: "nickel" };
-	await idb.cache.executives.addAll([coach, ...coordinatorsOf(coach)]);
+	const coordinators = coordinatorsOf(coach).map((person) =>
+		person.role === "oc"
+			? { ...person, traits: { ...person.traits, ...offense } }
+			: person,
+	);
+	await idb.cache.executives.addAll([coach, ...coordinators]);
 	resetExecutiveState();
 };
 
@@ -58,7 +66,7 @@ afterEach(async () => {
 test("a pro team with an average coach loads exactly as without one", async () => {
 	setTraitMode("neutral");
 	const bare = await load(TID);
-	await hireCoach({ offense: 0.9, defense: 0.9, aggressiveness: 0.9 });
+	await hireCoach({ aggressiveness: 0.9 }, { passingKnowledge: 0.9 });
 	const staffed = await load(TID);
 	assert.isUndefined(staffed.scheme);
 	assert.isUndefined(staffed.injuryFactor);
@@ -85,11 +93,11 @@ test("a disciplined coach lowers how often his team is flagged", async () => {
 	assert.closeTo((await load(TID)).penaltyFactor!, 0.95, EPSILON);
 });
 
-test("offense skill lifts offensive composites and ovrs and leaves defense alone", async () => {
+test("the offensive coordinator lifts offensive composites and ovrs and leaves defense alone", async () => {
 	setTraitMode("neutral");
 	const bare = await load(TID);
 	setTraitMode("drawn");
-	await hireCoach({ offense: 0.5 + SD });
+	await hireCoach({}, { passingKnowledge: 0.5 + SD });
 	const staffed = await load(TID);
 	const [before, after] = [bare.player[0]!, staffed.player[0]!];
 	assert.closeTo(
@@ -97,7 +105,7 @@ test("offense skill lifts offensive composites and ovrs and leaves defense alone
 		before.compositeRating.passingAccuracy! * 1.01,
 		EPSILON,
 	);
-	assert.closeTo(after.ovrs.QB!, before.ovrs.QB! * 1.01, EPSILON);
+	assert.closeTo(after.ovrs.QB!, before.ovrs.QB! * 1.005, EPSILON);
 	assert.strictEqual(after.ovrs.DL, before.ovrs.DL);
 	assert.strictEqual(
 		after.compositeRating.tackling,

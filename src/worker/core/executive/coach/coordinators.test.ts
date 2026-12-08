@@ -16,7 +16,8 @@ import { cleanup } from "../../../../test/smoke-helpers.ts";
 import { LEAGUE_SETUP_TIMEOUT_MS } from "../../../../test/timeouts.ts";
 import { idb } from "../../../db/idb.ts";
 import { ensureExecutives } from "../gm/ensureExecutives.ts";
-import { COACH_KEYS } from "../kernel/coachSpec.ts";
+import { COACH_KEYS, DEFENSE_CALL_LEAN } from "../kernel/coachSpec.ts";
+import { NEUTRAL_DC_TRAITS } from "../kernel/coordinatorSpec.ts";
 import {
 	COORDINATOR_EID_BASE,
 	nextCoordinatorEid,
@@ -24,12 +25,20 @@ import {
 } from "../kernel/eids.ts";
 import { bumpExecutiveVersion } from "../kernel/executiveWrites.ts";
 import { isCoach, isCoordinator, isDc, isOc } from "../kernel/roles.ts";
-import { loadStaffContext } from "../kernel/staffContext.ts";
+import { loadStaffContext, type TeamStaff } from "../kernel/staffContext.ts";
 import { openTenureOf } from "../kernel/tenure.ts";
 import { setTraitMode } from "../testing/switches.ts";
 import before from "../testing/staffV1.fixture.json" with { type: "json" };
 import { freshExecutives, openTestLeague } from "../testing/testLeague.ts";
-import { coachGameEffects } from "./effects.ts";
+import {
+	BLITZ_LEAN_PER_BLITZ_RATE,
+	COACH_SKILL_SCALE,
+	coachGameEffects,
+	defenseLean,
+	PENALTY_SPREAD_PER_SD,
+	penaltyFactor,
+} from "./effects.ts";
+import { COACH_DEV_SCALE, NEUTRAL_PLAN, teamDevelopment } from "./training.ts";
 
 // The coaches a founded league had before coordinators existed, with what each team's game read from them, captured from that code on the same seed
 const OLD_COACHES = before.coaches as unknown as CoachExecutive[];
@@ -48,21 +57,42 @@ const oldCoachOn = (tid: number) => openOn(OLD_COACHES, tid)[0]!;
 const oldValues = ({ traits }: CoachExecutive) =>
 	COACH_KEYS.map((key) => traits[key]);
 
-const assertPlaysAsBefore = async () => {
+// Coordinators who hold the values the head coach used to act with
+const holdingOldValues = (team: TeamStaff): TeamStaff => {
+	const { offense, defense, aggressiveness } = team.coachTraits;
+	return {
+		...team,
+		ocTraits: {
+			...team.ocTraits,
+			passingKnowledge: offense,
+			rushingKnowledge: offense,
+		},
+		dcTraits: {
+			...team.dcTraits,
+			passRushKnowledge: defense,
+			coverageKnowledge: defense,
+			runDefenseKnowledge: defense,
+			blitzRate: aggressiveness,
+		},
+	};
+};
+
+const assertKeepsTheOldHeadCoaches = async () => {
 	const staff = await loadStaffContext();
 	for (const { tid, effects } of before.teams) {
-		const { coachTraits, scheme } = staff.forTeam(tid);
+		const team = staff.forTeam(tid);
 		const old = oldCoachOn(tid);
 		assert.deepStrictEqual(
-			COACH_KEYS.map((key) => coachTraits[key]),
+			COACH_KEYS.map((key) => team.coachTraits[key]),
 			oldValues(old),
 			`traits of team ${tid}`,
 		);
-		assert.deepStrictEqual(scheme, old.scheme, `scheme of team ${tid}`);
+		assert.deepStrictEqual(team.scheme, old.scheme, `scheme of team ${tid}`);
+		const held = holdingOldValues(team);
 		expect(
-			coachGameEffects(coachTraits, scheme),
+			coachGameEffects(held, held.scheme),
 			`game effects of team ${tid}`,
-		).toEqual(effects);
+		).toStrictEqual(effects);
 	}
 };
 
@@ -147,7 +177,10 @@ describe("a founded league", () => {
 		expect(coaches).toEqual(before.coaches);
 	});
 
-	test("plays every team as before", assertPlaysAsBefore);
+	test(
+		"coordinators holding the old head coach's values play every team as before",
+		assertKeepsTheOldHeadCoaches,
+	);
 
 	test("sets no scheme unless traits are drawn", async () => {
 		setTraitMode("neutral");
@@ -170,11 +203,70 @@ describe("an upgraded save", () => {
 		);
 	});
 
-	test("gains its coordinators and plays every team as before", async () => {
+	test("gains its coordinators and keeps its head coaches' values", async () => {
 		await saveAsVersion1();
 		await ensureExecutives();
 		await assertPairsEverywhere();
-		await assertPlaysAsBefore();
+		await assertKeepsTheOldHeadCoaches();
+	});
+});
+
+// Each effect of one team in standard deviations of the attribute behind it, so one bound fits them all
+const effectsOf = (team: TeamStaff): Record<string, number> => {
+	const { composites, offenseOvr, defenseOvr } = coachGameEffects(
+		team,
+		undefined,
+	);
+	const factors = { ...composites, offenseOvr, defenseOvr };
+	const blitz = defenseLean("fourThree", team.dcTraits.blitzRate).blitz;
+	const development = teamDevelopment(team, NEUTRAL_PLAN);
+	return {
+		...Object.fromEntries(
+			Object.entries(factors).map(([key, factor]) => [
+				key,
+				(factor - 1) / COACH_SKILL_SCALE,
+			]),
+		),
+		blitz:
+			(blitz - DEFENSE_CALL_LEAN.fourThree.blitz) / BLITZ_LEAN_PER_BLITZ_RATE,
+		penalties:
+			(1 - penaltyFactor(team.coachTraits.discipline)) / PENALTY_SPREAD_PER_SD,
+		...Object.fromEntries(
+			["QB", "CB", "WR"].map((pos) => [
+				`development ${pos}`,
+				(development(pos)?.effectBonus ?? 0) / COACH_DEV_SCALE,
+			]),
+		),
+	};
+};
+
+// Centering is exact before values are clamped to their range, so only the clamped tails leave anything behind
+const MEAN_BOUND_SD = 0.1;
+
+test("every coaching effect averages about zero across a drawn league", async () => {
+	const staff = await loadStaffContext();
+	const teams = (await activeTids()).map((tid) =>
+		effectsOf(staff.forTeam(tid)),
+	);
+	assert.lengthOf(teams, 32);
+	for (const key of Object.keys(teams[0]!)) {
+		const mean =
+			teams.reduce((sum, effects) => sum + effects[key]!, 0) / teams.length;
+		assert.closeTo(mean, 0, MEAN_BOUND_SD, key);
+	}
+});
+
+describe("a team without a coordinator", () => {
+	test("gets nothing from that side and keeps the other", async () => {
+		const tid = 5;
+		const [dc] = openOn((await all()).filter(isDc), tid);
+		await idb.cache.executives.delete(dc!.eid);
+		bumpExecutiveVersion();
+		const team = (await loadStaffContext()).forTeam(tid);
+		assert.strictEqual(team.dcTraits, NEUTRAL_DC_TRAITS);
+		const effects = coachGameEffects(team, undefined);
+		assert.strictEqual(effects.defenseOvr, 1);
+		assert.notStrictEqual(effects.offenseOvr, 1);
 	});
 });
 

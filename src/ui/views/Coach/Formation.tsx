@@ -50,11 +50,21 @@ const Row = ({ count, y, dot }: { count: number; y: number; dot: Dot }) => (
 	</>
 );
 
-// A representative alignment of the two schemes with the line of scrimmage between them, not a play from the game
-export const Formation = ({ scheme }: { scheme: CoachScheme }) => {
-	const offense = OFFENSE_ROWS[scheme.offense];
-	const defense = DEFENSE_ROWS[scheme.defense];
-	const lineY = TOP + offense.length * ROW_GAP - ROW_GAP / 2;
+type Alignment = {
+	offense: readonly number[];
+	defense: readonly number[];
+};
+
+const rowsOf = ({ offense, defense }: Partial<CoachScheme>): Alignment => ({
+	offense: offense ? OFFENSE_ROWS[offense] : [],
+	defense: defense ? DEFENSE_ROWS[defense] : [],
+});
+
+// A representative alignment around the line of scrimmage, not a play from the game. A coordinator shows only his side of the line
+export const Formation = ({ scheme }: { scheme: Partial<CoachScheme> }) => {
+	const { offense, defense } = rowsOf(scheme);
+	const lineY =
+		offense.length > 0 ? TOP + offense.length * ROW_GAP - ROW_GAP / 2 : TOP / 2;
 	const height = lineY + defense.length * ROW_GAP + TOP / 2;
 	return (
 		<svg

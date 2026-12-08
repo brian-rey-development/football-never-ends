@@ -43,10 +43,10 @@ import { MAX_LEVEL } from "@fne/football";
 import { ATTRIBUTE_CENTER, ATTRIBUTE_SPREAD } from "../executive/index.ts";
 import {
 	aiPlan,
-	developmentContext,
+	teamDevelopment,
 	effectivePlan,
 	weakestFocusByTeam,
-	type DevelopmentContext,
+	type TeamDevelopment,
 	type RosterPlayer,
 } from "../executive/coach/index.ts";
 import {
@@ -194,19 +194,16 @@ const planTeamTraining = async (
 		t.training = aiPlan(focus.get(t.tid), teamStaff.coach?.archetype);
 		await idb.cache.teams.put(t);
 	}
-	return developmentContext(
-		teamStaff.coachTraits.development,
-		effectivePlan(t, teamStaff),
-	);
+	return teamDevelopment(teamStaff, effectivePlan(t, teamStaff));
 };
 
-// Football only. AI teams pick the focus where their roster is weakest and a camp intensity from their coach, then every team's plan becomes the context its players develop under this season. Averages and balanced normal plans need none, so those teams develop exactly as before.
+// Football only. AI teams pick the focus where their roster is weakest and a camp intensity from their coach, then every team's plan and coaches become the contexts its players develop under this season. Average coaches with a balanced normal plan give none, so those players develop exactly as before.
 const planTraining = async (
 	teams: Team[],
 	players: Player[],
 	staff: StaffContext,
 ) => {
-	const contexts = new Map<number, DevelopmentContext>();
+	const contexts = new Map<number, TeamDevelopment>();
 	const active = teams.filter((t) => !t.disabled);
 	const rosters = rosterSummaries(players);
 	const activeRosters = new Map(
@@ -214,10 +211,7 @@ const planTraining = async (
 	);
 	const focus = weakestFocusByTeam(activeRosters);
 	for (const t of active) {
-		const context = await planTeamTraining(t, focus, staff);
-		if (context) {
-			contexts.set(t.tid, context);
-		}
+		contexts.set(t.tid, await planTeamTraining(t, focus, staff));
 	}
 	return contexts;
 };
@@ -538,7 +532,7 @@ const repeatPlayerSeason = (
 const developPlayerForNewSeason = (
 	p: Player,
 	coachingLevels: Record<number, number>,
-	developmentContexts: Map<number, DevelopmentContext>,
+	developmentContexts: Map<number, TeamDevelopment>,
 ) => {
 	addRatingsRow(p);
 	develop(
@@ -547,7 +541,7 @@ const developPlayerForNewSeason = (
 		false,
 		coachingLevels[p.tid],
 		false,
-		developmentContexts.get(p.tid),
+		developmentContexts.get(p.tid)?.(last(p.ratings).pos),
 	);
 };
 
@@ -559,7 +553,7 @@ type NewSeasonInputs = {
 
 type RollInputs = NewSeasonInputs & {
 	coachingLevels: Record<number, number>;
-	developmentContexts: Map<number, DevelopmentContext>;
+	developmentContexts: Map<number, TeamDevelopment>;
 };
 
 const rollPlayerToNewSeason = (p: Player, inputs: RollInputs) => {
@@ -741,7 +735,7 @@ const developPlayersForNewSeason = async (inputs: DevelopInputs) => {
 	const players = await loadOffseasonPlayers(newSeason, forceHistorical);
 
 	const developmentContexts = repeatSeason
-		? new Map<number, DevelopmentContext>()
+		? new Map<number, TeamDevelopment>()
 		: await planTraining(teams, players, inputs.staff);
 	maybeRevealFakeAge(players, inputs);
 	rollPlayersToNewSeason(players, {

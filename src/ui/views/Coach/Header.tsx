@@ -27,17 +27,20 @@ type Props = Pick<
 	onMeet: (() => void) | undefined;
 };
 
-const ROLE = copy.coach.header.role;
 const LABELS = copy.coach.header.labels;
 
-const Eyebrow = ({ placement, team }: Pick<Props, "placement" | "team">) => {
+const Eyebrow = ({
+	coach,
+	placement,
+	team,
+}: Pick<Props, "coach" | "placement" | "team">) => {
 	if (team) {
 		return (
 			<>
 				<a href={teamUrl("roster", team.tid)}>
 					{team.region} {team.name}
 				</a>
-				<Text tone="muted">{ROLE}</Text>
+				<Text tone="muted">{copy.staffTerms.role[coach.role]}</Text>
 			</>
 		);
 	}
@@ -48,6 +51,8 @@ const Eyebrow = ({ placement, team }: Pick<Props, "placement" | "team">) => {
 			});
 		case "available":
 			return copy.coach.header.available;
+		case "former":
+			return copy.coach.header.former;
 		default:
 			return copy.coach.header.retired;
 	}
@@ -82,6 +87,15 @@ const summaryOf = (props: Props): StatItem[] => [
 		: []),
 ];
 
+const schemeFacts = ({ offense, defense }: Props["coach"]["scheme"]) => [
+	...(offense
+		? [{ label: LABELS.offense, value: offenseLabel({ offense }) }]
+		: []),
+	...(defense
+		? [{ label: LABELS.defense, value: defenseLabel({ defense }) }]
+		: []),
+];
+
 // The coach's identity band: face, where he works, his schemes, the meeting action when he is yours and his record in the job
 export const useIdentity = (props: Props) => {
 	const { coach, age } = props;
@@ -104,8 +118,7 @@ export const useIdentity = (props: Props) => {
 					label: LABELS.background,
 					value: BACKGROUND_LABEL[coach.background],
 				},
-				{ label: LABELS.offense, value: offenseLabel(coach.scheme) },
-				{ label: LABELS.defense, value: defenseLabel(coach.scheme) },
+				...schemeFacts(coach.scheme),
 			],
 		],
 		actions: props.onMeet ? (

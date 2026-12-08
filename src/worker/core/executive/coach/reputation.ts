@@ -1,20 +1,20 @@
 import type { CoachExecutive } from "../../../../common/executiveTypes.ts";
 import type { JobSeason } from "../kernel/jobRecord.ts";
 import { jobRecord } from "../kernel/jobRecord.ts";
+import { GRADED_SKILLS } from "../../../../common/staffSkills.ts";
+import { getTraitMode } from "../kernel/traitMode.ts";
 import { estimatesOf } from "./grades.ts";
-import type { CoachSkill } from "../kernel/coachSpec.ts";
 
-// How the front offices rate a coach: mostly what his skills read as, and the rest what his teams did. The NFL hires on both, a coordinator with a great unit and a head coach with a winning record.
-const SKILL_SHARE = 0.6;
+// How the front offices rate a head coach: what his skills read as and what his teams did, half each
+const DRAWN_RATING = { skills: GRADED_SKILLS.coach, skillShare: 0.5 };
+// Hiring follows reputation in every league, so one without coach traits keeps rating as it did before the coordinators took over the units, and plays out the same
+const TRAITLESS_RATING = {
+	skills: ["development", "offense", "defense"] as const,
+	skillShare: 0.6,
+};
 // A record counts in full after about four seasons, two seasons of games being as much as it takes to say he is no fluke
 const PRIOR_GAMES = 34;
 const EVEN = 0.5;
-// Hiring follows reputation in every league, a neutral one included, so a skill added to the grades does not join it by itself
-const REPUTATION_SKILLS = [
-	"development",
-	"offense",
-	"defense",
-] as const satisfies readonly CoachSkill[];
 
 export type Reputation = {
 	reputation: number;
@@ -60,19 +60,24 @@ export const recordScore = (line: Line) => {
 	return EVEN + (pct - EVEN) * (games / (games + PRIOR_GAMES));
 };
 
+const skillScore = (coach: CoachExecutive, season: number, seed: number) => {
+	const rating = getTraitMode() === "drawn" ? DRAWN_RATING : TRAITLESS_RATING;
+	const skills: readonly (keyof CoachExecutive["traits"])[] = rating.skills;
+	const estimates = estimatesOf(coach, skills, season, seed);
+	const total = skills.reduce((sum, skill) => sum + estimates[skill], 0);
+	return { score: total / skills.length, share: rating.skillShare };
+};
+
 export const reputationOf = (
 	coach: CoachExecutive,
 	rows: readonly JobSeason[],
 	season: number,
 	seed: number,
 ): Reputation => {
-	const estimates = estimatesOf(coach, season, seed);
-	const skills =
-		REPUTATION_SKILLS.reduce((sum, skill) => sum + estimates[skill], 0) /
-		REPUTATION_SKILLS.length;
+	const { score, share } = skillScore(coach, season, seed);
 	const record = recordScore(recordLine(coach, rows, season));
 	return {
-		reputation: SKILL_SHARE * skills + (1 - SKILL_SHARE) * record,
+		reputation: share * score + (1 - share) * record,
 		recordScore: record,
 	};
 };

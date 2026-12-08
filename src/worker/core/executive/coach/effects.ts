@@ -1,6 +1,5 @@
 import type {
 	CoachScheme,
-	CoachTraits,
 	DefenseScheme,
 } from "../../../../common/executiveTypes.ts";
 import {
@@ -13,39 +12,51 @@ import {
 	ATTRIBUTE_SPREAD,
 } from "../kernel/attributes/engine.ts";
 import { DEFENSE_CALL_LEAN, OFFENSE_PASS_LEAN } from "../kernel/coachSpec.ts";
+import { DC_SPEC, OC_SPEC } from "../kernel/coordinatorSpec.ts";
+import type { TeamStaff } from "../kernel/staffContext.ts";
 
-// One standard deviation of coach skill is one percent on every unit he leads, the size feat/coaching calibrated for a head coach
+// One standard deviation of a coordinator's knowledge is one percent on every unit it covers, the size feat/coaching calibrated for a coach
 export const COACH_SKILL_SCALE = 0.01;
 
 // A defensive scheme lifts its strength by one percent and pays for it with half a percent on each of the other two, so a scheme moves the shape of a defense and not its total
 export const SCHEME_STRENGTH_TILT = 0.01;
 export const SCHEME_WEAKNESS_TILT = -0.005;
 
-// One standard deviation of aggressiveness adds this to the log-odds of a blitz, the same coach who goes for it on fourth down sends more rushers
-export const BLITZ_LEAN_PER_AGGRESSIVENESS = 0.2;
+// One standard deviation of the defensive coordinator's blitz rate adds this to the log-odds of a blitz, which keeps most staffs inside the 20 to 40 percent range of DEFENSE_CALL_LEAN
+export const BLITZ_LEAN_PER_BLITZ_RATE = 0.2;
 
 // NFL teams' penalty rates differ by 6.7 percent of the league rate per standard deviation net of luck (2015 to 2025), and about 5 percent goes away with a new head coach (check-penalty-spread.ts)
 export const PENALTY_SPREAD_PER_SD = 0.05;
 
-export const OFFENSE_COMPOSITES = [
-	"passingAccuracy",
-	"passingDeep",
-	"passingVision",
-	"rushing",
-	"catching",
-	"gettingOpen",
-	"passBlocking",
-	"runBlocking",
-	"avoidingSacks",
-	"ballSecurity",
-] as const;
+type OcKnowledge = "passingKnowledge" | "rushingKnowledge";
+type DcKnowledge =
+	| "passRushKnowledge"
+	| "coverageKnowledge"
+	| "runDefenseKnowledge";
 
-export const DEFENSE_COMPOSITES = [
-	"passRushing",
-	"runStopping",
-	"passCoverage",
-	"tackling",
-] as const;
+const PASSING = ["passingKnowledge"] as const;
+const RUSHING = ["rushingKnowledge"] as const;
+
+// The knowledge behind each composite, where more than one counts as their mean
+export const OFFENSE_OWNERS: Record<string, readonly OcKnowledge[]> = {
+	passingAccuracy: PASSING,
+	passingDeep: PASSING,
+	passingVision: PASSING,
+	catching: PASSING,
+	gettingOpen: PASSING,
+	passBlocking: PASSING,
+	avoidingSacks: PASSING,
+	rushing: RUSHING,
+	runBlocking: RUSHING,
+	ballSecurity: [...PASSING, ...RUSHING],
+};
+
+export const DEFENSE_OWNERS: Record<string, readonly DcKnowledge[]> = {
+	passRushing: ["passRushKnowledge"],
+	passCoverage: ["coverageKnowledge"],
+	runStopping: ["runDefenseKnowledge"],
+	tackling: ["runDefenseKnowledge"],
+};
 
 type TiltedComposite = "passRushing" | "runStopping" | "passCoverage";
 
@@ -69,7 +80,12 @@ const OFFENSE_POSITIONS: ReadonlySet<string> = new Set([
 	"OL",
 ]);
 
-const DEFENSE_POSITIONS: ReadonlySet<string> = new Set(["DL", "LB", "CB", "S"]);
+export const DEFENSE_POSITIONS: ReadonlySet<string> = new Set([
+	"DL",
+	"LB",
+	"CB",
+	"S",
+]);
 
 // Athleticism, speed, endurance and the kicking composites stay as rated, because a coach teaches technique and does not make a body faster or a leg stronger
 export type CoachGameEffects = {
@@ -100,12 +116,12 @@ export const fourthDownTendency = (aggressiveness: number) =>
 
 export const defenseLean = (
 	defense: DefenseScheme,
-	aggressiveness: number,
+	blitzRate: number,
 ): DefenseLean => {
 	const lean = DEFENSE_CALL_LEAN[defense];
 	return {
 		...lean,
-		blitz: lean.blitz + BLITZ_LEAN_PER_AGGRESSIVENESS * spreads(aggressiveness),
+		blitz: lean.blitz + BLITZ_LEAN_PER_BLITZ_RATE * spreads(blitzRate),
 	};
 };
 
@@ -114,42 +130,72 @@ const schemeTilt = (defense: DefenseScheme, composite: TiltedComposite) =>
 		? SCHEME_STRENGTH_TILT
 		: SCHEME_WEAKNESS_TILT;
 
+// Equal values give that value back exactly, which a sum divided by a count does not
+const exactMean = <K extends string>(
+	[first, ...rest]: readonly K[],
+	traits: Record<K, number>,
+) => {
+	const base = traits[first!];
+	const offsets = rest.reduce((sum, key) => sum + (traits[key] - base), 0);
+	return base + offsets / (rest.length + 1);
+};
+
+const ownedFactors = <K extends string>(
+	owners: Record<string, readonly K[]>,
+	traits: Record<K, number>,
+): Record<string, number> =>
+	Object.fromEntries(
+		Object.entries(owners).map(([composite, keys]) => [
+			composite,
+			skillFactor(exactMean(keys, traits)),
+		]),
+	);
+
+export type StaffTraits = Pick<
+	TeamStaff,
+	"coachTraits" | "ocTraits" | "dcTraits"
+>;
+
 const compositeFactors = (
-	offense: number,
-	defense: number,
+	{ ocTraits, dcTraits }: StaffTraits,
 	scheme: CoachScheme | undefined,
 ) => {
-	const factors: Record<string, number> = {};
-	for (const key of OFFENSE_COMPOSITES) {
-		factors[key] = offense;
-	}
-	for (const key of DEFENSE_COMPOSITES) {
-		factors[key] = defense;
-	}
+	const factors: Record<string, number> = {
+		...ownedFactors(OFFENSE_OWNERS, ocTraits),
+		...ownedFactors(DEFENSE_OWNERS, dcTraits),
+	};
 	if (scheme) {
 		for (const key of TILTED) {
-			factors[key] = defense * (1 + schemeTilt(scheme.defense, key));
+			factors[key]! *= 1 + schemeTilt(scheme.defense, key);
 		}
 	}
 	return factors;
 };
 
+const teamScheme = (
+	{ coachTraits, dcTraits }: StaffTraits,
+	scheme: CoachScheme,
+): TeamScheme => ({
+	passLean: OFFENSE_PASS_LEAN[scheme.offense],
+	fourthDown: fourthDownTendency(coachTraits.aggressiveness),
+	defense: defenseLean(scheme.defense, dcTraits.blitzRate),
+});
+
 export const coachGameEffects = (
-	traits: CoachTraits,
+	traits: StaffTraits,
 	scheme: CoachScheme | undefined,
 ): CoachGameEffects => {
-	const offenseOvr = skillFactor(traits.offense);
-	const defenseOvr = skillFactor(traits.defense);
-	if (scheme === undefined && offenseOvr === 1 && defenseOvr === 1) {
+	const { ocTraits, dcTraits } = traits;
+	const composites = compositeFactors(traits, scheme);
+	const offenseOvr = skillFactor(exactMean(OC_SPEC.knowledge, ocTraits));
+	const defenseOvr = skillFactor(exactMean(DC_SPEC.knowledge, dcTraits));
+	const factors = [offenseOvr, defenseOvr, ...Object.values(composites)];
+	if (scheme === undefined && factors.every((factor) => factor === 1)) {
 		return NEUTRAL_GAME_EFFECTS;
 	}
 	return {
-		scheme: scheme && {
-			passLean: OFFENSE_PASS_LEAN[scheme.offense],
-			fourthDown: fourthDownTendency(traits.aggressiveness),
-			defense: defenseLean(scheme.defense, traits.aggressiveness),
-		},
-		composites: compositeFactors(offenseOvr, defenseOvr, scheme),
+		scheme: scheme && teamScheme(traits, scheme),
+		composites,
 		offenseOvr,
 		defenseOvr,
 	};

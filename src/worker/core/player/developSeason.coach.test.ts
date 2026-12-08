@@ -1,12 +1,12 @@
 import { assert, describe, test } from "vitest";
 import { DEFAULT_LEVEL, MAX_LEVEL } from "@fne/football";
 import { withSeededRandom } from "../../../test/helpers.ts";
+import type { DevelopmentContext } from "../executive/coach/index.ts";
+import { developSeason } from "./developSeason.ts";
 import {
 	developmentContext,
-	type DevelopmentContext,
-} from "../executive/coach/index.ts";
-import { developSeason } from "./developSeason.ts";
-import { NEUTRAL_PLAN } from "../executive/testing/internals.ts";
+	NEUTRAL_PLAN,
+} from "../executive/testing/internals.ts";
 
 const SEED = 2024;
 const KEYS = [

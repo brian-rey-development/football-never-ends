@@ -1,7 +1,5 @@
-import type { CoachExecutive } from "../../common/executiveTypes.ts";
 import {
 	coachCareer,
-	gradesAmong,
 	lastCompletedSeason,
 } from "../core/executive/coach/index.ts";
 import {
@@ -11,8 +9,13 @@ import {
 	recordGapOf,
 	toPublicCoach,
 	meetingsWith,
+	tendenciesOf,
 } from "../core/executive/view/index.ts";
-import { jobRecord, isCoach } from "../core/executive/index.ts";
+import {
+	type CoachingExecutive,
+	isCoaching,
+	jobRecord,
+} from "../core/executive/index.ts";
 import { idb } from "../db/idb.ts";
 import { defineView } from "../util/defineView.ts";
 import g from "../util/g.ts";
@@ -28,14 +31,6 @@ const teamOf = (tid: number | undefined) => {
 		: undefined;
 };
 
-const outsideField = async (coach: CoachExecutive) => {
-	const board = await loadCoachBoard();
-	return {
-		grades: board.gradesOf(coach),
-		gradedAmong: board.gradedAmong(coach),
-	};
-};
-
 const collegeOf = (career: Awaited<ReturnType<typeof coachCareer>>) =>
 	career.college.map(({ program, startSeason, endSeason, won, lost }) => ({
 		program,
@@ -45,14 +40,20 @@ const collegeOf = (career: Awaited<ReturnType<typeof coachCareer>>) =>
 		lost,
 	}));
 
-const standingOf = async (coach: CoachExecutive) => {
-	const graded = await gradesAmong(coach.eid);
-	return graded
-		? { grades: graded.grades, gradedAmong: graded.field }
-		: outsideField(coach);
+const standingOf = async (coach: CoachingExecutive) => {
+	const board = await loadCoachBoard(coach.role);
+	const person = coach as (typeof board.coaches)[number];
+	return {
+		grades: board.gradesOf(person),
+		gradedAmong: board.gradedAmong(person),
+		tendencies: tendenciesOf(coach),
+	};
 };
 
-const profile = async (coach: CoachExecutive) => {
+const isUsersStaff = (tid: number | undefined) =>
+	!g.get("spectator") && tid === g.get("userTid");
+
+const profile = async (coach: CoachingExecutive) => {
 	const career = await coachCareer(coach);
 	const placement = placementOf(coach);
 	const lastSeason = lastCompletedSeason();
@@ -60,7 +61,9 @@ const profile = async (coach: CoachExecutive) => {
 		season: g.get("season"),
 		coach: toPublicCoach(coach),
 		age: ageOfCoach(coach),
-		meetings: await meetingsWith(coach.eid),
+		yours: isUsersStaff(placement.tid),
+		meetings:
+			coach.role === "coach" ? await meetingsWith(coach.eid) : undefined,
 		recordGap: recordGapOf(coach),
 		placement,
 		team: teamOf(placement.tid),
@@ -92,9 +95,9 @@ export default defineView({
 		const found = Number.isNaN(inputs.eid)
 			? undefined
 			: await idb.cache.executives.get(inputs.eid);
-		if (found === undefined || !isCoach(found)) {
+		if (found === undefined || !isCoaching(found)) {
 			// https://stackoverflow.com/a/59923262/786644
-			const returnValue = { errorMessage: "Head coach not found" };
+			const returnValue = { errorMessage: "Coach not found" };
 			return returnValue;
 		}
 		return profile(found);

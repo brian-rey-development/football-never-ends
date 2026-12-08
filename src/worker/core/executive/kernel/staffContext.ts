@@ -3,28 +3,33 @@ import type {
 	CoachScheme,
 	CoachTraits,
 	DcExecutive,
+	DcTraits,
 	ExecutiveTenure,
 	GmExecutive,
 	OcExecutive,
+	OcTraits,
 	OwnerExecutive,
 	OwnerTraits,
 } from "../../../../common/executiveTypes.ts";
 import { idb } from "../../../db/idb.ts";
 import g from "../../../util/g.ts";
 import { NEUTRAL_COACH_TRAITS } from "./coachSpec.ts";
+import { NEUTRAL_DC_TRAITS, NEUTRAL_OC_TRAITS } from "./coordinatorSpec.ts";
 import { executiveVersion } from "./executiveWrites.ts";
 import { getTraitMode } from "./traitMode.ts";
 import { NEUTRAL_OWNER_TRAITS } from "./ownerSpec.ts";
 import { isCoach, isDc, isGm, isOc, isOwner } from "./roles.ts";
 import { openTenureOf } from "./tenure.ts";
 
-// What the simulation reads about a team's people. In a neutral or off league every owner and coach acts as the norm and no scheme is set, so those leagues keep the results they had before owners and coaches existed.
+// What the simulation reads about a team's people. A missing coordinator acts as the norm on his side. In a neutral or off league every owner and coach acts as the norm and no scheme is set, so those leagues keep the results they had before owners and coaches existed.
 export type TeamStaff = {
 	owner: OwnerExecutive | undefined;
 	coach: CoachExecutive | undefined;
 	gm: GmExecutive | undefined;
 	ownerTraits: OwnerTraits;
 	coachTraits: CoachTraits;
+	ocTraits: OcTraits;
+	dcTraits: DcTraits;
 	scheme: CoachScheme | undefined;
 };
 
@@ -38,6 +43,8 @@ const EMPTY_STAFF: TeamStaff = {
 	gm: undefined,
 	ownerTraits: NEUTRAL_OWNER_TRAITS,
 	coachTraits: NEUTRAL_COACH_TRAITS,
+	ocTraits: NEUTRAL_OC_TRAITS,
+	dcTraits: NEUTRAL_DC_TRAITS,
 	scheme: undefined,
 };
 
@@ -75,6 +82,12 @@ const schemeOf = (seats: Seats, tid: number): CoachScheme | undefined => {
 	);
 };
 
+const actingTraits = <T>(
+	drawn: boolean,
+	person: { traits: T } | undefined,
+	neutral: T,
+): T => (drawn && person ? person.traits : neutral);
+
 const teamStaff = (seats: Seats, tid: number, drawn: boolean): TeamStaff => {
 	const owner = seats.owners.get(tid);
 	const coach = seats.coaches.get(tid);
@@ -82,8 +95,10 @@ const teamStaff = (seats: Seats, tid: number, drawn: boolean): TeamStaff => {
 		owner,
 		coach,
 		gm: seats.gms.get(tid),
-		ownerTraits: drawn && owner ? owner.traits : NEUTRAL_OWNER_TRAITS,
-		coachTraits: drawn && coach ? coach.traits : NEUTRAL_COACH_TRAITS,
+		ownerTraits: actingTraits(drawn, owner, NEUTRAL_OWNER_TRAITS),
+		coachTraits: actingTraits(drawn, coach, NEUTRAL_COACH_TRAITS),
+		ocTraits: actingTraits(drawn, seats.ocs.get(tid), NEUTRAL_OC_TRAITS),
+		dcTraits: actingTraits(drawn, seats.dcs.get(tid), NEUTRAL_DC_TRAITS),
 		scheme: drawn ? schemeOf(seats, tid) : undefined,
 	};
 };

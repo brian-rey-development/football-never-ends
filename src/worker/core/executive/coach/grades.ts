@@ -1,5 +1,8 @@
 import { PHASE } from "../../../../common/constants.ts";
-import type { CoachExecutive } from "../../../../common/executiveTypes.ts";
+import {
+	GRADED_SKILLS,
+	type GradedSkill,
+} from "../../../../common/staffSkills.ts";
 import g from "../../../util/g.ts";
 import { actualPhase } from "../../../util/actualPhase.ts";
 import {
@@ -7,17 +10,24 @@ import {
 	rankOf,
 	starsOf,
 } from "../kernel/attributes/reading.ts";
-import { firstSeasonPlayed, lastSeasonPlayed } from "../kernel/tenure.ts";
-import { COACH_SKILLS, type CoachSkill } from "../kernel/coachSpec.ts";
+import type { CoachingExecutive } from "../kernel/roles.ts";
+import {
+	firstSeasonPlayed,
+	hasOpenTenure,
+	lastSeasonPlayed,
+} from "../kernel/tenure.ts";
+import { inPool } from "./pool.ts";
 
 type Grade = { stars: number; rank: number };
 
-export type CoachGrades = Record<CoachSkill, Grade>;
+// The graded skills of one role, so a head coach has no coordinator skills and the reverse
+export type StaffGrades = Partial<Record<GradedSkill, Grade>>;
 
-export type CoachEstimates = Record<CoachSkill, number>;
+const stintsOf = (person: CoachingExecutive) =>
+	person.role === "coach" ? person.collegeStints : [];
 
 // season is the last one completed, which is what lastCompletedSeason gives
-export const seasonsObserved = (coach: CoachExecutive, season: number) => {
+export const seasonsObserved = (coach: CoachingExecutive, season: number) => {
 	const pro = coach.tenures.reduce(
 		(total, tenure) =>
 			total +
@@ -27,7 +37,7 @@ export const seasonsObserved = (coach: CoachExecutive, season: number) => {
 			),
 		0,
 	);
-	const college = coach.collegeStints.reduce(
+	const college = stintsOf(coach).reduce(
 		(total, stint) =>
 			total + Math.max(0, (stint.endSeason ?? season) - stint.startSeason + 1),
 		0,
@@ -39,31 +49,48 @@ export const seasonsObserved = (coach: CoachExecutive, season: number) => {
 export const lastCompletedSeason = () =>
 	g.get("season") - (actualPhase() > PHASE.PLAYOFFS ? 0 : 1);
 
-export const estimatesOf = (
-	coach: CoachExecutive,
+export const estimatesOf = <K extends string>(
+	coach: CoachingExecutive,
+	skills: readonly K[],
 	season: number,
 	seed: number,
-): CoachEstimates => {
+): Record<K, number> => {
 	const observed = seasonsObserved(coach, season);
+	const traits: Record<string, number> = { ...coach.traits };
 	return Object.fromEntries(
-		COACH_SKILLS.map((skill) => [
+		skills.map((skill) => [
 			skill,
-			publicEstimate(coach.traits[skill], seed, coach.eid, skill, observed),
+			publicEstimate(traits[skill]!, seed, coach.eid, skill, observed),
 		]),
-	) as CoachEstimates;
+	) as Record<K, number>;
 };
 
-// Each coach is graded against the others in one pass, so a board of fifty coaches reads every estimate once
+// The people of a role who are ranked: those in a job, and the head coaches waiting for one
+export const gradedField = <P extends CoachingExecutive>(
+	people: readonly P[],
+	season: number,
+) =>
+	people.filter(
+		(person) =>
+			hasOpenTenure(person) ||
+			(person.role === "coach" && inPool(person, season)),
+	);
+
+// Each coach is graded against the others of his role in one pass, so a board of fifty coaches reads every estimate once
 export const gradeBoard = (
-	coaches: readonly CoachExecutive[],
+	coaches: readonly CoachingExecutive[],
 	season: number,
 	seed: number,
-): Map<number, CoachGrades> => {
-	const estimates = coaches.map((coach) => estimatesOf(coach, season, seed));
+): Map<number, StaffGrades> => {
+	const role = coaches[0]?.role ?? "coach";
+	const skills: readonly GradedSkill[] = GRADED_SKILLS[role];
+	const estimates = coaches.map((coach) =>
+		estimatesOf(coach, skills, season, seed),
+	);
 	return new Map(
 		coaches.map((coach, i) => {
-			const grades = Object.fromEntries(
-				COACH_SKILLS.map((skill) => {
+			const grades: StaffGrades = Object.fromEntries(
+				skills.map((skill) => {
 					const field = estimates.map((e) => e[skill]);
 					const mine = estimates[i]![skill];
 					return [
@@ -71,7 +98,7 @@ export const gradeBoard = (
 						{ stars: starsOf(mine, field), rank: rankOf(mine, field) },
 					];
 				}),
-			) as CoachGrades;
+			);
 			return [coach.eid, grades];
 		}),
 	);
@@ -79,11 +106,11 @@ export const gradeBoard = (
 
 // peers are the coaches he is ranked among, and he is counted once whether or not they include him
 export const coachGrades = (
-	coach: CoachExecutive,
-	peers: readonly CoachExecutive[],
+	coach: CoachingExecutive,
+	peers: readonly CoachingExecutive[],
 	season: number,
 	seed: number,
-): CoachGrades => {
+): StaffGrades => {
 	const field = [coach, ...peers.filter((peer) => peer.eid !== coach.eid)];
 	return gradeBoard(field, season, seed).get(coach.eid)!;
 };

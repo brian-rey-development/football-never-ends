@@ -4,7 +4,7 @@ import { TeamCell } from "../../components/Cells.tsx";
 import { copy, fill } from "../../copy.ts";
 import { pctText, resultText, winPct } from "./labels.ts";
 
-type Props = Pick<View<"coach">, "seasons" | "college" | "recordGap">;
+type Props = Pick<View<"coach">, "coach" | "seasons" | "college" | "recordGap">;
 
 type Row = {
 	key: string;
@@ -90,12 +90,13 @@ const COLUMN_LIST: Column<Row>[] = [
 	},
 ];
 
-const gapText = (gap: NonNullable<Props["recordGap"]>) =>
+const gapText = (gap: NonNullable<Props["recordGap"]>, role: string) =>
 	fill(
 		gap.until === undefined
 			? copy.coach.career.gap
 			: copy.coach.career.gapEnded,
 		{
+			role,
 			team: gap.team,
 			since: gap.since,
 			until: gap.until ?? "",
@@ -111,7 +112,11 @@ export const CareerTable = (props: Props) => {
 	return (
 		<Panel
 			title={copy.coach.career.title}
-			sub={props.recordGap ? gapText(props.recordGap) : undefined}
+			sub={
+				props.recordGap
+					? gapText(props.recordGap, copy.staffTerms.role[props.coach.role])
+					: undefined
+			}
 			flush={rows.length > 0}
 		>
 			<Table

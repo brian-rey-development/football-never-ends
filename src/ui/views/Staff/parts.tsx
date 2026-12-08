@@ -1,4 +1,17 @@
-import { BarList, GradeSegments, Text, type BarRow } from "@fne/ui";
+import {
+	BarList,
+	GradeSegments,
+	SectionHeading,
+	Stack,
+	Text,
+	Tip,
+	type BarRow,
+} from "@fne/ui";
+import {
+	GRADED_SKILLS,
+	type GradedSkill,
+	type StaffRole,
+} from "../../../common/staffSkills.ts";
 import { copy, fill } from "../../copy.ts";
 
 type Grade = { stars: number; rank: number };
@@ -37,4 +50,35 @@ export const GradeBars = ({
 			value: copy.staffTerms.grades.rankHead,
 		}}
 	/>
+);
+
+type Assessed = {
+	grades: Partial<Record<GradedSkill, Grade>> | undefined;
+	gradedAmong: number;
+};
+
+// The graded skills of one coach in his role
+export const Assessment = ({
+	staffRole,
+	coach,
+}: {
+	staffRole: StaffRole;
+	coach: Assessed;
+}) => (
+	<Stack gap="sm">
+		<SectionHeading>
+			<Tip tip={copy.staffTerms.grades.tip}>{copy.staff.grades.title}</Tip>
+		</SectionHeading>
+		<GradeBars
+			label={`${copy.staffTerms.role[staffRole]} ${copy.staff.grades.title}`}
+			rows={GRADED_SKILLS[staffRole].map((skill: GradedSkill) =>
+				gradeRow(
+					skill,
+					copy.staffTerms.grades[skill],
+					coach.grades?.[skill],
+					coach.gradedAmong,
+				),
+			)}
+		/>
+	</Stack>
 );

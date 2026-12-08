@@ -7,18 +7,19 @@ export {
 } from "./effects.ts";
 export {
 	aiPlan,
-	developmentContext,
 	type DevelopmentContext,
 	effectivePlan,
 	injuryFactor,
 	isTrainingPlan,
 	type RosterPlayer,
+	teamDevelopment,
+	type TeamDevelopment,
 	weakestFocusByTeam,
 } from "./training.ts";
 export { ensureUserCoach } from "./userVacancy.ts";
 export { reconcileCoordinators } from "./reconcileStaff.ts";
 export { loadStaffContext, type StaffContext } from "../kernel/staffContext.ts";
-export { availableCoaches, coachCareer, gradesAmong } from "./career.ts";
+export { availableCoaches, coachCareer } from "./career.ts";
 export { lastCompletedSeason } from "./grades.ts";
 export { hireTenure } from "./market.ts";
 export {

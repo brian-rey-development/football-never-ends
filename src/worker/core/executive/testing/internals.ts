@@ -15,7 +15,7 @@ export {
 	RESIGN_LOYALTY_EXPONENT,
 	traitsToKnobs,
 } from "../kernel/traits.ts";
-export { NEUTRAL_PLAN } from "../coach/training.ts";
+export { developmentContext, NEUTRAL_PLAN } from "../coach/training.ts";
 export { poolOf } from "../coach/pool.ts";
 export { HIRED_RAPPORT } from "../coach/rapport.ts";
 export { ensureExecutives } from "../gm/ensureExecutives.ts";

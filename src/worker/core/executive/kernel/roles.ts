@@ -27,5 +27,10 @@ export const isCoordinator = (
 	person: Executive,
 ): person is CoordinatorExecutive => isOc(person) || isDc(person);
 
+export type CoachingExecutive = CoachExecutive | CoordinatorExecutive;
+
+export const isCoaching = (person: Executive): person is CoachingExecutive =>
+	isCoach(person) || isCoordinator(person);
+
 // The people the user can sit down with, which leaves the coordinators out
 export type MeetingPerson = Exclude<Executive, CoordinatorExecutive>;

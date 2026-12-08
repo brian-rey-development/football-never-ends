@@ -7,6 +7,8 @@ import type {
 	OcTraits,
 } from "../../../../common/executiveTypes.ts";
 
+import { neutralAttributes } from "./attributes/engine.ts";
+
 type TraitKey<T> = Exclude<keyof T, "version">;
 
 type RoleSpec<A extends string, B extends string, K extends string> = {
@@ -102,6 +104,16 @@ export const DC_SPEC: RoleSpec<
 		teacher: ["formerPlayer", "defensiveBacksCoach"],
 	},
 };
+
+export const NEUTRAL_OC_TRAITS: OcTraits = {
+	version: 1,
+	...neutralAttributes([...OC_SPEC.knowledge, ...OC_SPEC.others]),
+} as OcTraits;
+
+export const NEUTRAL_DC_TRAITS: DcTraits = {
+	version: 1,
+	...neutralAttributes([...DC_SPEC.knowledge, ...DC_SPEC.others]),
+} as DcTraits;
 
 // How alike one person's knowledge attributes are. Each still spreads like any attribute, and their mean keeps about 93 percent of that spread, where independent draws would keep under 71.
 export const KNOWLEDGE_CORRELATION = 0.8;

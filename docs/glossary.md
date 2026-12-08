@@ -80,8 +80,8 @@ Where a term has an abbreviation, the abbreviation belongs in table heads and le
 | Term                  | Abbreviation | Means                                                                                                                                      | Never call it |
 | --------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
 | Head coach            | HC           | The coach who leads a team and brings the two coordinators.                                                                                | None          |
-| Offensive coordinator | OC           | The coach who owns the offensive scheme. It appears on Staff and Front offices.                                                            | None          |
-| Defensive coordinator | DC           | The coach who owns the defensive scheme. It appears on Staff and Front offices.                                                            | None          |
+| Offensive coordinator | OC           | The coach who owns the offensive scheme. It appears on Staff, Coaches, the coach profile and Front offices.                                | None          |
+| Defensive coordinator | DC           | The coach who owns the defensive scheme. It appears on Staff, Coaches, the coach profile and Front offices.                                | None          |
 | Coordinators          | None         | The offensive and defensive coordinator of a team together.                                                                                | None          |
 | Scheme                | None         | The system a side of the ball runs, such as Air raid or 3-4. The head coach has a preference for both sides and each coordinator runs one. | None          |
 

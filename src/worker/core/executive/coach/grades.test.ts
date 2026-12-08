@@ -51,16 +51,12 @@ describe("coachGrades", () => {
 	test("gives every skill stars from one to five and a rank", () => {
 		const coaches = field();
 		const grades = coachGrades(coaches[0]!, coaches, SEASON, SEED);
-		for (const skill of [
-			"development",
-			"offense",
-			"defense",
-			"discipline",
-		] as const) {
-			assert.isAtLeast(grades[skill].stars, 1);
-			assert.isAtMost(grades[skill].stars, 5);
-			assert.isAtLeast(grades[skill].rank, 1);
-			assert.isAtMost(grades[skill].rank, FIELD);
+		assert.sameMembers(Object.keys(grades), ["development", "discipline"]);
+		for (const grade of Object.values(grades)) {
+			assert.isAtLeast(grade.stars, 1);
+			assert.isAtMost(grade.stars, 5);
+			assert.isAtLeast(grade.rank, 1);
+			assert.isAtMost(grade.rank, FIELD);
 		}
 	});
 
@@ -68,10 +64,10 @@ describe("coachGrades", () => {
 		const coaches = field();
 		const best = coachGrades(coaches.at(-1)!, coaches, SEASON, SEED);
 		const worst = coachGrades(coaches[0]!, coaches, SEASON, SEED);
-		assert.isAtLeast(best.offense.stars, 4);
-		assert.isAtMost(best.offense.rank, 3);
-		assert.isAtMost(worst.offense.stars, 2);
-		assert.isAtLeast(worst.offense.rank, FIELD - 2);
+		assert.isAtLeast(best.development!.stars, 4);
+		assert.isAtMost(best.development!.rank, 3);
+		assert.isAtMost(worst.development!.stars, 2);
+		assert.isAtLeast(worst.development!.rank, FIELD - 2);
 	});
 
 	test("a coach counts once whether or not the peers include him", () => {
@@ -99,10 +95,8 @@ describe("coachGrades", () => {
 		const board = gradeBoard(coaches, SEASON, SEED);
 		const counts = new Map<number, number>();
 		for (const grades of board.values()) {
-			counts.set(
-				grades.defense.stars,
-				(counts.get(grades.defense.stars) ?? 0) + 1,
-			);
+			const { stars } = grades.discipline!;
+			counts.set(stars, (counts.get(stars) ?? 0) + 1);
 		}
 		assert.deepStrictEqual(
 			[1, 2, 3, 4, 5].map((stars) => counts.get(stars)),
