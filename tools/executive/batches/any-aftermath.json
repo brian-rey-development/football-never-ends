@@ -7,8 +7,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "grade",
-		"shape": "two",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "We got less out of the deal than I'd counted on. When I think about {playerLastName} after {aftermath}, I think about what we asked of a good pro, and I hope things break {his} way."
@@ -21,8 +19,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "fit",
-		"shape": "one",
-		"joint": "if",
 		"requires": [],
 		"joke": false,
 		"text": "If you'd asked me before {aftermath}, I'd have said {playerName} fit here, and I hope {he} gets to feel that settled again."
@@ -35,8 +31,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "secrecy",
-		"shape": "two",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "There are parts of our conversation after {aftermath} I'd keep private. I won't read you my notes because that was a call between two people, and I hope {playerLastName} knows I'm pulling for {him}."
@@ -49,8 +43,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "coaches",
-		"shape": "two",
-		"joint": "restart",
 		"requires": [],
 		"joke": false,
 		"text": "After {aftermath}, we, we asked the coaches to make our original plan work longer than we should've. What I wish for {playerLastName} is a coach who gets to use everything {he} can do."
@@ -63,8 +55,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "deferral",
-		"shape": "one",
-		"joint": "aside",
 		"requires": [],
 		"joke": false,
 		"text": "The Monday call after {aftermath}, which lasted all of four minutes, stays between us, though I'd tell anybody I'm rooting for {playerLastName}."
@@ -77,8 +67,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "room",
-		"shape": "two",
-		"joint": "which",
 		"requires": [],
 		"joke": false,
 		"text": "Our equipment manager still asks me how {playerLastName} is doing. {He} used to stop by the equipment room just to talk, which tells you why a lot of us hope things go right for {him}."
@@ -91,8 +79,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "tape",
-		"shape": "one",
-		"joint": "and",
 		"requires": [],
 		"joke": false,
 		"text": "Pull up the practice tape and you'll get a better sense of how {he} worked than you'll get from me reading out a coach's notes."
@@ -105,8 +91,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "history",
-		"shape": "one",
-		"joint": "so",
 		"requires": [],
 		"joke": false,
 		"text": "The note I sent {him} was handwritten so there's one thing in this building you won't get by asking somebody to forward it."
@@ -119,8 +103,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "future",
-		"shape": "two",
-		"joint": "but",
 		"requires": [],
 		"joke": false,
 		"text": "I'd take a call from {playerLastName} any day of the week. We can't give {him} that time back, but I hope {he} gets a stretch where the football part comes easy."
@@ -133,8 +115,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "future",
-		"shape": "one",
-		"joint": "if",
 		"requires": [],
 		"joke": false,
 		"text": "If {playerLastName} wants to say what comes next, that's {his} call to make, and I hope whatever {he} chooses goes well."
@@ -147,8 +127,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "fit",
-		"shape": "two",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "We took too long to change the plan after {aftermath}. That matters because the staff was still working off assumptions I'd made when we brought {playerLastName} in."
@@ -161,8 +139,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "price",
-		"shape": "two",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "My review starts with what we paid for {playerName}. When we put that up against what we got after {aftermath}, there's no way I'd sign off on the same deal."
@@ -175,8 +151,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "scouts",
-		"shape": "two",
-		"joint": "selfCorrection",
 		"requires": [],
 		"joke": false,
 		"text": "Our scouting report on {playerLastName} held up after {aftermath}, or at least the football part did. We should've asked the scout how much the plan depended on everything going our way."
@@ -189,8 +163,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "secrecy",
-		"shape": "one",
-		"joint": "if",
 		"requires": [],
 		"joke": false,
 		"text": "If the question is who said what after {aftermath}, the notes from that sit-down with {playerLastName} are staying in my desk."
@@ -203,8 +175,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "deferral",
-		"shape": "one",
-		"joint": "so",
 		"requires": [],
 		"joke": true,
 		"text": "The calendar doesn't have an undo button, so after {aftermath} we dealt with the week we had, and I'm sticking to that week."
@@ -217,8 +187,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "tape",
-		"shape": "two",
-		"joint": "which",
 		"requires": [],
 		"joke": false,
 		"text": "On Tuesday I watched a cut-up with our video director. I'd remembered the best reps first, which is what happens when you've spent months making the case for a deal."
@@ -231,8 +199,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "history",
-		"shape": "two",
-		"joint": "and",
 		"requires": [],
 		"joke": false,
 		"text": "There's a binder from that week on my bottom shelf. You can have the date off its spine and the notes stay on my side of the desk, same as always."
@@ -245,8 +211,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "coaches",
-		"shape": "one",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "When the head coach takes questions after practice, there'll be time to go over how the staff handled the football side of it."
@@ -259,8 +223,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "future",
-		"shape": "one",
-		"joint": "aside",
 		"requires": [],
 		"joke": false,
 		"text": "Next time I'd put the fallback on paper, with someone's name beside it, before I let myself get comfortable with the best case."
@@ -273,8 +235,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "room",
-		"shape": "one",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "I'd keep those conversations upstairs because the locker room's got enough to do without hearing my version of what everybody said."
@@ -287,8 +247,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "grade",
-		"shape": "one",
-		"joint": "if",
 		"requires": [],
 		"joke": false,
 		"text": "If I'm grading my own call, we didn't get enough after {aftermath}."
@@ -301,8 +259,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "price",
-		"shape": "one",
-		"joint": "but",
 		"requires": [],
 		"joke": false,
 		"text": "We knew the cost, but after {aftermath} we couldn't make the deal pay off."
@@ -315,8 +271,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "fit",
-		"shape": "one",
-		"joint": "and",
 		"requires": [],
 		"joke": false,
 		"text": "We built the plan around {playerLastName} and didn't adjust fast enough after {aftermath}."
@@ -329,8 +283,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "secrecy",
-		"shape": "one",
-		"joint": "so",
 		"requires": [],
 		"joke": false,
 		"text": "We kept the call private after {aftermath} so you won't get a transcript."
@@ -343,8 +295,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "deferral",
-		"shape": "one",
-		"joint": "aside",
 		"requires": [],
 		"joke": false,
 		"text": "After {aftermath}, we dealt with the roster, which is where my answer stops."
@@ -357,8 +307,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "scouts",
-		"shape": "one",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "When our area scout flagged the risk, I didn't give it enough weight."
@@ -371,8 +319,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "coaches",
-		"shape": "one",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "I'd ask our coach about the depth chart because that card's on {his} desk."
@@ -385,8 +331,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "history",
-		"shape": "one",
-		"joint": "which",
 		"requires": [],
 		"joke": false,
 		"text": "We logged the call Friday, which is all you're getting out of the log."
@@ -399,8 +343,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "future",
-		"shape": "one",
-		"joint": "but",
 		"requires": [],
 		"joke": false,
 		"text": "I'd still make a deal, but I'd ask harder questions about the fallback."
@@ -413,8 +355,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "room",
-		"shape": "one",
-		"joint": "and",
 		"requires": [],
 		"joke": false,
 		"text": "We talked upstairs and that's where I'd keep what anybody said about {playerLastName}."

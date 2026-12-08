@@ -11,8 +11,7 @@
 	},
 	"wqps": {
 		"text": "With {playerLastName} being {playerAge}, we felt we were paying for some of the football we'd already seen and a good bit of what we haven't seen yet.",
-		"bluntness": "blunt",
-		"joint": "and"
+		"bluntness": "blunt"
 	},
 	"xnm4": {
 		"text": "Our pro scouts had done a lot of work on {playerLastName}. We, we had enough information there that when the possibility came up, we could get right into talking about football.",
@@ -34,9 +33,7 @@
 		"text": "There were different versions of the deal, different things we talked through, sure. I'm comfortable telling you that much, although the particulars of what we offered are going to stay upstairs."
 	},
 	"uf55": {
-		"text": "I'd rather not get into comparing grades with people already in our locker room. Those are conversations our coaches have to have face to face, as they should.",
-		"shape": "two",
-		"joint": "aside"
+		"text": "I'd rather not get into comparing grades with people already in our locker room. Those are conversations our coaches have to have face to face, as they should."
 	},
 	"5tr5": {
 		"text": "We went back through some older reports in our personnel meetings, too. Even the one our area scout wrote when {playerLastName} was coming out of college, well, most of it still holds up today.",
@@ -76,9 +73,7 @@
 	},
 	"lilm": {
 		"bluntness": "diplomatic",
-		"text": "We're still going to have a lot of work to do between this week and next April, but I'd rather keep our conversations about the next draft inside the building for the time being.",
-		"shape": "one",
-		"joint": "but"
+		"text": "We're still going to have a lot of work to do between this week and next April, but I'd rather keep our conversations about the next draft inside the building for the time being."
 	},
 	"7fba": {
 		"bluntness": "diplomatic"

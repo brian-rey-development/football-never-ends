@@ -6,8 +6,6 @@
 		"bluntness": "blunt",
 		"lean": ["gambler"],
 		"topic": "price",
-		"shape": "one",
-		"joint": "if",
 		"requires": [],
 		"joke": false,
 		"text": "At {record}, I'd still pay a little extra if it got us somebody who could take over a game, which is a short list."
@@ -19,8 +17,6 @@
 		"bluntness": "blunt",
 		"lean": ["opportunist"],
 		"topic": "scouts",
-		"shape": "two",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "Being {record} doesn't change whose tape I ask for first. When somebody slips down the depth chart, our scouts pull the weeks before that because the last game won't tell you much."
@@ -32,8 +28,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "secrecy",
-		"shape": "one",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "Sitting at {record}, we don't read out the names because some of those people still have to walk into work tomorrow."
@@ -45,8 +39,6 @@
 		"bluntness": "diplomatic",
 		"lean": ["traditionalist"],
 		"topic": "coaches",
-		"shape": "one",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "When we're {record}, I hear from the line coach about who's taking practice reps before I hear anybody's pitch about a trade."
@@ -58,8 +50,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "history",
-		"shape": "two",
-		"joint": "which",
 		"requires": [],
 		"joke": false,
 		"text": "The {recordLastSeason} finish gave us plenty to go through in January. We still have those notes, which are more useful to us than anything I'd say off the cuff here."
@@ -71,8 +61,6 @@
 		"bluntness": "blunt",
 		"lean": ["draftBuilder"],
 		"topic": "draftPick",
-		"shape": "one",
-		"joint": "restart",
 		"requires": [],
 		"joke": false,
 		"text": "With us at {record}, we, we still have to walk into April with a board we'd be happy to pick off."
@@ -84,8 +72,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "room",
-		"shape": "one",
-		"joint": "and",
 		"requires": [],
 		"joke": false,
 		"text": "People in {teamRegion} had their phones out all afternoon and I get that, especially if you've spent the week hearing names."
@@ -97,8 +83,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "tape",
-		"shape": "one",
-		"joint": "but",
 		"requires": [],
 		"joke": false,
 		"text": "There's a lot you can like when you're watching somebody play {positionName}, but our staff still puts on the snaps somebody left out of the cutup."
@@ -110,8 +94,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "room",
-		"shape": "one",
-		"joint": "so",
 		"requires": [],
 		"joke": false,
 		"text": "That's not what happened with us at {record}, so I'd start with the roster sheet we handed out this afternoon."
@@ -123,8 +105,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "coaches",
-		"shape": "two",
-		"joint": "which",
 		"requires": [],
 		"joke": false,
 		"text": "At {record}, that's a question for the coaches on Thursday. They're the ones putting the practice groups together, which should give you a better read than anything I say up here."
@@ -136,8 +116,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "deferral",
-		"shape": "one",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "There's a story there about the calls with us at {record}, which I'll tell you another time because some of those phones still ring."
@@ -149,8 +127,6 @@
 		"bluntness": "blunt",
 		"lean": ["accountant"],
 		"topic": "price",
-		"shape": "two",
-		"joint": "if",
 		"requires": [],
 		"joke": false,
 		"text": "If the hypothetical deal is for help at the {positionName} spot, it still needs a price. The cap sheet in my office has room for an actual number, so that's the version I'd spend time on."
@@ -162,8 +138,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "secrecy",
-		"shape": "two",
-		"joint": "but",
 		"requires": [],
 		"joke": false,
 		"text": "The last call here in {teamRegion} was before lunch, but that's all you're getting off my call sheet. You won't hear the name from this chair."
@@ -175,8 +149,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "fit",
-		"shape": "one",
-		"joint": "aside",
 		"requires": [],
 		"joke": false,
 		"text": "On the {positionName} question, for this week anyway, I'd take the practice rotation over whatever somebody put on a radio segment."
@@ -188,8 +160,6 @@
 		"bluntness": "blunt",
 		"lean": ["draftBuilder"],
 		"topic": "draftPick",
-		"shape": "one",
-		"joint": "if",
 		"requires": [],
 		"joke": false,
 		"text": "If there's a pick somebody in {teamRegion} thinks we should've put on the table, they can circle it on their own April board."
@@ -201,8 +171,6 @@
 		"bluntness": "blunt",
 		"lean": ["gambler"],
 		"topic": "future",
-		"shape": "two",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "We don't need everybody in the building to feel comfortable. When we've got a shot at someone who can change what we call on Sundays, I'll own it if I'm the one pushing to pay more."
@@ -214,8 +182,6 @@
 		"bluntness": "diplomatic",
 		"lean": ["opportunist"],
 		"topic": "tape",
-		"shape": "one",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "Our pro scouts keep a reel on backups because somebody getting six snaps in October might've played forty before the staff changed."
@@ -227,8 +193,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "scouts",
-		"shape": "two",
-		"joint": "and",
 		"requires": [],
 		"joke": false,
 		"text": "A scout will bring in a note from August and we'll ask what still holds up on Sunday tape. Sometimes it's the smallest thing on the page."
@@ -240,8 +204,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "fit",
-		"shape": "one",
-		"joint": "selfCorrection",
 		"requires": [],
 		"joke": false,
 		"text": "You start with the whole depth chart, or at least the spots where one missed practice changes who's working with the starters."
@@ -253,8 +215,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "secrecy",
-		"shape": "two",
-		"joint": "aside",
 		"requires": [],
 		"joke": true,
 		"text": "My call sheet, last I checked, doesn't come with a press pass. The roster printout by the door is the only paper I'm handing around today."
@@ -266,8 +226,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "coaches",
-		"shape": "one",
-		"joint": "which",
 		"requires": [],
 		"joke": false,
 		"text": "The coaches set the Wednesday rep count, which is something I'd rather have them explain once they've put the groups on the field."
@@ -279,8 +237,6 @@
 		"bluntness": "diplomatic",
 		"lean": ["accountant"],
 		"topic": "price",
-		"shape": "one",
-		"joint": "and",
 		"requires": [],
 		"joke": false,
 		"text": "Our cap director keeps an extra chair beside the desk and I'd save the what-ifs for whoever feels like spending an afternoon in it."
@@ -292,8 +248,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "history",
-		"shape": "two",
-		"joint": "but",
 		"requires": [],
 		"joke": false,
 		"text": "There's a January version of that conversation, but this one's happening with a game to prepare for. Our staff has the notes from both meetings."
@@ -305,8 +259,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "room",
-		"shape": "one",
-		"joint": "so",
 		"requires": [],
 		"joke": false,
 		"text": "The {guys} have a lift scheduled downstairs, so I'd keep the names from somebody else's depth chart out of their afternoon."
@@ -318,8 +270,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "future",
-		"shape": "two",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "The deadline's one date on a calendar we use all year long. When the season's over, we'll have games from both sides of that date to work with."
@@ -331,8 +281,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "draftPick",
-		"shape": "one",
-		"joint": "so",
 		"requires": [],
 		"joke": false,
 		"text": "April's still coming, so every pick we hold is another name we have to get right."
@@ -344,8 +292,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "tape",
-		"shape": "one",
-		"joint": "but",
 		"requires": [],
 		"joke": false,
 		"text": "Tuesday gets the headlines, but Sunday's tape is what our staff will have to answer for."
@@ -357,8 +303,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "secrecy",
-		"shape": "one",
-		"joint": "aside",
 		"requires": [],
 		"joke": true,
 		"text": "The phone, last time I checked, doesn't have a box score we can hand out."
@@ -370,8 +314,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "deferral",
-		"shape": "one",
-		"joint": "if",
 		"requires": [],
 		"joke": false,
 		"text": "If there's a change to report this week, you'll get it where we post the roster notices."
@@ -383,8 +325,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "coaches",
-		"shape": "one",
-		"joint": "and",
 		"requires": [],
 		"joke": false,
 		"text": "Our coach has a session with you after practice and I'd let those questions wait until the pads come off."

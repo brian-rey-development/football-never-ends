@@ -17,8 +17,6 @@ const ROW = {
 	bluntness: "blunt",
 	lean: ["gambler"],
 	topic: "price",
-	shape: "one",
-	joint: "because",
 	requires: [],
 	joke: false,
 	text: "We paid for {playerLastName} because the price was fair, and I would make that call again tomorrow.",
@@ -27,7 +25,6 @@ const ROW = {
 const OTHER = {
 	...ROW,
 	text: "We liked {playerLastName} enough to pay that price, and the number never really scared anybody upstairs.",
-	joint: "and",
 };
 const GUARDED = {
 	...ROW,
@@ -100,32 +97,7 @@ describe("frame batch import", () => {
 		);
 	});
 
-	test("accepts the joints batch 1 v2 uses", () => {
-		const spoken: Record<string, string> = {
-			restart:
-				"You can, you can get so caught up in {playerLastName} that you forget why you called.",
-			selfCorrection:
-				"There were different versions of the {playerLastName} deal, different things we talked through.",
-			aside: "I'm going to miss that pick for {playerLastName}, no question.",
-		};
-		for (const [joint, text] of Object.entries(spoken)) {
-			assert.notInclude(
-				issuesWith({ joint, text }),
-				`joint ${joint} is not in the text`,
-				text,
-			);
-		}
-	});
-
-	test("rejects shape and joint labels the text contradicts", () => {
-		assert.include(
-			issuesWith({ shape: "two" }),
-			"shape two but the text has 1 sentences",
-		);
-		assert.include(
-			issuesWith({ joint: "restart" }),
-			"joint restart is not in the text",
-		);
+	test("rejects a requirement the game does not know", () => {
 		assert.include(
 			issuesWith({ requires: ["luck"] }),
 			"requires must list known requirements",

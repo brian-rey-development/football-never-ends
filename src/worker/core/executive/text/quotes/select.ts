@@ -48,10 +48,9 @@ const LEAN_BOOST = 3;
 const LEAN_CONFLICT = 0.3;
 const PARTNER_WEIGHT_RELATED = 1.5;
 const PARTNER_WEIGHT_UNRELATED = 0.5;
-// Batch 1 leads run 26 to 32 words, bodies 27 to 31 and closes 20 to 26. A
-// lead plus a close always fits under 60 rendered words and a lead plus a
-// body about half the time, so the longest pairings fall back to a close or
-// stand alone, and a lead past 35 words is a full answer by itself.
+// GMs answer in short, natural press-conference speech, so most leads leave
+// room for a body or a close under this cap, and a lead past 35 words is a
+// full answer by itself.
 export const MAX_QUOTE_WORDS = 60;
 const MAX_PAIRED_LEAD_WORDS = 35;
 const BODY_FIRST_CHANCE: Record<ExecutiveVoice["sentenceParts"], number> = {

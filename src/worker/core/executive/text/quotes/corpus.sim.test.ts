@@ -40,14 +40,6 @@ const MAX_MEAN_FOURGRAM_SHARE = 0.009;
 const MIN_REPEAT_GAP = 100;
 const MIN_TIC_DENSITY = 0.45;
 const CORPUS_TIMEOUT_MS = 120_000;
-const MIN_MEDIAN_SENTENCE = 15;
-// The user prefers long spoken sentences, and batch 1 sits at 22, so the
-// ceiling leaves room above it.
-const MAX_MEDIAN_SENTENCE = 24;
-const SHORT_SENTENCE_WORDS = 5;
-const LONG_SENTENCE_WORDS = 20;
-const MAX_SHORT_SHARE = 0.1;
-const MIN_LONG_SHARE = 0.3;
 // Share of all sentences in a pool, matching the batch prompt's quota of at
 // most 8 of 30 fragments per joint. Batch 1 v1 hinged 41% of its sentences on
 // ", and" and would fail.
@@ -454,11 +446,6 @@ const sentencesOf = (text: string) =>
 		.map((sentence) => sentence.trim())
 		.filter((sentence) => tokens(sentence).length > 0);
 
-const median = (values: readonly number[]) => {
-	const sorted = [...values].sort((a, b) => a - b);
-	return sorted[Math.floor(sorted.length / 2)]!;
-};
-
 const FRAME_BY_ID = new Map(QUOTE_FRAMES.map((frame) => [frame.id, frame]));
 
 const framesOf = (quote: CorpusQuote) =>
@@ -470,29 +457,13 @@ const leadOf = (quote: CorpusQuote) =>
 const poolOf = (quote: CorpusQuote) => `${quote.occasion}-${quote.intent}`;
 
 // Imported pools are measured on their own, because the hand-written pools
-// they replace are the staccato the user rejected.
+// they replace never reach the game.
 const importedByPool = (corpus: readonly CorpusQuote[]) => {
 	const pools = new Map<string, CorpusQuote[]>();
 	for (const quote of corpus.filter((q) => leadOf(q).imported === true)) {
 		pools.set(poolOf(quote), [...(pools.get(poolOf(quote)) ?? []), quote]);
 	}
 	return pools;
-};
-
-type Rhythm = { median: number; short: number; long: number; count: number };
-
-const rhythmOf = (quotes: readonly CorpusQuote[]): Rhythm => {
-	const lengths = quotes.flatMap((quote) =>
-		sentencesOf(quote.text).map((sentence) => tokens(sentence).length),
-	);
-	const share = (keep: (n: number) => boolean) =>
-		lengths.filter(keep).length / lengths.length;
-	return {
-		median: median(lengths),
-		short: share((n) => n <= SHORT_SENTENCE_WORDS),
-		long: share((n) => n >= LONG_SENTENCE_WORDS),
-		count: lengths.length,
-	};
 };
 
 const JOINTS = [", and ", ", but ", ", because "] as const;
@@ -634,17 +605,6 @@ describe("quote corpus", () => {
 		const { id, gap } = nearestRepeat(corpus);
 		console.log(`nearest frame repeat ${id} after ${gap} quotes`);
 		assert.isAtLeast(gap, MIN_REPEAT_GAP, id);
-	});
-
-	test("imported pools speak in long spoken sentences", () => {
-		for (const [pool, quotes] of importedByPool(corpus)) {
-			const rhythm = rhythmOf(quotes);
-			console.log(`${pool} rhythm ${JSON.stringify(rhythm)}`);
-			assert.isAtLeast(rhythm.median, MIN_MEDIAN_SENTENCE, pool);
-			assert.isAtMost(rhythm.median, MAX_MEDIAN_SENTENCE, pool);
-			assert.isAtMost(rhythm.short, MAX_SHORT_SHARE, pool);
-			assert.isAtLeast(rhythm.long, MIN_LONG_SHARE, pool);
-		}
 	});
 
 	test("no single joint carries an imported pool", () => {

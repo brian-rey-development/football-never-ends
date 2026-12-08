@@ -1,14 +1,12 @@
 {
 	"cspp": {
-		"text": "We sent our {round}, which is the part we can put on paper. The board, the names up around that pick especially, stays behind the door upstairs.",
-		"joint": "which"
+		"text": "We sent our {round}, which is the part we can put on paper. The board, the names up around that pick especially, stays behind the door upstairs."
 	},
 	"4mqs": {
 		"text": "With {playerName}, there's a story about the coffee going cold upstairs, more than once, that keeps for a longer table."
 	},
 	"1t7t": {
-		"text": "{partnerRegion} can speak for its side, and I'll stick to what we've got on the sheet we handed out.",
-		"joint": "and"
+		"text": "{partnerRegion} can speak for its side, and I'll stick to what we've got on the sheet we handed out."
 	},
 	"19cj": {
 		"text": "How soon {playerLastName} gets a full set of reps is the coaches' call, because they're the ones who'll have the practice tape."

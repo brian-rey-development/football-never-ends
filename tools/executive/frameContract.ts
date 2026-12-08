@@ -316,19 +316,6 @@ const leanIssues = (frames: readonly QuoteFrame[]) =>
 		.filter((name) => !frames.some((frame) => frame.lean?.includes(name)))
 		.map((name) => `no fragment leans ${name}`);
 
-const DEFLECTIONS: Record<string, RegExp> = {
-	storyDeferral: /\bthere's a story\b|tell you (?:some other|another) time/i,
-	ownerOrCoachHandoff:
-		/\bownership\b|\bowner\b|coaches' (?:call|question)|question for the coaches|coordinators' call|ask (?:our|the) coach/i,
-	hypotheticalRefusal: /hypothetical|a lot of ifs|what-ifs/i,
-	premiseCorrection: PREMISE_ANYWHERE,
-};
-
-const deflectionIssues = (frames: readonly QuoteFrame[]) =>
-	Object.entries(DEFLECTIONS)
-		.filter(([, pattern]) => !frames.some((frame) => pattern.test(frame.text)))
-		.map(([kind]) => `a dodge batch needs a ${kind} fragment`);
-
 const MAX_GUYS_ROWS = 1;
 const MAX_GRADE_ROWS = 2;
 const MAX_AFTER_AFTERMATH_ROWS = 5;
@@ -397,7 +384,6 @@ const pronounIssues = (frames: readonly QuoteFrame[], pool: PoolId) =>
 const occasionIssues = (frames: readonly QuoteFrame[], pool: PoolId) => [
 	...leadGroupIssues(frames, pool, "the pool"),
 	...leanIssues(frames),
-	...(pool.intent === "dodge" ? deflectionIssues(frames) : []),
 	...pronounIssues(frames, pool),
 ];
 

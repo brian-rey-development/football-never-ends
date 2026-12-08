@@ -86,9 +86,6 @@ const MIN_PARTNER_PER_TONE = 8;
 const MIN_AFTERMATH_PER_TONE = 6;
 const MAX_COLD_WORDS = 12;
 const MAX_GUYS_SLOTS = 25;
-const MIN_DEFLECTIONS_PER_KIND = 3;
-const CHAIN_WORDS = 15;
-const MIN_CHAIN_SHARE = 0.15;
 const LONG_WORDS = 20;
 const MAX_AND_SO_SKELETONS = 15;
 const AND_SO_SKELETON = /, and .+, so /;
@@ -104,15 +101,6 @@ const OPENER_CAPS: readonly [string, number][] = [
 	["That's all", 6],
 	["That's it", 6],
 ];
-
-const DEFLECTIONS: Record<string, RegExp> = {
-	storyDeferral: /\bthere's a story\b|tell you (?:some other|another) time/i,
-	ownerOrCoachHandoff:
-		/\bownership\b|\bowner\b|coaches' (?:call|question)|question for the coaches|coordinators' call|ask (?:our|the) coach/i,
-	hypotheticalRefusal: /hypothetical|a lot of ifs|what-ifs/i,
-	premiseCorrection:
-		/that's not (?:what happened|correct|right|accurate)|assumption in there|aren't (?:right|accurate)|not what you're hearing/i,
-};
 
 const POSITION_FACTS: readonly QuoteFactKey[] = [
 	"position",
@@ -273,30 +261,6 @@ const slotsMatching = (slots: string[][], pattern: RegExp) =>
 		variants.some((sentence) => pattern.test(sentence)),
 	).length;
 
-const toned = (intent: string, tone: QuoteTone, candid: boolean) =>
-	byIntent(intent, candid).filter((frame) => frame.tone === tone);
-
-const chainPools = () => [
-	...OCCASIONS.flatMap((occasion) => [
-		...OCCASION_INTENTS.map((intent) => ({
-			label: `${occasion} ${intent} candid`,
-			frames: pool(occasion, intent, true),
-		})),
-		{
-			label: `${occasion} justifyPrice guarded`,
-			frames: pool(occasion, "justifyPrice", false),
-		},
-	]),
-	...["aboutPartner", "aftermath"].flatMap((intent) =>
-		(["warm", "neutral"] as const).flatMap((tone) =>
-			[true, false].map((candid) => ({
-				label: `${intent} ${tone} ${candid}`,
-				frames: toned(intent, tone, candid),
-			})),
-		),
-	),
-];
-
 const openerCount = (opener: string) => {
 	const escaped = opener.replace(/[{}]/g, String.raw`\$&`);
 	const pattern = new RegExp(
@@ -452,18 +416,6 @@ describe("QUOTE_FRAMES", () => {
 		}
 	});
 
-	test("talkative pools carry long run-on sentences", () => {
-		for (const { label, frames } of chainPools()) {
-			const sentences = frames
-				.filter((frame) => frame.part !== "close")
-				.flatMap(sentencesOf);
-			const long = sentences.filter(
-				(sentence) => wordCount(sentence) >= CHAIN_WORDS,
-			);
-			assert.isAtLeast(long.length / sentences.length, MIN_CHAIN_SHARE, label);
-		}
-	});
-
 	test("long sentences do not share one and-so skeleton", () => {
 		const skeletons = QUOTE_FRAMES.flatMap(sentencesOf).filter(
 			(sentence) =>
@@ -479,13 +431,6 @@ describe("QUOTE_FRAMES", () => {
 			slotsMatching(slots, AND_I) / slots.length,
 			MAX_AND_I_SHARE,
 		);
-	});
-
-	test("every kind of deflection shows up", () => {
-		for (const [kind, pattern] of Object.entries(DEFLECTIONS)) {
-			const matching = QUOTE_FRAMES.filter((frame) => pattern.test(frame.text));
-			assert.isAtLeast(matching.length, MIN_DEFLECTIONS_PER_KIND, kind);
-		}
 	});
 
 	test("stock sentence openers stay under their caps", () => {

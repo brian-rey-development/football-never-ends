@@ -13,8 +13,6 @@ const ROW = {
 	bluntness: "blunt",
 	lean: ["gambler"],
 	topic: "price",
-	shape: "one",
-	joint: "because",
 	requires: [],
 	joke: false,
 	text: "We paid for {playerLastName} because the price was fair, and I would make that call again tomorrow.",
@@ -29,7 +27,6 @@ const partnerRow = (changes: Record<string, unknown>) => ({
 	...ROW,
 	tone: "warm",
 	text: "{partnerGmFirst} and I went back and forth on {playerLastName} until Thursday, when we shook on it.",
-	joint: "when",
 	...changes,
 });
 
@@ -63,7 +60,6 @@ describe("row contract", () => {
 	test("partner tone shows through names", () => {
 		const warm = partnerRow({
 			text: "The folks in {partnerRegion} gave us room on {playerLastName}, because they wanted it done by Friday.",
-			joint: "because",
 		});
 		assert.include(
 			rowIssues(warm, PARTNER),
@@ -81,7 +77,6 @@ describe("row contract", () => {
 		const cold = partnerRow({
 			tone: "cold",
 			text: "That deal for {playerLastName} was done after a short, dry phone call with {partnerRegion} on Monday.",
-			joint: "aside",
 		});
 		const found = rowIssues(cold, PARTNER);
 		assert.include(found, "a cold partner fragment names no partner slot");
@@ -101,7 +96,6 @@ describe("row contract", () => {
 		const verb = {
 			...row,
 			text: "{playerLastName} was hurt, and {aftermath} was a reminder that the best plan can run into a bad week.",
-			joint: "and",
 		};
 		assert.include(
 			rowIssues(verb, AFTERMATH),
@@ -113,7 +107,6 @@ describe("row contract", () => {
 		const premise = {
 			...ROW,
 			candid: false,
-			joint: "which",
 			text: "That's not what happened with {playerLastName}, which is about as far as I'll take the question on a Tuesday.",
 		};
 		const mistake =
@@ -126,7 +119,6 @@ describe("row contract", () => {
 	test("comparing two seasons needs recordChanged", () => {
 		const row = {
 			...ROW,
-			joint: "because",
 			text: "We went from {recordLastSeason} to {record} because the group kept showing up on Mondays.",
 		};
 		const needs = "comparing two seasons needs requires recordChanged";

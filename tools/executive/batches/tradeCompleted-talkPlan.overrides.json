@@ -1,10 +1,8 @@
 {
 	"wzil": {
-		"text": "Sending our {round} for {playerLastName} changes our draft board, the top of it especially, and I'd take those reps this season over waiting on that pick.",
-		"joint": "which"
+		"text": "Sending our {round} for {playerLastName} changes our draft board, the top of it especially, and I'd take those reps this season over waiting on that pick."
 	},
 	"bnnn": {
-		"text": "The call with {partnerGmFirst} got us to an agreement on {playerLastName}. As for how many other calls we're making, those stay upstairs until there's something for a coach to schedule.",
-		"joint": "when"
+		"text": "The call with {partnerGmFirst} got us to an agreement on {playerLastName}. As for how many other calls we're making, those stay upstairs until there's something for a coach to schedule."
 	}
 }

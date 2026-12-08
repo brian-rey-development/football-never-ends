@@ -1,7 +1,6 @@
 {
 	"ou01": {
-		"text": "The tape on {playerLastName} is there for anybody to watch. Our cutups stay here, the ones we made for the pick anyway, since they'll tell you what we valued on the other names too.",
-		"joint": "because"
+		"text": "The tape on {playerLastName} is there for anybody to watch. Our cutups stay here, the ones we made for the pick anyway, since they'll tell you what we valued on the other names too."
 	},
 	"qpub": {
 		"text": "{playerLastName}'s story starts, of all places, beside the downstairs copier, and I'll tell you some other time."

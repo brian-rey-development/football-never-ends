@@ -6,8 +6,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "fit",
-		"shape": "one",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "We liked the way {playerLastName} took a correction on the visit, especially when the coach stopped the clip and asked for the whole call again."
@@ -19,8 +17,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "room",
-		"shape": "two",
-		"joint": "if",
 		"requires": [],
 		"joke": false,
 		"text": "Nobody's getting a seating chart for {playerName} out of me tonight. If there's a chair that a veteran always takes, that's the sort of thing a rookie figures out before lunch."
@@ -32,8 +28,6 @@
 		"bluntness": "blunt",
 		"lean": ["gambler"],
 		"topic": "draftPick",
-		"shape": "one",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "I'd spend our {round} on {playerLastName} again because I'd rather take the swing than wait around for another rookie who'll speak up in that room."
@@ -45,8 +39,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "coaches",
-		"shape": "two",
-		"joint": "which",
 		"requires": [],
 		"joke": false,
 		"text": "Our position coach talked to {playerLastName} this morning, which I don't mind sharing. What they said to each other on that call stays between them."
@@ -58,8 +50,6 @@
 		"bluntness": "blunt",
 		"lean": ["opportunist"],
 		"topic": "scouts",
-		"shape": "one",
-		"joint": "restart",
 		"requires": [],
 		"joke": false,
 		"text": "We, we had scouts who saw a backup when they went through that school, and one of them stayed late enough to hear {playerLastName} teach the younger players the calls."
@@ -71,8 +61,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "draftPick",
-		"shape": "one",
-		"joint": "so",
 		"requires": [],
 		"joke": false,
 		"text": "The card at {pickNumber} had one name on it, so I'm taking questions about that name tonight."
@@ -84,8 +72,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "room",
-		"shape": "two",
-		"joint": "aside",
 		"requires": [],
 		"joke": false,
 		"text": "{His} college position coach called us back after practice in March. What stuck with me, after all the football we'd talked, was how quickly the coach brought up the teammates {playerLastName} ate with."
@@ -97,8 +83,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "fit",
-		"shape": "one",
-		"joint": "but",
 		"requires": [],
 		"joke": false,
 		"text": "We drafted {playerLastName} to play {positionName}, but I'm not putting anybody's name next to a locker from up here."
@@ -110,8 +94,6 @@
 		"bluntness": "blunt",
 		"lean": ["gambler"],
 		"topic": "fit",
-		"shape": "two",
-		"joint": "if",
 		"requires": [],
 		"joke": false,
 		"text": "We were willing to bet on {playerLastName} being loud as a rookie. If the call's wrong in a walkthrough, I'd rather have a kid pipe up than wait for somebody with more years in the room."
@@ -123,8 +105,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "age",
-		"shape": "one",
-		"joint": "selfCorrection",
 		"requires": [],
 		"joke": false,
 		"text": "At {playerAge}, {playerLastName} can speak for the class, or at least for one member of it, which is all I'd ask at that first press conference."
@@ -136,8 +116,6 @@
 		"bluntness": "diplomatic",
 		"lean": ["opportunist"],
 		"topic": "tape",
-		"shape": "two",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "We took a second pass at {playerLastName} when the first cut left us cold. Our scout found the sideline angle where {he} was still talking a teammate through the call after getting pulled."
@@ -149,8 +127,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "room",
-		"shape": "one",
-		"joint": "aside",
 		"requires": [],
 		"joke": false,
 		"text": "The veterans, I'd imagine, will form their own view of {playerLastName} over a few practices, so I'll let them do that without a quote from me."
@@ -162,8 +138,6 @@
 		"bluntness": "blunt",
 		"lean": ["draftBuilder"],
 		"topic": "draftPick",
-		"shape": "one",
-		"joint": "which",
 		"requires": [],
 		"joke": false,
 		"text": "We used our {round} on {playerLastName}, which gives our veterans somebody they can teach from the first day before there's a different club's way of doing it to unlearn."
@@ -175,8 +149,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "fit",
-		"shape": "two",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "I'd hold off on handing {playerName} a leadership job tonight. That's a label I'd be careful with because the veterans haven't had a practice together with {him} yet."
@@ -188,8 +160,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "room",
-		"shape": "one",
-		"joint": "so",
 		"requires": [],
 		"joke": false,
 		"text": "Our veterans will push {playerLastName} on the details, so we wanted somebody who'd ask them why instead of nodding through it."
@@ -201,8 +171,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "history",
-		"shape": "two",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "There was a visit in April that ran into lunch. When our food came up, {he} held the door until the kitchen crew got all the trays through."
@@ -214,8 +182,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "secrecy",
-		"shape": "one",
-		"joint": "and",
 		"requires": [],
 		"joke": true,
 		"text": "Our interviews aren't on the handout and the copy machine doesn't have a credential, so that's one transcript you're going home without."
@@ -227,8 +193,6 @@
 		"bluntness": "diplomatic",
 		"lean": ["traditionalist"],
 		"topic": "tape",
-		"shape": "two",
-		"joint": "which",
 		"requires": [],
 		"joke": false,
 		"text": "Our line coach pulled up a clip from a blowout. The bench was halfway out onto the field, which made it easy to spot {him} gathering the group to finish the drive."
@@ -240,8 +204,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "scouts",
-		"shape": "one",
-		"joint": "aside",
 		"requires": [],
 		"joke": false,
 		"text": "The area scout's notebook, as you'd expect, stays upstairs with the scout who filled it."
@@ -253,8 +215,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "history",
-		"shape": "two",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "Some of the best stuff on the visit came at the elevator. We were holding it because {he} wanted to finish asking our equipment manager how rookies get their gear."
@@ -266,8 +226,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "tape",
-		"shape": "one",
-		"joint": "but",
 		"requires": [],
 		"joke": false,
 		"text": "There's plenty of tape anybody can put on, but the audio in those interviews stays upstairs."
@@ -279,8 +237,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "history",
-		"shape": "one",
-		"joint": "if",
 		"requires": [],
 		"joke": false,
 		"text": "The college staff can tell their own stories if they feel like it, and we'll keep our end of those conversations where it belongs."
@@ -292,8 +248,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "scouts",
-		"shape": "one",
-		"joint": "and",
 		"requires": [],
 		"joke": false,
 		"text": "Our area scout went back in November and spent as much time with the trainers as the coaches, which is usually where the small stuff comes out."
@@ -305,8 +259,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "secrecy",
-		"shape": "one",
-		"joint": "aside",
 		"requires": [],
 		"joke": false,
 		"text": "The captain's opinion, if the captain cares to give it, belongs to the captain."
@@ -318,8 +270,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "future",
-		"shape": "one",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "We'll learn more when the install gets long and everybody's hungry, which is when the room needs somebody to keep it working."
@@ -331,8 +281,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "deferral",
-		"shape": "two",
-		"joint": "so",
 		"requires": [],
 		"joke": false,
 		"text": "The head coach will address the rookies before their first practice. That's a conversation we owe them in person, so I'm comfortable letting the coach have the first word."
@@ -344,8 +292,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "deferral",
-		"shape": "one",
-		"joint": "and",
 		"requires": [],
 		"joke": true,
 		"text": "The podium doesn't have a depth chart and it doesn't have a whistle, which ought to tell you who's running practice."
@@ -357,8 +303,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "future",
-		"shape": "one",
-		"joint": "if",
 		"requires": [],
 		"joke": false,
 		"text": "If we get to June and a veteran's still doing all the talking for a rookie, that's something we'll address."
@@ -370,8 +314,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "deferral",
-		"shape": "one",
-		"joint": "but",
 		"requires": [],
 		"joke": false,
 		"text": "Rookie minicamp will give us something to discuss, but I'd let the position coaches get through a practice before asking for their read on the room."
@@ -383,8 +325,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "future",
-		"shape": "one",
-		"joint": "which",
 		"requires": [],
 		"joke": false,
 		"text": "Somebody's going to have a rough rep the first week, which is a decent time to notice who sticks around to help get it right."

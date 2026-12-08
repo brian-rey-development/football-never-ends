@@ -1,11 +1,9 @@
 {
 	"wei6": {
-		"text": "Our scouting report on {playerLastName} held up after {aftermath}, the football part of it anyway. We should've asked the scout how much the plan depended on everything going our way.",
-		"joint": "when"
+		"text": "Our scouting report on {playerLastName} held up after {aftermath}, the football part of it anyway. We should've asked the scout how much the plan depended on everything going our way."
 	},
 	"tne7": {
-		"text": "As for who said what when {aftermath} came up, the notes from that sit-down with {playerLastName} are staying in my desk.",
-		"joint": "which"
+		"text": "As for who said what when {aftermath} came up, the notes from that sit-down with {playerLastName} are staying in my desk."
 	},
 	"gkal": {
 		"text": "If I'm grading my own call, we got too little once {aftermath} hit."

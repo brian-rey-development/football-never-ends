@@ -31,8 +31,6 @@ const ROW_KEYS: ReadonlySet<string> = new Set([
 	"lean",
 	"tone",
 	"topic",
-	"shape",
-	"joint",
 	"requires",
 	"joke",
 	"text",
@@ -47,25 +45,8 @@ const PARTS = ["lead", "body", "close"];
 const REGISTERS = ["plain", "formal"];
 const BLUNTNESS = ["blunt", "diplomatic"];
 const TONES = ["warm", "neutral", "cold"];
-const SHAPES = { one: 1, two: 2 } as const;
-// Each label names a family of connectors, so "when" covers the other time
-// joints and "which" the relative and complement clauses.
-const JOINT_PATTERNS: Record<string, RegExp> = {
-	and: /\band\b/i,
-	but: /\bbut\b/i,
-	because: /\b(?:because|since)\b/i,
-	so: /\bso\b/i,
-	which: /\b(?:which|who|whose|that)\b/i,
-	when: /\b(?:when|by the time|once|until|before|after)\b/i,
-	if: /\b(?:if|whether|unless)\b/i,
-	restart: /\b(\w+(?: \w+){0,2}), \1\b/i,
-	selfCorrection:
-		/\b(?:well|or rather|actually|i mean|or at least|at least|though)\b|\bnot (?:all|the whole|quite)\b|\b(\w{4,}) [^,.]+, \1 /i,
-	aside: /, [^,.]+, |, [^,.]{1,24}[!.?]/,
-};
 const TONED_INTENTS: readonly QuoteIntent[] = ["aboutPartner", "aftermath"];
 const SLOT = /{(\w+)}/g;
-const SENTENCE_END = /[!.?]+(?:\s+|$)/;
 const SAMPLE_VALUES: Partial<Record<string, string>> = {
 	playerName: "Sam Okafor",
 	positionName: "offensive lineman",
@@ -152,35 +133,12 @@ const lintIssues = (text: string) => [
 	),
 ];
 
-const sentenceCount = (text: string) =>
-	text.split(SENTENCE_END).filter((sentence) => sentence.trim() !== "").length;
-
 const slotIssues = (text: string, pool: Pool) => {
 	const allowed = allowedSlots(pool);
 	return [...text.matchAll(SLOT)]
 		.map((m) => m[1]!)
 		.filter((slot) => !allowed.has(slot))
 		.map((slot) => `slot {${slot}} is not supplied`);
-};
-
-const shapeIssues = (text: string, shape: unknown) => {
-	if (shape !== "one" && shape !== "two") {
-		return ["shape must be one or two"];
-	}
-	const count = sentenceCount(text);
-	return count === SHAPES[shape]
-		? []
-		: [`shape ${shape} but the text has ${count} sentences`];
-};
-
-const labelIssues = (text: string, row: Row) => {
-	const joint = row["joint"];
-	return [
-		...shapeIssues(text, row["shape"]),
-		...(typeof joint === "string" && JOINT_PATTERNS[joint]?.test(text)
-			? []
-			: [`joint ${String(joint)} is not in the text`]),
-	];
 };
 
 // Trade talk's round is the pick sent away. Draft night's round is the pick
@@ -273,7 +231,6 @@ export const rowIssues = (
 		...listIssues(row),
 		...tradeOnlyIssues(row, pool),
 		...roundIssues(text, row, pool, allowRound),
-		...labelIssues(text, row),
 		...slotIssues(text, pool),
 		...textIssues(text),
 		...contractRowIssues(row, text, pool),
