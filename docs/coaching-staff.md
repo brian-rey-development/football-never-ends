@@ -12,13 +12,13 @@ Out of scope for now are college recruiting, playing as coordinator or scout, ca
 
 ## Stages
 
-| Stage | What the user gets | Depends on |
-| --- | --- | --- |
-| 1. Staff | Three coaches per team who change how the team plays and develops | nothing |
-| 2. Play as HC | A head coach career, with an AI GM building the roster | 1 |
-| 3. Staff dynamics | Chemistry, scheme familiarity, autonomy, play-calling duties, player relationships, meetings with coordinators, adaptability and preparation | 1 |
-| 4. Market and career | Coaching carousel, reputation, contracts, coaching tree, aging and learning | 2, 3 |
-| 5. Rest of the office | Assistant GM and scouts as people | 2 |
+| Stage                 | What the user gets                                                                                                                           | Depends on |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1. Staff              | Three coaches per team who change how the team plays and develops                                                                            | nothing    |
+| 2. Play as HC         | A head coach career, with an AI GM building the roster                                                                                       | 1          |
+| 3. Staff dynamics     | Chemistry, scheme familiarity, autonomy, play-calling duties, player relationships, meetings with coordinators, adaptability and preparation | 1          |
+| 4. Market and career  | Coaching carousel, reputation, contracts, coaching tree, aging and learning                                                                  | 2, 3       |
+| 5. Rest of the office | Assistant GM and scouts as people                                                                                                            | 2          |
 
 Only stage 1 is specified here. Each later stage gets its own design before any code.
 
@@ -32,31 +32,31 @@ Only stage 1 is specified here. Each later stage gets its own design before any 
 
 All attributes run from 0 to 1 with 0.5 as the norm, are drawn when the person is created and are never shown as numbers. An attribute is stored from the start and appears on screen only once it has an effect, so no screen shows a grade that changes nothing.
 
-| Role | Skill | Effect in stage 1 |
-| --- | --- | --- |
-| HC | development | Development of RB, WR, TE, OL, K and P (step 1c) |
-| HC | discipline | Rate of penalties the team commits (step 1b) |
-| HC | talentEvaluation | Accuracy of the depth chart order (step 1d) |
-| HC | gameManagement | Fourth downs, clock and timeouts (step 1e) |
-| HC | offense, defense | Kept, dormant until the HC can take play-calling (stage 3) |
-| HC | leadership, staffManagement, adaptability, preparation | Stage 3 |
-| OC | passingKnowledge | Passing composites listed in step 1c (1c) |
-| OC | rushingKnowledge | Rushing composites listed in step 1c (1c) |
-| OC | qbDevelopment | Development of quarterbacks (1c) |
-| OC | playDesign, playCalling, personnelUtilization, adaptability | Stage 3 |
-| DC | passRushKnowledge | Pass rushing composite (1c) |
-| DC | coverageKnowledge | Pass coverage composite (1c) |
-| DC | runDefenseKnowledge | Run stopping and tackling composites (1c) |
-| DC | playerDevelopment | Development of DL, LB, CB and S (1c) |
-| DC | playDesign, playCalling, personnelUtilization, adaptability | Stage 3 |
+| Role | Skill                                                       | Effect in stage 1                                          |
+| ---- | ----------------------------------------------------------- | ---------------------------------------------------------- |
+| HC   | development                                                 | Development of RB, WR, TE, OL, K and P (step 1c)           |
+| HC   | discipline                                                  | Rate of penalties the team commits (step 1b)               |
+| HC   | talentEvaluation                                            | Accuracy of the depth chart order (step 1d)                |
+| HC   | gameManagement                                              | Fourth downs, clock and timeouts (step 1e)                 |
+| HC   | offense, defense                                            | Kept, dormant until the HC can take play-calling (stage 3) |
+| HC   | leadership, staffManagement, adaptability, preparation      | Stage 3                                                    |
+| OC   | passingKnowledge                                            | Passing composites listed in step 1c (1c)                  |
+| OC   | rushingKnowledge                                            | Rushing composites listed in step 1c (1c)                  |
+| OC   | qbDevelopment                                               | Development of quarterbacks (1c)                           |
+| OC   | playDesign, playCalling, personnelUtilization, adaptability | Stage 3                                                    |
+| DC   | passRushKnowledge                                           | Pass rushing composite (1c)                                |
+| DC   | coverageKnowledge                                           | Pass coverage composite (1c)                               |
+| DC   | runDefenseKnowledge                                         | Run stopping and tackling composites (1c)                  |
+| DC   | playerDevelopment                                           | Development of DL, LB, CB and S (1c)                       |
+| DC   | playDesign, playCalling, personnelUtilization, adaptability | Stage 3                                                    |
 
-| Role | Tendency | Effect in stage 1 |
-| --- | --- | --- |
-| HC | aggressiveness | Fourth-down choices, as today |
-| HC | youth | Veterans or young players at equal grades, as today |
-| HC | errorTolerance, autonomy, orientation, flexibility | Stage 3 |
-| OC | scheme | Pass lean of the offense (1c) |
-| DC | scheme, blitzRate | Defensive call lean (1c), where blitzRate replaces the HC's aggressiveness in the blitz share |
+| Role | Tendency                                           | Effect in stage 1                                                                             |
+| ---- | -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| HC   | aggressiveness                                     | Fourth-down choices, as today                                                                 |
+| HC   | youth                                              | Veterans or young players at equal grades, as today                                           |
+| HC   | errorTolerance, autonomy, orientation, flexibility | Stage 3                                                                                       |
+| OC   | scheme                                             | Pass lean of the offense (1c)                                                                 |
+| DC   | scheme, blitzRate                                  | Defensive call lean (1c), where blitzRate replaces the HC's aggressiveness in the blitz share |
 
 Tempo, formations, depth of target, play-action, zone or man, disguises and personnel packages have no lever in the engine and wait for stage 3 or later.
 
@@ -71,7 +71,7 @@ The OC owns the offensive scheme and the DC the defensive one. `staffContext` co
 
 ### Steps
 
-Each step is written by a Sonnet agent, reviewed by an Opus agent against this document, and fixed before the next one starts. Each step ships the screen change for what it adds and updates `docs/owners-coaches.md`.
+Each step is written by a Sonnet agent and committed once its checks pass. An Opus agent reviews the whole of stage 1 against this document after the last step, and the fixes land before the stage counts as done. Each step ships the screen change for what it adds and updates `docs/owners-coaches.md`.
 
 **1a. Coordinators exist.** New roles `oc` and `dc` in the `executives` store, their specs, archetypes and generation, and one of each on every active team including the user's. `CoachTraits` moves to version 2 with the new HC attributes. A version 1 coach is upgraded inside the reconcile in `executive/gm/ensureExecutives.ts`, beside `repairFounding`, by keeping the old values and drawing the new ones from a new `RandomPurpose` number. Coordinators take eids after the owners and head coaches. The Staff and Front offices screens show the coordinators with their schemes.
 
@@ -81,14 +81,14 @@ This step changes no game outcome today. Because traits are keyed by eid and `ne
 
 **1c. Effects move to the coordinators.** Unit composites, defensive lean, scheme tilt and group development read the coordinators, and the HC's offense and defense stop acting in the same change, so nothing stacks. Each composite keeps `COACH_SKILL_SCALE` per standard deviation of its owner's attribute.
 
-| Composite | Owner |
-| --- | --- |
-| passingAccuracy, passingDeep, passingVision, catching, gettingOpen, passBlocking, avoidingSacks | OC passingKnowledge |
-| rushing, runBlocking | OC rushingKnowledge |
-| ballSecurity | Mean of the OC's two knowledge attributes |
-| passRushing | DC passRushKnowledge |
-| passCoverage | DC coverageKnowledge |
-| runStopping, tackling | DC runDefenseKnowledge |
+| Composite                                                                                       | Owner                                     |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| passingAccuracy, passingDeep, passingVision, catching, gettingOpen, passBlocking, avoidingSacks | OC passingKnowledge                       |
+| rushing, runBlocking                                                                            | OC rushingKnowledge                       |
+| ballSecurity                                                                                    | Mean of the OC's two knowledge attributes |
+| passRushing                                                                                     | DC passRushKnowledge                      |
+| passCoverage                                                                                    | DC coverageKnowledge                      |
+| runStopping, tackling                                                                           | DC runDefenseKnowledge                    |
 
 Position ovrs use the mean of the side's knowledge attributes. Independent attributes would narrow the spread of that mean between teams, so the knowledge attributes of one coordinator are drawn around a shared value for the person. The step first checks how `effectBonus` reaches `calcBaseChange` for each player, since the development split depends on it. Coach grades and reputation drop `offense` and `defense`, which leaves the HC graded on development and discipline, with half of reputation still coming from the record. Coordinators join the Coaches list and the coach profile.
 
@@ -109,11 +109,11 @@ The neutral gates null every trait and cannot see this step, so it adds a test i
 
 `docs/design.md` is mandatory for every screen touched, together with `docs/ux-writing.md` and `docs/glossary.md`.
 
-| Screen | Archetype | Change |
-| --- | --- | --- |
-| Staff | Overview | Owner, HC, OC and DC, with how each one decides |
-| Coaches | Explorer | Coordinators join the list, filtered by role |
-| Coach profile | Entity profile | Works for all three roles |
-| Front offices | Explorer | OC and DC columns |
+| Screen        | Archetype      | Change                                          |
+| ------------- | -------------- | ----------------------------------------------- |
+| Staff         | Overview       | Owner, HC, OC and DC, with how each one decides |
+| Coaches       | Explorer       | Coordinators join the list, filtered by role    |
+| Coach profile | Entity profile | Works for all three roles                       |
+| Front offices | Explorer       | OC and DC columns                               |
 
 Skills show as one to five stars from the public estimate and tendencies show as words. Words live in `src/ui/copy.json`. A piece the system lacks goes into `@fne/ui` with a browser test and a `/design` entry, never into one screen. The decision sentence of each screen in `docs/screens.md` is updated, the theme stays as the tokens define it, and `pnpm shots` runs before and after each UI change.
