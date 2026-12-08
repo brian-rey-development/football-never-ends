@@ -511,6 +511,17 @@
 			"saved": "The final score and box score are saved, but the play-by-play and analytics are not, so leaving this page discards them.",
 			"dismiss": "Dismiss"
 		},
+		"view": {
+			"label": "Field view",
+			"flat": "2D",
+			"solid": "3D",
+			"camera": "Camera",
+			"broadcast": "Broadcast",
+			"coach": "Behind the offense",
+			"all22": "All 22",
+			"loading": "Loading the 3D field",
+			"failed": "3D is not available in this browser, switch to 2D"
+		},
 		"sheet": {
 			"label": "Play sheet",
 			"offense": "Your offense, {{situation}}",

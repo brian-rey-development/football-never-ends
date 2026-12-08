@@ -46,6 +46,7 @@
 		"@fne/college": "workspace:*",
 		"@fne/contract": "workspace:*",
 		"@fne/field": "workspace:*",
+		"@fne/field3d": "workspace:*",
 		"@fne/football": "workspace:*",
 		"@fne/kernel": "workspace:*",
 		"@fne/ui": "workspace:*",

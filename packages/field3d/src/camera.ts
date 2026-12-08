@@ -1,0 +1,61 @@
+import * as THREE from "three";
+import type { World } from "./core/world.ts";
+
+export type CameraId = "broadcast" | "coach" | "all22";
+
+// Where each camera stands from the ball in yards: how far behind it toward the offense's own goal, how high and how far to the side, and how far ahead of the ball it looks
+const SPOTS: Record<
+	CameraId,
+	{
+		fov: number;
+		behind: number;
+		up: number;
+		side: number;
+		ahead: number;
+		track: number;
+	}
+> = {
+	broadcast: { fov: 30, behind: 0, up: 12, side: 31, ahead: 3, track: 0.5 },
+	coach: { fov: 42, behind: 15, up: 8, side: 0, ahead: 8, track: 0.7 },
+	all22: { fov: 40, behind: 22, up: 29, side: 0, ahead: 7, track: 0 },
+};
+
+const NEAR = 0.5;
+const FAR = 2000;
+const FOLLOW_RATE = 3.5;
+
+export type Focus = { x: number; z: number; direction: 1 | -1 };
+
+export const createCamera = (world: Pick<World, "aimSun">) => {
+	const camera = new THREE.PerspectiveCamera(SPOTS.broadcast.fov, 1, NEAR, FAR);
+	const look = new THREE.Vector3();
+	const goal = { position: new THREE.Vector3(), look: new THREE.Vector3() };
+	let id: CameraId = "broadcast";
+	let cut = true;
+
+	const aim = ({ x, z, direction }: Focus) => {
+		const spot = SPOTS[id];
+		const across = z * spot.track;
+		goal.position.set(x - direction * spot.behind, spot.up, across + spot.side);
+		goal.look.set(x + direction * spot.ahead, 0, across);
+	};
+
+	return {
+		camera,
+		use: (next: CameraId) => {
+			id = next;
+			cut = true;
+			camera.fov = SPOTS[next].fov;
+			camera.updateProjectionMatrix();
+		},
+		follow: (focus: Focus, dt: number) => {
+			aim(focus);
+			const share = cut ? 1 : 1 - Math.exp(-dt * FOLLOW_RATE);
+			cut = false;
+			camera.position.lerp(goal.position, share);
+			look.lerp(goal.look, share);
+			camera.lookAt(look);
+			world.aimSun(look.x, look.z);
+		},
+	};
+};

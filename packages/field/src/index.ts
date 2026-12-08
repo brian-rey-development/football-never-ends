@@ -16,6 +16,8 @@ export type {
 	SnapSetup,
 } from "./snap/types.ts";
 export type {
+	Anim,
+	BallState,
 	DCall,
 	DCallId,
 	FieldPlayer,

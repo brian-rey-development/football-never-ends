@@ -523,6 +523,32 @@ body.focus-mode .mc-notice {
 	font-weight: 600;
 	font-variant-numeric: tabular-nums;
 }
+.mc-view {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 0 24px;
+	padding: 20px 0 0;
+}
+.mc-stage {
+	position: relative;
+	aspect-ratio: 16 / 10;
+	margin: 16px 24px 12px;
+}
+.mc-stage canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border-radius: var(--radius-lg);
+}
+.mc-stage-note {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	color: var(--ink-3);
+	font-size: var(--text-sm);
+}
 .mc-sheet {
 	margin: 0 24px;
 	padding: 4px 0 12px;

@@ -1,0 +1,43 @@
+export const stadiumTuning = {
+	crowdWobbleSpeed: 9,
+	crowdWobbleAmplitude: 0.0035,
+	crowdWobblePhaseOffset: 1,
+	ribbonScrollSpeed: 0.012,
+
+	goalpostHideX: 59,
+
+	linesEndZoneMargin: 0.01,
+	lineY: 0.03,
+	ringY: 0.05,
+	chainsBackYards: 10,
+	downMarkY: 0.04,
+	downMarkBackYards: 11.5,
+	downMarkZ: 11.4,
+
+	artOpacity: 0.9,
+	zoneOpacity: 0.3,
+	artFadeRate: 1.6,
+	artFadeDelay: 0.6,
+
+	ballScale: 1.0936 * 1.16,
+	ballMinHeight: 0.15,
+	ballMinSpinSpeed: 0.5,
+	ballPassSpinRate: 30,
+	ballKickSpinRate: 13,
+	ballHoldAhead: 0.45,
+	ballHoldHeight: 0.2,
+	ballHoldTilt: 0.12,
+	ballDownMinHeight: 0.16,
+
+	confettiSeconds: 6,
+	confettiSpreadX: 30,
+	confettiSpreadZ: 34,
+	confettiStartHeight: 6,
+	confettiStartHeightRange: 20,
+	confettiDriftXZ: 2,
+	confettiFallMin: 2.2,
+	confettiFallRange: 3,
+	confettiSwayRate: 3,
+	confettiSwayAmount: 0.8,
+	confettiGroundY: 0.05,
+};

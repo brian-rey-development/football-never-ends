@@ -1,0 +1,14 @@
+{
+	"name": "@fne/field3d",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"dependencies": {
+		"three": "0.158.0"
+	},
+	"devDependencies": {
+		"@types/three": "0.158.3"
+	}
+}

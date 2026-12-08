@@ -1,5 +1,6 @@
 import { pct } from "@fne/kernel";
 import { useMemo, useState, type ReactNode, type RefObject } from "react";
+import { FieldViews } from "./FieldViews.tsx";
 import { gameSpread, type TeamNum } from "@fne/football";
 import {
 	BroadcastControls,
@@ -188,15 +189,28 @@ const Broadcast = ({
 		() => [qbLabel(teams[0]), qbLabel(teams[1])] as const,
 		[teams],
 	);
+	const flat = (
+		<Field
+			state={state}
+			teams={teams}
+			qbLabels={qbLabels}
+			live={live}
+			closeUp={closeUp}
+		/>
+	);
 	return (
 		<MatchSurface kind="broadcast">
-			<Field
-				state={state}
-				teams={teams}
-				qbLabels={qbLabels}
-				live={live}
-				closeUp={closeUp}
-			/>
+			{closeUp ? (
+				<FieldViews
+					live={live}
+					offense={state.current?.t}
+					toGo={state.current?.toGo}
+					teams={teams}
+					flat={flat}
+				/>
+			) : (
+				flat
+			)}
 			<BroadcastControls
 				sheet={sheet}
 				controls={controls}

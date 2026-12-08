@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import type { ReactNode } from "react";
 
 // The field drawing of the live game with its key under it, which holds the KeyItems that name each mark
@@ -65,4 +66,18 @@ export const FieldMark = ({ x, y, team, defense, number }: MarkProps) => (
 
 export const FieldBall = ({ x, y }: { x: number; y: number }) => (
 	<ellipse className="ball" cx={x} cy={y} rx={8} ry={5} />
+);
+
+// The canvas a 3D view of the field draws into, with a note over it while there is nothing to show
+export const FieldStage = ({
+	ref,
+	note,
+}: {
+	ref: Ref<HTMLCanvasElement>;
+	note?: string;
+}) => (
+	<div className="mc-stage">
+		<canvas ref={ref} />
+		{note ? <span className="mc-stage-note">{note}</span> : null}
+	</div>
 );
