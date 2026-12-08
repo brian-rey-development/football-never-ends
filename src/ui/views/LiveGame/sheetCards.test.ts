@@ -74,3 +74,13 @@ test("the defense calls a coverage by its card", () => {
 		call: { kind: "defense", coverage: "c3" },
 	});
 });
+
+test("fourth down opens on the kicks when the coordinator wants one", () => {
+	const fourth = {
+		...offense,
+		down: 4,
+		options: ["run", "pass", "punt"],
+		suggested: "punt",
+	};
+	expect(firstTab(fourth)).toBe("special");
+});

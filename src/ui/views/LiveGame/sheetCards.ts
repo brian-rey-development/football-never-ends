@@ -50,11 +50,17 @@ const depthFor = (toGo: number): Tab => {
 	return toGo <= MEDIUM_TO_GO ? "mid" : "deep";
 };
 
+const wantedTab = ({ suggested, toGo }: SheetPoint) => {
+	if (KICKS.some((kick) => kick === suggested)) {
+		return "special";
+	}
+	return suggested === "pass" ? depthFor(toGo) : suggested;
+};
+
 // The tab the coordinator is thinking about, so the likely play is one key away
 export const firstTab = (point: SheetPoint): Tab => {
 	const tabs = tabsOf(point);
-	const wanted =
-		point.suggested === "pass" ? depthFor(point.toGo) : point.suggested;
+	const wanted = wantedTab(point);
 	return tabs.find((tab) => tab === wanted) ?? tabs[0]!;
 };
 
