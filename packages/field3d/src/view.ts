@@ -1,5 +1,10 @@
 import * as THREE from "three";
-import { createCamera, type CameraId, type Focus } from "./camera.ts";
+import {
+	createCamera,
+	type CameraId,
+	type Focus,
+	type Shot,
+} from "./camera.ts";
 import { createControls } from "./controls.ts";
 import { resize } from "./core/resize.ts";
 import { dressTeams, type ViewTeam } from "./kits.ts";
@@ -30,6 +35,8 @@ export type ViewFrame = {
 	tags?: readonly number[];
 	// Which way the camera faces, when not the way the offense is going
 	eye?: 1 | -1;
+	// A kick, which the close cameras take from their own spot
+	shot?: Shot;
 };
 
 export type ViewLineup = readonly {
@@ -106,13 +113,20 @@ const createActors = async (
 	return { place };
 };
 
+// What the camera keeps its eye on: the ball, except at a kick at goal, which it watches from the spot
+const subject = ({ ball, shot, lines }: ViewFrame) =>
+	shot === "place"
+		? { x: lines?.scrimmage ?? ball.x, z: 0 }
+		: { x: ball.x, z: ball.z };
+
 // Draws a match in 3D. Nothing here decides anything, it only shows the frame it is given
 export const createMatchView = async (
 	canvas: HTMLCanvasElement,
 	{ modelUrl, teams }: MatchViewOptions,
 ) => {
 	const dressed = await dressTeams(teams);
-	const { renderer, world, crowd } = createStadiumScene(canvas, dressed);
+	const stadium = createStadiumScene(canvas, dressed);
+	const { renderer, world, crowd } = stadium;
 	const actors = await createActors(world.scene, modelUrl, dressed);
 	const controls = createControls(canvas);
 	const camera = createCamera(world, controls.angle);
@@ -131,6 +145,7 @@ export const createMatchView = async (
 	};
 	const draw = (focus: Focus, dt: number) => {
 		camera.follow(focus, dt);
+		stadium.clearGoalposts(camera.camera.position.x);
 		crowd.animate(performance.now() / SECOND_MS, 0);
 		renderer.render(world.scene, camera.camera);
 	};
@@ -140,8 +155,8 @@ export const createMatchView = async (
 			actors.place(frame, lineup, dt);
 			paintLines(frame.lines);
 			tags.update(frame.tags ?? [], frame.players, lineup, camera.camera.fov);
-			const { x, z } = frame.ball;
-			draw({ x, z, direction: frame.eye ?? frame.direction }, dt);
+			const direction = frame.eye ?? frame.direction;
+			draw({ ...subject(frame), direction, shot: frame.shot }, dt);
 		},
 		// The empty field, before the first snap
 		rest: (dt: number) => {

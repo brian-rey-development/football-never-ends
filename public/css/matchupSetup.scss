@@ -352,7 +352,7 @@
 .mc-kickoff:hover {
 	filter: brightness(1.12);
 }
-.mc-kickoff[aria-busy="true"] {
+.mc-kickoff[aria-disabled="true"] {
 	filter: brightness(0.7);
 }
 @media (max-width: 1000px) {

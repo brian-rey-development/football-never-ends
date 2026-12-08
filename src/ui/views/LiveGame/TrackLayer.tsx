@@ -19,6 +19,8 @@ export type LiveSnap = {
 	// Above one the snap runs slower than it did, below one faster
 	pace: number;
 	jerseys: ReadonlyMap<number, string>;
+	// A kick, which has no line to gain. A deep one sends everybody downfield
+	kick?: "place" | "deep";
 };
 
 export const useTrackClock = (live: LiveSnap | undefined) => {

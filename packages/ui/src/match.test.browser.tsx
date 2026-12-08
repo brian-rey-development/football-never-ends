@@ -409,11 +409,8 @@ describe("match center feed", () => {
 		assert.isTrue(live?.open);
 		assert.strictEqual(classesOf(past), "mc-group t1");
 		assert.isFalse(past?.open);
-		assert.strictEqual(
-			classesOf(live?.querySelector(".res")),
-			"res mc-team-ink",
-		);
-		assert.strictEqual(classesOf(past?.querySelector(".res")), "res ds-loss");
+		assert.strictEqual(classesOf(live?.querySelector(".res")), "res team");
+		assert.strictEqual(classesOf(past?.querySelector(".res")), "res loss");
 		assert.strictEqual(classesOf(live?.querySelector("b")), "mc-team-ink");
 		assert.deepStrictEqual(
 			[...(live?.querySelectorAll("ol > li") ?? [])].map(classesOf),

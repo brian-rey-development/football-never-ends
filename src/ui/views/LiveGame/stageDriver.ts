@@ -47,6 +47,7 @@ type Playing = {
 	index: number;
 	track: FieldTrack;
 	offense: TeamNum;
+	shot: LiveSnap["kick"];
 	lineup: ViewLineup;
 	lines: ReturnType<typeof linesOf>;
 	// Below zero while the teams line up
@@ -88,8 +89,9 @@ const started = (
 	index: live.index,
 	track: live.track,
 	offense,
+	shot: live.kick,
 	lineup: lineupOf(live.track, offense, teams),
-	lines: linesOf(live.track, offense, toGo),
+	lines: linesOf(live.track, offense, live.kick ? undefined : toGo),
 	elapsed: -LINE_UP_MS,
 	from: walkFrom(last, sceneAt(live.track, 0, offense), offense),
 	steppedInto: live.paused,
@@ -118,7 +120,7 @@ const showSnap = (
 		? tagsFor(frame, playing.elapsed < 0 ? "set" : "live")
 		: [];
 	view.show(
-		{ ...frame, lines: playing.lines, tags },
+		{ ...frame, lines: playing.lines, tags, shot: playing.shot },
 		playing.lineup,
 		gone / SECOND_MS,
 	);

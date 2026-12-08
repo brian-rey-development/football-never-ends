@@ -806,6 +806,7 @@ body.focus-mode .mc-notice {
 	background-color: var(--accent-soft);
 }
 .mc-cast-main {
+	--mc-side: 340px;
 	position: relative;
 	min-height: 0;
 }
@@ -825,12 +826,27 @@ body.focus-mode .mc-notice {
 .mc-cast-field .mc-stage canvas {
 	border-radius: 0;
 }
+// The flat field fits the room it is given, where on the page it takes the height its width asks for
+.mc-cast-field .mc-field {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+	padding: var(--space-3);
+}
+.mc-cast-field .mc-field > svg {
+	flex: 1;
+	min-height: 0;
+}
+.mc-cast.with-side .mc-cast-field .mc-field {
+	padding-right: calc(var(--mc-side) + 2 * var(--space-3));
+}
 .mc-cast-side {
 	position: absolute;
 	top: var(--space-3);
 	right: var(--space-3);
 	bottom: var(--space-3);
-	width: 340px;
+	width: var(--mc-side);
 	overflow-y: auto;
 	border: var(--stroke-hairline) solid var(--line);
 	border-radius: var(--radius-lg);

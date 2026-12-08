@@ -372,6 +372,7 @@ a.god-mode.active {
 .jersey-number-name {
 	display: inline-block;
 	min-width: 15px;
+	margin-right: var(--space-1);
 	font-size: var(--text-xs);
 	line-height: 18px;
 	vertical-align: 2%;

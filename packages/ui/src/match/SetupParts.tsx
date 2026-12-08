@@ -227,7 +227,7 @@ export const KickoffButton = ({
 		<button
 			type="button"
 			className="mc-kickoff"
-			aria-busy={busy}
+			aria-disabled={busy}
 			onClick={busy ? undefined : onClick}
 		>
 			{children}

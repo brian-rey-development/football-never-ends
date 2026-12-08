@@ -5,6 +5,9 @@ import {
 } from "../../../common/fieldTrack.ts";
 import type { SheetPoint } from "../../../common/liveCall.ts";
 import type { Play } from "../../util/matchCenter/index.ts";
+import { kickAt } from "./kicks/kick.ts";
+import { kickMen } from "./kicks/men.ts";
+import { kickMotion } from "./kicks/motion.ts";
 import type { LiveSnap } from "./TrackLayer.tsx";
 
 // What the teams take to leave the huddle and stand set before each snap
@@ -29,19 +32,70 @@ const jerseys = (teams: Teams) =>
 		),
 	);
 
+// Drawn once per kick, so a redraw does not restart it
+const kicks = new WeakMap<object, FieldTrack>();
+
+const kickSnap = (events: Events, processed: number, teams: Teams) => {
+	const found = kickAt(events, processed);
+	if (!found) {
+		return undefined;
+	}
+	const { snap, kick, start } = found;
+	const offense = (snap as { t?: number }).t === 1 ? 1 : 0;
+	const track = kicks.get(snap) ?? {
+		...kickMen(kick, teams, offense),
+		...kickMotion(kick),
+	};
+	kicks.set(snap, track);
+	// Counted below zero, where no track from the field is
+	const reach = kick.type === "place" ? ("place" as const) : ("deep" as const);
+	return { index: -start - 1, track, kick: reach };
+};
+
+const fieldSnap = (
+	tracks: readonly FieldTrack[],
+	events: Events,
+	processed: number,
+) => {
+	const index = trackIndexAt(events, processed);
+	const track = index === undefined ? undefined : tracks[index];
+	return index === undefined || !track
+		? undefined
+		: { index, track, kick: undefined };
+};
+
 export const liveSnapAt = (
 	field: FieldGame | undefined,
 	events: Events,
 	processed: number,
 	teams: Teams,
 ): LiveSnap | undefined => {
-	const index = field && trackIndexAt(events, processed);
-	const track = index === undefined ? undefined : field?.tracks[index];
-	if (!field || index === undefined || !track) {
+	if (!field) {
 		return undefined;
 	}
-	const { paused, pace } = field;
-	return { index, track, paused, pace, jerseys: jerseys(teams) };
+	const { tracks, paused, pace } = field;
+	const snap =
+		fieldSnap(tracks, events, processed) ?? kickSnap(events, processed, teams);
+	return snap && { ...snap, paused, pace, jerseys: jerseys(teams) };
+};
+
+// What the playback has to wait for at a step, which a kick's movement alone says
+const reached = (
+	tracks: readonly FieldTrack[],
+	events: Events,
+	processed: number,
+) => {
+	const snap = fieldSnap(tracks, events, processed);
+	if (snap) {
+		return { index: snap.index, track: () => snap.track };
+	}
+	const found = kickAt(events, processed);
+	return (
+		found && {
+			index: -found.start - 1,
+			track: () => ({ offense: [], defense: [], ...kickMotion(found.kick) }),
+		}
+	);
 };
 
 // The track of a play the last step of playback has just brought to its snap
@@ -53,10 +107,10 @@ export const snapStarted = (
 	if (!tracks || !events) {
 		return undefined;
 	}
-	const index = trackIndexAt(events, after);
-	return index === undefined || index === trackIndexAt(events, before)
-		? undefined
-		: tracks[index];
+	const now = reached(tracks, events, after);
+	return now && now.index !== reached(tracks, events, before)?.index
+		? now.track()
+		: undefined;
 };
 
 export type NextSnap = Pick<

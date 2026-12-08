@@ -3,6 +3,7 @@ import { createRenderer } from "./core/renderer.ts";
 import { createWorld } from "./core/world.ts";
 import { createCrowd } from "./stadium/crowd.ts";
 import { createField } from "./stadium/field.ts";
+import { addGoalposts } from "./stadium/goalposts.ts";
 import { createStands } from "./stadium/stands.ts";
 import type { TeamIdentity } from "./teams/teams.ts";
 
@@ -16,6 +17,7 @@ export const createStadiumScene = (
 	const renderer = createRenderer(canvas);
 	const world = createWorld(renderer);
 	const field = createField(world.scene, renderer);
+	const clearGoalposts = addGoalposts(world.scene);
 	const crowd = createCrowd();
 	const stands = createStands({
 		scene: world.scene,
@@ -26,5 +28,5 @@ export const createStadiumScene = (
 	crowd.repaintCrowd(home, away);
 	crowd.repaintRibbon(home);
 	stands.setWallColor(home.p);
-	return { renderer, world, crowd };
+	return { renderer, world, crowd, clearGoalposts };
 };

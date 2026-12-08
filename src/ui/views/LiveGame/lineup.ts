@@ -66,7 +66,7 @@ const DEFENSE = [
 ];
 
 // Rosters are listed best first, so the first man left at a position starts there
-const starters = (places: string[][], players: readonly Player[]) => {
+export const starters = (places: string[][], players: readonly Player[]) => {
 	const left = [...players];
 	return places.map((wanted) => {
 		const found = wanted
