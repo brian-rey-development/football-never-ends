@@ -26,7 +26,7 @@ Only stage 1 is specified here. Each later stage gets its own design before any 
 
 ### What the engine can already express
 
-`TeamScheme` in `packages/football/src/sim/types.ts` carries a pass lean, a fourth-down tendency and a defensive lean (blitz, front, two-high). Composites and position ovrs are scaled per team in `executive/coach/effects.ts`, development goes through `calcBaseChange`, and the depth chart reads a youth preference in `genDepth.ts`. Penalties, clock use and timeouts take no per-team input, so each of them needs a new mechanism.
+`TeamScheme` in `packages/football/src/sim/types.ts` carries a pass lean, a fourth-down tendency and a defensive lean (blitz, front, two-high). Composites and position ovrs are scaled per team in `executive/coach/effects.ts`, development goes through `calcBaseChange`, and the depth chart reads a youth preference in `genDepth.ts`. `TeamGameSim.penaltyFactor` scales how often a team commits each foul. Clock use and timeouts take no per-team input.
 
 ### Attributes
 
@@ -78,7 +78,7 @@ Each step is written by a Sonnet agent and committed once its checks pass. An Op
 
 This step changes no game outcome. Traits and job reviews are keyed by eid, so a sequence shared with the coordinators would renumber every GM and coach hired later and change who gets fired, which is enough to move the golden of a neutral league because `pnpm golden` plays three seasons with season reviews on. `nextEid` therefore leaves coordinators out, so no later hire shifts and golden stays. The step also checks that `forTeam(tid)` and `coachGameEffects` are equal for every team before and after, on a founded league and on an upgraded save.
 
-**1b. Discipline.** A per-team factor on the penalty threshold, sized from the spread between NFL teams, without changing the number of random draws. The HC's discipline grade appears on the coach screens.
+**1b. Discipline.** The HC's discipline sets `TeamGameSim.penaltyFactor` as `1 - PENALTY_SPREAD_PER_SD * spreads(discipline)` with `PENALTY_SPREAD_PER_SD = 0.05`. NFL teams differ by 6.7% of the league penalty rate per standard deviation net of luck (2015 to 2025), and the part that goes away when the head coach changes is about 5%, since the persistent spread falls from 7.3% to 5.0%. The script that measures it lives in `analysis/calibration-football/`. The HC's discipline grade appears on the coach screens.
 
 **1c. Effects move to the coordinators.** Unit composites, defensive lean, scheme tilt and group development read the coordinators, and the HC's offense and defense stop acting in the same change, so nothing stacks. Each composite keeps `COACH_SKILL_SCALE` per standard deviation of its owner's attribute.
 
@@ -95,7 +95,7 @@ Position ovrs use the mean of the side's knowledge attributes. Independent attri
 
 The neutral gates null every trait and cannot see this step, so it adds a test in which coordinators holding the old HC values reproduce the old `coachGameEffects` output exactly.
 
-**1d. Talent evaluation.** Needs a short design before code. A weak evaluator misorders players whose ratings are close, but misordering only ever hurts, so the effect cannot be both absent at 0.5 and zero on average, and the design has to settle which of the two gives way.
+**1d. Talent evaluation.** A coach below the norm misjudges players when ordering the depth chart, and a coach at or above it orders them as today, because a perfect order cannot be improved. This effect therefore does not average zero across the league, which is the one exception to the acceptance rule. The error is a draw per player and season from a new `RandomPurpose` stream, added to the depth score only, scaled by how far the coach sits below 0.5. `TALENT_ERROR_OVR` is 2 rating points per standard deviation, set by hand so that only players within a few points of each other swap. It applies wherever the game orders a roster for the coach, the user's team included, and never to ratings, trades or contracts. The HC's talent evaluation grade appears on the coach screens.
 
 **1e. Game management.** Needs a short design before code, because the fourth-down and clock rates were calibrated against the NFL in T8.8 and a skill that moves them must keep the league average where it is.
 
