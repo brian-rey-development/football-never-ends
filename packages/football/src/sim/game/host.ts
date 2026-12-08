@@ -3,6 +3,7 @@ import type { TeamNum } from "../../playByPlay.ts";
 import type { ChaseCell, ClockSituation } from "../clockRules.ts";
 import type { OvertimeState } from "../fourthDownRules.ts";
 import type { LngTracker } from "../LngTracker.ts";
+import type { DefenseOrder } from "../defensiveCall.ts";
 import type { PassStateEffect } from "../passModel.ts";
 import type {
 	PenaltyPlayType,
@@ -100,6 +101,7 @@ export interface GameSimHost {
 	awaitingAfterTouchdown: boolean;
 	twoPointConversionTeam: TeamNum | undefined;
 	overtimeState: OvertimeState;
+	order: { defense?: DefenseOrder } | undefined;
 	clockSituation(): ClockSituation;
 	updatePlayersOnField(playType: LineupPlayType): void;
 	recordStat(

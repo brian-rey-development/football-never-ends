@@ -49,6 +49,7 @@ export type PassHost = Pick<
 	| "field"
 	| "doRun"
 	| "id"
+	| "order"
 	| "settings"
 	| "playByPlay"
 	| "playersOnField"

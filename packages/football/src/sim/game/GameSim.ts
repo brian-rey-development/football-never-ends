@@ -51,6 +51,14 @@ import {
 } from "./constants.ts";
 import { PlayByPlayLogger } from "./PlayByPlayLogger.ts";
 import { getPlayType } from "./playCalling.ts";
+import {
+	callPointOf,
+	orderOf,
+	type CallAnswer,
+	type CallPoint,
+	type Coached,
+	type Order,
+} from "./coaching.ts";
 import { runPlay, type PlayCall } from "./plays.ts";
 import { defaultRules } from "./rules.ts";
 import { doRun } from "./run.ts";
@@ -77,6 +85,9 @@ const TRY_SCRIMMAGE: Partial<Record<PlayCall, number>> = {
 	twoPointConversion: SCRIMMAGE_TWO_POINT_CONVERSION,
 };
 
+// What the game yields to its coach and what it hears back
+type Coaching<Result> = Generator<CallPoint, Result, CallAnswer | undefined>;
+
 // Told after every play whether the clock stopped, which only the sim knows, so the calibration bench can label its snaps
 export type PlayObserver = (play: {
 	playType: PlayCall;
@@ -97,11 +108,15 @@ type GameSimOptions = {
 	rules?: Partial<GameRules>;
 	onPlay?: PlayObserver;
 	resolver?: PlayResolver;
+	coached?: Coached;
 };
 
 // Plays one game. The game state lives here and every rule lives in a module that reads and writes it, so this class only runs the periods and the plays in order
 export class GameSim {
 	private readonly resolver: PlayResolver | undefined;
+	private readonly coached: Coached | undefined;
+	// What the next play was told to do, when a coach was there to tell it
+	order: Order | undefined;
 	readonly id: number;
 	readonly day: number | undefined;
 	readonly allStarGame: boolean;
@@ -161,6 +176,7 @@ export class GameSim {
 		rules,
 		onPlay,
 		resolver,
+		coached,
 	}: GameSimOptions) {
 		this.id = gid;
 		this.day = day;
@@ -172,6 +188,7 @@ export class GameSim {
 		this.rules = { ...defaultRules(this), ...rules };
 		this.onPlay = onPlay;
 		this.resolver = resolver;
+		this.coached = coached;
 		this.clockState = {
 			clock: settings.quarterLength,
 			isClockRunning: false,
@@ -309,15 +326,27 @@ export class GameSim {
 		});
 	}
 
-	private *playOutPeriod(): Generator<never, void> {
+	private *playOutPeriod(): Coaching<void> {
 		while (
 			(this.clockState.clock > 0 ||
 				this.awaitingAfterTouchdown ||
 				this.playUntimedPossession) &&
 			this.overtimeState !== "over"
 		) {
+			yield* this.askCoach();
 			this.simPlay();
 		}
+	}
+
+	// The play is drawn before the coach is asked, which is what the coordinator suggests, and a game with no coach draws it where it always did
+	private *askCoach(): Coaching<void> {
+		if (!this.coached) {
+			return;
+		}
+		const suggested = this.getPlayType();
+		const point = callPointOf(this, this.coached, suggested);
+		const answer = point && (yield point);
+		this.order = orderOf(point, answer, suggested);
 	}
 
 	private resetTimeouts(timeouts: number) {
@@ -389,7 +418,7 @@ export class GameSim {
 	simPlay() {
 		// Reset before calling Play, so Play can set to true if necessary for the next play
 		this.playUntimedPossession = false;
-		const playType = this.getPlayType();
+		const playType = this.order?.playType ?? this.getPlayType();
 		const situation = this.clockSituation();
 		const scrimmagePlay = isScrimmagePlayType(playType);
 		const snap = scrimmagePlay ? this.timeoutSnap(situation) : undefined;
@@ -402,6 +431,7 @@ export class GameSim {
 		// Run the clock for the play before committing it, so anything that happens after the play (penalties, timeouts, etc.) is logged at the time the play ended
 		this.clockState.clock -= dt;
 		this.commitPlay(playType, quarter);
+		this.order = undefined;
 		this.afterPlay({ playType, quarter, dt, snap, hurry, keeper, chase });
 	}
 

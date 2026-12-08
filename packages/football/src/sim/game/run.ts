@@ -33,6 +33,7 @@ export type RunHost = Pick<
 	| "currentPlay"
 	| "field"
 	| "id"
+	| "order"
 	| "settings"
 	| "playByPlay"
 	| "playersOnField"

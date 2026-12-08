@@ -20,6 +20,9 @@ export type DefensiveCall = {
 	blitz: boolean;
 };
 
+// What a coach can tell his defense. The front stays with the coordinator
+export type DefenseOrder = Pick<DefensiveCall, "shell" | "blitz">;
+
 // A coordinator's scheme, in log-odds added to the league's chance of a blitz, of a lighter front and of a two-high shell
 export type DefenseLean = { blitz: number; front: number; twoHigh: number };
 
