@@ -514,8 +514,7 @@
 		"cast": {
 			"open": "Broadcast view",
 			"close": "Match center",
-			"panels": "Panels",
-			"screen": "Screen"
+			"panels": "Panels"
 		},
 		"view": {
 			"label": "Field view",

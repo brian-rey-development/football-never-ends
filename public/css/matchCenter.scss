@@ -415,11 +415,11 @@ body.focus-mode .mc-notice {
 	stroke-width: 4;
 }
 .mc-field .player-number {
-	fill: #fff;
+	fill: var(--on-team);
 	font: 700 13px var(--font-sans);
 	font-variant-numeric: tabular-nums;
 	paint-order: stroke;
-	stroke: rgb(0 0 0 / 65%);
+	stroke: var(--turf-apron);
 	stroke-width: 3px;
 }
 .mc-field .player-label {
@@ -526,14 +526,14 @@ body.focus-mode .mc-notice {
 .mc-view {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 12px;
-	margin: 0 24px;
-	padding: 20px 0 0;
+	gap: var(--space-3);
+	margin: 0 var(--space-5);
+	padding: var(--space-4) 0 0;
 }
 .mc-stage {
 	position: relative;
 	aspect-ratio: 16 / 10;
-	margin: 16px 24px 12px;
+	margin: var(--space-4) var(--space-5) var(--space-3);
 }
 .mc-stage canvas {
 	display: block;
@@ -558,7 +558,7 @@ body.focus-mode .mc-notice {
 	padding: var(--space-4);
 	border-radius: var(--radius-lg);
 	background: var(--surface);
-	box-shadow: var(--shadow-overlay, 0 8px 30px rgb(0 0 0 / 28%));
+	box-shadow: var(--shadow-dialog);
 }
 .mc-call header {
 	display: flex;
@@ -817,7 +817,7 @@ body.focus-mode .mc-notice {
 	overflow: hidden;
 	border-radius: var(--radius-lg);
 	background: var(--surface);
-	box-shadow: 0 4px 18px rgb(0 0 0 / 25%);
+	box-shadow: var(--shadow-menu);
 }
 .mc-bug-team {
 	display: flex;
@@ -826,16 +826,17 @@ body.focus-mode .mc-notice {
 	min-width: 190px;
 	padding: var(--space-2) var(--space-4);
 	background: color-mix(in srgb, var(--bug-team) 82%, black);
-	color: white;
+	color: var(--on-team);
 }
 .mc-bug-team + .mc-bug-team {
-	border-left: 2px solid rgb(255 255 255 / 45%);
+	border-left: 2px solid color-mix(in srgb, var(--on-team) 45%, transparent);
 }
 .mc-bug-team img {
 	width: 50px;
 	height: 44px;
 	object-fit: contain;
-	filter: drop-shadow(0 0 1px white) drop-shadow(0 0 1px white);
+	filter: drop-shadow(0 0 1px var(--on-team))
+		drop-shadow(0 0 1px var(--on-team));
 }
 .mc-bug-team b {
 	display: block;
@@ -848,21 +849,21 @@ body.focus-mode .mc-notice {
 }
 .mc-bug-timeouts {
 	display: flex;
-	gap: 3px;
+	gap: var(--space-1);
 }
 .mc-bug-timeouts i {
 	width: 10px;
 	height: 3px;
-	background: rgb(255 255 255 / 35%);
+	background: color-mix(in srgb, var(--on-team) 35%, transparent);
 }
 .mc-bug-timeouts i.on {
-	background: white;
+	background: var(--on-team);
 }
 .mc-bug-ball {
 	width: 12px;
 	height: 8px;
 	border-radius: 50%;
-	background: white;
+	background: var(--on-team);
 }
 .mc-bug-ball.off {
 	visibility: hidden;
@@ -884,8 +885,8 @@ body.focus-mode .mc-notice {
 	font-weight: 700;
 }
 .mc-sheet {
-	margin: 0 24px;
-	padding: 4px 0 12px;
+	margin: 0 var(--space-5);
+	padding: var(--space-1) 0 var(--space-3);
 }
 .mc-controls {
 	display: flex;
