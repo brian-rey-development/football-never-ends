@@ -514,7 +514,10 @@
 		"cast": {
 			"open": "Broadcast view",
 			"close": "Match center",
-			"panels": "Panels"
+			"panels": "Panel",
+			"sides": "Side panel shows",
+			"plays": "Plays",
+			"leaders": "Leaders"
 		},
 		"view": {
 			"label": "Field view",
@@ -523,7 +526,6 @@
 			"camera": "Camera",
 			"broadcast": "Sideline",
 			"close": "Close up",
-			"skycam": "Skycam",
 			"names": "Names",
 			"hint": "Drag the field to look around, scroll to zoom and double click to reset. C changes camera, V shows names",
 			"coach": "Behind",
@@ -533,9 +535,9 @@
 		},
 		"sheet": {
 			"label": "Play sheet",
-			"offense": "Your offense, {{situation}}",
-			"defense": "Your defense, {{situation}}",
-			"try": "Your try after the touchdown",
+			"offense": "Your offense",
+			"defense": "Your defense",
+			"try": "Try after the touchdown",
 			"tryDefense": "Their two point try",
 			"coordinator": "Coordinator's call",
 			"suggests": "Coordinator's call, {{play}}",
@@ -952,7 +954,24 @@
 			"liningUp": "Lining up",
 			"kickoffPending": "Kickoff pending",
 			"drive": "Drive {{n}}",
-			"kickoff": "Kickoff"
+			"kickoff": "Kickoff",
+			"show": "Plays shown",
+			"filters": {
+				"all": "All plays",
+				"scoring": "Scoring",
+				"key": "Key plays"
+			},
+			"noneKept": "No plays like that yet",
+			"epa": "{{value}} EPA",
+			"tags": {
+				"touchdown": "Touchdown",
+				"interception": "Interception",
+				"fumble": "Fumble lost",
+				"sack": "Sack",
+				"fourthDown": "4th down",
+				"big": "Big play",
+				"firstDown": "First down"
+			}
 		},
 		"scoreboard": {
 			"label": "Scoreboard",

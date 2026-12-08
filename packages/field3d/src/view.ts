@@ -28,6 +28,8 @@ export type ViewFrame = {
 	lines?: ViewLines;
 	// The places of the players whose names are shown
 	tags?: readonly number[];
+	// Which way the camera faces, when not the way the offense is going
+	eye?: 1 | -1;
 };
 
 export type ViewLineup = readonly {
@@ -120,13 +122,11 @@ export const createMatchView = async (
 	);
 	const paintLines = createLines(world.scene);
 	const size = { width: 0, height: 0 };
-	let lift = 0;
 	const fit = () => {
 		const { clientWidth: width, clientHeight: height } = canvas;
 		if (width !== size.width || height !== size.height) {
 			Object.assign(size, { width, height });
 			resize(renderer, camera.camera, canvas);
-			camera.lift(lift, width, height);
 		}
 	};
 	const draw = (focus: Focus, dt: number) => {
@@ -141,7 +141,7 @@ export const createMatchView = async (
 			paintLines(frame.lines);
 			tags.update(frame.tags ?? [], frame.players, lineup, camera.camera.fov);
 			const { x, z } = frame.ball;
-			draw({ x, z, direction: frame.direction }, dt);
+			draw({ x, z, direction: frame.eye ?? frame.direction }, dt);
 		},
 		// The empty field, before the first snap
 		rest: (dt: number) => {
@@ -152,10 +152,7 @@ export const createMatchView = async (
 			controls.reset();
 			camera.use(id);
 		},
-		setLift: (share: number) => {
-			lift = share;
-			size.width = 0;
-		},
+		setWheel: (on: boolean) => controls.setWheel(on),
 		dispose: () => {
 			controls.detach();
 			tags.dispose();

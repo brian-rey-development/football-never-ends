@@ -14,6 +14,17 @@ export interface FieldHandle {
 	repaint(home: TeamIdentity): void;
 }
 
+const BLADES = 26_000;
+
+// Flecks of light and shade, so the turf reads as grass and not as paint
+function grain(x: CanvasRenderingContext2D, wide: number, tall: number) {
+	x.globalAlpha = 0.09;
+	for (let i = 0; i < BLADES; i++) {
+		x.fillStyle = i % 2 ? "#000000" : "#d8f0c0";
+		x.fillRect(Math.random() * wide, Math.random() * tall, 2, 4);
+	}
+}
+
 function drawField(cv: HTMLCanvasElement, H: TeamIdentity): void {
 	const W = cv.width,
 		Hh = cv.height,
@@ -21,10 +32,10 @@ function drawField(cv: HTMLCanvasElement, H: TeamIdentity): void {
 		x = get2d(cv);
 	const X = (v: number): number => (v + 66) * S,
 		Z = (v: number): number => (v + 31) * S;
-	x.fillStyle = "#2c7c40";
+	x.fillStyle = "#26592b";
 	x.fillRect(0, 0, W, Hh);
 	for (let i = 0; i < 20; i++) {
-		x.fillStyle = i % 2 ? "#41a055" : "#38954c";
+		x.fillStyle = i % 2 ? "#3a7534" : "#31682e";
 		x.fillRect(X(-50 + i * 5), Z(-HW), 5 * S + 1, 2 * HW * S);
 	}
 	x.fillStyle = H.p;
@@ -55,6 +66,7 @@ function drawField(cv: HTMLCanvasElement, H: TeamIdentity): void {
 			);
 		}
 	}
+	grain(x, W, Hh);
 	x.globalAlpha = 1;
 	x.strokeStyle = "#ffffff";
 	x.lineWidth = 1.8 * S;

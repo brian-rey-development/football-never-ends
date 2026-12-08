@@ -63,7 +63,11 @@ const useHotkeys = (calls: SheetCall[], busy: boolean, onCall: Send) => {
 	}, [calls, busy, onCall]);
 };
 
-type Teams = readonly { abbrev: string }[];
+type Teams = readonly {
+	abbrev: string;
+	imgURL?: string;
+	imgURLSmall?: string;
+}[];
 
 const titleOf = (point: SheetPoint, teams: Teams) => {
 	if (point.try) {
@@ -73,9 +77,13 @@ const titleOf = (point: SheetPoint, teams: Teams) => {
 	const opp = teams[point.o === 0 ? 1 : 0]!.abbrev;
 	const down = formatDownAndDistance(point.down, point.toGo, point.scrimmage);
 	const pos = scrimmageToFieldPos(point.scrimmage, own, opp);
-	return fill(text[point.side], {
-		situation: fill(copy.liveGame.play.situation, { down, pos }),
-	});
+	return fill(copy.liveGame.play.situation, { down, pos });
+};
+
+// The team the coach is calling for, which on defense is the one without the ball
+const logoOf = ({ o, side }: SheetPoint, teams: Teams) => {
+	const team = teams[side === "offense" ? o : o === 0 ? 1 : 0];
+	return team?.imgURLSmall ?? team?.imgURL;
 };
 
 const suggestionOf = ({ suggested }: SheetPoint) => {
@@ -107,6 +115,8 @@ export const PlaySheet = ({ point, teams, busy, paused, onCall }: Props) => {
 	return (
 		<PlayCallScreen
 			label={text.label}
+			logo={logoOf(point, teams)}
+			kicker={text[point.side]}
 			title={titleOf(point, teams)}
 			clock={seconds}
 			clockLabel={text.clock}
@@ -122,7 +132,7 @@ export const PlaySheet = ({ point, teams, busy, paused, onCall }: Props) => {
 				/>
 			}
 			footer={
-				<Button variant="primary" busy={busy} onClick={takeCoordinator}>
+				<Button busy={busy} onClick={takeCoordinator}>
 					{suggestionOf(point)}
 				</Button>
 			}

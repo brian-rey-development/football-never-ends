@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import type { CSSProperties, ReactNode } from "react";
 
 export type BugSide = {
@@ -57,35 +58,38 @@ export const ScoreBug = ({
 	</div>
 );
 
-// The game filling the window, with everything else laid over the field
+// The game filling the window: one bar of score and switches, the field with the play-by-play docked on it, and whatever the coach has to answer underneath
 export const BroadcastStage = ({
-	field,
+	brand,
 	bug,
 	tools,
-	left,
-	right,
+	field,
+	side,
+	lower,
 	call,
 	bar,
 }: {
-	field: ReactNode;
+	brand: ReactNode;
 	bug: ReactNode;
 	tools: ReactNode;
-	left: ReactNode;
-	right: ReactNode;
+	field: ReactNode;
+	side: ReactNode;
+	lower: ReactNode;
 	call: ReactNode;
 	bar: ReactNode;
 }) => (
-	<div className={left || right ? "mc-cast with-sides" : "mc-cast"}>
-		<div className="mc-cast-field">{field}</div>
-		<div className="mc-cast-top">
+	<div className={clsx("mc-cast ds-night", side && "with-side")}>
+		<header className="mc-cast-top">
+			<span className="mc-cast-brand">{brand}</span>
 			{bug}
 			<div className="mc-cast-tools">{tools}</div>
+		</header>
+		<div className="mc-cast-main">
+			<div className="mc-cast-field">{field}</div>
+			{side ? <aside className="mc-cast-side">{side}</aside> : null}
+			{lower ? <div className="mc-cast-lower">{lower}</div> : null}
 		</div>
-		{left ? <aside className="mc-cast-side left">{left}</aside> : null}
-		{right ? <aside className="mc-cast-side right">{right}</aside> : null}
-		<div className="mc-cast-bottom">
-			{call}
-			<div className="mc-cast-bar">{bar}</div>
-		</div>
+		<div className="mc-cast-call">{call}</div>
+		<footer className="mc-cast-bar">{bar}</footer>
 	</div>
 );

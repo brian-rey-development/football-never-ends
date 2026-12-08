@@ -77,3 +77,17 @@ test("a paused snap holds where it is", () => {
 	drive({ ...paused, live: { ...paused.live!, paused: true } }, 500);
 	expect(shown.at(-1)!.players[0]!.x).toBeCloseTo(x);
 });
+
+test("calling the defense, the camera stands behind it and stays there", () => {
+	const { drive, shown } = recording();
+	drive(input({ calling: "defense" }), 100);
+	expect(shown.at(-1)!.eye).toBe(-shown.at(-1)!.direction);
+	drive(input(), 100);
+	expect(shown.at(-1)!.eye).toBe(-shown.at(-1)!.direction);
+});
+
+test("calling the offense, or just watching, it follows the ball's way", () => {
+	const { drive, shown } = recording();
+	drive(input({ calling: "offense" }), 100);
+	expect(shown.at(-1)!.eye).toBe(shown.at(-1)!.direction);
+});

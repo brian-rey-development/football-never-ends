@@ -19,27 +19,41 @@ const PER_YARD_UP = 3.3;
 const BALL_Y = 84;
 const YARD_LINES = [-5, 0, 5, 10, 15, 20, 25];
 const ARROW = { long: 5, wide: 3 };
+const AHEAD = { least: 9, most: 25, margin: 3 };
 
 const x = (across: number) => WIDTH / 2 + across * PER_YARD_ACROSS;
 const y = (forward: number) => BALL_Y - forward * PER_YARD_UP;
 const onCard = ([forward, across]: Point) =>
 	[x(across), y(forward)] as [number, number];
 
+// The turf runs past both edges of the drawing, so a card wider than the play is still all field
 const Field = ({ toGo }: { toGo: number }) => (
 	<>
-		<rect className="turf" width={WIDTH} height={HEIGHT} />
+		<rect
+			className="turf"
+			x={-WIDTH}
+			y={-HEIGHT}
+			width={WIDTH * 3}
+			height={HEIGHT * 3}
+		/>
 		{YARD_LINES.map((yard) => (
 			<line
 				key={yard}
 				className={yard === 0 ? "scrimmage" : "yard"}
-				x1={0}
-				x2={WIDTH}
+				x1={-WIDTH}
+				x2={WIDTH * 2}
 				y1={y(yard)}
 				y2={y(yard)}
 			/>
 		))}
 		{toGo < YARD_LINES.at(-1)! ? (
-			<line className="gain" x1={0} x2={WIDTH} y1={y(toGo)} y2={y(toGo)} />
+			<line
+				className="gain"
+				x1={-WIDTH}
+				x2={WIDTH * 2}
+				y1={y(toGo)}
+				y2={y(toGo)}
+			/>
 		) : null}
 	</>
 );
@@ -73,6 +87,49 @@ const Block = ({ at }: { at: Point }) => {
 	return <path className="block" d={`M${px} ${py - 4}v-6m-2.5 0h5`} />;
 };
 
+// Where the drawing starts: just past the farthest thing the play does, so a run is not lost under twenty empty yards
+const topOf = ({ own, lines, zones }: Diagram, toGo: number) => {
+	const ahead = [
+		...own,
+		...lines.flatMap((line) => line.points),
+		...zones.map((zone) => zone.at),
+	].map(([forward]) => forward);
+	const line = toGo < AHEAD.most ? toGo : 0;
+	const far = Math.max(AHEAD.least, line, ...ahead);
+	return y(Math.min(AHEAD.most, far + AHEAD.margin));
+};
+
+const Zones = ({ zones }: Pick<Diagram, "zones">) =>
+	zones.map(({ at, deep }) => (
+		<ellipse
+			key={at.join()}
+			className={deep ? "zone deep" : "zone"}
+			cx={x(at[1])}
+			cy={y(at[0])}
+			rx={deep ? 27 : 19}
+			ry={deep ? 11 : 8}
+		/>
+	));
+
+const Men = ({
+	at,
+	className,
+	r,
+}: {
+	at: Diagram["own"];
+	className: string;
+	r: number;
+}) =>
+	at.map((man) => (
+		<circle
+			key={man.join()}
+			className={className}
+			cx={x(man[1])}
+			cy={y(man[0])}
+			r={r}
+		/>
+	));
+
 // The play as a coach's card draws it, the called side's men solid and the other side faint
 export const PlayDiagram = ({
 	art,
@@ -82,42 +139,21 @@ export const PlayDiagram = ({
 	art: Diagram;
 	toGo: number;
 	defense?: boolean;
-}) => (
-	<svg className="mc-diagram" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden>
-		<Field toGo={toGo} />
-		{art.zones.map(({ at, deep }) => (
-			<ellipse
-				key={at.join()}
-				className={deep ? "zone deep" : "zone"}
-				cx={x(at[1])}
-				cy={y(at[0])}
-				rx={deep ? 27 : 19}
-				ry={deep ? 11 : 8}
-			/>
-		))}
-		{art.blockers.map((at) => (
-			<Block key={at.join()} at={at} />
-		))}
-		{art.lines.map((line) => (
-			<Path key={line.points.join()} {...line} />
-		))}
-		{art.other.map((at) => (
-			<circle
-				key={at.join()}
-				className="them"
-				cx={x(at[1])}
-				cy={y(at[0])}
-				r={3}
-			/>
-		))}
-		{art.own.map((at) => (
-			<circle
-				key={at.join()}
-				className={defense ? "us def" : "us"}
-				cx={x(at[1])}
-				cy={y(at[0])}
-				r={3.4}
-			/>
-		))}
-	</svg>
-);
+}) => {
+	const top = topOf(art, toGo);
+	const box = `0 ${top} ${WIDTH} ${HEIGHT - top}`;
+	return (
+		<svg className="mc-diagram" viewBox={box} aria-hidden>
+			<Field toGo={toGo} />
+			<Zones zones={art.zones} />
+			{art.blockers.map((at) => (
+				<Block key={at.join()} at={at} />
+			))}
+			{art.lines.map((line) => (
+				<Path key={line.points.join()} {...line} />
+			))}
+			<Men at={art.other} className="them" r={3} />
+			<Men at={art.own} className={defense ? "us def" : "us"} r={3.4} />
+		</svg>
+	);
+};

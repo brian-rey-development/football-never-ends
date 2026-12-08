@@ -194,7 +194,7 @@ const FlowParts = () => (
 						side={0}
 						clock={TEXT.clockNow}
 						title={TEXT.liningUp}
-						context={TEXT.feedContext}
+						situation={TEXT.feedContext}
 					/>
 					<FeedPlay
 						side={0}

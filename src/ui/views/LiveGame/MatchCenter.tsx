@@ -179,6 +179,7 @@ type BroadcastProps = {
 	closeUp: boolean;
 	// The snap about to be called, which is the one just played unless a coached game waits
 	upcoming: MatchState["current"];
+	calling?: "offense" | "defense";
 	onCast: () => void;
 };
 
@@ -199,7 +200,14 @@ const useFlatField = ({ boxScore, state, live, closeUp }: BroadcastProps) => {
 	);
 };
 
-const stageOf = ({ boxScore, upcoming, live, sheet }: BroadcastProps) => ({
+const stageOf = ({
+	boxScore,
+	upcoming,
+	live,
+	sheet,
+	calling,
+}: BroadcastProps) => ({
+	calling,
 	live,
 	offense: upcoming?.t ?? 0,
 	toGo: upcoming?.toGo,
@@ -243,9 +251,6 @@ const Broadcast = (props: BroadcastProps) => {
 
 const Flat = (props: BroadcastProps) => useFlatField(props);
 
-// The play call covers the foot of the screen, so the teams are framed above it
-const CALL_LIFT = 0.2;
-
 const Cast = ({
 	feed,
 	feedRef,
@@ -260,7 +265,7 @@ const Cast = ({
 	const gameOver = !!boxScore.gameOver;
 	return (
 		<CastScreen
-			stage={{ ...stageOf(props), lift: sheet ? CALL_LIFT : 0 }}
+			stage={stageOf(props)}
 			flat={<Flat {...props} />}
 			bug={[teams, props.upcoming, gameOver]}
 			period={gameOver ? copy.liveGame.matchCenter.final : boxScore.quarter}
@@ -278,18 +283,10 @@ const Cast = ({
 				/>
 			}
 			call={sheet}
-			bar={
-				<>
-					<BroadcastControls controls={controls} count={countOf(props)} />
-					{sheet ? null : (
-						<LastPlay
-							plays={state.plays}
-							teams={teams}
-							numPeriods={numPeriods}
-						/>
-					)}
-				</>
+			lower={
+				<LastPlay plays={state.plays} teams={teams} numPeriods={numPeriods} />
 			}
+			bar={<BroadcastControls controls={controls} count={countOf(props)} />}
 			onClose={props.onClose}
 		/>
 	);
@@ -605,6 +602,7 @@ export const useMatchCenter = ({
 		boxScore,
 		state,
 		upcoming: boardPlay(state.current, next),
+		calling: next?.side,
 		quarterLength,
 		focus,
 		live: liveSnapAt(field, events, processed, teams),

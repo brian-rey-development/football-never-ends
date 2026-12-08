@@ -62,7 +62,8 @@ export const snapStarted = (
 export type NextSnap = Pick<
 	SheetPoint,
 	"o" | "down" | "toGo" | "scrimmage" | "try"
->;
+> &
+	Partial<Pick<SheetPoint, "side">>;
 
 // While a coached game waits, the board shows the snap about to be called and not the one just played
 export const boardPlay = (current: Play | undefined, next?: NextSnap) => {

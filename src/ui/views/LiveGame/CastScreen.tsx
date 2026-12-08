@@ -1,5 +1,13 @@
 import { useEffect, type ReactNode } from "react";
-import { BroadcastStage, Button, Panel, ScoreBug, useViewState } from "@fne/ui";
+import {
+	BroadcastStage,
+	Button,
+	Panel,
+	ScoreBug,
+	Segmented,
+	useViewState,
+} from "@fne/ui";
+import { BrandBadge } from "../../components/Brand.tsx";
 import { copy } from "../../copy.ts";
 import { castBug } from "./castBug.ts";
 import { FieldPicture, FieldSwitches, useFieldView } from "./FieldViews.tsx";
@@ -27,29 +35,59 @@ export type CastProps = {
 	clock: string | undefined;
 	leaders: ReactNode;
 	plays: ReactNode;
+	lower: ReactNode;
 	call: ReactNode;
 	bar: ReactNode;
 	onClose: () => void;
 };
+
+const SIDES = ["plays", "leaders"] as const;
+
+const SidePanel = ({
+	plays,
+	leaders,
+}: Pick<CastProps, "plays" | "leaders">) => {
+	const [side, setSide] = useViewState<(typeof SIDES)[number]>(
+		"castSide",
+		"plays",
+	);
+	const titles = copy.liveGame.matchCenter.panels;
+	return (
+		<Panel
+			title={side === "plays" ? titles.playByPlay : titles.gameLeaders}
+			actions={
+				<Segmented
+					label={text.sides}
+					value={side}
+					onChange={setSide}
+					items={SIDES.map((id) => ({ id, label: text[id] }))}
+				/>
+			}
+		>
+			{side === "plays" ? plays : leaders}
+		</Panel>
+	);
+};
+
+const Bug = ({ bug, period, clock }: CastProps) => (
+	<ScoreBug
+		label={copy.liveGame.scoreboard.label}
+		period={period}
+		clock={clock}
+		{...castBug(...bug)}
+	/>
+);
 
 // The game on the whole screen, as a broadcast with the coach's panels around it
 export const CastScreen = (props: CastProps) => {
 	const chosen = useFieldView();
 	const [panels, setPanels] = useViewState("castPanels", true);
 	useEscape(props.onClose);
+	const stage = { ...props.stage, zoom: true };
 	return (
 		<BroadcastStage
-			field={
-				<FieldPicture chosen={chosen} stage={props.stage} flat={props.flat} />
-			}
-			bug={
-				<ScoreBug
-					label={copy.liveGame.scoreboard.label}
-					period={props.period}
-					clock={props.clock}
-					{...castBug(...props.bug)}
-				/>
-			}
+			brand={<BrandBadge />}
+			bug={<Bug {...props} />}
 			tools={
 				<>
 					<FieldSwitches {...chosen} />
@@ -59,20 +97,13 @@ export const CastScreen = (props: CastProps) => {
 					<Button onClick={props.onClose}>{text.close}</Button>
 				</>
 			}
-			left={
+			field={<FieldPicture chosen={chosen} stage={stage} flat={props.flat} />}
+			side={
 				panels ? (
-					<Panel title={copy.liveGame.matchCenter.panels.gameLeaders}>
-						{props.leaders}
-					</Panel>
+					<SidePanel plays={props.plays} leaders={props.leaders} />
 				) : null
 			}
-			right={
-				panels ? (
-					<Panel title={copy.liveGame.matchCenter.panels.playByPlay}>
-						{props.plays}
-					</Panel>
-				) : null
-			}
+			lower={props.call ? null : props.lower}
 			call={props.call}
 			bar={props.bar}
 		/>

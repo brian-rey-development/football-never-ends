@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { World } from "./core/world.ts";
 import { orbit, type ViewAngle } from "./orbit.ts";
 
-export type CameraId = "broadcast" | "close" | "coach" | "skycam" | "all22";
+export type CameraId = "broadcast" | "close" | "coach" | "all22";
 
 // Where each camera stands from the ball in yards: how far behind it toward the offense's own goal, how high and how far to the side, and how far ahead of the ball it looks
 const SPOTS: Record<
@@ -18,8 +18,7 @@ const SPOTS: Record<
 > = {
 	broadcast: { fov: 30, behind: 0, up: 12, side: 31, ahead: 3, track: 0.5 },
 	close: { fov: 30, behind: 0, up: 6, side: 19, ahead: 2, track: 0.85 },
-	coach: { fov: 42, behind: 15, up: 8, side: 0, ahead: 8, track: 0.7 },
-	skycam: { fov: 40, behind: 24, up: 17, side: 0, ahead: 6, track: 0.8 },
+	coach: { fov: 34, behind: 19, up: 12, side: 0, ahead: 4, track: 0.8 },
 	all22: { fov: 40, behind: 22, up: 29, side: 0, ahead: 7, track: 0 },
 };
 
@@ -53,14 +52,6 @@ export const createCamera = (
 
 	return {
 		camera,
-		// Draws the window that starts lower down, so what the camera looks at sits higher
-		lift: (share: number, width: number, height: number) => {
-			if (share && width && height) {
-				camera.setViewOffset(width, height, 0, height * share, width, height);
-			} else {
-				camera.clearViewOffset();
-			}
-		},
 		use: (next: CameraId) => {
 			id = next;
 			cut = true;

@@ -3,6 +3,7 @@ import { dragged, RESTING, zoomed, type ViewAngle } from "./orbit.ts";
 type Held = {
 	angle: ViewAngle;
 	from: { x: number; y: number } | undefined;
+	wheels: boolean;
 };
 
 const handlers = (canvas: HTMLCanvasElement, held: Held) => ({
@@ -31,19 +32,24 @@ const handlers = (canvas: HTMLCanvasElement, held: Held) => ({
 
 // Drag to look around, wheel to move in and out, double click to go back to the camera's own spot
 export const createControls = (canvas: HTMLCanvasElement) => {
-	const held: Held = { angle: RESTING, from: undefined };
+	const held: Held = { angle: RESTING, from: undefined, wheels: false };
 	const listeners = new AbortController();
 	const { signal } = listeners;
 	for (const [name, handle] of Object.entries(handlers(canvas, held))) {
 		canvas.addEventListener(name, handle as (event: Event) => void, { signal });
 	}
 	const wheel = (event: WheelEvent) => {
-		event.preventDefault();
-		held.angle = zoomed(held.angle, event.deltaY);
+		if (held.wheels) {
+			event.preventDefault();
+			held.angle = zoomed(held.angle, event.deltaY);
+		}
 	};
 	canvas.addEventListener("wheel", wheel, { signal, passive: false });
 	return {
 		angle: () => held.angle,
+		setWheel: (on: boolean) => {
+			held.wheels = on;
+		},
 		reset: () => {
 			held.angle = RESTING;
 		},

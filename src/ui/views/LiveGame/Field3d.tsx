@@ -103,8 +103,8 @@ export const Field3d = ({
 		view?.setCamera(camera);
 	}, [view, camera]);
 	useEffect(() => {
-		view?.setLift(input.lift ?? 0);
-	}, [view, input.lift]);
+		view?.setWheel(!!input.zoom);
+	}, [view, input.zoom]);
 	useFrames(view, input, fail);
 	const loading = view ? undefined : copy.liveGame.view.loading;
 	return (

@@ -361,7 +361,12 @@ describe("match center feed", () => {
 						/>
 					}
 				>
-					<FeedLivePlay side={0} clock="9:12" title="Lining up" context="1st" />
+					<FeedLivePlay
+						side={0}
+						clock="9:12"
+						title="Lining up"
+						situation="1st"
+					/>
 					<FeedPlay
 						side={0}
 						level="score"

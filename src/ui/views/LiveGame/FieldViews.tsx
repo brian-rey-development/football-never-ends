@@ -7,7 +7,7 @@ import type { StageInput } from "./stageDriver.ts";
 
 const text = copy.liveGame.view;
 const VIEWS = ["solid", "flat"] as const;
-const CAMERAS = ["broadcast", "close", "coach", "skycam", "all22"] as const;
+const CAMERAS = ["broadcast", "close", "coach", "all22"] as const;
 const CAMERA_KEY = "c";
 const NAMES_KEY = "v";
 
@@ -16,10 +16,7 @@ export const useFieldView = () => {
 		"fieldView",
 		"solid",
 	);
-	const [camera, setCamera] = useViewState<CameraId>(
-		"fieldCamera",
-		"broadcast",
-	);
+	const [camera, setCamera] = useViewState<CameraId>("castCamera", "coach");
 	const [names, setNames] = useViewState("fieldNames", true);
 	return { view, setView, camera, setCamera, names, setNames };
 };

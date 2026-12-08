@@ -24,12 +24,12 @@
 		"fnOver20.packages/college": 10,
 		"fnOver20.packages/contract": 0,
 		"fnOver20.packages/field": 35,
-		"fnOver20.packages/field3d": 38,
+		"fnOver20.packages/field3d": 39,
 		"fnOver20.packages/football": 113,
 		"fnOver20.packages/kernel": 0,
-		"fnOver20.packages/ui": 135,
+		"fnOver20.packages/ui": 136,
 		"fnOver20.src/common": 49,
-		"fnOver20.src/ui": 1422,
+		"fnOver20.src/ui": 1424,
 		"fnOver20.src/worker": 681,
 		"fnOver20.tools": 64,
 		"fnOver50.packages/college": 0,
@@ -40,18 +40,18 @@
 		"fnOver50.packages/kernel": 0,
 		"fnOver50.packages/ui": 0,
 		"fnOver50.src/common": 9,
-		"fnOver50.src/ui": 220,
+		"fnOver50.src/ui": 219,
 		"fnOver50.src/worker": 193,
 		"fnOver50.tools": 12,
 		"lines.packages/college": 4695,
 		"lines.packages/contract": 326,
 		"lines.packages/field": 5218,
-		"lines.packages/field3d": 3816,
+		"lines.packages/field3d": 3822,
 		"lines.packages/football": 19601,
 		"lines.packages/kernel": 667,
-		"lines.packages/ui": 15852,
+		"lines.packages/ui": 15975,
 		"lines.src/common": 11870,
-		"lines.src/ui": 122543,
+		"lines.src/ui": 122732,
 		"lines.src/worker": 132946,
 		"lines.tools": 13632,
 		"tsSuppress": 8
@@ -178,6 +178,24 @@
 			"from": 5,
 			"to": 6,
 			"reason": "camera controls, name tags and view switches"
+		},
+		{
+			"metric": "fnOver20.packages/field3d",
+			"from": 38,
+			"to": 39,
+			"reason": "night broadcast layout, richer play-by-play and the grass grain"
+		},
+		{
+			"metric": "fnOver20.packages/ui",
+			"from": 135,
+			"to": 136,
+			"reason": "night broadcast layout, richer play-by-play and the grass grain"
+		},
+		{
+			"metric": "fnOver20.src/ui",
+			"from": 1422,
+			"to": 1424,
+			"reason": "night broadcast layout, richer play-by-play and the grass grain"
 		}
 	]
 }

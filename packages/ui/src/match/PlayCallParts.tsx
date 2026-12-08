@@ -44,15 +44,41 @@ type Head = {
 	urgent: boolean;
 };
 
-const CallHead = ({ title, clock, clockLabel, urgent }: Head) => (
+type HeadProps = Head & {
+	logo: string | undefined;
+	kicker: string;
+	tabs: ReactNode;
+	footer: ReactNode;
+};
+
+const CallHead = ({
+	logo,
+	kicker,
+	title,
+	tabs,
+	footer,
+	clock,
+	clockLabel,
+	urgent,
+}: HeadProps) => (
 	<header>
-		<strong>{title}</strong>
-		<span
-			className={urgent ? "mc-call-clock urgent" : "mc-call-clock"}
-			aria-label={clockLabel}
-		>
-			{clock}
-		</span>
+		<div className="mc-call-stake">
+			{logo ? <img src={logo} alt="" /> : null}
+			<span>
+				<small>{kicker}</small>
+				<strong>{title}</strong>
+			</span>
+		</div>
+		{tabs}
+		<div className="mc-call-end">
+			{footer}
+			<span
+				className={urgent ? "mc-call-clock urgent" : "mc-call-clock"}
+				aria-label={clockLabel}
+			>
+				{clock}
+			</span>
+		</div>
 	</header>
 );
 
@@ -83,16 +109,12 @@ const CardList = ({
 // The screen a coach calls a play from: what is at stake and the play clock above, the cards under them
 export const PlayCallScreen = ({
 	label,
-	tabs,
-	footer,
 	shown,
 	moreLabel,
 	children,
 	...head
-}: Head & {
+}: HeadProps & {
 	label: string;
-	tabs: ReactNode;
-	footer: ReactNode;
 	// Names the set of cards shown, so a new set starts from its top
 	shown: string;
 	moreLabel: string;
@@ -100,10 +122,6 @@ export const PlayCallScreen = ({
 }) => (
 	<section className="mc-call" aria-label={label}>
 		<CallHead {...head} />
-		<div className="mc-call-bar">
-			{tabs}
-			{footer}
-		</div>
 		<CardList shown={shown} moreLabel={moreLabel}>
 			{children}
 		</CardList>

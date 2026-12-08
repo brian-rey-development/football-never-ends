@@ -9,7 +9,7 @@
 		"packages/ui/src/data/_season-strip.scss": 1,
 		"packages/ui/src/form/_form.scss": 1,
 		"public/css/bbgm-notifications.scss": 2,
-		"public/css/matchCenter.scss": 28
+		"public/css/matchCenter.scss": 26
 	},
 	"color": {
 		"packages/ui/src/controls/_tabs.scss": 1,
@@ -38,7 +38,7 @@
 		"packages/ui/src/text/_notice.scss": 1,
 		"public/css/bbgm-notifications.scss": 7,
 		"public/css/college-program.scss": 1,
-		"public/css/matchCenter.scss": 154,
+		"public/css/matchCenter.scss": 150,
 		"public/css/sidebar.scss": 5
 	},
 	"deprecatedText": {

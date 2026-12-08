@@ -36,8 +36,11 @@ export type StageInput = {
 	waiting: boolean;
 	teams: readonly [StageTeam, StageTeam];
 	// How far up the screen, as a share of its height, the action moves to clear what covers its foot
-	lift?: number;
+	// Whether the wheel zooms the 3D view, which only the full screen can take from the page
+	zoom?: boolean;
 	names?: boolean;
+	// What the coach is being asked to call, while a sheet is open
+	calling?: "offense" | "defense";
 };
 
 type Playing = {
@@ -126,8 +129,30 @@ const showSnap = (
 const gathers = (playing: Playing, { live, waiting }: StageInput) =>
 	playing.elapsed >= trackMs(playing.track) && (waiting || !live);
 
+// The team the coach calls for, learned from the first sheet that asks
+const coachedTeam = ({ calling, offense }: StageInput) => {
+	if (!calling) {
+		return undefined;
+	}
+	return calling === "offense" ? offense : offense === 0 ? 1 : 0;
+};
+
+type Side = { mine: TeamNum | undefined; offense: TeamNum };
+
+// Every frame is shown facing downfield for the coach's own side
+const facing = (drawn: MatchView, side: Side): MatchView => ({
+	...drawn,
+	show: (frame, lineup, dt) => {
+		const behind = side.mine !== undefined && side.mine !== side.offense;
+		const eye = behind ? (frame.direction === 1 ? -1 : 1) : frame.direction;
+		drawn.show({ ...frame, eye }, lineup, dt);
+	},
+});
+
 // Draws what the game is at, one animation frame at a time
-export const createStageDriver = (view: MatchView) => {
+export const createStageDriver = (drawn: MatchView) => {
+	const side: Side = { mine: undefined, offense: 0 };
+	const view = facing(drawn, side);
 	let playing: Playing | undefined;
 	let last: Shown | undefined;
 	let idle = 0;
@@ -146,10 +171,13 @@ export const createStageDriver = (view: MatchView) => {
 		if (live && live.index !== playing?.index) {
 			playing = started(live, input, last);
 		}
+		side.mine = coachedTeam(input) ?? side.mine;
 		const between = playing ? gathers(playing, input) : waiting;
 		if (between && scrimmage !== undefined) {
+			side.offense = input.offense;
 			gather(input, scrimmage, step);
 		} else if (playing) {
+			side.offense = playing.offense;
 			last = showSnap(view, playing, input, step);
 		} else {
 			view.rest(step / SECOND_MS);
