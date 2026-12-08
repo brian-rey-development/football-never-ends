@@ -10,6 +10,7 @@ const FIELD_YARDS = 100;
 const FRAME_VALUES = 7;
 const PLAYERS_PER_SIDE = 11;
 const RUSH_SPOTS = 4;
+const ASSIST_YARDS = 1.2;
 
 export const sideOf = (lateral: number): PassLocation => {
 	if (Math.abs(lateral) <= MIDDLE_YARDS) {
@@ -53,8 +54,37 @@ const nearestRusher = ({ outcome, defense }: Snap) => {
 	return defense[slots.reduce((a, b) => (away(b) < away(a) ? b : a))]!;
 };
 
+// Slots 0 to 10 are the offense and 11 to 21 the defense, in the order the frames keep them
+const spotOf = ({ outcome }: Snap, slot: number) => {
+	const { f } = outcome.frames.at(-1)!;
+	const at = slot * FRAME_VALUES;
+	return [f[at]!, f[at + 1]!] as const;
+};
+
+// The field names one tackler, so a teammate who ends the play on top of him shares the tackle
+const withAssist = (snap: Snap, tackler: PlayerGameSim) => {
+	const players = [...snap.offense, ...snap.defense];
+	const defending = snap.defense.includes(tackler);
+	const [x, z] = spotOf(snap, players.indexOf(tackler));
+	const near = players
+		.map((p, slot) => {
+			const [px, pz] = spotOf(snap, slot);
+			return { p, away: Math.hypot(px - x, pz - z) };
+		})
+		.filter(
+			({ p, away }) =>
+				p !== tackler &&
+				snap.defense.includes(p) === defending &&
+				away <= ASSIST_YARDS,
+		)
+		.sort((a, b) => a.away - b.away);
+	return near[0] ? [tackler, near[0].p] : [tackler];
+};
+
 const ending = (snap: Snap) => ({
-	tacklers: snap.outcome.tacklers.map((id) => playerOf(snap, id)),
+	tacklers: snap.outcome.tacklers
+		.slice(0, 1)
+		.flatMap((id) => withAssist(snap, playerOf(snap, id))),
 	outOfBounds: snap.outcome.end === "outOfBounds",
 });
 
