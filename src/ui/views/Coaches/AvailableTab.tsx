@@ -92,21 +92,25 @@ const baseColumns: Column<Row>[] = [
 	{
 		key: "pro",
 		label: COLUMNS.pro,
+		tip: COLUMNS.proTip,
 		cell: (row) => recordCell(row.pro),
 		sortValue: (row) => winPct(row.pro),
 	},
 	{
 		key: "college",
 		label: COLUMNS.college,
+		tip: COLUMNS.collegeTip,
 		cell: (row) => recordCell(row.college),
 		sortValue: (row) => winPct({ ...row.college, tied: 0 }),
 	},
 ];
 
-const staffFix = {
-	text: TEXT.available.blocked,
-	fix: { href: helpers.leagueUrl(["staff"]), label: TEXT.available.blockedFix },
-};
+// The way out of a blocked hire sits once on the panel, since a link on every row would push the table past the screen
+const StaffLink = () => (
+	<TextLink href={helpers.leagueUrl(["staff"])}>
+		{TEXT.available.blockedFix}
+	</TextLink>
+);
 
 const searchText = (row: Row) =>
 	`${fullName(row)} ${BACKGROUND_LABEL[row.background]}`;
@@ -132,6 +136,7 @@ export const AvailableTab = ({
 				title={TEXT.available.panelTitle}
 				sub={fill(TEXT.available.count, { count: matching.length })}
 				flush={matching.length > 0}
+				actions={userTid === undefined || canHire ? undefined : <StaffLink />}
 			>
 				<Table
 					columns={baseColumns}
@@ -150,7 +155,7 @@ export const AvailableTab = ({
 									<Button
 										variant="quiet"
 										disabled={!canHire}
-										reason={staffFix}
+										reason={TEXT.available.blocked}
 										onClick={() => setPick(row)}
 									>
 										{TEXT.hire.button}

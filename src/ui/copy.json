@@ -134,8 +134,10 @@
 			"recordTip": "Regular season record as head coach of this team",
 			"scheme": "Scheme",
 			"age": "Age",
-			"pro": "Pro record",
-			"college": "College record"
+			"pro": "Pro",
+			"proTip": "Win and loss record as a pro head coach",
+			"college": "College",
+			"collegeTip": "Win and loss record as a college head coach"
 		},
 		"hire": {
 			"button": "Hire",
