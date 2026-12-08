@@ -179,6 +179,8 @@ export const RandomPurpose = {
 	meeting: 7,
 	game: 8,
 	postGame: 9,
+	// 10 and 11 are taken by the coaching staff work
+	field: 12,
 } as const;
 
 export type RandomPurposeName = keyof typeof RandomPurpose;

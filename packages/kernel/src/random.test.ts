@@ -240,6 +240,7 @@ describe("RandomPurpose", () => {
 			meeting: 7,
 			game: 8,
 			postGame: 9,
+			field: 12,
 		});
 	});
 

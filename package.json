@@ -45,6 +45,7 @@
 		"@dumbmatter/idb": "8.0.3",
 		"@fne/college": "workspace:*",
 		"@fne/contract": "workspace:*",
+		"@fne/field": "workspace:*",
 		"@fne/football": "workspace:*",
 		"@fne/kernel": "workspace:*",
 		"@fne/ui": "workspace:*",

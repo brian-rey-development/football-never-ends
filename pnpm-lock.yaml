@@ -26,6 +26,9 @@ importers:
       '@fne/contract':
         specifier: workspace:*
         version: link:packages/contract
+      '@fne/field':
+        specifier: workspace:*
+        version: link:packages/field
       '@fne/football':
         specifier: workspace:*
         version: link:packages/football
@@ -278,6 +281,8 @@ importers:
         version: link:../kernel
 
   packages/contract: {}
+
+  packages/field: {}
 
   packages/football:
     dependencies:

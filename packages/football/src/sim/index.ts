@@ -162,3 +162,5 @@ export type {
 	TeamScheme,
 	TeamStatLine,
 } from "./types.ts";
+export { personnelOf } from "./personnel.ts";
+export type { PlayersOnField } from "./types.ts";

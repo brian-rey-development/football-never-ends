@@ -1,4 +1,8 @@
-import { GameSim, type PlayObserver } from "@fne/football/sim";
+import {
+	GameSim,
+	type PlayObserver,
+	type PlayResolver,
+} from "@fne/football/sim";
 import loadTeams from "../../worker/core/game/loadTeams.ts";
 import { toGameSimTeam } from "../../worker/core/game/getGameResult.ts";
 import g from "../../worker/util/g.ts";
@@ -65,6 +69,7 @@ export const initGameSim = async (
 	matchup: Matchup,
 	doPlayByPlay = true,
 	onPlay?: PlayObserver,
+	resolver?: PlayResolver,
 ) => {
 	const loaded = await loadTeams([...matchup], {});
 	const teams = matchup.map((tid) => loaded[tid]!);
@@ -81,6 +86,7 @@ export const initGameSim = async (
 		// Tests swap Math.random after building a game, so the stream is looked up at each draw
 		rng: () => Math.random(),
 		onPlay,
+		resolver,
 	});
 	return { sim, ovrs };
 };
