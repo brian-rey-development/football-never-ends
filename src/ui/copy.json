@@ -126,16 +126,16 @@
 			"empty": "No coaches available",
 			"noMatch": "No available coaches match the search",
 			"blocked": "Hiring needs a vacancy, and your team already has a head coach",
-			"blockedFix": "Go to Staff"
+			"blockedFix": "Go to Staff",
+			"age": "Age {{age}}",
+			"college": "College {{record}}",
+			"recordTip": "Pro record, with the college record under it"
 		},
 		"columns": {
 			"team": "Team",
 			"record": "Record",
 			"recordTip": "Regular season record as head coach of this team",
-			"scheme": "Scheme",
-			"age": "Age",
-			"pro": "Pro record",
-			"college": "College record"
+			"scheme": "Scheme"
 		},
 		"hire": {
 			"button": "Hire",

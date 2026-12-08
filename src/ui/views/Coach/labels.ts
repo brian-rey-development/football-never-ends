@@ -1,4 +1,3 @@
-import { countText } from "../../../common/countText.ts";
 import type { CoachScheme } from "../../../common/executiveTypes.ts";
 import type { StaffBackground } from "../../../common/staffSkills.ts";
 import { copy, fill } from "../../copy.ts";
@@ -39,8 +38,6 @@ export const jobRecordText = (job: Job) =>
 	gamesPlayed(job) === 0
 		? copy.coaches.none
 		: recordText(job.won, job.lost, job.tied ?? 0);
-
-export const seasonsText = (seasons: number) => countText(seasons, "season");
 
 export type Result = {
 	playoffRoundsWon: number;
