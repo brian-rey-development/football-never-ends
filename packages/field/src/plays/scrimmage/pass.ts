@@ -211,6 +211,7 @@ export function setupPass(scrim: Scrim, pl: PassPlayDef): void {
 						const u = u0 < 0.3 ? u0 * 2 : R.f();
 						if (u < 0.34) {
 							p.scramble = true;
+							p.scrambleAt = p.t;
 							qb.custom = false;
 							qb.faceAng = undefined;
 							qb.ai = { type: "carrier" };

@@ -1,4 +1,4 @@
-import type { DCalls, Playbook, TeamConfig } from "../types.ts";
+import type { DCalls, Playbook, Scheme } from "../types.ts";
 import { CONCEPTS, PRESSURES } from "../data/concepts.ts";
 import { DCALLS, PLAYBOOK } from "../data/playbook.ts";
 import {
@@ -11,7 +11,7 @@ import {
 export const ALL_PLAYS: Playbook = PLAYBOOK.concat(CONCEPTS);
 export const ALL_DCALLS: DCalls = DCALLS.concat(PRESSURES);
 
-export function offenseBook(team: Pick<TeamConfig, "scheme">): Playbook {
+export function offenseBook(team: { scheme?: Scheme }): Playbook {
 	const scheme = team.scheme;
 	if (!scheme) {
 		return PLAYBOOK;
@@ -24,7 +24,7 @@ export function offenseBook(team: Pick<TeamConfig, "scheme">): Playbook {
 	return ALL_PLAYS.filter((p) => ids.has(p.id));
 }
 
-export function defenseBook(team: Pick<TeamConfig, "scheme">): DCalls {
+export function defenseBook(team: { scheme?: Scheme }): DCalls {
 	const scheme = team.scheme;
 	if (!scheme) {
 		return DCALLS;

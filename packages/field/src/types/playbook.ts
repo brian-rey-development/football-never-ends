@@ -11,7 +11,6 @@ import type {
 	DCallId,
 	Coverage,
 	Shell,
-	SpecialCall,
 } from "./base.ts";
 
 /* ------- play definitions ------- */
@@ -82,11 +81,6 @@ export interface DCall<Id extends string = DCallId> {
 	press?: boolean;
 }
 export type DCalls = DCall[];
-
-/* A resolved offensive call. mir mirrors the play left to right. */
-export type OffCall =
-	| { type: "play"; play: PlaybookEntry; mir: 1 | -1 }
-	| { type: SpecialCall };
 
 /* ------- play art (pre-snap diagrams drawn by the view) ------- */
 

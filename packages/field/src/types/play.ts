@@ -14,6 +14,15 @@ import type { Entity } from "./entity.ts";
 
 /* ------- play ------- */
 
+export type PassMiss =
+	| "throwaway"
+	| "outOfReach"
+	| "overthrown"
+	| "offTarget"
+	| "brokenUp"
+	| "held"
+	| "dropped";
+
 /* Outcome handed to Play.finish. Only the fields relevant to the kind are set. */
 export interface PlayResult {
 	end?: PlayEnd;
@@ -68,7 +77,6 @@ export interface Play {
 	unitsChanged: boolean;
 	ballPos: { x: number; z: number; y?: number };
 	recv: Entity[];
-	sit: string; // situation text
 
 	los?: number; // line of scrimmage x, not on kickoff
 	bz?: number; // ball z, only huddle, run, pass, kneel
@@ -131,7 +139,11 @@ export interface Play {
 	turnover?: boolean;
 	intBy?: Entity;
 	intAt?: number;
-	incText?: string;
+	miss?: PassMiss; // why a pass fell incomplete
+	releasedAt?: number; // play time the pass left the hand
+	scrambleAt?: number;
+	cover?: Entity; // defender closest to the landing spot
+	sheds?: { blocker: Entity; at: number }[];
 	dead?: number; // countdown after an incomplete pass
 	dpi?: PassInterference;
 	broken?: number; // broken tackles

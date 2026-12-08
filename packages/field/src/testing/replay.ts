@@ -1,22 +1,24 @@
+import { createEntity } from "../snap/state.ts";
 import type { halt } from "../movement/steer.ts";
 import type { stepLive } from "../core/live.ts";
 import type { RNG } from "../core/rng.ts";
 import type { place } from "../core/units.ts";
 import type { mkScrim } from "../plays/scrimmage.ts";
 import type { ALL_DCALLS, ALL_PLAYS } from "../playcall/book.ts";
+import type { FORMS } from "../data/playbook.ts";
 import type {
 	Entity,
 	GameState,
 	LivePlay,
-	PlayerInfo,
+	FieldPlayer,
 	Position,
-	Team,
 } from "../types.ts";
 
 export type Engine = {
 	RNG: typeof RNG;
 	ALL_PLAYS: typeof ALL_PLAYS;
 	ALL_DCALLS: typeof ALL_DCALLS;
+	FORMS: typeof FORMS;
 	mkScrim: typeof mkScrim;
 	place: typeof place;
 	halt: typeof halt;
@@ -26,106 +28,73 @@ export type Engine = {
 const STEP = 1 / 120;
 const MAX_STEPS = 3000;
 const YARD_LINES = [1, 8, 25, 50, 75, 92, 99];
-const STATS =
-	"patt pcmp pyds ptd pint ratt ryds rtd rec recyds rectd tgt tkl sack int fgm fga xpm xpa punts puntyds";
+const player = (
+	pos: Position,
+	num: number,
+	spd: number,
+	q: number,
+): FieldPlayer => ({
+	id: num,
+	num,
+	name: `${pos} ${num}`,
+	pos,
+	spd,
+	thr: 0.8 + q,
+	hands: 0.8 + q,
+	elu: 0.72 + q,
+	blk: 0.76 - q,
+	shed: 0.75 + q,
+	tkl: 0.76 - q,
+	cov: 0.76 - q,
+	kick: 0.75,
+});
 
-const player = (pos: Position, num: number, spd: number, q: number) =>
-	({
-		pos,
-		num,
-		name: `${pos} ${num}`,
-		short: `${pos}${num}`,
-		last: `${pos}${num}`,
-		spd,
-		thr: 0.8 + q,
-		hands: 0.8 + q,
-		elu: 0.72 + q,
-		blk: 0.76 - q,
-		shed: 0.75 + q,
-		tkl: 0.76 - q,
-		cov: 0.76 - q,
-		kick: 0.75,
-		tone: 0,
-		team: 0,
-		s: Object.fromEntries(STATS.split(" ").map((key) => [key, 0])),
-	}) as unknown as PlayerInfo;
-
-const team = (q: number): Team => {
+const offense = (q: number, fb: boolean): FieldPlayer[] => {
 	const mk = (pos: Position, num: number, spd: number) =>
 		player(pos, num, spd, q);
 	const line = (num: number) => mk("OL", num, 7.3);
-	const off = {
-		QB: mk("QB", 1, 8.3),
-		RB: mk("RB", 22, 9.6),
-		FB: mk("FB", 44, 8.5),
-		WR1: mk("WR", 11, 9.95),
-		WR2: mk("WR", 81, 9.85),
-		WR3: mk("WR", 13, 9.75),
-		TE: mk("TE", 87, 8.95),
-		LT: line(71),
-		LG: line(62),
-		C: line(55),
-		RG: line(63),
-		RT: line(72),
-	};
-	const def = {
-		DE1: mk("DE", 91, 8.5),
-		DT1: mk("DT", 92, 7.7),
-		DT2: mk("DT", 93, 7.7),
-		DE2: mk("DE", 94, 8.5),
-		LB1: mk("LB", 51, 8.95),
-		LB2: mk("LB", 52, 8.9),
-		LB3: mk("LB", 43, 8.95),
-		NB: mk("CB", 24, 9.8),
-		CB1: mk("CB", 21, 9.95),
-		CB2: mk("CB", 23, 9.9),
-		FS: mk("S", 31, 9.6),
-		SS: mk("S", 33, 9.45),
-	};
-	const base = { city: "Test", name: "Side", abbr: "TST", roster: [] };
-	return { ...base, off, def, K: mk("K", 3, 7.4), P: mk("P", 4, 7.4) };
+	return [
+		mk("QB", 1, 8.3),
+		mk("RB", 22, 9.6),
+		mk("WR", 11, 9.95),
+		mk("WR", 81, 9.85),
+		fb ? mk("FB", 44, 8.5) : mk("WR", 13, 9.75),
+		mk("TE", 87, 8.95),
+		line(71),
+		line(62),
+		line(55),
+		line(63),
+		line(72),
+	];
 };
 
-const entity = (index: number): Entity => {
-	const t = index < 11 ? 0 : 1;
-	return {
-		team: t,
-		slot: index % 11,
-		info: null,
-		x: (t ? 1 : -1) * 8,
-		z: -20 + (index % 11) * 4,
-		vx: 0,
-		vz: 0,
-		dvx: 0,
-		dvz: 0,
-		face: 0,
-		maxSpd: 8,
-		acc: 12,
-		anim: "auto",
-		animT: 0,
-		down: false,
-		stun: 0,
-		engagedBy: null,
-		engaging: null,
-		noEngT: 0,
-		tklCd: 0,
-		hasBall: false,
-		ai: null,
-		pre: null,
-		faceTo: null,
-		backpedal: false,
-		slowT: 0,
-		dbl: false,
-	} as unknown as Entity;
+const defense = (q: number, nickel: boolean): FieldPlayer[] => {
+	const mk = (pos: Position, num: number, spd: number) =>
+		player(pos, num, spd, q);
+	return [
+		mk("DE", 91, 8.5),
+		mk("DT", 92, 7.7),
+		mk("DT", 93, 7.7),
+		mk("DE", 94, 8.5),
+		mk("LB", 51, 8.95),
+		mk("LB", 52, 8.9),
+		nickel ? mk("CB", 24, 9.8) : mk("LB", 43, 8.95),
+		mk("CB", 21, 9.95),
+		mk("CB", 23, 9.9),
+		mk("S", 31, 9.6),
+		mk("S", 33, 9.45),
+	];
 };
 
 const state = (engine: Engine, index: number): GameState => {
 	const spot = YARD_LINES[index % YARD_LINES.length]! - 50;
 	const q = ((index % 5) - 2) * 0.04;
+	const play = engine.ALL_PLAYS[index % engine.ALL_PLAYS.length]!;
+	const fb = engine.FORMS[play.form].fb;
 	return {
 		rng: new engine.RNG(index + 1),
-		teams: [team(q), team(-q)],
-		ents: Array.from({ length: 22 }, (_, i) => entity(i)),
+		units: [offense(q, fb), defense(-q, !fb)],
+		ents: Array.from({ length: 22 }, (_, i) => createEntity(i)),
 		ball: {
 			x: 0,
 			y: 0.15,
@@ -146,16 +115,7 @@ const state = (engine: Engine, index: number): GameState => {
 		events: [],
 		rec: [],
 		recAcc: 0,
-		clock: 900,
-		elapsed: 0,
-		ts: [{ top: 0 }, { top: 0 }],
-		phase: "pre",
-		t: 0,
 		playNo: 0,
-		next: { kind: "scrim" },
-		qtr: 1,
-		qlen: 900,
-		score: [0, 0],
 	} as unknown as GameState;
 };
 
@@ -189,7 +149,6 @@ export const replay = (engine: Engine, index: number): string => {
 		e.vx = e.vz = 0;
 		engine.halt(e);
 	}
-	g.phase = "live";
 	(p as LivePlay).snap();
 	for (let i = 0; i < MAX_STEPS && !p.over; i++) {
 		engine.stepLive(g, STEP);

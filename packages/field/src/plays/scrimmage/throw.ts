@@ -1,6 +1,7 @@
 import type {
 	AiMan,
 	Entity,
+	PassMiss,
 	Point,
 	ScoredThrow,
 	ThrowChoice,
@@ -11,7 +12,6 @@ import { clamp, hyp } from "../../core/math.ts";
 import { halt } from "../../movement/steer.ts";
 import { give, launch } from "../../movement/ball.ts";
 import { side } from "../../core/units.ts";
-import { banner } from "../../core/text.ts";
 import type { Scrim } from "./lineup.ts";
 
 /** Everything that happens to the ball once the quarterback decides to let go of it. */
@@ -145,6 +145,7 @@ export function passing(scrim: Scrim, pl: PassPlayDef) {
 			r = c.r;
 		p.pending = null;
 		p.thrown = true;
+		p.releasedAt = p.t;
 		p.target = r;
 		let T = c.T,
 			tp = c.tp;
@@ -169,10 +170,8 @@ export function passing(scrim: Scrim, pl: PassPlayDef) {
 			z: qb.z + Math.sin(qb.face) * 0.5,
 		});
 		g.events.push({ type: "throw" });
-		qb.info!.s.patt++;
 		p.att = true;
 		if (r) {
-			r.info!.s.tgt++;
 			r.ai = { type: "toBall", x: tx, z: tz, hands: true, at: p.arrive };
 			const near = D.filter((o) => !o.down && !(o.ai && o.ai.type === "rush"))
 				.map((o): [number, Entity] => [hyp(o.x - tx, o.z - tz), o])
@@ -199,8 +198,8 @@ export function passing(scrim: Scrim, pl: PassPlayDef) {
 			}
 		}
 	}
-	function incomplete(text: string): void {
-		p.incText = text;
+	function incomplete(miss: PassMiss): void {
+		p.miss = miss;
 		p.dead = 0.85;
 		p.noTackle = true;
 		const b = g.ball;
@@ -221,7 +220,7 @@ export function passing(scrim: Scrim, pl: PassPlayDef) {
 		const r = p.target,
 			L = p.land!;
 		if (!r) {
-			return incomplete(qb.info!.short + " throws the ball away");
+			return incomplete("throwaway");
 		}
 		const inb = Math.abs(L.z) < HW && Math.abs(L.x) < HL + 10;
 		const dr = hyp(r.x - L.x, r.z - L.z);
@@ -237,12 +236,11 @@ export function passing(scrim: Scrim, pl: PassPlayDef) {
 				dn = o;
 			}
 		}
+		p.cover = dn ?? undefined;
 		const intercept = (): void => {
 			p.turnover = true;
 			p.intBy = dn!;
 			p.intAt = dn!.x;
-			dn!.info!.s.int++;
-			qb.info!.s.pint++;
 			give(g, dn!);
 			dn!.anim = "auto";
 			dn!.ai = { type: "carrier" };
@@ -250,24 +248,15 @@ export function passing(scrim: Scrim, pl: PassPlayDef) {
 			p.shedBase = 0.6;
 			allPursue(off, 0.5);
 			allBlock(def, dn!);
-			banner(g, "Interception", def);
 		};
 		if (!inb) {
-			return incomplete(
-				qb.info!.short + " pass incomplete, out of reach of " + r.info!.short,
-			);
+			return incomplete("outOfReach");
 		}
 		if (dr > 1.75) {
 			if (dmin < 1.0 && R.chance(0.3)) {
 				return intercept();
 			}
-			return incomplete(
-				qb.info!.short +
-					" pass incomplete, " +
-					(R.chance(0.5) ? "overthrown" : "off target") +
-					" for " +
-					r.info!.short,
-			);
+			return incomplete(R.chance(0.5) ? "overthrown" : "offTarget");
 		}
 		if (dmin < 2.3) {
 			const adv = dr - dmin;
@@ -291,22 +280,13 @@ export function passing(scrim: Scrim, pl: PassPlayDef) {
 				if (R.chance(0.055)) {
 					p.dpi = { x: L.x, z: L.z, by: dn! };
 				}
-				return incomplete(
-					qb.info!.short + " pass incomplete, broken up by " + dn!.info!.short,
-				);
+				return incomplete("brokenUp");
 			}
 			if (!R.chance(0.91 + (r.info!.hands - 0.8) * 0.4)) {
-				return incomplete(
-					qb.info!.short +
-						" pass incomplete, " +
-						r.info!.short +
-						" could not hold on",
-				);
+				return incomplete("held");
 			}
 		} else if (!R.chance(0.955 + (r.info!.hands - 0.8) * 0.3)) {
-			return incomplete(
-				qb.info!.short + " pass incomplete, dropped by " + r.info!.short,
-			);
+			return incomplete("dropped");
 		}
 		p.caught = true;
 		p.catchX = r.x;
@@ -315,8 +295,6 @@ export function passing(scrim: Scrim, pl: PassPlayDef) {
 		r.ai = { type: "carrier" };
 		r.slowT = 0.45;
 		g.events.push({ type: "catch" });
-		qb.info!.s.pcmp++;
-		r.info!.s.rec++;
 		allPursue(def, 0.28);
 		allBlock(off, r);
 	}

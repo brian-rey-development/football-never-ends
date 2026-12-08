@@ -24,10 +24,6 @@ export interface Rng {
 	gauss: () => number;
 }
 
-/* ------- closed string sets ------- */
-
-export type Phase = "pre" | "huddle" | "live" | "post" | "final";
-
 export type PlayKind = "huddle" | "run" | "pass" | "kickoff" | "punt" | "fg";
 
 export type Anim =
@@ -230,8 +226,6 @@ export type Coverage = "c3" | "man" | "c2" | "c4" | "man0";
 /* Safety shell, 0 is no deep safety, 1 is one high, 2 is two high */
 export type Shell = 0 | 1 | 2;
 
-export type SpecialCall = "punt" | "fg" | "kneel";
-
 /* How a play ended. fg plays finish with an empty result, so PlayResult.end is optional. */
 export type PlayEnd =
 	| "oob"
@@ -244,9 +238,4 @@ export type PlayEnd =
 
 export type BigPlay = "td" | "int" | "sack" | "long" | "fg";
 
-/* Marker on log entries: '' none, 'flag' penalty, 'to' turnover, 'td' touchdown, 'sc' other score */
-export type LogFlag = "" | "flag" | "to" | "td" | "sc";
-
 export type StarCat = "def" | "pass" | "rec" | "rush";
-
-export type ScoutCoverage = "blitz" | "man" | "zone";

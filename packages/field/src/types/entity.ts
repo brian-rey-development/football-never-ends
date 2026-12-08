@@ -6,7 +6,7 @@ import type {
 	BallState,
 	RouteName,
 } from "./base.ts";
-import type { PlayerInfo } from "./roster.ts";
+import type { FieldPlayer } from "./roster.ts";
 
 /* ------- entity ------- */
 
@@ -124,7 +124,7 @@ interface AiDrift extends AiBase {
 	z: number;
 }
 
-type Ai =
+export type Ai =
 	| AiHold
 	| AiGoto
 	| AiRoute
@@ -144,7 +144,7 @@ type Ai =
 export interface Entity {
 	team: TeamIndex;
 	slot: number; // 0..10 within the unit
-	info: PlayerInfo | null; // null until setUnit runs
+	info: FieldPlayer | null; // null until setUnit runs
 	x: number;
 	z: number;
 	vx: number;

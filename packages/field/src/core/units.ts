@@ -1,4 +1,4 @@
-import type { Entity, GameState, Play, PlayerInfo } from "../types.ts";
+import type { Entity, GameState, Play, FieldPlayer } from "../types.ts";
 import { hyp } from "./math.ts";
 import { ACC } from "../data/roster.ts";
 
@@ -6,7 +6,11 @@ export function side(g: GameState, t: number): Entity[] {
 	return g.ents.slice(t * 11, t * 11 + 11);
 }
 
-export function setUnit(g: GameState, t: number, arr: PlayerInfo[]): boolean {
+export function setUnit(
+	g: GameState,
+	t: number,
+	arr: readonly FieldPlayer[],
+): boolean {
 	let ch = false;
 	const S = side(g, t);
 	for (let i = 0; i < 11; i++) {
@@ -69,5 +73,4 @@ export function place(g: GameState, p: Play): void {
 	b.z = p.ballPos.z;
 	b.y = p.ballPos.y || 0.15;
 	b.vx = b.vy = b.vz = 0;
-	g.showLines = p.kind !== "kickoff" && !p.pat;
 }

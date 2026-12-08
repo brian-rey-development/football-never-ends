@@ -7,7 +7,6 @@ export type * from "./types/roster.ts";
 export type * from "./types/playbook.ts";
 export type * from "./types/entity.ts";
 export type * from "./types/play.ts";
-export type * from "./types/match.ts";
 export type * from "./types/events.ts";
 export type * from "./types/records.ts";
 export type * from "./types/state.ts";

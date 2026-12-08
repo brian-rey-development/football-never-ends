@@ -92,6 +92,7 @@ export function updateEngagements(g: GameState, dt: number): void {
 			df.noEngT = 1.6;
 			bl.engaging = null;
 			bl.stun = contactTuning.shedStunTime;
+			(p.sheds ??= []).push({ blocker: bl, at: p.t });
 			for (const o of g.ents) {
 				if (o.engaging === df) {
 					o.engaging = null;
@@ -194,7 +195,6 @@ export function tryTackles(g: GameState): void {
 			e.animT = 0;
 			e.vx = c.vx;
 			e.vz = c.vz;
-			e.info!.s.tkl++;
 			g.events.push({ type: "hit" });
 			p.finish({
 				end: "tackle",

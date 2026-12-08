@@ -12,9 +12,7 @@ import type {
 import { HL, HW } from "../../core/constants.ts";
 import { clamp } from "../../core/math.ts";
 import { FORMS, FNAME, routeRel } from "../../data/playbook.ts";
-import { offUnit, defUnit } from "../../data/roster.ts";
 import { setUnit, side } from "../../core/units.ts";
-import { sitText } from "../../core/text.ts";
 
 export type Scrim = ReturnType<typeof lineUp>;
 
@@ -34,8 +32,8 @@ export function lineUp(
 	const isRun = pl.kind === "run",
 		F: Formation = FORMS[pl.form];
 	mir = mir || 1;
-	const ch1 = setUnit(g, off, offUnit(g.teams[off]!, F.fb)),
-		ch2 = setUnit(g, def, defUnit(g.teams[def]!, !F.fb));
+	const ch1 = setUnit(g, off, g.units[off]!),
+		ch2 = setUnit(g, def, g.units[def]!);
 	const O = side(g, off),
 		D = side(g, def);
 	const wx = (f: number): number => clamp(los + f * d, -HL - 8.6, HL + 8.6),
@@ -123,7 +121,6 @@ export function lineUp(
 		ballPos: { x: los, z: bz },
 		recv: [] as Entity[],
 		qb: O[0]!,
-		sit: sitText(g),
 		down: g.down,
 		toGo,
 		callName: pl.name,

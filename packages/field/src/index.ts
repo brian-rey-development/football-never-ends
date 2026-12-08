@@ -6,10 +6,22 @@ export {
 	defenseBook,
 	offenseBook,
 } from "./playcall/book.ts";
+export { resolveSnap } from "./snap/resolve.ts";
+export type {
+	SnapBlock,
+	SnapEnd,
+	SnapKind,
+	SnapOutcome,
+	SnapSetup,
+} from "./snap/types.ts";
 export type {
 	DCall,
+	DCallId,
+	FieldPlayer,
+	FieldRatings,
 	FormId,
 	PlaybookEntry,
+	PlaybookId,
 	Position,
 	ReplayFrame,
 } from "./types.ts";

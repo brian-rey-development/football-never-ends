@@ -1,11 +1,6 @@
 import type { TeamIndex, PlayKind, BigPlay, StarCat } from "./base.ts";
-import type { PlayerInfo } from "./roster.ts";
+import type { FieldPlayer } from "./roster.ts";
 
-interface BannerEvent {
-	type: "banner";
-	text: string;
-	team: TeamIndex;
-}
 interface CutEvent {
 	type: "cut";
 }
@@ -34,7 +29,7 @@ interface HitEvent {
 }
 interface StarEvent {
 	type: "star";
-	info: PlayerInfo;
+	info: FieldPlayer;
 	cat: StarCat;
 	team: TeamIndex;
 }
@@ -57,7 +52,6 @@ interface FinalEvent {
 }
 
 export type GameEvent =
-	| BannerEvent
 	| CutEvent
 	| BreakEvent
 	| SnapEvent

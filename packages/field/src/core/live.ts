@@ -61,20 +61,12 @@ export function stepLive(g: GameState, dt: number): void {
 	separate(g, 1);
 	stepBall(g, dt);
 	tryTackles(g);
-	if (p.clockOn && g.clock > 0) {
-		const u: number = Math.min(g.clock, dt);
-		g.clock -= u;
-		g.elapsed += u;
-		g.ts[p.off]!.top += u;
-	}
 	g.recAcc += dt;
 	if (g.recAcc >= 1 / 60) {
 		g.recAcc -= 1 / 60;
 		record(g);
 	}
 	if (p.over) {
-		g.phase = "post";
-		g.t = 0;
 		g.events.push({ type: "end", big: p.big || null, kind: p.kind });
 	}
 }
