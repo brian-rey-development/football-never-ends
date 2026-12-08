@@ -104,6 +104,7 @@ export * from "./match/ScoringParts.tsx";
 export * from "./match/YardTracker.tsx";
 export * from "./match/DriveHistory.tsx";
 export * from "./match/FeedParts.tsx";
+export * from "./match/SetupParts.tsx";
 export * from "./match/WinParts.tsx";
 export * from "./match/LaneMap.tsx";
 export * from "./match/PersonnelParts.tsx";

@@ -1,0 +1,376 @@
+.mc-setup {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+	// Clips the glow without making a scroll box, which would stop the kickoff button from sticking
+	overflow: clip;
+	padding: var(--space-5) var(--space-5) 0;
+	border-radius: var(--radius-lg);
+	background: var(--canvas);
+	isolation: isolate;
+}
+// Two banks of stadium lights, glowing in from the top corners
+.mc-setup::before,
+.mc-setup::after {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	top: -60px;
+	width: 220px;
+	height: 40px;
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--ink) 40%, transparent);
+	box-shadow: 0 0 160px 90px color-mix(in srgb, var(--ink) 13%, transparent);
+}
+.mc-setup::before {
+	left: 4%;
+}
+.mc-setup::after {
+	right: 4%;
+}
+.mc-setup .ds-pagehead {
+	justify-content: center;
+	margin: 0;
+	text-align: center;
+}
+.mc-setup .ds-pagehead h1 {
+	font-size: var(--text-8xl);
+	line-height: 1.05;
+}
+.mc-setup .ds-pagehead h1::before {
+	content: "";
+	display: inline-block;
+	width: 0.16em;
+	height: 0.82em;
+	margin-right: 0.3em;
+	background: var(--live-red);
+	transform: skewX(-18deg);
+}
+.mc-matchup {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	gap: var(--space-4);
+	align-items: end;
+}
+.mc-versus {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-3);
+	padding-bottom: var(--space-7);
+}
+.mc-versus > strong {
+	line-height: 1;
+	font-family: var(--font-display);
+	font-size: var(--text-8xl);
+	font-style: italic;
+	font-weight: 800;
+}
+.mc-banner {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.mc-banner .hero {
+	display: flex;
+	justify-content: center;
+	height: 220px;
+}
+.mc-banner .hero img {
+	height: 100%;
+	filter: drop-shadow(0 12px 28px color-mix(in srgb, black 60%, transparent));
+}
+.mc-banner .plate {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: var(--space-4);
+	min-height: 132px;
+	padding: var(--space-3) var(--space-5);
+	border-bottom: var(--space-1) solid var(--trim);
+	background: color-mix(in srgb, var(--team) 82%, black);
+	clip-path: polygon(0 0, 94% 0, 100% 100%, 0 100%);
+	color: var(--on-team);
+}
+// The second color cuts across the banner, the way a team's own graphics do
+.mc-banner .plate::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: 18%;
+	bottom: 0;
+	width: 34px;
+	background: color-mix(in srgb, var(--trim) 55%, transparent);
+	transform: skewX(-18deg);
+}
+.mc-banner.right .plate::after {
+	right: auto;
+	left: 18%;
+	transform: skewX(18deg);
+}
+.mc-banner .logo,
+.mc-banner .words {
+	z-index: 1;
+}
+.mc-banner.right .plate {
+	flex-direction: row-reverse;
+	clip-path: polygon(6% 0, 100% 0, 100% 100%, 0 100%);
+	text-align: right;
+}
+.mc-banner .logo {
+	display: flex;
+	flex: none;
+	justify-content: center;
+	width: 104px;
+}
+.mc-banner .logo > * {
+	width: 96px;
+	height: 96px;
+	object-fit: contain;
+	filter: drop-shadow(0 0 1px var(--on-team))
+		drop-shadow(0 0 2px var(--on-team));
+}
+.mc-banner .words {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	font-style: italic;
+}
+.mc-banner .words small {
+	font-size: var(--text-xs);
+	font-style: normal;
+	font-weight: 700;
+}
+.mc-banner .words span {
+	font-size: var(--text-xl);
+}
+.mc-banner .words strong {
+	overflow: hidden;
+	font-family: var(--font-display);
+	font-size: var(--text-6xl);
+	font-weight: 800;
+	line-height: 1;
+	text-overflow: ellipsis;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+.mc-banner .words p {
+	margin: var(--space-1) 0 0;
+	font-style: normal;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+.mc-banner .picks {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+	padding-top: var(--space-3);
+}
+.mc-banner.right .picks {
+	justify-content: flex-end;
+}
+.mc-tape {
+	display: grid;
+	gap: var(--space-1);
+	width: min(780px, 100%);
+	margin-inline: auto;
+}
+.mc-tape h2,
+.mc-watch h2 {
+	margin: 0 0 var(--space-2);
+	font-size: var(--text-xl);
+	font-weight: 700;
+}
+.mc-tape h2 {
+	text-align: center;
+}
+.mc-tape .row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr);
+	gap: var(--space-3);
+	align-items: center;
+}
+.mc-tape .label {
+	color: var(--ink-3);
+	font-size: var(--text-sm);
+	text-align: center;
+}
+.mc-tape .figure {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+}
+.mc-tape .figure.left {
+	flex-direction: row-reverse;
+}
+.mc-tape .figure b {
+	width: 2.2em;
+	color: var(--ink-3);
+	font-size: var(--text-xl);
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+}
+.mc-tape .figure.ahead b {
+	color: var(--ink);
+}
+.mc-tape .figure i {
+	display: flex;
+	flex: 1;
+	height: 10px;
+	overflow: hidden;
+	border-radius: var(--radius-sm);
+	background: var(--surface-strong);
+	transform: skewX(-18deg);
+}
+.mc-tape .figure.left i {
+	justify-content: flex-end;
+}
+.mc-tape .figure u {
+	background: color-mix(in srgb, var(--team) 70%, var(--ink));
+}
+.mc-tape .figure.right u {
+	background: color-mix(in srgb, var(--trim) 70%, var(--ink));
+}
+.mc-pair {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-5);
+}
+.mc-watch h2 {
+	border-left: var(--space-2) solid
+		color-mix(in srgb, var(--team) 70%, var(--ink));
+	padding-left: var(--space-2);
+}
+.mc-watch > div {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--space-2);
+}
+.mc-watch article {
+	position: relative;
+	display: flex;
+	align-items: flex-end;
+	gap: var(--space-2);
+	overflow: hidden;
+	border: var(--stroke-hairline) solid var(--line);
+	border-radius: var(--radius-lg);
+	background: var(--surface-sunken);
+}
+.mc-watch .face {
+	flex: none;
+	width: 66px;
+	height: 92px;
+}
+.mc-watch .face img {
+	object-fit: cover;
+}
+.mc-watch .words {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	padding-bottom: var(--space-3);
+}
+.mc-watch .words small {
+	color: var(--ink-3);
+	font-size: var(--text-xs);
+}
+.mc-watch .words strong {
+	line-height: 1.15;
+}
+.mc-watch article > b {
+	position: absolute;
+	top: var(--space-1);
+	right: var(--space-2);
+	font-size: var(--text-xl);
+	font-variant-numeric: tabular-nums;
+}
+.mc-modes {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--space-3);
+}
+.mc-modes button {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	padding: var(--space-4);
+	border: 2px solid var(--line);
+	border-radius: var(--radius-lg);
+	background: var(--surface);
+	color: var(--ink);
+	text-align: left;
+}
+.mc-modes button[aria-pressed="true"] {
+	border-color: var(--live-red);
+	background: color-mix(in srgb, var(--live-red) 18%, var(--surface));
+}
+.mc-modes strong {
+	font-size: var(--text-3xl);
+	font-style: italic;
+}
+.mc-modes span {
+	color: var(--ink-3);
+	font-size: var(--text-sm);
+}
+.mc-setup-panel {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: center;
+	gap: var(--space-4);
+	padding: var(--space-4);
+	border: var(--stroke-hairline) solid var(--line);
+	border-radius: var(--radius-lg);
+	background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+// Stays in reach while you read down the matchup
+.mc-dock {
+	position: sticky;
+	z-index: 2;
+	bottom: 0;
+	display: flex;
+	justify-content: center;
+	padding-block: var(--space-3);
+	border-top: var(--stroke-hairline) solid var(--line);
+	background: var(--canvas);
+}
+.mc-kickoff {
+	min-width: 360px;
+	padding: var(--space-4) var(--space-7);
+	border: 0;
+	background: var(--live-red);
+	box-shadow: 0 0 28px color-mix(in srgb, var(--live-red) 60%, transparent);
+	clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
+	color: var(--on-team);
+	font-family: var(--font-display);
+	font-size: var(--text-4xl);
+	font-style: italic;
+	font-weight: 800;
+	text-transform: uppercase;
+}
+.mc-kickoff:hover {
+	filter: brightness(1.12);
+}
+.mc-kickoff[aria-busy="true"] {
+	filter: brightness(0.7);
+}
+@media (max-width: 1000px) {
+	.mc-matchup,
+	.mc-pair {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.mc-versus {
+		padding-bottom: 0;
+	}
+}
+@media (max-width: 640px) {
+	.mc-modes,
+	.mc-watch > div {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.mc-kickoff {
+		min-width: 0;
+		width: 100%;
+	}
+}

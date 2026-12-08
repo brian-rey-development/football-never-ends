@@ -1,14 +1,25 @@
-import { Cluster, FormField, Segmented, Select, Text } from "@fne/ui";
+import {
+	FormField,
+	ModeCards,
+	Segmented,
+	Select,
+	SetupPanel,
+	Text,
+} from "@fne/ui";
 import type { OffenseScheme } from "../../../common/executiveTypes.ts";
 import { copy, fill } from "../../copy.ts";
+import { modeOf, withMode } from "./matchup.ts";
 import type { ExhibitionState } from "./useExhibitionState.ts";
 
 const BOOKS = Object.keys(copy.staffTerms.offenseShort) as OffenseScheme[];
-const SLOTS = [0, 1] as const;
+// The left banner is the second slot, so every pair of choices reads in the order the teams stand
+const SLOTS = [1, 0] as const;
+const MODES = ["sim", "watch", "coach"] as const;
+const SIDES = ["offense", "defense", "both"] as const;
+const text = copy.exhibition.engine;
 
 const teamLabel = (teams: ExhibitionState["teams"], slot: 0 | 1) =>
-	teams[slot]?.t.region ??
-	(slot === 0 ? copy.exhibition.engine.first : copy.exhibition.engine.second);
+	teams[slot]?.t.region ?? copy.exhibition.loading;
 
 const PlaybookSelect = ({
 	slot,
@@ -17,11 +28,7 @@ const PlaybookSelect = ({
 	teams,
 	simmingGame,
 }: ExhibitionState & { slot: 0 | 1 }) => (
-	<FormField
-		label={fill(copy.exhibition.engine.playbook, {
-			team: teamLabel(teams, slot),
-		})}
-	>
+	<FormField label={fill(text.playbook, { team: teamLabel(teams, slot) })}>
 		<Select
 			value={engine.playbooks[slot]}
 			disabled={simmingGame}
@@ -40,64 +47,57 @@ const PlaybookSelect = ({
 	</FormField>
 );
 
-const SIDES = ["watch", "offense", "defense", "both"] as const;
-
-const WATCHING = { team: 0, side: "watch" } as const;
-
 const CallOptions = ({ engine, setEngine, teams }: ExhibitionState) => {
-	const text = copy.exhibition.engine;
-	const calls = engine.calls ?? WATCHING;
+	const calls = engine.calls;
+	if (!calls || calls.side === "watch") {
+		return null;
+	}
 	return (
 		<>
+			<Segmented
+				label={text.team}
+				value={String(calls.team)}
+				onChange={(id) =>
+					setEngine({
+						...engine,
+						calls: { ...calls, team: id === "0" ? 0 : 1 },
+					})
+				}
+				items={SLOTS.map((slot) => ({
+					id: String(slot),
+					label: fill(text.coachFor, { team: teamLabel(teams, slot) }),
+				}))}
+			/>
 			<Segmented
 				label={text.calls}
 				value={calls.side}
 				onChange={(side) => setEngine({ ...engine, calls: { ...calls, side } })}
 				items={SIDES.map((id) => ({ id, label: text.sides[id] }))}
 			/>
-			{calls.side === "watch" ? null : (
-				<Segmented
-					label={text.calls}
-					value={calls.team === 0 ? "first" : "second"}
-					onChange={(id) =>
-						setEngine({
-							...engine,
-							calls: { ...calls, team: id === "first" ? 0 : 1 },
-						})
-					}
-					items={SLOTS.map((slot) => ({
-						id: slot === 0 ? "first" : "second",
-						label: fill(text.coachFor, { team: teamLabel(teams, slot) }),
-					}))}
-				/>
-			)}
 		</>
 	);
 };
 
-export const EngineOptions = (state: ExhibitionState) => {
+export const HowYouPlay = (state: ExhibitionState) => {
 	const { engine, setEngine } = state;
-	const text = copy.exhibition.engine;
+	const mode = modeOf(engine);
 	return (
-		<Cluster gap="md">
-			<Segmented
+		<>
+			<ModeCards
 				label={text.label}
-				value={engine.kind}
-				onChange={(kind) => setEngine({ ...engine, kind })}
-				items={[
-					{ id: "sampled", label: text.sampled },
-					{ id: "field", label: text.field },
-				]}
+				value={mode}
+				onChange={(next) => setEngine(withMode(engine, next))}
+				items={MODES.map((id) => ({ id, ...text.modes[id] }))}
 			/>
-			{engine.kind === "field" ? (
-				<>
+			{mode === "sim" ? null : (
+				<SetupPanel>
+					<CallOptions {...state} />
 					{SLOTS.map((slot) => (
 						<PlaybookSelect key={slot} slot={slot} {...state} />
 					))}
-					<CallOptions {...state} />
 					<Text tone="sub">{text.fieldNote}</Text>
-				</>
-			) : null}
-		</Cluster>
+				</SetupPanel>
+			)}
+		</>
 	);
 };

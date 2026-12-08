@@ -5,10 +5,11 @@ import type {
 	ExhibitionGameAttributes,
 } from "../../../common/exhibitionTypes.ts";
 import { orderBy } from "../../../common/utils.ts";
-import { choice, randInt } from "../../../common/random.ts";
+import { randInt } from "../../../common/random.ts";
 import { toWorker } from "../../util/toWorker.ts";
 import { applyRealTeamInfos } from "../NewLeague/applyRealTeamInfos.ts";
 import { getGameAttributes } from "./getGameAttributes.ts";
+import { pickTeam, type TidInput } from "./matchup.ts";
 import type {
 	CachedTeam,
 	ExhibitionLeague,
@@ -18,30 +19,6 @@ import type {
 
 const PID_OFFSET_PER_SLOT = 1e6;
 
-type TidInput = number | "random" | undefined;
-
-const pickTeam = (
-	newTeams: ExhibitionTeam[],
-	tidInput: TidInput,
-	prevTeam: ExhibitionTeam | undefined,
-) => {
-	if (tidInput === "random") {
-		return choice(newTeams);
-	}
-
-	let newTeam;
-	if (typeof tidInput === "number") {
-		newTeam = newTeams.find((t) => t.tid === tidInput);
-	}
-	if (!newTeam) {
-		newTeam =
-			newTeams.find((t) => t.abbrev === prevTeam?.abbrev) ??
-			newTeams.find((t) => t.region === prevTeam?.region) ??
-			newTeams[0]!;
-	}
-	return newTeam;
-};
-
 export type SelectTeamArgs = {
 	index: number;
 	initialTeam?: CachedTeam;
@@ -49,6 +26,7 @@ export type SelectTeamArgs = {
 	onChange: OnTeamChange;
 	onNoUsableLeagues: () => void;
 	realTeamInfo: RealTeamInfo | undefined;
+	takenIn?: (lid: number, season: number) => number | undefined;
 };
 
 const useSelectTeamStore = () => {
@@ -97,7 +75,7 @@ const makeLoadLeague = (store: Store) => async (lid: number) => {
 };
 
 const makeLoadTeams =
-	(store: Store, { index, onChange, realTeamInfo }: SelectTeamArgs) =>
+	(store: Store, { index, onChange, realTeamInfo, takenIn }: SelectTeamArgs) =>
 	async (
 		league: ExhibitionLeagueWithSeasons,
 		season: number,
@@ -121,6 +99,7 @@ const makeLoadTeams =
 			newTeams,
 			tidInput,
 			store.teams.find((t) => t.tid === store.tid),
+			takenIn?.(league.lid, season),
 		);
 		const newGameAttributes = getGameAttributes(newInfo.gameAttributes);
 

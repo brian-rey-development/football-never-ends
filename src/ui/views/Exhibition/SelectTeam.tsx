@@ -1,8 +1,10 @@
-import { Button, Cluster, SectionHeading, Select, Stack } from "@fne/ui";
+import { useEffect, useEffectEvent } from "react";
+import { Button, Select, TeamBanner, TeamMark } from "@fne/ui";
+import type { ExhibitionTeam } from "../../../common/exhibitionTypes.ts";
+import { helpers } from "../../util/helpers.ts";
 import { copy } from "../../copy.ts";
 import { range } from "../../../common/utils.ts";
 import { showNotification } from "../../util/showNotification.ts";
-import { TeamLogo, TeamSummary } from "./TeamPreview.tsx";
 import type { ExhibitionLeague } from "./types.ts";
 import {
 	useSelectTeamState,
@@ -119,53 +121,85 @@ const TeamSelect = ({
 );
 
 const TeamControls = (props: ControlsProps) => (
-	<Stack gap="sm">
+	<>
+		<TeamSelect {...props} />
+		<SeasonSelect {...props} />
 		<LeagueSelect {...props} />
-		<Cluster>
-			<SeasonSelect {...props} />
-			<TeamSelect {...props} />
-			<Button
-				busy={props.disabled}
-				disabled={!props.league}
-				reason={copy.exhibition.unavailable.noLeague}
-				onClick={async () => {
-					await props.randomize();
-				}}
-			>
-				{copy.exhibition.random}
-			</Button>
-		</Cluster>
-	</Stack>
+		<Button
+			busy={props.disabled}
+			disabled={!props.league}
+			reason={copy.exhibition.unavailable.noLeague}
+			onClick={async () => {
+				await props.randomize();
+			}}
+		>
+			{copy.exhibition.random}
+		</Button>
+	</>
 );
 
+const factsOf = (t: ExhibitionTeam, healInjuries: boolean) => {
+	const ovr = `${healInjuries ? t.ovrHealthy : t.ovr} ${copy.exhibition.ovr}`;
+	const { seasonInfo } = t;
+	if (!seasonInfo) {
+		return ovr;
+	}
+	const record = helpers.formatRecord(seasonInfo);
+	return [ovr, record, seasonInfo.roundsWonText].filter(Boolean).join(", ");
+};
+
+// A new number means both sides were asked to draw again
+const useShuffle = (shuffle: number, randomize: () => Promise<void>) => {
+	const draw = useEffectEvent(() => void randomize());
+	useEffect(() => {
+		if (shuffle > 0) {
+			draw();
+		}
+	}, [shuffle]);
+};
+
+const bannerOf = (t: ExhibitionTeam | undefined, healInjuries: boolean) => ({
+	color: t?.colors?.[0],
+	trim: t?.colors?.[1],
+	logo: t ? <TeamMark team={{ ...t, color: t.colors?.[0] }} size="lg" /> : null,
+	city: t?.region ?? copy.exhibition.loading,
+	name: t?.name ?? "",
+	facts: t ? factsOf(t, healInjuries) : "",
+});
+
 export const SelectTeam = ({
+	end,
 	heading,
+	portrait,
+	shuffle,
 	disabled,
 	healInjuries,
 	leagues,
 	...stateArgs
 }: SelectTeamArgs & {
+	end: "left" | "right";
 	heading: string;
+	portrait: string | undefined;
+	shuffle: number;
 	disabled: boolean;
 	healInjuries: boolean;
 }) => {
 	const state = useSelectTeamState({ leagues, ...stateArgs });
+	useShuffle(shuffle, state.randomize);
 
 	return (
-		<Stack gap="sm">
-			<SectionHeading>
-				<Cluster>
-					{state.selected ? <TeamLogo t={state.selected} /> : null}
-					{heading}
-				</Cluster>
-			</SectionHeading>
+		<TeamBanner
+			end={end}
+			label={heading}
+			portrait={portrait}
+			{...bannerOf(state.selected, healInjuries)}
+		>
 			<TeamControls
 				{...state}
 				disabled={disabled}
 				healInjuries={healInjuries}
 				leagues={leagues}
 			/>
-			<TeamSummary t={state.selected} healInjuries={healInjuries} />
-		</Stack>
+		</TeamBanner>
 	);
 };

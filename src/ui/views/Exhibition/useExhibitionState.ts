@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { PHASE } from "../../../common/constants.ts";
 import type { View } from "@fne/contract";
 import type {
@@ -45,6 +45,8 @@ const getGameAttributesByType = (
 
 const useTeamSlots = () => {
 	const [teams, setTeams] = useState<Teams>([undefined, undefined]);
+	// Written as each side picks, so the other can avoid the same team before the page has drawn again
+	const picked = useRef<Teams>([undefined, undefined]);
 
 	const setTeam = (
 		index: 0 | 1,
@@ -52,9 +54,10 @@ const useTeamSlots = () => {
 		t: ExhibitionTeam | undefined,
 		gameAttributes: ExhibitionGameAttributes,
 	) => {
+		const entry = t === undefined ? undefined : { gameAttributes, league, t };
+		picked.current[index] = entry;
 		setTeams((teams) => {
 			let newTeams: typeof teams;
-			const entry = t === undefined ? undefined : { gameAttributes, league, t };
 			if (index === 0) {
 				newTeams = [entry, teams[1]];
 			} else {
@@ -65,7 +68,14 @@ const useTeamSlots = () => {
 		});
 	};
 
-	return { teams, setTeam };
+	const takenBy = (slot: 0 | 1) => (lid: number, season: number) => {
+		const other = picked.current[slot === 0 ? 1 : 0];
+		return other?.league.lid === lid && other.t.season === season
+			? other.t.tid
+			: undefined;
+	};
+
+	return { teams, setTeam, takenBy };
 };
 
 const SAMPLED: EngineChoice = {
@@ -179,7 +189,7 @@ export const useExhibitionState = (
 	const [defaultState] = useState(() => loadDefaultState(defaultSettings));
 
 	const leagues = useLeagues();
-	const { teams, setTeam } = useTeamSlots();
+	const { teams, setTeam, takenBy } = useTeamSlots();
 	const options = useGameOptions(defaultState);
 	const [gameAttributesInfo, setGameAttributesInfo] =
 		useState<GameAttributesInfo>(defaultState.gameAttributesInfo);
@@ -194,6 +204,7 @@ export const useExhibitionState = (
 		leaguesDefined,
 		teams,
 		setTeam,
+		takenBy,
 		...options,
 		...simulation,
 		gameAttributesInfo,

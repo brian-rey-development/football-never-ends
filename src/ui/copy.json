@@ -8147,8 +8147,6 @@
 		"swapHomeAway": "Swap home and away",
 		"engine": {
 			"label": "How the game is played",
-			"sampled": "Sampled",
-			"field": "On the field",
 			"fieldNote": "All 22 players move on the field. The completion, sack, interception and yardage settings do not apply",
 			"playbook": "{{team}} playbook",
 			"calls": "Your calls",
@@ -8159,13 +8157,40 @@
 				"both": "Both"
 			},
 			"coachFor": "Coach {{team}}",
-			"first": "First team",
-			"second": "Second team"
+			"team": "Team you coach",
+			"modes": {
+				"sim": {
+					"title": "Quick sim",
+					"note": "The result play by play, as fast as you like"
+				},
+				"watch": {
+					"title": "Watch in 3D",
+					"note": "All 22 on the field, both teams call their own plays"
+				},
+				"coach": {
+					"title": "Coach it",
+					"note": "You call the plays, with 25 seconds on the clock"
+				}
+			}
 		},
-		"simGame": "Sim game",
+		"simGame": "Start exhibition",
+		"randomize": "Randomize matchup",
+		"versus": "VS",
+		"tape": "Team strength",
+		"units": {
+			"quarterback": "Quarterback",
+			"backs": "Running backs",
+			"receivers": "Receivers",
+			"offensiveLine": "Offensive line",
+			"defensiveLine": "Defensive line",
+			"linebackers": "Linebackers",
+			"secondary": "Secondary",
+			"kicking": "Kicking"
+		},
+		"watch": "{{team}}, players to watch",
+		"watchLine": "#{{number}} {{pos}}",
 		"simming": "Simming",
 		"league": "League",
-		"keyStats": "Key stats",
 		"details": "Play any two teams from any league or season. Nothing counts",
 		"corruptedLeague": "Unable to load seasons from this league. Its data may be missing or corrupted.",
 		"matchup": "{{away}} vs {{home}}",
@@ -8174,9 +8199,7 @@
 		"noLeagues": "You need to {{link}} before you play an exhibition game.",
 		"createLeague": "create a league",
 		"noUsableLeagues": "Unable to load any of your leagues. Their data may be missing or corrupted. You need to {{link}} before you play an exhibition game.",
-		"createNewLeague": "create a new league",
-		"keyPlayers": "Key players, {{team}} {{season}}",
-		"matchupTitle": "Matchup"
+		"createNewLeague": "create a new league"
 	},
 	"keyboardShortcuts": {
 		"unavailable": {

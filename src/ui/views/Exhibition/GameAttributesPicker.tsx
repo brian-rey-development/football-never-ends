@@ -1,4 +1,4 @@
-import { Button, Cluster, Select, Stack, Text } from "@fne/ui";
+import { Button, Cluster, FormField, Select, Stack, Text } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { gameSimSettingsText } from "./gameSimSettingsText.ts";
 import type { ExhibitionState } from "./useExhibitionState.ts";
@@ -55,22 +55,23 @@ export const GameAttributesPicker = (state: ExhibitionState) => {
 	return (
 		<Stack gap="sm">
 			<Cluster>
-				<Select
-					aria-label={copy.exhibition.gameSimSettings}
-					value={gameAttributesInfo.type}
-					onChange={(event) => {
-						const type = event.target.value;
+				<FormField label={copy.exhibition.gameSimSettings}>
+					<Select
+						value={gameAttributesInfo.type}
+						onChange={(event) => {
+							const type = event.target.value;
 
-						if (type === "t0" || type === "t1" || type === "default") {
-							state.setGameAttributesInfo({ type });
-						} else {
-							throw new Error("Should never happen");
-						}
-					}}
-					disabled={simmingGame || loadingTeams}
-				>
-					<SettingsOptions {...state} />
-				</Select>
+							if (type === "t0" || type === "t1" || type === "default") {
+								state.setGameAttributesInfo({ type });
+							} else {
+								throw new Error("Should never happen");
+							}
+						}}
+						disabled={simmingGame || loadingTeams}
+					>
+						<SettingsOptions {...state} />
+					</Select>
+				</FormField>
 				<Button
 					busy={simmingGame || loadingTeams}
 					onClick={() => {

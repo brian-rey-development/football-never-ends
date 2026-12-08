@@ -7,3 +7,4 @@ export {
 	type ViewFrame,
 	type ViewLineup,
 } from "./view.ts";
+export { renderPortraits, type Sitter } from "./portrait.ts";
