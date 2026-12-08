@@ -17,7 +17,12 @@ import type {
 	ExhibitionGameAttributes,
 	ExhibitionTeam,
 } from "../../common/exhibitionTypes.ts";
-import { GameSim, type TeamGameSim } from "@fne/football/sim";
+import { GameSim, type Coached, type TeamGameSim } from "@fne/football/sim";
+import type { SheetCall } from "../../common/liveCall.ts";
+import {
+	createLiveSession,
+	type LiveSession,
+} from "../core/game/liveSession.ts";
 import { processTeam } from "../core/game/loadTeams.ts";
 import { gameSimToBoxScore } from "../core/game/writeGameStats.ts";
 import connectLeague from "../db/connectLeague.ts";
@@ -35,6 +40,7 @@ import { randInt } from "../../common/random.ts";
 import { defaultGameAttributes } from "../../common/defaultGameAttributes.ts";
 import { gameSimSettings } from "../core/game/gameSimSettings.ts";
 import { runGameSim, toGameSimTeam } from "../core/game/getGameResult.ts";
+import type { GameResults } from "../core/game/types.ts";
 import { exhibitionRng } from "../core/game/gameRng.ts";
 import addStatsRow from "../core/player/addStatsRow.ts";
 import develop from "../core/player/develop.ts";
@@ -319,6 +325,45 @@ type ExhibitionGamePhase =
 	| (typeof PHASE)["REGULAR_SEASON"]
 	| (typeof PHASE)["PLAYOFFS"];
 
+// The coached game that is waiting for its next call, only while its exhibition is on screen
+let waiting: LiveSession | undefined;
+
+type LiveOptions = Parameters<typeof createLiveSession>[0];
+
+const startCoached = (session: LiveSession) => {
+	waiting = session;
+	const { tracks, point } = session.take();
+	const result = session.sim.result() as GameResults;
+	// The box score is zeroed for playback, which must not reach the game still being played
+	const team = structuredClone(result.team);
+	return { result: { ...result, team }, fieldTracks: tracks, point };
+};
+
+const playThrough = (options: LiveOptions, engine?: FieldEngine) => {
+	const field = engine && trackedResolver(options.gid, engine);
+	const sim = new GameSim({ ...options, resolver: field?.resolver });
+	const result = runGameSim(sim);
+	return { result, fieldTracks: field?.tracks, point: undefined };
+};
+
+const playExhibition = (
+	options: LiveOptions,
+	engine: FieldEngine | undefined,
+	coached: Coached | undefined,
+) => {
+	waiting = undefined;
+	return engine && coached
+		? startCoached(createLiveSession(options, engine, coached))
+		: playThrough(options, engine);
+};
+
+export const callExhibitionPlay = (call: SheetCall) => {
+	if (!waiting) {
+		throw new Error("This exhibition is no longer waiting for a call");
+	}
+	return waiting.call(call);
+};
+
 export const simExhibitionGame = async (
 	{
 		neutralSite,
@@ -327,6 +372,7 @@ export const simExhibitionGame = async (
 		phase,
 		teams,
 		engine,
+		coached,
 	}: {
 		neutralSite: boolean;
 		healInjuries: boolean;
@@ -335,6 +381,8 @@ export const simExhibitionGame = async (
 		teams: [ExhibitionTeam, ExhibitionTeam];
 		// Left out, the game is sampled as league games are
 		engine?: FieldEngine;
+		// With a field engine, the game stops for these calls
+		coached?: Coached;
 	},
 	conditions: Conditions,
 ) => {
@@ -396,21 +444,22 @@ export const simExhibitionGame = async (
 	// Box score components use gid as their React key, so each exhibition game needs a different one
 	const gid = randInt(0, 1000000000);
 
-	const field = engine && trackedResolver(gid, engine);
-	const sim = new GameSim({
-		resolver: field?.resolver,
-		gid,
-		day: -1,
-		teams: teamsProcessed,
-		doPlayByPlay: true,
-		homeCourtFactor: 1,
-		neutralSite,
-		allStarGame: false,
-		baseInjuryRate: g.get("injuryRate"),
-		settings: gameSimSettings(),
-		rng: exhibitionRng(gid),
-	});
-	const result = runGameSim(sim);
+	const { result, fieldTracks, point } = playExhibition(
+		{
+			gid,
+			day: -1,
+			teams: teamsProcessed,
+			doPlayByPlay: true,
+			homeCourtFactor: 1,
+			neutralSite,
+			allStarGame: false,
+			baseInjuryRate: g.get("injuryRate"),
+			settings: gameSimSettings(),
+			rng: exhibitionRng(gid),
+		},
+		engine,
+		coached,
+	);
 
 	// Hacky way to skip playoff database access in gameSimToBoxScore
 	g.setWithoutSavingToDB("phase", PHASE.REGULAR_SEASON);
@@ -445,7 +494,8 @@ export const simExhibitionGame = async (
 			"/exhibition/game",
 			{
 				liveSim,
-				fieldTracks: field?.tracks,
+				fieldTracks,
+				point,
 			},
 		],
 		conditions,

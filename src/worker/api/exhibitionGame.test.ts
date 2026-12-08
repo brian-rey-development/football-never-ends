@@ -6,7 +6,7 @@ import { genLeague } from "../../test/engine/calibrationLeague.ts";
 import { idb } from "../db/idb.ts";
 import g from "../util/g.ts";
 import helpers from "../util/helpers.ts";
-import { simExhibitionGame } from "./exhibitionGame.ts";
+import { callExhibitionPlay, simExhibitionGame } from "./exhibitionGame.ts";
 
 const TIMEOUT_MS = 60_000;
 const originalRandom = Math.random;
@@ -46,6 +46,31 @@ test.each([undefined, { playbooks: ["spread", "powerRun"] as const }])(
 				{},
 			),
 		).resolves.toBeUndefined();
+	},
+	TIMEOUT_MS,
+);
+
+test(
+	"a coached exhibition waits for the first call and goes on from it",
+	async () => {
+		Math.random = makeSeededRandom(5);
+		await genLeague();
+		const teams = [await teamOf(0), await teamOf(1)] as const;
+		await simExhibitionGame(
+			{
+				neutralSite: true,
+				healInjuries: false,
+				gameAttributes: g as never,
+				phase: PHASE.REGULAR_SEASON,
+				teams: [...teams],
+				engine: { playbooks: ["spread", "powerRun"] },
+				coached: { t: 0, offense: true, defense: true },
+			},
+			{},
+		);
+		const chunk = callExhibitionPlay({ kind: "coordinator" });
+		expect(chunk.events.length).toBeGreaterThan(0);
+		expect(chunk.point).toBeDefined();
 	},
 	TIMEOUT_MS,
 );

@@ -258,7 +258,8 @@ export class GameSim {
 		});
 	}
 
-	private result() {
+	// A coached game is read while it waits for a call, not only when it ends
+	result() {
 		return {
 			gid: this.id,
 			day: this.day,
