@@ -1,0 +1,7 @@
+The 3D player (player.glb)
+
+Body and rig were generated with MPFB, the MakeHuman plugin for Blender. MakeHuman's base mesh and assets are released under CC0.
+https://static.makehumancommunity.org/
+
+Running motion comes from the Carnegie Mellon University Graphics Lab Motion Capture Database. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+http://mocap.cs.cmu.edu/

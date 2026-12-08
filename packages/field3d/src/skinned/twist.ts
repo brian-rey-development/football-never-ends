@@ -12,20 +12,26 @@ export class Twist {
 	constructor(model: THREE.Object3D) {
 		this.bones = SPINE_BONES.map((name) => {
 			const bone = model.getObjectByName(name);
-			if (!bone) throw new Error("player.glb has no bone " + name);
+			if (!bone) {
+				throw new Error("player.glb has no bone " + name);
+			}
 			return { bone, posed: bone.quaternion.clone() };
 		});
 	}
 
 	/** The mixer only rewrites a bone when its value changes, so the turn is taken off before it runs. */
 	release(): void {
-		for (const { bone, posed } of this.bones) bone.quaternion.copy(posed);
+		for (const { bone, posed } of this.bones) {
+			bone.quaternion.copy(posed);
+		}
 	}
 
 	apply(angle: number): void {
 		for (const { bone, posed } of this.bones) {
 			posed.copy(bone.quaternion);
-			if (angle === 0) continue;
+			if (angle === 0) {
+				continue;
+			}
 			bone.parent!.getWorldQuaternion(this.parent);
 			this.turn.setFromAxisAngle(UP, -angle / this.bones.length);
 			bone.quaternion

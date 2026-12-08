@@ -58,4 +58,6 @@ export type SnapOutcome = {
 	timeToThrow: number | undefined;
 	blocks: SnapBlock[];
 	frames: ReplayFrame[];
+	// Shown after the whistle, with no part in the result
+	aftermath: ReplayFrame[];
 };

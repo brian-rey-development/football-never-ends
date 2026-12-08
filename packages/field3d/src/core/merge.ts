@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-export type Vec3Tuple = [number, number, number];
+type Vec3Tuple = [number, number, number];
 
 export interface MergeItem {
 	g: THREE.BufferGeometry;
@@ -50,7 +50,9 @@ export function merge(list: readonly MergeItem[]): THREE.BufferGeometry {
 					sz += P.getZ(k);
 				}
 				const o = it.cf(sx / 6, sy / 6, sz / 6, i / 6);
-				if (o !== null && o !== undefined) cc = c2.set(o);
+				if (o !== null && o !== undefined) {
+					cc = c2.set(o);
+				}
 			}
 			for (let k = i; k < i + st; k++) {
 				v.fromBufferAttribute(P, k).applyMatrix4(m);

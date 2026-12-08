@@ -15,7 +15,9 @@ export type Sockets = Record<keyof typeof NODES, THREE.Object3D>;
 export function findSockets(model: THREE.Object3D): Sockets {
 	const find = (name: string): THREE.Object3D => {
 		const node = model.getObjectByName(name);
-		if (!node) throw new Error("player.glb has no socket " + name);
+		if (!node) {
+			throw new Error("player.glb has no socket " + name);
+		}
 		return node;
 	};
 	return {
@@ -47,8 +49,9 @@ function read(
 		return;
 	}
 	sockets.right.getWorldPosition(out.position);
-	if (grip === "palms")
+	if (grip === "palms") {
 		out.position.add(sockets.left.getWorldPosition(other)).multiplyScalar(0.5);
+	}
 	root
 		.getWorldQuaternion(out.quaternion)
 		.multiply(tilt.setFromAxisAngle(X_AXIS, skinnedScale.palmBallTilt));

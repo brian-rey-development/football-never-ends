@@ -7,7 +7,9 @@ export function resize(
 ): void {
 	const w = canvas.clientWidth,
 		h = canvas.clientHeight;
-	if (!w || !h) return;
+	if (!w || !h) {
+		return;
+	}
 	renderer.setSize(w, h, false);
 	camera.aspect = w / h;
 	camera.updateProjectionMatrix();

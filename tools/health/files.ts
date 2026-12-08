@@ -5,6 +5,7 @@ export const LAYERS = [
 	"packages/college",
 	"packages/contract",
 	"packages/field",
+	"packages/field3d",
 	"packages/football",
 	"packages/kernel",
 	"packages/ui",

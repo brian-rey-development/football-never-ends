@@ -37,7 +37,7 @@ export const ANIMS = [
 export const BALL_STATES = ["dead", "held", "xfer", "air", "loose"] as const;
 
 // Per player the facing, the animation clock and the animation with its down flag
-export const PLAYER_POSE_VALUES = 3;
+const PLAYER_POSE_VALUES = 3;
 export const TRACK_POSE_VALUES = TRACK_PLAYERS * PLAYER_POSE_VALUES + 4;
 // Thousandths of a radian and of a second
 export const POSE_SCALE = 1000;

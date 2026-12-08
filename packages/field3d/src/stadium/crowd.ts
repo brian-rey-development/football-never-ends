@@ -43,21 +43,24 @@ function drawCrowd(
 		s = (s * 1103515245 + 12345) & 0x7fffffff;
 		return s / 0x7fffffff;
 	};
-	for (let r = 0; r < 16; r++)
+	for (let r = 0; r < 16; r++) {
 		for (let c = 0; c < 32; c++) {
-			if (rnd() < 0.08) continue;
+			if (rnd() < 0.08) {
+				continue;
+			}
 			x.fillStyle = pal[Math.floor(rnd() * pal.length)]!;
 			x.fillRect(c * 8 + 1, r * 16 + 3, 6, 9);
 			x.fillStyle = rnd() < 0.5 ? "#d9b08c" : "#8a5a3c";
 			x.fillRect(c * 8 + 2, r * 16, 4, 4);
 		}
+	}
 	for (let r = 0; r < 16; r++) {
 		x.fillStyle = "rgba(40,50,60,0.25)";
 		x.fillRect(0, r * 16 + 13, 256, 3);
 	}
 }
 
-export function drawRibbon(cv: HTMLCanvasElement, H: TeamIdentity): void {
+function drawRibbon(cv: HTMLCanvasElement, H: TeamIdentity): void {
 	const x = get2d(cv);
 	x.fillStyle = H.p;
 	x.fillRect(0, 0, 512, 64);

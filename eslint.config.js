@@ -282,7 +282,11 @@ export default defineConfig(
 	},
 	{
 		ignores: ["public/sw.js"],
-		files: ["src/ui/**/*.{js,jsx,ts,tsx}", "public/**/*.js"],
+		files: [
+			"src/ui/**/*.{js,jsx,ts,tsx}",
+			"packages/field3d/src/**/*.ts",
+			"public/**/*.js",
+		],
 		languageOptions: {
 			globals: {
 				...globals.browser,

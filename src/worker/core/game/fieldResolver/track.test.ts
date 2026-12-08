@@ -6,6 +6,7 @@ import {
 	trackFrame,
 	trackIndexAt,
 	trackLength,
+	trackMs,
 	trackPose,
 } from "../../../../common/fieldTrack.ts";
 import { toTrack } from "./track.ts";
@@ -47,7 +48,9 @@ test("a track keeps every second frame within a hundredth of a yard", () => {
 	const outcome = resolveSnap(setup);
 	const track = toTrack(outcome, setup);
 	expect(track.offense).toEqual(setup.offense.map((p) => p.id));
-	expect(trackLength(track)).toBe(Math.ceil(outcome.frames.length / 2));
+	expect(trackLength(track)).toBe(
+		Math.ceil((outcome.frames.length + outcome.aftermath.length) / 2),
+	);
 	const recorded = outcome.frames[4]!;
 	const { players, ball, carrier } = trackFrame(track, 2);
 	expect(players).toHaveLength(PLAYERS);
@@ -59,11 +62,13 @@ test("a track keeps every second frame within a hundredth of a yard", () => {
 	expect(carrier).toBe(recorded.c);
 });
 
-test("a track ends on the last recorded frame", () => {
+test("a track plays on after the whistle to the end of the aftermath", () => {
 	const outcome = resolveSnap(setup);
 	const track = toTrack(outcome, setup);
+	const seconds = (outcome.frames.length + outcome.aftermath.length) / 60;
+	expect(trackMs(track) / 1000).toBeCloseTo(seconds, 1);
 	const last = trackFrame(track, trackLength(track) - 1);
-	expect(last.players[0]![0]).toBeCloseTo(outcome.frames.at(-1)!.f[0]!, 1);
+	expect(last.players[0]![0]).toBeCloseTo(outcome.aftermath.at(-1)!.f[0]!, 1);
 });
 
 test("finds the track of the play on screen from its snap onwards", () => {
@@ -116,10 +121,10 @@ test("a track keeps what a 3D player needs to act out the frame", () => {
 	expect(trackPose(track, inAir / 2).land!.z).toBeCloseTo(z, 1);
 });
 
-test("a snap of seven seconds stays within its share of a 5 MB game", () => {
+test("a snap of seven seconds and its aftermath stay within their share of a 9 MB game", () => {
 	const track = toTrack(resolveSnap(setup), setup);
 	const perFrame =
 		(track.frames.byteLength + track.poses.byteLength) / trackLength(track);
-	const framesInGame = 130 * 7 * 30;
-	expect(perFrame * framesInGame).toBeLessThan(6.5 * 1024 * 1024);
+	const framesInGame = 130 * 9.2 * 30;
+	expect(perFrame * framesInGame).toBeLessThan(9 * 1024 * 1024);
 });

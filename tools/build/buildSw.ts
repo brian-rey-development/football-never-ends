@@ -16,6 +16,7 @@ export const buildSw = async () => {
 			"ico/icon.svg",
 			"ico/spinner.svg",
 		],
+		globIgnores: ["gen/*-field3d-*.js"],
 		dontCacheBustURLsMatching: /gen\/.*\.(js|css)/,
 		// Changing default is only needed for unminified versions from watch-js
 		maximumFileSizeToCacheInBytes: 100 * 1024 * 1024,

@@ -23,6 +23,8 @@ const SPOTS: Record<
 const NEAR = 0.5;
 const FAR = 2000;
 const FOLLOW_RATE = 3.5;
+// Further than a camera can fall behind a deep ball, so it is a new spot and not a pan
+const CUT_YARDS = 20;
 
 export type Focus = { x: number; z: number; direction: 1 | -1 };
 
@@ -50,6 +52,7 @@ export const createCamera = (world: Pick<World, "aimSun">) => {
 		},
 		follow: (focus: Focus, dt: number) => {
 			aim(focus);
+			cut ||= goal.look.distanceTo(look) > CUT_YARDS;
 			const share = cut ? 1 : 1 - Math.exp(-dt * FOLLOW_RATE);
 			cut = false;
 			camera.position.lerp(goal.position, share);

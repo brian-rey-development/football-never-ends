@@ -9,7 +9,7 @@ import type { Memory } from "./memory.ts";
 import type { Travel } from "./travel.ts";
 import type { BallGrip, ClipName, Grip, Layer } from "./types.ts";
 
-export interface Half {
+interface Half {
 	key: string;
 	layers: Layer[];
 }
@@ -65,7 +65,9 @@ const gait = (m: Moment): Half => ({
 
 /** Anything played on a player who is travelling keeps the legs stepping underneath it. */
 function posed(m: Moment, layer: Layer, ball: Grip = "carry"): Move {
-	if (!m.mix) return whole(layer, ball);
+	if (!m.mix) {
+		return whole(layer, ball);
+	}
 	return {
 		lower: gait(m),
 		upper: { key: layer.clip, layers: [layer] },
@@ -75,8 +77,9 @@ function posed(m: Moment, layer: Layer, ball: Grip = "carry"): Move {
 }
 
 function onTheGround({ e, memory }: Moment): Move | null {
-	if (memory.state === "down")
+	if (memory.state === "down") {
 		return whole(once(memory.fall, e.animT), "carry", true);
+	}
 	if (memory.state === "dive") {
 		const clip = memory.partner ? "tackle" : "miss";
 		return whole(
@@ -100,12 +103,13 @@ function catching(m: Moment): Move {
 
 function setPiece(m: Moment): Move | null {
 	const { e, now, memory } = m;
-	if (e.anim === "throw")
+	if (e.anim === "throw") {
 		return posed(
 			m,
 			once("throw", e.animT + CLIPS.throw.event - T.throwReleaseSeconds),
 			"throw",
 		);
+	}
 	if (
 		e.anim === "kick" &&
 		!(e.animT >= T.kickRunOutSeconds && speedOf(m.travel) > T.standingSpeed)
@@ -114,12 +118,17 @@ function setPiece(m: Moment): Move | null {
 			? whole(once("punt", e.animT), "rightPalm")
 			: whole(once("kick", e.animT));
 	}
-	if (memory.state === "catch") return catching(m);
+	if (memory.state === "catch") {
+		return catching(m);
+	}
 	const stance = STANCES[e.anim];
 	const still = !m.mix;
-	if (stance && (still || PLANTED.includes(e.anim)))
+	if (stance && (still || PLANTED.includes(e.anim))) {
 		return whole(loop(stance, now));
-	if (e.anim === "block" && still) return whole(loop("block", now));
+	}
+	if (e.anim === "block" && still) {
+		return whole(loop("block", now));
+	}
 	return null;
 }
 
@@ -149,15 +158,20 @@ function moving(m: Moment): Move {
 
 function withBall(m: Moment, move: Move): Move {
 	const { e, ctx, travel } = m;
-	if (!e.hasBall || NO_CARRY.includes(e.anim) || m.memory.state !== "up")
+	if (!e.hasBall || NO_CARRY.includes(e.anim) || m.memory.state !== "up") {
 		return move;
+	}
 	const speed = speedOf(travel);
-	if (ctx.qbHold === e || (speed >= T.standingSpeed && speed < T.twoHandSpeed))
+	if (
+		ctx.qbHold === e ||
+		(speed >= T.standingSpeed && speed < T.twoHandSpeed)
+	) {
 		return {
 			...move,
 			upper: { key: "qbSet", layers: [loop("qbSet", m.now)] },
 			ball: holding("palms"),
 		};
+	}
 	const cradled = speed < T.standingSpeed;
 	const upper = cradled
 		? { key: "cradle", layers: [loop("cradle", m.now)] }
@@ -167,7 +181,11 @@ function withBall(m: Moment, move: Move): Move {
 
 export function chooseMove(m: Moment): Move {
 	const ground = onTheGround(m);
-	if (ground) return ground;
-	if (m.memory.securing !== null) return securing(m, m.memory.securing);
+	if (ground) {
+		return ground;
+	}
+	if (m.memory.securing !== null) {
+		return securing(m, m.memory.securing);
+	}
 	return withBall(m, setPiece(m) ?? moving(m));
 }

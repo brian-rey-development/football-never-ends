@@ -4,12 +4,10 @@ import type { TeamIdentity } from "./teams.ts";
 
 const SUPPLIED_SIZE = 2.3;
 const supplied = new Map<string, HTMLImageElement>();
-const logoCache: Record<string, string> = {};
 
 /** Artwork the app found on disk. It replaces the drawn mark everywhere that team's mark appears. */
 export function registerLogo(id: string, image: HTMLImageElement): void {
 	supplied.set(id, image);
-	delete logoCache[id];
 }
 
 function drawImageMark(
@@ -51,7 +49,7 @@ function drawLetterMark(
 	x.restore();
 }
 
-export function drawMark(
+function drawMark(
 	x: CanvasRenderingContext2D,
 	team: TeamIdentity,
 	cx: number,
@@ -59,8 +57,11 @@ export function drawMark(
 	r: number,
 ): void {
 	const image = supplied.get(team.id);
-	if (image) drawImageMark(x, image, cx, cy, r);
-	else drawLetterMark(x, team.abbr, cx, cy, r, team.dc[0], team.dc[1]);
+	if (image) {
+		drawImageMark(x, image, cx, cy, r);
+	} else {
+		drawLetterMark(x, team.abbr, cx, cy, r, team.dc[0], team.dc[1]);
+	}
 }
 
 /** Supplied artwork is made for light grounds, so it sits on a white disc ringed in the team colour. */
@@ -103,7 +104,9 @@ function inColour(
 	color: string,
 ): HTMLCanvasElement {
 	const hit = tinted.get(id);
-	if (hit) return hit;
+	if (hit) {
+		return hit;
+	}
 	const canvas = document.createElement("canvas");
 	canvas.width = image.width;
 	canvas.height = image.height;
@@ -127,10 +130,14 @@ function drawDecal(
 	const image = supplied.get(team.id);
 	x.save();
 	x.translate(cx, cy);
-	if (flip && image) x.scale(-1, 1);
-	if (image && team.tint)
+	if (flip && image) {
+		x.scale(-1, 1);
+	}
+	if (image && team.tint) {
 		drawImageMark(x, inColour(image, team.id, team.tint), 0, 0, r);
-	else drawMark(x, team, 0, 0, r);
+	} else {
+		drawMark(x, team, 0, 0, r);
+	}
 	x.restore();
 }
 
@@ -143,47 +150,11 @@ export function drawDecals(
 	y: number,
 	r: number,
 ): void {
-	if (team.decal === "none") return;
-	drawDecal(x, team, right, y, r, !!team.facesLeft);
-	if (team.decal !== "right")
-		drawDecal(x, team, left, y, r, !!team.mirror && !team.facesLeft);
-}
-
-const LOGO_SIZE = 288;
-const LOGO_OUTLINE = 6;
-const OUTLINE_STEPS = 12;
-const LETTERS_RADIUS = 125;
-
-function drawOutlined(
-	x: CanvasRenderingContext2D,
-	image: HTMLImageElement,
-	id: string,
-): void {
-	const halo = inColour(image, id + ":outline", "#ffffff");
-	const mid = LOGO_SIZE / 2,
-		r = (LOGO_SIZE - 2 * LOGO_OUTLINE) / SUPPLIED_SIZE;
-	for (let i = 0; i < OUTLINE_STEPS; i++) {
-		const a = (i / OUTLINE_STEPS) * Math.PI * 2;
-		drawImageMark(
-			x,
-			halo,
-			mid + Math.cos(a) * LOGO_OUTLINE,
-			mid + Math.sin(a) * LOGO_OUTLINE,
-			r,
-		);
+	if (team.decal === "none") {
+		return;
 	}
-	drawImageMark(x, image, mid, mid, r);
-}
-
-/** The bare mark on a transparent ground, outlined in white so dark artwork survives on its own team colour. */
-export function logoURL(t: TeamIdentity): string {
-	if (logoCache[t.id]) return logoCache[t.id]!;
-	const c = document.createElement("canvas");
-	c.width = c.height = LOGO_SIZE;
-	const x = get2d(c),
-		image = supplied.get(t.id),
-		mid = LOGO_SIZE / 2;
-	if (image) drawOutlined(x, image, t.id);
-	else drawLetterMark(x, t.abbr, mid, mid, LETTERS_RADIUS, "#ffffff", t.s);
-	return (logoCache[t.id] = c.toDataURL());
+	drawDecal(x, team, right, y, r, !!team.facesLeft);
+	if (team.decal !== "right") {
+		drawDecal(x, team, left, y, r, !!team.mirror && !team.facesLeft);
+	}
 }

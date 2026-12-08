@@ -12,7 +12,7 @@ interface SocketRig {
 	holdBall(position: THREE.Vector3, quaternion: THREE.Quaternion): void;
 }
 
-export type BallCarrierRig = ForearmRig | SocketRig;
+type BallCarrierRig = ForearmRig | SocketRig;
 
 export interface BallPose {
 	state: BallState;
@@ -24,7 +24,7 @@ export interface BallPose {
 	vz: number;
 }
 
-export type BallCarrier = Pick<Entity, "x" | "z" | "face" | "anim">;
+type BallCarrier = Pick<Entity, "x" | "z" | "face" | "anim">;
 
 export interface BallHandle {
 	group: THREE.Group;
@@ -96,8 +96,9 @@ export function createBall(
 		r.rFore.localToWorld(hv);
 		group.position.copy(hv);
 		group.rotation.set(0, Math.PI / 2 - c.face, 0);
-		if (c.anim === "down")
+		if (c.anim === "down") {
 			group.position.y = Math.max(T.ballDownMinHeight, hv.y);
+		}
 	};
 
 	const placeFree = (b: BallPose, passSpin: boolean, dt: number): void => {
@@ -110,11 +111,16 @@ export function createBall(
 				vv.multiplyScalar(1 / sp);
 				bq.setFromUnitVectors(zAxis, vv);
 				spin += dt * (passSpin ? T.ballPassSpinRate : T.ballKickSpinRate);
-				if (passSpin) q2.setFromAxisAngle(zAxis, spin);
-				else q2.setFromAxisAngle(hv.set(1, 0, 0), spin);
+				if (passSpin) {
+					q2.setFromAxisAngle(zAxis, spin);
+				} else {
+					q2.setFromAxisAngle(hv.set(1, 0, 0), spin);
+				}
 				group.quaternion.copy(bq).multiply(q2);
 			}
-		} else group.rotation.set(0, Math.PI / 2, 0);
+		} else {
+			group.rotation.set(0, Math.PI / 2, 0);
+		}
 	};
 
 	return {
@@ -126,7 +132,9 @@ export function createBall(
 				placeFree(b, passSpin, dt);
 				return;
 			}
-			if (!rig) throw new Error("Ball carrier rig is missing");
+			if (!rig) {
+				throw new Error("Ball carrier rig is missing");
+			}
 			placeCarried(c, rig, d);
 		},
 	};

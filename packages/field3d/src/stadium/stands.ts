@@ -125,7 +125,7 @@ function addScoreboards(
 
 function addLightTowers(scene: THREE.Scene, mFrame: THREE.Material): void {
 	const mLamp = new THREE.MeshBasicMaterial({ color: 0xffffff });
-	for (const sx of [-1, 1])
+	for (const sx of [-1, 1]) {
 		for (const sz of [-1, 1]) {
 			const tw = new THREE.Mesh(new THREE.BoxGeometry(1.6, 34, 1.6), mFrame);
 			tw.position.set(sx * 108, 64, sz * 84);
@@ -134,14 +134,16 @@ function addLightTowers(scene: THREE.Scene, mFrame: THREE.Material): void {
 			bank.position.set(sx * 107, 82, sz * 83);
 			bank.lookAt(0, 20, 0);
 			bank.add(new THREE.Mesh(new THREE.BoxGeometry(20, 9, 1.2), mFrame));
-			for (let r = 0; r < 3; r++)
+			for (let r = 0; r < 3; r++) {
 				for (let c = 0; c < 7; c++) {
 					const l = new THREE.Mesh(new THREE.CircleGeometry(0.95, 10), mLamp);
 					l.position.set(-8.1 + c * 2.7, -2.7 + r * 2.7, 0.65);
 					bank.add(l);
 				}
+			}
 			scene.add(bank);
 		}
+	}
 }
 
 export function createStands(deps: StandsDeps): StandsHandle {

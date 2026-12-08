@@ -67,7 +67,11 @@ export const rolldownConfig = (
 				envOptions.nodeEnv === "production"
 					? `${name}-${envOptions.versionNumber}.js`
 					: `${name}.js`,
-			chunkFileNames: `${name}-chunk-[hash].js`,
+			// The 3D chunk has a name of its own so the service worker can leave it for whoever asks for 3D
+			chunkFileNames: ({ moduleIds }) =>
+				moduleIds.some((id) => id.includes("/packages/field3d/"))
+					? `${name}-field3d-[hash].js`
+					: `${name}-chunk-[hash].js`,
 			dir: path.join("build", FOLDER),
 			sourcemap: true,
 			externalLiveBindings: false,

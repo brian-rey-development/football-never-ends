@@ -1,5 +1,4 @@
-import type { Ref } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 // The field drawing of the live game with its key under it, which holds the KeyItems that name each mark
 export const FieldFrame = ({
@@ -80,4 +79,9 @@ export const FieldStage = ({
 		<canvas ref={ref} />
 		{note ? <span className="mc-stage-note">{note}</span> : null}
 	</div>
+);
+
+// The row of switches above the field drawing
+export const FieldBar = ({ children }: { children: ReactNode }) => (
+	<div className="mc-view">{children}</div>
 );

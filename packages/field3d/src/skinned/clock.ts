@@ -3,7 +3,7 @@ import type { ClipName, Layer } from "./types.ts";
 
 const END_GUARD = 0.001;
 
-export const durationOf = (clip: ClipName): number => CLIPS[clip].duration;
+const durationOf = (clip: ClipName): number => CLIPS[clip].duration;
 
 export function once(clip: ClipName, time: number, weight = 1): Layer {
 	return {

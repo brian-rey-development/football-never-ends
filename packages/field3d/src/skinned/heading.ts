@@ -10,11 +10,14 @@ const within = (value: number, limit: number): number =>
 /** Which way the hips point so that the steps run along the ground covered, wherever the eyes are. */
 export function legsHeading(travel: Travel): number {
 	const speed = Math.hypot(travel.vx, travel.vz);
-	if (speed < T.standingSpeed) return travel.face;
+	if (speed < T.standingSpeed) {
+		return travel.face;
+	}
 	const course = Math.atan2(travel.vz, travel.vx),
 		off = wrapAngle(course - travel.face);
-	if (Math.abs(off) > T.backpedalAngle && speed < T.backpedalTopSpeed)
+	if (Math.abs(off) > T.backpedalAngle && speed < T.backpedalTopSpeed) {
 		return course - Math.PI;
+	}
 	const sideways = Math.abs(Math.abs(off) - Math.PI / 2) < T.shuffleSlack;
 	return sideways && speed < T.shuffleTopSpeed
 		? course - (Math.sign(off) * Math.PI) / 2

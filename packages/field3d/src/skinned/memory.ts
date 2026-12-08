@@ -7,10 +7,10 @@ import type { Fade } from "./fade.ts";
 import { findPartner } from "./pair.ts";
 import type { Partner } from "./pair.ts";
 
-export type FallClip = "tackled" | "fallForward";
-export type CatchClip = "catch" | "catchRun" | "oneHand";
-export type RiseClip = "getUpFront" | "getUpBack";
-export type State = "up" | "down" | "dive" | "catch";
+type FallClip = "tackled" | "fallForward";
+type CatchClip = "catch" | "catchRun" | "oneHand";
+type RiseClip = "getUpFront" | "getUpBack";
+type State = "up" | "down" | "dive" | "catch";
 
 export interface Memory {
 	state: State;
@@ -44,7 +44,7 @@ export const createMemory = (e: Pick<AnimEntity, "x" | "z">): Memory => ({
 	upper: createFade(),
 });
 
-export const stateOf = (e: AnimEntity): State =>
+const stateOf = (e: AnimEntity): State =>
 	e.down || e.anim === "down"
 		? "down"
 		: e.anim === "dive"
@@ -54,7 +54,9 @@ export const stateOf = (e: AnimEntity): State =>
 				: "up";
 
 function catchFor(e: AnimEntity, ctx: AnimContext): CatchClip {
-	if (speedOf(e) < T.runningCatchSpeed) return "catch";
+	if (speedOf(e) < T.runningCatchSpeed) {
+		return "catch";
+	}
 	const reach = ctx.look ? Math.hypot(ctx.look.x - e.x, ctx.look.z - e.z) : 0;
 	const stretched =
 		ctx.ballEta !== null &&
@@ -79,13 +81,25 @@ function enter(
 	ctx: AnimContext,
 ): void {
 	const was = memory.state;
-	if ((was === "down" || was === "dive") && next !== "down" && next !== "dive")
+	if (
+		(was === "down" || was === "dive") &&
+		next !== "down" &&
+		next !== "dive"
+	) {
 		standUp(memory, was);
-	if (next === "down") fall(memory, e, ctx);
-	if (next === "dive") memory.partner = findPartner(e, ctx.players, true);
-	if (next === "catch") memory.catching = catchFor(e, ctx);
-	if (next === "down" || next === "dive")
+	}
+	if (next === "down") {
+		fall(memory, e, ctx);
+	}
+	if (next === "dive") {
+		memory.partner = findPartner(e, ctx.players, true);
+	}
+	if (next === "catch") {
+		memory.catching = catchFor(e, ctx);
+	}
+	if (next === "down" || next === "dive") {
 		memory.rising = memory.securing = null;
+	}
 	memory.state = next;
 }
 
@@ -93,13 +107,18 @@ function advanceTimers(memory: Memory, e: AnimEntity, dt: number): void {
 	const rising = memory.rising;
 	if (rising) {
 		rising.time += dt * (speedOf(e) > T.riseHurrySpeed ? T.riseHurry : 1);
-		if (rising.time >= CLIPS[rising.clip].duration) memory.rising = null;
+		if (rising.time >= CLIPS[rising.clip].duration) {
+			memory.rising = null;
+		}
 	}
-	if (memory.securing === null) return;
+	if (memory.securing === null) {
+		return;
+	}
 	memory.securing += dt;
 	const info = CLIPS[memory.catching];
-	if (!e.hasBall || info.event + memory.securing >= info.tuck[1])
+	if (!e.hasBall || info.event + memory.securing >= info.tuck[1]) {
 		memory.securing = null;
+	}
 }
 
 export function remember(
@@ -114,9 +133,13 @@ export function remember(
 	const next = stateOf(e);
 	const caught =
 		e.hasBall && !kept.hadBall && (kept.state === "catch" || next === "catch");
-	if (next !== kept.state) enter(kept, next, e, ctx);
+	if (next !== kept.state) {
+		enter(kept, next, e, ctx);
+	}
 	advanceTimers(kept, e, dt);
-	if (caught) kept.securing = 0;
+	if (caught) {
+		kept.securing = 0;
+	}
 	kept.punting = e.anim === "kick" && (kept.punting || e.hasBall);
 	kept.x = e.x;
 	kept.z = e.z;

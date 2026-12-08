@@ -22,8 +22,9 @@ function mixed(
 	t: number,
 ): Layer[] {
 	const out = new Map<string, Layer>();
-	for (const layer of from)
+	for (const layer of from) {
 		out.set(layer.clip, { ...layer, weight: layer.weight * (1 - t) });
+	}
 	for (const layer of to) {
 		const old = out.get(layer.clip)?.weight ?? 0;
 		out.set(layer.clip, { ...layer, weight: layer.weight * t + old });

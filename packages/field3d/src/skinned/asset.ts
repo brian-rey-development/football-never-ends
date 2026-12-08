@@ -6,7 +6,7 @@ import type { ClipName } from "./types.ts";
 const LOWER_BODY =
 	/^(Hips|[LR]HipJoint|(Left|Right)(UpLeg|Leg|Foot|ToeBase))\./;
 
-export interface HalfClips {
+interface HalfClips {
 	lower: THREE.AnimationClip;
 	upper: THREE.AnimationClip;
 }
@@ -36,7 +36,9 @@ export async function loadPlayerAsset(url: string): Promise<PlayerAsset> {
 	const clips = new Map<ClipName, HalfClips>();
 	for (const name of Object.keys(CLIPS) as ClipName[]) {
 		const clip = gltf.animations.find((a) => a.name === name);
-		if (!clip) throw new Error("player.glb has no clip " + name);
+		if (!clip) {
+			throw new Error("player.glb has no clip " + name);
+		}
 		clips.set(name, halves(clip));
 	}
 	return { scene: gltf.scene, clips };

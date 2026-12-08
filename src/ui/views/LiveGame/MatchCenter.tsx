@@ -205,6 +205,8 @@ const Broadcast = ({
 					live={live}
 					offense={state.current?.t}
 					toGo={state.current?.toGo}
+					scrimmage={state.current?.scrimmage}
+					waiting={sheet !== undefined}
 					teams={teams}
 					flat={flat}
 				/>

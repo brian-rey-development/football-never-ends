@@ -12,10 +12,7 @@ export interface Partner {
 const isDown = (e: AnimEntity): boolean => e.down || e.anim === "down";
 
 /** Whether `tackler` stands in front of the way `carrier` is heading. */
-export const hitsFromFront = (
-	carrier: AnimEntity,
-	tackler: AnimEntity,
-): boolean =>
+const hitsFromFront = (carrier: AnimEntity, tackler: AnimEntity): boolean =>
 	(tackler.x - carrier.x) * Math.cos(carrier.face) +
 		(tackler.z - carrier.z) * Math.sin(carrier.face) >=
 	0;
@@ -36,12 +33,15 @@ export function findPartner(
 			!matches ||
 			Math.abs(o.animT - e.animT) > T.pairWindow ||
 			distance > bestDistance
-		)
+		) {
 			return;
+		}
 		best = index;
 		bestDistance = distance;
 	});
-	if (best < 0) return null;
+	if (best < 0) {
+		return null;
+	}
 	const other = players[best]!;
 	return {
 		index: best,

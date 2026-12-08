@@ -42,12 +42,14 @@ function outlined(
 /** The knit of a modern game jersey, with raglan and side-panel seams on both halves. */
 function fabric(x: CanvasRenderingContext2D): void {
 	x.fillStyle = "rgba(0,0,0,0.07)";
-	for (let row = 0; row < 256; row += 6)
-		for (let col = ((row / 6) % 2) * 3; col < 512; col += 6)
+	for (let row = 0; row < 256; row += 6) {
+		for (let col = ((row / 6) % 2) * 3; col < 512; col += 6) {
 			x.fillRect(col, row, 2, 2);
+		}
+	}
 	x.strokeStyle = "rgba(0,0,0,0.22)";
 	x.lineWidth = 2;
-	for (const half of [0, 256])
+	for (const half of [0, 256]) {
 		for (const side of [-1, 1]) {
 			const mid = half + 128;
 			x.beginPath();
@@ -59,6 +61,7 @@ function fabric(x: CanvasRenderingContext2D): void {
 			x.quadraticCurveTo(mid + side * 66, 160, mid + side * 76, 256);
 			x.stroke();
 		}
+	}
 }
 
 function vee(
@@ -109,7 +112,9 @@ export function jerseyCanvas(look: Look, info: JerseyInfo): HTMLCanvasElement {
 	const num = String(info.num);
 	outlined(x, look, num, 128, 122, 116);
 	outlined(x, look, num, 384, 130, 140);
-	for (const cx of SHOULDERS) outlined(x, look, num, cx, 226, 34);
+	for (const cx of SHOULDERS) {
+		outlined(x, look, num, cx, 226, 34);
+	}
 	return canvas;
 }
 
@@ -122,6 +127,8 @@ export function helmetCanvas(look: Look): HTMLCanvasElement {
 	x.fillStyle =
 		look.he ?? (look.mask === shell ? (look.hs ?? "#ffffff") : look.mask);
 	x.fillRect(104, 64, 48, 64);
-	if (look.team) drawDecals(x, look.team, 52, 204, 62, 27);
+	if (look.team) {
+		drawDecals(x, look.team, 52, 204, 62, 27);
+	}
 	return canvas;
 }

@@ -45,7 +45,9 @@ const LINEMEN = new Set(["OL", "DT", "DE"]);
 
 function cleatOf(info: RigInfo): string {
 	const h = variantOf(info);
-	if (LINEMEN.has(info.pos)) return CLEAT_PREFIX + (h < 7 ? "high" : "mid");
+	if (LINEMEN.has(info.pos)) {
+		return CLEAT_PREFIX + (h < 7 ? "high" : "mid");
+	}
 	return CLEAT_PREFIX + (h % 2 === 0 ? "low" : "mid");
 }
 
@@ -78,22 +80,30 @@ export class SkinnedRig implements PlayerView {
 	}
 
 	private adopt(node: THREE.Object3D): void {
-		if (!(node instanceof THREE.SkinnedMesh)) return;
+		if (!(node instanceof THREE.SkinnedMesh)) {
+			return;
+		}
 		node.castShadow = true;
 		node.frustumCulled = false;
-		if (node.name.startsWith(CLEAT_PREFIX)) this.cleats.push(node);
-		else this.meshes.set((node.material as THREE.Material).name, node);
+		if (node.name.startsWith(CLEAT_PREFIX)) {
+			this.cleats.push(node);
+		} else {
+			this.meshes.set((node.material as THREE.Material).name, node);
+		}
 	}
 
 	private dress(part: Part, material: THREE.Material): void {
 		const mesh = this.meshes.get(part);
-		if (!mesh) throw new Error("player.glb has no material " + part);
+		if (!mesh) {
+			throw new Error("player.glb has no material " + part);
+		}
 		mesh.material = material;
 	}
 
 	private shoe(material: THREE.Material, wanted: string): void {
-		if (!this.cleats.some((cleat) => cleat.name === wanted))
+		if (!this.cleats.some((cleat) => cleat.name === wanted)) {
 			throw new Error("player.glb has no mesh " + wanted);
+		}
 		for (const cleat of this.cleats) {
 			cleat.material = material;
 			cleat.visible = cleat.name === wanted;
@@ -101,7 +111,9 @@ export class SkinnedRig implements PlayerView {
 	}
 
 	setLook(look: Look): void {
-		if (this.look === look) return;
+		if (this.look === look) {
+			return;
+		}
 		this.look = look;
 		this.info = null;
 		this.dress("helmet", skinnedHelmetMaterial(look));
@@ -112,9 +124,12 @@ export class SkinnedRig implements PlayerView {
 	}
 
 	setInfo(info: RigInfo): void {
-		if (this.info === info) return;
-		if (!this.look)
+		if (this.info === info) {
+			return;
+		}
+		if (!this.look) {
 			throw new Error("SkinnedRig.setLook must run before setInfo");
+		}
 		this.info = info;
 		const kit = kitMaterial(this.look, info);
 		this.dress("kit", kit);
@@ -133,13 +148,18 @@ export class SkinnedRig implements PlayerView {
 	update(e: AnimEntity, dt: number, now: number, ctx: AnimContext): void {
 		const frame = this.animator.update(e, dt, now, ctx, this.root.scale.y);
 		const used = new Set<THREE.AnimationAction>();
-		for (const layer of frame.lower) used.add(this.play("lower", layer));
-		for (const layer of frame.upper) used.add(this.play("upper", layer));
-		for (const action of this.playing)
+		for (const layer of frame.lower) {
+			used.add(this.play("lower", layer));
+		}
+		for (const layer of frame.upper) {
+			used.add(this.play("upper", layer));
+		}
+		for (const action of this.playing) {
 			if (!used.has(action)) {
 				action.stop();
 				this.playing.delete(action);
 			}
+		}
 		this.chest.release();
 		this.mixer.update(0);
 		this.grip = frame.ball;
@@ -151,7 +171,9 @@ export class SkinnedRig implements PlayerView {
 	private action(half: Half, clip: ClipName): THREE.AnimationAction {
 		const key = half + ":" + clip,
 			hit = this.actions.get(key);
-		if (hit) return hit;
+		if (hit) {
+			return hit;
+		}
 		const made = this.mixer.clipAction(this.asset.clips.get(clip)![half]);
 		this.actions.set(key, made);
 		return made;

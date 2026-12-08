@@ -10,9 +10,9 @@ const WHITE = "#f4f4f2";
 const BLACK = "#17191d";
 
 const isLight = (hex: string): boolean =>
-	0.299 * parseInt(hex.slice(1, 3), 16) +
-		0.587 * parseInt(hex.slice(3, 5), 16) +
-		0.114 * parseInt(hex.slice(5, 7), 16) >
+	0.299 * Number.parseInt(hex.slice(1, 3), 16) +
+		0.587 * Number.parseInt(hex.slice(3, 5), 16) +
+		0.114 * Number.parseInt(hex.slice(5, 7), 16) >
 	140;
 const ink = (hex: string): string => (isLight(hex) ? BLACK : WHITE);
 /** The mark takes the team colour only when it stands out from the cloth behind it. */

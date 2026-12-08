@@ -5,7 +5,7 @@ import {
 	TRACK_POSE_VALUES,
 	type FieldTrack,
 } from "../../../common/fieldTrack.ts";
-import { linesOf, sceneAt } from "./scene3d.ts";
+import { huddleAt, linesOf, sceneAt } from "./scene3d.ts";
 
 // Two frames in which the first player runs one yard toward the offense's goal and 0.5 to its right
 const track = (): FieldTrack => {
@@ -46,4 +46,25 @@ test("the lines follow the offense and the goal line stands in for a line to gai
 	expect(linesOf(track(), 1, 10)).toEqual({ scrimmage: 0, firstDown: 10 });
 	expect(linesOf(track(), 0, 10).firstDown).toBe(-10);
 	expect(linesOf(track(), 1, 50).firstDown).toBeUndefined();
+});
+
+test("a celebration goes on after the recording ends", () => {
+	const [first] = sceneAt(track(), 1000, 1).players;
+	const [later] = sceneAt(track(), 3000, 1).players;
+	expect(later!.animT - first!.animT).toBeCloseTo(2);
+});
+
+test("between plays the offense huddles behind the new spot, facing in, with the defense across from it", () => {
+	const scene = huddleAt(30, 1, 0);
+	expect(scene.players).toHaveLength(22);
+	const offense = scene.players.slice(0, 11);
+	const defense = scene.players.slice(11);
+	expect(Math.max(...offense.map((p) => p.x))).toBeLessThan(-20);
+	expect(Math.min(...defense.map((p) => p.x))).toBeGreaterThan(-20);
+	expect(new Set(offense.map((p) => p.anim))).toEqual(new Set(["huddle"]));
+	expect(scene.ball).toMatchObject({ x: -20, state: "dead" });
+});
+
+test("a huddle going the other way is on the other side of the field", () => {
+	expect(huddleAt(30, 0, 0).ball.x).toBe(20);
 });

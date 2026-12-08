@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import type { CameraId } from "@fne/field3d";
 import type { TeamNum } from "@fne/football";
-import { Segmented, useViewState } from "@fne/ui";
+import { FieldBar, Segmented, useViewState } from "@fne/ui";
 import { copy } from "../../copy.ts";
-import { Field3d, type StageTeam } from "./Field3d.tsx";
+import { Field3d } from "./Field3d.tsx";
+import type { StageTeam } from "./stageDriver.ts";
 import type { LiveSnap } from "./TrackLayer.tsx";
 
 const text = copy.liveGame.view;
@@ -15,12 +16,16 @@ export const FieldViews = ({
 	live,
 	offense,
 	toGo,
+	scrimmage,
+	waiting,
 	teams,
 	flat,
 }: {
 	live: LiveSnap | undefined;
 	offense: TeamNum | undefined;
 	toGo: number | undefined;
+	scrimmage: number | undefined;
+	waiting: boolean;
 	teams: readonly [StageTeam, StageTeam];
 	flat: ReactNode;
 }) => {
@@ -34,7 +39,7 @@ export const FieldViews = ({
 	);
 	return (
 		<>
-			<div className="mc-view">
+			<FieldBar>
 				<Segmented
 					label={text.label}
 					value={view}
@@ -49,12 +54,14 @@ export const FieldViews = ({
 						items={CAMERAS.map((id) => ({ id, label: text[id] }))}
 					/>
 				) : null}
-			</div>
+			</FieldBar>
 			{view === "solid" ? (
 				<Field3d
 					live={live}
 					offense={offense ?? 0}
 					toGo={toGo}
+					scrimmage={scrimmage}
+					waiting={waiting}
 					teams={teams}
 					camera={camera}
 				/>

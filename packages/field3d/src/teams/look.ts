@@ -37,7 +37,7 @@ export function lookOf(t: TeamIdentity, kitArg: boolean | number): Look {
 		W = "#f5f5f2",
 		st = t.st || {};
 	let L: KitColors;
-	if (k === 0)
+	if (k === 0) {
 		L = {
 			jersey: t.p,
 			yoke: t.p,
@@ -53,7 +53,7 @@ export function lookOf(t: TeamIdentity, kitArg: boolean | number): Look {
 			glove: t.s,
 			sleeve: "#1b1d21",
 		};
-	else if (k === 1)
+	} else if (k === 1) {
 		L = {
 			jersey: W,
 			yoke: t.p,
@@ -69,7 +69,7 @@ export function lookOf(t: TeamIdentity, kitArg: boolean | number): Look {
 			glove: t.p,
 			sleeve: "#f4f4f2",
 		};
-	else {
+	} else {
 		const far = Math.abs(lum(t.s) - lum(t.p)) > 0.28,
 			dk = lum(t.s) < 0.45;
 		L = {
@@ -88,7 +88,9 @@ export function lookOf(t: TeamIdentity, kitArg: boolean | number): Look {
 			sleeve: dk ? "#1b1d21" : "#f4f4f2",
 		};
 	}
-	if (k === 0 || k === 1) Object.assign(L, t.uniform?.[k]);
+	if (k === 0 || k === 1) {
+		Object.assign(L, t.uniform?.[k]);
+	}
 	return Object.assign(L, {
 		key: t.id + k,
 		team: t,
@@ -100,17 +102,3 @@ export function lookOf(t: TeamIdentity, kitArg: boolean | number): Look {
 		style: st,
 	});
 }
-
-export const REF_LOOK: Look = {
-	key: "ref",
-	ref: true,
-	jersey: "#f6f6f6",
-	trim: "#15171a",
-	pants: "#15171a",
-	pstripe: "#15171a",
-	sock: "#15171a",
-	sock2: "#15171a",
-	shoe: "#15171a",
-	glove: "#b0764d",
-	mask: "#15171a",
-};

@@ -149,7 +149,9 @@ function placeOf(
 		});
 		return place;
 	}
-	if (offset.left <= 0) return own;
+	if (offset.left <= 0) {
+		return own;
+	}
 	offset.left -= dt;
 	const t = Math.max(0, offset.left / T.releaseEaseSeconds);
 	return easePlace(

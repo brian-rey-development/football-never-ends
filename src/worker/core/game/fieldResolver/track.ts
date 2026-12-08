@@ -66,11 +66,12 @@ const encode = ({ f, b, c }: ReplayFrame, into: Int16Array, frame: number) => {
 	into[at + yards.length] = c;
 };
 
-// The recording keeps its last frame, which shows how the play ended
+// The recording keeps its last frame, which shows how everyone was left
 export const toTrack = (
-	{ frames: recorded }: Pick<SnapOutcome, "frames">,
+	{ frames: live, aftermath }: Pick<SnapOutcome, "frames" | "aftermath">,
 	{ offense, defense }: Sides,
 ): FieldTrack => {
+	const recorded = [...live, ...aftermath];
 	const length = Math.ceil(recorded.length / STEP);
 	const frames = new Int16Array(length * TRACK_FRAME_VALUES);
 	const poses = new Int16Array(length * TRACK_POSE_VALUES);

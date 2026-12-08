@@ -1,9 +1,11 @@
 import { record, stepLive } from "../core/live.ts";
+import { hyp } from "../core/math.ts";
+import { playOut } from "../core/post.ts";
 import { place, side } from "../core/units.ts";
 import { halt } from "../movement/steer.ts";
 import { ALL_DCALLS, ALL_PLAYS } from "../playcall/book.ts";
 import { mkScrim } from "../plays/scrimmage.ts";
-import type { GameState, ScrimPlay } from "../types.ts";
+import type { Entity, GameState, ScrimPlay } from "../types.ts";
 import { watchSnap } from "./blocks.ts";
 import { applyBox } from "./box.ts";
 import { toOutcome } from "./outcome.ts";
@@ -72,7 +74,19 @@ const goDown = (state: GameState, play: ScrimPlay, gain: number) => {
 	if (carrier.x * play.d >= (play.los + gain * play.d) * play.d) {
 		carrier.down = true;
 		carrier.anim = "down";
+		carrier.animT = 0;
 		play.finish({ end: "tackle", x: carrier.x, z: carrier.z, carrier });
+	}
+};
+
+const CELEBRATE_WITHIN_YARDS = 14;
+
+// The scorer and the teammates close enough to join in
+const celebrate = (state: GameState, scorer: Entity) => {
+	for (const e of side(state, scorer.team)) {
+		if (hyp(e.x - scorer.x, e.z - scorer.z) < CELEBRATE_WITHIN_YARDS) {
+			e.celebrate = true;
+		}
 	}
 };
 
@@ -94,7 +108,11 @@ export const resolveWithin = (
 	}
 	// The last step may fall between two frames, and the track has to show how the play ended
 	record(state);
-	return toOutcome({ setup, state, play, result: play.res! }, watch);
+	const outcome = toOutcome({ setup, state, play, result: play.res! }, watch);
+	if (outcome.end === "touchdown") {
+		celebrate(state, play.res!.carrier!);
+	}
+	return { ...outcome, aftermath: playOut(state) };
 };
 
 export const resolveSnap = (setup: SnapSetup): SnapOutcome =>

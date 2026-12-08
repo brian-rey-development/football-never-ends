@@ -14,7 +14,7 @@ export interface FieldHandle {
 	repaint(home: TeamIdentity): void;
 }
 
-export function drawField(cv: HTMLCanvasElement, H: TeamIdentity): void {
+function drawField(cv: HTMLCanvasElement, H: TeamIdentity): void {
 	const W = cv.width,
 		Hh = cv.height,
 		S = W / 132,
@@ -32,7 +32,7 @@ export function drawField(cv: HTMLCanvasElement, H: TeamIdentity): void {
 	x.fillRect(X(50), Z(-HW), 10 * S, 2 * HW * S);
 	x.globalAlpha = 0.12;
 	x.fillStyle = H.s;
-	for (const ex of [-60, 50])
+	for (const ex of [-60, 50]) {
 		for (let k = 0; k < 9; k++) {
 			x.beginPath();
 			const z0 = -HW + k * 6.6;
@@ -42,29 +42,35 @@ export function drawField(cv: HTMLCanvasElement, H: TeamIdentity): void {
 			x.lineTo(X(ex), Z(z0 + 1.7));
 			x.fill();
 		}
+	}
 	x.globalAlpha = 0.05;
 	x.fillStyle = "#ffffff";
-	for (let i = 0; i < 12; i++)
-		if (i % 2)
+	for (let i = 0; i < 12; i++) {
+		if (i % 2) {
 			x.fillRect(
 				X(-60),
 				Z(-HW + i * ((2 * HW) / 12)),
 				120 * S,
 				((2 * HW) / 12) * S,
 			);
+		}
+	}
 	x.globalAlpha = 1;
 	x.strokeStyle = "#ffffff";
 	x.lineWidth = 1.8 * S;
 	x.strokeRect(X(-60.9), Z(-HW - 0.9), 121.8 * S, (2 * HW + 1.8) * S);
 	x.globalAlpha = 0.9;
 	x.fillStyle = H.p;
-	for (const zz of [-HW - 4.6, HW + 1.9])
+	for (const zz of [-HW - 4.6, HW + 1.9]) {
 		x.fillRect(X(-25), Z(zz), 50 * S, 2.7 * S);
+	}
 	x.globalAlpha = 1;
 	x.fillStyle = "#ffd21f";
-	for (let v = -30; v < 30; v += 1.2)
-		for (const zz of [-HW - 1.95, HW + 1.85])
+	for (let v = -30; v < 30; v += 1.2) {
+		for (const zz of [-HW - 1.95, HW + 1.85]) {
 			x.fillRect(X(v), Z(zz), 0.6 * S, 0.12 * S);
+		}
+	}
 	x.fillStyle = "#ffffff";
 	const lw = Math.max(2, 0.16 * S);
 	for (let v = -50; v <= 50; v += 5) {
@@ -72,12 +78,16 @@ export function drawField(cv: HTMLCanvasElement, H: TeamIdentity): void {
 		x.fillRect(X(v) - w / 2, Z(-HW), w, 2 * HW * S);
 	}
 	for (let v = -49; v < 50; v++) {
-		if (v % 5 === 0) continue;
-		for (const zz of [-HW + 0.35, -3.08 - 0.35, 3.08 - 0.35, HW - 1.05])
+		if (v % 5 === 0) {
+			continue;
+		}
+		for (const zz of [-HW + 0.35, -3.08 - 0.35, 3.08 - 0.35, HW - 1.05]) {
 			x.fillRect(X(v) - lw * 0.4, Z(zz), lw * 0.8, 0.7 * S);
+		}
 	}
-	for (const gx of [-48, 48])
+	for (const gx of [-48, 48]) {
 		x.fillRect(X(gx) - lw * 0.4, Z(-0.5), lw * 0.8, 1 * S);
+	}
 	x.textAlign = "center";
 	x.textBaseline = "middle";
 	x.font = "600 " + 3.1 * S + "px " + FONT;
@@ -86,7 +96,9 @@ export function drawField(cv: HTMLCanvasElement, H: TeamIdentity): void {
 		for (const side of [1, -1]) {
 			x.save();
 			x.translate(X(v), Z(side * 15.6));
-			if (side < 0) x.rotate(Math.PI);
+			if (side < 0) {
+				x.rotate(Math.PI);
+			}
 			x.fillText(n[0]!, -1.25 * S, 0);
 			x.fillText(n[1]!, 1.25 * S, 0);
 			if (v !== 0) {

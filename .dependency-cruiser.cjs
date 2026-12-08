@@ -61,6 +61,14 @@ module.exports = {
 			to: { path: "^packages/", pathNot: "^packages/(field|kernel)/" },
 		},
 		{
+			name: "field3d-imports-beyond-field",
+			comment:
+				"@fne/field3d only draws what it is handed, so it imports no package but @fne/field and @fne/kernel.",
+			severity: "error",
+			from: { path: "^packages/field3d/" },
+			to: { path: "^packages/", pathNot: "^packages/(field3d|field|kernel)/" },
+		},
+		{
 			name: "kernel-imports-package",
 			comment: "@fne/kernel sits at the bottom and imports no other package.",
 			severity: "error",

@@ -116,7 +116,7 @@ const involved = ({ play, result }: Finished, kind: SnapKind) => ({
 export const toOutcome = (
 	finished: Finished,
 	watch: SnapWatch,
-): SnapOutcome => {
+): Omit<SnapOutcome, "aftermath"> => {
 	const kind = kindOf(finished);
 	return {
 		returnYards: undefined,

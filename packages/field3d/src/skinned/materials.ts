@@ -43,7 +43,9 @@ function cached(
 	make: () => Material,
 ): Material {
 	const hit = cache.get(key);
-	if (hit) return hit;
+	if (hit) {
+		return hit;
+	}
 	const made = make();
 	cache.set(key, made);
 	return made;

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { renderTuning } from "./render.tuning.ts";
 
-export function cappedPixelRatio(cap: number): number {
+function cappedPixelRatio(cap: number): number {
 	return Math.min(window.devicePixelRatio || 1, cap);
 }
 
