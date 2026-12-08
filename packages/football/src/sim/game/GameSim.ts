@@ -205,12 +205,22 @@ export class GameSim {
 	}
 
 	run() {
-		this.simRegulation();
+		const game = this.play();
+		let step = game.next();
+		while (!step.done) {
+			step = game.next();
+		}
+		return step.value;
+	}
+
+	// The same game, one step at a time, so a coach can be asked between plays
+	*play() {
+		yield* this.simRegulation();
 		while (
 			this.needsOvertime() &&
 			this.overtimes < this.settings.maxOvertimes
 		) {
-			this.simOvertime();
+			yield* this.simOvertime();
 		}
 		this.doShootout();
 		this.endGame();
@@ -299,7 +309,7 @@ export class GameSim {
 		});
 	}
 
-	private playOutPeriod() {
+	private *playOutPeriod(): Generator<never, void> {
 		while (
 			(this.clockState.clock > 0 ||
 				this.awaitingAfterTouchdown ||
@@ -316,9 +326,9 @@ export class GameSim {
 		this.clockState.twoMinuteWarningHappened = false;
 	}
 
-	private simRegulation() {
+	private *simRegulation() {
 		for (let quarter = 1; ; quarter += 1) {
-			this.playOutPeriod();
+			yield* this.playOutPeriod();
 			if (isFirstPeriodAfterHalftime(this, quarter + 1)) {
 				this.resetTimeouts(STARTING_NUM_TIMEOUTS);
 				this.startKickoffPossession();
@@ -337,7 +347,7 @@ export class GameSim {
 		}
 	}
 
-	private simOvertime() {
+	private *simOvertime() {
 		this.clockState.clock = this.settings.overtimeLength;
 		this.overtimes += 1;
 		this.overtimeState ??= "initialKickoff";
@@ -356,7 +366,7 @@ export class GameSim {
 		if (startsWithKickoff) {
 			this.kickOffOvertime();
 		}
-		this.playOutPeriod();
+		yield* this.playOutPeriod();
 	}
 
 	// Coin flip in the first overtime, then they alternate like halves
