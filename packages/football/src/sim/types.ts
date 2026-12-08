@@ -99,6 +99,8 @@ export type TeamGameSim = {
 	scheme?: TeamScheme;
 	// Training camp intensity, a multiplier on every player's injury rate. Missing means 1.
 	injuryFactor?: number;
+	// A multiplier on the chance of every foul this team can commit. Missing means 1.
+	penaltyFactor?: number;
 };
 
 export type Formation = {
