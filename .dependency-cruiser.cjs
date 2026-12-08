@@ -53,6 +53,14 @@ module.exports = {
 			},
 		},
 		{
+			name: "field-imports-beyond-kernel",
+			comment:
+				"@fne/field only knows football on a field, so it imports no package but @fne/kernel.",
+			severity: "error",
+			from: { path: "^packages/field/" },
+			to: { path: "^packages/", pathNot: "^packages/(field|kernel)/" },
+		},
+		{
 			name: "kernel-imports-package",
 			comment: "@fne/kernel sits at the bottom and imports no other package.",
 			severity: "error",

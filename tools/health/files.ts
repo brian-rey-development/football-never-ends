@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 export const LAYERS = [
 	"packages/college",
 	"packages/contract",
+	"packages/field",
 	"packages/football",
 	"packages/kernel",
 	"packages/ui",

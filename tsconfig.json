@@ -6,6 +6,7 @@
 		{ "path": "./packages/ui" },
 		{ "path": "./packages/football" },
 		{ "path": "./packages/college" },
+		{ "path": "./packages/field" },
 		{ "path": "./tsconfig.node.json" },
 		{ "path": "./tsconfig.web.json" }
 	]

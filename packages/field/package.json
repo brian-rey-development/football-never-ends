@@ -1,0 +1,8 @@
+{
+	"name": "@fne/field",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	}
+}
