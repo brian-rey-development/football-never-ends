@@ -30,9 +30,13 @@ afterAll(() => {
 	g.setWithoutSavingToDB("godMode", false);
 });
 
-const startersOfEveryTeam = async () => {
+type Starters = Record<string, Record<Composite, number>[]>;
+
+// One league has only 32 starting passers, too few for a steady deviation
+const LEAGUES = 5;
+
+const addLeague = async (starters: Starters) => {
 	const teams = await genLeague();
-	const starters: Record<string, Record<Composite, number>[]> = {};
 	for (let tid = 0; tid + 1 < teams; tid += 2) {
 		const { sim } = await initGameSim([tid, tid + 1], false);
 		for (const team of sim.team) {
@@ -41,6 +45,13 @@ const startersOfEveryTeam = async () => {
 				(starters[pos] ??= []).push(...depth.map((p) => p.compositeRating));
 			}
 		}
+	}
+};
+
+const startersOfEveryTeam = async () => {
+	const starters: Starters = {};
+	for (let i = 0; i < LEAGUES; i++) {
+		await addLeague(starters);
 	}
 	return starters;
 };

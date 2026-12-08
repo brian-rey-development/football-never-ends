@@ -42,8 +42,32 @@ const zScore = ({ player, from }: Fielded, key: RatedComposite) => {
 	return deviation > 0 ? (player.compositeRating[key] - mean) / deviation : 0;
 };
 
+type Blend = readonly (readonly [RatedComposite, number])[];
+
+// The field has one number where the sampled game weighs several skills, so each number blends them
+const PASSER: Blend = [
+	["passingAccuracy", 0.5],
+	["passingDeep", 0.25],
+	["passingVision", 0.25],
+];
+const IN_THE_POCKET: Blend = [
+	["rushing", 0.5],
+	["avoidingSacks", 0.5],
+];
+const ON_A_ROUTE: Blend = [
+	["speed", 0.6],
+	["gettingOpen", 0.4],
+];
+const RECEIVERS: ReadonlySet<Position> = new Set(["WR", "TE", "RB", "FB"]);
+
+const blended = (spot: Fielded, blend: Blend) =>
+	blend.reduce((sum, [key, weight]) => sum + zScore(spot, key) * weight, 0);
+
+const around = (mean: number, z: number) =>
+	clamp(mean + z * SPREAD, LIMITS.min, LIMITS.max);
+
 const rating = (spot: Fielded, key: RatedComposite, mean: number) =>
-	clamp(mean + zScore(spot, key) * SPREAD, LIMITS.min, LIMITS.max);
+	around(mean, zScore(spot, key));
 
 const blocking = (spot: Fielded, playType: PlayType) => ({
 	blk: rating(
@@ -58,8 +82,20 @@ const blocking = (spot: Fielded, playType: PlayType) => ({
 	),
 });
 
-const elusiveness = (pos: Position) =>
-	MEANS.elu + (pos === "RB" ? BACK_ELUSIVENESS : 0);
+const elusiveness = (spot: Fielded, playType: PlayType) =>
+	around(
+		MEANS.elu + (spot.pos === "RB" ? BACK_ELUSIVENESS : 0),
+		spot.pos === "QB" && playType === "pass"
+			? blended(spot, IN_THE_POCKET)
+			: zScore(spot, "rushing"),
+	);
+
+const speed = (spot: Fielded, playType: PlayType) =>
+	BASE_SPEED[spot.pos] +
+	SPEED_SPREAD *
+		(playType === "pass" && RECEIVERS.has(spot.pos)
+			? blended(spot, ON_A_ROUTE)
+			: zScore(spot, "speed"));
 
 export const toFieldPlayer = (
 	spot: Fielded,
@@ -71,10 +107,10 @@ export const toFieldPlayer = (
 		num: player.id % JERSEYS,
 		name: player.name,
 		pos,
-		spd: BASE_SPEED[pos] + zScore(spot, "speed") * SPEED_SPREAD,
-		thr: rating(spot, "passingAccuracy", MEANS.thr),
+		spd: speed(spot, playType),
+		thr: around(MEANS.thr, blended(spot, PASSER)),
 		hands: rating(spot, "catching", MEANS.hands),
-		elu: rating(spot, "rushing", elusiveness(pos)),
+		elu: elusiveness(spot, playType),
 		tkl: rating(spot, "tackling", MEANS.tkl),
 		cov: rating(spot, "passCoverage", MEANS.cov),
 		kick: rating(spot, "kickingAccuracy", MEANS.kick),
