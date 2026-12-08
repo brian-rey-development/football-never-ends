@@ -45,8 +45,6 @@ const traitSignals = (person: MeetingPerson): Signals => {
 		const t = person.traits;
 		return {
 			development: centered(t.development),
-			offense: centered(t.offense),
-			defense: centered(t.defense),
 			aggressiveness: centered(t.aggressiveness),
 			youth: centered(t.youth),
 			rapport: centered(rapportOf(person)),

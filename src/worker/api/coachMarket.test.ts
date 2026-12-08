@@ -169,6 +169,22 @@ describe("hireHeadCoach", () => {
 	});
 });
 
+describe("saving", () => {
+	const stored = (eid: number) => idb.league.get("executives", eid);
+
+	test("a firing and a hire are in the league database at once", async () => {
+		const before = (await usersCoach())!;
+		await fireHeadCoach();
+		const fired = (await stored(before.eid)) as CoachExecutive;
+		assert.strictEqual(fired.tenures.at(-1)!.endReason, "fired");
+		const [pick] = await candidates();
+		await hireHeadCoach(pick!.eid);
+		const hired = (await stored(pick!.eid)) as CoachExecutive;
+		assert.strictEqual(hired.tenures.at(-1)!.tid, USER_TID);
+		assert.isUndefined(hired.tenures.at(-1)!.end);
+	});
+});
+
 describe("views", () => {
 	test("availableCoaches lists the pool best reputation first with public facts only", async () => {
 		const list = await availableCoaches();

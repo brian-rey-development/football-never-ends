@@ -18,8 +18,6 @@ export type Signal =
 	| "frugality"
 	| "involvement"
 	| "development"
-	| "offense"
-	| "defense"
 	| "aggressiveness"
 	| "youth"
 	| "candor"
@@ -154,7 +152,7 @@ export const TOPIC_SPECS: Record<MeetingTopic, TopicSpec> = {
 	scheme: {
 		counterpart: "coach",
 		base: -0.4,
-		weights: { offense: -1.6, rapport: 1.8, relationship: 1, record: -1.2 },
+		weights: { rapport: 1.8, relationship: 1, record: -1.2 },
 		phase: { preseason: 0.4, offseason: 0.2, regular: -0.5, playoffs: -0.8 },
 		archetype: { offensiveMind: -0.6, teacher: 0.3 },
 		choice: "offense",

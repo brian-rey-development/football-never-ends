@@ -432,7 +432,7 @@ describe("owner meetings", () => {
 
 describe("head coach meetings", () => {
 	test("a scheme yes changes his offense on his record", async () => {
-		const { coach } = await setUp({}, { offense: 0.2 });
+		const { coach } = await setUp();
 		await until(
 			coach,
 			{ topic: "scheme", approach: "ask", choice: "airRaid" },
@@ -446,7 +446,7 @@ describe("head coach meetings", () => {
 	});
 
 	test("a scheme yes still reaches the team when it has no offensive coordinator", async () => {
-		const { coach } = await setUp({}, { offense: 0.2 });
+		const { coach } = await setUp();
 		await retire("oc", userTid);
 		bumpExecutiveVersion();
 		await until(

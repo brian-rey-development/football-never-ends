@@ -30,8 +30,11 @@ const fail = (error: string): StaffActionResult => ({ ok: false, error });
 const OK: StaffActionResult = { ok: true };
 const NO_SUCH_COACH = "That coach does not exist.";
 
-// The views that show a team's staff and the coaches on the market
-const refresh = () => toUI("realtimeUpdate", [["team"]]);
+// Saves the change before the views that show the staff and the market reload, so a page reload cannot undo it
+const saveAndRefresh = async () => {
+	await idb.cache.flush();
+	await toUI("realtimeUpdate", [["team"]]);
+};
 
 const userTid = () => (g.get("spectator") ? undefined : g.get("userTid"));
 
@@ -91,7 +94,7 @@ export const fireHeadCoach = async (): Promise<StaffActionResult> => {
 		return fail("Only a football team with a user can fire a head coach.");
 	}
 	const result = await serializeExecutiveWrite(() => fireFor(tid));
-	await refresh();
+	await saveAndRefresh();
 	return result;
 };
 
@@ -140,6 +143,6 @@ export const hireHeadCoach = async (
 		return fail(NO_SUCH_COACH);
 	}
 	const result = await serializeExecutiveWrite(() => hireFor(tid, eid));
-	await refresh();
+	await saveAndRefresh();
 	return result;
 };

@@ -92,10 +92,11 @@ describe("acceptance", () => {
 		assert.isAbove(young, old + 0.3);
 	});
 
-	test("a coach who skilled in his own offense resists a scheme change", () => {
-		const skilled = acceptance(input("scheme", "ask", { offense: 0.8 }));
-		const raw = acceptance(input("scheme", "ask", { offense: -0.8 }));
-		assert.isBelow(skilled, raw);
+	test("an offensive-minded coach resists a scheme change", () => {
+		const offensive = acceptance(
+			input("scheme", "ask", {}, { archetype: "offensiveMind" }),
+		);
+		assert.isBelow(offensive, acceptance(input("scheme", "ask")));
 	});
 
 	test("an aggressive coach takes a challenge worse than a calm one", () => {

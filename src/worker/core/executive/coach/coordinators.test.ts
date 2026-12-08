@@ -11,6 +11,7 @@ import {
 import type {
 	CoachExecutive,
 	Executive,
+	TenureMark,
 } from "../../../../common/executiveTypes.ts";
 import { cleanup } from "../../../../test/smoke-helpers.ts";
 import { LEAGUE_SETUP_TIMEOUT_MS } from "../../../../test/timeouts.ts";
@@ -26,6 +27,7 @@ import {
 import { bumpExecutiveVersion } from "../kernel/executiveWrites.ts";
 import { isCoach, isCoordinator, isDc, isOc } from "../kernel/roles.ts";
 import { loadStaffContext, type TeamStaff } from "../kernel/staffContext.ts";
+import { markNow } from "../kernel/store.ts";
 import { openTenureOf } from "../kernel/tenure.ts";
 import { setTraitMode } from "../testing/switches.ts";
 import before from "../testing/staffV1.fixture.json" with { type: "json" };
@@ -103,7 +105,9 @@ const assertKeepsTheOldHeadCoaches = async () => {
 	}
 };
 
-const assertPairsEverywhere = async () => {
+const assertPairsEverywhere = async (
+	startUnder: (head: CoachExecutive) => TenureMark,
+) => {
 	const people = await all();
 	for (const tid of await activeTids()) {
 		const [head] = openOn(people.filter(isCoach), tid);
@@ -116,7 +120,7 @@ const assertPairsEverywhere = async () => {
 			assert.strictEqual(openTenureOf(coordinator)!.hcEid, head!.eid);
 			assert.deepStrictEqual(
 				openTenureOf(coordinator)!.start,
-				openTenureOf(head!)!.start,
+				startUnder(head!),
 			);
 		}
 	}
@@ -151,7 +155,7 @@ beforeEach(async () => {
 
 describe("a founded league", () => {
 	test("gives every active team one coordinator of each side, the user's included", async () => {
-		await assertPairsEverywhere();
+		await assertPairsEverywhere((head) => openTenureOf(head)!.start);
 	});
 
 	test("numbers the coordinators after the owners and head coaches, in a range of their own", () => {
@@ -212,9 +216,13 @@ describe("an upgraded save", () => {
 
 	test("gains its coordinators and keeps its head coaches' values", async () => {
 		await saveAsVersion1();
+		const upgradedAt = await markNow();
 		await ensureExecutives();
-		await assertPairsEverywhere();
+		await assertPairsEverywhere(() => upgradedAt);
 		await assertKeepsTheOldHeadCoaches();
+		const upgraded = await all();
+		await ensureExecutives();
+		assert.deepStrictEqual(await all(), upgraded);
 	});
 });
 

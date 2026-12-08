@@ -60,6 +60,8 @@ All attributes run from 0 to 1 with 0.5 as the norm, are drawn when the person i
 
 Clock use (the seconds a team lets run between snaps), tempo, formations, depth of target, play-action, zone or man, disguises and personnel packages have no lever in the engine and wait for stage 3 or later.
 
+Archetypes shift no mean of the HC's discipline or game management, whose sizes are fitted to the spread between NFL teams, while the coordinator archetypes keep their shifts and the small widening they add to the spread is accepted.
+
 ### Who owns the scheme
 
 The OC owns the offensive scheme and the DC the defensive one. `staffContext` composes `scheme` from the two coordinators, so the GM knobs, rapport, training and game loading keep reading `staff.scheme` as they do now. The HC keeps a preferred scheme, and the following rules keep the three in step.
@@ -78,7 +80,7 @@ Each step is written by a Sonnet agent and committed once its checks pass. An Op
 
 This step changes no game outcome. Traits and job reviews are keyed by eid, so a sequence shared with the coordinators would renumber every GM and coach hired later and change who gets fired, which is enough to move the golden of a neutral league because `pnpm golden` plays three seasons with season reviews on. `nextEid` therefore leaves coordinators out, so no later hire shifts and golden stays. The step also checks that `forTeam(tid)` and `coachGameEffects` are equal for every team before and after, on a founded league and on an upgraded save.
 
-**1b. Discipline.** The HC's discipline sets `TeamGameSim.penaltyFactor` as `1 - PENALTY_SPREAD_PER_SD * spreads(discipline)` with `PENALTY_SPREAD_PER_SD = 0.05`. NFL teams differ by 6.7% of the league penalty rate per standard deviation net of luck (2015 to 2025), and the part that goes away when the head coach changes is about 5%, since the persistent spread falls from 7.3% to 5.0%. The script that measures it lives in `analysis/calibration-football/`. The HC's discipline grade appears on the coach screens.
+**1b. Discipline.** The HC's discipline sets `TeamGameSim.penaltyFactor` as `1 - PENALTY_SPREAD_PER_SD * spreads(discipline)` with `PENALTY_SPREAD_PER_SD = 0.05`. NFL teams differ by 6.7% of the league penalty rate per standard deviation net of luck (2015 to 2025), and the part that goes away when the head coach changes is 5.3%, since the persistent spread falls from 7.3% under the same coach to 5.0% under a new one, which in variance leaves 5.3% to the coach and rounds to the constant. The script that measures it lives in `analysis/calibration-football/`. The HC's discipline grade appears on the coach screens.
 
 **1c. Effects move to the coordinators.** Unit composites, defensive lean, scheme tilt and group development read the coordinators, and the HC's offense and defense stop acting in the same change, so nothing stacks. Each composite keeps `COACH_SKILL_SCALE` per standard deviation of its owner's attribute.
 
@@ -115,11 +117,11 @@ Both sizes are the spread between NFL team seasons from 2023 to 2025 with sampli
 
 `docs/design.md` is mandatory for every screen touched, together with `docs/ux-writing.md` and `docs/glossary.md`.
 
-| Screen        | Archetype      | Change                                          |
-| ------------- | -------------- | ----------------------------------------------- |
-| Staff         | Overview       | Owner, HC, OC and DC, with how each one decides |
-| Coaches       | Explorer       | Coordinators join the list, filtered by role    |
-| Coach profile | Entity profile | Works for all three roles                       |
-| Front offices | Explorer       | One column with the HC, OC and DC               |
+| Screen        | Archetype      | Change                                                                                                |
+| ------------- | -------------- | ----------------------------------------------------------------------------------------------------- |
+| Staff         | Overview       | Owner, HC, OC and DC, with how each coach decides and the owner shown only through goals and meetings |
+| Coaches       | Explorer       | Coordinators join the list, filtered by role                                                          |
+| Coach profile | Entity profile | Works for all three roles                                                                             |
+| Front offices | Explorer       | One column with the HC, OC and DC                                                                     |
 
 Skills show as one to five stars from the public estimate and tendencies show as words. Words live in `src/ui/copy.json`. A piece the system lacks goes into `@fne/ui` with a browser test and a `/design` entry, never into one screen. The decision sentence of each screen in `docs/screens.md` is updated, the theme stays as the tokens define it, and `pnpm shots` runs before and after each UI change.

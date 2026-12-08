@@ -12,7 +12,7 @@ import { neutralAttributes } from "./attributes/engine.ts";
 type TraitKey<T> = Exclude<keyof T, "version">;
 
 type RoleSpec<A extends string, B extends string, K extends string> = {
-	// Explicit order, because the balanced mix cycles it
+	// A seeded draw picks by position, so reordering would change existing leagues
 	archetypes: readonly A[];
 	// Drawn around one shared value for the person
 	knowledge: readonly K[];
