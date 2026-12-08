@@ -101,8 +101,10 @@ export const renderLine = (request: LineRequest): string => {
 		return [variant, total];
 	});
 	const picked = sampleCumSum(request.rng, rows);
-	const text = fill(picked.text, request.facts);
-	return request.voice === undefined
-		? text
-		: withTic(text, request.voice, request.rng);
+	// The habit goes on the template, where a name is still a slot and so is never lowercased
+	const text =
+		request.voice === undefined
+			? picked.text
+			: withTic(picked.text, request.voice, request.rng);
+	return fill(text, request.facts);
 };

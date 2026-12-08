@@ -1,32 +1,92 @@
 {
 	"wei6": {
-		"text": "Our scouting report on {playerLastName} held up after {aftermath}, the football part of it anyway. We should've asked the scout how much the plan depended on everything going our way."
+		"text": "The football evaluation on {playerLastName} wasn't necessarily wrong, even after {aftermath}. We underestimated how much risk we were taking on."
 	},
 	"tne7": {
-		"text": "As for who said what when {aftermath} came up, the notes from that sit-down with {playerLastName} are staying in my desk."
+		"text": "We discussed the implications of {aftermath} with {playerLastName}. The specifics of that discussion will remain private."
 	},
 	"gkal": {
-		"text": "If I'm grading my own call, we got too little once {aftermath} hit."
+		"text": "Once {aftermath} happened, we never got the return we needed from that investment."
 	},
 	"424h": {
-		"text": "We knew the cost, but with {aftermath} the deal never paid off."
+		"text": "Given what happened with {aftermath}, we didn't get good value out of the transaction."
 	},
 	"j3rc": {
-		"text": "We built the plan around {playerLastName} and didn't adjust fast enough when {aftermath} hit."
+		"text": "We counted on {playerLastName} filling a particular role. When {aftermath} happened, we didn't have a good enough alternative ready."
 	},
 	"7ei4": {
-		"text": "We kept the call about {aftermath} private, so you won't get a transcript."
+		"text": "Our conversations about {aftermath} will stay confidential. I'll leave them there."
 	},
 	"h6g3": {
-		"text": "We got less out of the deal than I'd counted on. When I think about {playerLastName} and everything {aftermath} cost us, I think about what we asked of a good pro, and I hope things break {his} way."
+		"text": "We didn't get what we'd hoped for from the deal. When I think about {playerLastName} and what happened with {aftermath}, I hope things go better for {him} from here."
 	},
 	"sy92": {
-		"text": "There are parts of our conversation from the week of {aftermath} I'd keep private. I won't read you my notes because that was a call between two people, and I hope {playerLastName} knows I'm pulling for {him}."
+		"text": "There were some difficult conversations in the wake of {aftermath}. I won't get into them, but I hope {playerLastName} knows we have a lot of respect for {him}."
 	},
 	"kxl3": {
-		"text": "The Monday call in the wake of {aftermath}, which lasted all of four minutes, stays between us, though I'd tell anybody I'm rooting for {playerLastName}."
+		"text": "We spoke privately after {aftermath}. I'll keep that conversation between us, and I wish {playerLastName} nothing but the best."
 	},
 	"56jn": {
-		"text": "My review starts with what we paid for {playerName}. When we put that up against what we got out of {him} through {aftermath}, there's no way I'd sign off on the same deal."
+		"text": "When I look at what we paid for {playerName} and what we were able to get from {him} given {aftermath}, it isn't a deal I'd make again."
+	},
+	"uo5q": {
+		"text": "Before {aftermath}, I felt really good about the fit with {playerName}. I hope things go {his} way from here."
+	},
+	"ap9t": {
+		"text": "After {aftermath}, we were too slow to adjust our plan. I hope {playerLastName} gets to do what we saw on film."
+	},
+	"93zd": {
+		"text": "A lot of people in this building like {playerLastName}. {He} is well respected here, and I think most of us are rooting for {him}."
+	},
+	"0q3y": {
+		"text": "People in this building saw how {he} approached the job every day. I've got a lot of respect for that."
+	},
+	"fxa2": {
+		"text": "I reached out to {him} privately. I won't get into what we discussed, but I wish the player well."
+	},
+	"ynu7": {
+		"text": "I've got a lot of respect for {playerLastName}. I wish things had gone better for {him} so far, and I hope {he} has success going forward."
+	},
+	"ccra": {
+		"text": "I'll let {playerLastName} speak when {he} is ready. I certainly wish the player the best."
+	},
+	"yuer": {
+		"text": "We didn't adjust quickly enough after {aftermath}. I'd put the responsibility for that on myself, not on {playerLastName}."
+	},
+	"j8hr": {
+		"text": "Once {aftermath} happened, we had to make some decisions about how to proceed. I'm not interested in revisiting every possibility."
+	},
+	"4zu9": {
+		"text": "I went back through the film. Looking at it now, there were some concerns we probably should've given more weight to."
+	},
+	"1cwn": {
+		"text": "We've reviewed how the situation was handled internally. We're going to keep the particulars of that review private."
+	},
+	"q8ia": {
+		"text": "The coaching staff can speak to the football decisions that came out of it."
+	},
+	"8t0e": {
+		"text": "The lesson for me is that we needed a better contingency plan before we committed to that decision."
+	},
+	"9owb": {
+		"text": "We're not going to revisit private conversations with the people involved."
+	},
+	"fr7k": {
+		"text": "After {aftermath}, we made the roster decisions we felt were necessary. That's all I'll say on the matter."
+	},
+	"z6rf": {
+		"text": "Our scouts identified some of the risks, and I didn't take them seriously enough."
+	},
+	"dtn8": {
+		"text": "The head coach has the depth chart. I'll leave the decisions about playing time to the coaching staff."
+	},
+	"1mpc": {
+		"text": "We handled the matter internally. There's nothing more I intend to say about it."
+	},
+	"nbqn": {
+		"text": "I'd approach that type of deal differently next time. We didn't have a good enough alternative if it went wrong."
+	},
+	"7z8f": {
+		"text": "I've spoken with {playerLastName}. I'm not going to discuss what was said."
 	}
 }

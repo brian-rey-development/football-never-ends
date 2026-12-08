@@ -1,8 +1,92 @@
 {
+	"9931": {
+		"text": "If we complete another transaction, we'll let everybody know. There's nothing more to report now."
+	},
 	"wzil": {
-		"text": "Sending our {round} for {playerLastName} changes our draft board, the top of it especially, and I'd take those reps this season over waiting on that pick."
+		"text": "Giving up our {round} for {playerLastName} has an impact on our draft. We decided we'd rather have the player contributing now."
 	},
 	"bnnn": {
-		"text": "The call with {partnerGmFirst} got us to an agreement on {playerLastName}. As for how many other calls we're making, those stay upstairs until there's something for a coach to schedule."
+		"text": "We reached an agreement with {partnerGmFirst} on {playerLastName}. Any other discussions we're having with teams will stay private."
+	},
+	"o8gp": {
+		"text": "We brought in {playerLastName} because we felt the staff was limited in what it could ask of that group. We wanted to address that now."
+	},
+	"rax8": {
+		"text": "We adjusted our plan when {playerLastName} became available. This was a need we thought we could fill earlier than expected."
+	},
+	"xj8b": {
+		"text": "Our coaches had a particular role in mind for {playerName}. {He} will start there, and they'll add to {his} responsibilities as the player gets comfortable."
+	},
+	"xa80": {
+		"text": "When we spoke with {partnerRegion}, our coaches had already identified how they'd use {playerLastName}. Now we can get to work on that."
+	},
+	"9ez4": {
+		"text": "We needed another player capable of taking meaningful reps at the {positionName} spot. The depth there was a concern for us."
+	},
+	"t6cr": {
+		"text": "We moved on {playerName} because we thought the player could consistently execute the assignments we need filled."
+	},
+	"4q5s": {
+		"text": "With {playerLastName} here, the coaches have some personnel options they didn't have before. I'm looking forward to seeing what they do with them."
+	},
+	"tpkn": {
+		"text": "We'll get {playerLastName} involved in the initial install. The coaches will decide how much work to assign after that."
+	},
+	"bhpw": {
+		"text": "We've acquired {playerLastName}, and now the priority is getting the player ready to help us on the field."
+	},
+	"ug74": {
+		"text": "We've arranged some additional time for the coaches to work through the playbook with {playerName}. I'll leave the specific role to them."
+	},
+	"p5xg": {
+		"text": "The coaches will work through how to pair {playerLastName} with the other players in that group."
+	},
+	"x8it": {
+		"text": "We've completed the deal with {partnerRegion} for {playerName}. Our attention now turns to getting the player comfortable in our system."
+	},
+	"1mkp": {
+		"text": "We'll have a more informed discussion about {playerLastName} after the coaching staff has had some time to work with the player."
+	},
+	"9ugg": {
+		"text": "We identified some things on film that we thought would translate fairly quickly into our system."
+	},
+	"hz59": {
+		"text": "We've learned that you have to be selective about what you ask of a player in the first few practices."
+	},
+	"q8zk": {
+		"text": "The staff had identified a specific problem with the personnel available to them. This gives them another option to address it."
+	},
+	"6fd0": {
+		"text": "Filling a need now makes it easier to take the best player available when the draft comes around."
+	},
+	"0exe": {
+		"text": "We're still looking at the roster, but this is the only transaction we're in a position to discuss today."
+	},
+	"ng7o": {
+		"text": "The coaching staff will meet with the position groups before making any changes to assignments."
+	},
+	"614b": {
+		"text": "The compensation is what we've announced. We're not discussing the other versions of the deal."
+	},
+	"o649": {
+		"text": "Our scouts and coaches have been working through the football details. We'll keep those discussions internal until the players have been briefed."
+	},
+	"t820": {
+		"text": "We want to get the terminology and assignments sorted out as quickly as possible so the player can compete at full speed."
+	},
+	"rauj": {
+		"text": "Our scouts will stay involved early in the process. We want to see how what they evaluated translates to our system."
+	},
+	"1pp8": {
+		"text": "If the fit looks different in practice than it did on film, we'll adjust the plan."
+	},
+	"jq62": {
+		"text": "We'll know a little more about the initial role once the coaches have seen the player in practice."
+	},
+	"gf4t": {
+		"text": "I'm comfortable letting the coaching staff establish the rotation."
+	},
+	"sgop": {
+		"text": "We've still got work to do on the draft. We're not going to disclose how this changes our board."
 	}
 }

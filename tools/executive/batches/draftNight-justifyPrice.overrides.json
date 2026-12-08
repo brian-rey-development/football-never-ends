@@ -1,5 +1,92 @@
 {
 	"um5k": {
-		"text": "We put the whole game on Tuesday, most of it anyway, because the snaps after the score got ugly mattered more to me."
+		"text": "We watched the good games and the bad ones. You need to know what you're getting in both situations."
+	},
+	"2ysx": {
+		"text": "We thought {playerLastName} was worth going after. There was a real chance we wouldn't get another opportunity."
+	},
+	"hwru": {
+		"text": "We're pleased with the value we got in {playerName}. We're not releasing our internal grade."
+	},
+	"m09t": {
+		"text": "We had a high grade on {playerLastName}. Getting {him} in the {round} was an easy call."
+	},
+	"ev7d": {
+		"text": "We had another option there, but we felt better about {playerLastName}. I'll leave the other name out of it."
+	},
+	"5ot8": {
+		"text": "We liked the fit with {playerName}. The coaches already had some ideas for how to use {him}."
+	},
+	"prja": {
+		"text": "We believe {playerLastName} was worth the investment. Now we've got to put {him} in a position to succeed."
+	},
+	"ra3h": {
+		"text": "Our area scout was pretty emphatic about {playerLastName}. That came from watching a lot of football throughout the year."
+	},
+	"kbcb": {
+		"text": "We were comfortable with the value at {pickNumber}. Our walk-away number stays between us."
+	},
+	"pl43": {
+		"text": "There's some development ahead for {playerLastName}, but we thought the upside justified the pick."
+	},
+	"07js": {
+		"text": "We felt taking {playerName} at {pickNumber} was the right use of that selection given the options available."
+	},
+	"is1k": {
+		"text": "We needed more competition at that spot, and we felt {playerLastName} was worth the investment."
+	},
+	"c73y": {
+		"text": "I'm not sharing our grade on {playerLastName} with the rest of the league."
+	},
+	"tpzu": {
+		"text": "At {pickNumber}, the value on {playerLastName} was too good to pass up. We had {him} high on our board."
+	},
+	"gcnn": {
+		"text": "We had a price in mind for {playerLastName}, and we were prepared to stay within it."
+	},
+	"zdf9": {
+		"text": "We see {playerName} as somebody we can develop into a long-term contributor. That's worth a pick to us."
+	},
+	"65bk": {
+		"text": "We had discussions with several clubs. Those negotiations are confidential."
+	},
+	"4oy0": {
+		"text": "There was a lot of input from the scouts and coaches. Ultimately the decision is mine."
+	},
+	"ny55": {
+		"text": "{His} position coach spoke highly of how {he} responded to coaching. That carried some weight with us."
+	},
+	"r14a": {
+		"text": "We felt there was enough value on the board to use the selection where we did."
+	},
+	"o7rj": {
+		"text": "We've made mistakes in previous drafts. We try to learn from them when we set our board."
+	},
+	"hatr": {
+		"text": "The personnel staff and the coaches were in agreement about what this player could bring us."
+	},
+	"48ip": {
+		"text": "We've got veterans who can help {him} make the transition to the league."
+	},
+	"xb7i": {
+		"text": "You can grade the pick tonight if you want. We'll grade it on the field."
+	},
+	"agle": {
+		"text": "It's our responsibility to give {him} the coaching and the reps {he} needs to succeed."
+	},
+	"qe6f": {
+		"text": "Let's see what the player does when the games start counting."
+	},
+	"3fo8": {
+		"text": "I'd like some of our veterans to take {him} under their wing early."
+	},
+	"5w5r": {
+		"text": "The staff will have a better feel for how quickly {he} can contribute once minicamp starts."
+	},
+	"gh1b": {
+		"text": "We've got to develop {him} now. That's every bit as important as making the selection."
+	},
+	"ebct": {
+		"text": "We've got to get through minicamp before we evaluate the class as a whole."
 	}
 }

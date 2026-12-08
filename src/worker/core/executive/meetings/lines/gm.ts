@@ -4,10 +4,10 @@ export const GM_LINES: LineTable = {
 	tradeTalks: {
 		agreed: [
 			{
-				text: "That works, so have {team} send something over and we'll take a look.",
+				text: "Sure. Have {team} send something over and we'll take a look.",
 			},
 			{
-				text: "I'm happy to explore it if there's something that works for {team} and {rival}.",
+				text: "If there's something that works for {team} and {rival}, I'm happy to explore it.",
 			},
 			{
 				text: "We've got a few holes to fill at {rival}. Let's see if there's something we can work out with {team}.",
@@ -44,17 +44,17 @@ export const GM_LINES: LineTable = {
 		],
 		refusedAnnoyed: [
 			{
-				text: "I already told you where {rival} stands. Give it a rest for a while.",
+				text: "I'm telling you where {rival} stands. Give it a rest for a while.",
 				approach: ["press"],
 			},
 			{
-				text: "I've been pretty clear. I don't appreciate the way {team} is trying to force this conversation.",
+				text: "Let me be pretty clear. I don't appreciate the way {team} is trying to force this conversation.",
 			},
 			{
-				text: "I've given {team} an answer. The situation at {rival} isn't going to change because you keep calling.",
+				text: "{team} has my answer. The situation at {rival} isn't going to change just because you called.",
 			},
 			{
-				text: "We are done here. I'll keep in mind how {team} approached this the next time we talk.",
+				text: "We're done here. I'll keep in mind how {team} approached this the next time we talk.",
 			},
 		],
 	},
@@ -67,7 +67,7 @@ export const GM_LINES: LineTable = {
 				text: "I wasn't happy with how things went with {team}, but I'm willing to put it behind us.",
 			},
 			{
-				text: "We are just fine. I'd have no problem doing another deal with {team}.",
+				text: "We're fine. I'd have no problem doing another deal with {team}.",
 			},
 		],
 		agreedReluctantly: [
@@ -75,7 +75,7 @@ export const GM_LINES: LineTable = {
 				text: "I appreciate the call, but we've still got some trust to rebuild at {rival}.",
 			},
 			{
-				text: "I'll accept the apology. Let's see how things go the next time we do business with {team}.",
+				text: "I'll take that on board. Let's see how things go the next time we do business with {team}.",
 			},
 			{
 				text: "I'm willing to get back to a working relationship with {team}. I'm not quite ready to say everything's fine.",
@@ -103,10 +103,10 @@ export const GM_LINES: LineTable = {
 				approach: ["explain"],
 			},
 			{
-				text: "That isn't helping anyone. If that's how {team} wants to handle it, there's nothing more to discuss.",
+				text: "This isn't helping. If that's how {team} wants to handle it, there's nothing more to discuss.",
 			},
 			{
-				text: "I've been clear with {team} about where we stand. Don't bring this up again.",
+				text: "Let me be clear with {team} about where we stand. Don't bring this up again.",
 			},
 			{
 				text: "I remember exactly what {team} did. This conversation hasn't changed a thing.",
@@ -116,15 +116,15 @@ export const GM_LINES: LineTable = {
 	askPlayer: {
 		agreed: [
 			{
-				text: "You can save yourself the trouble of putting an offer together. {player} is staying with {rival}.",
+				text: "Save yourself the trouble of putting an offer together. {player} is staying with {rival}.",
 				stance: "untouchable",
 			},
 			{
-				text: "We have nothing to discuss on {player}. We're keeping that player at {rival}.",
+				text: "There's no discussion to be had on {player}. We're keeping that player at {rival}.",
 				stance: "untouchable",
 			},
 			{
-				text: "We see {player} as a big part of what we're building. We're not entertaining offers.",
+				text: "{player} is a big part of what we're building. We're not entertaining offers.",
 				stance: "untouchable",
 			},
 			{
@@ -140,7 +140,7 @@ export const GM_LINES: LineTable = {
 				stance: "wouldListen",
 			},
 			{
-				text: "We'd move {player} if we can agree on the compensation.",
+				text: "Yes, we'd move {player} if we can agree on the compensation.",
 				stance: "available",
 			},
 			{
@@ -158,7 +158,7 @@ export const GM_LINES: LineTable = {
 				stance: "untouchable",
 			},
 			{
-				text: "I can only tell you that {player} isn't available. That's the position at {rival}.",
+				text: "All I can tell you is that {player} isn't available. That's the position at {rival}.",
 				stance: "untouchable",
 			},
 			{
@@ -178,7 +178,7 @@ export const GM_LINES: LineTable = {
 				stance: "wouldListen",
 			},
 			{
-				text: "I'd ask you to keep this quiet for now. {player} could be available if the return makes sense for {rival}.",
+				text: "Keep this quiet for now. {player} could be available if the return makes sense for {rival}.",
 				stance: "available",
 			},
 			{
@@ -195,7 +195,7 @@ export const GM_LINES: LineTable = {
 				text: "I'm not prepared to discuss {player} with {team} at this point.",
 			},
 			{
-				text: "You can send over a formal offer if you have one. I'm not going to discuss the availability of players at {rival} otherwise.",
+				text: "If you have a formal offer, send it over. I'm not going to discuss the availability of players at {rival} otherwise.",
 			},
 			{
 				text: "I'd rather not get into our plans for {player} right now.",
@@ -203,17 +203,17 @@ export const GM_LINES: LineTable = {
 		],
 		refusedAnnoyed: [
 			{
-				text: "I told you I wasn't discussing {player}. That's the end of the conversation.",
+				text: "I'm not discussing {player}. That's the end of the conversation.",
 				approach: ["press"],
 			},
 			{
-				text: "I don't appreciate {player} being brought up repeatedly by {team}.",
+				text: "I don't appreciate {player} being brought up by {team}.",
 			},
 			{
-				text: "I've said all I'm going to say about {player}. I don't want another call from {team} on this.",
+				text: "That's all I'm going to say about {player}. I don't want a call from {team} on this.",
 			},
 			{
-				text: "I've already declined to discuss {player}. Pushing me again isn't doing our relationship any favors.",
+				text: "I'm declining to discuss {player}. Pushing me isn't doing our relationship any favors.",
 			},
 		],
 	},

@@ -1,8 +1,92 @@
 {
 	"341s": {
-		"text": "{partnerRegion} knew our number, and they knew where we were starting on {playerLastName} too. We knew what we could give up without needing another call upstairs."
+		"text": "{partnerRegion} knew what we were willing to offer for {playerLastName}. We got to an agreement without having to revisit our entire plan."
 	},
 	"5thw": {
-		"text": "The terms on {playerLastName} are the ones we filed with the league. As for what {partnerRegion} asked for before that, the filing's where I'm going to stop."
+		"text": "We've agreed to terms on {playerLastName}. I'll leave it to {partnerRegion} to explain the trade from their perspective."
+	},
+	"2vvu": {
+		"text": "I've known {partnerGmFirst} for a while. We were able to be pretty direct with each other about what it would take to get {playerLastName}."
+	},
+	"o15k": {
+		"text": "With {partnerGmFirst}, you can usually find out early if there's a deal to be made. That's how it went with {playerLastName}."
+	},
+	"4esl": {
+		"text": "I appreciate the way {partnerGmFirst} handled the discussions about {playerLastName}. We got to a deal that worked for both clubs."
+	},
+	"m3ft": {
+		"text": "I've got a good relationship with {partnerGmFirst}, and that helped us get the deal for {playerLastName} done. I'll keep the specifics between us."
+	},
+	"p0hr": {
+		"text": "I've got a good relationship with {partnerGmFirst}, and we had a pretty open discussion about the player. {He} was somebody we'd followed for a while."
+	},
+	"35jm": {
+		"text": "We had a good working relationship with their staff, and that made it easier to get some of the football questions answered."
+	},
+	"3ayy": {
+		"text": "Their personnel department was good to work with. We both did our homework before getting into the details."
+	},
+	"mfeq": {
+		"text": "I appreciate how their staff handled the process. We'll let them speak for their side of the deal."
+	},
+	"4n41": {
+		"text": "I'd have no hesitation picking up the phone and working with them again."
+	},
+	"cmeh": {
+		"text": "I have respect for how they operate. I'll let them explain what they wanted to accomplish."
+	},
+	"0b0q": {
+		"text": "We contacted {partnerRegion} about {playerName}, established there was a possibility of a deal and worked through the compensation."
+	},
+	"koft": {
+		"text": "We spoke with {partnerRegion} about {playerName} because we wanted to improve at the {positionName} spot. The negotiations themselves are private."
+	},
+	"l3vc": {
+		"text": "Before contacting {partnerRegion}, we'd already done our evaluation of {playerLastName}. We were prepared to make an offer."
+	},
+	"lryr": {
+		"text": "Our coaches and personnel staff exchanged the information necessary to complete the trade."
+	},
+	"uwlg": {
+		"text": "We were comfortable with our evaluation of {playerLastName}. What the other club told us in confidence stays that way."
+	},
+	"42q3": {
+		"text": "The deal included our {round}. What they do with that pick is up to them."
+	},
+	"uzr2": {
+		"text": "We'll be in touch with their staff if there's anything {playerLastName} needs as part of the transition."
+	},
+	"oe39": {
+		"text": "We reached an agreement on this deal. I'm not going to speculate about future transactions with that club."
+	},
+	"j53l": {
+		"text": "We wanted {playerLastName}. They'd take an offer. That was enough."
+	},
+	"j7w2": {
+		"text": "We dealt with them because we wanted {playerLastName}."
+	},
+	"xo76": {
+		"text": "I won't share what their GM said about {playerLastName}."
+	},
+	"32hx": {
+		"text": "Ask their GM about their side of the {playerLastName} trade."
+	},
+	"tsuh": {
+		"text": "We'd formed our own opinion of {playerLastName} before calling them."
+	},
+	"pztm": {
+		"text": "They had an asking price. We decided it was worth paying."
+	},
+	"zec3": {
+		"text": "We had our evaluation. They had theirs. That was fine."
+	},
+	"eesh": {
+		"text": "They're responsible for their roster. We're responsible for ours."
+	},
+	"4okg": {
+		"text": "If another deal makes sense, we'll talk to them again."
+	},
+	"1baf": {
+		"text": "What they do with their personnel is their business."
 	}
 }

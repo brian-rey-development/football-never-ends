@@ -1,11 +1,92 @@
 {
 	"qany": {
-		"text": "The move from {recordLastSeason} to {record} changes the plan, which changes what we ask the staff to bring to the January meetings."
+		"text": "The change from {recordLastSeason} to {record} affects how we view some of our priorities, but we're not through the evaluation yet."
 	},
 	"ksse": {
-		"text": "With {record} behind us we've got a game plan due before we've got a depth chart for April. The magnets, last I checked, don't get a vote until somebody puts them on the board."
+		"text": "We're {record}. Our immediate focus is the next game, not projecting the roster we'll have in April."
 	},
 	"uq9e": {
-		"text": "As for March, I'd let our area scouts finish their fall visits before we start saying which spots we'll fill in free agency."
+		"text": "We'll evaluate our free-agent needs after we've had a chance to finish the season and the personnel review."
+	},
+	"x3oy": {
+		"text": "We retained our picks because we need more affordable contributors over the next few seasons. Being {record} doesn't change the contract decisions we've got coming up."
+	},
+	"7mek": {
+		"text": "We're {record}, and we looked at some opportunities before the deadline. I won't discuss the asking prices we were given."
+	},
+	"qjvr": {
+		"text": "As a {record} team, we have to improve with the players we have as well. Some of what we're seeing can be corrected in practice without a personnel move."
+	},
+	"cxqq": {
+		"text": "We sit at {record}, and our scouts are still looking for players who haven't gotten a fair opportunity elsewhere. We didn't think it made sense to overpay for one at the deadline."
+	},
+	"wp09": {
+		"text": "We're sitting at {record}. The coaching staff will determine how to use the players we have available this week."
+	},
+	"1pkb": {
+		"text": "I'd have been prepared to stretch for a starter at the {positionName} spot who could step in and help us immediately. That's a difficult player to find midseason."
+	},
+	"nsxi": {
+		"text": "With us at {record}, we've still got a lot of football left to evaluate before we decide what needs to change for next year."
+	},
+	"tft6": {
+		"text": "People in {teamRegion} deserve to see us compete now. The remaining games are an opportunity for some of our younger players to establish themselves."
+	},
+	"qnei": {
+		"text": "We're {record}. When we do the season review, I'll start with the decisions I made about the roster before I evaluate the people coaching it."
+	},
+	"mdyd": {
+		"text": "We're a {record} team with games left to play. I'll leave this week's lineup to the head coach and the longer-term decisions until after the season."
+	},
+	"5kbb": {
+		"text": "When we look for help at the {positionName} spot, we need to know whether the player can handle what the coaches are asking within a normal week of preparation."
+	},
+	"oegq": {
+		"text": "We owe the people in {teamRegion} a clear direction for the team. We'll review the full season with ownership before we announce any changes to the plan."
+	},
+	"p8kj": {
+		"text": "At {record}, we still have to protect our ability to retain the players we want next year. We can't ignore that at the deadline."
+	},
+	"m9y7": {
+		"text": "We keep an eye on players who contribute on special teams even if they aren't getting many opportunities at their primary position."
+	},
+	"lr6z": {
+		"text": "The coordinators are working through the plan for this week. They'll have a better sense of the rotation after practice."
+	},
+	"xw6n": {
+		"text": "We're comparing how our reserves performed in camp with what they've done against live competition. That's important for the offseason evaluation."
+	},
+	"txzs": {
+		"text": "We're not releasing our trade discussions. We'll continue to evaluate those opportunities when the market opens up again."
+	},
+	"4jt3": {
+		"text": "When we consider spending money now, we also have to consider which of our own players are coming up for new contracts."
+	},
+	"zfdm": {
+		"text": "We still have a season to finish. It's too early to commit to any particular offseason moves."
+	},
+	"ckn5": {
+		"text": "We've got to make sure our backups have had enough work with the starters that they can step in without changing the entire plan."
+	},
+	"q0b0": {
+		"text": "We've retained some draft capital, and the scouts will continue to evaluate the class. We're a long way from setting the board."
+	},
+	"thr9": {
+		"text": "Our cap staff will go through the updated projections as we get closer to the offseason."
+	},
+	"xbv2": {
+		"text": "If there's a legitimate opportunity to acquire a starting-caliber player this offseason, I'm prepared to take some risk to get it done."
+	},
+	"c54x": {
+		"text": "The coaching staff is still working through the upcoming games. We'll discuss individual responsibilities as those decisions are made."
+	},
+	"b3mk": {
+		"text": "I'd like us to come out of the draft with players who have a realistic path to contributing early."
+	},
+	"timi": {
+		"text": "Special teams is going to factor into how we evaluate the bottom of the roster. That's an important part of the plan."
+	},
+	"j0mb": {
+		"text": "The trade deadline is behind us. There will be other opportunities to work on the roster in the offseason."
 	}
 }

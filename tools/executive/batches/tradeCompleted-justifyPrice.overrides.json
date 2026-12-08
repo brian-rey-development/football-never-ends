@@ -1,87 +1,118 @@
 {
 	"8r86": {
-		"requires": ["pickSent", "earlyPick"]
+		"requires": ["pickSent", "earlyPick"],
+		"text": "I don't like giving up our {round}. But you're weighing an opportunity to add a player now against what might be available in the draft."
 	},
 	"yadm": {
-		"requires": ["pickSent", "earlyPick"]
+		"requires": ["pickSent", "earlyPick"],
+		"text": "I'm going to miss that {round}. Our scouts have spent a lot of time on the upcoming class, and I know what we're giving up."
 	},
 	"4ffw": {
-		"text": "I'd be careful comparing what we paid for {playerLastName} with what another club paid for somebody else, since there's a whole lot that goes into those calls that never gets out of the building.",
+		"text": "The market for {playerLastName} was specific to this situation. I wouldn't put much stock in comparisons to unrelated trades.",
 		"bluntness": "diplomatic"
 	},
 	"wqps": {
-		"text": "With {playerLastName} being {playerAge}, we felt we were paying for some of the football we'd already seen and a good bit of what we haven't seen yet.",
+		"text": "With {playerLastName} being {playerAge}, we felt there was a good balance between proven production and the potential to get better.",
 		"bluntness": "blunt"
 	},
 	"xnm4": {
-		"text": "Our pro scouts had done a lot of work on {playerLastName}. We, we had enough information there that when the possibility came up, we could get right into talking about football.",
+		"text": "Our pro scouts had a strong evaluation on {playerLastName}. We were comfortable acting when the opportunity came up.",
 		"bluntness": "diplomatic"
 	},
 	"awbb": {
 		"allowRound": true,
 		"bluntness": "blunt",
-		"topic": "draftPick"
+		"topic": "draftPick",
+		"text": "We put a lot of value on our {round}. We'll have a better idea of the cost of the trade a couple of years from now."
 	},
 	"qo37": {
-		"text": "When your coaches already feel they know how to use {playerLastName}, you can spend a little less time worrying about winning the phone call."
+		"text": "The coaching staff had a clear idea of how to use {playerLastName}. That gave me confidence in what we were spending."
 	},
 	"camz": {
-		"text": "We spent a decent amount of time on the bad tape, actually. The stuff you want to see as an evaluator is how somebody plays when the whole unit's having a rough afternoon.",
+		"text": "We spent a fair amount of time on the difficult games. We wanted to see whether the individual play held up when the unit struggled.",
 		"bluntness": "blunt"
 	},
 	"odc3": {
-		"text": "There were different versions of the deal, different things we talked through, sure. I'm comfortable telling you that much, although the particulars of what we offered are going to stay upstairs."
+		"text": "We discussed a few different possibilities before we got to the final agreement. I'm not disclosing those proposals."
 	},
 	"uf55": {
-		"text": "I'd rather not get into comparing grades with people already in our locker room. Those are conversations our coaches have to have face to face, as they should."
+		"text": "Any change to a player's role is something the coaches will discuss directly with the player."
 	},
 	"5tr5": {
-		"text": "We went back through some older reports in our personnel meetings, too. Even the one our area scout wrote when {playerLastName} was coming out of college, well, most of it still holds up today.",
+		"text": "We went back to some of the college reports on {playerLastName}. A lot of what our scouts liked then was still showing up on the professional tape.",
 		"bluntness": "diplomatic"
 	},
 	"vri3": {
-		"topic": "coaches"
+		"topic": "coaches",
+		"text": "We'll give the coaching staff some time with {playerLastName} before making any public decisions about playing time."
 	},
 	"pi7q": {
-		"bluntness": "blunt"
+		"bluntness": "blunt",
+		"text": "We went through the {pickSeason} draft class as part of the decision. We wanted to understand what that pick might realistically buy us."
 	},
 	"24ii": {
-		"bluntness": "blunt"
+		"bluntness": "blunt",
+		"text": "Our college scouts are part of those discussions. We need to understand the value of the picks we're giving away.",
+		"requires": ["pickSent"]
 	},
 	"mib5": {
 		"bluntness": "blunt",
-		"topic": "tape"
+		"topic": "tape",
+		"text": "I understand people want to determine who won the trade. We haven't played a game with the player yet."
 	},
 	"wyj8": {
-		"bluntness": "blunt"
+		"bluntness": "blunt",
+		"text": "We've still got plenty of scouting work ahead of us. We'll be prepared when it's our turn to pick."
 	},
 	"xopg": {
-		"bluntness": "blunt"
+		"bluntness": "blunt",
+		"text": "Both clubs were satisfied enough with the terms to make the trade. I can't speak to their reasons beyond that."
 	},
 	"l2zz": {
-		"bluntness": "diplomatic"
+		"bluntness": "diplomatic",
+		"text": "Our coaches were pretty excited about {playerLastName}. They could give us several practical ways to use the player, and that helped justify the price."
 	},
 	"xelc": {
-		"bluntness": "diplomatic"
+		"bluntness": "diplomatic",
+		"text": "We're pleased to add {playerLastName}. It doesn't necessarily mean we're done addressing other areas of the roster."
 	},
 	"h5r6": {
 		"bluntness": "diplomatic",
-		"text": "Our head coach hasn't even had a chance to get {playerLastName} on the field, so the discussion about playing time belongs to the coaching staff."
+		"text": "We felt the investment in {playerLastName} was justified by the football evaluation. The coaching staff will determine the role."
 	},
 	"tl22": {
-		"bluntness": "diplomatic"
+		"bluntness": "diplomatic",
+		"text": "We did a lot of background work on {playerName}. I wanted to know what we were getting as a teammate as well as a football player."
 	},
 	"lilm": {
 		"bluntness": "diplomatic",
-		"text": "We're still going to have a lot of work to do between this week and next April, but I'd rather keep our conversations about the next draft inside the building for the time being."
+		"text": "We'll have to adjust some things in the draft process based on what we've given up, and we'll do that internally."
 	},
 	"7fba": {
-		"bluntness": "diplomatic"
+		"bluntness": "diplomatic",
+		"text": "I wanted the coaches to explain what they could actually call on Sundays with the player in the lineup."
 	},
 	"lj3q": {
-		"bluntness": "diplomatic"
+		"bluntness": "diplomatic",
+		"text": "We've got to put {playerLastName} in a position to do the things that made us want to acquire {him} in the first place."
 	},
 	"to6z": {
-		"topic": "future"
+		"topic": "future",
+		"text": "Nobody's going to care how well I negotiated if the player doesn't help us win games."
+	},
+	"neyx": {
+		"text": "I have a lot of respect for {partnerGmFirst}. What either club was prepared to give up stays private."
+	},
+	"p4ci": {
+		"text": "We had discussions with {partnerRegion} about the compensation. I'll give {partnerGmFirst} the courtesy of speaking for that club."
+	},
+	"iv14": {
+		"text": "We had our reasons for wanting {playerLastName}. I'll let {partnerGmFirst} explain why the other club was comfortable making the trade."
+	},
+	"xygy": {
+		"text": "At some point you have to decide whether another round of negotiating is worth potentially losing the player."
+	},
+	"e7vf": {
+		"text": "I made the decision. If it doesn't work out, that's on me."
 	}
 }

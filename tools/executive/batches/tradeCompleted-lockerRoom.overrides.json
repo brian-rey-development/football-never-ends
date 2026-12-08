@@ -1,11 +1,92 @@
 {
 	"rezm": {
-		"text": "The position coach can tell you a lot from the first day, from the first drill really, where two people have to sort something out."
+		"text": "You'll get a pretty good sense of how two players work together when they have to make a decision on the same rep."
 	},
 	"gz7l": {
-		"text": "There's a reason we asked {playerName} about sharing a meeting table. When somebody at that table is struggling with a call, we need people willing to slow it down and get everybody caught up."
+		"text": "We asked {playerName} about working with less experienced players. We think that kind of approach will be valuable in our locker room."
 	},
 	"x1hz": {
-		"text": "Put on a bad quarter for {playerLastName} and you'll still catch {him} doing the ugly work that saves somebody else's rep."
+		"text": "Watch some of the more difficult games on {playerLastName}. You'll still see {him} competing for teammates even when the play isn't going in the player's direction."
+	},
+	"9k8p": {
+		"text": "We liked how {playerLastName} responded to coaching. When {he} made a mistake, the next rep generally looked better."
+	},
+	"3r0w": {
+		"text": "Our coaches had a good discussion about {playerLastName} and how {he} responds to instruction. We felt comfortable with the fit."
+	},
+	"go8t": {
+		"text": "We talked to {playerLastName} about the preparation process. I liked how readily {he} acknowledged the people who'd helped {him} learn the game."
+	},
+	"syjm": {
+		"text": "I was willing to pay a little more for {playerLastName} because we think our young players can benefit from having that example around them now."
+	},
+	"iimp": {
+		"text": "We're taking a bit of a chance on {playerLastName}. If {he} can influence the way the other players prepare and compete, the impact could be bigger than what {he} does individually."
+	},
+	"753v": {
+		"text": "Our scouts liked how {playerLastName} handled the work that doesn't get much recognition. We moved quickly when we had a chance to get {him}."
+	},
+	"v5n0": {
+		"text": "{partnerGmFirst} gave us some useful background on {playerLastName} as a teammate. I'll keep the details of that conversation private."
+	},
+	"o24n": {
+		"text": "I think the coaches will have a better feel for how {playerLastName} fits with the group once they've had some time together."
+	},
+	"3soz": {
+		"text": "We were satisfied with the feedback we got on {playerLastName}. I won't identify the people we spoke with."
+	},
+	"5spm": {
+		"text": "We talked with {partnerRegion} about how {playerLastName} learns and prepares. Our coaches will have a chance to discuss that directly with {him}."
+	},
+	"evpk": {
+		"text": "I can't speak for the situation in {partnerRegion}. We feel good about the fit of {playerLastName} with our group."
+	},
+	"23ru": {
+		"text": "Giving up our {round} was a personnel decision. We don't expect {playerLastName} to walk in here and justify the cost to the other players."
+	},
+	"tya9": {
+		"text": "Any conversation {playerLastName} needs to have with our veterans is something we'll facilitate privately."
+	},
+	"qqq8": {
+		"text": "We can work through mistakes if the habits are good. {He} showed up on the tape because {he} stayed engaged with the group even when things weren't going well."
+	},
+	"6no6": {
+		"text": "We asked people who'd worked with {him} about the preparation habits and the kind of influence other veterans had on {him}."
+	},
+	"uiyc": {
+		"text": "Some of the best information we got from former teammates was about how {he} practiced and prepared, not what {he} did in games."
+	},
+	"uag1": {
+		"text": "We felt comfortable with the background work. Who gave us references and what they said stays with us."
+	},
+	"pz8e": {
+		"text": "We're not making changes to the pecking order before the players get a chance to practice together."
+	},
+	"7qt6": {
+		"text": "Our captains know they can come to us directly. I won't discuss those conversations publicly."
+	},
+	"mkjd": {
+		"text": "If anybody's playing time changes, that message needs to come from the coaching staff, not from a press conference."
+	},
+	"429n": {
+		"text": "We watch how players respond to adversity, but you can't get a complete picture of somebody from one sideline clip."
+	},
+	"pydp": {
+		"text": "We've got to make the transition manageable so {he} knows exactly where to go when there's a question about an assignment."
+	},
+	"e270": {
+		"text": "We'll get a better idea of the fit when this group has had a chance to work through some adversity together."
+	},
+	"5ysf": {
+		"text": "We can get {him} in the building. It's up to the coaches and the group to get comfortable working with {him}."
+	},
+	"uhsc": {
+		"text": "The coaches need to have those conversations with the players directly before we discuss their responsibilities out here."
+	},
+	"b3e5": {
+		"text": "I want our captains to be able to talk openly with me. Those discussions stay private."
+	},
+	"zmxg": {
+		"text": "We'll let the group get to know {him} before we start assigning any leadership responsibilities."
 	}
 }

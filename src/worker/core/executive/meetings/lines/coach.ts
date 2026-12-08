@@ -7,10 +7,10 @@ export const COACH_LINES: LineTable = {
 				text: "We can devote another period or two to {focus}. I'll work it into the practice schedule.",
 			},
 			{
-				text: "That's reasonable, so I'll have the staff adjust the schedule to emphasize {focus}.",
+				text: "That's reasonable. I'll have the staff adjust the schedule to emphasize {focus}.",
 			},
 			{
-				text: "I've been looking for an opportunity to spend more individual and group time on {focus}, so let's do it.",
+				text: "I've been looking for an opportunity to spend more individual and group time on {focus}. Let's do it.",
 				archetype: ["teacher"],
 			},
 			{
@@ -56,15 +56,15 @@ export const COACH_LINES: LineTable = {
 		],
 		refusedAnnoyed: [
 			{
-				text: "We've talked about {focus}. You hired me to run practices, so let me do that.",
+				text: "I hear you on {focus}. I'm the one who runs practices. Let me do that.",
 				approach: ["insist"],
 			},
 			{
-				text: "I explained why I'm not prioritizing {focus}. I don't appreciate having to defend the same decision twice.",
+				text: "I have my reasons for not prioritizing {focus}. I don't appreciate having to defend the decision.",
 				approach: ["insist"],
 			},
 			{
-				text: "If you keep overriding me on {focus}, think about what message that sends to my assistants and the players.",
+				text: "If you override me on {focus}, what message does that send to my assistants and the players?",
 				archetype: ["motivator"],
 				approach: ["insist"],
 			},
@@ -99,7 +99,7 @@ export const COACH_LINES: LineTable = {
 				text: "I'll give {player} some additional snaps. That doesn't mean we're changing the starting lineup.",
 			},
 			{
-				text: "I'll try a larger role for {player} but if the execution suffers, I'm going back to the current rotation.",
+				text: "I'll try a larger role for {player}, but if the execution suffers, I'm going back to the current rotation.",
 			},
 			{
 				text: "I'll increase the practice reps for {player} first. I want to see the assignments executed before we expand the game-day role.",
@@ -124,17 +124,17 @@ export const COACH_LINES: LineTable = {
 		],
 		refusedAnnoyed: [
 			{
-				text: "We've been over the plan for {player}. I need you to respect my judgment on playing time.",
+				text: "I have a plan for {player}. I need you to respect my judgment on playing time.",
 				approach: ["insist"],
 			},
 			{
 				text: "I set the depth chart. I'm not moving {player} up because the front office asked me to.",
 			},
 			{
-				text: "I've made the decision on {player}. I'm not reopening it every time we meet.",
+				text: "I've made the decision on {player}. I'm not reopening it.",
 			},
 			{
-				text: "I don't know what I'm supposed to tell the rest of the room if {player} gets snaps because the GM demanded it.",
+				text: "What am I supposed to tell the rest of the room if {player} gets snaps because the GM demanded it?",
 				archetype: ["motivator"],
 			},
 		],
@@ -186,13 +186,13 @@ export const COACH_LINES: LineTable = {
 		],
 		refusedAnnoyed: [
 			{
-				text: "You hired me to run the offense. I'm not switching to {scheme} because the front office says so.",
+				text: "I'm the one running the offense. I'm not switching to {scheme} because the front office says so.",
 			},
 			{
-				text: "I've explained my concerns about {scheme}. My answer hasn't changed.",
+				text: "I have real concerns about {scheme}. My answer is no.",
 			},
 			{
-				text: "You keep bringing up {scheme} as if I haven't already evaluated it. We're not making the switch.",
+				text: "You're bringing up {scheme} as if I haven't evaluated it. We're not making the switch.",
 				approach: ["insist"],
 			},
 			{
@@ -204,11 +204,11 @@ export const COACH_LINES: LineTable = {
 	confidence: {
 		agreed: [
 			{
-				text: "I really appreciate that. It matters when the players at {team} know the GM and the coaching staff are together.",
+				text: "I appreciate that. It matters when the players at {team} know the GM and the coaching staff are together.",
 				approach: ["back"],
 			},
 			{
-				text: "It's good for the locker room at {team} to hear we're on the same page. Thank you for that.",
+				text: "It's good for the locker room at {team} to hear we're on the same page. Thank you.",
 				approach: ["back"],
 			},
 			{
@@ -222,15 +222,15 @@ export const COACH_LINES: LineTable = {
 				archetype: ["motivator"],
 			},
 			{
-				text: "That's a fair criticism. It's on me to get better football out of {team}.",
+				text: "Fair criticism. It's on me to get better football out of {team}.",
 				approach: ["challenge"],
 			},
 			{
-				text: "I hear you, and I'll sit down with the staff and make some adjustments at {team} this week.",
+				text: "I hear you. I'll sit down with the staff and make some adjustments at {team} this week.",
 				approach: ["challenge"],
 			},
 			{
-				text: "That's fair, so I'll own my part of it and make sure the players at {team} understand what we need to improve.",
+				text: "That's fair. I'll own my part of it and make sure the players at {team} understand what we need to improve.",
 				approach: ["challenge"],
 				archetype: ["motivator", "teacher"],
 			},
@@ -241,7 +241,7 @@ export const COACH_LINES: LineTable = {
 				approach: ["back"],
 			},
 			{
-				text: "Thanks, but I'd still rather give the people at {team} something to believe in on Sundays.",
+				text: "Thanks. I'd still rather give the people at {team} something to believe in on Sundays.",
 				approach: ["back"],
 			},
 			{
@@ -309,7 +309,7 @@ export const COACH_LINES: LineTable = {
 				approach: ["challenge"],
 			},
 			{
-				text: "I've explained how I see things at {team}. I'm not interested in arguing about it again.",
+				text: "I see things differently at {team}. I'm not interested in arguing about it.",
 				approach: ["challenge"],
 			},
 			{

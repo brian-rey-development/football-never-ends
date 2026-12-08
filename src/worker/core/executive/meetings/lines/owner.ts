@@ -4,7 +4,7 @@ export const OWNER_LINES: LineTable = {
 	budget: {
 		agreed: [
 			{
-				text: "We're {rank} in {expense} spending, and that's not where I want us to be. You've got the money.",
+				text: "We're {rank} in {expense} spending. That's not where I want us to be. You've got the money.",
 			},
 			{
 				text: "I've reviewed the budget for {expense}. Go ahead with the increase.",
@@ -14,7 +14,7 @@ export const OWNER_LINES: LineTable = {
 				archetype: ["championChaser"],
 			},
 			{
-				text: "I've gone through your projections for {expense}. The increase makes financial sense, so it's approved.",
+				text: "I've gone through your projections for {expense}. The increase makes financial sense. Approved.",
 				archetype: ["businessman"],
 			},
 			{
@@ -22,7 +22,7 @@ export const OWNER_LINES: LineTable = {
 				archetype: ["steward", "familyOwner"],
 			},
 			{
-				text: "At {record}, you've given me a good reason to invest more in {expense} so go ahead.",
+				text: "At {record}, you've given me a good reason to invest more in {expense}. Go ahead.",
 				form: "winning",
 			},
 		],
@@ -47,7 +47,7 @@ export const OWNER_LINES: LineTable = {
 				text: "We're {rank} in {expense} spending. I'm comfortable with that for now.",
 			},
 			{
-				text: "We're {record} right now. Show me some improvement before you come back asking for more money for {expense}.",
+				text: "We're {record}. Show me some improvement before you come back asking for more money for {expense}.",
 				form: "losing",
 			},
 			{
@@ -64,7 +64,7 @@ export const OWNER_LINES: LineTable = {
 		],
 		refusedAnnoyed: [
 			{
-				text: "We went over the budget for {expense} already. Asking me again isn't going to free up more money.",
+				text: "I've set the budget for {expense}. Pushing me isn't going to free up more money.",
 				approach: ["insist"],
 			},
 			{
@@ -75,7 +75,7 @@ export const OWNER_LINES: LineTable = {
 				archetype: ["meddler"],
 			},
 			{
-				text: "That's enough about {expense}. I need to see this staff win games with the resources it's already got.",
+				text: "Enough about {expense}. I need to see this staff win games with the resources it's already got.",
 				archetype: ["championChaser"],
 			},
 		],
@@ -97,7 +97,7 @@ export const OWNER_LINES: LineTable = {
 				text: "Let's finish the season at {team} before we start making decisions about people's jobs.",
 			},
 			{
-				text: "All right, I'm taking you at your word. I expect to see real progress at {team} this year.",
+				text: "All right. I'm taking you at your word. I expect to see real progress at {team} this year.",
 				approach: ["promise"],
 			},
 		],
@@ -110,7 +110,7 @@ export const OWNER_LINES: LineTable = {
 				form: "losing",
 			},
 			{
-				text: "Fine, I'll give you the time but I'll be paying very close attention to what happens at {team} from here.",
+				text: "Fine. I'll give you the time, but I'll be paying very close attention to what happens at {team} from here.",
 				archetype: ["championChaser", "meddler"],
 			},
 			{
@@ -133,7 +133,7 @@ export const OWNER_LINES: LineTable = {
 				archetype: ["championChaser"],
 			},
 			{
-				text: "I'd prefer to give you more time but given where {team} is right now, I can't make that promise.",
+				text: "I'd prefer to give you more time, but given where {team} is right now, I can't make that promise.",
 				archetype: ["steward", "familyOwner"],
 			},
 		],
@@ -145,10 +145,10 @@ export const OWNER_LINES: LineTable = {
 				text: "I've given the staff at {team} plenty of latitude. Don't ask me to extend it again.",
 			},
 			{
-				text: "I expected you to come in here with solutions for {team}, not another request for patience.",
+				text: "I expected you to come in here with solutions for {team}, not a request for patience.",
 			},
 			{
-				text: "We're {record} and I've heard enough promises. I need something tangible now.",
+				text: "We're {record}. I've heard enough promises. I need something tangible now.",
 				form: "losing",
 				approach: ["promise"],
 			},
@@ -168,15 +168,15 @@ export const OWNER_LINES: LineTable = {
 				archetype: ["championChaser", "meddler"],
 			},
 			{
-				text: "I agree, this is the time for {team} to make a serious push. You have my backing.",
+				text: "I agree. This is the time for {team} to make a serious push. You have my backing.",
 				approach: ["contend"],
 			},
 			{
-				text: "I think we've reached the point where a rebuild at {team} makes sense, so let's get started.",
+				text: "I think we've reached the point where a rebuild at {team} makes sense. Let's get started.",
 				approach: ["rebuild"],
 			},
 			{
-				text: "I'd rather invest in the long-term health of {team} than keep paying for short-term fixes. I'm with you on that.",
+				text: "I'd rather invest in the long-term health of {team} than keep paying for short-term fixes. I'm with you.",
 				approach: ["rebuild"],
 				archetype: ["steward", "familyOwner"],
 			},
@@ -186,7 +186,7 @@ export const OWNER_LINES: LineTable = {
 				form: "winning",
 			},
 			{
-				text: "We're {record} and I don't see much sense in trying to preserve this roster. You've got my approval to rebuild.",
+				text: "We're {record}. I don't see much sense in trying to preserve this roster. You've got my approval to rebuild.",
 				approach: ["rebuild"],
 				form: "losing",
 			},
@@ -199,7 +199,7 @@ export const OWNER_LINES: LineTable = {
 				text: "I still have reservations about the direction of {team}, but I'm willing to give you a chance to execute it.",
 			},
 			{
-				text: "You've got one season to demonstrate that this is the right approach for {team}. Then we'll review it together.",
+				text: "You've got some time to demonstrate that this is the right approach for {team}. Then we'll review it together.",
 				archetype: ["businessman", "steward"],
 			},
 			{
@@ -235,17 +235,17 @@ export const OWNER_LINES: LineTable = {
 		],
 		refusedAnnoyed: [
 			{
-				text: "We've discussed my expectations for {team}. This proposal doesn't address them, and I'm not going around in circles on it.",
+				text: "I have clear expectations for {team}. This proposal doesn't address them, and I'm not going around in circles on it.",
 			},
 			{
-				text: "I own {team}, and I'm not going to authorize a direction I fundamentally disagree with.",
+				text: "I own {team}. I'm not going to authorize a direction I fundamentally disagree with.",
 				archetype: ["meddler", "championChaser"],
 			},
 			{
-				text: "I've been clear about what I want from {team}. I don't appreciate you trying to change the mandate.",
+				text: "I want to be clear about what I expect from {team}. I don't appreciate you trying to change the mandate.",
 			},
 			{
-				text: "We've already covered the direction of {team}. I don't know why we're having this conversation again.",
+				text: "I've settled on the direction of {team}. I don't know why we're having this conversation.",
 			},
 		],
 	},
@@ -283,7 +283,7 @@ export const OWNER_LINES: LineTable = {
 				archetype: ["championChaser", "meddler"],
 			},
 			{
-				text: "At {record}, I don't see a case for retaining Coach {coach} so go ahead.",
+				text: "At {record}, I don't see a case for retaining Coach {coach}. Go ahead.",
 				approach: ["fire"],
 				form: "losing",
 			},
@@ -340,7 +340,7 @@ export const OWNER_LINES: LineTable = {
 				approach: ["fire"],
 			},
 			{
-				text: "I brought Coach {coach} to {team} for a reason. I haven't seen enough to change my mind.",
+				text: "Coach {coach} is at {team} for a reason. I haven't seen enough to change my mind.",
 				approach: ["fire"],
 				archetype: ["meddler", "familyOwner"],
 			},
@@ -352,17 +352,17 @@ export const OWNER_LINES: LineTable = {
 		],
 		refusedAnnoyed: [
 			{
-				text: "I'm not making a coaching decision at {team} under pressure. I've been clear about that.",
+				text: "I'm not making a coaching decision at {team} under pressure. I want to be clear about that.",
 			},
 			{
 				text: "I have my own assessment of Coach {coach}. Stop trying to force a decision out of me.",
 			},
 			{
-				text: "You know where I stand on Coach {coach}. I'm not interested in another argument about it.",
+				text: "I know where I stand on Coach {coach}. I'm not interested in an argument about it.",
 				archetype: ["meddler", "championChaser"],
 			},
 			{
-				text: "I've made my position on Coach {coach} clear. Let's move on now.",
+				text: "My position on Coach {coach} is clear. Let's move on.",
 			},
 		],
 	},

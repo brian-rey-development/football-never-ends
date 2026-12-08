@@ -1,17 +1,92 @@
 {
 	"bg1k": {
-		"text": "We watched every snap of {playerLastName} we could get our hands on. That'll get you through a signing and it still leaves you with plenty to learn once you've got your own practice tape."
+		"text": "We've watched a lot of film on {playerLastName}. We still need to see how the player responds to our scheme and our coaching."
 	},
 	"2ntk": {
-		"text": "We've got a plan for {him} that runs through the first practice and not much further."
+		"text": "We've got a plan to get {him} started. Anything beyond that will depend on the work with the coaches."
 	},
 	"r1ay": {
-		"text": "There's a story in where I was when {playerLastName} called, and it keeps until the cafeteria staff can give their side."
+		"text": "There was interest on both sides with {playerLastName}. I'm not discussing how the negotiations unfolded."
 	},
 	"yfj0": {
-		"text": "We, we signed {playerLastName} to play {positionName}, so I'd keep a different job out of the conversation before we've had a practice."
+		"text": "We signed {playerLastName} to play {positionName}. Anything else is going to come out of the work with the coaching staff."
 	},
 	"8uae": {
-		"text": "Where {playerLastName} takes the opening rep is something the coaches will sort out once they've got the practice script in front of them."
+		"text": "Where {playerLastName} starts in the rotation is something the coaches will work through in practice."
+	},
+	"9wsj": {
+		"text": "We wanted {playerName}, and we felt there was a good reason to get that deal done rather than wait."
+	},
+	"99wj": {
+		"text": "I don't know where you'd rank {playerLastName} across the league. We evaluated the player against what we need here."
+	},
+	"ym7k": {
+		"text": "We had a good evaluation on {playerLastName} well before the signing. I didn't need to wait for other teams to validate that."
+	},
+	"h9en": {
+		"text": "At {playerAge}, there are some things we take into consideration with {playerLastName}, but the coaches will manage the workload based on how practice goes."
+	},
+	"2g8c": {
+		"text": "Anything {playerLastName} told us in confidence during the negotiations will stay that way."
+	},
+	"pu9j": {
+		"text": "We'll discuss the role of {playerLastName} with the players in that position group before we get into it publicly."
+	},
+	"s1yw": {
+		"text": "That's not how things happened with {playerLastName}. We were interested based on the football evaluation."
+	},
+	"00u8": {
+		"text": "We've signed {playerLastName}. I'd rather not get into hypothetical transactions involving the rest of our roster."
+	},
+	"ubwa": {
+		"text": "It's a {contractYears}-year deal. Beyond the terms that are public, I'm not getting into our cap projections."
+	},
+	"3xu1": {
+		"text": "We were willing to be aggressive on {playerLastName}. I don't think it makes sense to put a statistical target on what {he} will do here."
+	},
+	"ow73": {
+		"text": "We'd done our homework on {playerLastName}. I'm not going to disclose how we first learned the player might be available."
+	},
+	"9vds": {
+		"text": "{He} does some things very well away from the ball. That's an important part of the evaluation for us."
+	},
+	"3og9": {
+		"text": "We discussed the initial install with the coaches. Where the player goes from there depends on how practice goes."
+	},
+	"uvos": {
+		"text": "I wouldn't put much stock in the reported timeline. There was a fair amount of work left before the deal was done."
+	},
+	"vrax": {
+		"text": "We've got to get {him} settled in and up to speed before we start answering questions about playing time."
+	},
+	"dzkf": {
+		"text": "We're comfortable with how the deal fits under the cap. The rest of our financial plan stays internal."
+	},
+	"e99t": {
+		"text": "We went back to our college evaluation as part of the process. Those scouting reports are internal."
+	},
+	"mid6": {
+		"text": "We're not going to publish our free-agent rankings. We're happy with the player we signed."
+	},
+	"566q": {
+		"text": "We'll address any proposed league changes when there's something concrete for the clubs to consider."
+	},
+	"tecx": {
+		"text": "We discussed the position with {playerLastName}, but I'll let the player describe it in {his} own words when you get a chance to talk to {him}."
+	},
+	"s2wj": {
+		"text": "I won't put a timetable on how quickly {he} gets comfortable in our system."
+	},
+	"cf92": {
+		"text": "The coaches will determine who gets those reps. That's their job."
+	},
+	"h63y": {
+		"text": "I'm not sharing any information the player gave us in confidence about {his} health."
+	},
+	"2ckx": {
+		"text": "You'll have an opportunity to see some of that at our next open practice."
+	},
+	"7jr3": {
+		"text": "We'll give the player some time to get comfortable with the group."
 	}
 }

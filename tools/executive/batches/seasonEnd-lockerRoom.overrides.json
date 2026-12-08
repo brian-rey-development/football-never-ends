@@ -1,5 +1,92 @@
 {
 	"osw3": {
-		"text": "I'll risk a bad Wednesday practice to give somebody new the headset. The coordinator has to live with it, so I'd ask for a full period before anybody reaches for the usual voice."
+		"text": "I'd like to give some younger players more responsibility. You have to allow them to make a few mistakes in practice."
+	},
+	"qq8x": {
+		"text": "Whatever the record is, including {record}, I want people willing to address problems when the team is going through a difficult stretch."
+	},
+	"62ec": {
+		"text": "Coming off {record}, I'm open to adding a player with a strong personality. Sometimes a group needs somebody willing to challenge it."
+	},
+	"5lv9": {
+		"text": "After a {record} season, we want to hear honestly from the players. We're keeping those meetings private."
+	},
+	"da12": {
+		"text": "We went {record}. We talk to our players individually about how the year went, and that's where those discussions end."
+	},
+	"2v5o": {
+		"text": "Last year's {recordLastSeason} doesn't tell the whole story of the relationships our veterans have developed with the younger players."
+	},
+	"x3f6": {
+		"text": "At {record}, we're looking at ways to improve the room. If our players have worked with a potential acquisition, I'll ask for their opinion."
+	},
+	"qklj": {
+		"text": "Through a {record} season, I think we learned there are some quiet leaders we could've given more responsibility to."
+	},
+	"7gqw": {
+		"text": "People in {teamRegion} will remember the {record}. A lot of the work our reserves did to prepare the starters went unnoticed."
+	},
+	"j9qh": {
+		"text": "We finished {record}. I don't think it's productive to speculate about who's getting along with whom."
+	},
+	"ocue": {
+		"text": "Last year's record was {recordLastSeason}. I wouldn't compare two locker rooms strictly on the basis of wins and losses."
+	},
+	"kvbe": {
+		"text": "Whatever we make of {record}, I put a lot of value on veterans who can actually teach the young players how to play the position."
+	},
+	"ld6e": {
+		"text": "A record of {record} tells us how the team performed. It doesn't tell us what every individual brought to the room."
+	},
+	"wlvd": {
+		"text": "We went {record}. That's no excuse to start publicly questioning the character of our players."
+	},
+	"e8m3": {
+		"text": "Even at {record}, I want players who can take responsibility for a mistake without looking around for somebody else to blame."
+	},
+	"jdyg": {
+		"text": "I know that gets a lot of attention in {teamRegion}, but the position coaches have a better feel for those relationships than most of us."
+	},
+	"b5mf": {
+		"text": "Some of our best leaders don't say much in front of the whole team. You see their influence in the position meetings."
+	},
+	"6vk4": {
+		"text": "When we're evaluating a reserve from another team, we ask what that player was like in the building. That information matters."
+	},
+	"d5b2": {
+		"text": "We ask the players for feedback at the end of the year. They're entitled to some privacy in giving it."
+	},
+	"q49y": {
+		"text": "There's quite a bit more to what happens on our sideline than what you see on a television clip."
+	},
+	"val0": {
+		"text": "Our assistants see who's helping the younger players get through the week. I value that feedback."
+	},
+	"d7sp": {
+		"text": "We do background work on every player. I'm not going to identify the people who give us information."
+	},
+	"zdiq": {
+		"text": "I wouldn't draw a conclusion about the locker room from one exchange during a game."
+	},
+	"4agy": {
+		"text": "The strength staff will coordinate the individual offseason programs with the players."
+	},
+	"p1ky": {
+		"text": "I want young players who aren't afraid to make a mistake and come back for another rep."
+	},
+	"p9ro": {
+		"text": "We'll use the offseason program to integrate the new players and get that group comfortable working together."
+	},
+	"kqyn": {
+		"text": "If any of the {guys} have an issue with how we're doing things, I want them to feel they can bring it to us directly."
+	},
+	"c0ry": {
+		"text": "I'm going to leave the private locker-room conversations where they belong."
+	},
+	"mvyp": {
+		"text": "The team will make those decisions about its captains at the appropriate time."
+	},
+	"3ndc": {
+		"text": "The coaches need to finish their meetings with the players before we get into that publicly."
 	}
 }

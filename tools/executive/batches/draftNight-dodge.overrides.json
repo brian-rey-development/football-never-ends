@@ -1,14 +1,92 @@
 {
 	"ou01": {
-		"text": "The tape on {playerLastName} is there for anybody to watch. Our cutups stay here, the ones we made for the pick anyway, since they'll tell you what we valued on the other names too."
+		"text": "There's plenty of film on {playerLastName}. I'm keeping our evaluation private."
 	},
 	"qpub": {
-		"text": "{playerLastName}'s story starts, of all places, beside the downstairs copier, and I'll tell you some other time."
+		"text": "We spent a lot of time on {playerLastName}. I'd rather not go through every discussion we had."
 	},
 	"he5v": {
-		"text": "Where {playerLastName} takes the first rep is the coaches' call. They've got to put a practice together when the rookies get here, and I'd be getting ahead of them if I gave you a spot tonight."
+		"text": "The coaches have some ideas for {playerLastName}, but I'm not setting the depth chart tonight."
 	},
 	"hhhp": {
-		"text": "That's not correct, so let's stay with what went up on the board tonight, which was our pick of {playerName}."
+		"text": "That's not accurate. We're very comfortable with the selection of {playerName}."
+	},
+	"l8ay": {
+		"text": "We used our {round} on {playerLastName}. I'm keeping the other names on that board to myself."
+	},
+	"8b0q": {
+		"text": "We didn't want to take any chances on losing {playerLastName}. I'm not getting into the rest of that discussion."
+	},
+	"oml7": {
+		"text": "We felt strongly enough about {playerLastName} to make the pick. I can't tell you what we'd have done if another team had taken {him}."
+	},
+	"pe16": {
+		"text": "There was considerable discussion about {playerLastName}. How we arrived at that decision will stay internal."
+	},
+	"xgsh": {
+		"text": "There isn't a hard age cutoff at the {positionName} spot. We evaluate each player individually."
+	},
+	"swd7": {
+		"text": "We took {playerLastName} at {pickNumber}. I'm not giving out draft grades."
+	},
+	"ve9z": {
+		"text": "We were happy {playerLastName} was available. What other clubs were thinking is their business."
+	},
+	"w28e": {
+		"text": "We evaluated {playerLastName} for our team. I can't speak to why other clubs went in another direction."
+	},
+	"2mzt": {
+		"text": "We want {playerLastName} to get acquainted with the team before we talk about leadership."
+	},
+	"bpr9": {
+		"text": "It's premature to assign a role to {playerLastName} before rookie minicamp."
+	},
+	"okxp": {
+		"text": "We were comfortable making the pick at {pickNumber}. I'm not revisiting every offer we had."
+	},
+	"0rmg": {
+		"text": "We had a pretty good feel for this class before we ever got to the combine."
+	},
+	"qber": {
+		"text": "{His} college coach gave us some valuable information during the process. Those conversations are confidential."
+	},
+	"ahsm": {
+		"text": "We had some good debates in our meetings. It wasn't unanimous on every player."
+	},
+	"lcud": {
+		"text": "I'd be careful drawing that conclusion from one play. We watched the full games."
+	},
+	"xirr": {
+		"text": "Players tell us things in those interviews with the expectation that they stay private."
+	},
+	"pxdm": {
+		"text": "Our board reflects what we value as a football team. It won't necessarily match the public rankings."
+	},
+	"tpj6": {
+		"text": "Age is part of the evaluation. It matters more in some cases than others."
+	},
+	"zbve": {
+		"text": "The coaches will determine where the rookies line up when they report."
+	},
+	"0ith": {
+		"text": "We just finished the draft. There's a lot of work left to do."
+	},
+	"093f": {
+		"text": "I'd rather see how the rookie handles practice before asking the veterans for an opinion."
+	},
+	"gmoc": {
+		"text": "I'm not naming starters on draft night."
+	},
+	"giqq": {
+		"text": "We put a value on keeping the pick as well as trading it. I'm not sharing our numbers."
+	},
+	"t2p6": {
+		"text": "We'll know more when we've seen these players in our system."
+	},
+	"2qhb": {
+		"text": "Our scouts have more work to get to. I'll leave it at that."
+	},
+	"bwlc": {
+		"text": "We've still got a roster to fill out. I'm not discussing who was left on our board."
 	}
 }

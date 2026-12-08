@@ -1,8 +1,92 @@
 {
 	"zahc": {
-		"text": "Everybody talks about where you line up playing {positionName}, on day one in particular, and I'd hold that thought until you've watched {playerLastName} finish a rep."
+		"text": "There's a lot that goes into playing {positionName} here. We liked the way {playerLastName} handled the responsibilities on film."
 	},
 	"00yx": {
-		"text": "We got halfway through our board work in April, halfway through the morning really, before somebody realized we'd used {him} as the example twice."
+		"text": "We'd used some film on {him} to help evaluate other players at the position. That tells you what we thought of the tape."
+	},
+	"nnwk": {
+		"text": "We liked the tape on {playerName} when things didn't go as designed. There were some examples where {he} found a way to salvage the play."
+	},
+	"18d9": {
+		"text": "Our coaches liked the recovery skills on the tape of {playerLastName}. Even when {he} was beaten initially, the rep wasn't over."
+	},
+	"d4b4": {
+		"text": "We saw some different ways to use {playerName} at the {positionName} spot. Some of {his} better work came in assignments that weren't necessarily the primary role."
+	},
+	"n92t": {
+		"text": "We liked the high-end tape on {playerLastName}. There are some things there we believe our coaches can build on."
+	},
+	"hl8d": {
+		"text": "At {playerAge}, {playerName} is still willing to work on the fundamentals. We appreciated that during the evaluation."
+	},
+	"w3db": {
+		"text": "There's some projection with {playerLastName}, but we believe {he} can do more than the previous role asked for."
+	},
+	"154t": {
+		"text": "Our scouting staff was high on {playerName} early in the process. We kept coming back to that evaluation."
+	},
+	"lvrg": {
+		"text": "We liked the effort and conditioning on {playerLastName}'s fourth-quarter tape. That mattered to us."
+	},
+	"9yll": {
+		"text": "We had a strong evaluation on {playerName}. {He} impressed our coaches with the preparation for the visit."
+	},
+	"v6qu": {
+		"text": "We'll find out where {playerLastName} fits as practice progresses. We liked how quickly {he} processed information during our meetings."
+	},
+	"q9i5": {
+		"text": "We signed {playerName} to a {contractYears}-year deal. What gave us confidence in that commitment was the consistency with which {he} played."
+	},
+	"pa2h": {
+		"text": "The coaches can discuss the specifics once {playerLastName} gets some reps. We liked how comfortable {he} was talking football with the staff."
+	},
+	"t904": {
+		"text": "We're keeping our scouting reports private, but one thing we liked about {playerName} was how quickly {he} adjusted on the field."
+	},
+	"g3u5": {
+		"text": "There were several options at the {positionName} spot. We liked the experience and consistency we saw from {playerLastName}."
+	},
+	"7shb": {
+		"text": "We liked how willing {he} was to talk about the things that still need improvement."
+	},
+	"4ndx": {
+		"text": "{His} understanding of the assignments around {him} was impressive. You could tell {he} had spent a lot of time studying the game."
+	},
+	"0gim": {
+		"text": "We liked seeing teammates go to {him} between series to talk through what they were seeing on the field."
+	},
+	"k3cd": {
+		"text": "We're not going to discuss the medical evaluation, but we liked how {he} performed during the football portion of the visit."
+	},
+	"xlzo": {
+		"text": "The coaching staff liked what {he} could bring to the group. They'll have a better idea of the specifics after practice."
+	},
+	"v7xd": {
+		"text": "We're looking forward to getting {him} into the rotation. I won't put a number on the reps before the coaches have had that opportunity."
+	},
+	"1idc": {
+		"text": "We evaluated several players for this role. We're pleased with the one we were able to sign."
+	},
+	"x4n3": {
+		"text": "We believe the younger players can benefit from {his} experience, but those relationships will develop naturally."
+	},
+	"ennp": {
+		"text": "I'd like to get {him} into some competitive work early. We have a lot of confidence in {him} handling that."
+	},
+	"e9v8": {
+		"text": "We'll start with what {he} does well and see what else we can get out of {him} as the season goes on."
+	},
+	"vvh5": {
+		"text": "I think the players in that group are going to enjoy working alongside {him}."
+	},
+	"4ec7": {
+		"text": "We'll get {him} comfortable with the install and see how much {he} can take on. We're excited to start that process."
+	},
+	"02qo": {
+		"text": "We're confident in what we've asked {him} to do. We'll get to see {him} do it in our system soon enough."
+	},
+	"2h52": {
+		"text": "The staff will establish {his} initial role, and we'll give {him} the opportunity to earn more."
 	}
 }
