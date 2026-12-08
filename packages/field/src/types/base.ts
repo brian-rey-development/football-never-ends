@@ -70,7 +70,8 @@ export type FormId =
 	| "pistol"
 	| "spread"
 	| "bunch"
-	| "empty";
+	| "empty"
+	| "jumbo";
 
 export type RouteName =
 	| "hitch"
@@ -167,7 +168,15 @@ type ConceptPlayId =
 	| "bsail"
 	| "everts";
 
-export type PlaybookId = LegacyPlayId | ConceptPlayId;
+type PersonnelPlayId =
+	| "iform_flat"
+	| "iform_post"
+	| "jumbo_boot"
+	| "jumbo_leak"
+	| "jumbo_dive"
+	| "jumbo_power";
+
+export type PlaybookId = LegacyPlayId | ConceptPlayId | PersonnelPlayId;
 
 export type PlaybookGroup =
 	| "Run"

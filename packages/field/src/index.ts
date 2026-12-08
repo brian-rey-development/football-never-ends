@@ -1,3 +1,4 @@
+export { FORMS_BY_PERSONNEL } from "./data/personnel.ts";
 export { FORMS } from "./data/playbook.ts";
 export { DEF_SCHEMES, OFF_SCHEMES } from "./data/schemes.ts";
 export {

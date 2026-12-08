@@ -37,6 +37,11 @@ const kindOf = ({ play, result }: Finished): SnapKind => {
 const spotted = ({ setup, play, result }: Finished) => {
 	const x = result.x! * play.d;
 	const toGoal = FIELD_YARDS - setup.yardLine;
+	// The tackle can land a step past where the carrier meant to go down
+	const limit = setup.goDownAt ?? toGoal;
+	if (limit < toGoal && gainTo(play, result.x!) >= limit) {
+		return { end: "tackled" as const, yards: limit };
+	}
 	if (result.end === "td" || x >= HL) {
 		return { end: "touchdown" as const, yards: toGoal };
 	}

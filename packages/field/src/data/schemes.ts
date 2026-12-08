@@ -8,6 +8,13 @@ import type {
 } from "../types.ts";
 
 export const CORE_PLAYS: PlaybookId[] = [
+	"iso",
+	"iform_flat",
+	"iform_post",
+	"jumbo_boot",
+	"jumbo_leak",
+	"jumbo_dive",
+	"jumbo_power",
 	"iz",
 	"otk",
 	"stretch",

@@ -26,6 +26,8 @@ export type Engine = {
 };
 
 const STEP = 1 / 120;
+// The snaps were recorded when the book held this many plays
+const RECORDED_PLAYS = 66;
 const MAX_STEPS = 3000;
 const YARD_LINES = [1, 8, 25, 50, 75, 92, 99];
 const player = (
@@ -89,7 +91,7 @@ const defense = (q: number, nickel: boolean): FieldPlayer[] => {
 const state = (engine: Engine, index: number): GameState => {
 	const spot = YARD_LINES[index % YARD_LINES.length]! - 50;
 	const q = ((index % 5) - 2) * 0.04;
-	const play = engine.ALL_PLAYS[index % engine.ALL_PLAYS.length]!;
+	const play = engine.ALL_PLAYS[index % RECORDED_PLAYS]!;
 	const fb = engine.FORMS[play.form].fb;
 	return {
 		rng: new engine.RNG(index + 1),
@@ -132,7 +134,7 @@ const slot = (e: Entity | null | undefined) => (e ? e.team * 11 + e.slot : -1);
 
 export const replay = (engine: Engine, index: number): string => {
 	const g = state(engine, index);
-	const play = engine.ALL_PLAYS[index % engine.ALL_PLAYS.length]!;
+	const play = engine.ALL_PLAYS[index % RECORDED_PLAYS]!;
 	const call = engine.ALL_DCALLS[index % engine.ALL_DCALLS.length]!;
 	const p = engine.mkScrim(g, play, call, index % 2 ? 1 : -1);
 	p.finish = (result) => {

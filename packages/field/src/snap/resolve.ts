@@ -1,10 +1,11 @@
 import { stepLive } from "../core/live.ts";
-import { place } from "../core/units.ts";
+import { place, side } from "../core/units.ts";
 import { halt } from "../movement/steer.ts";
 import { ALL_DCALLS, ALL_PLAYS } from "../playcall/book.ts";
 import { mkScrim } from "../plays/scrimmage.ts";
 import type { GameState, ScrimPlay } from "../types.ts";
 import { watchSnap } from "./blocks.ts";
+import { applyBox } from "./box.ts";
 import { toOutcome } from "./outcome.ts";
 import { createState } from "./state.ts";
 import type { SnapOutcome, SnapSetup } from "./types.ts";
@@ -27,6 +28,7 @@ const snapBall = (setup: SnapSetup) => {
 	const state = createState(setup) as GameState;
 	const play = mkScrim(state, entry, coverage, setup.mirror);
 	state.play = play;
+	applyBox(side(state, play.def), play, setup.box);
 	place(state, play);
 	for (const e of state.ents) {
 		e.x = e.pre!.x;
@@ -47,6 +49,20 @@ const blowDead = (state: GameState, play: ScrimPlay) => {
 	play.finish({ end: "tackle", x: carrier.x, z: carrier.z, carrier });
 };
 
+const goDown = (state: GameState, play: ScrimPlay, gain: number) => {
+	const carrier = state.ball.carrier;
+	const running = play.handed || play.caught || play.scramble;
+	if (!running || !carrier || carrier.team !== play.off) {
+		return;
+	}
+	const spot = play.los + gain * play.d;
+	if (carrier.x * play.d >= spot * play.d) {
+		carrier.down = true;
+		carrier.anim = "down";
+		play.finish({ end: "tackle", x: spot, z: carrier.z, carrier });
+	}
+};
+
 export const resolveWithin = (
 	setup: SnapSetup,
 	seconds: number,
@@ -56,6 +72,9 @@ export const resolveWithin = (
 	while (!play.over && play.t < seconds) {
 		stepLive(state, STEP_SECONDS);
 		watch.observe();
+		if (setup.goDownAt !== undefined && !play.over) {
+			goDown(state, play, setup.goDownAt);
+		}
 	}
 	if (!play.over) {
 		blowDead(state, play);

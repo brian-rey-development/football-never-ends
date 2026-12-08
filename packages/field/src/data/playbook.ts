@@ -134,6 +134,21 @@ export const FORMS: FormsTable = {
 			] as FwdLat[]
 		).concat(OLP),
 	},
+	// Slot Z is a second tight end on the line and slot S a fullback
+	jumbo: {
+		gun: false,
+		fb: true,
+		p: (
+			[
+				[-1.15, 0],
+				[-7.2, 0],
+				[-0.5, -18],
+				[-0.65, -5.2],
+				[-4.3, 0],
+				[-0.65, 5.2],
+			] as FwdLat[]
+		).concat(OLP),
+	},
 };
 
 export const FNAME: FormNames = {
@@ -145,6 +160,7 @@ export const FNAME: FormNames = {
 	spread: "Gun Spread",
 	bunch: "Gun Bunch",
 	empty: "Empty",
+	jumbo: "Jumbo",
 };
 /* Route keys: X and Z wide receivers, S slot, Y tight end, H running back. Each is [route, depth, side]. */
 export const PLAYBOOK: Playbook = [

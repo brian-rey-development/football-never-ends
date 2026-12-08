@@ -297,7 +297,49 @@ const SHOTS = [
 	}),
 ];
 
-export const CONCEPTS: Playbook = [...RUNS, ...QUICK, ...DROPBACK, ...SHOTS];
+// Last on purpose, the golden snaps name plays by their position in this list
+const PERSONNEL = [
+	quick("iform_flat", "I Flats", "iform", {
+		X: ["slant"],
+		Z: ["hitch"],
+		Y: ["flat", 0, 1],
+		F: ["flat", 0, -1],
+	}),
+	boot("iform_post", "I PA Post", "iform", {
+		X: ["post"],
+		Z: ["comeback"],
+		Y: ["drag"],
+		F: ["flat", 0, 1],
+	}),
+	boot("jumbo_boot", "Jumbo Boot", "jumbo", {
+		X: ["post"],
+		Z: ["drag"],
+		Y: ["corner"],
+		F: ["flat", 0, 1],
+	}),
+	boot("jumbo_leak", "Jumbo Leak", "jumbo", {
+		X: ["over"],
+		Z: ["seam"],
+		Y: ["flat", 0, 1],
+		H: ["check"],
+	}),
+	run("jumbo_dive", "Jumbo Dive", "jumbo", { k: "inside", s: -1, sh: 0.2 }),
+	run(
+		"jumbo_power",
+		"Jumbo Power",
+		"jumbo",
+		{ k: "tackle", s: 1, sh: 0.07 },
+		-0.1,
+	),
+];
+
+export const CONCEPTS: Playbook = [
+	...RUNS,
+	...QUICK,
+	...DROPBACK,
+	...SHOTS,
+	...PERSONNEL,
+];
 
 const pressure = <const Id extends string>(call: DCall<Id>): DCall<Id> => call;
 

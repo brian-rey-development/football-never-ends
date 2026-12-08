@@ -17,6 +17,9 @@ export type SnapSetup = {
 	toGo: number;
 	down: number;
 	seed: number;
+	box?: "heavy" | "base" | "light";
+	// Late in a game the carrier goes down at this gain instead of running on
+	goDownAt?: number;
 };
 
 export type SnapKind =
