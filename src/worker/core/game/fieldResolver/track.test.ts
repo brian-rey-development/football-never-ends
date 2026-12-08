@@ -6,6 +6,7 @@ import {
 	trackFrame,
 	trackIndexAt,
 	trackLength,
+	trackPose,
 } from "../../../../common/fieldTrack.ts";
 import { toTrack } from "./track.ts";
 
@@ -88,4 +89,37 @@ test("holds the first and last frames outside the snap's own time", () => {
 	expect(frameAtMs(-4, 90)).toBe(0);
 	expect(frameAtMs(1000, 90)).toBe(30);
 	expect(frameAtMs(60_000, 90)).toBe(89);
+});
+
+test("a track keeps what a 3D player needs to act out the frame", () => {
+	const outcome = resolveSnap({ ...setup, play: "slants" });
+	const track = toTrack(outcome, setup);
+	const at = Math.floor(trackLength(track) / 2);
+	const recorded = outcome.frames[at * 2]!;
+	const pose = trackPose(track, at);
+	const player = 4;
+	expect(pose.players[player]!.anim).toBe(recorded.a[player]);
+	expect(pose.players[player]!.down).toBe(recorded.f[player * 7 + 6]! > 0);
+	expect(pose.players[player]!.animT).toBeCloseTo(
+		recorded.f[player * 7 + 5]!,
+		2,
+	);
+	expect(Math.cos(pose.players[player]!.face)).toBeCloseTo(
+		Math.cos(recorded.f[player * 7 + 2]!),
+		2,
+	);
+	expect(pose.ball).toBe(recorded.s);
+	expect(pose.land === undefined).toBe(recorded.land === null);
+	const inAir = outcome.frames.findIndex((f, i) => i % 2 === 0 && f.land);
+	const [x, z] = outcome.frames[inAir]!.land!;
+	expect(trackPose(track, inAir / 2).land!.x).toBeCloseTo(x, 1);
+	expect(trackPose(track, inAir / 2).land!.z).toBeCloseTo(z, 1);
+});
+
+test("a snap of seven seconds stays within its share of a 5 MB game", () => {
+	const track = toTrack(resolveSnap(setup), setup);
+	const perFrame =
+		(track.frames.byteLength + track.poses.byteLength) / trackLength(track);
+	const framesInGame = 130 * 7 * 30;
+	expect(perFrame * framesInGame).toBeLessThan(6.5 * 1024 * 1024);
 });
