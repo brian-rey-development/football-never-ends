@@ -195,14 +195,24 @@ const pairsOf = (teams: readonly Rated[]): Pair[] => {
 	});
 };
 
+const persistentSd = (pairs: readonly Pair[]) =>
+	Math.sqrt(Math.max(0, mean(pairs.map((p) => p.a * p.b))!));
+
+// The part of the same-coach spread that a new head coach does not keep, taken in variance
+const reportCoachShare = (pairs: readonly Pair[]) => {
+	const same = persistentSd(pairs.filter((p) => p.sameCoach));
+	const changed = persistentSd(pairs.filter((p) => !p.sameCoach));
+	const gone = Math.sqrt(Math.max(0, same ** 2 - changed ** 2));
+	console.log(`Goes away with a new head coach: ${gone.toFixed(DECIMALS)}`);
+};
+
 const reportPairs = (label: string, pairs: readonly Pair[]) => {
 	const r = pearson(
 		pairs.map((p) => p.a),
 		pairs.map((p) => p.b),
 	);
-	const persistent = Math.sqrt(Math.max(0, mean(pairs.map((p) => p.a * p.b))!));
 	console.log(
-		`Year to year, ${label}: ${pairs.length} pairs, r ${r?.toFixed(DECIMALS)}, persistent sd ${persistent.toFixed(DECIMALS)}`,
+		`Year to year, ${label}: ${pairs.length} pairs, r ${r?.toFixed(DECIMALS)}, persistent sd ${persistentSd(pairs).toFixed(DECIMALS)}`,
 	);
 };
 
@@ -237,3 +247,4 @@ reportPairs(
 	"new head coach",
 	pairs.filter((p) => !p.sameCoach),
 );
+reportCoachShare(pairs);

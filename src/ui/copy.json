@@ -56,7 +56,7 @@
 			"rank": "League rank",
 			"rankValue": "{{rank}} of {{count}}",
 			"skills": {
-				"development": "Player development",
+				"development": "Other player development",
 				"discipline": "Discipline",
 				"talentEvaluation": "Talent evaluation",
 				"gameManagement": "Game management",
@@ -66,7 +66,7 @@
 				"passRushKnowledge": "Pass rush",
 				"coverageKnowledge": "Pass coverage",
 				"runDefenseKnowledge": "Run defense",
-				"playerDevelopment": "Player development"
+				"playerDevelopment": "Defensive development"
 			}
 		},
 		"philosophy": {
@@ -129,6 +129,8 @@
 			"blocked": "Hiring needs a vacancy, and your team already has a head coach",
 			"blockedFix": "Go to Staff",
 			"college": "College {{record}}",
+			"oneSeason": "1 season",
+			"seasons": "{{seasons}} seasons",
 			"recordTip": "Pro record, with the college record under it"
 		},
 		"columns": {
@@ -7131,7 +7133,7 @@
 		},
 		"relationshipLabel": "Relationship",
 		"grades": {
-			"development": "Development",
+			"development": "Other development",
 			"discipline": "Discipline",
 			"talentEvaluation": "Talent evaluation",
 			"gameManagement": "Game management",
@@ -7141,12 +7143,20 @@
 			"passRushKnowledge": "Pass rush",
 			"coverageKnowledge": "Coverage",
 			"runDefenseKnowledge": "Run defense",
-			"playerDevelopment": "Development",
+			"playerDevelopment": "Defense development",
 			"rank": "{{rank}} of {{count}}",
 			"gradeHead": "Grade",
 			"rankHead": "League rank",
 			"notGraded": "Not graded",
 			"tip": "Public estimate from results, sharper with each season coached"
+		},
+		"gradeHeads": {
+			"development": "Other dev."
+		},
+		"gradeTips": {
+			"development": "Develops RB, WR, TE, OL, K and P",
+			"talentEvaluation": "Only weak judges misorder the depth chart, so 4–5 stars act like 3",
+			"playerDevelopment": "Develops DL, LB, CB and S"
 		},
 		"tendencies": {
 			"fourthDown": {

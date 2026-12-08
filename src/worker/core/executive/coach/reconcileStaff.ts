@@ -56,12 +56,16 @@ const hireCoordinators = async (
 };
 
 // Brings the coordinators in line with the head coaches as they are now: a pair leaves with its coach and the next coach brings a new one. Runs on the executive write queue.
-export const reconcileCoordinators = async (at: TenureMark) => {
+export const reconcileCoordinators = async (
+	at: TenureMark,
+	{ founding = false } = {},
+) => {
 	const people = await idb.cache.executives.getAll();
 	const plan = planCoordinators({
 		people,
 		teams: await idb.cache.teams.getAll(),
 		at,
+		founding,
 	});
 	if (plan.closed.length > 0) {
 		await idb.cache.executives.putAll(plan.closed);
@@ -71,6 +75,7 @@ export const reconcileCoordinators = async (at: TenureMark) => {
 	}
 };
 
+// Returns whether this pass created the league's first staff
 const reconcileOwnersAndCoaches = async (
 	at: TenureMark,
 	options: StaffOptions,
@@ -89,7 +94,7 @@ const reconcileOwnersAndCoaches = async (
 	}
 	const idle = plan.ownerTids.length === 0 && plan.coachTids.length === 0;
 	if (idle && !options.refreshPool) {
-		return;
+		return false;
 	}
 	const owners = people.filter(isOwner);
 	const coaches = people.filter(isCoach);
@@ -111,6 +116,7 @@ const reconcileOwnersAndCoaches = async (
 	for (const eid of hiring.removed) {
 		await idb.cache.executives.delete(eid);
 	}
+	return founding;
 };
 
 // Gives every active team an owner, a head coach and two coordinators and lets go of the ones whose team left. Runs on the executive write queue, inside the GM reconcile.
@@ -118,7 +124,7 @@ export const reconcileStaff = async (
 	at: TenureMark,
 	options: StaffOptions = {},
 ) => {
-	await reconcileOwnersAndCoaches(at, options);
+	const founding = await reconcileOwnersAndCoaches(at, options);
 	// After the head coaches, so the coordinators take the eids that follow theirs
-	await reconcileCoordinators(at);
+	await reconcileCoordinators(at, { founding });
 };

@@ -87,22 +87,28 @@ describe("planCoordinators", () => {
 	const head = employed(1, 1);
 	const pair = coordinatorsOf(head);
 
-	const planFor = (people: Executive[], teams = TEAMS) =>
-		planCoordinators({ people, teams, at: AT });
+	const planFor = (people: Executive[], teams = TEAMS, founding = false) =>
+		planCoordinators({ people, teams, at: AT, founding });
 
 	const openingsOn = (people: Executive[], tid: number) =>
 		planFor(people).openings.filter((o) => o.tid === tid);
 
-	test("a team with a head coach and no coordinators needs both, since the coach arrived", () => {
-		const openings = openingsOn([head], 1);
-		assert.deepStrictEqual(
-			openings.map((o) => [o.role, o.head.eid, o.start]),
-			[
-				["oc", 1, head.tenures[0]!.start],
-				["dc", 1, head.tenures[0]!.start],
-			],
-		);
-	});
+	test.each([
+		["a founded league", true, head.tenures[0]!.start],
+		["an upgraded save", false, AT],
+	])(
+		"%s gives a head coach with no coordinators both",
+		(_, founding, since) => {
+			const { openings } = planFor([head], TEAMS, founding);
+			assert.deepStrictEqual(
+				openings.map((o) => [o.role, o.head.eid, o.start]),
+				[
+					["oc", 1, since],
+					["dc", 1, since],
+				],
+			);
+		},
+	);
 
 	test("a full pair stays", () => {
 		const { closed } = planFor([head, ...pair]);

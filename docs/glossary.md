@@ -77,13 +77,16 @@ Where a term has an abbreviation, the abbreviation belongs in table heads and le
 
 ## Staff
 
-| Term                  | Abbreviation | Means                                                                                                                                      | Never call it |
-| --------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| Head coach            | HC           | The coach who leads a team and brings the two coordinators.                                                                                | None          |
-| Offensive coordinator | OC           | The coach who owns the offensive scheme. It appears on Staff, Coaches, the coach profile and Front offices.                                | None          |
-| Defensive coordinator | DC           | The coach who owns the defensive scheme. It appears on Staff, Coaches, the coach profile and Front offices.                                | None          |
-| Coordinators          | None         | The offensive and defensive coordinator of a team together.                                                                                | None          |
-| Scheme                | None         | The system a side of the ball runs, such as Air raid or 3-4. The head coach has a preference for both sides and each coordinator runs one. | None          |
+| Term                     | Abbreviation        | Means                                                                                                                                      | Never call it |
+| ------------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| Head coach               | HC                  | The coach who leads a team and brings the two coordinators.                                                                                | None          |
+| Offensive coordinator    | OC                  | The coach who owns the offensive scheme. It appears on Staff, Coaches, the coach profile and Front offices.                                | None          |
+| Defensive coordinator    | DC                  | The coach who owns the defensive scheme. It appears on Staff, Coaches, the coach profile and Front offices.                                | None          |
+| Coordinators             | None                | The offensive and defensive coordinator of a team together.                                                                                | None          |
+| Scheme                   | None                | The system a side of the ball runs, such as Air raid or 3-4. The head coach has a preference for both sides and each coordinator runs one. | None          |
+| Quarterback development  | QB development      | The coach skill that develops quarterbacks, held by the offensive coordinator. It appears on Coaches, the coach profile and Staff.         | None          |
+| Defensive development    | Defense development | The coach skill that develops DL, LB, CB and S, held by the defensive coordinator. It appears on Coaches, the coach profile and Staff.     | None          |
+| Other player development | Other dev.          | The coach skill that develops RB, WR, TE, OL, K and P, held by the head coach, the group Training calls Other players.                     | None          |
 
 ## Analytics and the game
 

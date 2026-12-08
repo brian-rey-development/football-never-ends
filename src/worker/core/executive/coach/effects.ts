@@ -25,7 +25,7 @@ export const SCHEME_WEAKNESS_TILT = -0.005;
 // One standard deviation of the defensive coordinator's blitz rate adds this to the log-odds of a blitz, which keeps most staffs inside the 20 to 40 percent range of DEFENSE_CALL_LEAN
 export const BLITZ_LEAN_PER_BLITZ_RATE = 0.2;
 
-// NFL teams' penalty rates differ by 6.7 percent of the league rate per standard deviation net of luck (2015 to 2025), and about 5 percent goes away with a new head coach (check-penalty-spread.ts)
+// NFL teams' penalty rates differ by 6.7 percent of the league rate per standard deviation net of luck (2015 to 2025), and 5.3 percent goes away with a new head coach (check-penalty-spread.ts), rounded to 5
 export const PENALTY_SPREAD_PER_SD = 0.05;
 
 type OcKnowledge = "passingKnowledge" | "rushingKnowledge";

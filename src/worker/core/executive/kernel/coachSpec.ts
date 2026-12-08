@@ -59,13 +59,11 @@ export const COACH_MEANS: Record<
 		defense: 0.55,
 		development: 0.55,
 		leadership: 0.7,
-		discipline: 0.58,
 	},
 	gameManager: {
 		aggressiveness: 0.25,
 		youth: 0.3,
 		development: 0.45,
-		gameManagement: 0.7,
 		preparation: 0.62,
 	},
 };

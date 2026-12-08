@@ -1,5 +1,8 @@
 import type { CoachScheme } from "../../../common/executiveTypes.ts";
-import type { StaffBackground } from "../../../common/staffSkills.ts";
+import type {
+	GradedSkill,
+	StaffBackground,
+} from "../../../common/staffSkills.ts";
 import { copy, fill } from "../../copy.ts";
 import { recordText } from "@fne/ui";
 
@@ -7,6 +10,10 @@ type Job = { won: number; lost: number; tied?: number };
 
 export const BACKGROUND_LABEL: Record<StaffBackground, string> =
 	copy.staffTerms.coachBackground;
+
+// The skills whose label cannot say what they cover or where their effect stops
+export const GRADE_TIPS: Partial<Record<GradedSkill, string>> =
+	copy.staffTerms.gradeTips;
 
 export const offenseLabel = (scheme: Pick<CoachScheme, "offense">) =>
 	copy.staffTerms.offense[scheme.offense];
