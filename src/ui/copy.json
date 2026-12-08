@@ -58,7 +58,8 @@
 			"skills": {
 				"offense": "Offensive coaching",
 				"development": "Player development",
-				"defense": "Defensive coaching"
+				"defense": "Defensive coaching",
+				"talentEvaluation": "Talent evaluation"
 			}
 		},
 		"philosophy": {
@@ -7098,6 +7099,7 @@
 			"development": "Development",
 			"offense": "Offense",
 			"defense": "Defense",
+			"talentEvaluation": "Talent evaluation",
 			"rank": "{{rank}} of {{count}}",
 			"gradeHead": "Grade",
 			"rankHead": "League rank",

@@ -105,3 +105,17 @@ describe("coachGrades", () => {
 		);
 	});
 });
+
+describe("talent evaluation", () => {
+	test("is graded, and a better evaluator never ranks below a much worse one", () => {
+		const coaches = field().map((coach, i) => ({
+			...coach,
+			traits: { ...coach.traits, talentEvaluation: i / FIELD },
+		}));
+		const board = gradeBoard(coaches, SEASON, SEED);
+		const best = board.get(coaches.at(-1)!.eid)!.talentEvaluation;
+		const worst = board.get(coaches[0]!.eid)!.talentEvaluation;
+		assert.isBelow(best.rank, worst.rank);
+		assert.isAbove(best.stars, worst.stars);
+	});
+});

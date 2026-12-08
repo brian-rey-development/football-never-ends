@@ -8,13 +8,13 @@ import {
 	starsOf,
 } from "../kernel/attributes/reading.ts";
 import { firstSeasonPlayed, lastSeasonPlayed } from "../kernel/tenure.ts";
-import { COACH_SKILLS, type CoachSkill } from "../kernel/coachSpec.ts";
+import { COACH_GRADED, type CoachGraded } from "../kernel/coachSpec.ts";
 
 type Grade = { stars: number; rank: number };
 
-export type CoachGrades = Record<CoachSkill, Grade>;
+export type CoachGrades = Record<CoachGraded, Grade>;
 
-export type CoachEstimates = Record<CoachSkill, number>;
+export type CoachEstimates = Record<CoachGraded, number>;
 
 // season is the last one completed, which is what lastCompletedSeason gives
 export const seasonsObserved = (coach: CoachExecutive, season: number) => {
@@ -46,7 +46,7 @@ export const estimatesOf = (
 ): CoachEstimates => {
 	const observed = seasonsObserved(coach, season);
 	return Object.fromEntries(
-		COACH_SKILLS.map((skill) => [
+		COACH_GRADED.map((skill) => [
 			skill,
 			publicEstimate(coach.traits[skill], seed, coach.eid, skill, observed),
 		]),
@@ -63,7 +63,7 @@ export const gradeBoard = (
 	return new Map(
 		coaches.map((coach, i) => {
 			const grades = Object.fromEntries(
-				COACH_SKILLS.map((skill) => {
+				COACH_GRADED.map((skill) => {
 					const field = estimates.map((e) => e[skill]);
 					const mine = estimates[i]![skill];
 					return [

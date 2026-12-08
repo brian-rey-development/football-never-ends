@@ -14,6 +14,7 @@ export {
 	type RosterPlayer,
 	weakestFocusByTeam,
 } from "./training.ts";
+export { talentErrorOf } from "./talent.ts";
 export { ensureUserCoach } from "./userVacancy.ts";
 export { reconcileCoordinators } from "./reconcileStaff.ts";
 export { loadStaffContext, type StaffContext } from "../kernel/staffContext.ts";

@@ -180,6 +180,7 @@ export const RandomPurpose = {
 	game: 8,
 	postGame: 9,
 	coachExtraTraits: 10,
+	talentEvaluation: 11,
 } as const;
 
 export type RandomPurposeName = keyof typeof RandomPurpose;

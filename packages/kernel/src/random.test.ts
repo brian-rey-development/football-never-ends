@@ -241,6 +241,7 @@ describe("RandomPurpose", () => {
 			game: 8,
 			postGame: 9,
 			coachExtraTraits: 10,
+			talentEvaluation: 11,
 		});
 	});
 

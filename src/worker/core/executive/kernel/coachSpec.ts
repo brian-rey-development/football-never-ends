@@ -43,7 +43,10 @@ export const COACH_SKILLS = [
 	"defense",
 ] as const satisfies readonly CoachKey[];
 
-export type CoachSkill = (typeof COACH_SKILLS)[number];
+// Graded on screen. Reputation averages only COACH_SKILLS, so talent evaluation does not change who gets hired
+export const COACH_GRADED = [...COACH_SKILLS, "talentEvaluation"] as const;
+
+export type CoachGraded = (typeof COACH_GRADED)[number];
 
 export const COACH_ARCHETYPES = [
 	"offensiveMind",

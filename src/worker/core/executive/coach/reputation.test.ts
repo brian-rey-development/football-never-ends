@@ -79,6 +79,18 @@ describe("reputationOf", () => {
 		assert.isAbove(strong.reputation, weak.reputation);
 	});
 
+	test("talent evaluation does not move it, so hiring stays as it was", () => {
+		const coach = veteran();
+		const sharp = {
+			...coach,
+			traits: { ...coach.traits, talentEvaluation: 1 },
+		};
+		assert.deepStrictEqual(
+			reputationOf(sharp, rows(9), SEASON, SEED),
+			reputationOf(coach, rows(9), SEASON, SEED),
+		);
+	});
+
 	test("is stable", () => {
 		const coach = veteran();
 		assert.deepStrictEqual(
