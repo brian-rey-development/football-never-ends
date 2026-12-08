@@ -60,6 +60,17 @@ export {
 } from "./fourthDownRules.ts";
 export type { OvertimeState, RuleState } from "./fourthDownRules.ts";
 export { teamGoTendency, TENDENCY_SD } from "./fourthDownTendency.ts";
+export {
+	fourthDownValueGap,
+	MAX_CONVERSION_DISTANCE,
+	PUNT_BUCKET_YARDS,
+	PUNT_FIRST_BUCKET,
+	valueModelApplies,
+} from "./fourthDownValue.ts";
+export type {
+	FourthDownValueSpot,
+	FourthDownValueTables,
+} from "./fourthDownValue.ts";
 export { timeoutAdjustment, timeoutLag } from "./game/clock.ts";
 export { GameSim } from "./game/GameSim.ts";
 export type { PlayObserver } from "./game/GameSim.ts";

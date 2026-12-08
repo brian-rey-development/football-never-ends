@@ -8,6 +8,8 @@ export const ESTIMATED_SECONDS_PER_KNEEL = 42;
 export const ESTIMATED_SECONDS_PER_KNEEL_TIMEOUT = 2;
 
 export const SECONDS_PER_MINUTE = 60;
+// No coach tries a kick the kicker misses most of the time, whatever the league average kicker does from there
+export const MIN_ATTEMPT_MAKE_PROB = 0.3;
 const NEED_TOUCHDOWN_MINUTES = 2;
 const NEED_TOUCHDOWN_DEFICIT = 3;
 const LATE_KICK_MINUTES = 6;

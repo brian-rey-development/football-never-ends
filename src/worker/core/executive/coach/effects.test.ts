@@ -289,6 +289,21 @@ describe("defensive call lean", () => {
 	});
 });
 
+describe("game management", () => {
+	const managementOf = (gameManagement: number) =>
+		coachGameEffects(staff({ hc: { gameManagement } }), SCHEME).scheme!
+			.gameManagement!;
+
+	test("an average coach carries none", () => {
+		assert.strictEqual(managementOf(0.5), 0);
+	});
+
+	test("the scheme carries it in standard deviations", () => {
+		assert.closeTo(managementOf(0.5 + SD), 1, EPSILON);
+		assert.closeTo(managementOf(0.5 - 2 * SD), -2, EPSILON);
+	});
+});
+
 describe("discipline", () => {
 	test("an average coach leaves the penalty rate exactly as it is", () => {
 		assert.strictEqual(penaltyFactor(0.5), 1);

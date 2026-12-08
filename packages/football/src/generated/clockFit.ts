@@ -247,6 +247,9 @@ export const TIMEOUT_RATES = [
 	0, 0, 0,
 ];
 
+// How much one standard deviation of a head coach's game management lowers the rates of the periods that end without a stoppage, as a share of them: the spread between NFL team seasons in timeouts called then, net of chance. It credits the whole spread to the coach and the spread barely carries over to the next season, so it is an upper bound
+export const EARLY_TIMEOUT_SPREAD = 0.298;
+
 export const DESPERATION_PASS_SHARES = [0.878, 0.963, 0.794, 0.619];
 export const DESPERATION_OVERTIME_PASS_SHARE = 0.778;
 

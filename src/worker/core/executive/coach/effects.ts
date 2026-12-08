@@ -179,6 +179,7 @@ const teamScheme = (
 	passLean: OFFENSE_PASS_LEAN[scheme.offense],
 	fourthDown: fourthDownTendency(coachTraits.aggressiveness),
 	defense: defenseLean(scheme.defense, dcTraits.blitzRate),
+	gameManagement: spreads(coachTraits.gameManagement),
 });
 
 export const coachGameEffects = (

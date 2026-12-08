@@ -32,6 +32,7 @@ import {
 import { requireSample } from "./clockFitting.ts";
 import { NFL_PERIODS } from "./constants.ts";
 import { fitTimeoutRates } from "./timeoutFit.ts";
+import { fitEarlyTimeoutSpread } from "./earlyTimeouts.ts";
 
 const OUTPUT = generatedOutput("clockFit.ts");
 const DECIMALS = 3;
@@ -70,7 +71,11 @@ const share = (values: readonly boolean[], label: string) => {
 	);
 };
 
-const render = async (data: ClockData, log: SnapLogData) => {
+const render = async (
+	data: ClockData,
+	log: SnapLogData,
+	earlyTimeoutSpread: number,
+) => {
 	const { snaps, twoPoints } = data;
 	const draws = fitClockRunning(snaps);
 	const keeperRunning = fitClockKeeperRunning(snaps);
@@ -119,6 +124,9 @@ export const CHASE_PACE = ${JSON.stringify(fitChasePace(snaps, draws, windowMinu
 export const TIMEOUT_TABLE_SHAPE = ${JSON.stringify(TIMEOUT_SHAPE)};
 export const TIMEOUT_RATES = ${JSON.stringify(fitTimeoutRates(log.snaps))};
 
+// How much one standard deviation of a head coach's game management lowers the rates of the periods that end without a stoppage, as a share of them: the spread between NFL team seasons in timeouts called then, net of chance. It credits the whole spread to the coach and the spread barely carries over to the next season, so it is an upper bound
+export const EARLY_TIMEOUT_SPREAD = ${Number(earlyTimeoutSpread.toFixed(DECIMALS))};
+
 export const DESPERATION_PASS_SHARES = ${JSON.stringify(desperation.shares)};
 export const DESPERATION_OVERTIME_PASS_SHARE = ${desperation.overtimeShare};
 
@@ -139,7 +147,8 @@ const main = async () => {
 	console.log(
 		`${data.snaps.length} snaps, ${data.twoPoints.length} two-point tries, ${log.snaps.length} logged snaps in ${log.gameIds.length} games`,
 	);
-	await writeGenerated(OUTPUT, await render(data, log));
+	const spread = await fitEarlyTimeoutSpread();
+	await writeGenerated(OUTPUT, await render(data, log, spread));
 	console.log(`Wrote ${fileURLToPath(OUTPUT)}`);
 };
 

@@ -190,6 +190,12 @@ const timeoutPeriod = (s: TimeoutSituation) => {
 	return s.quarter >= s.numPeriods ? 1 : 2;
 };
 
+const OTHER_PERIOD = 2;
+
+// The first and third quarters, where a timeout saves no time that matters
+export const isEarlyTimeoutPeriod = (s: TimeoutSituation) =>
+	timeoutPeriod(s) === OTHER_PERIOD;
+
 // Trailing, tied, leading, and out of reach (three scores) either way, from the side that would call the timeout. It is the line at which the NFL defense stops calling timeouts, not the blowout of isClockKeeper, because a defense down 17 to 23 calls them as seldom as one down 24 or more.
 const timeoutMargin = (diff: number) => {
 	if (Math.abs(diff) >= THREE_SCORE_LEAD) {

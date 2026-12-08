@@ -9,6 +9,7 @@ import {
 	type RuleState,
 	DOWN_COUNT,
 	fourthDownPhase,
+	type FourthDownValueSpot,
 	type TimePhase,
 } from "@fne/football/sim";
 import { SEASONS, nflTimePhase, readNflRows, seasonPath } from "./nflCache.ts";
@@ -39,6 +40,13 @@ export const COLUMNS = [
 	"quarter_seconds_remaining",
 ] as const;
 
+// Read on top of COLUMNS only where a decision is also valued
+const VALUE_COLUMNS = [
+	"game_seconds_remaining",
+	"defteam_timeouts_remaining",
+] as const;
+const FULL_TIMEOUTS = 3;
+
 export type Choice = "go" | "fieldGoal" | "punt";
 export type Row = RowReader<(typeof COLUMNS)[number]>;
 export type Decision = {
@@ -47,7 +55,13 @@ export type Decision = {
 	season: number;
 	cell: Cell;
 	timePhase: TimePhase;
+	quarter: number;
+	spot: FourthDownValueSpot | undefined;
 };
+
+type DecisionRow = RowReader<
+	(typeof COLUMNS)[number] | (typeof VALUE_COLUMNS)[number]
+>;
 
 const CHOICES: Record<string, Choice> = {
 	pass: "go",
@@ -124,8 +138,27 @@ export const toRuleState = (
 	timeouts: p.timeouts,
 });
 
+const valueSpot = (
+	row: DecisionRow,
+	p: Parsed,
+): FourthDownValueSpot | undefined => {
+	const secondsLeft = row.number("game_seconds_remaining");
+	if (secondsLeft === undefined) {
+		return undefined;
+	}
+	return {
+		toGo: p.toGo,
+		yardsToGoal: p.yardsToGoal,
+		scoreDiff: p.scoreDiff,
+		secondsLeft,
+		timeoutsOffense: p.timeouts,
+		timeoutsDefense: row.number("defteam_timeouts_remaining") ?? FULL_TIMEOUTS,
+		probMakeFieldGoal: averageKickerMakeProbability(p.yardsToGoal),
+	};
+};
+
 const toDecision = (
-	row: Row,
+	row: DecisionRow,
 	firstOvertimeDrive: number | undefined,
 ): Decision | undefined => {
 	const choice = CHOICES[row.text("play_type")];
@@ -149,6 +182,8 @@ const toDecision = (
 			fourthDownPhase(timePhase),
 		],
 		timePhase,
+		quarter: p.quarter,
+		spot: valueSpot(row, p),
 	};
 };
 
@@ -156,7 +191,8 @@ export const readDecisions = async () => {
 	const decisions: Decision[] = [];
 	for (const season of SEASONS) {
 		const firstOvertimeDrive = new Map<string, number>();
-		for await (const row of readNflRows(seasonPath(season), COLUMNS)) {
+		const columns = [...COLUMNS, ...VALUE_COLUMNS];
+		for await (const row of readNflRows(seasonPath(season), columns)) {
 			const drive = row.number("drive");
 			const game = row.text("game_id");
 			if (row.number("qtr") === NFL_PERIODS + 1 && drive !== undefined) {
