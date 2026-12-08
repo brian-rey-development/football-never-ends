@@ -6,17 +6,21 @@ import type { MatchState, Play } from "../../util/matchCenter/index.ts";
 import { defenseSpots, offenseSpots, type Spot } from "./formation.ts";
 import { type TeamLabel } from "./format.ts";
 import { copy } from "../../copy.ts";
-import { TrackLayer, type LiveSnap } from "./TrackLayer.tsx";
+import type { LiveSnap } from "./TrackLayer.tsx";
+import { CloseUp } from "./CloseUp.tsx";
+import {
+	APRON,
+	attacksRight,
+	ENDZONE,
+	FIELD_YARDS,
+	HEIGHT,
+	WIDTH,
+	xAt,
+	YARD,
+	yAt,
+} from "./fieldGeometry.ts";
 
-const YARD = 10;
-const ENDZONE = 10 * YARD;
-const WIDTH = 120 * YARD;
-const HEIGHT = 533;
-const APRON = 26;
 const MID = HEIGHT / 2;
-const FIELD_YARDS = 100;
-const FIELD_WIDTH_YARDS = 53.3;
-const BACK_LINE = 9.5;
 const HASH_TOP = 0.44;
 const HASH_BOTTOM = 0.56;
 const SIDELINE_TICK = 12;
@@ -51,23 +55,7 @@ type FieldTeam = TeamLabel & { imgURL?: string };
 type Teams = readonly [FieldTeam, FieldTeam];
 
 // The away team defends the left end zone, as broadcasts draw it, so teams[1] attacks to the right
-const attacksRight = (t: TeamNum) => t === 1;
-
 const other = (t: TeamNum): TeamNum => (t === 0 ? 1 : 0);
-
-// Yards are measured from the offense's own goal line and may run into either end zone
-const xAt = (t: TeamNum, yards: number) => {
-	const clamped = Math.min(
-		FIELD_YARDS + BACK_LINE,
-		Math.max(-BACK_LINE, yards),
-	);
-	return attacksRight(t)
-		? ENDZONE + clamped * YARD
-		: WIDTH - ENDZONE - clamped * YARD;
-};
-
-const yAt = (t: TeamNum, fromLeft: number) =>
-	(attacksRight(t) ? fromLeft : 1 - fromLeft) * HEIGHT;
 
 const at = (play: Play, gained: number, fromLeft: number): Point => [
 	xAt(play.t, play.scrimmage + gained),
@@ -493,84 +481,86 @@ const Snap = ({
 const isScrimmageSnap = (play: Play | undefined): play is Play =>
 	play !== undefined && play.kind !== "kickoff";
 
-// Field yards run from midfield toward the offense's goal, and across toward its right
-const projectFor =
-	(t: TeamNum) =>
-	(x: number, z: number): Point => [
-		xAt(t, x + FIELD_YARDS / 2),
-		yAt(t, 0.5 + z / FIELD_WIDTH_YARDS),
-	];
-
-// A field game shows the snap as it was played, and everything else the drawing of what was booked
-const Play_ = ({
+// The drawing of what was booked, for the plays a field game does not play out
+const Drawing = ({
 	state,
 	qbLabels,
-	live,
 }: {
 	state: MatchState;
 	qbLabels: readonly [string, string];
-	live: LiveSnap | undefined;
-}) => {
-	const play = state.current;
-	if (live && play) {
-		return (
-			<g>
-				<Markers play={play} />
-				<TrackLayer
-					key={live.index}
-					live={live}
-					offense={play.t}
-					project={projectFor(play.t)}
-				/>
-			</g>
-		);
-	}
-	return isScrimmageSnap(play) ? (
-		<Snap state={state} play={play} qbLabels={qbLabels} />
+}) =>
+	isScrimmageSnap(state.current) ? (
+		<Snap state={state} play={state.current} qbLabels={qbLabels} />
 	) : null;
-};
+
+const SnapKeys = () => (
+	<>
+		<KeyItem kind="dot" color="var(--ink-2)">
+			{copy.liveGame.field.key.offense}
+		</KeyItem>
+		<KeyItem kind="ring">{copy.liveGame.field.key.defense}</KeyItem>
+		<KeyItem kind="dot" color="var(--mc-los)">
+			{copy.liveGame.field.key.lineOfScrimmage}
+		</KeyItem>
+		<KeyItem kind="dot" color="var(--mc-marker)">
+			{copy.liveGame.field.key.firstDown}
+		</KeyItem>
+	</>
+);
+
+// Routes and passes are only drawn for the booked plays, not on the played snaps
+const DrawingKeys = () => (
+	<>
+		<KeyItem kind="dotted">{copy.liveGame.field.key.route}</KeyItem>
+		<KeyItem kind="line" color="var(--mc-marker)">
+			{copy.liveGame.field.key.pass}
+		</KeyItem>
+		<KeyItem kind="line" color="var(--ink-2)">
+			{copy.liveGame.field.key.ballCarrier}
+		</KeyItem>
+	</>
+);
+
+const Legend = ({ closeUp }: { closeUp: boolean }) => (
+	<>
+		<SnapKeys />
+		{closeUp ? null : <DrawingKeys />}
+	</>
+);
 
 export const Field = ({
 	state,
 	teams,
 	qbLabels,
 	live,
+	closeUp = false,
 }: {
 	state: MatchState;
 	teams: Teams;
 	qbLabels: readonly [string, string];
 	live?: LiveSnap;
+	// A field game is watched from above and close, as coaches read their film
+	closeUp?: boolean;
 }) => (
-	<FieldFrame
-		legend={
-			<>
-				<KeyItem kind="dot" color="var(--ink-2)">
-					{copy.liveGame.field.key.offense}
-				</KeyItem>
-				<KeyItem kind="ring">{copy.liveGame.field.key.defense}</KeyItem>
-				<KeyItem kind="dot" color="var(--mc-los)">
-					{copy.liveGame.field.key.lineOfScrimmage}
-				</KeyItem>
-				<KeyItem kind="dot" color="var(--mc-marker)">
-					{copy.liveGame.field.key.firstDown}
-				</KeyItem>
-				<KeyItem kind="dotted">{copy.liveGame.field.key.route}</KeyItem>
-				<KeyItem kind="line" color="var(--mc-marker)">
-					{copy.liveGame.field.key.pass}
-				</KeyItem>
-				<KeyItem kind="line" color="var(--ink-2)">
-					{copy.liveGame.field.key.ballCarrier}
-				</KeyItem>
-			</>
-		}
-	>
-		<svg
-			viewBox={`${-APRON} ${-APRON} ${WIDTH + 2 * APRON} ${HEIGHT + 2 * APRON}`}
-			role="img"
-			aria-label={copy.liveGame.field.label}
-		>
-			<Turf teams={teams} />
-			<Play_ state={state} qbLabels={qbLabels} live={live} />
-		</svg>
+	<FieldFrame legend={<Legend closeUp={closeUp} />}>
+		{closeUp ? (
+			<CloseUp
+				key={live?.index ?? "set"}
+				state={state}
+				live={live}
+				turf={<Turf teams={teams} />}
+				drawing={<Drawing state={state} qbLabels={qbLabels} />}
+				markers={state.current ? <Markers play={state.current} /> : null}
+			/>
+		) : (
+			<svg
+				viewBox={`${-APRON} ${-APRON} ${WIDTH + 2 * APRON} ${HEIGHT + 2 * APRON}`}
+				role="img"
+				aria-label={copy.liveGame.field.label}
+			>
+				<Turf teams={teams} />
+				<Drawing state={state} qbLabels={qbLabels} />
+			</svg>
+		)}
 	</FieldFrame>
 );

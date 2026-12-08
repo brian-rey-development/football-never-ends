@@ -19,13 +19,14 @@ export type LiveSnap = {
 	jerseys: ReadonlyMap<number, string>;
 };
 
-const useTrackClock = ({ track, paused, pace }: LiveSnap) => {
+export const useTrackClock = (live: LiveSnap | undefined) => {
 	const [frame, setFrame] = useState(0);
 	const elapsed = useRef(0);
 	// A snap reached with the playback already paused, by stepping, still runs
-	const [steppedInto] = useState(paused);
-	const running = !paused || steppedInto;
-	const length = trackLength(track);
+	const [steppedInto] = useState(live?.paused ?? false);
+	const running = live !== undefined && (!live.paused || steppedInto);
+	const length = live ? trackLength(live.track) : 0;
+	const pace = live?.pace ?? 1;
 	useEffect(() => {
 		if (!running) {
 			return undefined;
@@ -50,15 +51,17 @@ type Project = (x: number, z: number) => [number, number];
 
 export const TrackLayer = ({
 	live,
+	frame,
 	offense,
 	project,
 }: {
 	live: LiveSnap;
+	frame: ReturnType<typeof trackFrame>;
 	offense: TeamNum;
 	project: Project;
 }) => {
 	const { track, jerseys } = live;
-	const { players, ball } = trackFrame(track, useTrackClock(live));
+	const { players, ball } = frame;
 	const ids = [...track.offense, ...track.defense];
 	const defense = offense === 0 ? 1 : 0;
 	const [bx, by] = project(ball[0]!, ball[2]!);

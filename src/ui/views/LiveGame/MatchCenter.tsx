@@ -167,11 +167,13 @@ const Broadcast = ({
 	state,
 	controls,
 	live,
+	closeUp,
 }: {
 	boxScore: MatchBoxScore;
 	state: MatchState;
 	controls: ReactNode;
 	live: LiveSnap | undefined;
+	closeUp: boolean;
 }) => {
 	const { teams, numPeriods } = boxScore;
 	const snaps = state.plays.filter((p) => p.kind !== "other").length;
@@ -181,7 +183,13 @@ const Broadcast = ({
 	);
 	return (
 		<MatchSurface kind="broadcast">
-			<Field state={state} teams={teams} qbLabels={qbLabels} live={live} />
+			<Field
+				state={state}
+				teams={teams}
+				qbLabels={qbLabels}
+				live={live}
+				closeUp={closeUp}
+			/>
 			<BroadcastControls
 				controls={controls}
 				count={`${fill(copy.liveGame.matchCenter.playCount, { n: snaps })}${
@@ -214,6 +222,7 @@ type ViewProps = {
 	pictures: Pictures | undefined;
 	focus: TeamNum;
 	live?: LiveSnap;
+	closeUp?: boolean;
 };
 
 const throughText = (boxScore: MatchBoxScore, state: MatchState) =>
@@ -254,6 +263,7 @@ const gamecastParts = (props: ViewProps) => {
 						state={state}
 						controls={props.controls}
 						live={props.live}
+						closeUp={props.closeUp ?? false}
 					/>
 					<WinBlock
 						state={state}
@@ -496,6 +506,7 @@ export const useMatchCenter = ({
 			quarterLength,
 			focus,
 			live: liveSnapAt(field, events, processed, teams),
+			closeUp: field !== undefined,
 			...rest,
 		}),
 	};

@@ -416,8 +416,11 @@ body.focus-mode .mc-notice {
 }
 .mc-field .player-number {
 	fill: #fff;
-	font: 700 12px var(--font-sans);
+	font: 700 13px var(--font-sans);
 	font-variant-numeric: tabular-nums;
+	paint-order: stroke;
+	stroke: rgb(0 0 0 / 65%);
+	stroke-width: 3px;
 }
 .mc-field .player-label {
 	fill: #fff;
