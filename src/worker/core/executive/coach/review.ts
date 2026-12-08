@@ -1,6 +1,14 @@
 import { clamp01 } from "@fne/kernel";
-import type { OwnerTraits } from "../../../../common/executiveTypes.ts";
+import type {
+	CoordinatorExecutive,
+	Executive,
+	OwnerTraits,
+	TenureMark,
+} from "../../../../common/executiveTypes.ts";
 import { centered } from "../kernel/attributes/engine.ts";
+import { jobRng } from "../kernel/rng.ts";
+import { isCoordinator } from "../kernel/roles.ts";
+import { openTenureOf } from "../kernel/tenure.ts";
 import {
 	fireChance,
 	securityOf,
@@ -110,3 +118,29 @@ export const decideCoachExits = (
 		),
 	};
 };
+
+const retiredAt = <P extends CoordinatorExecutive>(
+	person: P,
+	at: TenureMark,
+): P => ({
+	...person,
+	tenures: person.tenures.map((t) =>
+		t.end === undefined ? { ...t, end: at, endReason: "retired" } : t,
+	),
+});
+
+// Nobody judges a coordinator, but age ends the job for them as it does for a head coach, the user's coordinators included since the user does not hire them
+export const coordinatorRetirements = (
+	people: readonly Executive[],
+	at: TenureMark,
+	seed: number,
+): CoordinatorExecutive[] =>
+	people
+		.filter(isCoordinator)
+		.filter(
+			(p) =>
+				openTenureOf(p) !== undefined &&
+				jobRng(seed, p.eid, at.season)() <
+					coachRetireChance(at.season - p.born.year),
+		)
+		.map((p) => retiredAt(p, at));

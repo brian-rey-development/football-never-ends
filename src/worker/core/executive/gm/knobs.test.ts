@@ -5,6 +5,7 @@ import type { Phase } from "../../../../common/types/phase.ts";
 import type { ExecutiveTraits } from "../../../../common/executiveTypes.ts";
 import { choice } from "../../../../common/random.ts";
 import {
+	coordinatorsOf,
 	makeCoach,
 	makeGm,
 	makeOwner,
@@ -351,7 +352,9 @@ describe("owners and coaches", () => {
 	});
 
 	test("a coach's schemes move the positional weights and the weights derived from them", async () => {
-		const knobs = await knobsWith({ executives: [airRaidCoach] });
+		const knobs = await knobsWith({
+			executives: [airRaidCoach, ...coordinatorsOf(airRaidCoach)],
+		});
 		const base = traitsToKnobs(NEUTRAL_TRAITS);
 		assert.isAbove(
 			knobs!.positionalMultiplier.QB,
@@ -371,15 +374,23 @@ describe("owners and coaches", () => {
 			...airRaidCoach,
 			tenures: [{ ...airRaidCoach.tenures[0]!, rapport: 0.1 }],
 		};
-		const high = await knobsWith({ executives: [trusted] });
-		const low = await knobsWith({ executives: [distrusted] });
+		const high = await knobsWith({
+			executives: [trusted, ...coordinatorsOf(trusted)],
+		});
+		const low = await knobsWith({
+			executives: [distrusted, ...coordinatorsOf(distrusted)],
+		});
 		assert.isAbove(high!.positionalMultiplier.QB, low!.positionalMultiplier.QB);
 	});
 
 	test("neutral and extreme leagues ignore owners and coaches", async () => {
 		for (const mode of ["neutral", "extreme"] as const) {
 			setTraitMode(mode);
-			const people = [ambitiousOwner, airRaidCoach];
+			const people = [
+				ambitiousOwner,
+				airRaidCoach,
+				...coordinatorsOf(airRaidCoach),
+			];
 			const withPeople = await knobsWith({ executives: people });
 			const without = await knobsWith({ executives: [] });
 			assert.deepStrictEqual(withPeople, without);

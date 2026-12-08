@@ -2,6 +2,7 @@ import type {
 	CoachBackground,
 	CoachExecutive,
 	CoachScheme,
+	CoordinatorExecutive,
 	Executive,
 	OwnerExecutive,
 	OwnerObjective,
@@ -20,7 +21,7 @@ import type { CoachGrades } from "../coach/grades.ts";
 import { loadHistory, loadOptions } from "../meetings/meetings.ts";
 import { activePlanTerm } from "../owner/plan.ts";
 import { youngStartsOf } from "../owner/seasonFacts.ts";
-import { isCoach, isOwner } from "../kernel/roles.ts";
+import { isCoach, isDc, isOc, isOwner } from "../kernel/roles.ts";
 import {
 	jobRecord,
 	loadJobSeasons,
@@ -83,8 +84,19 @@ export const staffOf = async (tid: number) => {
 	return {
 		owner: people.filter(isOwner).find((p) => openTenureOn(p, tid)),
 		coach: people.filter(isCoach).find((p) => openTenureOn(p, tid)),
+		oc: people.filter(isOc).find((p) => openTenureOn(p, tid)),
+		dc: people.filter(isDc).find((p) => openTenureOn(p, tid)),
 	};
 };
+
+// A coordinator is public by name, age, time in the job and scheme, and nothing graded yet
+export const publicCoordinator = <P extends CoordinatorExecutive>(
+	coordinator: P,
+	tid: number,
+): ReturnType<typeof personOf> & { scheme: P["scheme"] } => ({
+	...personOf(coordinator, tid),
+	scheme: coordinator.scheme,
+});
 
 export const publicOwner = (owner: OwnerExecutive, tid: number) => ({
 	...personOf(owner, tid),

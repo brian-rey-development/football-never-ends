@@ -1,6 +1,6 @@
 import { DASH } from "./dash.ts";
 import { assert, describe, test } from "vitest";
-import type { Executive } from "../../../../common/executiveTypes.ts";
+import type { MeetingPerson } from "../kernel/roles.ts";
 import type {
 	MeetingOutcome,
 	MeetingRequest,
@@ -21,7 +21,7 @@ import {
 const NOW = { season: SEASON, week: WEEK };
 
 const run = (
-	person: Executive,
+	person: MeetingPerson,
 	request: Omit<MeetingRequest, "eid">,
 	ctx: MeetingContext = context(),
 ) => {
@@ -31,7 +31,7 @@ const run = (
 };
 
 const outcomes = (
-	person: Executive,
+	person: MeetingPerson,
 	request: Omit<MeetingRequest, "eid">,
 	seeds = 200,
 ) => {

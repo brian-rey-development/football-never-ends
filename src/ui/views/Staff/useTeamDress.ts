@@ -2,7 +2,7 @@ import { useLocal } from "../../util/local.ts";
 
 type Colors = [string, string, string];
 
-// The team's colours and logo, which dress the head coach's face in the meeting dialog
+// The team's colours and logo, which dress the faces of its coaches
 export const useTeamDress = (tid: number) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	const info = teamInfoCache[tid];

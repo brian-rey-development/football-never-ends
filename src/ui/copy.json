@@ -16,8 +16,11 @@
 			"winRate": "Win rate",
 			"archetype": "Archetype",
 			"statement": "Last statement",
-			"coach": "Head coach"
+			"staff": "Coaching staff",
+			"staffTip": "Head coach, then offensive and defensive coordinator with the scheme each runs"
 		},
+		"ocLine": "OC {{name}}, {{scheme}}",
+		"dcLine": "DC {{name}}, {{scheme}}",
 		"count": "{{count}} general managers",
 		"noMatch": "No general managers match the search",
 		"search": {
@@ -7069,6 +7072,10 @@
 			"specialTeams": "Former special teams coordinator",
 			"formerPlayer": "Former player"
 		},
+		"coordinator": {
+			"oc": "Offensive coordinator",
+			"dc": "Defensive coordinator"
+		},
 		"ownerBackground": {
 			"inheritance": "Inherited the team",
 			"finance": "Finance",
@@ -7136,9 +7143,18 @@
 			"hire": "Hire a head coach",
 			"fire": "Dismiss head coach",
 			"fireTitle": "Dismiss {{name}}?",
-			"fireBody": "The job stays open until you hire a new head coach. If it is still open before the regular season, the best available coach is hired.",
+			"fireBody": "The job stays open until you hire a new head coach. Both coordinators leave too, and the next head coach brings new ones. If it is still open before the regular season, the best available coach is hired.",
 			"fireConfirm": "Dismiss head coach",
 			"cancel": "Cancel"
+		},
+		"coordinators": {
+			"title": "Coordinators",
+			"columns": {
+				"name": "Name",
+				"scheme": "Scheme",
+				"age": "Age",
+				"since": "Since"
+			}
 		},
 		"grades": {
 			"title": "Coaching assessment"

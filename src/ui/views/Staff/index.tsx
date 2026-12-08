@@ -12,6 +12,7 @@ import { fullName } from "../../util/links.ts";
 import { useLocal } from "../../util/local.ts";
 import { markOfInfo } from "../../util/teamMark.ts";
 import { HeadCoachPanel } from "./Coach.tsx";
+import { CoordinatorsPanel } from "./Coordinators.tsx";
 import { figuresOf } from "./Figures.tsx";
 import { MeetingsPanel } from "./Meetings.tsx";
 import { ObjectivesTable } from "./ObjectivesTable.tsx";
@@ -85,6 +86,7 @@ const Staff = (props: Props) => {
 				<>
 					<ObjectivesPanel {...props} />
 					<HeadCoachPanel {...props} />
+					<CoordinatorsPanel {...props} />
 				</>
 			}
 			side={<MeetingsPanel {...props} />}

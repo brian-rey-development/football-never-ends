@@ -6,6 +6,7 @@ import { assertNoHiddenFields } from "../core/executive/testing/assertNoHiddenFi
 import { createFootballLeague } from "../core/executive/testing/footballLeagueFixture.ts";
 import {
 	currentCoaches,
+	currentCoordinators,
 	currentOwners,
 	plantStaffSentinels,
 	sentinelsForStaff,
@@ -44,7 +45,11 @@ describe("coach view", () => {
 		}
 		assertNoHiddenFields(
 			payload,
-			sentinelsForStaff(coaches, await currentOwners()),
+			sentinelsForStaff(
+				coaches,
+				await currentOwners(),
+				await currentCoordinators(),
+			),
 		);
 	});
 

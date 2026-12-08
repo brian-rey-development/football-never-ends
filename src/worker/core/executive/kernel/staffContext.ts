@@ -2,8 +2,10 @@ import type {
 	CoachExecutive,
 	CoachScheme,
 	CoachTraits,
+	DcExecutive,
 	ExecutiveTenure,
 	GmExecutive,
+	OcExecutive,
 	OwnerExecutive,
 	OwnerTraits,
 } from "../../../../common/executiveTypes.ts";
@@ -13,7 +15,7 @@ import { NEUTRAL_COACH_TRAITS } from "./coachSpec.ts";
 import { executiveVersion } from "./executiveWrites.ts";
 import { getTraitMode } from "./traitMode.ts";
 import { NEUTRAL_OWNER_TRAITS } from "./ownerSpec.ts";
-import { isCoach, isGm, isOwner } from "./roles.ts";
+import { isCoach, isDc, isGm, isOc, isOwner } from "./roles.ts";
 import { openTenureOf } from "./tenure.ts";
 
 // What the simulation reads about a team's people. In a neutral or off league every owner and coach acts as the norm and no scheme is set, so those leagues keep the results they had before owners and coaches existed.
@@ -54,26 +56,45 @@ const indexOpen = <P extends { tenures: readonly ExecutiveTenure[] }>(
 	return byTid;
 };
 
-const build = (
-	owners: ReadonlyMap<number, OwnerExecutive>,
-	coaches: ReadonlyMap<number, CoachExecutive>,
-	gms: ReadonlyMap<number, GmExecutive>,
-): StaffContext => {
+type Seats = {
+	owners: ReadonlyMap<number, OwnerExecutive>;
+	coaches: ReadonlyMap<number, CoachExecutive>;
+	gms: ReadonlyMap<number, GmExecutive>;
+	ocs: ReadonlyMap<number, OcExecutive>;
+	dcs: ReadonlyMap<number, DcExecutive>;
+};
+
+// Each coordinator owns the scheme of one side and the head coach's preference covers a side without one. A team without a head coach has none
+const schemeOf = (seats: Seats, tid: number): CoachScheme | undefined => {
+	const preferred = seats.coaches.get(tid)?.scheme;
+	return (
+		preferred && {
+			offense: seats.ocs.get(tid)?.scheme ?? preferred.offense,
+			defense: seats.dcs.get(tid)?.scheme ?? preferred.defense,
+		}
+	);
+};
+
+const teamStaff = (seats: Seats, tid: number, drawn: boolean): TeamStaff => {
+	const owner = seats.owners.get(tid);
+	const coach = seats.coaches.get(tid);
+	return {
+		owner,
+		coach,
+		gm: seats.gms.get(tid),
+		ownerTraits: drawn && owner ? owner.traits : NEUTRAL_OWNER_TRAITS,
+		coachTraits: drawn && coach ? coach.traits : NEUTRAL_COACH_TRAITS,
+		scheme: drawn ? schemeOf(seats, tid) : undefined,
+	};
+};
+
+const build = (seats: Seats): StaffContext => {
 	const drawn = actsDrawn();
 	const cache = new Map<number, TeamStaff>();
 	const forTeam = (tid: number) => {
 		let staff = cache.get(tid);
 		if (staff === undefined) {
-			const owner = owners.get(tid);
-			const coach = coaches.get(tid);
-			staff = {
-				owner,
-				coach,
-				gm: gms.get(tid),
-				ownerTraits: drawn && owner ? owner.traits : NEUTRAL_OWNER_TRAITS,
-				coachTraits: drawn && coach ? coach.traits : NEUTRAL_COACH_TRAITS,
-				scheme: drawn ? coach?.scheme : undefined,
-			};
+			staff = teamStaff(seats, tid, drawn);
 			cache.set(tid, staff);
 		}
 		return staff;
@@ -90,11 +111,13 @@ const keyNow = () =>
 
 const read = async (): Promise<StaffContext> => {
 	const people = await idb.cache.executives.getAll();
-	return build(
-		indexOpen(people.filter(isOwner)),
-		indexOpen(people.filter(isCoach)),
-		indexOpen(people.filter(isGm)),
-	);
+	return build({
+		owners: indexOpen(people.filter(isOwner)),
+		coaches: indexOpen(people.filter(isCoach)),
+		gms: indexOpen(people.filter(isGm)),
+		ocs: indexOpen(people.filter(isOc)),
+		dcs: indexOpen(people.filter(isDc)),
+	});
 };
 
 // Memoized until the next executive write, so a game day, the draft or a free agency pass reads the store once whatever number of teams ask. A failed read is not kept, so the next caller reads the store again.

@@ -5,6 +5,9 @@ import { toUI } from "../../../util/toUI.ts";
 import { capMoodDelta, FOOTBALL_MOOD_CAP } from "../owner/moodDeltas.ts";
 import { planTermFor } from "../owner/plan.ts";
 import type { MeetingEffect } from "./effects.ts";
+import { updateExecutive } from "../kernel/store.ts";
+import { isOc } from "../kernel/roles.ts";
+import { openTenureOn } from "../kernel/tenure.ts";
 
 const DEFAULT_INTENSITY = "normal";
 
@@ -72,7 +75,21 @@ const recordPlan = async (effect: Extract<MeetingEffect, { kind: "plan" }>) => {
 	}
 };
 
-// The effects that live on the user's team rather than on the person's own record
+// The offense is the coordinator's to run, so the switch the head coach agreed to reaches them too
+const switchOffense = async (
+	effect: Extract<MeetingEffect, { kind: "scheme" }>,
+) => {
+	const oc = (await idb.cache.executives.getAll())
+		.filter(isOc)
+		.find((p) => openTenureOn(p, g.get("userTid")) !== undefined);
+	if (oc) {
+		await updateExecutive(oc.eid, (fresh) =>
+			isOc(fresh) ? { ...fresh, scheme: effect.offense } : undefined,
+		);
+	}
+};
+
+// The effects that live outside the person's own record
 export const applyTeamEffect = (
 	effect: MeetingEffect | undefined,
 ): Promise<void> => {
@@ -85,6 +102,8 @@ export const applyTeamEffect = (
 			return setFocus(effect);
 		case "plan":
 			return recordPlan(effect);
+		case "scheme":
+			return switchOffense(effect);
 		default:
 			return Promise.resolve();
 	}

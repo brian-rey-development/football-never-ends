@@ -14,7 +14,12 @@ import type {
 	OwnerExecutive,
 } from "../../../../common/executiveTypes.ts";
 import type { MeetingResult } from "../../../../common/meetingsTypes.ts";
-import { makeCoach, makeGm, makeOwner } from "../../../../test/gmFixtures.ts";
+import {
+	coordinatorsOf,
+	makeCoach,
+	makeGm,
+	makeOwner,
+} from "../../../../test/gmFixtures.ts";
 import { cleanup } from "../../../../test/smoke-helpers.ts";
 import { LEAGUE_SETUP_TIMEOUT_MS } from "../../../../test/timeouts.ts";
 import { holdMeeting, meetingOptions } from "../../../api/meetings.ts";
@@ -23,6 +28,8 @@ import { idb } from "../../../db/idb.ts";
 import g from "../../../util/g.ts";
 import { DASH } from "./dash.ts";
 import { bumpExecutiveVersion } from "../kernel/executiveWrites.ts";
+import { isCoordinator } from "../kernel/roles.ts";
+import { loadStaffContext } from "../kernel/staffContext.ts";
 import { createFootballLeague } from "../testing/footballLeagueFixture.ts";
 
 const OWNER_EID = 910_001;
@@ -60,7 +67,9 @@ const install = async (
 	await retire("owner", userTid);
 	await retire("coach", userTid);
 	await retire("gm", RIVAL_TID);
-	for (const person of [owner, coach, gm]) {
+	await retire("oc", userTid);
+	await retire("dc", userTid);
+	for (const person of [owner, coach, gm, ...coordinatorsOf(coach)]) {
 		await replace(person);
 	}
 };
@@ -408,6 +417,10 @@ describe("owner meetings", () => {
 		);
 		const coach = (await idb.cache.executives.get(COACH_EID))!;
 		assert.isDefined(coach.tenures.find((t) => t.end !== undefined));
+		const stillThere = (await idb.cache.executives.getAll())
+			.filter(isCoordinator)
+			.filter((p) => p.tenures.some((t) => !t.end && t.tid === userTid));
+		assert.isEmpty(stillThere);
 		await setGames(1);
 		const options = await meetingOptions(OWNER_EID);
 		assert.strictEqual(
@@ -428,6 +441,21 @@ describe("head coach meetings", () => {
 		const next = (await idb.cache.executives.get(COACH_EID)) as CoachExecutive;
 		assert.strictEqual(next.scheme.offense, "airRaid");
 		assert.strictEqual(next.scheme.defense, "fourThree");
+		const staff = (await loadStaffContext()).forTeam(userTid);
+		assert.deepStrictEqual(staff.scheme, next.scheme);
+	});
+
+	test("a scheme yes still reaches the team when it has no offensive coordinator", async () => {
+		const { coach } = await setUp({}, { offense: 0.2 });
+		await retire("oc", userTid);
+		bumpExecutiveVersion();
+		await until(
+			coach,
+			{ topic: "scheme", approach: "ask", choice: "airRaid" },
+			(r) => r.outcome === "agreed",
+		);
+		const staff = (await loadStaffContext()).forTeam(userTid);
+		assert.strictEqual(staff.scheme?.offense, "airRaid");
 	});
 
 	test("a training yes sets the team's focus and keeps its intensity", async () => {

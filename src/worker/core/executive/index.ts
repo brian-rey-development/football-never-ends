@@ -15,7 +15,7 @@ export {
 	type JobRecord,
 	loadJobSeasons,
 } from "./kernel/jobRecord.ts";
-export { isCoach, isGm, isOwner } from "./kernel/roles.ts";
+export { isCoach, isDc, isGm, isOc, isOwner } from "./kernel/roles.ts";
 export { markNow } from "./kernel/store.ts";
 export { openTenureOf, yearsInRole } from "./kernel/tenure.ts";
 export {

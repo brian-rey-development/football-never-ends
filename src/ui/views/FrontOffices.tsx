@@ -32,6 +32,7 @@ import {
 	winRate,
 	winRateText,
 } from "./Gm/labels.ts";
+import { shortName } from "./FootballAnalytics/format.ts";
 
 const TEXT = copy.frontOffices;
 const COLUMN_TEXT = TEXT.columns;
@@ -133,6 +134,49 @@ const archetypeOf = (props: Props, eid: number) => {
 	return found && ARCHETYPE_LABEL[found.archetype];
 };
 
+const CoordinatorLine = ({
+	line,
+	person,
+	scheme,
+}: {
+	line: string;
+	person: NonNullable<Row["oc"] | Row["dc"]>;
+	scheme: string;
+}) => (
+	<Text tone="sub" as="div">
+		{fill(line, { name: shortName(fullName(person)), scheme })}
+	</Text>
+);
+
+// The head coach over the two coordinators, as the team sits over its owner. Initials keep the table inside 1440 wide with room for longer names
+const StaffCell = ({ row: { coach, oc, dc } }: { row: Row }) => (
+	<>
+		{coach ? (
+			<TextLink href={helpers.leagueUrl(["coach", coach.eid])}>
+				{fullName(coach)}
+			</TextLink>
+		) : null}
+		{oc ? (
+			<CoordinatorLine
+				line={TEXT.ocLine}
+				person={oc}
+				scheme={copy.staffTerms.offenseShort[oc.scheme]}
+			/>
+		) : null}
+		{dc ? (
+			<CoordinatorLine
+				line={TEXT.dcLine}
+				person={dc}
+				scheme={copy.staffTerms.defenseShort[dc.scheme]}
+			/>
+		) : null}
+	</>
+);
+
+const sortName = (
+	person: { firstName: string; lastName: string } | undefined,
+) => person && `${person.lastName} ${person.firstName}`;
+
 const PEOPLE_COLUMNS: Column<Row>[] = [
 	{
 		key: "gm",
@@ -152,17 +196,12 @@ const PEOPLE_COLUMNS: Column<Row>[] = [
 		ascendingFirst: true,
 	},
 	{
-		key: "coach",
-		label: COLUMN_TEXT.coach,
+		key: "staff",
+		label: COLUMN_TEXT.staff,
+		tip: COLUMN_TEXT.staffTip,
 		align: "left",
-		cell: (row) =>
-			row.coach ? (
-				<TextLink href={helpers.leagueUrl(["coach", row.coach.eid])}>
-					{fullName(row.coach)}
-				</TextLink>
-			) : null,
-		sortValue: (row) =>
-			row.coach && `${row.coach.lastName} ${row.coach.firstName}`,
+		cell: (row) => <StaffCell row={row} />,
+		sortValue: (row) => sortName(row.coach),
 		ascendingFirst: true,
 	},
 ];
@@ -229,8 +268,9 @@ const searchText = (row: Row) =>
 	[
 		fullName(row),
 		`${row.region} ${row.name}`,
-		row.coach ? fullName(row.coach) : "",
-		row.owner ? fullName(row.owner) : "",
+		...[row.coach, row.oc, row.dc, row.owner].map((p) =>
+			p ? fullName(p) : "",
+		),
 	]
 		.join(" ")
 		.toLowerCase();

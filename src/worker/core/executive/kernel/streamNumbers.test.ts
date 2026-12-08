@@ -20,6 +20,12 @@ const PINNED = {
 	archetype: [0.6737086996436119, 0.5033774052280933, 0.8386745594907552],
 } as const;
 
+test("the added head coach attributes have a stream of their own", () => {
+	expect(draws(executiveRng(SEED, EID, "coachExtraTraits"))).toEqual([
+		0.7445139372721314, 0.6069197824690491, 0.8950593480840325,
+	]);
+});
+
 test.each(Object.entries(PINNED))(
 	"the %s stream replays the numbers it always had",
 	(purpose, expected) => {

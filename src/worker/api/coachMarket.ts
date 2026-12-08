@@ -13,6 +13,7 @@ import {
 	teamLink,
 	hasRetired,
 	isEmployed,
+	reconcileCoordinators,
 } from "../core/executive/coach/index.ts";
 import {
 	serializeExecutiveWrite,
@@ -70,7 +71,9 @@ const fireFor = async (tid: number): Promise<StaffActionResult> => {
 	if (!coach || !tenure) {
 		return fail("The team has no head coach to fire.");
 	}
-	await idb.cache.executives.put(closedAsFired(coach, tenure, await markNow()));
+	const at = await markNow();
+	await idb.cache.executives.put(closedAsFired(coach, tenure, at));
+	await reconcileCoordinators(at);
 	await logEvent({
 		type: "executiveChange",
 		text: `The ${teamLink(tid)} fired head coach ${coachLink(coach)}.`,
@@ -115,11 +118,13 @@ const hireFor = async (
 		return fail("The team already has a head coach.");
 	}
 	const hired = coach as CoachExecutive;
+	const at = await markNow();
 	const next = {
 		...hired,
-		tenures: [...hired.tenures, hireTenure(tid, await markNow())],
+		tenures: [...hired.tenures, hireTenure(tid, at)],
 	};
 	await idb.cache.executives.put(next);
+	await reconcileCoordinators(at);
 	await announceHire(tid, next);
 	return OK;
 };

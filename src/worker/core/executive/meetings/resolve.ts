@@ -6,10 +6,8 @@ import type {
 	MeetingRequest,
 	PlayerStance,
 } from "../../../../common/meetingsTypes.ts";
-import type {
-	Executive,
-	ExecutiveMemory,
-} from "../../../../common/executiveTypes.ts";
+import type { ExecutiveMemory } from "../../../../common/executiveTypes.ts";
+import type { MeetingPerson } from "../kernel/roles.ts";
 import type { Phase } from "../../../../common/types/phase.ts";
 import { recordMemory, relationship } from "../kernel/memory.ts";
 import { blockOf, type BlockContext } from "./blocks.ts";
@@ -48,10 +46,10 @@ export type Resolved = {
 	line: string;
 	stance?: PlayerStance;
 	effect: MeetingEffect | undefined;
-	next: Executive;
+	next: MeetingPerson;
 };
 
-const roleOf = (person: Executive): MeetingCounterpart => person.role;
+const roleOf = (person: MeetingPerson): MeetingCounterpart => person.role;
 
 const lineFactsFor = (request: MeetingRequest, ctx: MeetingContext) => {
 	const facts: LineFacts = { ...ctx.lineFacts };
@@ -100,7 +98,7 @@ const memoryOf = (
 };
 
 const outcomeFor = (
-	person: Executive,
+	person: MeetingPerson,
 	request: MeetingRequest,
 	ctx: MeetingContext,
 	rng: () => number,
@@ -128,7 +126,7 @@ const spokenStance = (
 	request.topic === "askPlayer" && isAgreed(outcome) ? ctx.stance : undefined;
 
 const lineFor = (
-	person: Executive,
+	person: MeetingPerson,
 	request: MeetingRequest,
 	outcome: MeetingOutcome,
 	ctx: MeetingContext,
@@ -151,7 +149,7 @@ const lineFor = (
 };
 
 const settle = (
-	person: Executive,
+	person: MeetingPerson,
 	request: MeetingRequest,
 	outcome: MeetingOutcome,
 	line: string,
@@ -168,7 +166,7 @@ const settle = (
 };
 
 export const resolveMeeting = (
-	person: Executive,
+	person: MeetingPerson,
 	request: MeetingRequest,
 	ctx: MeetingContext,
 ): { ok: true; resolved: Resolved } | { ok: false; reason: MeetingRefusal } => {

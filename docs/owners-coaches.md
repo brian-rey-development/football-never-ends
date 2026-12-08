@@ -1,6 +1,18 @@
-# Owners and head coaches
+# Owners and coaches
 
-Owners and head coaches are records in the `executives` store beside the GMs, told apart by `role` (`"gm" | "owner" | "coach"`, types in `src/common/executiveTypes.ts`), so all three share one write queue, one set of tenures and memories, one export and the seeded attribute engine in `src/worker/core/executive/kernel/attributes/engine.ts`. Every active team, the user's included, has one owner and one head coach, except that the user's team has no head coach between `fireHeadCoach` and the next hire or the start of the regular season, when `ensureUserCoach` fills the job. Coaches without a team stay in the store as the hiring pool, and the head coaches of the strongest college programs, found by `coach/collegeSource.ts` when the college world is on, join that pool as candidates.
+Owners, head coaches and coordinators are records in the `executives` store beside the GMs, told apart by `role` (`"gm" | "owner" | "coach" | "oc" | "dc"`, types in `src/common/executiveTypes.ts`), so all of them share one write queue, one set of tenures and memories, one export and the seeded attribute engine in `src/worker/core/executive/kernel/attributes/engine.ts`. Every active team, the user's included, has one owner, one head coach (`"coach"`), one offensive coordinator and one defensive coordinator, except that the user's team has no coaches between `fireHeadCoach` and the next hire or the start of the regular season, when `ensureUserCoach` fills the job. Head coaches without a team stay in the store as the hiring pool, and the head coaches of the strongest college programs, found by `coach/collegeSource.ts` when the college world is on, join that pool as candidates. Coordinators have no pool, so one who leaves keeps the record of the job and is never hired again.
+
+## Coordinators and schemes
+
+The offensive coordinator owns the offensive scheme and the defensive coordinator the defensive one, and `loadStaffContext` composes `scheme` from the two, while the head coach keeps a preferred scheme of the same shape. `planCoordinators` in `staff/plan.ts` and `reconcileCoordinators` in `coach/reconcileStaff.ts` keep the three in step by recording on each coordinator's tenure the head coach they came with (`hcEid`).
+
+- A founded league and an upgraded save give each head coach two coordinators on that coach's schemes, in the job since the coach arrived.
+- Coordinators number in a range of their own (`COORDINATOR_EID_BASE` in `kernel/eids.ts`), created after the owners and head coaches of the same pass, because a person's seeded streams are keyed by eid and a shared sequence would renumber every later GM and coach.
+- Coordinators leave when the head coach does, whether through the season review, `fireHeadCoach` (which the owner meeting also calls) or a team leaving the league, and the next head coach brings a new pair. A team with no head coach has no coordinators and no scheme, while a team with a head coach and a missing coordinator plays that side on the head coach's preferred scheme.
+- The scheme meeting with the head coach changes the coach's preferred offense and the offensive coordinator's scheme.
+- A coordinator aged 62 or more can retire at the season review with the head coach's chance (`coachRetireChance`), the user's coordinators included since the user does not hire them, and the replacement takes the head coach's scheme.
+
+A head coach saved before the coordinators existed (`CoachTraits` version 1) is upgraded by `staff/upgrade.ts` inside the reconcile, which keeps the five old values and draws the others from the `coachExtraTraits` stream, the same stream a new coach uses.
 
 All code lives in `src/worker/core/executive/`, which code outside it reaches only through six entry points, `index.ts`, `gm/`, `owner/`, `coach/`, `meetings/` and `view/`, a rule that `.dependency-cruiser.cjs` enforces. `kernel/` holds the shared primitives (the attribute engine, specs, tenures, memories, the write queue in `executiveWrites.ts`, the staff context and the seeded streams in `rng.ts`), `staff/` decides which teams need an owner or a coach and generates owners, and `hooks/` holds the reactions to league events that the engine runs through `runHook`.
 
@@ -15,13 +27,17 @@ All code lives in `src/worker/core/executive/`, which code outside it reaches on
 
 ## Attributes
 
-| Role  | Attributes (0 to 1, 0.5 the norm)                                                        | Archetypes                                                    |
-| ----- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| GM    | winNow, pickValue, riskTolerance, capDiscipline, activity, endowment, candor, positional | unchanged                                                     |
-| Owner | ambition, patience, frugality, involvement                                               | championChaser, businessman, steward, meddler, familyOwner    |
-| Coach | development, offense, defense (skills), aggressiveness, youth (style)                    | offensiveMind, defensiveMind, teacher, motivator, gameManager |
+| Role  | Attributes (0 to 1, 0.5 the norm)                                                                                                                                     | Archetypes                                                    |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| GM    | winNow, pickValue, riskTolerance, capDiscipline, activity, endowment, candor, positional                                                                              | unchanged                                                     |
+| Owner | ambition, patience, frugality, involvement                                                                                                                            | championChaser, businessman, steward, meddler, familyOwner    |
+| Coach | development, offense, defense (skills), aggressiveness, youth (style)                                                                                                 | offensiveMind, defensiveMind, teacher, motivator, gameManager |
+| OC    | passingKnowledge, rushingKnowledge, qbDevelopment, playDesign, playCalling, personnelUtilization, adaptability                                                        | passArchitect, runDesigner, quarterbackTutor, playCaller      |
+| DC    | passRushKnowledge, coverageKnowledge, runDefenseKnowledge, playerDevelopment, playDesign, playCalling, personnelUtilization, adaptability (skills), blitzRate (style) | pressureCaller, coverageTechnician, frontBuilder, teacher     |
 
-Coach schemes are offense `westCoast | airRaid | spread | proStyle | powerRun`, each with a pass lean in `OFFENSE_PASS_LEAN`, and defense `fourThree | threeFour | nickel`. `SCHEME_DEMAND` says which position groups each scheme leans on. The specs live in `executive/kernel/ownerSpec.ts` and `executive/kernel/coachSpec.ts`.
+A head coach also carries discipline, talentEvaluation, gameManagement, leadership, staffManagement, adaptability and preparation (skills) and errorTolerance, autonomy, orientation and flexibility (style). These and every coordinator attribute are drawn and stored but act on nothing yet and appear on no screen; `docs/coaching-staff.md` says which step gives each one its effect. The knowledge attributes of one coordinator are drawn around a value shared by that person (`KNOWLEDGE_CORRELATION`), so their mean still varies between people about as much as one attribute.
+
+Coach schemes are offense `westCoast | airRaid | spread | proStyle | powerRun`, each with a pass lean in `OFFENSE_PASS_LEAN`, and defense `fourThree | threeFour | nickel`. `SCHEME_DEMAND` says which position groups each scheme leans on. The specs live in `executive/kernel/ownerSpec.ts`, `executive/kernel/coachSpec.ts` and `executive/kernel/coordinatorSpec.ts`.
 
 The user never sees a coach's or owner's true attributes. Coach skills show as 1 to 5 stars with a league rank from a public estimate whose error shrinks with seasons as a head coach. Owner traits show only through what the owner does and says.
 
@@ -63,12 +79,12 @@ Meeting history has no handler of its own, since the staff, coach and GM views l
 
 ## Screens
 
-- Staff (`/l/:lid/staff`, Football operations) shows the owner and head coach side by side, the owner's objectives for this season with the agreed plan, a Meet button on each, fire beside the head coach, and the meeting history of both.
+- Staff (`/l/:lid/staff`, Football operations) shows the owner and head coach, both coordinators with their age, time in the job and scheme, the owner's objectives for this season with the agreed plan, a Meet button on the owner and head coach, fire beside the head coach, and the meeting history of both.
 - Training (`/l/:lid/training`, Football operations) holds the focus and intensity controls with their effects, the coach's development grade and suggested plan, and last camp's average ovr by position group before and after.
 - Office (`/l/:lid/office`) shows the owner's goals for this season with the figures they are measured by, beside the user's tasks.
 - GM profile (`/l/:lid/gm/:eid`) lists the meetings with that GM in its Relationship tab, above the shared deal history.
 - Coaches (`/l/:lid/coaches`, League menu) lists every head coach with record and grades, and the available coaches.
 - Coach profile (`/l/:lid/coach/:eid`) has a header with the portrait in team apparel, career table, record chart, schemes, grades, and a career timeline that includes college stints.
-- Front offices (`/l/:lid/front_offices`, League menu) lists every team's GM with Owner and Head coach columns.
+- Front offices (`/l/:lid/front_offices`, League menu) lists every team's GM with the owner under the team and a Coaching staff column, the head coach over both coordinators and their schemes.
 
 All copy lives in `src/ui/copy.json`, and the rules are in `docs/ux-writing.md`.

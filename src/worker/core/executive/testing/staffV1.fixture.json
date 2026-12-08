@@ -1,0 +1,2582 @@
+{
+	"coaches": [
+		{
+			"eid": 64,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1970
+			},
+			"background": "formerPlayer",
+			"archetype": "motivator",
+			"traits": {
+				"version": 1,
+				"development": 0.5478069341616482,
+				"offense": 0.9063963449127429,
+				"defense": 0.5409141514741426,
+				"aggressiveness": 0.8334432357361887,
+				"youth": 0.48310276125988544
+			},
+			"scheme": {
+				"offense": "powerRun",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 0,
+					"start": {
+						"season": 2015,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 65,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1950
+			},
+			"background": "formerPlayer",
+			"archetype": "motivator",
+			"traits": {
+				"version": 1,
+				"development": 0.3857379412673203,
+				"offense": 0.5539427438721677,
+				"defense": 0.326057502005529,
+				"aggressiveness": 0.3869816195102485,
+				"youth": 0.3800839390738186
+			},
+			"scheme": {
+				"offense": "spread",
+				"defense": "fourThree"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 1,
+					"start": {
+						"season": 2012,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 66,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1976
+			},
+			"background": "defensiveCoordinator",
+			"archetype": "motivator",
+			"traits": {
+				"version": 1,
+				"development": 0.30259699211405516,
+				"offense": 0.6228223099205,
+				"defense": 0.5884138169426004,
+				"aggressiveness": 0.5525322221930958,
+				"youth": 0.5928496343983967
+			},
+			"scheme": {
+				"offense": "powerRun",
+				"defense": "fourThree"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 2,
+					"start": {
+						"season": 2010,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 67,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1959
+			},
+			"background": "defensiveCoordinator",
+			"archetype": "gameManager",
+			"traits": {
+				"version": 1,
+				"development": 0.42347929129559697,
+				"offense": 0.6568372576017174,
+				"defense": 0.3397142778680122,
+				"aggressiveness": 0.22690375954138947,
+				"youth": 0.42589178174281567
+			},
+			"scheme": {
+				"offense": "spread",
+				"defense": "fourThree"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 3,
+					"start": {
+						"season": 2010,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 68,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1955
+			},
+			"background": "collegeHeadCoach",
+			"archetype": "teacher",
+			"traits": {
+				"version": 1,
+				"development": 0.7950812225311391,
+				"offense": 0.4963339592811913,
+				"defense": 0.7009912173752382,
+				"aggressiveness": 0.4554553075046302,
+				"youth": 0.5927386902907275
+			},
+			"scheme": {
+				"offense": "spread",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 4,
+					"start": {
+						"season": 2012,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 69,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1969
+			},
+			"background": "offensiveCoordinator",
+			"archetype": "defensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.3916329472369044,
+				"offense": 0.5014139780714074,
+				"defense": 0.8515426648086168,
+				"aggressiveness": 0.560330567965869,
+				"youth": 0.8456503209982504
+			},
+			"scheme": {
+				"offense": "westCoast",
+				"defense": "fourThree"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 5,
+					"start": {
+						"season": 2013,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 70,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1953
+			},
+			"background": "specialTeams",
+			"archetype": "motivator",
+			"traits": {
+				"version": 1,
+				"development": 0.4313840948634588,
+				"offense": 0.18781024357109694,
+				"defense": 0.40710110998329097,
+				"aggressiveness": 0.6802252194066665,
+				"youth": 0.250738391969877
+			},
+			"scheme": {
+				"offense": "proStyle",
+				"defense": "fourThree"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 6,
+					"start": {
+						"season": 2011,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 71,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1981
+			},
+			"background": "specialTeams",
+			"archetype": "defensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.4542174163494709,
+				"offense": 0.4686638623407347,
+				"defense": 0.772450723820683,
+				"aggressiveness": 0.425987633783935,
+				"youth": 0.5354560648439455
+			},
+			"scheme": {
+				"offense": "powerRun",
+				"defense": "threeFour"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 7,
+					"start": {
+						"season": 2015,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 72,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1967
+			},
+			"background": "positionCoach",
+			"archetype": "teacher",
+			"traits": {
+				"version": 1,
+				"development": 0.6372266873250643,
+				"offense": 0.4807389005160947,
+				"defense": 0.6192590234394877,
+				"aggressiveness": 0.7792122373951391,
+				"youth": 0.7208513949355773
+			},
+			"scheme": {
+				"offense": "proStyle",
+				"defense": "threeFour"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 8,
+					"start": {
+						"season": 2016,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 73,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1956
+			},
+			"background": "formerPlayer",
+			"archetype": "gameManager",
+			"traits": {
+				"version": 1,
+				"development": 0.49402666660457817,
+				"offense": 0.3269024063898671,
+				"defense": 0.4894969407373678,
+				"aggressiveness": 0.05864541560916109,
+				"youth": 0.4776167692792344
+			},
+			"scheme": {
+				"offense": "westCoast",
+				"defense": "fourThree"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 9,
+					"start": {
+						"season": 2008,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 74,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1981
+			},
+			"background": "collegeHeadCoach",
+			"archetype": "teacher",
+			"traits": {
+				"version": 1,
+				"development": 0.8684615264916816,
+				"offense": 0.6956055347081282,
+				"defense": 0.3893674894162008,
+				"aggressiveness": 0.5376459923430346,
+				"youth": 0.9251571566862402
+			},
+			"scheme": {
+				"offense": "spread",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 10,
+					"start": {
+						"season": 2012,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 75,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1955
+			},
+			"background": "defensiveCoordinator",
+			"archetype": "defensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.7579205845135827,
+				"offense": 0.3335979813066994,
+				"defense": 0.7302969670123812,
+				"aggressiveness": 0.3057507968829367,
+				"youth": 0.41963905265874446
+			},
+			"scheme": {
+				"offense": "proStyle",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 11,
+					"start": {
+						"season": 2013,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 76,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1977
+			},
+			"background": "formerPlayer",
+			"archetype": "offensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.4784787187843613,
+				"offense": 0.5309872567134508,
+				"defense": 0.40308397480743774,
+				"aggressiveness": 0.8027892498157927,
+				"youth": 0.548387528744023
+			},
+			"scheme": {
+				"offense": "westCoast",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 12,
+					"start": {
+						"season": 2010,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 77,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1964
+			},
+			"background": "defensiveCoordinator",
+			"archetype": "offensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.40080363016915094,
+				"offense": 0.7016805765228894,
+				"defense": 0.11621208853528808,
+				"aggressiveness": 0.7604241161182863,
+				"youth": 0.5777238725089917
+			},
+			"scheme": {
+				"offense": "spread",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 13,
+					"start": {
+						"season": 2012,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 78,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1957
+			},
+			"background": "formerPlayer",
+			"archetype": "motivator",
+			"traits": {
+				"version": 1,
+				"development": 0.5310893744115212,
+				"offense": 0.41683193469905705,
+				"defense": 0.48024678722013325,
+				"aggressiveness": 0.464466230233498,
+				"youth": 0.4770713444648692
+			},
+			"scheme": {
+				"offense": "proStyle",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 14,
+					"start": {
+						"season": 2016,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 79,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1976
+			},
+			"background": "offensiveCoordinator",
+			"archetype": "defensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.5071821290489592,
+				"offense": 0.32214627477060476,
+				"defense": 0.8907879275182529,
+				"aggressiveness": 0.05864541560916109,
+				"youth": 0.35126706969217575
+			},
+			"scheme": {
+				"offense": "airRaid",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 15,
+					"start": {
+						"season": 2010,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 80,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1959
+			},
+			"background": "offensiveCoordinator",
+			"archetype": "offensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.6055038030266634,
+				"offense": 0.7091538552202679,
+				"defense": 0.19783285573764545,
+				"aggressiveness": 0.7082536199212108,
+				"youth": 0.26249656881145067
+			},
+			"scheme": {
+				"offense": "westCoast",
+				"defense": "threeFour"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 16,
+					"start": {
+						"season": 2014,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 81,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1980
+			},
+			"background": "defensiveCoordinator",
+			"archetype": "offensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.6140938194496502,
+				"offense": 0.6544553116189304,
+				"defense": 0.508260391153923,
+				"aggressiveness": 0.47896636384401026,
+				"youth": 0.20339415867530425
+			},
+			"scheme": {
+				"offense": "spread",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 17,
+					"start": {
+						"season": 2011,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 82,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1952
+			},
+			"background": "specialTeams",
+			"archetype": "teacher",
+			"traits": {
+				"version": 1,
+				"development": 0.8482798106747853,
+				"offense": 0.5216039538101199,
+				"defense": 0.6916747376641382,
+				"aggressiveness": 0.39540233132607944,
+				"youth": 0.6274840256523373
+			},
+			"scheme": {
+				"offense": "westCoast",
+				"defense": "fourThree"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 18,
+					"start": {
+						"season": 2013,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 83,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1977
+			},
+			"background": "defensiveCoordinator",
+			"archetype": "defensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.5936631882813111,
+				"offense": 0.265879873604674,
+				"defense": 0.5777873131988815,
+				"aggressiveness": 0.18728904980180677,
+				"youth": 0.31245353571259626
+			},
+			"scheme": {
+				"offense": "proStyle",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 19,
+					"start": {
+						"season": 2014,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 84,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1981
+			},
+			"background": "specialTeams",
+			"archetype": "gameManager",
+			"traits": {
+				"version": 1,
+				"development": 0.5628328297626729,
+				"offense": 0.43511752952845334,
+				"defense": 0.2484773727264279,
+				"aggressiveness": 0.2434887852552621,
+				"youth": 0.3132146454710176
+			},
+			"scheme": {
+				"offense": "powerRun",
+				"defense": "fourThree"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 20,
+					"start": {
+						"season": 2014,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 85,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1959
+			},
+			"background": "offensiveCoordinator",
+			"archetype": "offensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.07909084576427955,
+				"offense": 0.6157659113241425,
+				"defense": 0.3173667632653146,
+				"aggressiveness": 0.8941909115283657,
+				"youth": 0.4956878690282013
+			},
+			"scheme": {
+				"offense": "spread",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 21,
+					"start": {
+						"season": 2010,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 86,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1982
+			},
+			"background": "collegeHeadCoach",
+			"archetype": "motivator",
+			"traits": {
+				"version": 1,
+				"development": 0.4140648688309578,
+				"offense": 0.5663449780299296,
+				"defense": 0.3992238624478371,
+				"aggressiveness": 0.440146332077459,
+				"youth": 0.35593352025534647
+			},
+			"scheme": {
+				"offense": "proStyle",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 22,
+					"start": {
+						"season": 2015,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 87,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1960
+			},
+			"background": "specialTeams",
+			"archetype": "gameManager",
+			"traits": {
+				"version": 1,
+				"development": 0.2877297972291696,
+				"offense": 0.4265608273782383,
+				"defense": 0.6440061368921542,
+				"aggressiveness": 0.5111308171489481,
+				"youth": 0.2496243934327559
+			},
+			"scheme": {
+				"offense": "airRaid",
+				"defense": "fourThree"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 23,
+					"start": {
+						"season": 2013,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 88,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1951
+			},
+			"background": "defensiveCoordinator",
+			"archetype": "defensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.3051671119253342,
+				"offense": 0.5894374232820686,
+				"defense": 0.8235054548828722,
+				"aggressiveness": 0.2509574387101543,
+				"youth": 0.7150377128177543
+			},
+			"scheme": {
+				"offense": "westCoast",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 24,
+					"start": {
+						"season": 2015,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 89,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1967
+			},
+			"background": "specialTeams",
+			"archetype": "teacher",
+			"traits": {
+				"version": 1,
+				"development": 0.5744596623235766,
+				"offense": 0.27922685598007624,
+				"defense": 0.39617709175949223,
+				"aggressiveness": 0.6928653395719129,
+				"youth": 0.5203612910845277
+			},
+			"scheme": {
+				"offense": "westCoast",
+				"defense": "threeFour"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 25,
+					"start": {
+						"season": 2014,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 90,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1966
+			},
+			"background": "formerPlayer",
+			"archetype": "motivator",
+			"traits": {
+				"version": 1,
+				"development": 0.41033056235113124,
+				"offense": 0.39559992723673315,
+				"defense": 0.3715493649323516,
+				"aggressiveness": 0.6225289377399086,
+				"youth": 0.59823940987982
+			},
+			"scheme": {
+				"offense": "spread",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 26,
+					"start": {
+						"season": 2015,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 91,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1966
+			},
+			"background": "defensiveCoordinator",
+			"archetype": "gameManager",
+			"traits": {
+				"version": 1,
+				"development": 0.4677431364474277,
+				"offense": 0.3006829043168935,
+				"defense": 0.1974705148513652,
+				"aggressiveness": 0.34422595991672644,
+				"youth": 0.2731699697894106
+			},
+			"scheme": {
+				"offense": "proStyle",
+				"defense": "fourThree"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 27,
+					"start": {
+						"season": 2008,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 92,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1982
+			},
+			"background": "positionCoach",
+			"archetype": "teacher",
+			"traits": {
+				"version": 1,
+				"development": 0.7559449052904432,
+				"offense": 0.715244370318301,
+				"defense": 0.4196118616010796,
+				"aggressiveness": 0.44610412069110295,
+				"youth": 0.8328928664587414
+			},
+			"scheme": {
+				"offense": "westCoast",
+				"defense": "threeFour"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 28,
+					"start": {
+						"season": 2008,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 93,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1979
+			},
+			"background": "collegeHeadCoach",
+			"archetype": "teacher",
+			"traits": {
+				"version": 1,
+				"development": 0.5768675539168485,
+				"offense": 0.4741920559783352,
+				"defense": 0.8364484593707062,
+				"aggressiveness": 0.528185161366262,
+				"youth": 0.6027839556567538
+			},
+			"scheme": {
+				"offense": "proStyle",
+				"defense": "threeFour"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 29,
+					"start": {
+						"season": 2014,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 94,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1972
+			},
+			"background": "collegeHeadCoach",
+			"archetype": "gameManager",
+			"traits": {
+				"version": 1,
+				"development": 0.25962295139291425,
+				"offense": 0.3554400207187205,
+				"defense": 0.5353825746930347,
+				"aggressiveness": 0.10932477871494659,
+				"youth": 0.5138088985367781
+			},
+			"scheme": {
+				"offense": "westCoast",
+				"defense": "fourThree"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 30,
+					"start": {
+						"season": 2014,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 95,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1975
+			},
+			"background": "offensiveCoordinator",
+			"archetype": "offensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.3326775310435893,
+				"offense": 0.4223832974103643,
+				"defense": 0.2780251128607225,
+				"aggressiveness": 0.9834929979314979,
+				"youth": 0.5503096592158294
+			},
+			"scheme": {
+				"offense": "airRaid",
+				"defense": "fourThree"
+			},
+			"collegeStints": [],
+			"tenures": [
+				{
+					"tid": 31,
+					"start": {
+						"season": 2012,
+						"phase": 0
+					},
+					"reviewedFrom": 2016,
+					"rapport": 0.5
+				}
+			],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 96,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1967
+			},
+			"background": "collegeHeadCoach",
+			"archetype": "teacher",
+			"traits": {
+				"version": 1,
+				"development": 0.6037513178247482,
+				"offense": 0.5170081785264553,
+				"defense": 0.39042613820153277,
+				"aggressiveness": 0.7152592227974985,
+				"youth": 0.8390094091767144
+			},
+			"scheme": {
+				"offense": "powerRun",
+				"defense": "threeFour"
+			},
+			"collegeStints": [],
+			"tenures": [],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 97,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1979
+			},
+			"background": "formerPlayer",
+			"archetype": "offensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.41096682122008255,
+				"offense": 0.6353546278805333,
+				"defense": 0.5172291586761073,
+				"aggressiveness": 0.44577637874924003,
+				"youth": 0.5612039597389151
+			},
+			"scheme": {
+				"offense": "airRaid",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 98,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1968
+			},
+			"background": "offensiveCoordinator",
+			"archetype": "offensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.4568206968530276,
+				"offense": 0.9172243191738928,
+				"defense": 0.3511382356871664,
+				"aggressiveness": 0.743945779258073,
+				"youth": 0.24932646313506773
+			},
+			"scheme": {
+				"offense": "spread",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 99,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1951
+			},
+			"background": "defensiveCoordinator",
+			"archetype": "defensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.4214936597980153,
+				"offense": 0.374364405760591,
+				"defense": 0.6725467227024561,
+				"aggressiveness": 0.5346478963952382,
+				"youth": 0.48779126091614095
+			},
+			"scheme": {
+				"offense": "westCoast",
+				"defense": "threeFour"
+			},
+			"collegeStints": [],
+			"tenures": [],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 100,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1978
+			},
+			"background": "specialTeams",
+			"archetype": "gameManager",
+			"traits": {
+				"version": 1,
+				"development": 0.3360043271770532,
+				"offense": 0.5195383843832131,
+				"defense": 0.4692457938128305,
+				"aggressiveness": 0.3536080660758744,
+				"youth": 0.20076226939904152
+			},
+			"scheme": {
+				"offense": "proStyle",
+				"defense": "fourThree"
+			},
+			"collegeStints": [],
+			"tenures": [],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 101,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1954
+			},
+			"background": "formerPlayer",
+			"archetype": "defensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.252543654164336,
+				"offense": 0.29195309783239265,
+				"defense": 0.6114636422040456,
+				"aggressiveness": 0.3541453398782963,
+				"youth": 0.6656860599101615
+			},
+			"scheme": {
+				"offense": "powerRun",
+				"defense": "threeFour"
+			},
+			"collegeStints": [],
+			"tenures": [],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 102,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1968
+			},
+			"background": "defensiveCoordinator",
+			"archetype": "gameManager",
+			"traits": {
+				"version": 1,
+				"development": 0.6589313908720792,
+				"offense": 0.30622000273773586,
+				"defense": 0.5220969848685872,
+				"aggressiveness": 0.17435748032868673,
+				"youth": 0.43941420473256726
+			},
+			"scheme": {
+				"offense": "powerRun",
+				"defense": "threeFour"
+			},
+			"collegeStints": [],
+			"tenures": [],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 103,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1975
+			},
+			"background": "specialTeams",
+			"archetype": "motivator",
+			"traits": {
+				"version": 1,
+				"development": 0.6983345407585715,
+				"offense": 0.5677654130427384,
+				"defense": 0.09757625530679231,
+				"aggressiveness": 0.7872242883460656,
+				"youth": 0.7303659745644298
+			},
+			"scheme": {
+				"offense": "spread",
+				"defense": "fourThree"
+			},
+			"collegeStints": [],
+			"tenures": [],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 104,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1967
+			},
+			"background": "defensiveCoordinator",
+			"archetype": "teacher",
+			"traits": {
+				"version": 1,
+				"development": 0.7271728853798037,
+				"offense": 0.0598711816413513,
+				"defense": 0.5925104506876816,
+				"aggressiveness": 0.5975301035313567,
+				"youth": 0.3566248548153593
+			},
+			"scheme": {
+				"offense": "spread",
+				"defense": "threeFour"
+			},
+			"collegeStints": [],
+			"tenures": [],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 105,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1962
+			},
+			"background": "collegeHeadCoach",
+			"archetype": "motivator",
+			"traits": {
+				"version": 1,
+				"development": 0.4970539685952522,
+				"offense": 0.7886028580372292,
+				"defense": 0.5575958937819253,
+				"aggressiveness": 0.5214580061137849,
+				"youth": 0.4404742465804673
+			},
+			"scheme": {
+				"offense": "spread",
+				"defense": "fourThree"
+			},
+			"collegeStints": [],
+			"tenures": [],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 106,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1950
+			},
+			"background": "offensiveCoordinator",
+			"archetype": "offensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.29014565842828555,
+				"offense": 0.7618616316050362,
+				"defense": 0.3292643962233099,
+				"aggressiveness": 0.35903467012446577,
+				"youth": 0.525844997446248
+			},
+			"scheme": {
+				"offense": "airRaid",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [],
+			"memories": [],
+			"quotes": []
+		},
+		{
+			"eid": 107,
+			"role": "coach",
+			"firstName": "FirstName",
+			"lastName": "LastName",
+			"gender": "male",
+			"born": {
+				"year": 1963
+			},
+			"background": "defensiveCoordinator",
+			"archetype": "defensiveMind",
+			"traits": {
+				"version": 1,
+				"development": 0.551582544049501,
+				"offense": 0.3304352384242439,
+				"defense": 0.8001697968449566,
+				"aggressiveness": 0.6870208032067342,
+				"youth": 0.47237804555869384
+			},
+			"scheme": {
+				"offense": "proStyle",
+				"defense": "nickel"
+			},
+			"collegeStints": [],
+			"tenures": [],
+			"memories": [],
+			"quotes": []
+		}
+	],
+	"teams": [
+		{
+			"tid": 0,
+			"effects": {
+				"scheme": {
+					"passLean": -0.3,
+					"fourthDown": 0.8158244501012085,
+					"defense": {
+						"blitz": 0.14459098098158507,
+						"front": 0.5,
+						"twoHigh": 0.5
+					}
+				},
+				"composites": {
+					"passingAccuracy": 1.0270930896608494,
+					"passingDeep": 1.0270930896608494,
+					"passingVision": 1.0270930896608494,
+					"rushing": 1.0270930896608494,
+					"catching": 1.0270930896608494,
+					"gettingOpen": 1.0270930896608494,
+					"passBlocking": 1.0270930896608494,
+					"runBlocking": 1.0270930896608494,
+					"avoidingSacks": 1.0270930896608494,
+					"ballSecurity": 1.0270930896608494,
+					"passRushing": 0.9977139720477849,
+					"runStopping": 0.9977139720477849,
+					"passCoverage": 1.012754886199259,
+					"tackling": 1.0027276100982763
+				},
+				"offenseOvr": 1.0270930896608494,
+				"defenseOvr": 1.0027276100982763
+			}
+		},
+		{
+			"tid": 1,
+			"effects": {
+				"scheme": {
+					"passLean": 0.15,
+					"fourthDown": -0.27651830426492535,
+					"defense": {
+						"blitz": -0.45069117398633535,
+						"front": -0.5,
+						"twoHigh": -0.4
+					}
+				},
+				"composites": {
+					"passingAccuracy": 1.0035961829248112,
+					"passingDeep": 1.0035961829248112,
+					"passingVision": 1.0035961829248112,
+					"rushing": 1.0035961829248112,
+					"catching": 1.0035961829248112,
+					"gettingOpen": 1.0035961829248112,
+					"passBlocking": 1.0035961829248112,
+					"runBlocking": 1.0035961829248112,
+					"avoidingSacks": 1.0035961829248112,
+					"ballSecurity": 1.0035961829248112,
+					"passRushing": 0.9834618142997001,
+					"runStopping": 0.9982878718017056,
+					"passCoverage": 0.9834618142997001,
+					"tackling": 0.9884038334670353
+				},
+				"offenseOvr": 1.0035961829248112,
+				"defenseOvr": 0.9884038334670353
+			}
+		},
+		{
+			"tid": 2,
+			"effects": {
+				"scheme": {
+					"passLean": -0.3,
+					"fourthDown": 0.12852883696577447,
+					"defense": {
+						"blitz": -0.2299570370758722,
+						"front": -0.5,
+						"twoHigh": -0.4
+					}
+				},
+				"composites": {
+					"passingAccuracy": 1.0081881539947,
+					"passingDeep": 1.0081881539947,
+					"passingVision": 1.0081881539947,
+					"rushing": 1.0081881539947,
+					"catching": 1.0081881539947,
+					"gettingOpen": 1.0081881539947,
+					"passBlocking": 1.0081881539947,
+					"runBlocking": 1.0081881539947,
+					"avoidingSacks": 1.0081881539947,
+					"ballSecurity": 1.0081881539947,
+					"passRushing": 1.0008647831905257,
+					"runStopping": 1.0159531970074684,
+					"passCoverage": 1.0008647831905257,
+					"tackling": 1.00589425446284
+				},
+				"offenseOvr": 1.0081881539947,
+				"defenseOvr": 1.00589425446284
+			}
+		},
+		{
+			"tid": 3,
+			"effects": {
+				"scheme": {
+					"passLean": 0.15,
+					"fourthDown": -0.6681754683220671,
+					"defense": {
+						"blitz": -0.6641283206114807,
+						"front": -0.5,
+						"twoHigh": -0.4
+					}
+				},
+				"composites": {
+					"passingAccuracy": 1.010455817173448,
+					"passingDeep": 1.010455817173448,
+					"passingVision": 1.010455817173448,
+					"rushing": 1.010455817173448,
+					"catching": 1.010455817173448,
+					"gettingOpen": 1.010455817173448,
+					"passBlocking": 1.010455817173448,
+					"runBlocking": 1.010455817173448,
+					"avoidingSacks": 1.010455817173448,
+					"ballSecurity": 1.010455817173448,
+					"passRushing": 0.9843677137652448,
+					"runStopping": 0.9992074280431128,
+					"passCoverage": 0.9843677137652448,
+					"tackling": 0.9893142851912008
+				},
+				"offenseOvr": 1.010455817173448,
+				"defenseOvr": 0.9893142851912008
+			}
+		},
+		{
+			"tid": 4,
+			"effects": {
+				"scheme": {
+					"passLean": 0.15,
+					"fourthDown": -0.10898601430533811,
+					"defense": {
+						"blitz": -0.3593929233271597,
+						"front": 0.5,
+						"twoHigh": 0.5
+					}
+				},
+				"composites": {
+					"passingAccuracy": 0.9997555972854127,
+					"passingDeep": 0.9997555972854127,
+					"passingVision": 0.9997555972854127,
+					"rushing": 0.9997555972854127,
+					"catching": 0.9997555972854127,
+					"gettingOpen": 0.9997555972854127,
+					"passBlocking": 0.9997555972854127,
+					"runBlocking": 0.9997555972854127,
+					"avoidingSacks": 0.9997555972854127,
+					"ballSecurity": 0.9997555972854127,
+					"passRushing": 1.008332417419224,
+					"runStopping": 1.008332417419224,
+					"passCoverage": 1.0235334086365993,
+					"tackling": 1.0133994144916825
+				},
+				"offenseOvr": 0.9997555972854127,
+				"defenseOvr": 1.0133994144916825
+			}
+		},
+		{
+			"tid": 5,
+			"effects": {
+				"scheme": {
+					"passLean": 0.05,
+					"fourthDown": 0.1476087896231595,
+					"defense": {
+						"blitz": -0.21955924271217464,
+						"front": -0.5,
+						"twoHigh": -0.4
+					}
+				},
+				"composites": {
+					"passingAccuracy": 1.0000942652047604,
+					"passingDeep": 1.0000942652047604,
+					"passingVision": 1.0000942652047604,
+					"rushing": 1.0000942652047604,
+					"catching": 1.0000942652047604,
+					"gettingOpen": 1.0000942652047604,
+					"passBlocking": 1.0000942652047604,
+					"runBlocking": 1.0000942652047604,
+					"avoidingSacks": 1.0000942652047604,
+					"ballSecurity": 1.0000942652047604,
+					"passRushing": 1.0183189967656383,
+					"runStopping": 1.0336705394304468,
+					"passCoverage": 1.0183189967656383,
+					"tackling": 1.0234361776539078
+				},
+				"offenseOvr": 1.0000942652047604,
+				"defenseOvr": 1.0234361776539078
+			}
+		},
+		{
+			"tid": 6,
+			"effects": {
+				"scheme": {
+					"passLean": -0.1,
+					"fourthDown": 0.44095103681497727,
+					"defense": {
+						"blitz": -0.05969970745777803,
+						"front": -0.5,
+						"twoHigh": -0.4
+					}
+				},
+				"composites": {
+					"passingAccuracy": 0.9791873495714064,
+					"passingDeep": 0.9791873495714064,
+					"passingVision": 0.9791873495714064,
+					"rushing": 0.9791873495714064,
+					"catching": 0.9791873495714064,
+					"gettingOpen": 0.9791873495714064,
+					"passBlocking": 0.9791873495714064,
+					"runBlocking": 0.9791873495714064,
+					"avoidingSacks": 0.9791873495714064,
+					"ballSecurity": 0.9791873495714064,
+					"passRushing": 0.988837706962225,
+					"runStopping": 1.0037448080722082,
+					"passCoverage": 0.988837706962225,
+					"tackling": 0.9938067406655527
+				},
+				"offenseOvr": 0.9791873495714064,
+				"defenseOvr": 0.9938067406655527
+			}
+		},
+		{
+			"tid": 7,
+			"effects": {
+				"scheme": {
+					"passLean": -0.3,
+					"fourthDown": -0.18108358934197236,
+					"defense": {
+						"blitz": 0.5013168450452467,
+						"front": 0,
+						"twoHigh": -0.1
+					}
+				},
+				"composites": {
+					"passingAccuracy": 0.997910924156049,
+					"passingDeep": 0.997910924156049,
+					"passingVision": 0.997910924156049,
+					"rushing": 0.997910924156049,
+					"catching": 0.997910924156049,
+					"gettingOpen": 0.997910924156049,
+					"passBlocking": 0.997910924156049,
+					"runBlocking": 0.997910924156049,
+					"avoidingSacks": 0.997910924156049,
+					"ballSecurity": 0.997910924156049,
+					"passRushing": 1.028345015403926,
+					"runStopping": 1.0130725646801053,
+					"passCoverage": 1.0130725646801053,
+					"tackling": 1.0181633815880455
+				},
+				"offenseOvr": 0.997910924156049,
+				"defenseOvr": 1.0181633815880455
+			}
+		},
+		{
+			"tid": 8,
+			"effects": {
+				"scheme": {
+					"passLean": -0.1,
+					"fourthDown": 0.683139274160107,
+					"defense": {
+						"blitz": 0.9722829831935188,
+						"front": 0,
+						"twoHigh": -0.1
+					}
+				},
+				"composites": {
+					"passingAccuracy": 0.998715926701073,
+					"passingDeep": 0.998715926701073,
+					"passingVision": 0.998715926701073,
+					"rushing": 0.998715926701073,
+					"catching": 0.998715926701073,
+					"gettingOpen": 0.998715926701073,
+					"passBlocking": 0.998715926701073,
+					"runBlocking": 0.998715926701073,
+					"avoidingSacks": 0.998715926701073,
+					"ballSecurity": 0.998715926701073,
+					"passRushing": 1.0180301075782587,
+					"runStopping": 1.0029108485548193,
+					"passCoverage": 1.0029108485548193,
+					"tackling": 1.0079506015626325
+				},
+				"offenseOvr": 0.998715926701073,
+				"defenseOvr": 1.0079506015626325
+			}
+		},
+		{
+			"tid": 9,
+			"effects": {
+				"scheme": {
+					"passLean": 0.05,
+					"fourthDown": -1.0798475498095859,
+					"defense": {
+						"blitz": -0.8884727791877851,
+						"front": -0.5,
+						"twoHigh": -0.4
+					}
+				},
+				"composites": {
+					"passingAccuracy": 0.9884601604259912,
+					"passingDeep": 0.9884601604259912,
+					"passingVision": 0.9884601604259912,
+					"rushing": 0.9884601604259912,
+					"catching": 0.9884601604259912,
+					"gettingOpen": 0.9884601604259912,
+					"passBlocking": 0.9884601604259912,
+					"runBlocking": 0.9884601604259912,
+					"avoidingSacks": 0.9884601604259912,
+					"ballSecurity": 0.9884601604259912,
+					"passRushing": 0.9943032970689121,
+					"runStopping": 1.0092927940096494,
+					"passCoverage": 0.9943032970689121,
+					"tackling": 0.9992997960491579
+				},
+				"offenseOvr": 0.9884601604259912,
+				"defenseOvr": 0.9992997960491579
+			}
+		},
+		{
+			"tid": 10,
+			"effects": {
+				"scheme": {
+					"passLean": 0.15,
+					"fourthDown": 0.09210719459929123,
+					"defense": {
+						"blitz": -0.24980534354262057,
+						"front": 0.5,
+						"twoHigh": 0.5
+					}
+				},
+				"composites": {
+					"passingAccuracy": 1.0130403689805418,
+					"passingDeep": 1.0130403689805418,
+					"passingVision": 1.0130403689805418,
+					"rushing": 1.0130403689805418,
+					"catching": 1.0130403689805418,
+					"gettingOpen": 1.0130403689805418,
+					"passBlocking": 1.0130403689805418,
+					"runBlocking": 1.0130403689805418,
+					"avoidingSacks": 1.0130403689805418,
+					"ballSecurity": 1.0130403689805418,
+					"passRushing": 0.9876613767979414,
+					"runStopping": 0.9876613767979414,
+					"passCoverage": 1.0025507442873576,
+					"tackling": 0.9926244992944134
+				},
+				"offenseOvr": 1.0130403689805418,
+				"defenseOvr": 0.9926244992944134
+			}
+		},
+		{
+			"tid": 11,
+			"effects": {
+				"scheme": {
+					"passLean": -0.1,
+					"fourthDown": -0.47526305029308147,
+					"defense": {
+						"blitz": -0.5589989374894178,
+						"front": 0.5,
+						"twoHigh": 0.5
+					}
+				},
+				"composites": {
+					"passingAccuracy": 0.9889065320871133,
+					"passingDeep": 0.9889065320871133,
+					"passingVision": 0.9889065320871133,
+					"rushing": 0.9889065320871133,
+					"catching": 0.9889065320871133,
+					"gettingOpen": 0.9889065320871133,
+					"passBlocking": 0.9889065320871133,
+					"runBlocking": 0.9889065320871133,
+					"avoidingSacks": 0.9889065320871133,
+					"ballSecurity": 0.9889065320871133,
+					"passRushing": 1.010276365478488,
+					"runStopping": 1.010276365478488,
+					"passCoverage": 1.0255066624455005,
+					"tackling": 1.0153531311341588
+				},
+				"offenseOvr": 0.9889065320871133,
+				"defenseOvr": 1.0153531311341588
+			}
+		},
+		{
+			"tid": 12,
+			"effects": {
+				"scheme": {
+					"passLean": 0.05,
+					"fourthDown": 0.7408243645493062,
+					"defense": {
+						"blitz": 0.10371899975439036,
+						"front": 0.5,
+						"twoHigh": 0.5
+					}
+				},
+				"composites": {
+					"passingAccuracy": 1.00206581711423,
+					"passingDeep": 1.00206581711423,
+					"passingVision": 1.00206581711423,
+					"rushing": 1.00206581711423,
+					"catching": 1.00206581711423,
+					"gettingOpen": 1.00206581711423,
+					"passBlocking": 1.00206581711423,
+					"runBlocking": 1.00206581711423,
+					"avoidingSacks": 1.00206581711423,
+					"ballSecurity": 1.00206581711423,
+					"passRushing": 0.98857123699556,
+					"runStopping": 0.98857123699556,
+					"passCoverage": 1.0034743209703676,
+					"tackling": 0.9935389316538292
+				},
+				"offenseOvr": 1.00206581711423,
+				"defenseOvr": 0.9935389316538292
+			}
+		},
+		{
+			"tid": 13,
+			"effects": {
+				"scheme": {
+					"passLean": 0.15,
+					"fourthDown": 0.6371710041027405,
+					"defense": {
+						"blitz": 0.047232154824381756,
+						"front": 0.5,
+						"twoHigh": 0.5
+					}
+				},
+				"composites": {
+					"passingAccuracy": 1.0134453717681926,
+					"passingDeep": 1.0134453717681926,
+					"passingVision": 1.0134453717681926,
+					"rushing": 1.0134453717681926,
+					"catching": 1.0134453717681926,
+					"gettingOpen": 1.0134453717681926,
+					"passBlocking": 1.0134453717681926,
+					"runBlocking": 1.0134453717681926,
+					"avoidingSacks": 1.0134453717681926,
+					"ballSecurity": 1.0134453717681926,
+					"passRushing": 0.9695420685395074,
+					"runStopping": 0.9695420685395074,
+					"passCoverage": 0.9841582806280428,
+					"tackling": 0.9744141392356859
+				},
+				"offenseOvr": 1.0134453717681926,
+				"defenseOvr": 0.9744141392356859
+			}
+		},
+		{
+			"tid": 14,
+			"effects": {
+				"scheme": {
+					"passLean": -0.1,
+					"fourthDown": -0.08693929002870827,
+					"defense": {
+						"blitz": -0.34737835968866937,
+						"front": 0.5,
+						"twoHigh": 0.5
+					}
+				},
+				"composites": {
+					"passingAccuracy": 0.9944554623132704,
+					"passingDeep": 0.9944554623132704,
+					"passingVision": 0.9944554623132704,
+					"rushing": 0.9944554623132704,
+					"catching": 0.9944554623132704,
+					"gettingOpen": 0.9944554623132704,
+					"passBlocking": 0.9944554623132704,
+					"runBlocking": 0.9944554623132704,
+					"avoidingSacks": 0.9944554623132704,
+					"ballSecurity": 0.9944554623132704,
+					"passRushing": 0.9936897035522688,
+					"runStopping": 0.9936897035522688,
+					"passCoverage": 1.008669950339489,
+					"tackling": 0.9986831191480089
+				},
+				"offenseOvr": 0.9944554623132704,
+				"defenseOvr": 0.9986831191480089
+			}
+		},
+		{
+			"tid": 15,
+			"effects": {
+				"scheme": {
+					"passLean": 0.3,
+					"fourthDown": -1.0798475498095859,
+					"defense": {
+						"blitz": -0.8884727791877851,
+						"front": 0.5,
+						"twoHigh": 0.5
+					}
+				},
+				"composites": {
+					"passingAccuracy": 0.9881430849847069,
+					"passingDeep": 0.9881430849847069,
+					"passingVision": 0.9881430849847069,
+					"rushing": 0.9881430849847069,
+					"catching": 0.9881430849847069,
+					"gettingOpen": 0.9881430849847069,
+					"passBlocking": 0.9881430849847069,
+					"runBlocking": 0.9881430849847069,
+					"avoidingSacks": 0.9881430849847069,
+					"ballSecurity": 0.9881430849847069,
+					"passRushing": 1.0209222658587107,
+					"runStopping": 1.0209222658587107,
+					"passCoverage": 1.0363130537862288,
+					"tackling": 1.0260525285012168
+				},
+				"offenseOvr": 0.9881430849847069,
+				"defenseOvr": 1.0260525285012168
+			}
+		},
+		{
+			"tid": 16,
+			"effects": {
+				"scheme": {
+					"passLean": 0.05,
+					"fourthDown": 0.5095271900738958,
+					"defense": {
+						"blitz": 0.8776714932282811,
+						"front": 0,
+						"twoHigh": -0.1
+					}
+				},
+				"composites": {
+					"passingAccuracy": 1.0139435903480178,
+					"passingDeep": 1.0139435903480178,
+					"passingVision": 1.0139435903480178,
+					"rushing": 1.0139435903480178,
+					"catching": 1.0139435903480178,
+					"gettingOpen": 1.0139435903480178,
+					"passBlocking": 1.0139435903480178,
+					"runBlocking": 1.0139435903480178,
+					"avoidingSacks": 1.0139435903480178,
+					"ballSecurity": 1.0139435903480178,
+					"passRushing": 0.9896540789530015,
+					"runStopping": 0.9749562460972638,
+					"passCoverage": 0.9749562460972638,
+					"tackling": 0.9798555237158431
+				},
+				"offenseOvr": 1.0139435903480178,
+				"defenseOvr": 0.9798555237158431
+			}
+		},
+		{
+			"tid": 17,
+			"effects": {
+				"scheme": {
+					"passLean": 0.15,
+					"fourthDown": -0.05146229646165491,
+					"defense": {
+						"blitz": -0.3280448482079863,
+						"front": 0.5,
+						"twoHigh": 0.5
+					}
+				},
+				"composites": {
+					"passingAccuracy": 1.0102970207745954,
+					"passingDeep": 1.0102970207745954,
+					"passingVision": 1.0102970207745954,
+					"rushing": 1.0102970207745954,
+					"catching": 1.0102970207745954,
+					"gettingOpen": 1.0102970207745954,
+					"passBlocking": 1.0102970207745954,
+					"runBlocking": 1.0102970207745954,
+					"avoidingSacks": 1.0102970207745954,
+					"ballSecurity": 1.0102970207745954,
+					"passRushing": 0.9955479392798768,
+					"runStopping": 0.9955479392798768,
+					"passCoverage": 1.0105561996710306,
+					"tackling": 1.0005506927435948
+				},
+				"offenseOvr": 1.0102970207745954,
+				"defenseOvr": 1.0005506927435948
+			}
+		},
+		{
+			"tid": 18,
+			"effects": {
+				"scheme": {
+					"passLean": 0.05,
+					"fourthDown": -0.25591562935552564,
+					"defense": {
+						"blitz": -0.4394635582318941,
+						"front": -0.5,
+						"twoHigh": -0.4
+					}
+				},
+				"composites": {
+					"passingAccuracy": 1.0014402635873414,
+					"passingDeep": 1.0014402635873414,
+					"passingVision": 1.0014402635873414,
+					"rushing": 1.0014402635873414,
+					"catching": 1.0014402635873414,
+					"gettingOpen": 1.0014402635873414,
+					"passBlocking": 1.0014402635873414,
+					"runBlocking": 1.0014402635873414,
+					"avoidingSacks": 1.0014402635873414,
+					"ballSecurity": 1.0014402635873414,
+					"passRushing": 1.0077144242650544,
+					"runStopping": 1.0229060990027186,
+					"passCoverage": 1.0077144242650544,
+					"tackling": 1.0127783158442758
+				},
+				"offenseOvr": 1.0014402635873414,
+				"defenseOvr": 1.0127783158442758
+			}
+		},
+		{
+			"tid": 19,
+			"effects": {
+				"scheme": {
+					"passLean": -0.1,
+					"fourthDown": -0.7650994581515795,
+					"defense": {
+						"blitz": -0.716947933597591,
+						"front": 0.5,
+						"twoHigh": 0.5
+					}
+				},
+				"composites": {
+					"passingAccuracy": 0.984391991573645,
+					"passingDeep": 0.984391991573645,
+					"passingVision": 0.984391991573645,
+					"rushing": 0.984391991573645,
+					"catching": 0.984391991573645,
+					"gettingOpen": 0.984391991573645,
+					"passBlocking": 0.984391991573645,
+					"runBlocking": 0.984391991573645,
+					"avoidingSacks": 0.984391991573645,
+					"ballSecurity": 0.984391991573645,
+					"passRushing": 1.0001598917755257,
+					"runStopping": 1.0001598917755257,
+					"passCoverage": 1.0152376790887245,
+					"tackling": 1.0051858208799254
+				},
+				"offenseOvr": 0.984391991573645,
+				"defenseOvr": 1.0051858208799254
+			}
+		},
+		{
+			"tid": 20,
+			"effects": {
+				"scheme": {
+					"passLean": -0.3,
+					"fourthDown": -0.6275974387421255,
+					"defense": {
+						"blitz": -0.642014952992984,
+						"front": -0.5,
+						"twoHigh": -0.4
+					}
+				},
+				"composites": {
+					"passingAccuracy": 0.9956745019685636,
+					"passingDeep": 0.9956745019685636,
+					"passingVision": 0.9956745019685636,
+					"rushing": 0.9956745019685636,
+					"catching": 0.9956745019685636,
+					"gettingOpen": 0.9956745019685636,
+					"passBlocking": 0.9956745019685636,
+					"runBlocking": 0.9956745019685636,
+					"avoidingSacks": 0.9956745019685636,
+					"ballSecurity": 0.9956745019685636,
+					"passRushing": 0.9783156657241864,
+					"runStopping": 0.9930641430969128,
+					"passCoverage": 0.9783156657241864,
+					"tackling": 0.9832318248484285
+				},
+				"offenseOvr": 0.9956745019685636,
+				"defenseOvr": 0.9832318248484285
+			}
+		},
+		{
+			"tid": 21,
+			"effects": {
+				"scheme": {
+					"passLean": 0.15,
+					"fourthDown": 0.9644537635394015,
+					"defense": {
+						"blitz": 0.22558788203782104,
+						"front": 0.5,
+						"twoHigh": 0.5
+					}
+				},
+				"composites": {
+					"passingAccuracy": 1.0077177274216096,
+					"passingDeep": 1.0077177274216096,
+					"passingVision": 1.0077177274216096,
+					"rushing": 1.0077177274216096,
+					"catching": 1.0077177274216096,
+					"gettingOpen": 1.0077177274216096,
+					"passBlocking": 1.0077177274216096,
+					"runBlocking": 1.0077177274216096,
+					"avoidingSacks": 1.0077177274216096,
+					"ballSecurity": 1.0077177274216096,
+					"passRushing": 0.9828853286299326,
+					"runStopping": 0.9828853286299326,
+					"passCoverage": 0.9977026953931979,
+					"tackling": 0.9878244508843543
+				},
+				"offenseOvr": 1.0077177274216096,
+				"defenseOvr": 0.9878244508843543
+			}
+		},
+		{
+			"tid": 22,
+			"effects": {
+				"scheme": {
+					"passLean": -0.1,
+					"fourthDown": -0.14644197418381696,
+					"defense": {
+						"blitz": -0.37980489056338795,
+						"front": 0.5,
+						"twoHigh": 0.5
+					}
+				},
+				"composites": {
+					"passingAccuracy": 1.0044229985353286,
+					"passingDeep": 1.0044229985353286,
+					"passingVision": 1.0044229985353286,
+					"rushing": 1.0044229985353286,
+					"catching": 1.0044229985353286,
+					"gettingOpen": 1.0044229985353286,
+					"passBlocking": 1.0044229985353286,
+					"runBlocking": 1.0044229985353286,
+					"avoidingSacks": 1.0044229985353286,
+					"ballSecurity": 1.0044229985353286,
+					"passRushing": 0.9883151828757065,
+					"runStopping": 0.9883151828757065,
+					"passCoverage": 1.0032144067381543,
+					"tackling": 0.9932815908298558
+				},
+				"offenseOvr": 1.0044229985353286,
+				"defenseOvr": 0.9932815908298558
+			}
+		},
+		{
+			"tid": 23,
+			"effects": {
+				"scheme": {
+					"passLean": 0.3,
+					"fourthDown": 0.02723339929109313,
+					"defense": {
+						"blitz": -0.2851589104680691,
+						"front": -0.5,
+						"twoHigh": -0.4
+					}
+				},
+				"composites": {
+					"passingAccuracy": 0.9951040551585493,
+					"passingDeep": 0.9951040551585493,
+					"passingVision": 0.9951040551585493,
+					"rushing": 0.9951040551585493,
+					"catching": 0.9951040551585493,
+					"gettingOpen": 0.9951040551585493,
+					"passBlocking": 0.9951040551585493,
+					"runBlocking": 0.9951040551585493,
+					"avoidingSacks": 0.9951040551585493,
+					"ballSecurity": 0.9951040551585493,
+					"passRushing": 1.004552407080513,
+					"runStopping": 1.0196964132174051,
+					"passCoverage": 1.004552407080513,
+					"tackling": 1.0096004091261437
+				},
+				"offenseOvr": 0.9951040551585493,
+				"defenseOvr": 1.0096004091261437
+			}
+		},
+		{
+			"tid": 24,
+			"effects": {
+				"scheme": {
+					"passLean": 0.05,
+					"fourthDown": -0.6093241332891558,
+					"defense": {
+						"blitz": -0.632056748386461,
+						"front": 0.5,
+						"twoHigh": 0.5
+					}
+				},
+				"composites": {
+					"passingAccuracy": 1.0059624948854713,
+					"passingDeep": 1.0059624948854713,
+					"passingVision": 1.0059624948854713,
+					"rushing": 1.0059624948854713,
+					"catching": 1.0059624948854713,
+					"gettingOpen": 1.0059624948854713,
+					"passBlocking": 1.0059624948854713,
+					"runBlocking": 1.0059624948854713,
+					"avoidingSacks": 1.0059624948854713,
+					"ballSecurity": 1.0059624948854713,
+					"passRushing": 1.0164591951738973,
+					"runStopping": 1.0164591951738973,
+					"passCoverage": 1.03178270062878,
+					"tackling": 1.0215670303255249
+				},
+				"offenseOvr": 1.0059624948854713,
+				"defenseOvr": 1.0215670303255249
+			}
+		},
+		{
+			"tid": 25,
+			"effects": {
+				"scheme": {
+					"passLean": 0.05,
+					"fourthDown": 0.47187719748594686,
+					"defense": {
+						"blitz": 0.8571537860958838,
+						"front": 0,
+						"twoHigh": -0.1
+					}
+				},
+				"composites": {
+					"passingAccuracy": 0.9852817903986717,
+					"passingDeep": 0.9852817903986717,
+					"passingVision": 0.9852817903986717,
+					"rushing": 0.9852817903986717,
+					"catching": 0.9852817903986717,
+					"gettingOpen": 0.9852817903986717,
+					"passBlocking": 0.9852817903986717,
+					"runBlocking": 0.9852817903986717,
+					"avoidingSacks": 0.9852817903986717,
+					"ballSecurity": 0.9852817903986717,
+					"passRushing": 1.0030092575118057,
+					"runStopping": 0.9881130804200463,
+					"passCoverage": 0.9881130804200463,
+					"tackling": 0.9930784727839661
+				},
+				"offenseOvr": 0.9852817903986717,
+				"defenseOvr": 0.9930784727839661
+			}
+		},
+		{
+			"tid": 26,
+			"effects": {
+				"scheme": {
+					"passLean": 0.15,
+					"fourthDown": 0.29978746767030967,
+					"defense": {
+						"blitz": -0.1366280830134552,
+						"front": 0.5,
+						"twoHigh": 0.5
+					}
+				},
+				"composites": {
+					"passingAccuracy": 0.9930399951491156,
+					"passingDeep": 0.9930399951491156,
+					"passingVision": 0.9930399951491156,
+					"rushing": 0.9930399951491156,
+					"catching": 0.9930399951491156,
+					"gettingOpen": 0.9930399951491156,
+					"passBlocking": 0.9930399951491156,
+					"runBlocking": 0.9930399951491156,
+					"avoidingSacks": 0.9930399951491156,
+					"ballSecurity": 0.9930399951491156,
+					"passRushing": 0.9864794412071792,
+					"runStopping": 0.9864794412071792,
+					"passCoverage": 1.0013509905721116,
+					"tackling": 0.9914366243288234
+				},
+				"offenseOvr": 0.9930399951491156,
+				"defenseOvr": 0.9914366243288234
+			}
+		},
+		{
+			"tid": 27,
+			"effects": {
+				"scheme": {
+					"passLean": -0.1,
+					"fourthDown": -0.38112715140374265,
+					"defense": {
+						"blitz": -0.5076987201110315,
+						"front": -0.5,
+						"twoHigh": -0.4
+					}
+				},
+				"composites": {
+					"passingAccuracy": 0.9867121936211263,
+					"passingDeep": 0.9867121936211263,
+					"passingVision": 0.9867121936211263,
+					"rushing": 0.9867121936211263,
+					"catching": 0.9867121936211263,
+					"gettingOpen": 0.9867121936211263,
+					"passBlocking": 0.9867121936211263,
+					"runBlocking": 0.9867121936211263,
+					"avoidingSacks": 0.9867121936211263,
+					"ballSecurity": 0.9867121936211263,
+					"passRushing": 0.9749322108184739,
+					"runStopping": 0.9896296813333253,
+					"passCoverage": 0.9749322108184739,
+					"tackling": 0.9798313676567577
+				},
+				"offenseOvr": 0.9867121936211263,
+				"defenseOvr": 0.9798313676567577
+			}
+		},
+		{
+			"tid": 28,
+			"effects": {
+				"scheme": {
+					"passLean": 0.05,
+					"fourthDown": -0.13186525137576813,
+					"defense": {
+						"blitz": 0.5281388275881372,
+						"front": 0,
+						"twoHigh": -0.1
+					}
+				},
+				"composites": {
+					"passingAccuracy": 1.0143496246878867,
+					"passingDeep": 1.0143496246878867,
+					"passingVision": 1.0143496246878867,
+					"rushing": 1.0143496246878867,
+					"catching": 1.0143496246878867,
+					"gettingOpen": 1.0143496246878867,
+					"passBlocking": 1.0143496246878867,
+					"runBlocking": 1.0143496246878867,
+					"avoidingSacks": 1.0143496246878867,
+					"ballSecurity": 1.0143496246878867,
+					"passRushing": 1.0045871986811394,
+					"runStopping": 0.9896675868195383,
+					"passCoverage": 0.9896675868195383,
+					"tackling": 0.9946407907734053
+				},
+				"offenseOvr": 1.0143496246878867,
+				"defenseOvr": 0.9946407907734053
+			}
+		},
+		{
+			"tid": 29,
+			"effects": {
+				"scheme": {
+					"passLean": -0.1,
+					"fourthDown": 0.06895969480945445,
+					"defense": {
+						"blitz": 0.6375802151550161,
+						"front": 0,
+						"twoHigh": -0.1
+					}
+				},
+				"composites": {
+					"passingAccuracy": 0.9982794703985557,
+					"passingDeep": 0.9982794703985557,
+					"passingVision": 0.9982794703985557,
+					"rushing": 0.9982794703985557,
+					"catching": 0.9982794703985557,
+					"gettingOpen": 0.9982794703985557,
+					"passBlocking": 0.9982794703985557,
+					"runBlocking": 0.9982794703985557,
+					"avoidingSacks": 0.9982794703985557,
+					"ballSecurity": 0.9982794703985557,
+					"passRushing": 1.032654196264294,
+					"runStopping": 1.0173177478049233,
+					"passCoverage": 1.0173177478049233,
+					"tackling": 1.0224298972913803
+				},
+				"offenseOvr": 0.9982794703985557,
+				"defenseOvr": 1.0224298972913803
+			}
+		},
+		{
+			"tid": 30,
+			"effects": {
+				"scheme": {
+					"passLean": 0.05,
+					"fourthDown": -0.955852041410764,
+					"defense": {
+						"blitz": -0.8209002950467379,
+						"front": -0.5,
+						"twoHigh": -0.4
+					}
+				},
+				"composites": {
+					"passingAccuracy": 0.9903626680479147,
+					"passingDeep": 0.9903626680479147,
+					"passingVision": 0.9903626680479147,
+					"rushing": 0.9903626680479147,
+					"catching": 0.9903626680479147,
+					"gettingOpen": 0.9903626680479147,
+					"passBlocking": 0.9903626680479147,
+					"runBlocking": 0.9903626680479147,
+					"avoidingSacks": 0.9903626680479147,
+					"ballSecurity": 0.9903626680479147,
+					"passRushing": 0.9973470441213046,
+					"runStopping": 1.0123824266959978,
+					"passCoverage": 0.9973470441213046,
+					"tackling": 1.002358838312869
+				},
+				"offenseOvr": 0.9903626680479147,
+				"defenseOvr": 1.002358838312869
+			}
+		},
+		{
+			"tid": 31,
+			"effects": {
+				"scheme": {
+					"passLean": 0.3,
+					"fourthDown": 1.1829462016057317,
+					"defense": {
+						"blitz": 0.3446573305753307,
+						"front": -0.5,
+						"twoHigh": -0.4
+					}
+				},
+				"composites": {
+					"passingAccuracy": 0.994825553160691,
+					"passingDeep": 0.994825553160691,
+					"passingVision": 0.994825553160691,
+					"rushing": 0.994825553160691,
+					"catching": 0.994825553160691,
+					"gettingOpen": 0.994825553160691,
+					"passBlocking": 0.994825553160691,
+					"runBlocking": 0.994825553160691,
+					"avoidingSacks": 0.994825553160691,
+					"ballSecurity": 0.994825553160691,
+					"passRushing": 0.9802756658197612,
+					"runStopping": 0.995053690932622,
+					"passCoverage": 0.9802756658197612,
+					"tackling": 0.9852016741907148
+				},
+				"offenseOvr": 0.994825553160691,
+				"defenseOvr": 0.9852016741907148
+			}
+		}
+	]
+}

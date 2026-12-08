@@ -14,6 +14,7 @@ import type { Executive } from "../../../../common/executiveTypes.ts";
 import { idb } from "../../../db/idb.ts";
 import g from "../../../util/g.ts";
 import { updateExecutive } from "../kernel/store.ts";
+import { isCoordinator } from "../kernel/roles.ts";
 import { relationship, type MemoryClock } from "../kernel/memory.ts";
 import { applyTeamEffect } from "./apply.ts";
 import { approachBlockOf, blockOf } from "./blocks.ts";
@@ -51,7 +52,7 @@ const refused = (reason: MeetingRefusal): MeetingRun => ({
 // The people a user can meet are the owner and head coach of the user's team and the GM of any other team
 const counterpartOf = (person: Executive) => {
 	const open = openTenureOf(person);
-	if (open === undefined) {
+	if (open === undefined || isCoordinator(person)) {
 		return undefined;
 	}
 	const mine = open.tid === g.get("userTid");
@@ -129,6 +130,9 @@ type Prepared = { request: MeetingRequest; world: LoadedWorld };
 const write = async (prepared: Prepared) => {
 	let outcome: ReturnType<typeof resolveMeeting> | undefined;
 	await updateExecutive(prepared.request.eid, (fresh) => {
+		if (isCoordinator(fresh)) {
+			return undefined;
+		}
 		outcome = resolveMeeting(fresh, prepared.request, prepared.world.ctx);
 		return outcome.ok ? outcome.resolved.next : undefined;
 	});

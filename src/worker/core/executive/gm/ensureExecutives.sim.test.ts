@@ -30,6 +30,7 @@ import { getDefaultSettings } from "../../../views/newLeague.ts";
 import "../../../index.ts";
 import { ensureExecutives } from "./ensureExecutives.ts";
 import { updateExecutive } from "../kernel/store.ts";
+import { nextEid } from "../kernel/eids.ts";
 import { initDefaults } from "../../../util/loadNames.ts";
 import api from "../../../api/index.ts";
 import { LEAGUE_SETUP_TIMEOUT_MS } from "../../../../test/timeouts.ts";
@@ -75,9 +76,8 @@ const createLeague = async () => {
 	await loadGameAttributes();
 };
 
-// Owners and coaches share the store, so a new GM's eid follows theirs too
-const lastEid = async () =>
-	Math.max(...(await idb.cache.executives.getAll()).map((p) => p.eid));
+// Owners and coaches share the sequence, so a new GM's eid follows theirs too, while coordinators number apart
+const lastEid = async () => nextEid(await idb.cache.executives.getAll()) - 1;
 
 const allExecutives = async () =>
 	(await idb.cache.executives.getAll())

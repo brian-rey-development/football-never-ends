@@ -21,6 +21,7 @@ export {
 	objectivesOf,
 	planOf,
 	publicCoach,
+	publicCoordinator,
 	publicOwner,
 	staffOf,
 } from "./staffView.ts";

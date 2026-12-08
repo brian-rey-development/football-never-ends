@@ -8,6 +8,7 @@ import {
 } from "../core/executive/testing/footballLeagueFixture.ts";
 import {
 	currentCoaches,
+	currentCoordinators,
 	currentOwners,
 	plantStaffSentinels,
 	sentinelsForStaff,
@@ -54,7 +55,11 @@ describe("coaches view", () => {
 		}
 		assertNoHiddenFields(
 			payload,
-			sentinelsForStaff(await currentCoaches(), await currentOwners()),
+			sentinelsForStaff(
+				await currentCoaches(),
+				await currentOwners(),
+				await currentCoordinators(),
+			),
 		);
 	});
 

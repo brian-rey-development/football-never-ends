@@ -1,5 +1,5 @@
 import { afterEach, assert, beforeAll, test } from "vitest";
-import { makeCoach } from "../../../test/gmFixtures.ts";
+import { coordinatorsOf, makeCoach } from "../../../test/gmFixtures.ts";
 import { idb } from "../../db/idb.ts";
 import {
 	genLeague,
@@ -36,7 +36,7 @@ const hireCoach = async (
 	const coach = makeCoach(COACH_EID, tid);
 	coach.traits = { ...coach.traits, ...traits };
 	coach.scheme = { offense: "airRaid", defense: "nickel" };
-	await idb.cache.executives.add(coach);
+	await idb.cache.executives.addAll([coach, ...coordinatorsOf(coach)]);
 	resetExecutiveState();
 };
 
@@ -45,7 +45,7 @@ beforeAll(async () => {
 });
 
 afterEach(async () => {
-	await idb.cache.executives.delete(COACH_EID);
+	await idb.cache.executives.clear();
 	const team = await idb.cache.teams.get(TID);
 	if (team) {
 		delete team.training;

@@ -65,6 +65,7 @@ Tempo, formations, depth of target, play-action, zone or man, disguises and pers
 The OC owns the offensive scheme and the DC the defensive one. `staffContext` composes `scheme` from the two coordinators, so the GM knobs, rapport, training and game loading keep reading `staff.scheme` as they do now. The HC keeps a preferred scheme, and the following rules keep the three in step.
 
 - A founded league and an upgraded save copy the HC's scheme into the HC's coordinators.
+- A side whose coordinator is missing reads the HC's preference, so a team with a HC always has a scheme.
 - Coordinators leave when the HC leaves, and the next HC brings two who share that HC's preference, which is how most NFL staffs change. A team with no HC therefore has no coordinators and no scheme, as today.
 - The scheme meeting with the HC changes both the HC's preference and the OC's scheme.
 - A coordinator past the retirement age can retire at the season review and is replaced by one who shares the HC's preference.
@@ -73,9 +74,9 @@ The OC owns the offensive scheme and the DC the defensive one. `staffContext` co
 
 Each step is written by a Sonnet agent and committed once its checks pass. An Opus agent reviews the whole of stage 1 against this document after the last step, and the fixes land before the stage counts as done. Each step ships the screen change for what it adds and updates `docs/owners-coaches.md`.
 
-**1a. Coordinators exist.** New roles `oc` and `dc` in the `executives` store, their specs, archetypes and generation, and one of each on every active team including the user's. `CoachTraits` moves to version 2 with the new HC attributes. A version 1 coach is upgraded inside the reconcile in `executive/gm/ensureExecutives.ts`, beside `repairFounding`, by keeping the old values and drawing the new ones from a new `RandomPurpose` number. Coordinators take eids after the owners and head coaches. The Staff and Front offices screens show the coordinators with their schemes.
+**1a. Coordinators exist.** New roles `oc` and `dc` in the `executives` store, their specs, archetypes and generation, and one of each on every active team including the user's. `CoachTraits` moves to version 2 with the new HC attributes. A version 1 coach is upgraded inside the reconcile in `executive/gm/ensureExecutives.ts`, beside `repairFounding`, by keeping the old values and drawing the new ones from a new `RandomPurpose` number. Coordinators number in an eid range of their own, past `COORDINATOR_EID_BASE` in `executive/kernel/eids.ts`, and are created after the owners and head coaches of the same pass. The Staff and Front offices screens show the coordinators with their schemes.
 
-This step changes no game outcome today. Because traits are keyed by eid and `nextEid` is the highest eid plus one, people hired in later seasons get different draws than before, so a drawn league over several seasons can move. The check is therefore that `forTeam(tid)` and `coachGameEffects` are equal for every team before and after, on a founded league and on an upgraded save.
+This step changes no game outcome. Traits and job reviews are keyed by eid, so a sequence shared with the coordinators would renumber every GM and coach hired later and change who gets fired, which is enough to move the golden of a neutral league because `pnpm golden` plays three seasons with season reviews on. `nextEid` therefore leaves coordinators out, so no later hire shifts and golden stays. The step also checks that `forTeam(tid)` and `coachGameEffects` are equal for every team before and after, on a founded league and on an upgraded save.
 
 **1b. Discipline.** A per-team factor on the penalty threshold, sized from the spread between NFL teams, without changing the number of random draws. The HC's discipline grade appears on the coach screens.
 
@@ -100,7 +101,8 @@ The neutral gates null every trait and cannot see this step, so it adds a test i
 
 ### Acceptance for every step
 
-- A neutral league plays exactly as before, so `pnpm golden`, `pnpm gm-harness:neutrality` and `src/test/golden.test.ts` pass without `UPDATE_GOLDEN`.
+- A neutral league plays exactly as before, so `pnpm golden` and `src/test/golden.test.ts` pass without `UPDATE_GOLDEN`.
+- `pnpm gm-harness:neutrality` and the interception factor test in `src/test/engine/neutral.sim.test.ts` are already red on main, so each is judged by giving the same result as main, which means the same four fingerprints and the same factor. `EXPECTED` in `tools/gm-harness/neutralityParse.ts` stays as it is.
 - Across the 32 teams of a drawn league, each new effect averages to zero.
 - `pnpm lint` and `pnpm test:fast` pass, and nothing is exported that no code reads.
 - Executive code draws only from seeded streams.
@@ -114,6 +116,6 @@ The neutral gates null every trait and cannot see this step, so it adds a test i
 | Staff         | Overview       | Owner, HC, OC and DC, with how each one decides |
 | Coaches       | Explorer       | Coordinators join the list, filtered by role    |
 | Coach profile | Entity profile | Works for all three roles                       |
-| Front offices | Explorer       | OC and DC columns                               |
+| Front offices | Explorer       | One column with the HC, OC and DC               |
 
 Skills show as one to five stars from the public estimate and tendencies show as words. Words live in `src/ui/copy.json`. A piece the system lacks goes into `@fne/ui` with a browser test and a `/design` entry, never into one screen. The decision sentence of each screen in `docs/screens.md` is updated, the theme stays as the tokens define it, and `pnpm shots` runs before and after each UI change.

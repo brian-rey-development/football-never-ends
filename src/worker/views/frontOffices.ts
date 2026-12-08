@@ -1,13 +1,18 @@
 import { PHASE } from "../../common/constants.ts";
 import type {
+	DefenseScheme,
+	Executive,
 	ExecutiveArchetype,
 	ExecutiveBackground,
 	ExecutiveTenure,
+	OffenseScheme,
 } from "../../common/executiveTypes.ts";
 import type { GameAttributesLeague } from "../../common/types/gameAttributes.ts";
 import { currentGms } from "../core/executive/gm/index.ts";
 import {
 	isCoach,
+	isDc,
+	isOc,
 	isOwner,
 	jobRecord,
 	loadJobSeasons,
@@ -30,6 +35,8 @@ type StaffName = {
 type StaffColumns = {
 	owner: StaffName | undefined;
 	coach: StaffName | undefined;
+	oc: (StaffName & { scheme: OffenseScheme }) | undefined;
+	dc: (StaffName & { scheme: DefenseScheme }) | undefined;
 };
 
 type TeamColumns = StaffColumns & {
@@ -50,7 +57,12 @@ type FrontOfficeRow = Omit<PublicGm, "background" | "born"> &
 
 const USER_ROW_EID = -1;
 
-const NO_STAFF: StaffColumns = { owner: undefined, coach: undefined };
+const NO_STAFF: StaffColumns = {
+	owner: undefined,
+	coach: undefined,
+	oc: undefined,
+	dc: undefined,
+};
 
 type StaffByTid = ReadonlyMap<number, StaffColumns>;
 
@@ -71,19 +83,28 @@ const nameOf = (person: {
 const openTid = (person: { tenures: ExecutiveTenure[] }) =>
 	person.tenures.find((t) => t.end === undefined)?.tid;
 
-const loadStaffByTid = async (): Promise<StaffByTid> => {
-	const people = await idb.cache.executives.getAll();
-	const byTid = new Map<number, StaffColumns>();
-	const put = (tid: number | undefined, part: Partial<StaffColumns>) => {
-		if (tid !== undefined) {
-			byTid.set(tid, { ...NO_STAFF, ...byTid.get(tid), ...part });
-		}
-	};
-	for (const owner of people.filter(isOwner)) {
-		put(openTid(owner), { owner: nameOf(owner) });
+const columnOf = (person: Executive): Partial<StaffColumns> => {
+	if (isOwner(person)) {
+		return { owner: nameOf(person) };
 	}
-	for (const coach of people.filter(isCoach)) {
-		put(openTid(coach), { coach: nameOf(coach) });
+	if (isCoach(person)) {
+		return { coach: nameOf(person) };
+	}
+	if (isOc(person)) {
+		return { oc: { ...nameOf(person), scheme: person.scheme } };
+	}
+	return isDc(person)
+		? { dc: { ...nameOf(person), scheme: person.scheme } }
+		: {};
+};
+
+const loadStaffByTid = async (): Promise<StaffByTid> => {
+	const byTid = new Map<number, StaffColumns>();
+	for (const person of await idb.cache.executives.getAll()) {
+		const tid = openTid(person);
+		if (tid !== undefined) {
+			byTid.set(tid, { ...NO_STAFF, ...byTid.get(tid), ...columnOf(person) });
+		}
 	}
 	return byTid;
 };

@@ -12,6 +12,7 @@ import {
 } from "../core/executive/testing/footballLeagueFixture.ts";
 import {
 	currentCoaches,
+	currentCoordinators,
 	currentOwners,
 	plantStaffSentinels,
 	sentinelsForStaff,
@@ -90,6 +91,7 @@ describe("frontOffices", () => {
 			"background",
 			"born",
 			"coach",
+			"dc",
 			"eid",
 			"firstName",
 			"gender",
@@ -97,6 +99,7 @@ describe("frontOffices", () => {
 			"lastName",
 			"lastQuote",
 			"name",
+			"oc",
 			"owner",
 			"region",
 			"tenureStartSeason",
@@ -111,15 +114,21 @@ describe("frontOffices", () => {
 		assert.notProperty(payload, "hidden");
 	});
 
-	test("every row names an owner and a head coach, and the payload hides their traits", async () => {
+	test("every row names an owner, a head coach and both coordinators with their schemes, and the payload hides their traits", async () => {
 		const payload = await load();
 		for (const row of payload.rows) {
 			assert.isDefined(row.owner);
 			assert.isDefined(row.coach);
+			assert.isDefined(row.oc?.scheme);
+			assert.isDefined(row.dc?.scheme);
 		}
 		assertNoHiddenFields(
 			payload,
-			sentinelsForStaff(await currentCoaches(), await currentOwners()),
+			sentinelsForStaff(
+				await currentCoaches(),
+				await currentOwners(),
+				await currentCoordinators(),
+			),
 		);
 	});
 

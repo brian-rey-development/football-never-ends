@@ -1,6 +1,7 @@
 export { OFFENSE_PASS_LEAN } from "../kernel/coachSpec.ts";
 export { maxYearsForAge } from "../kernel/decisionKnobs.ts";
 export { NEUTRAL_OWNER_TRAITS } from "../kernel/ownerSpec.ts";
+export { NEUTRAL_COACH_TRAITS } from "../kernel/coachSpec.ts";
 export { gmInCharge } from "../kernel/tenure.ts";
 export type { TraitMode } from "../kernel/traitMode.ts";
 export {

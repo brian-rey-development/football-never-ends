@@ -22,6 +22,7 @@ import {
 	nextRapport,
 } from "./rapport.ts";
 import {
+	coordinatorRetirements,
 	decideCoachExits,
 	type CoachOutcome,
 	type CoachReview,
@@ -254,8 +255,12 @@ export const runCoachReview = (
 			aiTids,
 			at,
 		);
-		if (changed.length > 0) {
-			await idb.cache.executives.putAll(changed);
+		const written = [
+			...changed,
+			...coordinatorRetirements(people, at, g.get("scoutingSeed")),
+		];
+		if (written.length > 0) {
+			await idb.cache.executives.putAll(written);
 		}
 		await reconcileStaff(at, { refreshPool: true });
 		return departuresOf(
