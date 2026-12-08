@@ -222,7 +222,7 @@ test("a carrier told to go down gains no more than that", () => {
 
 ### Task 4: The resolver seam in `GameSim`
 
-Before starting, merge `main` with stage 1 of the coaching staff and delete `build/files/league-schema.json`, which gains the `oc` and `dc` roles and is never regenerated while a copy exists. A snap with `goDownAt` can still book a longer gain or a touchdown, when the catch itself is past that spot, and booking accepts it.
+A snap with `goDownAt` can still book a longer gain or a touchdown, when the catch itself is past that spot, and booking accepts it.
 
 **Files:**
 
@@ -421,6 +421,10 @@ test("a whole game runs to the end on the field and its yards add up", async () 
 - [ ] **Step 3:** Copy the table into the note with the NFL targets from `analysis/calibration-football/bench/rates.ts`, and state which rates and matchups miss the gate in the spec. Two known gaps to look at first are play action passes, sacked 13 to 20 percent of the time on the field, and 22 personnel, whose only passes are play action.
 
 - [ ] **Step 4:** Commit `test(sim): compare the field and sampled resolvers`.
+
+## After stage 1 of the coaching staff reaches `main`
+
+These tasks were built before that merge, on the owner's instruction to keep going. After it, merge `main`, delete `build/files/league-schema.json` (it gains the `oc` and `dc` roles and is never regenerated while a copy exists), keep `RandomPurpose.field` at 12, run `CALIBRATE=1 pnpm vitest run src/test/engine/fieldRatingNorms.calibration.test.ts` if ratings changed, and run `pnpm health` because both branches edit the baseline.
 
 ## Next plans
 
