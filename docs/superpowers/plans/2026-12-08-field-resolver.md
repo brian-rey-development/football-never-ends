@@ -1,6 +1,6 @@
 # Field Resolver Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** `GameSim` can resolve every pass and run on Gridiron's field engine, and a report compares it with the sampled resolver.
 
@@ -44,9 +44,9 @@
 
 **Interfaces:**
 
-- Produces: `@fne/field` exporting `ALL_PLAYS`, `ALL_DCALLS`, `FORMS`, `offenseBook`, `defenseBook`, `OFF_SCHEMES`, `DEF_SCHEMES` and the types `Position`, `PlaybookEntry`, `DCall`, `FormId`, `RecFrame`.
+- Produces: `@fne/field` exporting `ALL_PLAYS`, `ALL_DCALLS`, `FORMS`, `offenseBook`, `defenseBook`, `OFF_SCHEMES`, `DEF_SCHEMES` and the types `Position`, `PlaybookEntry`, `DCall`, `FormId`, `ReplayFrame`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```ts
 test("every play uses a formation with eleven spots", () => {
@@ -57,17 +57,17 @@ test("every play uses a formation with eleven spots", () => {
 });
 ```
 
-- [ ] **Step 2:** Run `pnpm vitest run packages/field`. Expected FAIL, the package does not exist.
+- [x] **Step 2:** Run `pnpm vitest run packages/field`. Expected FAIL, the package does not exist.
 
-- [ ] **Step 3: Copy the files and cut the links to Gridiron's rules**
+- [x] **Step 3: Copy the files and cut the links to Gridiron's rules**
 
 Three cuts, and nothing else changes behaviour. `core/units.ts` loses `special` and its imports of punt, kick and kneel. In `plays/scrimmage.ts` the `finishScrim` call goes, so `p.finish` only does `p.over = true; p.res = r`, which removes Gridiron's holding and interference. Any remaining import of `rules/`, `core/flow.ts`, `core/post.ts`, `core/game.ts` or `playcall/{offense,defense,scheme,scout,ratings}.ts` is a type import or is deleted with its caller.
 
-- [ ] **Step 4:** Fix the `noUncheckedIndexedAccess` errors with `!` where a loop bound or a fixed table already guarantees the index. Add the dependency rule `field-imports-beyond-kernel`, modelled on `kernel-imports-package`.
+- [x] **Step 4:** Fix the `noUncheckedIndexedAccess` errors with `!` where a loop bound or a fixed table already guarantees the index. Add the dependency rule `field-imports-beyond-kernel`, modelled on `kernel-imports-package`.
 
-- [ ] **Step 5:** Run `pnpm install && pnpm vitest run packages/field && pnpm health --update --allow-increase="field engine moved from Gridiron" && pnpm lint`. Expected PASS.
+- [x] **Step 5:** Run `pnpm install && pnpm vitest run packages/field && pnpm health --update --allow-increase="field engine moved from Gridiron" && pnpm lint`. Expected PASS.
 
-- [ ] **Step 6:** Commit `feat(field): add the field engine package`.
+- [x] **Step 6:** Commit `feat(field): add the field engine package`.
 
 ---
 
@@ -77,7 +77,7 @@ Three cuts, and nothing else changes behaviour. `core/units.ts` loses `special` 
 
 - Create: `packages/field/src/snap/{types.ts,state.ts,resolve.ts,outcome.ts}`, `packages/field/src/testing/setup.ts`
 - Modify: `packages/field/src/plays/scrimmage/throw.ts` (store the nearest defender as `p.cover` and a breakup as `p.broken`), `packages/field/src/ai/contact.ts` (record when a block is shed), `packages/field/src/index.ts`
-- Test: `packages/field/src/snap/resolve.test.ts`
+- Test: `packages/field/src/snap/resolve.sim.test.ts`
 
 **Interfaces:**
 
@@ -89,38 +89,40 @@ export type FieldRatings = { spd: number; thr: number; hands: number; elu: numbe
 export type FieldPlayer = FieldRatings & { id: number; num: number; name: string; pos: Position };
 export type SnapSetup = {
 	offense: readonly FieldPlayer[]; // slot order QB RB X Z S/FB TE LT LG C RG RT
-	defense: readonly FieldPlayer[]; // slot order four rushers, three second level, two corners, two safeties
-	play: string;
-	coverage: string;
+	defense: readonly FieldPlayer[]; // four rushers, three second level, two corners, two safeties
+	play: PlaybookId;
+	coverage: DCallId;
 	mirror: 1 | -1;
 	yardLine: number; // yards from the offense's own goal line
 	toGo: number;
-	down: 1 | 2 | 3 | 4;
-	seed: number;
+	down: number;
+	seed: number; // an integer, anything else throws
+	box?: "heavy" | "base" | "light"; // added in Task 3
+	goDownAt?: number; // added in Task 3
 };
 export type SnapKind = "run" | "scramble" | "complete" | "incomplete" | "throwaway" | "interception" | "sack";
-export type SnapEnd = "tackled" | "outOfBounds" | "touchdown" | "safety" | "incomplete";
+export type SnapEnd = "tackled" | "outOfBounds" | "touchdown" | "safety" | "touchback" | "incomplete";
 export type SnapOutcome = {
 	kind: SnapKind;
 	end: SnapEnd;
-	yards: number;
+	yards: number; // from scrimmage, for an interception up to the catch and not clipped to the field
 	carrier: number | undefined;
 	passer: number | undefined;
 	target: number | undefined;
 	defender: number | undefined;
-	tacklers: number[];
+	tacklers: number[]; // empty on a touchdown
 	airYards: number | undefined;
 	lateral: number; // yards to the offense's right of the ball, at the catch point or at the line
-	returnYards: number | undefined;
+	returnYards: number | undefined; // can be negative
 	defended: boolean;
 	timeToThrow: number | undefined;
 	blocks: { id: number; won: boolean }[];
-	frames: RecFrame[];
+	frames: ReplayFrame[]; // the last one shows how the play ended
 };
 export const resolveSnap: (setup: SnapSetup) => SnapOutcome;
 ```
 
-- [ ] **Step 1: Write the fixture and the failing tests.** `testing/setup.ts` exports `testSetup(over?: Partial<SnapSetup>): SnapSetup` with every rating 0.76, speeds taken from `data/roster.ts` by position, `yardLine: 25`, `toGo: 10`, `down: 1`.
+- [x] **Step 1: Write the fixture and the failing tests.** `testing/setup.ts` exports `testSetup(over?: Partial<SnapSetup>): SnapSetup` with every rating 0.76, speeds taken from `data/roster.ts` by position, `yardLine: 25`, `toGo: 10`, `down: 1`.
 
 ```ts
 const run = ALL_PLAYS.find((p) => p.kind === "run")!.id;
@@ -159,13 +161,13 @@ test("on the own one, a loss into the end zone is a safety", () => {
 });
 ```
 
-- [ ] **Step 2:** Run `pnpm vitest run packages/field/src/snap`. Expected FAIL, `resolveSnap` is not defined.
+- [x] **Step 2:** Run `pnpm vitest run packages/field/src/snap`. Expected FAIL, `resolveSnap` is not defined.
 
-- [ ] **Step 3: Implement `resolveSnap`.** `state.ts` builds a fresh `GameState` per call, so no state survives between snaps. Place the units, put every player on `pre`, halt them and call `p.snap()`, as `stepPre` does in SRC `core/flow.ts:107-114`. Call `stepLive` with 1/120 until `p.over`, and after 3000 steps finish as a tackle where the carrier is. A pass block is won when the rusher has not shed it by the throw, the sack or 2.5 s, whichever is first. A run block is won when it still holds as the carrier crosses the line of scrimmage.
+- [x] **Step 3: Implement `resolveSnap`.** `state.ts` builds a fresh `GameState` per call, so no state survives between snaps. Place the units, put every player on `pre`, halt them and call `p.snap()`, as `stepPre` does in SRC `core/flow.ts:107-114`. Call `stepLive` with 1/120 until `p.over`, and after 3000 steps finish as a tackle where the carrier is. A pass block is won when the rusher has not shed it by the throw, the sack or 2.5 s, whichever is first. A run block is won when it still holds as the carrier crosses the line of scrimmage.
 
-- [ ] **Step 4:** Run `pnpm vitest run packages/field && pnpm lint`. Expected PASS.
+- [x] **Step 4:** Run `pnpm vitest run packages/field && pnpm lint`. Expected PASS.
 
-- [ ] **Step 5:** Commit `feat(field): resolve a single snap`.
+- [x] **Step 5:** Commit `feat(field): resolve a single snap`.
 
 ---
 
@@ -180,7 +182,7 @@ test("on the own one, a loss into the end zone is a safety", () => {
 
 - Produces: formation `jumbo` (slot Z is a second tight end on the line, slot S/FB a second back); `FORMS_BY_PERSONNEL: Record<"11" | "21" | "22", FormId[]>`; `SnapSetup.box?: "heavy" | "base" | "light"`; `SnapSetup.goDownAt?: number`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 const books = Object.keys(OFF_SCHEMES).flatMap((off) =>
@@ -208,17 +210,19 @@ test("a carrier told to go down gains no more than that", () => {
 });
 ```
 
-- [ ] **Step 2:** Run `pnpm vitest run packages/field/src/personnel.test.ts`. Expected FAIL.
+- [x] **Step 2:** Run `pnpm vitest run packages/field/src/personnel.test.ts`. Expected FAIL.
 
-- [ ] **Step 3:** Add `jumbo`, the passes `iform_flat`, `iform_post`, `jumbo_boot` and `jumbo_leak` and the runs the test asks for, each in `CORE_PLAYS` when a scheme lacks them. `"21"` is `["iform"]`, `"22"` is `["jumbo"]`, `"11"` is every other formation. A heavy box brings the strong safety to 7 yards and a light box drops both linebackers to 6. A three man front needs no new code, because the adapter puts an outside linebacker in the first rusher slot. `goDownAt` ends the play as tackled with no tackler.
+- [x] **Step 3:** Add `jumbo`, the passes `iform_flat`, `iform_post`, `jumbo_boot` and `jumbo_leak` and the runs the test asks for, each in `CORE_PLAYS` when a scheme lacks them. `"21"` is `["iform"]`, `"22"` is `["jumbo"]`, `"11"` is every other formation. A heavy box brings the strong safety to 7 yards and a light box drops both linebackers to 6. A three man front needs no new code, because the adapter puts an outside linebacker in the fourth rusher slot. `goDownAt` ends the play as tackled with no tackler, and a carrier who is already past that gain when he gets the ball goes down where he is.
 
-- [ ] **Step 4:** Run `pnpm vitest run packages/field && pnpm lint`. Expected PASS.
+- [x] **Step 4:** Run `pnpm vitest run packages/field && pnpm lint`. Expected PASS.
 
-- [ ] **Step 5:** Commit `feat(field): play FNE personnel groups and fronts`.
+- [x] **Step 5:** Commit `feat(field): play FNE personnel groups and fronts`.
 
 ---
 
 ### Task 4: The resolver seam in `GameSim`
+
+Before starting, merge `main` with stage 1 of the coaching staff and delete `build/files/league-schema.json`, which gains the `oc` and `dc` roles and is never regenerated while a copy exists. A snap with `goDownAt` can still book a longer gain or a touchdown, when the catch itself is past that spot, and booking accepts it.
 
 **Files:**
 
@@ -339,6 +343,8 @@ test("a carrier who goes out of bounds stops the clock without a draw", () => {
 
 ### Task 5: The worker adapter
 
+`resolveSnap` throws unless the setup holds 22 different player ids, so a position group short through injuries is filled inside `offenseSlots` and `defenseSlots`, before the call.
+
 **Files:**
 
 - Create: `src/worker/core/game/fieldResolver/{index.ts,ratings.ts,ratingNorms.ts,slots.ts,calls.ts,result.ts}`
@@ -412,7 +418,7 @@ test("a whole game runs to the end on the field and its yards add up", async () 
 
 - [ ] **Step 2:** Run `CALIBRATE=1 pnpm vitest run src/test/engine/fieldCompare.calibration.test.ts`. Expected PASS with the table printed. A field snap that throws or never ends is a bug in Task 2 or 5.
 
-- [ ] **Step 3:** Copy the table into the note with the NFL targets from `analysis/calibration-football/bench/rates.ts`, and state which rates and matchups miss the gate in the spec.
+- [ ] **Step 3:** Copy the table into the note with the NFL targets from `analysis/calibration-football/bench/rates.ts`, and state which rates and matchups miss the gate in the spec. Two known gaps to look at first are play action passes, sacked 13 to 20 percent of the time on the field, and 22 personnel, whose only passes are play action.
 
 - [ ] **Step 4:** Commit `test(sim): compare the field and sampled resolvers`.
 
