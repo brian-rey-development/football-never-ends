@@ -263,7 +263,11 @@ describe("renderLine", () => {
 		const share = (archetype: string) => {
 			let hits = 0;
 			for (let seed = 0; seed < 400; seed++) {
-				if (render(seed, { archetype }).startsWith("The coaching numbers")) {
+				if (
+					render(seed, { archetype }).startsWith(
+						"I've gone through your projections",
+					)
+				) {
 					hits += 1;
 				}
 			}

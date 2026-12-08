@@ -4,133 +4,137 @@ export const COACH_LINES: LineTable = {
 	training: {
 		agreed: [
 			{
-				text: "We can put more camp time into {focus}. I will rework the schedule this week.",
+				text: "We can devote another period or two to {focus}. I'll work it into the practice schedule.",
 			},
-			{ text: "I will shift our practice time toward {focus} starting now." },
 			{
-				text: "I have wanted more work on {focus} with this roster so the change suits me.",
+				text: "That's reasonable, so I'll have the staff adjust the schedule to emphasize {focus}.",
+			},
+			{
+				text: "I've been looking for an opportunity to spend more individual and group time on {focus}, so let's do it.",
 				archetype: ["teacher"],
 			},
 			{
-				text: "The players will like the change to {focus} and I will tell them it came from you.",
+				text: "I think the guys will respond well to more work on {focus}. I'll get the staff on board.",
 				archetype: ["motivator"],
 			},
 			{
-				text: "A plan built around {focus} is easy to run and I will have it ready by the next practice.",
+				text: "We can make {focus} a bigger part of the next practice script without disrupting the rest of the install.",
 				archetype: ["gameManager"],
 			},
 		],
 		agreedReluctantly: [
 			{
-				text: "I will move our focus to {focus} but something else will get less time.",
+				text: "I'll make more room for {focus}, but understand that we're taking reps away from something else.",
 			},
 			{
-				text: "I will do it, but rebuilding practice around {focus} costs us time this week.",
+				text: "All right, I'll adjust the schedule for {focus}. It puts us a little behind on what we had planned.",
 			},
 			{
-				text: "I plan practice a week ahead and a change to {focus} breaks that plan. I will do it once.",
+				text: "I'll find time for {focus}, but I've already scripted the week. I don't want to make a habit of changing it.",
 				archetype: ["gameManager"],
 			},
 			{
-				text: "I think our current work is right for {team} but I will try {focus} for a while.",
+				text: "I still think our current priorities are right for {team}, but I'll give {focus} more attention and see how it goes.",
 				archetype: ["offensiveMind", "defensiveMind"],
 			},
 		],
 		refused: [
 			{
-				text: "I do not want to change our plan for {focus} in the middle of what we are doing.",
+				text: "I'm not changing the work we've scheduled to accommodate {focus} right now.",
 			},
 			{
-				text: "I think our current work is right for {team} and I am not moving to {focus}.",
+				text: "The staff has identified what {team} needs most. I'm not convinced {focus} should take priority.",
 			},
 			{
-				text: "I know what our practices need and it is not a turn to {focus}.",
+				text: "Based on what we're seeing on film, more work on {focus} isn't our biggest need right now.",
 				archetype: ["offensiveMind", "defensiveMind"],
 			},
 			{
-				text: "Our practice schedule is set and I will not rebuild it around {focus}.",
+				text: "I've already allocated the practice periods. I'm not rewriting the schedule around {focus}.",
 				archetype: ["gameManager"],
 			},
 		],
 		refusedAnnoyed: [
 			{
-				text: "I run practice and I do not take orders on {focus} from the front office.",
+				text: "We've talked about {focus}. You hired me to run practices, so let me do that.",
 				approach: ["insist"],
 			},
 			{
-				text: "You pushed on {focus} after I gave you my answer and I did not like that.",
+				text: "I explained why I'm not prioritizing {focus}. I don't appreciate having to defend the same decision twice.",
 				approach: ["insist"],
 			},
 			{
-				text: "Pushing me on {focus} in front of the staff costs you more than it wins.",
+				text: "If you keep overriding me on {focus}, think about what message that sends to my assistants and the players.",
 				archetype: ["motivator"],
 				approach: ["insist"],
 			},
 			{
-				text: "Practice is my call and {team} does not need more {focus} from me right now.",
+				text: "I'm responsible for getting {team} ready to play. I've decided how much time we're spending on {focus}.",
 			},
 			{
-				text: "I hired my staff to plan practice and a front office request for {focus} is not welcome.",
+				text: "My assistants and I put a lot of work into the practice plan. I'm not taking instructions on {focus} from upstairs.",
 			},
 			{
-				text: "Bring me players and I will handle {focus} because the schedule is mine to set.",
+				text: "I need you to give me a roster I can win with. Let my staff handle {focus}.",
 			},
 		],
 	},
 	youngPlayer: {
 		agreed: [
-			{ text: "I will find more snaps for {player} starting this week." },
+			{ text: "I can get {player} into the game plan more this week." },
 			{
-				text: "I will give {player} a bigger role in the rotation and see what happens.",
+				text: "I'll expand the rotation for {player} and see how those extra snaps look on film.",
 			},
 			{
-				text: "I have been waiting to play {player} more and I am glad you brought it up.",
+				text: "I've been encouraged by what I've seen from {player}. I think we're ready to increase the workload.",
 				archetype: ["teacher"],
 			},
 			{
-				text: "I will put {player} in a few more situations where a mistake will not cost us.",
+				text: "I'll work {player} into a few more packages where we can keep the assignments manageable.",
 				archetype: ["gameManager"],
 			},
 		],
 		agreedReluctantly: [
 			{
-				text: "I will give {player} a few more snaps but the starters stay the starters.",
+				text: "I'll give {player} some additional snaps. That doesn't mean we're changing the starting lineup.",
 			},
 			{
-				text: "I will try {player} in a bigger role and if it costs us a game it ends there.",
+				text: "I'll try a larger role for {player} but if the execution suffers, I'm going back to the current rotation.",
 			},
 			{
-				text: "I will play {player} more in practice before I do it on game day.",
+				text: "I'll increase the practice reps for {player} first. I want to see the assignments executed before we expand the game-day role.",
 				archetype: ["gameManager", "defensiveMind"],
 			},
 		],
 		refused: [
 			{
-				text: "{player} is not ready for more and I will not play a player to make a point.",
+				text: "I don't think {player} is ready for a bigger workload. I'm not putting someone on the field before the staff is comfortable.",
 			},
 			{
-				text: "The players ahead of {player} earned their snaps and that does not change this week.",
+				text: "The guys ahead of {player} have earned their playing time. I don't see a reason to change the rotation yet.",
 			},
 			{
-				text: "I do not play young players over proven ones and {player} is no exception.",
+				text: "I'm sticking with the players I trust to execute the game plan. {player} still has work to do.",
 				archetype: ["gameManager"],
 			},
 			{
-				text: "I need to win now and {player} does not help me do that yet.",
+				text: "My responsibility is to win the next game. I'm not convinced more snaps for {player} help us do that right now.",
 				archetype: ["offensiveMind", "motivator"],
 			},
 		],
 		refusedAnnoyed: [
 			{
-				text: "I have told you what I think about {player} and you keep pushing. Let me coach the team.",
+				text: "We've been over the plan for {player}. I need you to respect my judgment on playing time.",
 				approach: ["insist"],
 			},
-			{ text: "Who plays is my call and I am not changing it for {player}." },
 			{
-				text: "I made my decision about {player} and I do not want it reopened.",
+				text: "I set the depth chart. I'm not moving {player} up because the front office asked me to.",
 			},
 			{
-				text: "If you push me on {player} again the locker room will hear about it.",
+				text: "I've made the decision on {player}. I'm not reopening it every time we meet.",
+			},
+			{
+				text: "I don't know what I'm supposed to tell the rest of the room if {player} gets snaps because the GM demanded it.",
 				archetype: ["motivator"],
 			},
 		],
@@ -138,59 +142,61 @@ export const COACH_LINES: LineTable = {
 	scheme: {
 		agreed: [
 			{
-				text: "I can move us to the {scheme} offense. It will take some time but I will make it work.",
+				text: "We can transition to {scheme}. I'll put together an install schedule with the staff.",
 			},
 			{
-				text: "I will install {scheme} concepts this week and build from there.",
+				text: "I'll start introducing the core {scheme} concepts at practice and expand the playbook as we get comfortable.",
 			},
 			{
-				text: "I have run {scheme} before and I know how to teach it so let us do it.",
+				text: "I've coached {scheme} before. I know what the install looks like, and I'm comfortable making the change.",
 				archetype: ["offensiveMind"],
 			},
 			{
-				text: "I will teach the {scheme} offense to the players and make it fit {team}.",
+				text: "We'll teach the fundamentals of {scheme} first and adapt the rest to the personnel we have at {team}.",
 				archetype: ["teacher"],
 			},
 		],
 		agreedReluctantly: [
 			{
-				text: "I will switch to the {scheme} offense but I think we will lose something in the process.",
+				text: "I'll make the switch to {scheme}, but expect some growing pains while we change terminology and assignments.",
 			},
 			{
-				text: "I will run {scheme} if you want but this roster was not built for it.",
+				text: "I'll give {scheme} a shot. My concern is that we don't have the personnel I'd normally want for it.",
 			},
 			{
-				text: "I built this offense myself and I will change it to {scheme} only because you asked.",
+				text: "I've spent a lot of time building this offense. I'll move toward {scheme} at your request, but it's not a change I would have made myself.",
 				archetype: ["offensiveMind"],
 			},
 		],
 		refused: [
 			{
-				text: "I will not change to {scheme} with this roster and this schedule.",
+				text: "I can't justify switching to {scheme} with the personnel and preparation time we have.",
 			},
-			{ text: "Our offense fits the players we have and {scheme} does not." },
 			{
-				text: "I know my offense better than anyone and {scheme} is a step back for {team}.",
+				text: "We've built the offense around our players' strengths. I don't think {scheme} is a good fit.",
+			},
+			{
+				text: "I understand what you're asking, but moving to {scheme} would make the offense at {team} less effective in my view.",
 				archetype: ["offensiveMind"],
 			},
 			{
-				text: "Changing to {scheme} in the middle of this would be a mistake and I will not do it.",
+				text: "A switch to {scheme} would create too many problems with execution right now. I'm keeping the current system.",
 				archetype: ["gameManager", "defensiveMind"],
 			},
 		],
 		refusedAnnoyed: [
 			{
-				text: "The offense is mine to design and I am not moving to {scheme}.",
+				text: "You hired me to run the offense. I'm not switching to {scheme} because the front office says so.",
 			},
 			{
-				text: "I gave you my answer on {scheme} and I will not give it again.",
+				text: "I've explained my concerns about {scheme}. My answer hasn't changed.",
 			},
 			{
-				text: "You asked me twice to run {scheme} and my answer was the same both times.",
+				text: "You keep bringing up {scheme} as if I haven't already evaluated it. We're not making the switch.",
 				approach: ["insist"],
 			},
 			{
-				text: "Running {scheme} would mean throwing out my own work and I will not do that.",
+				text: "I'm not scrapping an offense my staff has spent months installing just to accommodate {scheme}.",
 				archetype: ["offensiveMind"],
 			},
 		],
@@ -198,116 +204,116 @@ export const COACH_LINES: LineTable = {
 	confidence: {
 		agreed: [
 			{
-				text: "I appreciate you saying that in front of the {team} players and it means something to me.",
+				text: "I really appreciate that. It matters when the players at {team} know the GM and the coaching staff are together.",
 				approach: ["back"],
 			},
 			{
-				text: "Having the front office behind me helps with the locker room at {team}.",
+				text: "It's good for the locker room at {team} to hear we're on the same page. Thank you for that.",
 				approach: ["back"],
 			},
 			{
-				text: "I will keep working and I am glad to have your support at {record}.",
+				text: "We're {record}, and there's still plenty of work to do. I appreciate knowing you've got my back.",
 				approach: ["back"],
 				form: "winning",
 			},
 			{
-				text: "The {team} players will hear that and it will help me in the locker room.",
+				text: "That means something to the guys at {team}. It helps when they hear a consistent message from the whole organization.",
 				approach: ["back"],
 				archetype: ["motivator"],
 			},
 			{
-				text: "You are right to push and I will answer it with {team} on the field.",
+				text: "That's a fair criticism. It's on me to get better football out of {team}.",
 				approach: ["challenge"],
 			},
 			{
-				text: "I hear you on this and I will have changes for {team} this week.",
+				text: "I hear you, and I'll sit down with the staff and make some adjustments at {team} this week.",
 				approach: ["challenge"],
 			},
 			{
-				text: "I needed to hear that and I will pass it on to the {team} players.",
+				text: "That's fair, so I'll own my part of it and make sure the players at {team} understand what we need to improve.",
 				approach: ["challenge"],
 				archetype: ["motivator", "teacher"],
 			},
 		],
 		agreedReluctantly: [
 			{
-				text: "I appreciate the support but results at {team} are what decide this for me.",
+				text: "I appreciate the gesture, but ultimately I've got to get results at {team}.",
 				approach: ["back"],
 			},
 			{
-				text: "Thank you for saying it but a public statement does not win games for {team}.",
+				text: "Thanks, but I'd still rather give the people at {team} something to believe in on Sundays.",
 				approach: ["back"],
 			},
 			{
-				text: "I would rather the front office say nothing and let {team} play.",
+				text: "I'd prefer we keep the attention on what {team} does on the field, but I appreciate the support.",
 				approach: ["back"],
 				archetype: ["gameManager"],
 			},
 			{
-				text: "I do not like the tone but I will take it and keep working with {team}.",
+				text: "I don't agree with how you delivered that, but I'll take the feedback and get back to work at {team}.",
 				approach: ["challenge"],
 			},
 			{
-				text: "I will look at what you said about {team} even though I disagree with most of it.",
+				text: "I see things differently from you, but I'll review what you've raised with the staff at {team}.",
 				approach: ["challenge"],
 			},
 			{
-				text: "I will think about what you told me and give {team} an answer on the field.",
+				text: "I'll give your concerns some thought. What we do on the field at {team} is going to matter more than this conversation.",
 				approach: ["challenge"],
 			},
 		],
 		refused: [
 			{
-				text: "I do not need a public statement about {team} from you and I would rather you did not make one.",
+				text: "I'd rather you didn't issue a statement about my position at {team}. I don't think it's necessary.",
 				approach: ["back"],
 			},
 			{
-				text: "A statement from the front office makes it look like my job is in question at {team}.",
+				text: "A public vote of confidence tends to create more questions about my job at {team} than it answers.",
 				approach: ["back"],
 			},
 			{
-				text: "I will answer for {team} myself and I do not need you to speak for me.",
+				text: "I'm comfortable speaking for the coaching staff at {team}. I don't need a public endorsement.",
 				approach: ["back"],
 				archetype: ["offensiveMind", "defensiveMind"],
 			},
 			{
-				text: "I disagree with your read on {team} and I will say that to your face.",
+				text: "I don't agree with your assessment of what's happening at {team}.",
 				approach: ["challenge"],
 			},
 			{
-				text: "The team has done what I asked of it and I do not see where I let {team} down.",
+				text: "I think the players at {team} are responding to what we're asking of them. I don't share your assessment.",
 				approach: ["challenge"],
 			},
 			{
-				text: "I will not be second-guessed on how I coach {team}.",
+				text: "I respect your role, but I disagree with your judgment about how I'm coaching {team}.",
 				approach: ["challenge"],
 				archetype: ["offensiveMind", "defensiveMind"],
 			},
 		],
 		refusedAnnoyed: [
 			{
-				text: "Backing me in public tells everyone at {team} my job is in doubt and I do not want that.",
+				text: "The last thing I need is for everybody at {team} to wonder whether I'm about to be fired. That's what a statement like this invites.",
 				approach: ["back"],
 			},
 			{
-				text: "A statement like that does me no good with {team} and I do not appreciate it.",
+				text: "I didn't ask for a public endorsement. It puts me in an awkward position with the players at {team}.",
 				approach: ["back"],
 			},
 			{
-				text: "I will deal with {team} on my own terms after a comment like that.",
+				text: "I can answer for my own work at {team}. I'd appreciate it if you stopped trying to speak for me.",
 				approach: ["back"],
 				archetype: ["offensiveMind", "defensiveMind"],
 			},
 			{
-				text: "You challenge me when {team} needs support and I do not forget that.",
+				text: "The staff at {team} needs the front office behind it right now. I don't appreciate being put on the defensive instead.",
 				approach: ["challenge"],
 			},
 			{
-				text: "I have said my piece on {team} and I do not want to have this talk again.",
+				text: "I've explained how I see things at {team}. I'm not interested in arguing about it again.",
 				approach: ["challenge"],
 			},
 			{
-				text: "I expected more from the front office at {team} than a challenge like this.",
+				text: "I expected us to work through problems at {team} together. Coming in here and questioning my leadership isn't helping.",
 				approach: ["challenge"],
 				archetype: ["motivator"],
 			},
