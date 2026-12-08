@@ -29,6 +29,8 @@ import { TeamToggle } from "./TeamToggle.tsx";
 import { DriveChart } from "./DriveChart.tsx";
 import { Feed, feedQuarter, type FeedEntry } from "./Feed.tsx";
 import { Field } from "./Field.tsx";
+import type { LiveSnap } from "./TrackLayer.tsx";
+import { liveSnapAt, type FieldGame } from "./fieldGame.ts";
 import { LastPlay } from "./LastPlay.tsx";
 import { GameLeaders, type LeaderPlayer, type Pictures } from "./Leaders.tsx";
 import { Players } from "./Players.tsx";
@@ -164,10 +166,12 @@ const Broadcast = ({
 	boxScore,
 	state,
 	controls,
+	live,
 }: {
 	boxScore: MatchBoxScore;
 	state: MatchState;
 	controls: ReactNode;
+	live: LiveSnap | undefined;
 }) => {
 	const { teams, numPeriods } = boxScore;
 	const snaps = state.plays.filter((p) => p.kind !== "other").length;
@@ -177,7 +181,7 @@ const Broadcast = ({
 	);
 	return (
 		<MatchSurface kind="broadcast">
-			<Field state={state} teams={teams} qbLabels={qbLabels} />
+			<Field state={state} teams={teams} qbLabels={qbLabels} live={live} />
 			<BroadcastControls
 				controls={controls}
 				count={`${fill(copy.liveGame.matchCenter.playCount, { n: snaps })}${
@@ -209,6 +213,7 @@ type ViewProps = {
 	feedRef: RefObject<HTMLDivElement | null>;
 	pictures: Pictures | undefined;
 	focus: TeamNum;
+	live?: LiveSnap;
 };
 
 const throughText = (boxScore: MatchBoxScore, state: MatchState) =>
@@ -248,6 +253,7 @@ const gamecastParts = (props: ViewProps) => {
 						boxScore={boxScore}
 						state={state}
 						controls={props.controls}
+						live={props.live}
 					/>
 					<WinBlock
 						state={state}
@@ -409,6 +415,7 @@ export type CenterProps = {
 	feed: readonly FeedEntry[];
 	feedRef: RefObject<HTMLDivElement | null>;
 	pictures: Pictures | undefined;
+	field?: FieldGame;
 };
 
 const nameOf = ({ teams }: MatchBoxScore) =>
@@ -423,6 +430,7 @@ export const useMatchCenter = ({
 	events,
 	processed,
 	quarterLength,
+	field,
 	...rest
 }: CenterProps) => {
 	const { focusMode, toggleFocusMode } = useFocusMode();
@@ -482,6 +490,13 @@ export const useMatchCenter = ({
 		colors,
 		identity,
 		board,
-		...tabParts(tab, { boxScore, state, quarterLength, focus, ...rest }),
+		...tabParts(tab, {
+			boxScore,
+			state,
+			quarterLength,
+			focus,
+			live: liveSnapAt(field, events, processed, teams),
+			...rest,
+		}),
 	};
 };

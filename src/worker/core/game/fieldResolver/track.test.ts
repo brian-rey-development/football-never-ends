@@ -2,8 +2,9 @@ import { resolveSnap, type SnapSetup } from "@fne/field";
 import { expect, test } from "vitest";
 import {
 	BALL_VALUES,
-	snapNumber,
+	frameAtMs,
 	trackFrame,
+	trackIndexAt,
 	trackLength,
 } from "../../../../common/fieldTrack.ts";
 import { toTrack } from "./track.ts";
@@ -64,17 +65,27 @@ test("a track ends on the last recorded frame", () => {
 	expect(last.players[0]![0]).toBeCloseTo(outcome.frames.at(-1)!.f[0]!, 1);
 });
 
-test("counts the snaps the playback has reached", () => {
+test("finds the track of the play on screen from its snap onwards", () => {
 	const events = [
 		{ type: "kickoff" },
+		{ type: "clock" },
 		{ type: "handoff" },
 		{ type: "run" },
+		{ type: "clock" },
+		{ type: "penalty" },
+		{ type: "clock" },
 		{ type: "dropback" },
 		{ type: "sack" },
-		{ type: "penalty" },
-		{ type: "passIncomplete" },
 	];
-	expect(snapNumber(events, 3)).toBe(1);
-	expect(snapNumber(events, events.length)).toBe(3);
-	expect(snapNumber(events, 0)).toBe(0);
+	expect(trackIndexAt(events, 1)).toBeUndefined();
+	expect(trackIndexAt(events, 3)).toBe(0);
+	expect(trackIndexAt(events, 4)).toBe(0);
+	expect(trackIndexAt(events, 6)).toBeUndefined();
+	expect(trackIndexAt(events, 8)).toBe(1);
+});
+
+test("holds the first and last frames outside the snap's own time", () => {
+	expect(frameAtMs(-4, 90)).toBe(0);
+	expect(frameAtMs(1000, 90)).toBe(30);
+	expect(frameAtMs(60_000, 90)).toBe(89);
 });

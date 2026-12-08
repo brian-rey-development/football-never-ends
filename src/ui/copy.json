@@ -8072,6 +8072,15 @@
 		"neutral": "Neutral field",
 		"healInjuries": "Heal injuries",
 		"swapHomeAway": "Swap home and away",
+		"engine": {
+			"label": "How the game is played",
+			"sampled": "Sampled",
+			"field": "On the field",
+			"fieldNote": "All 22 players move on the field. The completion, sack, interception and yardage settings do not apply",
+			"playbook": "{{team}} playbook",
+			"first": "First team",
+			"second": "Second team"
+		},
 		"simGame": "Sim game",
 		"simming": "Simming",
 		"league": "League",

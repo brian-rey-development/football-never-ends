@@ -42,7 +42,27 @@ const SNAP_EVENTS: ReadonlySet<string> = new Set([
 export const endsSnap = (event: { type: string }) =>
 	SNAP_EVENTS.has(event.type);
 
-export const snapNumber = (
+// Which track belongs to the play the playback is on, looking ahead so it can start at the snap. A play that never reached the field, a kick or a foul before the snap, has none
+export const trackIndexAt = (
 	events: readonly { type: string }[],
 	processed: number,
-) => events.slice(0, processed).filter(endsSnap).length;
+) => {
+	const start = events
+		.slice(0, processed)
+		.findLastIndex((e) => e.type === "clock");
+	if (start < 0) {
+		return undefined;
+	}
+	const next = events.findIndex((e, i) => i > start && e.type === "clock");
+	const play = events.slice(start, next < 0 ? undefined : next);
+	return play.some(endsSnap)
+		? events.slice(0, start).filter(endsSnap).length
+		: undefined;
+};
+
+export const trackMs = (track: FieldTrack) =>
+	(trackLength(track) / TRACK_HZ) * 1000;
+
+// The first animation frame can be stamped before the clock was read, so the time can start below zero
+export const frameAtMs = (elapsedMs: number, length: number) =>
+	Math.min(length - 1, Math.max(0, Math.floor((elapsedMs * TRACK_HZ) / 1000)));

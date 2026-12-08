@@ -1,3 +1,4 @@
+import type { OffenseScheme } from "../../../common/executiveTypes.ts";
 import type {
 	ExhibitionTeam,
 	ExhibitionGameAttributes,
@@ -43,9 +44,15 @@ export type CachedTeam = {
 	tid: number;
 };
 
+export type EngineChoice = {
+	kind: "sampled" | "field";
+	playbooks: [OffenseScheme, OffenseScheme];
+};
+
 export type CachedSettings = {
 	gameAttributesInfo: GameAttributesInfo;
 	healInjuries?: boolean;
+	engine?: EngineChoice;
 	neutralSite: boolean;
 	playoffIntensity: boolean;
 	swapHomeAway?: boolean;

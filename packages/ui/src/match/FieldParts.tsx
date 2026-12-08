@@ -35,3 +35,34 @@ export const FieldLogo = ({ href, x, y, size }: FieldLogoProps) => (
 		preserveAspectRatio="xMidYMid meet"
 	/>
 );
+
+const MARK_R = 11;
+
+type MarkProps = {
+	x: number;
+	y: number;
+	team: 0 | 1;
+	defense: boolean;
+	number: string;
+};
+
+// One of the 22 players on the field drawing, the offense filled with its team color and the defense ringed in it
+export const FieldMark = ({ x, y, team, defense, number }: MarkProps) => (
+	<g transform={`translate(${x} ${y})`}>
+		<circle
+			className={defense ? `player def t${team}` : `player t${team}`}
+			r={MARK_R}
+		/>
+		<text
+			className="player-number"
+			textAnchor="middle"
+			dominantBaseline="central"
+		>
+			{number}
+		</text>
+	</g>
+);
+
+export const FieldBall = ({ x, y }: { x: number; y: number }) => (
+	<ellipse className="ball" cx={x} cy={y} rx={8} ry={5} />
+);

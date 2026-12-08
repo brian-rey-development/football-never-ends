@@ -6,6 +6,7 @@ import type { MatchState, Play } from "../../util/matchCenter/index.ts";
 import { defenseSpots, offenseSpots, type Spot } from "./formation.ts";
 import { type TeamLabel } from "./format.ts";
 import { copy } from "../../copy.ts";
+import { TrackLayer, type LiveSnap } from "./TrackLayer.tsx";
 
 const YARD = 10;
 const ENDZONE = 10 * YARD;
@@ -14,6 +15,7 @@ const HEIGHT = 533;
 const APRON = 26;
 const MID = HEIGHT / 2;
 const FIELD_YARDS = 100;
+const FIELD_WIDTH_YARDS = 53.3;
 const BACK_LINE = 9.5;
 const HASH_TOP = 0.44;
 const HASH_BOTTOM = 0.56;
@@ -491,14 +493,53 @@ const Snap = ({
 const isScrimmageSnap = (play: Play | undefined): play is Play =>
 	play !== undefined && play.kind !== "kickoff";
 
+// Field yards run from midfield toward the offense's goal, and across toward its right
+const projectFor =
+	(t: TeamNum) =>
+	(x: number, z: number): Point => [
+		xAt(t, x + FIELD_YARDS / 2),
+		yAt(t, 0.5 + z / FIELD_WIDTH_YARDS),
+	];
+
+// A field game shows the snap as it was played, and everything else the drawing of what was booked
+const Play_ = ({
+	state,
+	qbLabels,
+	live,
+}: {
+	state: MatchState;
+	qbLabels: readonly [string, string];
+	live: LiveSnap | undefined;
+}) => {
+	const play = state.current;
+	if (live && play) {
+		return (
+			<g>
+				<Markers play={play} />
+				<TrackLayer
+					key={live.index}
+					live={live}
+					offense={play.t}
+					project={projectFor(play.t)}
+				/>
+			</g>
+		);
+	}
+	return isScrimmageSnap(play) ? (
+		<Snap state={state} play={play} qbLabels={qbLabels} />
+	) : null;
+};
+
 export const Field = ({
 	state,
 	teams,
 	qbLabels,
+	live,
 }: {
 	state: MatchState;
 	teams: Teams;
 	qbLabels: readonly [string, string];
+	live?: LiveSnap;
 }) => (
 	<FieldFrame
 		legend={
@@ -529,9 +570,7 @@ export const Field = ({
 			aria-label={copy.liveGame.field.label}
 		>
 			<Turf teams={teams} />
-			{isScrimmageSnap(state.current) ? (
-				<Snap state={state} play={state.current} qbLabels={qbLabels} />
-			) : null}
+			<Play_ state={state} qbLabels={qbLabels} live={live} />
 		</svg>
 	</FieldFrame>
 );

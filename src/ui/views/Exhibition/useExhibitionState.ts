@@ -14,6 +14,7 @@ import {
 	saveSettings,
 } from "./savedSettings.ts";
 import type {
+	EngineChoice,
 	ExhibitionLeagueWithSeasons,
 	ExhibitionTeamAndSettings,
 	GameAttributesInfo,
@@ -67,6 +68,25 @@ const useTeamSlots = () => {
 	return { teams, setTeam };
 };
 
+const SAMPLED: EngineChoice = {
+	kind: "sampled",
+	playbooks: ["proStyle", "proStyle"],
+};
+
+// The playbooks follow their teams when home and away swap
+const fieldEngine = ({ kind, playbooks }: EngineChoice, reverse: boolean) => {
+	if (kind !== "field") {
+		return undefined;
+	}
+	const [first, second] = playbooks;
+	return {
+		playbooks: (reverse ? [second, first] : [first, second]) as [
+			typeof first,
+			typeof second,
+		],
+	};
+};
+
 const useGameOptions = (defaultState: ReturnType<typeof loadDefaultState>) => {
 	const [neutralSite, setNeutralSite] = useState(defaultState.neutralSite);
 	const [swapHomeAway, setSwapHomeAway] = useState(
@@ -77,7 +97,11 @@ const useGameOptions = (defaultState: ReturnType<typeof loadDefaultState>) => {
 		defaultState.healInjuries ?? false,
 	);
 
+	const [engine, setEngine] = useState(defaultState.engine ?? SAMPLED);
+
 	return {
+		engine,
+		setEngine,
 		neutralSite,
 		setNeutralSite,
 		swapHomeAway,
@@ -96,7 +120,8 @@ type SimulateArgs = {
 
 const useSimulate = ({ gameAttributesInfo, teams, options }: SimulateArgs) => {
 	const { busy: simmingGame, run } = useAction();
-	const { neutralSite, swapHomeAway, playoffIntensity, healInjuries } = options;
+	const { neutralSite, swapHomeAway, playoffIntensity, healInjuries, engine } =
+		options;
 
 	const simulate = () =>
 		run(
@@ -113,6 +138,7 @@ const useSimulate = ({ gameAttributesInfo, teams, options }: SimulateArgs) => {
 						neutralSite,
 						playoffIntensity,
 						swapHomeAway,
+						engine,
 					},
 					teams,
 				);
@@ -123,6 +149,7 @@ const useSimulate = ({ gameAttributesInfo, teams, options }: SimulateArgs) => {
 					gameAttributes,
 					phase: playoffIntensity ? PHASE.PLAYOFFS : PHASE.REGULAR_SEASON,
 					teams: getSimTeams(teams, swapHomeAway && !neutralSite),
+					engine: fieldEngine(engine, swapHomeAway && !neutralSite),
 				});
 			},
 			{ keepProcessingOnSuccess: true },

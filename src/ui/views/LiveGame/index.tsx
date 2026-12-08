@@ -26,6 +26,8 @@ import { useMatchCenter, type CenterProps } from "./MatchCenter.tsx";
 import { SpeedPresets } from "./SpeedPresets.tsx";
 import type { MatchEvent } from "../../util/matchCenter/index.ts";
 import { copy, fill } from "../../copy.ts";
+import { trackMs, type FieldTrack } from "../../../common/fieldTrack.ts";
+import { snapStarted } from "./fieldGame.ts";
 import {
 	MatchFrame,
 	MatchNotice,
@@ -77,7 +79,9 @@ const MatchPage = ({ overlay, notice, ...props }: MatchPageProps) => {
 	);
 };
 
-export const LiveGame = (props: View<"liveGame">) => {
+export const LiveGame = (
+	props: View<"liveGame"> & { fieldTracks?: FieldTrack[] },
+) => {
 	const [paused, setPaused] = useState(false);
 	const pausedRef = useRef(paused);
 	const [speed, setSpeed] = useLocalStorageState("live-game-speed", {
@@ -127,6 +131,21 @@ export const LiveGame = (props: View<"liveGame">) => {
 		playbackTimeoutId.current = undefined;
 	}, []);
 
+	// A snap on the field takes as long as it took to play, quicker or slower with the chosen speed
+	const waitAfter = useCallback(
+		(before: number, after: number) => {
+			const step = speedToMs(speedRef.current);
+			const pace = step / speedToMs(DEFAULT_SPEED);
+			const snap = snapStarted(
+				props.fieldTracks,
+				props.events as MatchEvent[] | undefined,
+				{ before, after },
+			);
+			return snap ? Math.max(step, trackMs(snap) * pace) : step;
+		},
+		[props.events, props.fieldTracks],
+	);
+
 	// Make sure to call setPlayIndex after calling this! Can't be done inside because React is not always smart enough to batch renders
 	const processToNextPause = useCallback(
 		function processToNextPauseInner(force?: boolean): number {
@@ -142,6 +161,7 @@ export const LiveGame = (props: View<"liveGame">) => {
 
 			const startSeconds = getSeconds(boxScore.current.time);
 
+			const before = pb.eventsPlayed;
 			const entry = pb.next();
 			if (entry) {
 				playByPlayEntries.current.unshift({
@@ -153,10 +173,13 @@ export const LiveGame = (props: View<"liveGame">) => {
 			if (!pb.done) {
 				if (!pausedRef.current) {
 					clearPlaybackTimeout();
-					playbackTimeoutId.current = window.setTimeout(() => {
-						processToNextPauseInner();
-						setPlayIndex((prev) => prev + 1);
-					}, speedToMs(speedRef.current));
+					playbackTimeoutId.current = window.setTimeout(
+						() => {
+							processToNextPauseInner();
+							setPlayIndex((prev) => prev + 1);
+						},
+						waitAfter(before, pb.eventsPlayed),
+					);
 				}
 			} else {
 				// Update team records with result of game
@@ -190,7 +213,7 @@ export const LiveGame = (props: View<"liveGame">) => {
 			const elapsedSeconds = startSeconds - endSeconds;
 			return elapsedSeconds;
 		},
-		[clearPlaybackTimeout, props.confetti, props.otl, setDirty],
+		[clearPlaybackTimeout, props.confetti, props.otl, setDirty, waitAfter],
 	);
 
 	useEffect(() => {
@@ -459,6 +482,13 @@ export const LiveGame = (props: View<"liveGame">) => {
 					</>
 				}
 				pictures={props.pictures}
+				field={
+					props.fieldTracks && {
+						tracks: props.fieldTracks,
+						paused,
+						pace: speedToMs(Number.parseInt(speed)) / speedToMs(DEFAULT_SPEED),
+					}
+				}
 			/>
 		);
 	}

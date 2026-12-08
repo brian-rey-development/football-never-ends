@@ -8,7 +8,7 @@ type Teams = View<"exhibitionGame">["liveSim"]["initialBoxScore"]["teams"];
 
 const teamName = (t: Teams[number]) => `${t.season} ${t.region} ${t.name}`;
 
-const ExhibitionGame = ({ liveSim }: View<"exhibitionGame">) => {
+const ExhibitionGame = ({ liveSim, fieldTracks }: View<"exhibitionGame">) => {
 	const [awayTeam, homeTeam] = teamsInDisplayOrder(
 		liveSim.initialBoxScore.teams,
 	);
@@ -25,7 +25,7 @@ const ExhibitionGame = ({ liveSim }: View<"exhibitionGame">) => {
 					<ButtonLink href="/exhibition">{copy.exhibition.newGame}</ButtonLink>
 				}
 			/>
-			<LiveGame {...liveSim} />
+			<LiveGame {...liveSim} fieldTracks={fieldTracks} />
 		</Page>
 	);
 };

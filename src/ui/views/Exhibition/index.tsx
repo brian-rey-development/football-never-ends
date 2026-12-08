@@ -15,6 +15,7 @@ import { richInline } from "../../util/richText.tsx";
 import { CustomizeDialog } from "./CustomizeDialog.tsx";
 import { GameAttributesPicker } from "./GameAttributesPicker.tsx";
 import { GameOptions } from "./GameOptions.tsx";
+import { EngineOptions } from "./EngineOptions.tsx";
 import { SelectTeam } from "./SelectTeam.tsx";
 import { TopPlayers } from "./TeamPreview.tsx";
 import {
@@ -120,6 +121,7 @@ const Settings = ({ state }: { state: ExhibitionState }) => (
 		<SectionHeading>{copy.exhibition.gameSimSettings}</SectionHeading>
 		<GameAttributesPicker {...state} />
 		<GameOptions {...state} />
+		<EngineOptions {...state} />
 	</Stack>
 );
 

@@ -35,7 +35,7 @@ import { randInt } from "../../common/random.ts";
 import { defaultGameAttributes } from "../../common/defaultGameAttributes.ts";
 import { gameSimSettings } from "../core/game/gameSimSettings.ts";
 import { runGameSim, toGameSimTeam } from "../core/game/getGameResult.ts";
-import { gameRng } from "../core/game/gameRng.ts";
+import { exhibitionRng } from "../core/game/gameRng.ts";
 import addStatsRow from "../core/player/addStatsRow.ts";
 import develop from "../core/player/develop.ts";
 import updateValues from "../core/player/updateValues.ts";
@@ -408,7 +408,7 @@ export const simExhibitionGame = async (
 		allStarGame: false,
 		baseInjuryRate: g.get("injuryRate"),
 		settings: gameSimSettings(),
-		rng: gameRng(gid),
+		rng: exhibitionRng(gid),
 	});
 	const result = runGameSim(sim);
 
