@@ -1,4 +1,8 @@
 import {
+	trackedResolver,
+	type FieldEngine,
+} from "../core/game/fieldResolver/tracked.ts";
+import {
 	DEFAULT_PLAY_THROUGH_INJURIES,
 	DEFAULT_STADIUM_CAPACITY,
 	EXHIBITION_GAME_SETTINGS,
@@ -322,12 +326,15 @@ export const simExhibitionGame = async (
 		gameAttributes,
 		phase,
 		teams,
+		engine,
 	}: {
 		neutralSite: boolean;
 		healInjuries: boolean;
 		gameAttributes: ExhibitionGameAttributes;
 		phase: ExhibitionGamePhase;
 		teams: [ExhibitionTeam, ExhibitionTeam];
+		// Left out, the game is sampled as league games are
+		engine?: FieldEngine;
 	},
 	conditions: Conditions,
 ) => {
@@ -389,7 +396,9 @@ export const simExhibitionGame = async (
 	// Box score components use gid as their React key, so each exhibition game needs a different one
 	const gid = randInt(0, 1000000000);
 
+	const field = engine && trackedResolver(gid, engine);
 	const sim = new GameSim({
+		resolver: field?.resolver,
 		gid,
 		day: -1,
 		teams: teamsProcessed,
@@ -436,6 +445,7 @@ export const simExhibitionGame = async (
 			"/exhibition/game",
 			{
 				liveSim,
+				fieldTracks: field?.tracks,
 			},
 		],
 		conditions,

@@ -1,21 +1,23 @@
 import { defineView, viewContext } from "../util/defineView.ts";
 import type { RouteParams } from "@fne/contract";
 import type { boxScoreToLiveSim } from "./liveGame.ts";
+import type { FieldTrack } from "../../common/fieldTrack.ts";
 
 const processInputs = (
 	params: RouteParams<"exhibitionGame">,
 	ctxBBGM: unknown,
 ) => {
-	const { liveSim } = viewContext<{
+	const { liveSim, fieldTracks } = viewContext<{
 		liveSim?: Awaited<ReturnType<typeof boxScoreToLiveSim>>;
+		fieldTracks?: FieldTrack[];
 	}>(ctxBBGM);
-	return { liveSim };
+	return { liveSim, fieldTracks };
 };
 
 export default defineView({
 	id: "exhibitionGame",
 	processInputs,
-	load: ({ inputs: { liveSim } }) => {
+	load: ({ inputs: { liveSim, fieldTracks } }) => {
 		const redirect = {
 			redirectUrl: "/exhibition",
 		};
@@ -26,6 +28,7 @@ export default defineView({
 
 		return {
 			liveSim,
+			fieldTracks,
 		};
 	},
 });

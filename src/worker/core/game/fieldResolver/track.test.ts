@@ -1,0 +1,80 @@
+import { resolveSnap, type SnapSetup } from "@fne/field";
+import { expect, test } from "vitest";
+import {
+	BALL_VALUES,
+	snapNumber,
+	trackFrame,
+	trackLength,
+} from "../../../../common/fieldTrack.ts";
+import { toTrack } from "./track.ts";
+
+const PLAYERS = 22;
+
+const player = (id: number) => ({
+	id,
+	num: id % 100,
+	name: `P${id}`,
+	pos: "WR" as const,
+	spd: 9,
+	thr: 0.76,
+	hands: 0.76,
+	elu: 0.76,
+	blk: 0.76,
+	shed: 0.76,
+	tkl: 0.76,
+	cov: 0.76,
+	kick: 0.76,
+});
+
+const side = (from: number) =>
+	Array.from({ length: 11 }, (_, i) => player(from + i));
+
+const setup: SnapSetup = {
+	offense: side(1),
+	defense: side(101),
+	play: "iz",
+	coverage: "c3",
+	mirror: 1,
+	yardLine: 30,
+	toGo: 10,
+	down: 1,
+	seed: 5,
+};
+
+test("a track keeps every second frame within a hundredth of a yard", () => {
+	const outcome = resolveSnap(setup);
+	const track = toTrack(outcome, setup);
+	expect(track.offense).toEqual(setup.offense.map((p) => p.id));
+	expect(trackLength(track)).toBe(Math.ceil(outcome.frames.length / 2));
+	const recorded = outcome.frames[4]!;
+	const { players, ball, carrier } = trackFrame(track, 2);
+	expect(players).toHaveLength(PLAYERS);
+	players.forEach(([x, z], i) => {
+		expect(x).toBeCloseTo(recorded.f[i * 7]!, 1);
+		expect(z).toBeCloseTo(recorded.f[i * 7 + 1]!, 1);
+	});
+	expect(ball).toHaveLength(BALL_VALUES);
+	expect(carrier).toBe(recorded.c);
+});
+
+test("a track ends on the last recorded frame", () => {
+	const outcome = resolveSnap(setup);
+	const track = toTrack(outcome, setup);
+	const last = trackFrame(track, trackLength(track) - 1);
+	expect(last.players[0]![0]).toBeCloseTo(outcome.frames.at(-1)!.f[0]!, 1);
+});
+
+test("counts the snaps the playback has reached", () => {
+	const events = [
+		{ type: "kickoff" },
+		{ type: "handoff" },
+		{ type: "run" },
+		{ type: "dropback" },
+		{ type: "sack" },
+		{ type: "penalty" },
+		{ type: "passIncomplete" },
+	];
+	expect(snapNumber(events, 3)).toBe(1);
+	expect(snapNumber(events, events.length)).toBe(3);
+	expect(snapNumber(events, 0)).toBe(0);
+});
