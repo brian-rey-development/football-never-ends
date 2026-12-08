@@ -175,6 +175,10 @@ The philosophy has these parts:
 
 After Wave 8, one published artifact explains the whole project to someone who has never seen it: what FNE is, everything the cleanup and Wave 8 changed and why, the architecture (packages, layers, dependency rules, the contract between UI and worker), how it works underneath (a season from creation to the draft, a game snap by snap through `GameSim`, the scouting estimator, the college world, randomness and determinism, storage and migrations), the guardrails (health ratchet, golden fingerprint, test tiers) and the numbers before and after. It is written with the `explainer` skill, carries diagrams for every flow, and is styled with the game's own design system (the tokens, type and components of `@fne/ui`, light theme only), so it looks like part of FNE. It is published as a private artifact and its link goes in the README and in the final report.
 
+## Wave 9. Coaching staff
+
+Head coach, offensive coordinator and defensive coordinator as separate people on every team, and later the head coach as a seat the user can hold. The stages, steps and acceptance rules are in `docs/coaching-staff.md`.
+
 ## Later
 
 - One engine for the GM, owner and coach person pipelines, once seeded streams per game (T8.1) make the risk to determinism measurable.

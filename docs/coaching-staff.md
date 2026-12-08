@@ -1,0 +1,119 @@
+# Coaching staff and front office
+
+FNE should feel like working inside a front office, where the outcome of a Sunday comes from how several people with their own judgment interact. Today one head coach carries every coaching effect, so there is nobody to agree or disagree with. This work gives each franchise a head coach, an offensive coordinator and a defensive coordinator, later lets the user hold the head coach's seat instead of the GM's, and keeps the number of seats small because depth should come from the interactions and not from the amount of jobs to manage.
+
+## Goals
+
+- Every team has a head coach (HC), an offensive coordinator (OC) and a defensive coordinator (DC), each with skills (how well they do it) and tendencies (how they decide).
+- The user plays as GM or as HC, and AI people hold every other seat.
+- Each effect has one mechanism, a size with a stated reason and no effect in a neutral league.
+
+Out of scope for now are college recruiting, playing as coordinator or scout, calling plays live, and hiring position or special teams coaches. Their work lives inside the three coaching seats.
+
+## Stages
+
+| Stage | What the user gets | Depends on |
+| --- | --- | --- |
+| 1. Staff | Three coaches per team who change how the team plays and develops | nothing |
+| 2. Play as HC | A head coach career, with an AI GM building the roster | 1 |
+| 3. Staff dynamics | Chemistry, scheme familiarity, autonomy, play-calling duties, player relationships, meetings with coordinators, adaptability and preparation | 1 |
+| 4. Market and career | Coaching carousel, reputation, contracts, coaching tree, aging and learning | 2, 3 |
+| 5. Rest of the office | Assistant GM and scouts as people | 2 |
+
+Only stage 1 is specified here. Each later stage gets its own design before any code.
+
+## Stage 1. Staff
+
+### What the engine can already express
+
+`TeamScheme` in `packages/football/src/sim/types.ts` carries a pass lean, a fourth-down tendency and a defensive lean (blitz, front, two-high). Composites and position ovrs are scaled per team in `executive/coach/effects.ts`, development goes through `calcBaseChange`, and the depth chart reads a youth preference in `genDepth.ts`. Penalties, clock use and timeouts take no per-team input, so each of them needs a new mechanism.
+
+### Attributes
+
+All attributes run from 0 to 1 with 0.5 as the norm, are drawn when the person is created and are never shown as numbers. An attribute is stored from the start and appears on screen only once it has an effect, so no screen shows a grade that changes nothing.
+
+| Role | Skill | Effect in stage 1 |
+| --- | --- | --- |
+| HC | development | Development of RB, WR, TE, OL, K and P (step 1c) |
+| HC | discipline | Rate of penalties the team commits (step 1b) |
+| HC | talentEvaluation | Accuracy of the depth chart order (step 1d) |
+| HC | gameManagement | Fourth downs, clock and timeouts (step 1e) |
+| HC | offense, defense | Kept, dormant until the HC can take play-calling (stage 3) |
+| HC | leadership, staffManagement, adaptability, preparation | Stage 3 |
+| OC | passingKnowledge | Passing composites listed in step 1c (1c) |
+| OC | rushingKnowledge | Rushing composites listed in step 1c (1c) |
+| OC | qbDevelopment | Development of quarterbacks (1c) |
+| OC | playDesign, playCalling, personnelUtilization, adaptability | Stage 3 |
+| DC | passRushKnowledge | Pass rushing composite (1c) |
+| DC | coverageKnowledge | Pass coverage composite (1c) |
+| DC | runDefenseKnowledge | Run stopping and tackling composites (1c) |
+| DC | playerDevelopment | Development of DL, LB, CB and S (1c) |
+| DC | playDesign, playCalling, personnelUtilization, adaptability | Stage 3 |
+
+| Role | Tendency | Effect in stage 1 |
+| --- | --- | --- |
+| HC | aggressiveness | Fourth-down choices, as today |
+| HC | youth | Veterans or young players at equal grades, as today |
+| HC | errorTolerance, autonomy, orientation, flexibility | Stage 3 |
+| OC | scheme | Pass lean of the offense (1c) |
+| DC | scheme, blitzRate | Defensive call lean (1c), where blitzRate replaces the HC's aggressiveness in the blitz share |
+
+Tempo, formations, depth of target, play-action, zone or man, disguises and personnel packages have no lever in the engine and wait for stage 3 or later.
+
+### Who owns the scheme
+
+The OC owns the offensive scheme and the DC the defensive one. `staffContext` composes `scheme` from the two coordinators, so the GM knobs, rapport, training and game loading keep reading `staff.scheme` as they do now. The HC keeps a preferred scheme, and the following rules keep the three in step.
+
+- A founded league and an upgraded save copy the HC's scheme into the HC's coordinators.
+- Coordinators leave when the HC leaves, and the next HC brings two who share that HC's preference, which is how most NFL staffs change. A team with no HC therefore has no coordinators and no scheme, as today.
+- The scheme meeting with the HC changes both the HC's preference and the OC's scheme.
+- A coordinator past the retirement age can retire at the season review and is replaced by one who shares the HC's preference.
+
+### Steps
+
+Each step is written by a Sonnet agent, reviewed by an Opus agent against this document, and fixed before the next one starts. Each step ships the screen change for what it adds and updates `docs/owners-coaches.md`.
+
+**1a. Coordinators exist.** New roles `oc` and `dc` in the `executives` store, their specs, archetypes and generation, and one of each on every active team including the user's. `CoachTraits` moves to version 2 with the new HC attributes. A version 1 coach is upgraded inside the reconcile in `executive/gm/ensureExecutives.ts`, beside `repairFounding`, by keeping the old values and drawing the new ones from a new `RandomPurpose` number. Coordinators take eids after the owners and head coaches. The Staff and Front offices screens show the coordinators with their schemes.
+
+This step changes no game outcome today. Because traits are keyed by eid and `nextEid` is the highest eid plus one, people hired in later seasons get different draws than before, so a drawn league over several seasons can move. The check is therefore that `forTeam(tid)` and `coachGameEffects` are equal for every team before and after, on a founded league and on an upgraded save.
+
+**1b. Discipline.** A per-team factor on the penalty threshold, sized from the spread between NFL teams, without changing the number of random draws. The HC's discipline grade appears on the coach screens.
+
+**1c. Effects move to the coordinators.** Unit composites, defensive lean, scheme tilt and group development read the coordinators, and the HC's offense and defense stop acting in the same change, so nothing stacks. Each composite keeps `COACH_SKILL_SCALE` per standard deviation of its owner's attribute.
+
+| Composite | Owner |
+| --- | --- |
+| passingAccuracy, passingDeep, passingVision, catching, gettingOpen, passBlocking, avoidingSacks | OC passingKnowledge |
+| rushing, runBlocking | OC rushingKnowledge |
+| ballSecurity | Mean of the OC's two knowledge attributes |
+| passRushing | DC passRushKnowledge |
+| passCoverage | DC coverageKnowledge |
+| runStopping, tackling | DC runDefenseKnowledge |
+
+Position ovrs use the mean of the side's knowledge attributes. Independent attributes would narrow the spread of that mean between teams, so the knowledge attributes of one coordinator are drawn around a shared value for the person. The step first checks how `effectBonus` reaches `calcBaseChange` for each player, since the development split depends on it. Coach grades and reputation drop `offense` and `defense`, which leaves the HC graded on development and discipline, with half of reputation still coming from the record. Coordinators join the Coaches list and the coach profile.
+
+The neutral gates null every trait and cannot see this step, so it adds a test in which coordinators holding the old HC values reproduce the old `coachGameEffects` output exactly.
+
+**1d. Talent evaluation.** Needs a short design before code. A weak evaluator misorders players whose ratings are close, but misordering only ever hurts, so the effect cannot be both absent at 0.5 and zero on average, and the design has to settle which of the two gives way.
+
+**1e. Game management.** Needs a short design before code, because the fourth-down and clock rates were calibrated against the NFL in T8.8 and a skill that moves them must keep the league average where it is.
+
+### Acceptance for every step
+
+- A neutral league plays exactly as before, so `pnpm golden`, `pnpm gm-harness:neutrality` and `src/test/golden.test.ts` pass without `UPDATE_GOLDEN`.
+- Across the 32 teams of a drawn league, each new effect averages to zero.
+- `pnpm lint` and `pnpm test:fast` pass, and nothing is exported that no code reads.
+- Executive code draws only from seeded streams.
+
+## Design system
+
+`docs/design.md` is mandatory for every screen touched, together with `docs/ux-writing.md` and `docs/glossary.md`.
+
+| Screen | Archetype | Change |
+| --- | --- | --- |
+| Staff | Overview | Owner, HC, OC and DC, with how each one decides |
+| Coaches | Explorer | Coordinators join the list, filtered by role |
+| Coach profile | Entity profile | Works for all three roles |
+| Front offices | Explorer | OC and DC columns |
+
+Skills show as one to five stars from the public estimate and tendencies show as words. Words live in `src/ui/copy.json`. A piece the system lacks goes into `@fne/ui` with a browser test and a `/design` entry, never into one screen. The decision sentence of each screen in `docs/screens.md` is updated, the theme stays as the tokens define it, and `pnpm shots` runs before and after each UI change.
