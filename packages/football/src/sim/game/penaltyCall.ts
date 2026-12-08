@@ -41,13 +41,23 @@ const DEEPEST_KICKOFF_RETURN_SPOT = 10;
 // and one drawn that deep moves at least this far up the return
 export const DEEP_RETURN_FOUL_SHIFT = 10;
 
+const committingTeam = (sim: PenaltyCallHost, { side }: Penalty) => {
+	const { current } = sim.currentPlay.state;
+	return side === "offense" ? current.o : current.d;
+};
+
+const penaltyChance = (sim: PenaltyCallHost, pen: Penalty) =>
+	pen.probPerPlay *
+	sim.settings.foulRateFactor *
+	(sim.team[committingTeam(sim, pen)].penaltyFactor ?? 1);
+
 const drawPenalties = (
 	sim: PenaltyCallHost,
 	playType: PenaltyPlayType,
 	max: number,
 ) => {
 	const called = penaltiesByPlayType[playType].filter(
-		(pen) => sim.rng() < pen.probPerPlay * sim.settings.foulRateFactor,
+		(pen) => sim.rng() < penaltyChance(sim, pen),
 	);
 	if (called.length <= max) {
 		return called;
@@ -114,7 +124,6 @@ const penaltyInfoOf = (
 	pen: Penalty,
 	context: PlayContext,
 ) => {
-	const { current } = sim.currentPlay.state;
 	const tackOn = isTackOn(pen, context);
 	const spotYds = capAtOneYardLine(
 		spotYdsOf(sim, pen, context, tackOn),
@@ -126,7 +135,7 @@ const penaltyInfoOf = (
 		penYds: pen.yds,
 		posOdds: pen.posOdds,
 		spotYds,
-		t: pen.side === "offense" ? current.o : current.d,
+		t: committingTeam(sim, pen),
 		tackOn,
 	};
 };
