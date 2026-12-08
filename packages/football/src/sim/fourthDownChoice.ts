@@ -1,8 +1,18 @@
 import { clamp } from "@fne/kernel";
 import {
+	FOURTH_DOWN_CONVERSION,
+	FOURTH_DOWN_QUALITY_SLOPE,
+	FOURTH_DOWN_VALUE_CENTRE,
 	lookupFourthDownRates,
+	PUNT_LANDING,
 	type FourthDownSituation,
 } from "../generated/fourthDownRates.ts";
+import { MIN_ATTEMPT_MAKE_PROB } from "./fourthDownRules.ts";
+import {
+	fourthDownValueGap,
+	type FourthDownClock,
+	type FourthDownValueTables,
+} from "./fourthDownValue.ts";
 import { boundedLogit, shiftLogOdds } from "./situation.ts";
 import type { DefenseComposites, OffenseComposites } from "./talentPassOdds.ts";
 import type { PlayerGameSim } from "./types.ts";
@@ -17,8 +27,6 @@ const MEAN_PASS_EDGE = 0.026;
 
 const MIN_MAKE_PROB = 0.05;
 const MAX_MAKE_PROB = 0.97;
-// No coach tries a kick the kicker misses most of the time, whatever the league average kicker does from there
-const MIN_ATTEMPT_MAKE_PROB = 0.3;
 
 const KICKER_FIELD_GOAL_WEIGHT = 0.8;
 const MAX_KICKER_FIELD_GOAL_SHIFT = 1.5;
@@ -33,6 +41,14 @@ const RUN_WEIGHT_FADE_YARDS = 4;
 const MAX_GO_PROB = 0.99;
 const MAX_TENDENCY_SHIFT = 3;
 
+const VALUE_TABLES: FourthDownValueTables = {
+	conversion: FOURTH_DOWN_CONVERSION,
+	puntLanding: PUNT_LANDING,
+};
+
+// The head coach's game management in standard deviations from the norm, with the clock a call is valued on
+export type FourthDownManagement = FourthDownClock & { skill: number };
+
 export type FourthDownInput = FourthDownSituation & {
 	probMakeFieldGoal: number;
 	probMakeFieldGoalAverageKicker: number;
@@ -40,6 +56,7 @@ export type FourthDownInput = FourthDownSituation & {
 	teamTendency: number;
 	goFactor: number;
 	neverPunt: boolean;
+	management?: FourthDownManagement;
 };
 
 export type FourthDownProbabilities = {
@@ -87,6 +104,25 @@ const makeGap = (probMake: number, probMakeAverage: number) => {
 	return clamped(probMake) - clamped(probMakeAverage);
 };
 
+// Leans a good coach toward the downs where going is worth more than usual, and a bad one away from them
+const managementShift = ({ management, ...spot }: FourthDownInput) => {
+	if (!management?.skill) {
+		return 0;
+	}
+	const gap = fourthDownValueGap({ ...spot, ...management }, VALUE_TABLES);
+	return gap === undefined
+		? 0
+		: FOURTH_DOWN_QUALITY_SLOPE *
+				management.skill *
+				(gap - FOURTH_DOWN_VALUE_CENTRE);
+};
+
+const goShiftOf = (input: FourthDownInput, kickerGap: number) =>
+	bound(input.teamTendency, MAX_TENDENCY_SHIFT) +
+	bound(EDGE_WEIGHT * input.offenseEdge, MAX_EDGE_SHIFT) +
+	bound(-KICKER_GO_WEIGHT * kickerGap, MAX_KICKER_GO_SHIFT) +
+	managementShift(input);
+
 export const fourthDownProbabilities = (
 	input: FourthDownInput,
 ): FourthDownProbabilities => {
@@ -95,10 +131,6 @@ export const fourthDownProbabilities = (
 		input.probMakeFieldGoal,
 		input.probMakeFieldGoalAverageKicker,
 	);
-	const goShift =
-		bound(input.teamTendency, MAX_TENDENCY_SHIFT) +
-		bound(EDGE_WEIGHT * input.offenseEdge, MAX_EDGE_SHIFT) +
-		bound(-KICKER_GO_WEIGHT * gap, MAX_KICKER_GO_SHIFT);
 	const canKick = input.probMakeFieldGoal >= MIN_ATTEMPT_MAKE_PROB;
 	const kickShare = canKick
 		? shiftLogOdds(
@@ -110,7 +142,8 @@ export const fourthDownProbabilities = (
 		return { go: 1 - kickShare, fieldGoal: kickShare, punt: 0 };
 	}
 	const goFactor = Number.isFinite(input.goFactor) ? input.goFactor : 1;
-	const go = clamp(shiftLogOdds(rates.go, goShift) * goFactor, 0, MAX_GO_PROB);
+	const shifted = shiftLogOdds(rates.go, goShiftOf(input, gap));
+	const go = clamp(shifted * goFactor, 0, MAX_GO_PROB);
 	return {
 		go,
 		fieldGoal: (1 - go) * kickShare,

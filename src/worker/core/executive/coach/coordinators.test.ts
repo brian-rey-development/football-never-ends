@@ -37,6 +37,7 @@ import {
 	defenseLean,
 	PENALTY_SPREAD_PER_SD,
 	penaltyFactor,
+	type CoachGameEffects,
 } from "./effects.ts";
 import { COACH_DEV_SCALE, NEUTRAL_PLAN, teamDevelopment } from "./training.ts";
 
@@ -77,6 +78,12 @@ const holdingOldValues = (team: TeamStaff): TeamStaff => {
 	};
 };
 
+// Game management began to act after the fixture was captured, so the comparison leaves it out
+const withoutGameManagement = ({ scheme, ...effects }: CoachGameEffects) => {
+	const { gameManagement: _, ...old } = scheme!;
+	return { ...effects, scheme: old };
+};
+
 const assertKeepsTheOldHeadCoaches = async () => {
 	const staff = await loadStaffContext();
 	for (const { tid, effects } of before.teams) {
@@ -90,7 +97,7 @@ const assertKeepsTheOldHeadCoaches = async () => {
 		assert.deepStrictEqual(team.scheme, old.scheme, `scheme of team ${tid}`);
 		const held = holdingOldValues(team);
 		expect(
-			coachGameEffects(held, held.scheme),
+			withoutGameManagement(coachGameEffects(held, held.scheme)),
 			`game effects of team ${tid}`,
 		).toStrictEqual(effects);
 	}
@@ -220,6 +227,10 @@ const effectsOf = (team: TeamStaff): Record<string, number> => {
 	const factors = { ...composites, offenseOvr, defenseOvr };
 	const blitz = defenseLean("fourThree", team.dcTraits.blitzRate).blitz;
 	const development = teamDevelopment(team, NEUTRAL_PLAN);
+	const { scheme } = coachGameEffects(team, {
+		offense: "proStyle",
+		defense: "fourThree",
+	});
 	return {
 		...Object.fromEntries(
 			Object.entries(factors).map(([key, factor]) => [
@@ -231,6 +242,8 @@ const effectsOf = (team: TeamStaff): Record<string, number> => {
 			(blitz - DEFENSE_CALL_LEAN.fourThree.blitz) / BLITZ_LEAN_PER_BLITZ_RATE,
 		penalties:
 			(1 - penaltyFactor(team.coachTraits.discipline)) / PENALTY_SPREAD_PER_SD,
+		// The timeout factor is linear in this, so a mean of 0 is a mean factor of 1
+		gameManagement: scheme!.gameManagement!,
 		...Object.fromEntries(
 			["QB", "CB", "WR"].map((pos) => [
 				`development ${pos}`,

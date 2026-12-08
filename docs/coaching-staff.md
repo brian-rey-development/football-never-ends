@@ -26,7 +26,7 @@ Only stage 1 is specified here. Each later stage gets its own design before any 
 
 ### What the engine can already express
 
-`TeamScheme` in `packages/football/src/sim/types.ts` carries a pass lean, a fourth-down tendency and a defensive lean (blitz, front, two-high). Composites and position ovrs are scaled per team in `executive/coach/effects.ts`, development goes through `calcBaseChange`, and the depth chart reads a youth preference in `genDepth.ts`. `TeamGameSim.penaltyFactor` scales how often a team commits each foul. Clock use and timeouts take no per-team input.
+`TeamScheme` in `packages/football/src/sim/types.ts` carries a pass lean, a fourth-down tendency and a defensive lean (blitz, front, two-high). Composites and position ovrs are scaled per team in `executive/coach/effects.ts`, development goes through `calcBaseChange`, and the depth chart reads a youth preference in `genDepth.ts`. `TeamGameSim.penaltyFactor` scales how often a team commits each foul, and `TeamScheme.gameManagement` moves fourth-down choices and early timeouts. Clock use takes no per-team input.
 
 ### Attributes
 
@@ -37,7 +37,7 @@ All attributes run from 0 to 1 with 0.5 as the norm, are drawn when the person i
 | HC   | development                                                 | Development of RB, WR, TE, OL, K and P (step 1c)           |
 | HC   | discipline                                                  | Rate of penalties the team commits (step 1b)               |
 | HC   | talentEvaluation                                            | Accuracy of the depth chart order (step 1d)                |
-| HC   | gameManagement                                              | Fourth downs, clock and timeouts (step 1e)                 |
+| HC   | gameManagement                                              | Fourth-down spots and early timeouts (step 1e)             |
 | HC   | offense, defense                                            | Kept, dormant until the HC can take play-calling (stage 3) |
 | HC   | leadership, staffManagement, adaptability, preparation      | Stage 3                                                    |
 | OC   | passingKnowledge                                            | Passing composites listed in step 1c (1c)                  |
@@ -58,7 +58,7 @@ All attributes run from 0 to 1 with 0.5 as the norm, are drawn when the person i
 | OC   | scheme                                             | Pass lean of the offense (1c)                                                                 |
 | DC   | scheme, blitzRate                                  | Defensive call lean (1c), where blitzRate replaces the HC's aggressiveness in the blitz share |
 
-Tempo, formations, depth of target, play-action, zone or man, disguises and personnel packages have no lever in the engine and wait for stage 3 or later.
+Clock use (the seconds a team lets run between snaps), tempo, formations, depth of target, play-action, zone or man, disguises and personnel packages have no lever in the engine and wait for stage 3 or later.
 
 ### Who owns the scheme
 
@@ -97,7 +97,11 @@ The neutral gates null every trait and cannot see this step, so it adds a test i
 
 **1d. Talent evaluation.** A coach below the norm misjudges players when ordering the depth chart, and a coach at or above it orders them as today, because a perfect order cannot be improved. This effect therefore does not average zero across the league, which is the one exception to the acceptance rule. The error is a draw per player and season from a new `RandomPurpose` stream, added to the depth score only, scaled by how far the coach sits below 0.5. `TALENT_ERROR_OVR` is 2 rating points per standard deviation, set by hand so that only players within a few points of each other swap. It applies wherever the game orders a roster for the coach, the user's team included, and never to ratings, trades or contracts. The HC's talent evaluation grade appears on the coach screens.
 
-**1e. Game management.** Needs a short design before code, because the fourth-down and clock rates were calibrated against the NFL in T8.8 and a skill that moves them must keep the league average where it is.
+**1e. Game management.** The HC's game management moves the two decisions where better can be defined and a spread between NFL teams can be measured, which are the fourth downs a team goes for and the timeouts it calls in the first and third quarters. Clock use waits until tempo exists, because the spread in team pace is mostly tempo and offense quality, and the late-game rules (kneels, two-point tries, onside kicks) stay the same for everybody, since a skill that only added mistakes to them would repeat the problem of 1d.
+
+A fourth down is valued as the win probability of going minus that of the better kick, in points and clipped to 5 either way (`fourthDownValueGap` in `sim/fourthDownValue.ts`), and one standard deviation of the skill adds `FOURTH_DOWN_QUALITY_SLOPE` (0.153) to the go log-odds for each point above `FOURTH_DOWN_VALUE_CENTRE` (1.342). The centre is the NFL's own average value, so a good coach goes about as often as before and picks better spots, which keeps this skill apart from aggressiveness. The term stops after the third quarter, because the win model cannot see that the team ahead can kneel the clock out and, late in the game, it prefers a punt for a team that trails on fourth and long deep in its own end. In the first and third quarters each side's timeout rate is multiplied by `1 - EARLY_TIMEOUT_SPREAD * s` (0.298), where `s` counts standard deviations above the norm.
+
+Both sizes are the spread between NFL team seasons from 2023 to 2025 with sampling noise removed, which `build-fourth-down-rates.ts` and `build-clock-fit.ts` generate. They are upper bounds, because they credit the whole spread to the head coach while a team's value barely carries over to the next season (r of -0.01 on fourth downs and 0.18 on timeouts). The effect is small. On NFL fourth downs one standard deviation changes about one call and two hundredths of a win per team season, and it changes about two timeouts.
 
 ### Acceptance for every step
 

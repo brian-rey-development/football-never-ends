@@ -1,4 +1,3 @@
-import { countText } from "../../../common/countText.ts";
 import type { CoachScheme } from "../../../common/executiveTypes.ts";
 import type { StaffBackground } from "../../../common/staffSkills.ts";
 import { copy, fill } from "../../copy.ts";
@@ -21,6 +20,12 @@ export const sideLabels = ({ offense, defense }: Partial<CoachScheme>) => [
 	...(defense ? [defenseLabel({ defense })] : []),
 ];
 
+// The sides in their short names, for a table too tight to repeat offense and defense on every row
+export const shortSideLabels = ({ offense, defense }: Partial<CoachScheme>) => [
+	...(offense ? [copy.staffTerms.offenseShort[offense]] : []),
+	...(defense ? [copy.staffTerms.defenseShort[defense]] : []),
+];
+
 const gamesPlayed = (job: Job) => job.won + job.lost + (job.tied ?? 0);
 
 export const winPct = (job: Job) =>
@@ -39,8 +44,6 @@ export const jobRecordText = (job: Job) =>
 	gamesPlayed(job) === 0
 		? copy.coaches.none
 		: recordText(job.won, job.lost, job.tied ?? 0);
-
-export const seasonsText = (seasons: number) => countText(seasons, "season");
 
 export type Result = {
 	playoffRoundsWon: number;

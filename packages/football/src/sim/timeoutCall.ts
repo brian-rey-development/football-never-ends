@@ -1,6 +1,7 @@
-import { TIMEOUT_RATES } from "../generated/clockFit.ts";
+import { EARLY_TIMEOUT_SPREAD, TIMEOUT_RATES } from "../generated/clockFit.ts";
 import { strategyScale } from "./fourthDownRules.ts";
 import {
+	isEarlyTimeoutPeriod,
 	timeoutCell,
 	timeoutIndex,
 	type TimeoutClockClass,
@@ -25,29 +26,42 @@ export const timeoutRate = (
 	return Math.min(1, rate / strategyScale(situation.quarterMinutes));
 };
 
+// A good coach keeps the timeouts of the early quarters for the end of the half, and the floor keeps a very poor one's chance from going negative
+const managementFactor = (situation: TimeoutSituation, skill = 0) =>
+	skill && isEarlyTimeoutPeriod(situation)
+		? Math.max(0, 1 - EARLY_TIMEOUT_SPREAD * skill)
+		: 1;
+
 export type TimeoutChoice = {
 	situation: TimeoutSituation;
 	left: Record<TimeoutRole, number>;
 	clockClass: TimeoutClockClass;
 	draw: number;
+	// Each side's head coach's game management, in standard deviations from the norm
+	management?: Partial<Record<TimeoutRole, number>>;
 };
 
+const timeoutChance = (
+	{ situation, left, clockClass, management }: TimeoutChoice,
+	role: TimeoutRole,
+) =>
+	left[role] > NO_TIMEOUT_LEFT
+		? Math.min(
+				1,
+				timeoutRate(situation, role, clockClass, left[role]) *
+					managementFactor(situation, management?.[role]),
+			)
+		: 0;
+
 // The offense and the defense share one draw, so at most one of them calls a timeout after a snap
-export const chooseTimeout = ({
-	situation,
-	left,
-	clockClass,
-	draw,
-}: TimeoutChoice): TimeoutRole | undefined => {
-	const chance = (role: TimeoutRole) =>
-		left[role] > NO_TIMEOUT_LEFT
-			? timeoutRate(situation, role, clockClass, left[role])
-			: 0;
-	const offense = chance("offense");
-	if (draw < offense) {
+export const chooseTimeout = (
+	choice: TimeoutChoice,
+): TimeoutRole | undefined => {
+	const offense = timeoutChance(choice, "offense");
+	if (choice.draw < offense) {
 		return "offense";
 	}
-	return draw < Math.min(1, offense + chance("defense"))
+	return choice.draw < Math.min(1, offense + timeoutChance(choice, "defense"))
 		? "defense"
 		: undefined;
 };

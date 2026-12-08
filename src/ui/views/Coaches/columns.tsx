@@ -8,12 +8,12 @@ import {
 import type { Column } from "@fne/ui";
 import { copy, fill } from "../../copy.ts";
 import { GradeStars } from "../Coach/GradeStars.tsx";
-import { sideLabels } from "../Coach/labels.ts";
+import { shortSideLabels } from "../Coach/labels.ts";
 
 type Grades = Partial<Record<GradedSkill, { stars: number; rank: number }>>;
 
 export const SchemeCell = ({ scheme }: { scheme: Partial<CoachScheme> }) => {
-	const [first, second] = sideLabels(scheme);
+	const [first, second] = shortSideLabels(scheme);
 	return (
 		<>
 			{first}
