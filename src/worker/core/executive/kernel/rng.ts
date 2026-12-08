@@ -23,6 +23,14 @@ export const meetingRng = (
 	topicCode: number,
 ) => streamFor(RandomPurpose.meeting, seed, eid, season, week, topicCode);
 
+// One stream per coach, season and player, so a judgment holds all season whoever else is on the roster
+export const talentRng = (
+	seed: number,
+	eid: number,
+	season: number,
+	pid: number,
+) => streamFor(RandomPurpose.talentEvaluation, seed, eid, season, pid);
+
 const codesOf = (key: string) => [...key].map((c) => c.charCodeAt(0));
 
 // One draw per person and key, so a public reading never jumps around between looks

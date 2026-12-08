@@ -92,9 +92,11 @@ describe("reputationOf", () => {
 			).reputation;
 		assert.strictEqual(rate({ offense: 0.9, defense: 0.9 }), rate({}));
 		assert.isAbove(rate({ discipline: 0.9 }), rate({}));
+		assert.isAbove(rate({ talentEvaluation: 0.9 }), rate({}));
 		setTraitMode("neutral");
 		try {
 			assert.strictEqual(rate({ discipline: 0.9 }), rate({}));
+			assert.strictEqual(rate({ talentEvaluation: 0.9 }), rate({}));
 			assert.isAbove(rate({ offense: 0.9, defense: 0.9 }), rate({}));
 		} finally {
 			setTraitMode("drawn");

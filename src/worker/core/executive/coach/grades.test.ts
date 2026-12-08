@@ -1,5 +1,6 @@
 import { assert, describe, test } from "vitest";
 import { PHASE } from "../../../../common/constants.ts";
+import { GRADED_SKILLS } from "../../../../common/staffSkills.ts";
 import { coachGrades, gradeBoard, seasonsObserved } from "./grades.ts";
 import { SEASON, SEED, coachOf, tenureOf } from "../testing/coachKit.ts";
 
@@ -51,7 +52,7 @@ describe("coachGrades", () => {
 	test("gives every skill stars from one to five and a rank", () => {
 		const coaches = field();
 		const grades = coachGrades(coaches[0]!, coaches, SEASON, SEED);
-		assert.sameMembers(Object.keys(grades), ["development", "discipline"]);
+		assert.sameMembers(Object.keys(grades), [...GRADED_SKILLS.coach]);
 		for (const grade of Object.values(grades)) {
 			assert.isAtLeast(grade.stars, 1);
 			assert.isAtMost(grade.stars, 5);
@@ -102,5 +103,19 @@ describe("coachGrades", () => {
 			[1, 2, 3, 4, 5].map((stars) => counts.get(stars)),
 			Array(5).fill(FIELD / 5),
 		);
+	});
+});
+
+describe("talent evaluation", () => {
+	test("is graded, and a better evaluator never ranks below a much worse one", () => {
+		const coaches = field().map((coach, i) => ({
+			...coach,
+			traits: { ...coach.traits, talentEvaluation: i / FIELD },
+		}));
+		const board = gradeBoard(coaches, SEASON, SEED);
+		const best = board.get(coaches.at(-1)!.eid)!.talentEvaluation!;
+		const worst = board.get(coaches[0]!.eid)!.talentEvaluation!;
+		assert.isBelow(best.rank, worst.rank);
+		assert.isAbove(best.stars, worst.stars);
 	});
 });

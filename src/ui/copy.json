@@ -58,6 +58,7 @@
 			"skills": {
 				"development": "Player development",
 				"discipline": "Discipline",
+				"talentEvaluation": "Talent evaluation",
 				"passingKnowledge": "Passing game",
 				"rushingKnowledge": "Run game",
 				"qbDevelopment": "Quarterback development",
@@ -7131,6 +7132,7 @@
 		"grades": {
 			"development": "Development",
 			"discipline": "Discipline",
+			"talentEvaluation": "Talent evaluation",
 			"passingKnowledge": "Passing",
 			"rushingKnowledge": "Rushing",
 			"qbDevelopment": "QB development",

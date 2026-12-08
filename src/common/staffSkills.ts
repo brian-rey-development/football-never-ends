@@ -19,7 +19,7 @@ type Skills = {
 
 // The skills with an effect on the field, which are the ones a front office grades, in the order screens list them. The rest are style or not yet in play
 export const GRADED_SKILLS = {
-	coach: ["development", "discipline"],
+	coach: ["development", "discipline", "talentEvaluation"],
 	oc: ["passingKnowledge", "rushingKnowledge", "qbDevelopment"],
 	dc: [
 		"passRushKnowledge",
