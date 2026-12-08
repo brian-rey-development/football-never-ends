@@ -476,6 +476,7 @@ export const LiveGame = (
 				quarterLength={props.quarterLength}
 				feed={playByPlayEntries.current}
 				feedRef={playByPlayDiv}
+				next={playback.current.done ? feed.point : undefined}
 				sheet={
 					feed.point && playback.current.done ? (
 						<PlaySheet

@@ -30,7 +30,12 @@ import { DriveChart } from "./DriveChart.tsx";
 import { Feed, feedQuarter, type FeedEntry } from "./Feed.tsx";
 import { Field } from "./Field.tsx";
 import type { LiveSnap } from "./TrackLayer.tsx";
-import { liveSnapAt, type FieldGame } from "./fieldGame.ts";
+import {
+	liveSnapAt,
+	type FieldGame,
+	boardPlay,
+	type NextSnap,
+} from "./fieldGame.ts";
 import { LastPlay } from "./LastPlay.tsx";
 import { GameLeaders, type LeaderPlayer, type Pictures } from "./Leaders.tsx";
 import { Players } from "./Players.tsx";
@@ -432,6 +437,7 @@ export type CenterProps = {
 	feedRef: RefObject<HTMLDivElement | null>;
 	pictures: Pictures | undefined;
 	field?: FieldGame;
+	next?: NextSnap;
 };
 
 const nameOf = ({ teams }: MatchBoxScore) =>
@@ -447,6 +453,7 @@ export const useMatchCenter = ({
 	processed,
 	quarterLength,
 	field,
+	next,
 	...rest
 }: CenterProps) => {
 	const { focusMode, toggleFocusMode } = useFocusMode();
@@ -493,7 +500,7 @@ export const useMatchCenter = ({
 				teams,
 				period: boxScore.quarter,
 				time: boxScore.time,
-				current: state.current,
+				current: boardPlay(state.current, next),
 				drive: state.drives.at(-1),
 				gameOver: !!boxScore.gameOver,
 				context: "",

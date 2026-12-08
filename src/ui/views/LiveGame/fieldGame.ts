@@ -1,4 +1,6 @@
 import { trackIndexAt, type FieldTrack } from "../../../common/fieldTrack.ts";
+import type { SheetPoint } from "../../../common/liveCall.ts";
+import type { Play } from "../../util/matchCenter/index.ts";
 import type { LiveSnap } from "./TrackLayer.tsx";
 
 export type FieldGame = {
@@ -46,4 +48,18 @@ export const snapStarted = (
 	return index === undefined || index === trackIndexAt(events, before)
 		? undefined
 		: tracks[index];
+};
+
+export type NextSnap = Pick<
+	SheetPoint,
+	"o" | "down" | "toGo" | "scrimmage" | "try"
+>;
+
+// While a coached game waits, the board shows the snap about to be called and not the one just played
+export const boardPlay = (current: Play | undefined, next?: NextSnap) => {
+	if (!current || !next || next.try) {
+		return current;
+	}
+	const { o: t, down, toGo, scrimmage } = next;
+	return { ...current, t, down, toGo, scrimmage };
 };
