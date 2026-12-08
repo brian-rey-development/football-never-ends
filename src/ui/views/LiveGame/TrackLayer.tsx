@@ -8,6 +8,8 @@ import {
 	type FieldTrack,
 } from "../../../common/fieldTrack.ts";
 
+import { LINE_UP_MS } from "./fieldGame.ts";
+
 const PLAYERS_PER_SIDE = 11;
 
 export type LiveSnap = {
@@ -21,7 +23,8 @@ export type LiveSnap = {
 
 export const useTrackClock = (live: LiveSnap | undefined) => {
 	const [frame, setFrame] = useState(0);
-	const elapsed = useRef(0);
+	// Below zero the teams are still lining up, and the first frame holds
+	const elapsed = useRef(-LINE_UP_MS);
 	// A snap reached with the playback already paused, by stepping, still runs
 	const [steppedInto] = useState(live?.paused ?? false);
 	const running = live !== undefined && (!live.paused || steppedInto);

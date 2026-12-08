@@ -26,8 +26,8 @@ import { useMatchCenter, type CenterProps } from "./MatchCenter.tsx";
 import { SpeedPresets } from "./SpeedPresets.tsx";
 import type { MatchEvent } from "../../util/matchCenter/index.ts";
 import { copy, fill } from "../../copy.ts";
-import { trackMs, type FieldTrack } from "../../../common/fieldTrack.ts";
-import { snapStarted } from "./fieldGame.ts";
+import type { FieldTrack } from "../../../common/fieldTrack.ts";
+import { snapMs, snapStarted } from "./fieldGame.ts";
 import { PlaySheet } from "./PlaySheet.tsx";
 import { useLiveFeed } from "./useLiveFeed.ts";
 import type { SheetCall, SheetPoint } from "../../../common/liveCall.ts";
@@ -146,7 +146,7 @@ export const LiveGame = (
 				feed.events as MatchEvent[] | undefined,
 				{ before, after },
 			);
-			return snap ? Math.max(step, trackMs(snap) * pace) : step;
+			return snap ? Math.max(step, snapMs(snap) * pace) : step;
 		},
 		[feed.events, feed.tracks],
 	);

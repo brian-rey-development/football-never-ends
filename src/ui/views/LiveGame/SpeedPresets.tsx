@@ -3,6 +3,7 @@ import { copy } from "../../copy.ts";
 
 // Playback waits 4000 / 1.2^speed ms per event, so each preset is about four speed steps above the last, which doubles the pace
 const PRESETS = [
+	{ label: copy.liveGame.playback.halfSpeed, speed: 3 },
 	{ label: "1×", speed: 7 },
 	{ label: "2×", speed: 11 },
 	{ label: "4×", speed: 15 },

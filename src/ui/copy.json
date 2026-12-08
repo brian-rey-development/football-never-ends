@@ -522,7 +522,11 @@
 			"solid": "3D",
 			"camera": "Camera",
 			"broadcast": "Sideline",
-			"coach": "Behind the offense",
+			"close": "Close up",
+			"skycam": "Skycam",
+			"names": "Names",
+			"hint": "Drag the field to look around, scroll to zoom and double click to reset. C changes camera, V shows names",
+			"coach": "Behind",
 			"all22": "All 22",
 			"loading": "Loading the 3D field",
 			"failed": "3D is not available in this browser, switch to 2D"
@@ -564,7 +568,8 @@
 			"resume": "Resume Simulation",
 			"pause": "Pause Simulation",
 			"next": "Show Next Play",
-			"speed": "Playback speed"
+			"speed": "Playback speed",
+			"halfSpeed": "0.5×"
 		},
 		"fastForward": {
 			"minute": "minute",

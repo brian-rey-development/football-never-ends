@@ -1,9 +1,11 @@
 import * as THREE from "three";
 import { createCamera, type CameraId, type Focus } from "./camera.ts";
+import { createControls } from "./controls.ts";
 import { resize } from "./core/resize.ts";
 import { dressTeams, type ViewTeam } from "./kits.ts";
 import { createLines, type ViewLines } from "./lines.ts";
 import { createStadiumScene } from "./scene.ts";
+import { createTags } from "./tags.ts";
 import { skinnedScale } from "./skinned/animator.tuning.ts";
 import { loadPlayerAsset } from "./skinned/asset.ts";
 import { clearSkinnedJerseys } from "./skinned/materials.ts";
@@ -24,6 +26,8 @@ export type ViewFrame = {
 	pass: boolean;
 	direction: 1 | -1;
 	lines?: ViewLines;
+	// The places of the players whose names are shown
+	tags?: readonly number[];
 };
 
 export type ViewLineup = readonly {
@@ -108,7 +112,12 @@ export const createMatchView = async (
 	const dressed = await dressTeams(teams);
 	const { renderer, world, crowd } = createStadiumScene(canvas, dressed);
 	const actors = await createActors(world.scene, modelUrl, dressed);
-	const camera = createCamera(world);
+	const controls = createControls(canvas);
+	const camera = createCamera(world, controls.angle);
+	const tags = createTags(
+		world.scene,
+		teams.map((team) => team.colors[0] ?? "#333333"),
+	);
 	const paintLines = createLines(world.scene);
 	const size = { width: 0, height: 0 };
 	let lift = 0;
@@ -130,6 +139,7 @@ export const createMatchView = async (
 			fit();
 			actors.place(frame, lineup, dt);
 			paintLines(frame.lines);
+			tags.update(frame.tags ?? [], frame.players, lineup, camera.camera.fov);
 			const { x, z } = frame.ball;
 			draw({ x, z, direction: frame.direction }, dt);
 		},
@@ -138,12 +148,17 @@ export const createMatchView = async (
 			fit();
 			draw({ x: 0, z: 0, direction: 1 }, dt);
 		},
-		setCamera: (id: CameraId) => camera.use(id),
+		setCamera: (id: CameraId) => {
+			controls.reset();
+			camera.use(id);
+		},
 		setLift: (share: number) => {
 			lift = share;
 			size.width = 0;
 		},
 		dispose: () => {
+			controls.detach();
+			tags.dispose();
 			clearSkinnedJerseys();
 			renderer.dispose();
 			renderer.forceContextLoss();

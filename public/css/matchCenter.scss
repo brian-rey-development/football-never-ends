@@ -536,6 +536,8 @@ body.focus-mode .mc-notice {
 	margin: var(--space-4) var(--space-5) var(--space-3);
 }
 .mc-stage canvas {
+	cursor: grab;
+	touch-action: none;
 	display: block;
 	width: 100%;
 	height: 100%;
@@ -757,19 +759,33 @@ body.focus-mode .mc-notice {
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: var(--space-3);
+	pointer-events: none;
 }
+.mc-cast-top > * {
+	pointer-events: auto;
+}
+// Keeps beside the score bar and wraps inside itself, so it never slides under a panel
 .mc-cast-tools {
 	display: flex;
 	flex-wrap: wrap;
+	justify-content: flex-end;
+	max-width: max(320px, 100% - 700px);
 	gap: var(--space-2);
-	padding: var(--space-2);
-	border-radius: var(--radius-lg);
-	background: var(--surface);
+}
+// Each switch carries its own ground, so a second row leaves no empty slab over the field
+.mc-cast-tools > * {
+	border-radius: var(--radius-md);
+	background-color: var(--surface);
+}
+.mc-cast-tools [aria-pressed="true"],
+.mc-view [aria-pressed="true"] {
+	border-color: var(--accent);
+	background-color: var(--accent-soft);
 }
 .mc-cast-side {
 	position: absolute;
-	top: 88px;
-	max-height: calc(100% - 100px);
+	top: 128px;
+	max-height: calc(100% - 140px);
 	width: 280px;
 	overflow-y: auto;
 	border-radius: var(--radius-lg);

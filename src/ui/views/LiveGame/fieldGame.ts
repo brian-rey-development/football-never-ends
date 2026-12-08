@@ -1,7 +1,16 @@
-import { trackIndexAt, type FieldTrack } from "../../../common/fieldTrack.ts";
+import {
+	trackIndexAt,
+	trackMs,
+	type FieldTrack,
+} from "../../../common/fieldTrack.ts";
 import type { SheetPoint } from "../../../common/liveCall.ts";
 import type { Play } from "../../util/matchCenter/index.ts";
 import type { LiveSnap } from "./TrackLayer.tsx";
+
+// What the teams take to leave the huddle and stand set before each snap
+export const LINE_UP_MS = 2600;
+
+export const snapMs = (track: FieldTrack) => LINE_UP_MS + trackMs(track);
 
 export type FieldGame = {
 	tracks: readonly FieldTrack[];

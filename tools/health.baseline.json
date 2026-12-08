@@ -24,18 +24,18 @@
 		"fnOver20.packages/college": 10,
 		"fnOver20.packages/contract": 0,
 		"fnOver20.packages/field": 35,
-		"fnOver20.packages/field3d": 36,
+		"fnOver20.packages/field3d": 38,
 		"fnOver20.packages/football": 113,
 		"fnOver20.packages/kernel": 0,
 		"fnOver20.packages/ui": 135,
 		"fnOver20.src/common": 49,
-		"fnOver20.src/ui": 1421,
+		"fnOver20.src/ui": 1422,
 		"fnOver20.src/worker": 681,
 		"fnOver20.tools": 64,
 		"fnOver50.packages/college": 0,
 		"fnOver50.packages/contract": 0,
 		"fnOver50.packages/field": 19,
-		"fnOver50.packages/field3d": 5,
+		"fnOver50.packages/field3d": 6,
 		"fnOver50.packages/football": 0,
 		"fnOver50.packages/kernel": 0,
 		"fnOver50.packages/ui": 0,
@@ -46,12 +46,12 @@
 		"lines.packages/college": 4695,
 		"lines.packages/contract": 326,
 		"lines.packages/field": 5218,
-		"lines.packages/field3d": 3586,
+		"lines.packages/field3d": 3816,
 		"lines.packages/football": 19601,
 		"lines.packages/kernel": 667,
 		"lines.packages/ui": 15852,
 		"lines.src/common": 11870,
-		"lines.src/ui": 122361,
+		"lines.src/ui": 122543,
 		"lines.src/worker": 132946,
 		"lines.tools": 13632,
 		"tsSuppress": 8
@@ -160,6 +160,24 @@
 			"from": 680,
 			"to": 681,
 			"reason": "play call cards, broadcast screen and score bug markup"
+		},
+		{
+			"metric": "fnOver20.packages/field3d",
+			"from": 36,
+			"to": 38,
+			"reason": "camera controls, name tags and view switches"
+		},
+		{
+			"metric": "fnOver20.src/ui",
+			"from": 1421,
+			"to": 1422,
+			"reason": "camera controls, name tags and view switches"
+		},
+		{
+			"metric": "fnOver50.packages/field3d",
+			"from": 5,
+			"to": 6,
+			"reason": "camera controls, name tags and view switches"
 		}
 	]
 }
