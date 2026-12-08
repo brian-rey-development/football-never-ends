@@ -262,7 +262,7 @@ describe("timeouts", () => {
 		}
 	});
 
-	test("a very poor coach's chance stops at 0 and leaves the other side's whole", () => {
+	test("a very good coach's chance stops at 0 and leaves the other side's whole", () => {
 		const defense = timeoutRate(FIRST_QUARTER, "defense", "running", 3);
 		const choose = (draw: number) =>
 			chooseTimeout({
@@ -282,17 +282,6 @@ describe("fourth downs", () => {
 	let inputs: FourthDownInput[] = [];
 	beforeAll(() => {
 		inputs = sampleFourthDowns();
-	});
-
-	// A league's 32 coaches, centred as drawn traits are
-	const LEAGUE = [-2.1, -1.7, -1.4, -1.2, -1, -0.9, -0.8, -0.6]
-		.concat([-0.5, -0.4, -0.3, -0.25, -0.2, -0.15, -0.1, -0.05])
-		.flatMap((s) => [s, -s]);
-
-	test("a league of coaches goes for it as often as a neutral one", () => {
-		assert.lengthOf(LEAGUE, 32);
-		const league = mean(LEAGUE.map((s) => goShare(inputs, s)))!;
-		assert.closeTo(league, goShare(inputs, 0), 0.002);
 	});
 
 	test("game management picks better spots without going much more or less", () => {

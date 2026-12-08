@@ -26,7 +26,7 @@ export const timeoutRate = (
 	return Math.min(1, rate / strategyScale(situation.quarterMinutes));
 };
 
-// A good coach keeps the timeouts of the early quarters for the end of the half, and the floor keeps a very poor one's chance from going negative
+// A good coach keeps the timeouts of the early quarters for the end of the half, and the floor keeps a very good one's chance from going negative
 const managementFactor = (situation: TimeoutSituation, skill = 0) =>
 	skill && isEarlyTimeoutPeriod(situation)
 		? Math.max(0, 1 - EARLY_TIMEOUT_SPREAD * skill)

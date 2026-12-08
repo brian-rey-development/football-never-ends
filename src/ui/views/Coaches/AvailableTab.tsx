@@ -44,10 +44,21 @@ const CoachName = ({ row }: { row: Row }) => (
 	</PersonLabel>
 );
 
+// The seasons behind a record say how sharp the grades beside it are
+const Seasons = ({ count }: { count: number }) =>
+	count === 0 ? null : (
+		<Text tone="sub">
+			{count === 1
+				? TEXT.available.oneSeason
+				: fill(TEXT.available.seasons, { seasons: count })}
+		</Text>
+	);
+
 // The pro record on top and the college one under it, so the grades have room beside them
 const RecordCell = ({ row: { pro, college } }: { row: Row }) => (
 	<>
 		{jobRecordText(pro)}
+		<Seasons count={pro.seasons} />
 		{college.seasons === 0 ? null : (
 			<Text tone="sub">
 				{fill(TEXT.available.college, {
@@ -55,6 +66,7 @@ const RecordCell = ({ row: { pro, college } }: { row: Row }) => (
 				})}
 			</Text>
 		)}
+		<Seasons count={college.seasons} />
 	</>
 );
 

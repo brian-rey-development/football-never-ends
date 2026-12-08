@@ -5,6 +5,7 @@ import {
 	type GradedSkill,
 } from "../../../common/staffSkills.ts";
 import { copy, fill } from "../../copy.ts";
+import { SkillLabel } from "./SkillLabel.tsx";
 
 type Props = Pick<View<"coach">, "coach" | "grades" | "gradedAmong">;
 
@@ -14,7 +15,9 @@ const columnsOf = ({ grades, gradedAmong }: Props): Column<GradedSkill>[] => [
 		label: copy.coach.assessment.skill,
 		align: "left",
 		fill: true,
-		cell: (skill) => copy.coach.assessment.skills[skill],
+		cell: (skill) => (
+			<SkillLabel skill={skill} label={copy.coach.assessment.skills[skill]} />
+		),
 	},
 	{
 		key: "segments",

@@ -6,7 +6,7 @@ import type {
 	TenureMark,
 } from "../../../../common/executiveTypes.ts";
 import { isCoach, isCoordinator, isOwner } from "../kernel/roles.ts";
-import { compareMarks, openTenureOf } from "../kernel/tenure.ts";
+import { openTenureOf } from "../kernel/tenure.ts";
 export type StaffPlan = {
 	// People whose team left the league, with that tenure closed at the mark
 	closed: Executive[];
@@ -22,6 +22,8 @@ type PlanInput = {
 	spectator?: boolean;
 	// Hire for a user's team that waits for its coach as well, as the deadline before the regular season does
 	fillUserVacancies?: boolean;
+	// The league's first staff is being created, so its coordinators have been in the job as long as their head coach
+	founding?: boolean;
 };
 
 const activeTidsOf = (teams: PlanInput["teams"]) =>
@@ -102,27 +104,6 @@ const headsByTid = (input: PlanInput) => {
 	);
 };
 
-// A coordinator who replaces one under the same head coach starts now, and a first one came with the coach
-const startUnder = (
-	input: PlanInput,
-	role: CoordinatorExecutive["role"],
-	tid: number,
-	head: CoachExecutive,
-) => {
-	const since = openTenureOf(head)!.start;
-	const replaces = input.people.some(
-		(p) =>
-			p.role === role &&
-			p.tenures.some(
-				(t) =>
-					t.tid === tid &&
-					t.hcEid === head.eid &&
-					compareMarks(t.start, since) >= 0,
-			),
-	);
-	return replaces ? input.at : since;
-};
-
 const openingsFor = (
 	input: PlanInput,
 	heads: ReadonlyMap<number, CoachExecutive>,
@@ -136,7 +117,7 @@ const openingsFor = (
 					tid,
 					role,
 					head,
-					start: startUnder(input, role, tid, head),
+					start: input.founding ? openTenureOf(head)!.start : input.at,
 				}),
 			),
 		);
