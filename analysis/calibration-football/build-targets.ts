@@ -1,12 +1,13 @@
 // Downloads nflverse play-by-play into .cache/ and writes targets.json.
 // Cached files are never refreshed on their own: delete .cache/ to download again.
-import { createWriteStream } from "node:fs";
-import { mkdir, rename, stat } from "node:fs/promises";
-import { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 import { TEAMS_PER_GAME } from "./constants.ts";
-import { CACHE_DIR, SEASONS, readNflRows, seasonPath } from "./nflCache.ts";
+import {
+	NFL_RELEASE_URL,
+	SEASONS,
+	ensureDownloaded,
+	readNflRows,
+} from "./nflCache.ts";
 import { seasonChecksums, writeGenerated } from "./generated.ts";
 import { LOG_COLUMNS, logCollector, type SnapLogData } from "./snapLog.ts";
 import {
@@ -27,10 +28,7 @@ import type {
 	TwoPointTry,
 } from "./types.ts";
 
-const BASE_URL =
-	"https://github.com/nflverse/nflverse-data/releases/download/pbp";
 const OUTPUT = new URL("./targets.json", import.meta.url);
-const DOWNLOAD_TIMEOUT_MS = 5 * 60 * 1000;
 
 type GameScore = {
 	home: number;
@@ -46,40 +44,6 @@ type SeasonData = {
 	twoPoints: TwoPointTry[];
 	games: Map<string, GameScore>;
 	counts: SeasonCounts;
-};
-
-const isFile = async (url: URL) => {
-	try {
-		return (await stat(url)).isFile();
-	} catch {
-		return false;
-	}
-};
-
-const download = async (season: number, target: URL) => {
-	const url = `${BASE_URL}/play_by_play_${season}.csv.gz`;
-	console.log(`Downloading ${url}`);
-	const res = await fetch(url, {
-		signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
-	});
-	if (!res.ok || !res.body) {
-		throw new Error(`Download failed for ${url}: HTTP ${res.status}`);
-	}
-	const partial = new URL(`${target.href}.partial`);
-	await pipeline(
-		Readable.fromWeb(res.body as Parameters<typeof Readable.fromWeb>[0]),
-		createWriteStream(partial),
-	);
-	await rename(partial, target);
-};
-
-const ensureDownloaded = async (season: number) => {
-	await mkdir(CACHE_DIR, { recursive: true });
-	const target = seasonPath(season);
-	if (!(await isFile(target))) {
-		await download(season, target);
-	}
-	return target;
 };
 
 const trackScore = (
@@ -187,7 +151,7 @@ const buildTargets = async (): Promise<Targets> => {
 	);
 	return {
 		seasons: SEASONS,
-		source: `${BASE_URL}/play_by_play_<season>.csv.gz (regular season only)`,
+		source: `${NFL_RELEASE_URL}/play_by_play_<season>.csv.gz (regular season only)`,
 		sample: {
 			games: scores.length,
 			teamGames: scores.length * TEAMS_PER_GAME,

@@ -8,12 +8,14 @@ import {
 	DEFENSE_COMPOSITES,
 	NEUTRAL_GAME_EFFECTS,
 	OFFENSE_COMPOSITES,
+	PENALTY_SPREAD_PER_SD,
 	SCHEME_STRENGTH_TILT,
 	SCHEME_WEAKNESS_TILT,
 	coachGameEffects,
 	compositeFactorList,
 	defenseLean,
 	fourthDownTendency,
+	penaltyFactor,
 	scaleOvrs,
 	skillFactor,
 } from "./effects.ts";
@@ -211,5 +213,16 @@ describe("defensive call lean", () => {
 		);
 		assert.strictEqual(aggressive.front, average.front);
 		assert.strictEqual(aggressive.twoHigh, average.twoHigh);
+	});
+});
+
+describe("discipline", () => {
+	test("an average coach leaves the penalty rate exactly as it is", () => {
+		assert.strictEqual(penaltyFactor(0.5), 1);
+	});
+
+	test("one standard deviation better means this much fewer penalties", () => {
+		assert.closeTo(penaltyFactor(0.5 + SD), 1 - PENALTY_SPREAD_PER_SD, EPSILON);
+		assert.closeTo(penaltyFactor(0.5 - SD), 1 + PENALTY_SPREAD_PER_SD, EPSILON);
 	});
 });

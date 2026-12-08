@@ -17,8 +17,6 @@ export const COACH_KEYS = [
 	"youth",
 ] as const satisfies readonly Exclude<keyof CoachTraits, "version">[];
 
-export type CoachKey = (typeof COACH_KEYS)[number];
-
 // Drawn from their own stream, so the five above keep the values every saved league already has
 export const COACH_ADDED_KEYS = [
 	"discipline",
@@ -36,12 +34,13 @@ export const COACH_ADDED_KEYS = [
 
 export const COACH_ALL_KEYS = [...COACH_KEYS, ...COACH_ADDED_KEYS] as const;
 
-// The three skills a front office grades a coach on, the rest are style
+// The skills a front office grades a head coach on, the rest are style or not yet in play
 export const COACH_SKILLS = [
 	"development",
 	"offense",
 	"defense",
-] as const satisfies readonly CoachKey[];
+	"discipline",
+] as const satisfies readonly (typeof COACH_ALL_KEYS)[number][];
 
 export type CoachSkill = (typeof COACH_SKILLS)[number];
 

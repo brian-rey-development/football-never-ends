@@ -38,7 +38,12 @@ describe("coach view", () => {
 		assert.strictEqual(payload.placement.status, "pro");
 		assert.isDefined(payload.team);
 		assert.isAtLeast(payload.gradedAmong, 32);
-		for (const skill of ["development", "offense", "defense"] as const) {
+		for (const skill of [
+			"development",
+			"offense",
+			"defense",
+			"discipline",
+		] as const) {
 			assert.isAtLeast(payload.grades[skill].stars, 1);
 			assert.isAtMost(payload.grades[skill].stars, 5);
 			assert.isAtLeast(payload.grades[skill].rank, 1);

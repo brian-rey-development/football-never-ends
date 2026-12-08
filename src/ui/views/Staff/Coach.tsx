@@ -25,7 +25,7 @@ type Props = View<"staff">;
 type Coach = NonNullable<Props["coach"]>;
 
 const TEXT = copy.staff.coach;
-const SKILLS = ["offense", "development", "defense"] as const;
+const SKILLS = ["offense", "development", "defense", "discipline"] as const;
 
 const jobText = ({ won, lost, tied, seasons }: Coach["job"]) => {
 	if (won + lost + tied === 0) {

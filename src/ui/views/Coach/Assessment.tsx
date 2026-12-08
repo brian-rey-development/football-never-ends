@@ -4,7 +4,7 @@ import { copy, fill } from "../../copy.ts";
 
 type Props = Pick<View<"coach">, "grades" | "gradedAmong">;
 
-const SKILLS = ["offense", "development", "defense"] as const;
+const SKILLS = ["offense", "development", "defense", "discipline"] as const;
 type Skill = (typeof SKILLS)[number];
 
 const columnsOf = ({ grades, gradedAmong }: Props): Column<Skill>[] => [

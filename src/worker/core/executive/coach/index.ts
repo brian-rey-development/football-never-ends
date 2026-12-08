@@ -2,6 +2,7 @@ export {
 	coachGameEffects,
 	compositeFactorList,
 	NEUTRAL_GAME_EFFECTS,
+	penaltyFactor,
 	scaleOvrs,
 } from "./effects.ts";
 export {

@@ -62,6 +62,7 @@ test("a pro team with an average coach loads exactly as without one", async () =
 	const staffed = await load(TID);
 	assert.isUndefined(staffed.scheme);
 	assert.isUndefined(staffed.injuryFactor);
+	assert.isUndefined(staffed.penaltyFactor);
 	assert.deepStrictEqual(staffed.player, bare.player);
 });
 
@@ -72,10 +73,16 @@ test("a coach sets the pass lean and the fourth down tendency of his team", asyn
 	assert.closeTo(t.scheme!.fourthDown, TENDENCY_SD, EPSILON);
 });
 
-test("a team without a coach has no scheme and normal injuries", async () => {
+test("a team without a coach has no scheme and normal injuries and penalties", async () => {
 	const t = await load(OTHER_TID);
 	assert.isUndefined(t.scheme);
 	assert.isUndefined(t.injuryFactor);
+	assert.isUndefined(t.penaltyFactor);
+});
+
+test("a disciplined coach lowers how often his team is flagged", async () => {
+	await hireCoach({ discipline: 0.5 + SD });
+	assert.closeTo((await load(TID)).penaltyFactor!, 0.95, EPSILON);
 });
 
 test("offense skill lifts offensive composites and ovrs and leaves defense alone", async () => {

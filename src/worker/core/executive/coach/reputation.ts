@@ -2,13 +2,19 @@ import type { CoachExecutive } from "../../../../common/executiveTypes.ts";
 import type { JobSeason } from "../kernel/jobRecord.ts";
 import { jobRecord } from "../kernel/jobRecord.ts";
 import { estimatesOf } from "./grades.ts";
-import { COACH_SKILLS } from "../kernel/coachSpec.ts";
+import type { CoachSkill } from "../kernel/coachSpec.ts";
 
 // How the front offices rate a coach: mostly what his skills read as, and the rest what his teams did. The NFL hires on both, a coordinator with a great unit and a head coach with a winning record.
 const SKILL_SHARE = 0.6;
 // A record counts in full after about four seasons, two seasons of games being as much as it takes to say he is no fluke
 const PRIOR_GAMES = 34;
 const EVEN = 0.5;
+// Hiring follows reputation in every league, a neutral one included, so a skill added to the grades does not join it by itself
+const REPUTATION_SKILLS = [
+	"development",
+	"offense",
+	"defense",
+] as const satisfies readonly CoachSkill[];
 
 export type Reputation = {
 	reputation: number;
@@ -62,8 +68,8 @@ export const reputationOf = (
 ): Reputation => {
 	const estimates = estimatesOf(coach, season, seed);
 	const skills =
-		COACH_SKILLS.reduce((sum, skill) => sum + estimates[skill], 0) /
-		COACH_SKILLS.length;
+		REPUTATION_SKILLS.reduce((sum, skill) => sum + estimates[skill], 0) /
+		REPUTATION_SKILLS.length;
 	const record = recordScore(recordLine(coach, rows, season));
 	return {
 		reputation: SKILL_SHARE * skills + (1 - SKILL_SHARE) * record,

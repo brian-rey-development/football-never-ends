@@ -77,6 +77,7 @@ export const coachOf = (
 			development: level,
 			offense: level,
 			defense: level,
+			discipline: level,
 		},
 		...overrides,
 	};

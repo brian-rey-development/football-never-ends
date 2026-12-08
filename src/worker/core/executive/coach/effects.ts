@@ -24,6 +24,9 @@ export const SCHEME_WEAKNESS_TILT = -0.005;
 // One standard deviation of aggressiveness adds this to the log-odds of a blitz, the same coach who goes for it on fourth down sends more rushers
 export const BLITZ_LEAN_PER_AGGRESSIVENESS = 0.2;
 
+// NFL teams' penalty rates differ by 6.7 percent of the league rate per standard deviation net of luck (2015 to 2025), and about 5 percent goes away with a new head coach (check-penalty-spread.ts)
+export const PENALTY_SPREAD_PER_SD = 0.05;
+
 export const OFFENSE_COMPOSITES = [
 	"passingAccuracy",
 	"passingDeep",
@@ -88,6 +91,9 @@ const spreads = (value: number) =>
 
 export const skillFactor = (skill: number) =>
 	1 + COACH_SKILL_SCALE * spreads(skill);
+
+export const penaltyFactor = (discipline: number) =>
+	1 - PENALTY_SPREAD_PER_SD * spreads(discipline);
 
 export const fourthDownTendency = (aggressiveness: number) =>
 	spreads(aggressiveness) * TENDENCY_SD;

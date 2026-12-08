@@ -51,7 +51,12 @@ describe("coachGrades", () => {
 	test("gives every skill stars from one to five and a rank", () => {
 		const coaches = field();
 		const grades = coachGrades(coaches[0]!, coaches, SEASON, SEED);
-		for (const skill of ["development", "offense", "defense"] as const) {
+		for (const skill of [
+			"development",
+			"offense",
+			"defense",
+			"discipline",
+		] as const) {
 			assert.isAtLeast(grades[skill].stars, 1);
 			assert.isAtMost(grades[skill].stars, 5);
 			assert.isAtLeast(grades[skill].rank, 1);

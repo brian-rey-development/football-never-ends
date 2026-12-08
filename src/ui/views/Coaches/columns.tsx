@@ -5,7 +5,7 @@ import { copy, fill } from "../../copy.ts";
 import { GradeStars } from "../Coach/GradeStars.tsx";
 import { defenseLabel, offenseLabel } from "../Coach/labels.ts";
 
-const SKILLS = ["development", "offense", "defense"] as const;
+const SKILLS = ["development", "offense", "defense", "discipline"] as const;
 
 type Skill = (typeof SKILLS)[number];
 
