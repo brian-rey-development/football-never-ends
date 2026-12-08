@@ -15,13 +15,14 @@ export const applyBox = (
 	defense: Entity[],
 	play: ScrimPlay,
 	box: SnapSetup["box"],
+	blitz: readonly number[] = [],
 ) => {
 	if (box === "heavy") {
 		const safety = defense[STRONG_SAFETY]!;
 		setDepth(safety, play, Math.min(safety.rel!.f, HEAVY_SAFETY_DEPTH));
 	}
 	if (box === "light") {
-		for (const slot of LINEBACKERS) {
+		for (const slot of LINEBACKERS.filter((s) => !blitz.includes(s))) {
 			const backer = defense[slot]!;
 			setDepth(backer, play, Math.max(backer.rel!.f, LIGHT_LINEBACKER_DEPTH));
 		}

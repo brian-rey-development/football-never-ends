@@ -36,6 +36,7 @@ export type SnapEnd =
 	| "outOfBounds"
 	| "touchdown"
 	| "safety"
+	| "touchback"
 	| "incomplete";
 
 export type SnapBlock = { id: number; won: boolean };

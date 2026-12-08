@@ -1,4 +1,4 @@
-import { stepLive } from "../core/live.ts";
+import { record, stepLive } from "../core/live.ts";
 import { place, side } from "../core/units.ts";
 import { halt } from "../movement/steer.ts";
 import { ALL_DCALLS, ALL_PLAYS } from "../playcall/book.ts";
@@ -13,6 +13,19 @@ import type { SnapOutcome, SnapSetup } from "./types.ts";
 const STEP_SECONDS = 1 / 120;
 const SNAP_LIMIT_SECONDS = 25;
 
+const PLAYERS_PER_SIDE = 11;
+
+const validate = ({ seed, offense, defense }: SnapSetup) => {
+	if (!Number.isInteger(seed)) {
+		throw new Error(`The snap seed must be an integer, not ${seed}`);
+	}
+	const ids = new Set([...offense, ...defense].map((player) => player.id));
+	const full = [offense, defense].every((s) => s.length === PLAYERS_PER_SIDE);
+	if (!full || ids.size !== 2 * PLAYERS_PER_SIDE) {
+		throw new Error("Each side needs eleven different players");
+	}
+};
+
 const calls = (setup: SnapSetup) => {
 	const play = ALL_PLAYS.find((p) => p.id === setup.play);
 	const coverage = ALL_DCALLS.find((c) => c.id === setup.coverage);
@@ -23,12 +36,13 @@ const calls = (setup: SnapSetup) => {
 };
 
 const snapBall = (setup: SnapSetup) => {
+	validate(setup);
 	const { play: entry, coverage } = calls(setup);
 	// mkScrim reads the state before the play it returns is attached to it
 	const state = createState(setup) as GameState;
 	const play = mkScrim(state, entry, coverage, setup.mirror);
 	state.play = play;
-	applyBox(side(state, play.def), play, setup.box);
+	applyBox(side(state, play.def), play, setup.box, coverage.blitz);
 	place(state, play);
 	for (const e of state.ents) {
 		e.x = e.pre!.x;
@@ -55,11 +69,10 @@ const goDown = (state: GameState, play: ScrimPlay, gain: number) => {
 	if (!running || !carrier || carrier.team !== play.off) {
 		return;
 	}
-	const spot = play.los + gain * play.d;
-	if (carrier.x * play.d >= spot * play.d) {
+	if (carrier.x * play.d >= (play.los + gain * play.d) * play.d) {
 		carrier.down = true;
 		carrier.anim = "down";
-		play.finish({ end: "tackle", x: spot, z: carrier.z, carrier });
+		play.finish({ end: "tackle", x: carrier.x, z: carrier.z, carrier });
 	}
 };
 
@@ -79,6 +92,8 @@ export const resolveWithin = (
 	if (!play.over) {
 		blowDead(state, play);
 	}
+	// The last step may fall between two frames, and the track has to show how the play ended
+	record(state);
 	return toOutcome({ setup, state, play, result: play.res! }, watch);
 };
 

@@ -11,8 +11,11 @@ import type {
 	Point,
 } from "../types.ts";
 
-function record(g: GameState): void {
-	if (g.rec.length > 1300) {
+// 25 seconds at 60 frames, the longest a snap is allowed to run
+const MAX_FRAMES = 1500;
+
+export function record(g: GameState): void {
+	if (g.rec.length > MAX_FRAMES) {
 		return;
 	}
 	const f: Float32Array = new Float32Array(22 * 7),

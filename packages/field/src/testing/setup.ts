@@ -24,7 +24,7 @@ const unit = (first: number, spots: [Position, number][]): FieldPlayer[] =>
 
 const LINE: [Position, number][] = Array.from({ length: 5 }, () => ["OL", 7.3]);
 
-const OFFENSE = unit(1, [
+export const OFFENSE = unit(1, [
 	["QB", 8.3],
 	["RB", 9.6],
 	["WR", 9.95],
@@ -34,7 +34,7 @@ const OFFENSE = unit(1, [
 	...LINE,
 ]);
 
-const DEFENSE = unit(101, [
+export const DEFENSE = unit(101, [
 	["DE", 8.5],
 	["DT", 7.7],
 	["DT", 7.7],

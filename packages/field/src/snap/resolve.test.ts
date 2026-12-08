@@ -29,7 +29,7 @@ test(
 			const { yards, frames } = anySnap(seed);
 			expect(yards).toBeGreaterThanOrEqual(-25);
 			expect(yards).toBeLessThanOrEqual(75);
-			expect(frames.length).toBeLessThanOrEqual(1301);
+			expect(frames.length).toBeLessThanOrEqual(1501);
 		}
 	},
 	TIMEOUT_MS,

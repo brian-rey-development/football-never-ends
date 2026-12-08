@@ -33,38 +33,40 @@ const kindOf = ({ play, result }: Finished): SnapKind => {
 	return gain < 0 || (!play.scramble && gain === 0) ? "sack" : "scramble";
 };
 
-// Crossing a goal line decides the score, so a rounded gain can never claim or hide one
+// The tackle spot includes the forward fall, so scores are judged where the carrier was at contact
 const spotted = ({ setup, play, result }: Finished) => {
-	const x = result.x! * play.d;
+	const contact = result.carrier!.x * play.d;
 	const toGoal = FIELD_YARDS - setup.yardLine;
-	// The tackle can land a step past where the carrier meant to go down
-	const limit = setup.goDownAt ?? toGoal;
-	if (limit < toGoal && gainTo(play, result.x!) >= limit) {
-		return { end: "tackled" as const, yards: limit };
-	}
-	if (result.end === "td" || x >= HL) {
+	if (contact >= HL) {
 		return { end: "touchdown" as const, yards: toGoal };
 	}
-	if (x <= -HL) {
+	if (contact <= -HL) {
 		return { end: "safety" as const, yards: -setup.yardLine };
 	}
 	const end: SnapEnd = result.end === "oob" ? "outOfBounds" : "tackled";
-	const gain = gainTo(play, result.x!);
+	const reached = gainTo(play, result.carrier!.x);
+	const limit = Math.max(setup.goDownAt ?? toGoal, reached);
+	const gain = Math.min(gainTo(play, result.x!), limit);
 	return { end, yards: clamp(gain, 1 - setup.yardLine, toGoal - 1) };
 };
 
-const interception = ({ play, result }: Finished) => {
-	const end: SnapEnd =
-		result.end === "td"
-			? "touchdown"
-			: result.end === "oob"
-				? "outOfBounds"
-				: "tackled";
-	const back = Math.round((play.intAt! - result.x!) * play.d);
+const returnEnd = ({ play, result }: Finished): SnapEnd => {
+	if (result.end === "td") {
+		return "touchdown";
+	}
+	if (result.carrier!.x * play.d >= HL) {
+		return "touchback";
+	}
+	return result.end === "oob" ? "outOfBounds" : "tackled";
+};
+
+// Neither number is clipped to the field, a pick in the end zone needs both to place the touchback
+const interception = (finished: Finished) => {
+	const { play, result } = finished;
 	return {
-		end,
+		end: returnEnd(finished),
 		yards: gainTo(play, play.intAt!),
-		returnYards: Math.max(0, back),
+		returnYards: Math.round((play.intAt! - result.x!) * play.d),
 	};
 };
 
