@@ -102,3 +102,19 @@ test("a call that is not on the sheet falls back to the suggestion", () => {
 	);
 	expect(answered.result.playByPlay).toEqual(build().run().playByPlay);
 });
+
+test("what a coach asks of a snap goes with his own snap and never to another", () => {
+	const { seen, resolver } = spy();
+	playThrough(
+		build({ t: 0, offense: true, defense: false }, resolver),
+		(point) =>
+			point.options.includes("run")
+				? { playType: "run", snap: { play: "iz" } }
+				: undefined,
+	);
+	const theirs = seen.filter((s) => s.o !== 0);
+	const own = seen.filter((s) => s.o === 0);
+	expect(theirs.length).toBeGreaterThan(20);
+	expect(new Set(theirs.map((s) => s.called))).toEqual(new Set([undefined]));
+	expect(own.filter((s) => s.called?.play === "iz").length).toBeGreaterThan(20);
+});

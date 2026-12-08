@@ -1,4 +1,4 @@
-import type { ViewFrame, ViewLineup, ViewPlayer } from "@fne/field3d";
+import type { ViewFrame, ViewPlayer } from "@fne/field3d";
 import type { TeamNum } from "@fne/football";
 import {
 	TRACK_HZ,
@@ -106,35 +106,6 @@ export const sceneAt = (
 		pass: isPass(track),
 		direction: turn,
 	};
-};
-
-type Roster = readonly {
-	players: readonly Record<string, unknown>[];
-}[];
-
-const lastName = (name: unknown) =>
-	String(name ?? "")
-		.split(" ")
-		.at(-1) ?? "";
-
-export const lineupOf = (
-	track: FieldTrack,
-	offense: TeamNum,
-	teams: Roster,
-): ViewLineup => {
-	const byPid = new Map(
-		teams.flatMap((t) => t.players.map((p) => [p.pid as number, p])),
-	);
-	const defense: TeamNum = offense === 0 ? 1 : 0;
-	return [...track.offense, ...track.defense].map((pid, i) => {
-		const player = byPid.get(pid);
-		return {
-			team: i < PER_SIDE ? offense : defense,
-			num: Number(player?.jerseyNumber ?? 0),
-			last: lastName(player?.name).toUpperCase(),
-			pos: String(player?.pos ?? ""),
-		};
-	});
 };
 
 const GOAL = 50;

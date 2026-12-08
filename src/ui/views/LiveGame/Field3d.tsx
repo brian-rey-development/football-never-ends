@@ -102,6 +102,9 @@ export const Field3d = ({
 	useEffect(() => {
 		view?.setCamera(camera);
 	}, [view, camera]);
+	useEffect(() => {
+		view?.setLift(input.lift ?? 0);
+	}, [view, input.lift]);
 	useFrames(view, input, fail);
 	const loading = view ? undefined : copy.liveGame.view.loading;
 	return (

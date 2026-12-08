@@ -1,10 +1,9 @@
 import {
+	ALL_DCALLS,
 	resolveSnap,
-	type DCallId,
 	type SnapOutcome,
 	type SnapSetup,
 } from "@fne/field";
-import type { PlayFamily } from "../../../../common/liveCall.ts";
 import type { PlayResolver, SnapInput } from "@fne/football/sim";
 import { RandomPurpose, streamFor, streamSeed, type Rng } from "@fne/kernel";
 import type { OffenseScheme } from "../../../../common/executiveTypes.ts";
@@ -13,13 +12,9 @@ import { toFieldPlayer } from "./ratings.ts";
 import { toResult } from "./result.ts";
 import { defenseSpots, offenseSpots, type Fielded } from "./slots.ts";
 
-// What a coach asked of the snap about to be played
-export type FieldCall = { family?: PlayFamily; coverage?: DCallId };
-
 type Options = {
 	seed: number;
 	playbooks: [OffenseScheme, OffenseScheme];
-	called?: () => FieldCall;
 	onSnap?: (outcome: SnapOutcome, input: SnapInput) => void;
 };
 
@@ -32,6 +27,9 @@ const rated = (spots: Fielded[], playType: SnapInput["playType"]) =>
 const goDownFrom = (gain: number | undefined) =>
 	gain === undefined ? undefined : Math.max(gain, 1);
 
+const coverageNamed = (id: string | undefined) =>
+	ALL_DCALLS.find((call) => call.id === id)?.id;
+
 const spotOf = ({ scrimmage, toGo, down }: SnapInput["field"]) => ({
 	yardLine: scrimmage,
 	toGo,
@@ -43,14 +41,14 @@ const setupOf = (
 	{ offense, defense }: Sides,
 	scheme: OffenseScheme,
 	rng: Rng,
-	called: FieldCall = {},
 ): Omit<SnapSetup, "seed"> => {
 	const { playType, field, defensiveCall, goDownAt } = input;
 	return {
 		offense: rated(offense, playType),
 		defense: rated(defense, playType),
-		play: callPlay(input, scheme, rng, called.family),
-		coverage: called.coverage ?? callCoverage(defensiveCall, rng),
+		play: callPlay(input, scheme, rng),
+		coverage:
+			coverageNamed(input.called?.coverage) ?? callCoverage(defensiveCall, rng),
 		mirror: rng() < 0.5 ? 1 : -1,
 		...spotOf(field),
 		box: defensiveCall.front,
@@ -71,7 +69,7 @@ const resolveOne = (input: SnapInput, snap: number, options: Options) => {
 	};
 	const rng = streamFor(RandomPurpose.field, seed, snap, CALL_STREAM);
 	const outcome = resolveSnap({
-		...setupOf(input, sides, playbooks[input.o], rng, options.called?.()),
+		...setupOf(input, sides, playbooks[input.o], rng),
 		seed: streamSeed(RandomPurpose.field, seed, snap),
 	});
 	onSnap?.(outcome, input);

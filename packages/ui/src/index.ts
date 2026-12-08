@@ -107,7 +107,10 @@ export * from "./match/FeedParts.tsx";
 export * from "./match/WinParts.tsx";
 export * from "./match/LaneMap.tsx";
 export * from "./match/PersonnelParts.tsx";
+export * from "./match/BroadcastParts.tsx";
 export * from "./match/FieldParts.tsx";
+export * from "./match/PlayCallParts.tsx";
+export * from "./match/PlayDiagram.tsx";
 // match center stats
 export * from "./matchStats/AnalyticsParts.tsx";
 export * from "./matchStats/BoardParts.tsx";

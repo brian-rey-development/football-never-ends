@@ -61,5 +61,5 @@ export const boardPlay = (current: Play | undefined, next?: NextSnap) => {
 		return current;
 	}
 	const { o: t, down, toGo, scrimmage } = next;
-	return { ...current, t, down, toGo, scrimmage };
+	return { ...current, kind: "other" as const, t, down, toGo, scrimmage };
 };

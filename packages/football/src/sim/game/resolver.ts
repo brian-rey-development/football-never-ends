@@ -2,6 +2,9 @@ import type { PassLocation, RunLane, TeamNum } from "../../playByPlay.ts";
 import type { DefensiveCall } from "../defensiveCall.ts";
 import type { PlayerGameSim, PlayersOnField } from "../types.ts";
 
+// What a coach asked of one snap, in ids only the resolver knows how to read
+export type SnapCall = { play?: string; coverage?: string };
+
 export type SnapInput = {
 	playType: "pass" | "run";
 	o: TeamNum;
@@ -10,6 +13,7 @@ export type SnapInput = {
 	defensiveCall: DefensiveCall;
 	field: { scrimmage: number; down: number; toGo: number };
 	goDownAt: number | undefined;
+	called?: SnapCall;
 };
 
 type Blocks = Map<PlayerGameSim, { won: boolean }>;

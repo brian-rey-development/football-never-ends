@@ -327,6 +327,8 @@ type ExhibitionGamePhase =
 
 // The coached game that is waiting for its next call, only while its exhibition is on screen
 let waiting: LiveSession | undefined;
+// Numbers each coached game, so a sheet can only answer the game that drew it
+let sessions = 0;
 
 type LiveOptions = Parameters<typeof createLiveSession>[0];
 
@@ -361,15 +363,26 @@ const playExhibition = (
 ) => {
 	waiting = undefined;
 	return engine && coached
-		? startCoached(createLiveSession(options, engine, coached))
+		? startCoached(
+				createLiveSession(options, engine, {
+					coached,
+					session: ++sessions,
+				}),
+			)
 		: playThrough(options, engine);
 };
 
-export const callExhibitionPlay = (call: SheetCall) => {
+export const callExhibitionPlay = ({
+	call,
+	session,
+}: {
+	call: SheetCall;
+	session: number;
+}) => {
 	if (!waiting) {
 		throw new Error("This exhibition is no longer waiting for a call");
 	}
-	return waiting.call(call);
+	return waiting.call(call, session);
 };
 
 export const simExhibitionGame = async (

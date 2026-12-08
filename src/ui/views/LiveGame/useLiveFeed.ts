@@ -23,11 +23,10 @@ export const useLiveFeed = ({ events, fieldTracks, point: first }: Source) => {
 
 	const call = (sheet: SheetCall, onPlayed: (open: boolean) => void) =>
 		run(async () => {
-			const played = await toWorker(
-				"exhibitionGame",
-				"callExhibitionPlay",
-				sheet,
-			);
+			const played = await toWorker("exhibitionGame", "callExhibitionPlay", {
+				call: sheet,
+				session: point!.session,
+			});
 			feed.current!.push(...(played.events as NonNullable<Source["events"]>));
 			tracks.current!.push(...played.tracks);
 			setPoint(played.point);

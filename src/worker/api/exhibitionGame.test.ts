@@ -51,12 +51,20 @@ test.each([undefined, { playbooks: ["spread", "powerRun"] as const }])(
 	TIMEOUT_MS,
 );
 
+// The number of the coached game the screen was last given
+const sessionSent = (sent: { mock: { calls: unknown[][] } }) => {
+	const [, args] = sent.mock.calls.at(-1)!;
+	return (args as [unknown, unknown, { point: { session: number } }])[2].point
+		.session;
+};
+
 test(
 	"a coached exhibition waits for the first call and goes on from it",
 	async () => {
 		Math.random = makeSeededRandom(5);
 		await genLeague();
 		const teams = [await teamOf(0), await teamOf(1)] as const;
+		const sent = vi.spyOn(ui, "toUI");
 		await simExhibitionGame(
 			{
 				neutralSite: true,
@@ -69,7 +77,12 @@ test(
 			},
 			{},
 		);
-		const chunk = callExhibitionPlay({ kind: "coordinator" });
+		const session = sessionSent(sent);
+		const call = { kind: "coordinator" } as const;
+		expect(() => callExhibitionPlay({ call, session: session - 1 })).toThrow(
+			"no longer waiting",
+		);
+		const chunk = callExhibitionPlay({ call, session });
 		expect(chunk.events.length).toBeGreaterThan(0);
 		expect(chunk.point).toBeDefined();
 	},
@@ -99,11 +112,13 @@ test(
 			unknown,
 			unknown,
 			{
+				point: { session: number };
 				liveSim: {
 					initialBoxScore: { teams: { players: { pid: number }[] }[] };
 				};
 			},
 		];
+		const session = shown[2].point.session;
 		sent.mockRestore();
 		const listed = new Set(
 			shown[2].liveSim.initialBoxScore.teams.flatMap((team) =>
@@ -111,14 +126,14 @@ test(
 			),
 		);
 		const mentioned = new Set<number>();
-		let chunk = callExhibitionPlay({ kind: "coordinator" });
+		let chunk = callExhibitionPlay({ call: { kind: "coordinator" }, session });
 		for (let i = 0; i < 40 && chunk.point; i += 1) {
 			for (const event of chunk.events as { type: string; pid?: number }[]) {
 				if (event.type === "stat" && event.pid !== undefined) {
 					mentioned.add(event.pid);
 				}
 			}
-			chunk = callExhibitionPlay({ kind: "coordinator" });
+			chunk = callExhibitionPlay({ call: { kind: "coordinator" }, session });
 		}
 		expect(mentioned.size).toBeGreaterThan(8);
 		expect([...mentioned].filter((pid) => !listed.has(pid))).toEqual([]);

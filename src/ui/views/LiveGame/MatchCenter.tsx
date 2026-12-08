@@ -1,9 +1,11 @@
 import { pct } from "@fne/kernel";
 import { useMemo, useState, type ReactNode, type RefObject } from "react";
+import { CastScreen } from "./CastScreen.tsx";
 import { FieldViews } from "./FieldViews.tsx";
 import { gameSpread, type TeamNum } from "@fne/football";
 import {
 	BroadcastControls,
+	Button,
 	EmptyState,
 	FocusButton,
 	GamecastColumn,
@@ -168,28 +170,25 @@ const WinBlock = ({
 	);
 };
 
-const Broadcast = ({
-	boxScore,
-	state,
-	sheet,
-	controls,
-	live,
-	closeUp,
-}: {
+type BroadcastProps = {
 	boxScore: MatchBoxScore;
 	state: MatchState;
 	sheet: ReactNode;
 	controls: ReactNode;
 	live: LiveSnap | undefined;
 	closeUp: boolean;
-}) => {
-	const { teams, numPeriods } = boxScore;
-	const snaps = state.plays.filter((p) => p.kind !== "other").length;
+	// The snap about to be called, which is the one just played unless a coached game waits
+	upcoming: MatchState["current"];
+	onCast: () => void;
+};
+
+const useFlatField = ({ boxScore, state, live, closeUp }: BroadcastProps) => {
+	const { teams } = boxScore;
 	const qbLabels = useMemo(
 		() => [qbLabel(teams[0]), qbLabel(teams[1])] as const,
 		[teams],
 	);
-	const flat = (
+	return (
 		<Field
 			state={state}
 			teams={teams}
@@ -198,17 +197,36 @@ const Broadcast = ({
 			closeUp={closeUp}
 		/>
 	);
+};
+
+const stageOf = ({ boxScore, upcoming, live, sheet }: BroadcastProps) => ({
+	live,
+	offense: upcoming?.t ?? 0,
+	toGo: upcoming?.toGo,
+	scrimmage: upcoming?.scrimmage,
+	waiting: sheet !== undefined,
+	teams: boxScore.teams,
+});
+
+const countOf = ({ boxScore, state }: BroadcastProps) => {
+	const snaps = state.plays.filter((p) => p.kind !== "other").length;
+	const period = state.current
+		? `, ${periodLabel(state.current.quarter, boxScore.numPeriods)}`
+		: "";
+	return `${fill(copy.liveGame.matchCenter.playCount, { n: snaps })}${period}`;
+};
+
+const Broadcast = (props: BroadcastProps) => {
+	const { boxScore, state, sheet, controls, closeUp, onCast } = props;
+	const { teams, numPeriods } = boxScore;
+	const flat = useFlatField(props);
 	return (
 		<MatchSurface kind="broadcast">
 			{closeUp ? (
 				<FieldViews
-					live={live}
-					offense={state.current?.t}
-					toGo={state.current?.toGo}
-					scrimmage={state.current?.scrimmage}
-					waiting={sheet !== undefined}
-					teams={teams}
+					stage={stageOf(props)}
 					flat={flat}
+					action={<Button onClick={onCast}>{copy.liveGame.cast.open}</Button>}
 				/>
 			) : (
 				flat
@@ -216,14 +234,64 @@ const Broadcast = ({
 			<BroadcastControls
 				sheet={sheet}
 				controls={controls}
-				count={`${fill(copy.liveGame.matchCenter.playCount, { n: snaps })}${
-					state.current
-						? `, ${periodLabel(state.current.quarter, numPeriods)}`
-						: ""
-				}`}
+				count={countOf(props)}
 			/>
 			<LastPlay plays={state.plays} teams={teams} numPeriods={numPeriods} />
 		</MatchSurface>
+	);
+};
+
+const Flat = (props: BroadcastProps) => useFlatField(props);
+
+// The play call covers the foot of the screen, so the teams are framed above it
+const CALL_LIFT = 0.2;
+
+const Cast = ({
+	feed,
+	feedRef,
+	pictures,
+	...props
+}: BroadcastProps &
+	Pick<ViewProps, "feed" | "feedRef" | "pictures"> & {
+		onClose: () => void;
+	}) => {
+	const { boxScore, state, sheet, controls } = props;
+	const { teams, numPeriods } = boxScore;
+	const gameOver = !!boxScore.gameOver;
+	return (
+		<CastScreen
+			stage={{ ...stageOf(props), lift: sheet ? CALL_LIFT : 0 }}
+			flat={<Flat {...props} />}
+			bug={[teams, props.upcoming, gameOver]}
+			period={gameOver ? copy.liveGame.matchCenter.final : boxScore.quarter}
+			clock={gameOver ? undefined : boxScore.time}
+			leaders={<GameLeaders teams={teams} pictures={pictures} />}
+			plays={
+				<Feed
+					plays={state.plays}
+					drives={state.drives}
+					entries={feed}
+					teams={teams}
+					numPeriods={numPeriods}
+					gameOver={gameOver}
+					feedRef={feedRef}
+				/>
+			}
+			call={sheet}
+			bar={
+				<>
+					<BroadcastControls controls={controls} count={countOf(props)} />
+					{sheet ? null : (
+						<LastPlay
+							plays={state.plays}
+							teams={teams}
+							numPeriods={numPeriods}
+						/>
+					)}
+				</>
+			}
+			onClose={props.onClose}
+		/>
 	);
 };
 
@@ -248,6 +316,8 @@ type ViewProps = {
 	focus: TeamNum;
 	live?: LiveSnap;
 	closeUp?: boolean;
+	upcoming?: MatchState["current"];
+	onCast?: () => void;
 };
 
 const throughText = (boxScore: MatchBoxScore, state: MatchState) =>
@@ -290,6 +360,8 @@ const gamecastParts = (props: ViewProps) => {
 						controls={props.controls}
 						live={props.live}
 						closeUp={props.closeUp ?? false}
+						upcoming={props.upcoming}
+						onCast={props.onCast ?? (() => {})}
 					/>
 					<WinBlock
 						state={state}
@@ -525,18 +597,37 @@ export const useMatchCenter = ({
 			})}
 		/>
 	);
+	const [screen, setScreen] = useViewState<"cast" | "page">(
+		"matchScreen",
+		"cast",
+	);
+	const viewProps = {
+		boxScore,
+		state,
+		upcoming: boardPlay(state.current, next),
+		quarterLength,
+		focus,
+		live: liveSnapAt(field, events, processed, teams),
+		closeUp: field !== undefined,
+		onCast: () => setScreen("cast"),
+		...rest,
+	};
+	// A game played on the field takes the whole screen until the coach asks for the match center
+	const cast = field !== undefined && screen === "cast";
 	return {
 		colors,
 		identity,
-		board,
-		...tabParts(tab, {
-			boxScore,
-			state,
-			quarterLength,
-			focus,
-			live: liveSnapAt(field, events, processed, teams),
-			closeUp: field !== undefined,
-			...rest,
-		}),
+		board: cast ? null : board,
+		...(cast
+			? {
+					main: (
+						<Cast
+							{...viewProps}
+							sheet={rest.sheet}
+							onClose={() => setScreen("page")}
+						/>
+					),
+				}
+			: tabParts(tab, viewProps)),
 	};
 };

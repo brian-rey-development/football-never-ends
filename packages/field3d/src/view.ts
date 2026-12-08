@@ -111,11 +111,13 @@ export const createMatchView = async (
 	const camera = createCamera(world);
 	const paintLines = createLines(world.scene);
 	const size = { width: 0, height: 0 };
+	let lift = 0;
 	const fit = () => {
 		const { clientWidth: width, clientHeight: height } = canvas;
 		if (width !== size.width || height !== size.height) {
 			Object.assign(size, { width, height });
 			resize(renderer, camera.camera, canvas);
+			camera.lift(lift, width, height);
 		}
 	};
 	const draw = (focus: Focus, dt: number) => {
@@ -137,6 +139,10 @@ export const createMatchView = async (
 			draw({ x: 0, z: 0, direction: 1 }, dt);
 		},
 		setCamera: (id: CameraId) => camera.use(id),
+		setLift: (share: number) => {
+			lift = share;
+			size.width = 0;
+		},
 		dispose: () => {
 			clearSkinnedJerseys();
 			renderer.dispose();

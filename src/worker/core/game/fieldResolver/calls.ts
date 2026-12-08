@@ -1,4 +1,5 @@
 import {
+	ALL_PLAYS,
 	FORMS_BY_PERSONNEL,
 	offenseBook,
 	type DCallId,
@@ -8,7 +9,6 @@ import type { SnapInput } from "@fne/football/sim";
 import { choiceWith, type Rng } from "@fne/kernel";
 import type { OffenseScheme } from "../../../../common/executiveTypes.ts";
 import { offenseGroup } from "./slots.ts";
-import type { PlayFamily } from "../../../../common/liveCall.ts";
 
 const BOOKS = {
 	westCoast: "westCoast",
@@ -49,34 +49,29 @@ const weighted = (plays: PlaybookEntry[], toGo: number) =>
 		return Array.from({ length: fits ? FIT_WEIGHT : 1 }, () => play);
 	});
 
-const RUN_FAMILIES: Partial<Record<PlayFamily, readonly string[]>> = {
-	inside: ["inside"],
-	outside: ["outside", "tackle"],
-};
+export const bookFor = (scheme: OffenseScheme): PlaybookEntry[] =>
+	offenseBook({ scheme: { off: BOOKS[scheme], def: "singleHigh" } });
 
-const inFamily = (play: PlaybookEntry, family: PlayFamily) =>
-	play.kind === "pass"
-		? play.depth === family
-		: (RUN_FAMILIES[family]?.includes(play.run?.k ?? "") ?? false);
-
-// A book or a personnel group can lack the family asked for, and then any fitting play is run
-const narrowed = (plays: PlaybookEntry[], family: PlayFamily | undefined) => {
-	const asked = family ? plays.filter((p) => inFamily(p, family)) : [];
-	return asked.length > 0 ? asked : plays;
+// The play a coach named is the play that runs, whoever is on the field
+const named = (id: string, playType: SnapInput["playType"]) => {
+	const play = ALL_PLAYS.find((p) => p.id === id);
+	if (play?.kind !== playType) {
+		throw new Error(`${id} is not a ${playType} play`);
+	}
+	return play.id;
 };
 
 export const callPlay = (
-	{ playType, offense, field }: SnapInput,
+	{ playType, offense, field, called }: SnapInput,
 	scheme: OffenseScheme,
 	rng: Rng,
-	family?: PlayFamily,
 ) => {
+	if (called?.play) {
+		return named(called.play, playType);
+	}
 	const forms = FORMS_BY_PERSONNEL[offenseGroup(offense)];
-	const book = offenseBook({
-		scheme: { off: BOOKS[scheme], def: "singleHigh" },
-	});
-	const fitting = book.filter(
+	const fitting = bookFor(scheme).filter(
 		(play) => play.kind === playType && !play.rare && forms.includes(play.form),
 	);
-	return choiceWith(rng, weighted(narrowed(fitting, family), field.toGo)).id;
+	return choiceWith(rng, weighted(fitting, field.toGo)).id;
 };

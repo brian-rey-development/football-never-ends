@@ -1,3 +1,4 @@
+import type { Order } from "./coaching.ts";
 import { randIntWith } from "@fne/kernel";
 import { PLAY_SECONDS } from "../clockRules.ts";
 import type { DefensiveCall } from "../defensiveCall.ts";
@@ -13,7 +14,7 @@ import type {
 import { type RunHost, finishRun, logHandoff } from "./run.ts";
 import { addTackle } from "./tackle.ts";
 
-export type ResolvedHost = PassHost & RunHost;
+export type ResolvedHost = PassHost & RunHost & { order: Order | undefined };
 
 export const inputOf = (
 	sim: ResolvedHost,
@@ -29,6 +30,7 @@ export const inputOf = (
 		defensiveCall,
 		field: { scrimmage, down, toGo },
 		goDownAt: goDownGain(sim),
+		called: sim.order?.snap,
 	};
 };
 

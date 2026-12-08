@@ -44,6 +44,14 @@ export const createCamera = (world: Pick<World, "aimSun">) => {
 
 	return {
 		camera,
+		// Draws the window that starts lower down, so what the camera looks at sits higher
+		lift: (share: number, width: number, height: number) => {
+			if (share && width && height) {
+				camera.setViewOffset(width, height, 0, height * share, width, height);
+			} else {
+				camera.clearViewOffset();
+			}
+		},
 		use: (next: CameraId) => {
 			id = next;
 			cut = true;

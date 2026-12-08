@@ -1,6 +1,6 @@
 import type { ViewFrame, ViewPlayer } from "@fne/field3d";
 
-const HUDDLE_BACK = 7;
+const HUDDLE_BACK = 5;
 const HUDDLE_RADIUS = 2.4;
 const BALL_HEIGHT = 0.15;
 const LINEMEN = 4;

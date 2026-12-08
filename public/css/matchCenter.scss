@@ -549,6 +549,340 @@ body.focus-mode .mc-notice {
 	color: var(--ink-3);
 	font-size: var(--text-sm);
 }
+.mc-call {
+	container-type: inline-size;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	min-height: 0;
+	padding: var(--space-4);
+	border-radius: var(--radius-lg);
+	background: var(--surface);
+	box-shadow: var(--shadow-overlay, 0 8px 30px rgb(0 0 0 / 28%));
+}
+.mc-call header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-4);
+	font-size: var(--text-xl);
+}
+.mc-call-clock {
+	min-width: 2.2em;
+	border-radius: var(--radius-md);
+	background: var(--ink);
+	color: var(--surface);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+}
+.mc-call-clock.urgent {
+	background: var(--alert);
+}
+.mc-call-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+}
+// One row of four shows whole and the next one peeks, so the field stays in sight above
+.mc-call-cards {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-auto-rows: max-content;
+	gap: var(--space-3);
+	min-height: 0;
+	max-height: calc((100cqw - 36px) / 4 * 0.7 + 96px);
+	overflow-y: auto;
+}
+.mc-call-more {
+	margin-top: calc(-1 * var(--space-2));
+	border: 0;
+	border-radius: var(--radius-md);
+	background: var(--surface-strong);
+	color: var(--ink);
+	font-weight: 700;
+}
+@container (max-width: 640px) {
+	.mc-call-cards {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		max-height: calc((100cqw - 12px) / 2 * 0.7 + 96px);
+	}
+}
+.mc-card {
+	display: flex;
+	flex-direction: column;
+	padding: 0;
+	overflow: hidden;
+	border: 2px solid var(--line);
+	border-radius: var(--radius-lg);
+	background: var(--surface);
+	color: var(--ink);
+	text-align: left;
+}
+.mc-card:hover,
+.mc-card:focus-visible {
+	border-color: var(--accent);
+	background: var(--accent-soft);
+}
+.mc-card-name {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	column-gap: var(--space-2);
+	align-items: center;
+	padding: var(--space-2) var(--space-3);
+}
+.mc-card-name kbd {
+	grid-row: span 2;
+	min-width: 1.7em;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-sm);
+	background: var(--surface-sunken);
+	color: var(--ink-2);
+	text-align: center;
+}
+.mc-card-name b {
+	grid-column: 2;
+}
+.mc-card-name small {
+	grid-column: 2;
+	color: var(--ink-3);
+	font-size: var(--text-xs);
+}
+.mc-diagram {
+	display: block;
+	width: 100%;
+	fill: none;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.mc-diagram .turf {
+	fill: var(--turf);
+}
+.mc-diagram .yard {
+	stroke: var(--field-line);
+	stroke-width: 0.5;
+}
+.mc-diagram .scrimmage {
+	stroke: var(--line-of-scrimmage);
+	stroke-width: 1.6;
+}
+.mc-diagram .gain {
+	stroke: var(--first-down);
+	stroke-width: 1.4;
+}
+.mc-diagram .zone {
+	fill: var(--line-of-scrimmage);
+	opacity: 0.35;
+}
+.mc-diagram .zone.deep {
+	fill: var(--surface);
+}
+.mc-diagram polyline {
+	stroke: var(--field-number);
+	stroke-width: 2.2;
+}
+.mc-diagram polygon {
+	fill: var(--field-number);
+}
+.mc-diagram .back polyline,
+.mc-diagram .back polygon {
+	stroke: var(--line-of-scrimmage);
+}
+.mc-diagram .back polygon {
+	fill: var(--line-of-scrimmage);
+	stroke: none;
+}
+.mc-diagram .run polyline,
+.mc-diagram .rush polyline {
+	stroke: var(--first-down);
+	stroke-width: 2.8;
+}
+.mc-diagram .run polygon,
+.mc-diagram .rush polygon {
+	fill: var(--first-down);
+}
+.mc-diagram .fake polyline,
+.mc-diagram .man polyline {
+	stroke-dasharray: 3 3;
+	stroke-width: 1.4;
+}
+.mc-diagram .block {
+	stroke: var(--field-line);
+	stroke-width: 1.5;
+}
+.mc-diagram .us {
+	fill: var(--surface);
+}
+.mc-diagram .us.def {
+	fill: var(--ink);
+	stroke: var(--surface);
+	stroke-width: 1.2;
+}
+.mc-diagram .them {
+	fill: var(--field-line);
+	opacity: 0.6;
+}
+// Above the app's bars and below its menus and tips, which must still open over the game
+.mc-cast {
+	position: fixed;
+	inset: 0;
+	z-index: 1055;
+	background: var(--surface-sunken);
+}
+.mc-cast-field {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+.mc-cast-field .mc-stage {
+	flex: 1;
+	min-height: 0;
+	margin: 0;
+	aspect-ratio: auto;
+}
+.mc-cast-field .mc-stage canvas {
+	border-radius: 0;
+}
+.mc-cast-top {
+	position: absolute;
+	top: var(--space-3);
+	right: var(--space-3);
+	left: var(--space-3);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--space-3);
+}
+.mc-cast-tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+	padding: var(--space-2);
+	border-radius: var(--radius-lg);
+	background: var(--surface);
+}
+.mc-cast-side {
+	position: absolute;
+	top: 88px;
+	max-height: calc(100% - 100px);
+	width: 280px;
+	overflow-y: auto;
+	border-radius: var(--radius-lg);
+	background: var(--surface);
+}
+.mc-cast-side.left {
+	left: var(--space-3);
+}
+.mc-cast-side.right {
+	right: var(--space-3);
+}
+.mc-cast-bottom {
+	position: absolute;
+	bottom: var(--space-3);
+	left: 50%;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	width: min(920px, 100% - 2 * var(--space-3));
+	max-height: calc(100% - 100px);
+	transform: translateX(-50%);
+}
+.mc-cast.with-sides .mc-cast-bottom {
+	width: min(920px, 100% - 640px);
+}
+.mc-cast-bar {
+	padding: var(--space-2) var(--space-3);
+	border-radius: var(--radius-lg);
+	background: var(--surface);
+}
+.mc-cast-bar > * {
+	margin: 0;
+}
+@media (max-width: 1099px) {
+	.mc-cast-side {
+		display: none;
+	}
+	.mc-cast.with-sides .mc-cast-bottom {
+		width: calc(100% - 2 * var(--space-3));
+	}
+}
+.mc-bug {
+	display: flex;
+	align-items: stretch;
+	overflow: hidden;
+	border-radius: var(--radius-lg);
+	background: var(--surface);
+	box-shadow: 0 4px 18px rgb(0 0 0 / 25%);
+}
+.mc-bug-team {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	min-width: 190px;
+	padding: var(--space-2) var(--space-4);
+	background: color-mix(in srgb, var(--bug-team) 82%, black);
+	color: white;
+}
+.mc-bug-team + .mc-bug-team {
+	border-left: 2px solid rgb(255 255 255 / 45%);
+}
+.mc-bug-team img {
+	width: 50px;
+	height: 44px;
+	object-fit: contain;
+	filter: drop-shadow(0 0 1px white) drop-shadow(0 0 1px white);
+}
+.mc-bug-team b {
+	display: block;
+	font-size: var(--text-xl);
+}
+.mc-bug-team strong {
+	margin-left: auto;
+	font-size: var(--text-6xl);
+	font-variant-numeric: tabular-nums;
+}
+.mc-bug-timeouts {
+	display: flex;
+	gap: 3px;
+}
+.mc-bug-timeouts i {
+	width: 10px;
+	height: 3px;
+	background: rgb(255 255 255 / 35%);
+}
+.mc-bug-timeouts i.on {
+	background: white;
+}
+.mc-bug-ball {
+	width: 12px;
+	height: 8px;
+	border-radius: 50%;
+	background: white;
+}
+.mc-bug-ball.off {
+	visibility: hidden;
+}
+.mc-bug-clock,
+.mc-bug-down {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: var(--space-1) var(--space-4);
+	text-align: center;
+}
+.mc-bug-clock strong {
+	font-size: var(--text-3xl);
+	font-variant-numeric: tabular-nums;
+}
+.mc-bug-down {
+	border-left: 1px solid var(--line);
+	font-weight: 700;
+}
 .mc-sheet {
 	margin: 0 24px;
 	padding: 4px 0 12px;

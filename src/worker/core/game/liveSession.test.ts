@@ -32,7 +32,7 @@ const build = async () => {
 			rng: makeSeededRandom(8),
 		},
 		{ playbooks: ["spread", "powerRun"] },
-		{ t: 0, offense: true, defense: true },
+		{ coached: { t: 0, offense: true, defense: true }, session: 3 },
 	);
 };
 
@@ -47,8 +47,9 @@ test(
 		while (chunk.point) {
 			chunk = session.call(
 				chunk.point.side === "defense"
-					? { kind: "defense", coverage: "cover2" }
+					? { kind: "defense", coverage: "c2" }
 					: { kind: "coordinator" },
+				3,
 			);
 			events.push(...(chunk.events as { type: string }[]));
 			tracks.push(...chunk.tracks);
@@ -58,7 +59,7 @@ test(
 		expect(events.filter((e) => e.type === "init")).toHaveLength(1);
 		expect(events.at(-1)!.type).toBe("gameOver");
 		expect(tracks).toHaveLength(events.filter(endsSnap).length);
-		expect(session.call({ kind: "coordinator" }).events).toEqual([]);
+		expect(session.call({ kind: "coordinator" }, 3).events).toEqual([]);
 	},
 	TIMEOUT_MS,
 );

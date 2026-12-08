@@ -2,7 +2,7 @@ import type { SnapOutcome } from "@fne/field";
 import type { SnapInput } from "@fne/football/sim";
 import type { OffenseScheme } from "../../../../common/executiveTypes.ts";
 import type { FieldTrack } from "../../../../common/fieldTrack.ts";
-import { createFieldResolver, type FieldCall } from "./index.ts";
+import { createFieldResolver } from "./index.ts";
 import { defenseSlots, offenseSlots } from "./slots.ts";
 import { toTrack } from "./track.ts";
 
@@ -19,13 +19,9 @@ const trackKeeper = (tracks: FieldTrack[]) => {
 };
 
 // A resolver that also keeps the track of every snap it plays, in the order the play-by-play reports them
-export const trackedResolver = (
-	seed: number,
-	{ playbooks }: FieldEngine,
-	called?: () => FieldCall,
-) => {
+export const trackedResolver = (seed: number, { playbooks }: FieldEngine) => {
 	const tracks: FieldTrack[] = [];
 	const onSnap = trackKeeper(tracks);
-	const resolver = createFieldResolver({ seed, playbooks, called, onSnap });
+	const resolver = createFieldResolver({ seed, playbooks, onSnap });
 	return { resolver, tracks };
 };

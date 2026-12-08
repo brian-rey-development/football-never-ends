@@ -1,36 +1,32 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Cluster, Stack, Text } from "@fne/ui";
-import type {
-	CoverageCall,
-	PlayFamily,
-	SheetCall,
-	SheetPoint,
-} from "../../../common/liveCall.ts";
+import {
+	Button,
+	PlayCallScreen,
+	PlayCardButton,
+	PlayDiagram,
+	Segmented,
+} from "@fne/ui";
+import type { SheetCall, SheetPoint } from "../../../common/liveCall.ts";
 import { copy, fill } from "../../copy.ts";
 import {
 	formatDownAndDistance,
 	scrimmageToFieldPos,
 } from "../../util/playback/downAndDistance.ts";
+import { cardsOn, tabsOf, firstTab, type Tab } from "./sheetCards.ts";
 
 const PLAY_CLOCK_SECONDS = 25;
+const URGENT_SECONDS = 5;
 const SECOND_MS = 1000;
-const RUNS: readonly PlayFamily[] = ["inside", "outside"];
-const PASSES: readonly PlayFamily[] = ["quick", "mid", "deep"];
-const KICKS = [
-	"fieldGoal",
-	"punt",
-	"extraPoint",
-	"twoPointConversion",
-] as const;
-const COVERAGES = Object.keys(copy.liveGame.sheet.coverages) as CoverageCall[];
+const HOTKEYS = 9;
 const text = copy.liveGame.sheet;
 
 type Send = (call: SheetCall) => void;
-type Choice = { label: string; call: SheetCall };
 
 const usePlayClock = (running: boolean, onExpire: () => void) => {
 	const [seconds, setSeconds] = useState(PLAY_CLOCK_SECONDS);
 	const expire = useRef(onExpire);
+	// A call that fails leaves the clock at zero, and it must not ask again by itself
+	const expired = useRef(false);
 	useEffect(() => {
 		expire.current = onExpire;
 	}, [onExpire]);
@@ -39,7 +35,10 @@ const usePlayClock = (running: boolean, onExpire: () => void) => {
 			return undefined;
 		}
 		if (seconds === 0) {
-			expire.current();
+			if (!expired.current) {
+				expired.current = true;
+				expire.current();
+			}
 			return undefined;
 		}
 		const timer = window.setTimeout(() => setSeconds((s) => s - 1), SECOND_MS);
@@ -48,65 +47,21 @@ const usePlayClock = (running: boolean, onExpire: () => void) => {
 	return seconds;
 };
 
-const familyChoices = (
-	playType: "run" | "pass",
-	families: readonly PlayFamily[],
-): Choice[] =>
-	families.map((family) => ({
-		label: text.families[family],
-		call: { kind: "play", playType, family },
-	}));
-
-const offenseRows = ({ options }: SheetPoint) => {
-	const kicks: Choice[] = KICKS.filter((k) => options.includes(k)).map(
-		(playType) => ({
-			label: text.plays[playType],
-			call: { kind: "play", playType },
-		}),
-	);
-	const scrimmage = options.includes("run")
-		? [
-				{ label: text.run, choices: familyChoices("run", RUNS) },
-				{ label: text.pass, choices: familyChoices("pass", PASSES) },
-			]
-		: [];
-	return [...scrimmage, { label: text.special, choices: kicks }];
+// The number keys call the cards in the order they are shown
+const useHotkeys = (calls: SheetCall[], busy: boolean, onCall: Send) => {
+	useEffect(() => {
+		const press = (event: KeyboardEvent) => {
+			const call = calls[Number(event.key) - 1];
+			const typing = event.target instanceof HTMLInputElement;
+			if (call && !busy && !typing && !event.metaKey && !event.ctrlKey) {
+				event.preventDefault();
+				onCall(call);
+			}
+		};
+		window.addEventListener("keydown", press);
+		return () => window.removeEventListener("keydown", press);
+	}, [calls, busy, onCall]);
 };
-
-const defenseRows = () => [
-	{
-		label: text.coverage,
-		choices: COVERAGES.map((coverage): Choice => ({
-			label: text.coverages[coverage],
-			call: { kind: "defense", coverage },
-		})),
-	},
-];
-
-const Row = ({
-	label,
-	choices,
-	busy,
-	onCall,
-}: {
-	label: string;
-	choices: Choice[];
-	busy: boolean;
-	onCall: Send;
-}) => (
-	<Cluster gap="sm">
-		<Text tone="sub">{label}</Text>
-		{choices.map((choice) => (
-			<Button
-				key={choice.label}
-				busy={busy}
-				onClick={() => onCall(choice.call)}
-			>
-				{choice.label}
-			</Button>
-		))}
-	</Cluster>
-);
 
 type Teams = readonly { abbrev: string }[];
 
@@ -141,25 +96,56 @@ type Props = {
 export const PlaySheet = ({ point, teams, busy, paused, onCall }: Props) => {
 	const takeCoordinator = () => onCall({ kind: "coordinator" });
 	const seconds = usePlayClock(!paused && !busy, takeCoordinator);
-	const rows = point.side === "offense" ? offenseRows(point) : defenseRows();
+	const tabs = tabsOf(point);
+	const [tab, setTab] = useState<Tab>(() => firstTab(point));
+	const cards = cardsOn(point, tab);
+	useHotkeys(
+		cards.map((card) => card.call),
+		busy,
+		onCall,
+	);
 	return (
-		<section aria-label={text.label}>
-			<Stack gap="sm">
-				<Cluster gap="md">
-					<strong>{titleOf(point, teams)}</strong>
-					<Text tone="sub">{fill(text.clock, { seconds })}</Text>
-				</Cluster>
-				{rows
-					.filter((row) => row.choices.length > 0)
-					.map((row) => (
-						<Row key={row.label} {...row} busy={busy} onCall={onCall} />
-					))}
-				<Cluster gap="sm">
-					<Button variant="primary" busy={busy} onClick={takeCoordinator}>
-						{suggestionOf(point)}
-					</Button>
-				</Cluster>
-			</Stack>
-		</section>
+		<PlayCallScreen
+			label={text.label}
+			title={titleOf(point, teams)}
+			clock={seconds}
+			clockLabel={text.clock}
+			shown={tab}
+			moreLabel={text.more}
+			urgent={seconds <= URGENT_SECONDS}
+			tabs={
+				<Segmented
+					label={text.groups}
+					value={tab}
+					onChange={setTab}
+					items={tabs.map((id) => ({ id, label: text.tabs[id] }))}
+				/>
+			}
+			footer={
+				<Button variant="primary" busy={busy} onClick={takeCoordinator}>
+					{suggestionOf(point)}
+				</Button>
+			}
+		>
+			{cards.map((card, i) => (
+				<PlayCardButton
+					key={card.key}
+					hotkey={i < HOTKEYS ? i + 1 : undefined}
+					name={card.name}
+					note={card.note}
+					art={
+						card.art && (
+							<PlayDiagram
+								art={card.art}
+								toGo={point.toGo}
+								defense={point.side === "defense"}
+							/>
+						)
+					}
+					busy={busy}
+					onClick={() => onCall(card.call)}
+				/>
+			))}
+		</PlayCallScreen>
 	);
 };

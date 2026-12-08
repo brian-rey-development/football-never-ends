@@ -5,6 +5,7 @@ import {
 	TRACK_POSE_VALUES,
 	type FieldTrack,
 } from "../../../common/fieldTrack.ts";
+import { openingLineup } from "./lineup.ts";
 import { huddleAt, linesOf, sceneAt } from "./scene3d.ts";
 
 // Two frames in which the first player runs one yard toward the offense's goal and 0.5 to its right
@@ -67,4 +68,31 @@ test("between plays the offense huddles behind the new spot, facing in, with the
 
 test("a huddle going the other way is on the other side of the field", () => {
 	expect(huddleAt(30, 0, 0).ball.x).toBe(20);
+});
+
+const squad = (first: number) => ({
+	players: ["WR", "QB", "RB", "WR", "WR", "TE", "T", "G", "C", "G", "T"]
+		.concat(["DE", "DT", "DT", "DE", "LB", "LB", "CB", "CB", "CB", "S", "S"])
+		.map((pos, i) => ({
+			pid: first + i,
+			pos,
+			jerseyNumber: String(first + i),
+			name: `Man Number${first + i}`,
+		})),
+});
+
+test("before the first snap the starters are named from the rosters, quarterback first", () => {
+	const lineup = openingLineup(1, [squad(100), squad(200)]);
+	expect(lineup).toHaveLength(22);
+	expect(lineup[0]).toEqual({
+		team: 1,
+		num: 201,
+		last: "NUMBER201",
+		pos: "QB",
+	});
+	expect(lineup.slice(0, 11).map((p) => p.pos)).toEqual(
+		"QB RB WR WR WR TE T G C G T".split(" "),
+	);
+	expect(new Set(lineup.slice(11).map((p) => p.team))).toEqual(new Set([0]));
+	expect(new Set(lineup.map((p) => p.num)).size).toBe(22);
 });

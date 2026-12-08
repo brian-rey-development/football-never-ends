@@ -1,7 +1,8 @@
 import type { MatchView, ViewLineup } from "@fne/field3d";
 import type { TeamNum } from "@fne/football";
 import { trackMs, type FieldTrack } from "../../../common/fieldTrack.ts";
-import { huddleAt, linesOf, lineupOf, sceneAt } from "./scene3d.ts";
+import { lineupOf, openingLineup } from "./lineup.ts";
+import { huddleAt, linesOf, sceneAt } from "./scene3d.ts";
 import type { LiveSnap } from "./TrackLayer.tsx";
 
 const SECOND_MS = 1000;
@@ -25,6 +26,8 @@ export type StageInput = {
 	// A coached game is waiting for the next call
 	waiting: boolean;
 	teams: readonly [StageTeam, StageTeam];
+	// How far up the screen, as a share of its height, the action moves to clear what covers its foot
+	lift?: number;
 };
 
 type Playing = {
@@ -82,19 +85,27 @@ const gathers = (playing: Playing, { live, waiting }: StageInput) =>
 export const createStageDriver = (view: MatchView) => {
 	let playing: Playing | undefined;
 	let idle = 0;
+	const gather = (input: StageInput, scrimmage: number, step: number) => {
+		const { offense, toGo, teams } = input;
+		idle += step / SECOND_MS;
+		const lineup = playing
+			? lineupFor(playing, offense)
+			: openingLineup(offense, teams);
+		const frame = huddleAt(scrimmage, offense, idle, toGo);
+		view.show(frame, lineup, step / SECOND_MS);
+	};
 	return (input: StageInput, step: number) => {
-		const { live, scrimmage, offense, toGo } = input;
+		const { live, scrimmage, waiting } = input;
 		if (live && live.index !== playing?.index) {
 			playing = started(live, input);
 		}
-		if (!playing) {
-			view.rest(step / SECOND_MS);
-		} else if (gathers(playing, input) && scrimmage !== undefined) {
-			idle += step / SECOND_MS;
-			const frame = huddleAt(scrimmage, offense, idle, toGo);
-			view.show(frame, lineupFor(playing, offense), step / SECOND_MS);
-		} else {
+		const between = playing ? gathers(playing, input) : waiting;
+		if (between && scrimmage !== undefined) {
+			gather(input, scrimmage, step);
+		} else if (playing) {
 			showSnap(view, playing, input, step);
+		} else {
+			view.rest(step / SECOND_MS);
 		}
 	};
 };

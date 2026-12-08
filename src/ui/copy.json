@@ -511,12 +511,18 @@
 			"saved": "The final score and box score are saved, but the play-by-play and analytics are not, so leaving this page discards them.",
 			"dismiss": "Dismiss"
 		},
+		"cast": {
+			"open": "Broadcast view",
+			"close": "Match center",
+			"panels": "Panels",
+			"screen": "Screen"
+		},
 		"view": {
 			"label": "Field view",
 			"flat": "2D",
 			"solid": "3D",
 			"camera": "Camera",
-			"broadcast": "Broadcast",
+			"broadcast": "Sideline",
 			"coach": "Behind the offense",
 			"all22": "All 22",
 			"loading": "Loading the 3D field",
@@ -528,20 +534,8 @@
 			"defense": "Your defense, {{situation}}",
 			"try": "Your try after the touchdown",
 			"tryDefense": "Their two point try",
-			"clock": "{{seconds}}s to call it",
 			"coordinator": "Coordinator's call",
 			"suggests": "Coordinator's call, {{play}}",
-			"run": "Run",
-			"pass": "Pass",
-			"special": "Special teams",
-			"coverage": "Coverage",
-			"families": {
-				"inside": "Inside",
-				"outside": "Outside",
-				"quick": "Quick",
-				"mid": "Intermediate",
-				"deep": "Deep"
-			},
 			"plays": {
 				"run": "run",
 				"pass": "pass",
@@ -550,13 +544,22 @@
 				"extraPoint": "Extra point",
 				"twoPointConversion": "Go for two"
 			},
-			"coverages": {
+			"clock": "Seconds left to call it",
+			"groups": "Kind of play",
+			"tabs": {
+				"run": "Run",
+				"quick": "Quick pass",
+				"mid": "Intermediate",
+				"deep": "Deep",
+				"special": "Special teams",
+				"zone": "Zone",
 				"man": "Man",
-				"cover3": "Cover 3",
-				"cover2": "Cover 2",
-				"quarters": "Quarters",
 				"blitz": "Blitz"
-			}
+			},
+			"playAction": "Play action, {{formation}}",
+			"rushers": "{{n}} rushers",
+			"kickNote": "Special teams",
+			"more": "More plays below"
 		},
 		"playback": {
 			"resume": "Resume Simulation",

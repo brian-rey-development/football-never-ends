@@ -2,6 +2,7 @@ import type { TeamNum } from "../../playByPlay.ts";
 import type { DefenseOrder } from "../defensiveCall.ts";
 import type { GameSimHost } from "./host.ts";
 import type { PlayCall } from "./plays.ts";
+import type { SnapCall } from "./resolver.ts";
 
 // The team a person coaches, and on which sides of the ball
 export type Coached = { t: TeamNum; offense: boolean; defense: boolean };
@@ -18,9 +19,17 @@ export type CallPoint = {
 	suggested: PlayCall | undefined;
 };
 
-export type CallAnswer = { playType?: PlayCall; defense?: DefenseOrder };
+export type CallAnswer = {
+	playType?: PlayCall;
+	defense?: DefenseOrder;
+	snap?: SnapCall;
+};
 
-export type Order = { playType: PlayCall; defense?: DefenseOrder };
+export type Order = {
+	playType: PlayCall;
+	defense?: DefenseOrder;
+	snap?: SnapCall;
+};
 
 type CoachingHost = Pick<GameSimHost, "awaitingAfterTouchdown" | "field">;
 
@@ -98,8 +107,11 @@ export const orderOf = (
 	suggested: PlayCall,
 ): Order => {
 	const called = answer?.playType;
+	const accepted = called !== undefined && !!point?.options.includes(called);
+	const defending = point?.side === "defense";
 	return {
-		playType: called && point?.options.includes(called) ? called : suggested,
-		defense: point?.side === "defense" ? answer?.defense : undefined,
+		playType: accepted ? called : suggested,
+		defense: defending ? answer?.defense : undefined,
+		snap: accepted || defending ? answer?.snap : undefined,
 	};
 };

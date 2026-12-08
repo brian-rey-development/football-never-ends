@@ -1,65 +1,39 @@
+import { ALL_DCALLS } from "@fne/field";
 import { GameSim, type CallAnswer, type Coached } from "@fne/football/sim";
 import type { FieldTrack } from "../../../common/fieldTrack.ts";
-import type {
-	CoverageCall,
-	SheetCall,
-	SheetPoint,
-} from "../../../common/liveCall.ts";
-import type { FieldCall } from "./fieldResolver/index.ts";
+import type { SheetCall, SheetPoint } from "../../../common/liveCall.ts";
 import { trackedResolver, type FieldEngine } from "./fieldResolver/tracked.ts";
+import { defenseCards, offenseCards } from "./playCards/index.ts";
 
 type GameOptions = Omit<
 	ConstructorParameters<typeof GameSim>[0],
 	"resolver" | "coached"
 >;
 
-type Defense = { answer: CallAnswer; field: FieldCall };
-
-const defense = (
-	shell: "oneHigh" | "twoHigh",
-	coverage?: FieldCall["coverage"],
-): Defense => ({
-	// With no coverage named, the adapter picks one of the pressures
-	answer: { defense: { shell, blitz: coverage === undefined } },
-	field: { coverage },
-});
-
-const COVERAGES: Record<CoverageCall, Defense> = {
-	man: defense("oneHigh", "c1"),
-	cover3: defense("oneHigh", "c3"),
-	cover2: defense("twoHigh", "c2"),
-	quarters: defense("twoHigh", "c4"),
-	blitz: defense("oneHigh"),
+// The game plans for the shell and the pressure, the field plays the coverage itself
+const defending = (coverage: string): CallAnswer => {
+	const call = ALL_DCALLS.find((c) => c.id === coverage);
+	if (!call) {
+		throw new Error(`${coverage} is not a defensive call`);
+	}
+	return {
+		defense: {
+			shell: call.shell === 2 ? "twoHigh" : "oneHigh",
+			blitz: call.blitz.length > 0,
+		},
+		snap: { coverage },
+	};
 };
 
-const fromSheet = (
-	call: SheetCall,
-): { answer?: CallAnswer; field: FieldCall } => {
+const answerOf = (call: SheetCall): CallAnswer | undefined => {
 	if (call.kind === "defense") {
-		return COVERAGES[call.coverage];
+		return defending(call.coverage);
 	}
 	if (call.kind === "play") {
-		return {
-			answer: { playType: call.playType },
-			field: { family: call.family },
-		};
+		const snap = call.play ? { play: call.play } : undefined;
+		return { playType: call.playType, snap };
 	}
-	return { field: {} };
-};
-
-// A call is for one snap, so the next snap of the other side starts clean
-const callHolder = () => {
-	let asked: FieldCall = {};
-	return {
-		ask: (call: FieldCall) => {
-			asked = call;
-		},
-		take: () => {
-			const call = asked;
-			asked = {};
-			return call;
-		},
-	};
+	return undefined;
 };
 
 // Hands over the events and tracks the reader has not had yet
@@ -77,33 +51,44 @@ const reader = (sim: GameSim, tracks: readonly FieldTrack[]) => {
 	};
 };
 
-// The field part of a call waits for the snap, the rest answers the game
-const heard = (sheet: SheetCall, held: ReturnType<typeof callHolder>) => {
-	const { answer, field } = fromSheet(sheet);
-	held.ask(field);
-	return answer;
+type Step = IteratorResult<Omit<SheetPoint, "session" | "cards">, unknown>;
+
+const sheets = ({ playbooks }: FieldEngine, session: number) => {
+	const offense = playbooks.map(offenseCards);
+	const defense = defenseCards();
+	return (step: Step): SheetPoint | undefined =>
+		step.done
+			? undefined
+			: {
+					...step.value,
+					session,
+					cards:
+						step.value.side === "offense" ? offense[step.value.o]! : defense,
+				};
 };
 
-const pointOf = (
-	step: IteratorResult<SheetPoint, unknown>,
-): SheetPoint | undefined => (step.done ? undefined : step.value);
+type Session = { coached: Coached; session: number };
 
 // A game that stops at each of the coach's plays and goes on when told what to call
 export const createLiveSession = (
 	options: GameOptions,
 	engine: FieldEngine,
-	coached: Coached,
+	{ coached, session }: Session,
 ) => {
-	const held = callHolder();
-	const field = trackedResolver(options.gid, engine, held.take);
+	const field = trackedResolver(options.gid, engine);
 	const sim = new GameSim({ ...options, resolver: field.resolver, coached });
 	const game = sim.play();
 	let step = game.next();
 	const read = reader(sim, field.tracks);
-	const take = () => ({ ...read(), point: pointOf(step) });
-	const call = (sheet: SheetCall) => {
+	const point = sheets(engine, session);
+	const take = () => ({ ...read(), point: point(step) });
+	const call = (sheet: SheetCall, asked: number) => {
+		// Another tab can have started a game since this sheet was drawn
+		if (asked !== session) {
+			throw new Error("This exhibition is no longer waiting for a call");
+		}
 		if (!step.done) {
-			step = game.next(heard(sheet, held));
+			step = game.next(answerOf(sheet));
 		}
 		return take();
 	};
