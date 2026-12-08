@@ -330,12 +330,20 @@ let waiting: LiveSession | undefined;
 
 type LiveOptions = Parameters<typeof createLiveSession>[0];
 
+// The box score is zeroed for playback, which must not reach the game still being played. It also lists only who has played, and at the first call most of the roster has not
+const rosterForPlayback = (live: GameResults["team"]) => {
+	const team = structuredClone(live);
+	for (const p of [...team[0].player, ...team[1].player]) {
+		p.stat.gp = 1;
+	}
+	return team;
+};
+
 const startCoached = (session: LiveSession) => {
 	waiting = session;
 	const { tracks, point } = session.take();
 	const result = session.sim.result() as GameResults;
-	// The box score is zeroed for playback, which must not reach the game still being played
-	const team = structuredClone(result.team);
+	const team = rosterForPlayback(result.team);
 	return { result: { ...result, team }, fieldTracks: tracks, point };
 };
 

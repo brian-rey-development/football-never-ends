@@ -17,18 +17,23 @@ export const GamecastColumn = ({
 	children: ReactNode;
 }) => <div className={clsx("mc-col", kind)}>{children}</div>;
 
-// The play and speed controls with the count of plays under the field
+// The play and speed controls with the count of plays under the field. A sheet of choices, when the game waits for one, takes the full width above them
 export const BroadcastControls = ({
+	sheet,
 	controls,
 	count,
 }: {
+	sheet?: ReactNode;
 	controls: ReactNode;
 	count: string;
 }) => (
-	<div className="mc-controls">
-		{controls}
-		<span className="mc-count">{count}</span>
-	</div>
+	<>
+		{sheet ? <div className="mc-sheet">{sheet}</div> : null}
+		<div className="mc-controls">
+			{controls}
+			<span className="mc-count">{count}</span>
+		</div>
+	</>
 );
 
 // The win probability now and the chart of how it got there

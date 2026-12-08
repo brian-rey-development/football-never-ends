@@ -147,3 +147,33 @@ describe("LiveGamePlayback penalty yards", () => {
 		assert.strictEqual(play.penaltyYards, -5);
 	});
 });
+
+describe("LiveGamePlayback of a game still being played", () => {
+	const boxScore = () => ({
+		quarter: "",
+		quarterShort: "",
+		numPeriods: 4,
+		possession: undefined,
+		teams: [
+			{ abbrev: "AAA", players: [], pts: 0, ptsQtrs: [], timeouts: 3 },
+			{ abbrev: "BBB", players: [], pts: 0, ptsQtrs: [], timeouts: 3 },
+		] as any,
+		time: "9:00",
+		scoringSummary: [],
+		gameOver: false,
+	});
+
+	test("waits for more events instead of ending the game", () => {
+		const events: any[] = [{ type: "init" }];
+		const playback = new LiveGamePlayback(boxScore(), events);
+		playback.open = true;
+		playback.next();
+		assert.strictEqual(playback.boxScore.gameOver, false);
+		assert.strictEqual(playback.boxScore.time, "9:00");
+		events.push({ type: "init" });
+		assert.strictEqual(playback.done, false);
+		playback.open = false;
+		playback.next();
+		assert.strictEqual(playback.boxScore.gameOver, true);
+	});
+});

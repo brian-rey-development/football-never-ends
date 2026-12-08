@@ -87,6 +87,18 @@ const fieldEngine = ({ kind, playbooks }: EngineChoice, reverse: boolean) => {
 	};
 };
 
+const coachedBy = ({ kind, calls }: EngineChoice, reverse: boolean) => {
+	if (kind !== "field" || !calls || calls.side === "watch") {
+		return undefined;
+	}
+	const t: 0 | 1 = reverse === (calls.team === 0) ? 1 : 0;
+	return {
+		t,
+		offense: calls.side !== "defense",
+		defense: calls.side !== "offense",
+	};
+};
+
 const useGameOptions = (defaultState: ReturnType<typeof loadDefaultState>) => {
 	const [neutralSite, setNeutralSite] = useState(defaultState.neutralSite);
 	const [swapHomeAway, setSwapHomeAway] = useState(
@@ -150,6 +162,7 @@ const useSimulate = ({ gameAttributesInfo, teams, options }: SimulateArgs) => {
 					phase: playoffIntensity ? PHASE.PLAYOFFS : PHASE.REGULAR_SEASON,
 					teams: getSimTeams(teams, swapHomeAway && !neutralSite),
 					engine: fieldEngine(engine, swapHomeAway && !neutralSite),
+					coached: coachedBy(engine, swapHomeAway && !neutralSite),
 				});
 			},
 			{ keepProcessingOnSuccess: true },

@@ -128,6 +128,9 @@ export abstract class LiveGamePlaybackBase<
 	// Index of the next event to process
 	private cursor = 0;
 
+	// Set while the game is still being played, so running out of events is a wait and not the end
+	open = false;
+
 	constructor(boxScore: BoxScore, events: readonly PlayByPlayEvent<Event>[]) {
 		this.boxScore = boxScore;
 		this.events = events;
@@ -147,7 +150,7 @@ export abstract class LiveGamePlaybackBase<
 	next(): LiveGameEntry | undefined {
 		const entry = this.nextEntry();
 
-		if (this.done) {
+		if (this.done && !this.open) {
 			this.boxScore.time = "0:00";
 			this.boxScore.gameOver = true;
 			this.boxScore.possession = undefined;

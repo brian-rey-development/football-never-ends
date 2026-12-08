@@ -511,6 +511,42 @@
 			"saved": "The final score and box score are saved, but the play-by-play and analytics are not, so leaving this page discards them.",
 			"dismiss": "Dismiss"
 		},
+		"sheet": {
+			"label": "Play sheet",
+			"offense": "Your offense, {{situation}}",
+			"defense": "Your defense, {{situation}}",
+			"try": "Your try after the touchdown",
+			"tryDefense": "Their two point try",
+			"clock": "{{seconds}}s to call it",
+			"coordinator": "Coordinator's call",
+			"suggests": "Coordinator's call, {{play}}",
+			"run": "Run",
+			"pass": "Pass",
+			"special": "Special teams",
+			"coverage": "Coverage",
+			"families": {
+				"inside": "Inside",
+				"outside": "Outside",
+				"quick": "Quick",
+				"mid": "Intermediate",
+				"deep": "Deep"
+			},
+			"plays": {
+				"run": "run",
+				"pass": "pass",
+				"punt": "Punt",
+				"fieldGoal": "Field goal",
+				"extraPoint": "Extra point",
+				"twoPointConversion": "Go for two"
+			},
+			"coverages": {
+				"man": "Man",
+				"cover3": "Cover 3",
+				"cover2": "Cover 2",
+				"quarters": "Quarters",
+				"blitz": "Blitz"
+			}
+		},
 		"playback": {
 			"resume": "Resume Simulation",
 			"pause": "Pause Simulation",
@@ -8078,6 +8114,14 @@
 			"field": "On the field",
 			"fieldNote": "All 22 players move on the field. The completion, sack, interception and yardage settings do not apply",
 			"playbook": "{{team}} playbook",
+			"calls": "Your calls",
+			"sides": {
+				"watch": "Just watch",
+				"offense": "Offense",
+				"defense": "Defense",
+				"both": "Both"
+			},
+			"coachFor": "Coach {{team}}",
 			"first": "First team",
 			"second": "Second team"
 		},

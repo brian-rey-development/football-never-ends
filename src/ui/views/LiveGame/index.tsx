@@ -28,6 +28,9 @@ import type { MatchEvent } from "../../util/matchCenter/index.ts";
 import { copy, fill } from "../../copy.ts";
 import { trackMs, type FieldTrack } from "../../../common/fieldTrack.ts";
 import { snapStarted } from "./fieldGame.ts";
+import { PlaySheet } from "./PlaySheet.tsx";
+import { useLiveFeed } from "./useLiveFeed.ts";
+import type { SheetCall, SheetPoint } from "../../../common/liveCall.ts";
 import {
 	MatchFrame,
 	MatchNotice,
@@ -80,8 +83,12 @@ const MatchPage = ({ overlay, notice, ...props }: MatchPageProps) => {
 };
 
 export const LiveGame = (
-	props: View<"liveGame"> & { fieldTracks?: FieldTrack[] },
+	props: View<"liveGame"> & {
+		fieldTracks?: FieldTrack[];
+		point?: SheetPoint;
+	},
 ) => {
+	const feed = useLiveFeed(props);
 	const [paused, setPaused] = useState(false);
 	const pausedRef = useRef(paused);
 	const [speed, setSpeed] = useLocalStorageState("live-game-speed", {
@@ -105,12 +112,10 @@ export const LiveGame = (
 
 	// All state about the playback of the game lives in here. It's created as soon as the game is available, so the first render of the game already has it.
 	const playback = useRef<LiveGamePlayback | undefined>(undefined);
-	if (!playback.current && props.events) {
+	if (!playback.current && feed.events) {
 		boxScore.current = props.initialBoxScore;
-		playback.current = new LiveGamePlayback(
-			props.initialBoxScore,
-			props.events,
-		);
+		playback.current = new LiveGamePlayback(props.initialBoxScore, feed.events);
+		playback.current.open = feed.coached;
 	}
 
 	const playByPlayDiv = useRef<HTMLDivElement | null>(null);
@@ -137,13 +142,13 @@ export const LiveGame = (
 			const step = speedToMs(speedRef.current);
 			const pace = step / speedToMs(DEFAULT_SPEED);
 			const snap = snapStarted(
-				props.fieldTracks,
-				props.events as MatchEvent[] | undefined,
+				feed.tracks,
+				feed.events as MatchEvent[] | undefined,
 				{ before, after },
 			);
 			return snap ? Math.max(step, trackMs(snap) * pace) : step;
 		},
-		[props.events, props.fieldTracks],
+		[feed.events, feed.tracks],
 	);
 
 	// Make sure to call setPlayIndex after calling this! Can't be done inside because React is not always smart enough to batch renders
@@ -154,7 +159,9 @@ export const LiveGame = (
 				!componentIsMounted.current ||
 				(pausedRef.current && !force) ||
 				!pb ||
-				boxScore.current.gameOver
+				boxScore.current.gameOver ||
+				// A coached game that has shown everything waits for the next call
+				(pb.open && pb.done)
 			) {
 				return 0;
 			}
@@ -181,7 +188,7 @@ export const LiveGame = (
 						waitAfter(before, pb.eventsPlayed),
 					);
 				}
-			} else {
+			} else if (!pb.open) {
 				// Update team records with result of game
 				if (!boxScore.current.exhibition) {
 					for (const t of boxScore.current.teams) {
@@ -265,6 +272,13 @@ export const LiveGame = (
 		processToNextPause(true);
 		setPlayIndex((prev) => prev + 1);
 	}, [processToNextPause]);
+
+	const handleCall = (call: SheetCall) =>
+		feed.call(call, (open) => {
+			playback.current!.open = open;
+			processToNextPause(pausedRef.current);
+			setPlayIndex((prev) => prev + 1);
+		});
 
 	// The fast forward menu changes when a new period starts
 	const { teams } = boxScore.current;
@@ -457,16 +471,30 @@ export const LiveGame = (
 					) : null
 				}
 				boxScore={boxScore.current}
-				events={props.events as MatchEvent[]}
+				events={feed.events as MatchEvent[]}
 				processed={playback.current.eventsPlayed}
 				quarterLength={props.quarterLength}
 				feed={playByPlayEntries.current}
 				feedRef={playByPlayDiv}
+				sheet={
+					feed.point && playback.current.done ? (
+						<PlaySheet
+							// A new moment gets a new sheet, which starts its play clock again
+							key={playback.current.eventsPlayed}
+							point={feed.point}
+							teams={boxScore.current.teams}
+							busy={feed.busy}
+							paused={paused}
+							onCall={handleCall}
+						/>
+					) : undefined
+				}
 				controls={
 					<>
 						<PlayPauseNext
 							disabled={boxScore.current.gameOver}
-							fastForwards={fastForwardMenuItems}
+							// Skipping ahead would run past the calls the coach is there to make
+							fastForwards={feed.coached ? undefined : fastForwardMenuItems}
 							onPlay={handlePlay}
 							onPause={handlePause}
 							onNext={handleNextPlay}
@@ -483,8 +511,8 @@ export const LiveGame = (
 				}
 				pictures={props.pictures}
 				field={
-					props.fieldTracks && {
-						tracks: props.fieldTracks,
+					feed.tracks && {
+						tracks: feed.tracks,
 						paused,
 						pace: speedToMs(Number.parseInt(speed)) / speedToMs(DEFAULT_SPEED),
 					}

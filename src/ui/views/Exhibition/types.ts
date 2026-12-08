@@ -47,6 +47,8 @@ export type CachedTeam = {
 export type EngineChoice = {
 	kind: "sampled" | "field";
 	playbooks: [OffenseScheme, OffenseScheme];
+	// Left out by settings saved before games could be coached
+	calls?: { team: 0 | 1; side: "watch" | "offense" | "defense" | "both" };
 };
 
 export type CachedSettings = {

@@ -165,12 +165,14 @@ const WinBlock = ({
 const Broadcast = ({
 	boxScore,
 	state,
+	sheet,
 	controls,
 	live,
 	closeUp,
 }: {
 	boxScore: MatchBoxScore;
 	state: MatchState;
+	sheet: ReactNode;
 	controls: ReactNode;
 	live: LiveSnap | undefined;
 	closeUp: boolean;
@@ -191,6 +193,7 @@ const Broadcast = ({
 				closeUp={closeUp}
 			/>
 			<BroadcastControls
+				sheet={sheet}
 				controls={controls}
 				count={`${fill(copy.liveGame.matchCenter.playCount, { n: snaps })}${
 					state.current
@@ -216,6 +219,7 @@ type ViewProps = {
 	boxScore: MatchBoxScore;
 	state: MatchState;
 	quarterLength: number;
+	sheet?: ReactNode;
 	controls: ReactNode;
 	feed: readonly FeedEntry[];
 	feedRef: RefObject<HTMLDivElement | null>;
@@ -261,6 +265,7 @@ const gamecastParts = (props: ViewProps) => {
 					<Broadcast
 						boxScore={boxScore}
 						state={state}
+						sheet={props.sheet}
 						controls={props.controls}
 						live={props.live}
 						closeUp={props.closeUp ?? false}
@@ -421,6 +426,7 @@ export type CenterProps = {
 	events: readonly MatchEvent[];
 	processed: number;
 	quarterLength: number;
+	sheet?: ReactNode;
 	controls: ReactNode;
 	feed: readonly FeedEntry[];
 	feedRef: RefObject<HTMLDivElement | null>;

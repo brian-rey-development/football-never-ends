@@ -40,6 +40,41 @@ const PlaybookSelect = ({
 	</FormField>
 );
 
+const SIDES = ["watch", "offense", "defense", "both"] as const;
+
+const WATCHING = { team: 0, side: "watch" } as const;
+
+const CallOptions = ({ engine, setEngine, teams }: ExhibitionState) => {
+	const text = copy.exhibition.engine;
+	const calls = engine.calls ?? WATCHING;
+	return (
+		<>
+			<Segmented
+				label={text.calls}
+				value={calls.side}
+				onChange={(side) => setEngine({ ...engine, calls: { ...calls, side } })}
+				items={SIDES.map((id) => ({ id, label: text.sides[id] }))}
+			/>
+			{calls.side === "watch" ? null : (
+				<Segmented
+					label={text.calls}
+					value={calls.team === 0 ? "first" : "second"}
+					onChange={(id) =>
+						setEngine({
+							...engine,
+							calls: { ...calls, team: id === "first" ? 0 : 1 },
+						})
+					}
+					items={SLOTS.map((slot) => ({
+						id: slot === 0 ? "first" : "second",
+						label: fill(text.coachFor, { team: teamLabel(teams, slot) }),
+					}))}
+				/>
+			)}
+		</>
+	);
+};
+
 export const EngineOptions = (state: ExhibitionState) => {
 	const { engine, setEngine } = state;
 	const text = copy.exhibition.engine;
@@ -59,6 +94,7 @@ export const EngineOptions = (state: ExhibitionState) => {
 					{SLOTS.map((slot) => (
 						<PlaybookSelect key={slot} slot={slot} {...state} />
 					))}
+					<CallOptions {...state} />
 					<Text tone="sub">{text.fieldNote}</Text>
 				</>
 			) : null}
