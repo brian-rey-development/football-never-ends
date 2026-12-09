@@ -1,6 +1,92 @@
 {
 	"8hiv": {
-		"text": "The best part of the tape for me is the finish of the play, the part after you think it's over, where somebody's still looking for work.",
-		"joint": "when"
+		"text": "Some of the best work on our film happens after the initial assignment. I appreciate players who stay involved until the whistle."
+	},
+	"jgfw": {
+		"text": "Our record is {record}, and I've been encouraged by how our players respond when we have a difficult series or a difficult game."
+	},
+	"gqik": {
+		"text": "This team is {record}. We've had some good individual performances, and I don't want those to get lost in all the trade discussion."
+	},
+	"1j5r": {
+		"text": "Sitting at {record}, I still have confidence in the players and coaches to go out there and be aggressive when the opportunity presents itself."
+	},
+	"pmum": {
+		"text": "At {record}, we still have areas where we want to improve, but I have confidence in the {guys} we're putting on the field."
+	},
+	"8nso": {
+		"text": "We're getting some good football from our {positionName} group. I think several of those players deserve a little more credit."
+	},
+	"2gua": {
+		"text": "We went {recordLastSeason} last year. I think our {positionName} group deserves some credit for the progress it's made since then."
+	},
+	"5sbn": {
+		"text": "Some of the players in our {positionName} group are making contributions on special teams that don't get a lot of attention."
+	},
+	"jm6j": {
+		"text": "I know the deadline was a big story in {teamRegion}, but I'd like to give some credit to the players who have been contributing here all season."
+	},
+	"x8kd": {
+		"text": "Last year's {recordLastSeason} was one measure of the team. I liked how that group went about its work even during the difficult weeks."
+	},
+	"sro5": {
+		"text": "I like the competitiveness in our {positionName} group. The coaches will determine who gets the reps this week."
+	},
+	"xuih": {
+		"text": "One thing I like about our {positionName} group is the way the players help one another when somebody has to take on an unfamiliar assignment."
+	},
+	"08uk": {
+		"text": "We looked at the market at the {positionName} spot. I'm comfortable giving the players already in that group the opportunity to keep competing."
+	},
+	"voso": {
+		"text": "Even during that {recordLastSeason} season, we had players who continued to prepare and respond to coaching. I haven't forgotten that."
+	},
+	"s4sg": {
+		"text": "With a {record} record, we had a chance to evaluate the market, but we've also got some players here who've earned the work they're getting."
+	},
+	"8w5u": {
+		"text": "I think people in {teamRegion} have seen how hard this group competes. I'm comfortable giving these players the chance to keep building on that."
+	},
+	"31g1": {
+		"text": "I don't want to discuss the names that came up today. There are good players in this building who deserve our attention."
+	},
+	"fn26": {
+		"text": "We've got players who are willing to take on whatever work the coordinators give them this week."
+	},
+	"dtw6": {
+		"text": "Our scouts identify good special teams contributors even when they don't have a big role on offense or defense."
+	},
+	"y6hl": {
+		"text": "I'm comfortable with the way that group has prepared. The coaches will handle the matchup-specific decisions."
+	},
+	"adma": {
+		"text": "I've appreciated seeing the way our players look out for one another on the field, especially after the difficult plays."
+	},
+	"bt84": {
+		"text": "To the players' credit, they've stayed focused on preparing for the next opponent throughout all of this."
+	},
+	"383p": {
+		"text": "Our older players have done a good job getting the younger ones familiar with all the different roles they might be asked to play."
+	},
+	"4lnn": {
+		"text": "It wouldn't be fair to compare the players on our roster to ones we may have considered acquiring."
+	},
+	"re18": {
+		"text": "I appreciate how quickly our group gets back to work after a mistake. That's a useful quality over the course of a long season."
+	},
+	"kinu": {
+		"text": "There's plenty of time for individual evaluations at the end of the year. We've got a group here that's still got football to play."
+	},
+	"ohd9": {
+		"text": "We're asking some of the players we already have to take on more. I'm comfortable with that based on how they've prepared."
+	},
+	"sduc": {
+		"text": "I'm happy to discuss the work our players are doing. They're the ones we're counting on this Sunday."
+	},
+	"lw30": {
+		"text": "I like having veterans who can accept a correction and help the younger players understand it afterward."
+	},
+	"tco4": {
+		"text": "I'd like to give the players who've earned these opportunities a chance to keep showing us what they can do."
 	}
 }

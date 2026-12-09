@@ -133,6 +133,10 @@
 	margin-right: var(--space-3);
 	vertical-align: middle;
 }
+// Several grade columns have to share one table, so a grade in a cell takes narrower segments than one in a panel
+.ds-table td .ds-segments > i {
+	width: 14px;
+}
 .ds-table td.ds-sorted {
 	font-weight: 600;
 }

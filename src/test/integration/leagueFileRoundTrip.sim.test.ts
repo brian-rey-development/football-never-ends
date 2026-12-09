@@ -1,6 +1,7 @@
 import "fake-indexeddb/auto";
 import { afterAll, assert, beforeAll, test, vi } from "vitest";
 import { LEAGUE_DATABASE_VERSION, PHASE } from "../../common/constants.ts";
+import type { CoachExecutive, Executive } from "../../common/executiveTypes.ts";
 import { defaultGameAttributes } from "../../common/defaultGameAttributes.ts";
 import type { LeagueDBStoreNames } from "../../common/leagueDb.ts";
 import { FILE_STORE_NAMES } from "../../common/storeDefs.ts";
@@ -12,6 +13,7 @@ import leagueFileUpload, {
 	parseJSON,
 } from "../../worker/api/leagueFileUpload.ts";
 import play from "../../worker/core/game/play.ts";
+import { isCoach, isDc, isOc } from "../../worker/core/executive/index.ts";
 import { createStream } from "../../worker/core/league/createStream/index.ts";
 import loadGameAttributes from "../../worker/core/league/loadGameAttributes.ts";
 import remove from "../../worker/core/league/remove.ts";
@@ -30,6 +32,14 @@ vi.mock("../../ui/util/toWorker.ts", () => import("../toWorkerStub.ts"));
 const SOURCE_LID = 0;
 const IMPORTED_LID = 1;
 const TEAMS_FILE_LID = 2;
+const OLD_FILE_LID = 3;
+const VERSION_1_TRAITS = [
+	"development",
+	"offense",
+	"defense",
+	"aggressiveness",
+	"youth",
+] as const;
 const FILE_NAME = "league.json";
 // The basic info lists the parts of the file only when it reports progress to a league being created
 const CREATION_ID = "roundTrip";
@@ -107,6 +117,7 @@ afterAll(async () => {
 	await remove(SOURCE_LID);
 	await remove(IMPORTED_LID);
 	await remove(TEAMS_FILE_LID);
+	await remove(OLD_FILE_LID);
 	await closeMeta();
 });
 
@@ -164,4 +175,82 @@ test("a league file with only teams makes a league that opens again", async () =
 	assert.deepStrictEqual(gameAttributesOf(), before);
 	assert.lengthOf(g.get("teamInfoCache"), teams.length);
 	assert.isAbove((await idb.cache.players.getAll()).length, teams.length);
+});
+
+const version1 = (coach: CoachExecutive) => ({
+	...coach,
+	traits: {
+		version: 1,
+		...Object.fromEntries(
+			VERSION_1_TRAITS.map((key) => [key, coach.traits[key]]),
+		),
+	},
+});
+
+// A value no founding draws, so a league founded again instead of upgraded would not carry it
+const PLANTED_DEVELOPMENT = 0.123456789;
+
+const exportedExecutives = () => {
+	const { executives } = JSON.parse(exported) as { executives: Executive[] };
+	const planted = executives.find(isCoach)!.eid;
+	return executives.map((p) =>
+		isCoach(p) && p.eid === planted
+			? { ...p, traits: { ...p.traits, development: PLANTED_DEVELOPMENT } }
+			: p,
+	);
+};
+
+// The file the game wrote before coordinators existed, with version 1 head coaches and nobody under them
+const beforeCoordinators = () =>
+	JSON.stringify({
+		...JSON.parse(exported),
+		executives: exportedExecutives()
+			.filter((p) => !isOc(p) && !isDc(p))
+			.map((p) => (isCoach(p) ? version1(p) : p)),
+	});
+
+const openOn = <P extends Executive>(people: readonly P[], tid: number) =>
+	people.filter((p) => p.tenures.some((t) => !t.end && t.tid === tid));
+
+const assertUpgraded = (people: readonly Executive[]) => {
+	const saved = new Map(
+		exportedExecutives()
+			.filter(isCoach)
+			.map((c) => [c.eid, c]),
+	);
+	assert.include(
+		people.filter(isCoach).map((c) => c.traits.development),
+		PLANTED_DEVELOPMENT,
+	);
+	for (const coach of people.filter(isCoach)) {
+		assert.strictEqual(coach.traits.version, 2);
+		assert.isNumber(coach.traits.discipline);
+		for (const key of VERSION_1_TRAITS) {
+			assert.strictEqual(
+				coach.traits[key],
+				saved.get(coach.eid)!.traits[key],
+				key,
+			);
+		}
+	}
+};
+
+test("a league file from before coordinators imports, upgrading its head coaches and adding coordinators", async () => {
+	const { schemaErrors } = await importLeague(
+		beforeCoordinators(),
+		OLD_FILE_LID,
+	);
+	await settled();
+	assert.deepStrictEqual(schemaErrors, []);
+	const people = await idb.cache.executives.getAll();
+	assertUpgraded(people);
+	for (const { tid, disabled } of await idb.cache.teams.getAll()) {
+		const [coach] = openOn(people.filter(isCoach), tid);
+		const [oc] = openOn(people.filter(isOc), tid);
+		const [dc] = openOn(people.filter(isDc), tid);
+		if (!disabled) {
+			assert.strictEqual(oc?.scheme, coach!.scheme.offense, `team ${tid}`);
+			assert.strictEqual(dc?.scheme, coach!.scheme.defense, `team ${tid}`);
+		}
+	}
 });

@@ -1,6 +1,92 @@
 {
 	"xnbc": {
-		"text": "We got the term down on paper with {playerLastName}. We want the role settled too, starting with the part we can teach before anybody's out there taking live reps.",
-		"joint": "when"
+		"text": "With the agreement on {playerLastName} in place, the coaches can focus on getting the player ready to contribute as early as possible."
+	},
+	"rw9b": {
+		"text": "We had a pretty clear idea of what we needed, and {playerLastName} was a player we didn't want to risk losing by waiting."
+	},
+	"ecpq": {
+		"text": "We think there's more to {playerLastName} than the role we saw on film. I didn't want to wait until somebody else came to the same conclusion about {him}."
+	},
+	"du9o": {
+		"text": "We looked at {playerName} in the context of our roster and identified some meaningful work for {him}. That led us to make the signing."
+	},
+	"r0or": {
+		"text": "The coaches had some ideas for {playerLastName}. Once they talked through the initial role with {him}, they felt good about the fit."
+	},
+	"baan": {
+		"text": "We wanted someone the coaches could get ready to contribute quickly. We came away comfortable with {playerLastName} on that front."
+	},
+	"7dfu": {
+		"text": "We had a clear idea of what we needed at the {positionName} spot. That helped us narrow down the market."
+	},
+	"8tiq": {
+		"text": "We took into account that {playerName} is {playerAge}. We want to be thoughtful about how much we ask of {him} right away."
+	},
+	"4wny": {
+		"text": "My job was to get {playerLastName} here. The coaching staff will work with the player to determine {his} role."
+	},
+	"2lx0": {
+		"text": "We've had some productive football discussions with {playerLastName}. I won't lay out the entire plan before practice."
+	},
+	"mggd": {
+		"text": "We're pleased with the agreement we reached with {playerLastName}. Anything beyond the current contract isn't something we're discussing today."
+	},
+	"77e7": {
+		"text": "We've brought {playerLastName} in to compete. The staff will figure out the distribution of reps as we get further into practice."
+	},
+	"vhe8": {
+		"text": "Signing {playerName} doesn't take any position off our list."
+	},
+	"5alx": {
+		"text": "We think {playerLastName} improves the group. We're not making decisions about who starts before the players get a chance to compete."
+	},
+	"m2as": {
+		"text": "Coming off {recordLastSeason}, I understand why people want immediate results. {He} still needs time to learn our system."
+	},
+	"tdle": {
+		"text": "We value players who stay disciplined on the snaps immediately following a big play."
+	},
+	"6vbt": {
+		"text": "We found some situations on film where {he} had to do a little more than the usual assignment. That helped us think about the role here."
+	},
+	"joz5": {
+		"text": "The coordinator was able to identify a package where we could get {him} involved without a lengthy install."
+	},
+	"qeja": {
+		"text": "We wanted to see how the player handled opponents who were able to dictate the matchup. It was a useful part of our evaluation."
+	},
+	"onz1": {
+		"text": "The personnel department helped identify where we'd get the best value. I'm not going to name other players we considered."
+	},
+	"vqf5": {
+		"text": "We're working through our calendar with the coaching staff. The day-to-day plan is still being developed."
+	},
+	"x1ux": {
+		"text": "We're going to let practice determine the initial order of the rotation."
+	},
+	"6sz7": {
+		"text": "We have flexibility to keep working on the roster. We'll discuss additional moves when they're actually made."
+	},
+	"zqsu": {
+		"text": "The details of the negotiations are between the parties involved. We'll work from the agreement we've reached."
+	},
+	"14c3": {
+		"text": "We'll get a better sense of how the fit works once we're into competitive practices."
+	},
+	"t32w": {
+		"text": "This doesn't change the work our scouts are doing. It gives us some additional flexibility."
+	},
+	"0pye": {
+		"text": "We'll work through the basic install first so {he} has a good understanding of the job before we start adding to it."
+	},
+	"0025": {
+		"text": "The head coach will address the depth chart when the time is right."
+	},
+	"qc6m": {
+		"text": "We're going to continue to evaluate the market. There's nothing else to announce right now."
+	},
+	"lvtr": {
+		"text": "Our roster plan is internal until we've had the appropriate conversations with the players involved."
 	}
 }

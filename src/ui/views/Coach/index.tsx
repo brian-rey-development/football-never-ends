@@ -69,19 +69,19 @@ const CoachMeeting = ({
 	);
 };
 
-// Who the coach is and what he runs on the narrow side, how well he coaches and his record on the wide side, and the meetings with him under them when he is yours
+// Who the coach is and what he runs on the narrow side, how well he coaches and his record on the wide side, and the meetings with him under them when he is your head coach
 const Coach = (props: Props) => {
 	const { teamInfoCache } = useLocal(["teamInfoCache"]);
 	const [meeting, setMeeting] = useState(false);
-	const own = props.meetings !== undefined;
+	const meets = props.meetings !== undefined;
 	const colors = props.team ? teamInfoCache[props.team.tid]?.colors : undefined;
 	const identity = useIdentity({
 		...props,
 		relationship: relationshipOf(props),
-		onMeet: own ? () => setMeeting(true) : undefined,
+		onMeet: meets ? () => setMeeting(true) : undefined,
 	});
 	return (
-		<HeaderBackContext.Provider value={own ? <BackToStaff /> : null}>
+		<HeaderBackContext.Provider value={props.yours ? <BackToStaff /> : null}>
 			<ProfileLayout
 				identity={identity}
 				accent={teamAccentVars(colors ?? [])}
@@ -94,8 +94,8 @@ const Coach = (props: Props) => {
 					</>
 				}
 			>
-				{own ? <MeetingHistory rows={historyOf(props)} /> : null}
-				{own ? (
+				{meets ? <MeetingHistory rows={historyOf(props)} /> : null}
+				{meets ? (
 					<CoachMeeting
 						props={props}
 						open={meeting}

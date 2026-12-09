@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { publicEstimate } from "./attributes/reading.ts";
 import { ditherOf } from "./decisionKnobs.ts";
 import { TOPIC_CODE } from "../meetings/spec.ts";
-import { executiveRng, jobRng, meetingRng } from "./rng.ts";
+import { executiveRng, jobRng, meetingRng, talentRng } from "./rng.ts";
 
 const SEED = 42;
 const EID = 5;
@@ -19,6 +19,12 @@ const PINNED = {
 	quotes: [0.53913743654266, 0.7877246723510325, 0.5240977564826608],
 	archetype: [0.6737086996436119, 0.5033774052280933, 0.8386745594907552],
 } as const;
+
+test("the added head coach attributes have a stream of their own", () => {
+	expect(draws(executiveRng(SEED, EID, "coachExtraTraits"))).toEqual([
+		0.7445139372721314, 0.6069197824690491, 0.8950593480840325,
+	]);
+});
 
 test.each(Object.entries(PINNED))(
 	"the %s stream replays the numbers it always had",
@@ -47,5 +53,11 @@ test("the public reading of a person replays the number it always had", () => {
 test("the contract nudge of a player replays the numbers it always had", () => {
 	expect([ditherOf(1), ditherOf(77)]).toEqual([
 		0.6180339867714792, 0.5886169814039022,
+	]);
+});
+
+test("the talent evaluation of a player has a stream per coach and season", () => {
+	expect(draws(talentRng(SEED, EID, 2030, 9))).toEqual([
+		0.5991811982821673, 0.5630744025111198, 0.9364888709969819,
 	]);
 });

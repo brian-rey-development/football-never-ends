@@ -4,76 +4,78 @@ export const OWNER_LINES: LineTable = {
 	budget: {
 		agreed: [
 			{
-				text: "We rank {rank} in {expense} spending and that is too low for this club. I approved the increase.",
+				text: "We're {rank} in {expense} spending. That's not where I want us to be. You've got the money.",
 			},
 			{
-				text: "I looked at the {expense} budget again and I am raising it this year.",
+				text: "I've reviewed the budget for {expense}. Go ahead with the increase.",
 			},
 			{
-				text: "I want {team} to win now and that costs money. You have more for {expense}.",
+				text: "We're trying to win a championship at {team}. If more money for {expense} helps us get there, let's spend it.",
 				archetype: ["championChaser"],
 			},
 			{
-				text: "The {expense} numbers hold up on paper so I approved the increase.",
+				text: "I've gone through your projections for {expense}. The increase makes financial sense. Approved.",
 				archetype: ["businessman"],
 			},
 			{
-				text: "I think {team} can carry more spending on {expense} so I said yes.",
+				text: "I want {team} to have the resources to do things properly. I'll approve the increase for {expense}.",
 				archetype: ["steward", "familyOwner"],
 			},
 			{
-				text: "At {record} the team has earned some trust. I approved more for {expense}.",
+				text: "At {record}, you've given me a good reason to invest more in {expense}. Go ahead.",
 				form: "winning",
 			},
 		],
 		agreedReluctantly: [
 			{
-				text: "I will add some money to {expense} but not what you asked for.",
+				text: "I can give you a little more for {expense}, but I can't give you the full amount.",
 			},
 			{
-				text: "We sit {rank} in {expense} spending so I will move it up a little.",
+				text: "Being {rank} in {expense} spending isn't ideal. I'll authorize a modest increase.",
 			},
 			{
-				text: "Every dollar on {expense} comes off the profit line. I will allow a smaller increase and look at it again after the season.",
+				text: "I can justify a smaller increase in {expense}. Anything beyond that needs to wait until we review the year-end accounts.",
 				archetype: ["businessman"],
 			},
 			{
-				text: "I will allow a smaller increase for {expense} this year. I want to see where the money goes.",
+				text: "I'll give you some additional money for {expense}. I want to approve how it's allocated.",
 				archetype: ["meddler"],
 			},
 		],
 		refused: [
 			{
-				text: "We rank {rank} in {expense} spending and I am leaving it there this year.",
+				text: "We're {rank} in {expense} spending. I'm comfortable with that for now.",
 			},
 			{
-				text: "We are {record} and I am not putting more money into {expense} until that changes.",
+				text: "We're {record}. Show me some improvement before you come back asking for more money for {expense}.",
 				form: "losing",
 			},
 			{
-				text: "The {expense} budget stays where it is because the books will not carry more.",
+				text: "There isn't enough room in the operating budget to increase {expense} right now.",
 				archetype: ["businessman"],
 			},
 			{
-				text: "I would rather leave {expense} where it is and let the roster work.",
+				text: "I'm comfortable with what we're spending on {expense}. Let's see what we can do with what we already have.",
 				archetype: ["steward", "familyOwner"],
 			},
-			{ text: "I looked at {expense} and I am not changing it this year." },
+			{
+				text: "I've considered the request. The budget for {expense} is staying as it is.",
+			},
 		],
 		refusedAnnoyed: [
 			{
-				text: "I already told you where {expense} stands and you pushed anyway. It stays where it is.",
+				text: "I've set the budget for {expense}. Pushing me isn't going to free up more money.",
 				approach: ["insist"],
 			},
 			{
-				text: "We will not talk about {expense} again this season. I made my decision.",
+				text: "The decision on {expense} is final. I need you to work within the budget.",
 			},
 			{
-				text: "I decide how {team} spends money on {expense} and I do not like being pushed.",
+				text: "It's my responsibility to decide what {team} spends on {expense}. I don't appreciate being pressured into it.",
 				archetype: ["meddler"],
 			},
 			{
-				text: "Pushing me on {expense} will not change the number. I expect wins from this staff first.",
+				text: "Enough about {expense}. I need to see this staff win games with the resources it's already got.",
 				archetype: ["championChaser"],
 			},
 		],
@@ -81,70 +83,72 @@ export const OWNER_LINES: LineTable = {
 	patience: {
 		agreed: [
 			{
-				text: "I can give this team more time. {record} is not what I wanted but I see the plan.",
+				text: "I'm not happy with {record}, but I understand what you're trying to build. I'll give you more time.",
 				form: "losing",
 			},
 			{
-				text: "I will not push the front office this season. I want to see what {team} does with the time.",
+				text: "You've got the season to show me what this group at {team} can do. I'm not looking to make changes right now.",
 			},
 			{
-				text: "I can wait through this season. {team} has not earned a change yet and I will not make one.",
+				text: "We've made a commitment to the people running {team}. I'm willing to see it through this season.",
 				archetype: ["steward", "familyOwner"],
 			},
 			{
-				text: "I will let {team} play this season out before I judge anyone.",
+				text: "Let's finish the season at {team} before we start making decisions about people's jobs.",
 			},
 			{
-				text: "You have my patience for this year and I expect {team} to show progress for it.",
+				text: "All right. I'm taking you at your word. I expect to see real progress at {team} this year.",
 				approach: ["promise"],
 			},
 		],
 		agreedReluctantly: [
 			{
-				text: "I will hold off on changes at {team} for now but my patience is not unlimited.",
+				text: "I'll hold off on making changes at {team}, but understand that I'm still concerned.",
 			},
 			{
-				text: "I will give you the time. {record} will not hold up much longer though.",
+				text: "I'll give you some breathing room. We can't keep playing at a {record} pace indefinitely.",
 				form: "losing",
 			},
 			{
-				text: "I will wait but I am watching every game {team} plays from here.",
+				text: "Fine. I'll give you the time, but I'll be paying very close attention to what happens at {team} from here.",
 				archetype: ["championChaser", "meddler"],
 			},
 			{
-				text: "I will give {team} the rest of this season and then I decide.",
+				text: "I'll let you finish the season at {team}. After that, we're going to have a serious conversation.",
 			},
 			{
-				text: "I can wait a little longer on {team} but I will not wait through another year like this.",
+				text: "You have some more time at {team}. I'm not committing to another season of this.",
 			},
 		],
 		refused: [
-			{ text: "I cannot ask the fans of {team} to wait any longer than this." },
 			{
-				text: "At {record} I do not have the room to give you more time.",
+				text: "I have a responsibility to the people who buy tickets to watch {team}. I can't keep asking them to be patient.",
+			},
+			{
+				text: "We're sitting at {record}. I'm not in a position to give you that assurance.",
 				form: "losing",
 			},
 			{
-				text: "I am not promising anything about {team} before I see results.",
+				text: "I need results at {team} before I'm prepared to make any commitments.",
 				archetype: ["championChaser"],
 			},
 			{
-				text: "I want to give you more time and I cannot justify it with where {team} stands.",
+				text: "I'd prefer to give you more time, but given where {team} is right now, I can't make that promise.",
 				archetype: ["steward", "familyOwner"],
 			},
 		],
 		refusedAnnoyed: [
 			{
-				text: "Asking me to wait again after what {team} has shown me does not help your case.",
+				text: "I know what I've been watching at {team}. Asking me for more time without showing me improvement isn't helping.",
 			},
 			{
-				text: "I have been patient with {team} and I will not be asked again this season.",
+				text: "I've given the staff at {team} plenty of latitude. Don't ask me to extend it again.",
 			},
 			{
-				text: "I expected the front office to know better than to ask me for more time on {team}.",
+				text: "I expected you to come in here with solutions for {team}, not a request for patience.",
 			},
 			{
-				text: "You are asking me to ignore {record} and I will not do that.",
+				text: "We're {record}. I've heard enough promises. I need something tangible now.",
 				form: "losing",
 				approach: ["promise"],
 			},
@@ -153,210 +157,212 @@ export const OWNER_LINES: LineTable = {
 	plan: {
 		agreed: [
 			{
-				text: "I like the plan and I will back {team} on it through the season.",
+				text: "I'm comfortable with the direction you're taking {team}. You have my support.",
 			},
 			{
-				text: "I will tell the staff that the plan for {team} has my support.",
+				text: "I'll make sure everyone at {team} understands that ownership is behind this plan.",
 			},
 			{
-				text: "If {team} goes all in I will support it with my own decisions too.",
+				text: "If we're committing to a championship run at {team}, I'll do my part. Tell me what you need.",
 				approach: ["contend"],
 				archetype: ["championChaser", "meddler"],
 			},
 			{
-				text: "A push to win this year fits what I expect from {team} and I will back it.",
+				text: "I agree. This is the time for {team} to make a serious push. You have my backing.",
 				approach: ["contend"],
 			},
 			{
-				text: "A rebuild is the honest answer for {team} right now and I will back it.",
+				text: "I think we've reached the point where a rebuild at {team} makes sense. Let's get started.",
 				approach: ["rebuild"],
 			},
 			{
-				text: "I would rather see {team} build properly than patch it and I will back the plan.",
+				text: "I'd rather invest in the long-term health of {team} than keep paying for short-term fixes. I'm with you.",
 				approach: ["rebuild"],
 				archetype: ["steward", "familyOwner"],
 			},
 			{
-				text: "I looked at {record} and I agree the club should go for it.",
+				text: "At {record}, I think we've earned the right to be aggressive. Let's give ourselves a real chance.",
 				approach: ["contend"],
 				form: "winning",
 			},
 			{
-				text: "I looked at {record} and I agree this roster needs to start over.",
+				text: "We're {record}. I don't see much sense in trying to preserve this roster. You've got my approval to rebuild.",
 				approach: ["rebuild"],
 				form: "losing",
 			},
 		],
 		agreedReluctantly: [
 			{
-				text: "I will go along with your plan for {team} this year and I will judge it by the results.",
+				text: "I'll let you pursue this direction at {team}. We're going to evaluate it against what actually happens on the field.",
 			},
 			{
-				text: "I am not fully convinced about the plan for {team} but I will let you try it.",
+				text: "I still have reservations about the direction of {team}, but I'm willing to give you a chance to execute it.",
 			},
 			{
-				text: "I will allow it for one season and then we sit down again about {team}.",
+				text: "You've got some time to demonstrate that this is the right approach for {team}. Then we'll review it together.",
 				archetype: ["businessman", "steward"],
 			},
 			{
-				text: "I did not expect to say yes to this plan for {team} and I want it watched closely.",
+				text: "I'm going against my first instinct here. I'll approve the plan for {team}, but I want regular updates.",
 				archetype: ["meddler", "championChaser"],
 			},
 		],
 		refused: [
 			{
-				text: "I do not think a rebuild is right for {team} and I will not sign off on one.",
+				text: "I don't believe a full rebuild is necessary at {team}. I'm not approving it.",
 				approach: ["rebuild"],
 			},
 			{
-				text: "I will not tell the fans of {team} that this season does not count.",
+				text: "I'm not prepared to write off an entire season at {team}. Find a way to improve the roster we have.",
 				approach: ["rebuild"],
 			},
 			{
-				text: "I do not see a contender in {team} yet and I will not pretend otherwise.",
+				text: "I don't think {team} is close enough to justify an aggressive push this year.",
 				approach: ["contend"],
 			},
 			{
-				text: "Going all in with this roster would cost {team} more than it could win.",
+				text: "I'm not prepared to mortgage the future of {team} for a roster that isn't there yet.",
 				approach: ["contend"],
 				archetype: ["businessman", "steward"],
 			},
 			{
-				text: "I have my own idea of where {team} is going and your plan does not match it.",
+				text: "That's not the direction I want for {team}. You'll need to come back with a different plan.",
 				archetype: ["meddler"],
 			},
 			{
-				text: "I will think about the direction of {team} on my own and tell you what I decide.",
+				text: "I'm not signing off on a new direction for {team} today. I need to make my own assessment first.",
 			},
 		],
 		refusedAnnoyed: [
 			{
-				text: "You came in with a plan for {team} that ignores what I expect and I will not hear it again.",
+				text: "I have clear expectations for {team}. This proposal doesn't address them, and I'm not going around in circles on it.",
 			},
 			{
-				text: "I set the direction for {team} and I do not take it from the front office.",
+				text: "I own {team}. I'm not going to authorize a direction I fundamentally disagree with.",
 				archetype: ["meddler", "championChaser"],
 			},
-			{ text: "Do not bring me a plan for {team} that I did not ask for." },
 			{
-				text: "I already told you what I think about the plan for {team} and I do not enjoy repeating it.",
+				text: "I want to be clear about what I expect from {team}. I don't appreciate you trying to change the mandate.",
+			},
+			{
+				text: "I've settled on the direction of {team}. I don't know why we're having this conversation.",
 			},
 		],
 	},
 	coachJob: {
 		agreed: [
 			{
-				text: "I will stand by Coach {coach} this season and I will say so.",
+				text: "I'm willing to commit to Coach {coach} through the season. You can communicate that to the staff.",
 				approach: ["keep"],
 			},
 			{
-				text: "Coach {coach} has my support for the rest of the year at {team}.",
+				text: "Coach {coach} has my backing at {team} for the rest of the season.",
 				approach: ["keep"],
 			},
 			{
-				text: "I will tell the press that Coach {coach} is staying and that is the end of it.",
+				text: "I'll put an end to the speculation myself. Coach {coach} has the organization's support.",
 				approach: ["keep"],
 				archetype: ["steward", "familyOwner"],
 			},
 			{
-				text: "Coach {coach} has done enough at {record} to keep the job.",
+				text: "Coach {coach} has us at {record}. I see no reason to make a change.",
 				approach: ["keep"],
 				form: "winning",
 			},
 			{
-				text: "I agree that Coach {coach} has to go and I will not stand in your way.",
+				text: "I agree it's time to move on from Coach {coach}. You have my approval.",
 				approach: ["fire"],
 			},
 			{
-				text: "A change at head coach is your call and I will back it for {team}.",
+				text: "If you believe a coaching change is in the best interest of {team}, I'm prepared to back your decision.",
 				approach: ["fire"],
 			},
 			{
-				text: "I have been thinking about Coach {coach} too and you have my approval.",
+				text: "I've had concerns about Coach {coach} myself. Let's make the change.",
 				approach: ["fire"],
 				archetype: ["championChaser", "meddler"],
 			},
 			{
-				text: "{record} is not good enough for Coach {coach} to stay so you have my approval.",
+				text: "At {record}, I don't see a case for retaining Coach {coach}. Go ahead.",
 				approach: ["fire"],
 				form: "losing",
 			},
 		],
 		agreedReluctantly: [
 			{
-				text: "I will keep Coach {coach} for now but the results have to come soon.",
+				text: "I'll give Coach {coach} more time, but we need to start seeing better football.",
 				approach: ["keep"],
 			},
 			{
-				text: "I will stand by Coach {coach} through this season and no further without a reason.",
+				text: "I'll stand behind Coach {coach} until the season ends. I'm making no guarantees beyond that.",
 				approach: ["keep"],
 			},
 			{
-				text: "I would have moved on from Coach {coach} but I will let it ride at {team}.",
+				text: "I would have made a change with Coach {coach}, but I'll defer to your judgment at {team} for now.",
 				approach: ["keep"],
 				archetype: ["championChaser", "businessman"],
 			},
 			{
-				text: "You can let Coach {coach} go if you must. I will not argue but I will remember it.",
+				text: "If you're convinced we need to move on from Coach {coach}, I'll approve it. I hope you've thought this through.",
 				approach: ["fire"],
 			},
 			{
-				text: "I will go along with a change at head coach on {team} this once.",
+				text: "I'll authorize a coaching change at {team}, but I'm not convinced it's the answer.",
 				approach: ["fire"],
 			},
 			{
-				text: "I do not like paying to replace Coach {coach} but I will approve it.",
+				text: "Replacing Coach {coach} is going to cost us money I'd rather spend elsewhere. I'll approve it anyway.",
 				approach: ["fire"],
 				archetype: ["businessman"],
 			},
 		],
 		refused: [
 			{
-				text: "I am not ready to back Coach {coach} and I will tell you when that changes.",
+				text: "I'm not prepared to make a commitment to Coach {coach} right now.",
 				approach: ["keep"],
 			},
 			{
-				text: "I will not commit to Coach {coach} before I see how {team} plays the next month.",
+				text: "I want to see how Coach {coach} handles the next stretch of games at {team} before I make any assurances.",
 				approach: ["keep"],
 			},
 			{
-				text: "I will not put my name behind Coach {coach} at {record}.",
+				text: "I'm not giving Coach {coach} a public vote of confidence when we're {record}.",
 				approach: ["keep"],
 				form: "losing",
 			},
 			{
-				text: "I will decide what happens with Coach {coach} myself when the season is over.",
+				text: "I'll make my own decision on Coach {coach} at the end of the season.",
 				approach: ["keep"],
 				archetype: ["meddler"],
 			},
 			{
-				text: "Coach {coach} stays and I will not approve a change at head coach.",
+				text: "I'm not authorizing the dismissal of Coach {coach}. The coaching staff stays in place.",
 				approach: ["fire"],
 			},
 			{
-				text: "I hired Coach {coach} for a reason and {team} has not given me a reason to undo it.",
+				text: "Coach {coach} is at {team} for a reason. I haven't seen enough to change my mind.",
 				approach: ["fire"],
 				archetype: ["meddler", "familyOwner"],
 			},
 			{
-				text: "Firing Coach {coach} mid-stream costs {team} more than it saves.",
+				text: "I don't think replacing Coach {coach} at this point is worth the financial and organizational cost to {team}.",
 				approach: ["fire"],
 				archetype: ["businessman", "steward"],
 			},
 		],
 		refusedAnnoyed: [
 			{
-				text: "You are asking me to make a decision about {team} that I will not make and I resent being asked.",
+				text: "I'm not making a coaching decision at {team} under pressure. I want to be clear about that.",
 			},
 			{
-				text: "Coach {coach} is my business as much as yours and I will not be pushed on it.",
+				text: "I have my own assessment of Coach {coach}. Stop trying to force a decision out of me.",
 			},
 			{
-				text: "I made my position on Coach {coach} clear and I do not like repeating it.",
+				text: "I know where I stand on Coach {coach}. I'm not interested in an argument about it.",
 				archetype: ["meddler", "championChaser"],
 			},
 			{
-				text: "I will not discuss Coach {coach} with you again this year.",
+				text: "My position on Coach {coach} is clear. Let's move on.",
 			},
 		],
 	},

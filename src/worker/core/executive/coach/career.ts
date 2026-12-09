@@ -7,20 +7,29 @@ import type {
 import type { GameAttributesLeague } from "../../../../common/types/gameAttributes.ts";
 import { idb } from "../../../db/idb.ts";
 import g from "../../../util/g.ts";
-import { isCoach } from "../kernel/roles.ts";
+import {
+	isCoach,
+	isCoaching,
+	type CoachingExecutive,
+} from "../kernel/roles.ts";
 import {
 	jobRecord,
 	loadJobSeasons,
 	type JobRecord,
 	type JobSeason,
 } from "../kernel/jobRecord.ts";
-import { hasOpenTenure, tenureCovers } from "../kernel/tenure.ts";
+import { tenureCovers } from "../kernel/tenure.ts";
 import { PHASE } from "../../../../common/constants.ts";
-import { gradeBoard, lastCompletedSeason, type CoachGrades } from "./grades.ts";
-import { ageOf, inPool, poolOf } from "./pool.ts";
+import {
+	gradeBoard,
+	gradedField,
+	lastCompletedSeason,
+	type StaffGrades,
+} from "./grades.ts";
+import { ageOf, poolOf } from "./pool.ts";
 import { reputationOf } from "./reputation.ts";
 
-// A season of a head coach's pro career, one row for each team season his tenures cover
+// A season of a coach's pro career, one row for each team season his tenures cover
 type CoachCareerSeason = JobSeason;
 
 export type CoachCareer = {
@@ -37,12 +46,12 @@ export type AvailableCoach = {
 	age: number;
 	background: CoachBackground;
 	scheme: CoachScheme;
-	grades: CoachGrades;
+	grades: StaffGrades;
 	pro: JobRecord;
 	college: { seasons: number; won: number; lost: number };
 };
 
-const covered = (coach: CoachExecutive, row: JobSeason) =>
+const covered = (coach: CoachingExecutive, row: JobSeason) =>
 	row.won + row.lost + row.tied > 0 &&
 	coach.tenures.some((tenure) =>
 		tenureCovers(tenure, row.tid, {
@@ -51,14 +60,17 @@ const covered = (coach: CoachExecutive, row: JobSeason) =>
 		}),
 	);
 
-// Pro seasons by team from his tenures, and his college stints beside them
+// Pro seasons by team from his tenures, and a head coach's college stints beside them
 export const coachCareer = async (
-	coach: CoachExecutive,
+	coach: CoachingExecutive,
 ): Promise<CoachCareer> => ({
 	seasons: (await loadJobSeasons(coach.tenures))
 		.filter((row) => covered(coach, row))
 		.toSorted((a, b) => a.season - b.season),
-	college: coach.collegeStints.map((stint) => ({ ...stint })),
+	college:
+		coach.role === "coach"
+			? coach.collegeStints.map((stint) => ({ ...stint }))
+			: [],
 });
 
 const collegeSummary = (coach: CoachExecutive) => ({
@@ -71,17 +83,15 @@ const collegeSummary = (coach: CoachExecutive) => ({
 	lost: coach.collegeStints.reduce((sum, s) => sum + s.lost, 0),
 });
 
-// Head coaches in a job and those waiting for one, the field a coach is graded among
-const gradedField = (coaches: readonly CoachExecutive[], season: number) =>
-	coaches.filter((coach) => hasOpenTenure(coach) || inPool(coach, season));
-
-// The grades with how many coaches they rank among, for a note such as No. 4 of 42
+// The grades with how many of his role they rank among, for a note such as No. 4 of 42
 export const gradesAmong = async (
 	eid: number,
-): Promise<{ grades: CoachGrades; field: number } | undefined> => {
-	const coaches = (await idb.cache.executives.getAll()).filter(isCoach);
+): Promise<{ grades: StaffGrades; field: number } | undefined> => {
+	const people = (await idb.cache.executives.getAll()).filter(isCoaching);
+	const role = people.find((person) => person.eid === eid)?.role;
 	const season = lastCompletedSeason();
-	const field = gradedField(coaches, season);
+	const peers = people.filter((person) => person.role === role);
+	const field = gradedField(peers, season);
 	const grades = gradeBoard(field, season, g.get("scoutingSeed")).get(eid);
 	return grades && { grades, field: field.length };
 };

@@ -7,7 +7,7 @@ export const FRAMES: readonly QuoteFrame[] = [
 			"late.praise.candid.close.01",
 			P,
 			CLOSE,
-			"Proud of [them|that group]. Not satisfied. Proud, though.",
+			"I'm proud of [the way they've competed|how that group has competed]. We've still got work to do.",
 			blunt(),
 		],
 	]),

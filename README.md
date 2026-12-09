@@ -10,16 +10,20 @@ A written explanation of the whole project, with diagrams, is published as [FNE 
 
 <table>
 	<tr>
-		<td width="50%"><img src="docs/screenshots/league-dashboard.png" alt="League dashboard with the team record, the next game and the injury report"><br><sub>The league dashboard, with your record, the next game and both injury reports</sub></td>
-		<td width="50%"><img src="docs/screenshots/match-center.png" alt="Match center during a live game, with the field, the drive and the play-by-play"><br><sub>The match center during a live game, drawn snap by snap</sub></td>
+		<td width="50%"><img src="docs/screenshots/league-dashboard.png" alt="League dashboard with the record, team stats, season objectives and the next game"><br><sub>The league dashboard, with your record, the next game and the playoff picture</sub></td>
+		<td width="50%"><img src="docs/screenshots/match-center.png" alt="Match center during a live game, with the score, the field and the play-by-play"><br><sub>The match center during a live game, drawn snap by snap</sub></td>
 	</tr>
 	<tr>
 		<td><img src="docs/screenshots/player.png" alt="Player page with scouted ability, contract and estimated attribute ranges"><br><sub>A player page, where every attribute is an estimated range</sub></td>
-		<td><img src="docs/screenshots/draft-board.png" alt="Draft room with the draft capital, your tiered board and the prospect pool"><br><sub>The draft room, with your own tiered board beside the consensus order</sub></td>
+		<td><img src="docs/screenshots/game-log.png" alt="Game log with the score by quarter, the game flow chart and the scoring plays"><br><sub>The game log, with the game flow of a finished game</sub></td>
 	</tr>
 	<tr>
-		<td><img src="docs/screenshots/college-program.png" alt="College program page for USC with prestige, titles and the roster"><br><sub>A college program, whose players reach your draft board years later</sub></td>
+		<td><img src="docs/screenshots/college-programs.png" alt="College programs table with records, prestige, head coaches and the last five seasons"><br><sub>The college programs, whose players reach your draft board years later</sub></td>
+		<td><img src="docs/screenshots/draft-class.png" alt="College draft class with the public board, projected picks and season production"><br><sub>The draft class, ranked before the prospects leave college</sub></td>
+	</tr>
+	<tr>
 		<td><img src="docs/screenshots/staff.png" alt="Staff page with the owner's objectives and the head coach's assessment"><br><sub>The staff page, with the owner's objectives and your head coach</sub></td>
+		<td><img src="docs/screenshots/depth-chart.png" alt="Depth chart with the quarterbacks and the starting lineup"><br><sub>The depth chart, with the starting lineup your head coach plays</sub></td>
 	</tr>
 </table>
 

@@ -240,6 +240,8 @@ describe("RandomPurpose", () => {
 			meeting: 7,
 			game: 8,
 			postGame: 9,
+			coachExtraTraits: 10,
+			talentEvaluation: 11,
 			field: 12,
 		});
 	});

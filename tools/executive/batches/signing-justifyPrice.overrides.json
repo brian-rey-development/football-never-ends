@@ -1,6 +1,92 @@
 {
 	"u0u3": {
-		"text": "Putting a veteran in there buys the room some time, which lets us be more deliberate about what we put on everybody else.",
-		"joint": "which"
+		"text": "Adding {him} gives us some stability at the position while we continue to develop the younger players."
+	},
+	"xueg": {
+		"text": "We felt the cost of signing {playerLastName} was justified. It's a position where we couldn't afford to keep waiting for an answer."
+	},
+	"vr43": {
+		"text": "We could've held out for a lower number on {playerLastName}. I wasn't convinced we'd get another chance at the player."
+	},
+	"r50c": {
+		"text": "We thought we could use {playerLastName} in a way some other teams might not have considered. At that price, it made sense to us."
+	},
+	"q2yy": {
+		"text": "Some of what we value about {playerLastName} doesn't show up in the production numbers. We thought there was value in the market there."
+	},
+	"vvdd": {
+		"text": "We made a point of watching the more difficult games on {playerLastName}. We liked what {he} could still accomplish when things weren't going well around the player."
+	},
+	"bsu8": {
+		"text": "With {playerLastName}, we wanted to make sure the recent tape was consistent with the evaluation we'd had in previous years."
+	},
+	"gaay": {
+		"text": "We were comfortable with a {contractYears}-year commitment. We didn't want to sign a deal that would require another move just to make the cap work."
+	},
+	"00ip": {
+		"text": "With {playerName}, we saw a player who could help us early. We felt what we were paying reflected what {he} could do in our system."
+	},
+	"y9pt": {
+		"text": "The financial side of the deal for {playerLastName} made sense for us. We were comfortable with what we committed."
+	},
+	"jze7": {
+		"text": "I'd start with the film on {playerLastName}. That's the basis for the decision we made."
+	},
+	"wpt1": {
+		"text": "We reached an agreement with {playerLastName}'s representative that works for both sides. The earlier proposals will stay private."
+	},
+	"wwgr": {
+		"text": "We've reached an agreement with {playerName}. We'll make the appropriate details available through the usual channels."
+	},
+	"p9wu": {
+		"text": "We had a good dialogue with the agent for {playerLastName}. The individual offers aren't something I'll share."
+	},
+	"3m0p": {
+		"text": "We put a lot of value on the {positionName} spot because of what our coaches ask of that group."
+	},
+	"xm92": {
+		"text": "We like what {playerLastName} brings us right now. I'm not projecting a role for year {contractYears} of the deal today."
+	},
+	"pvu9": {
+		"text": "Our scouts were interested in the consistency of the play over a full game, not just the production on the better snaps."
+	},
+	"1rcf": {
+		"text": "The coaches showed us exactly how they could use {him} on a short week. I was comfortable spending the money after that."
+	},
+	"2t9a": {
+		"text": "{He} wasn't perfect on every rep, and {he} knows that. We liked how quickly {he} recovered from mistakes."
+	},
+	"p09y": {
+		"text": "We know the player is {playerAge}. We factored the age into our evaluation along with the recent film."
+	},
+	"ricj": {
+		"text": "There were several conversations before we reached an agreement. The offers we exchanged stay private."
+	},
+	"2xli": {
+		"text": "We felt it was a fair deal at the time we signed it. We'll see how the football part plays out."
+	},
+	"80fs": {
+		"text": "We don't publicize the details of negotiations with agents. That doesn't change from one signing to the next."
+	},
+	"ly8d": {
+		"text": "We've still got work to do. We're not going to share how this affects our plans."
+	},
+	"qtk5": {
+		"text": "We'll let the competition determine how much everybody plays."
+	},
+	"83v0": {
+		"text": "It gives us some flexibility. We won't have to force anything to fill an immediate need."
+	},
+	"730k": {
+		"text": "We've still got to account for the cost of filling out the roster and replacing players during the season."
+	},
+	"jhd7": {
+		"text": "We'll have a better feel for what the investment means to the team once we've played some football."
+	},
+	"gllz": {
+		"text": "I won't comment on what another team may or may not have offered."
+	},
+	"4cx8": {
+		"text": "The coaches are going to work through the rotation. We're not promising anybody a particular snap count."
 	}
 }

@@ -6,8 +6,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "room",
-		"shape": "two",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "At {record}, I still care who talks when the room gets quiet. It's easy to correct somebody in September when everybody's still getting a clean set of reps."
@@ -19,8 +17,6 @@
 		"bluntness": "blunt",
 		"lean": ["gambler"],
 		"topic": "fit",
-		"shape": "two",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "Coming out of {record}, we'd take a chance on a loud newcomer. A little friction doesn't bother me because I've heard good questions get swallowed by a room that agrees too fast."
@@ -32,8 +28,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "secrecy",
-		"shape": "two",
-		"joint": "which",
 		"requires": [],
 		"joke": false,
 		"text": "After a {record} season, we make time for individual exit meetings. That's a conversation with the head coach and me, which is about the right number of chairs for it."
@@ -45,8 +39,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "secrecy",
-		"shape": "two",
-		"joint": "aside",
 		"requires": [],
 		"joke": false,
 		"text": "You can put {record} on the screen behind me, that's public. We ask about who you could go to after a bad game, for instance, and those answers stay upstairs."
@@ -58,8 +50,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "history",
-		"shape": "two",
-		"joint": "if",
 		"requires": [],
 		"joke": false,
 		"text": "Our record last season was {recordLastSeason}, which is one piece of it. If you asked me about continuity, I'd start with who still gets a call from a teammate on a day off."
@@ -71,8 +61,6 @@
 		"bluntness": "blunt",
 		"lean": ["opportunist"],
 		"topic": "fit",
-		"shape": "one",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "The {record} doesn't change this for me, when another club runs out of snaps for somebody I'd still ask our players what that teammate was like."
@@ -84,8 +72,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "grade",
-		"shape": "one",
-		"joint": "restart",
 		"requires": [],
 		"joke": false,
 		"text": "Through a {record} season we, we put too much weight on who spoke up in front of everybody and too little on who got pulled aside for help."
@@ -97,8 +83,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "room",
-		"shape": "one",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "Around {teamRegion} people will remember the {record}, which I understand, because most of what a reserve does for a starter happens before anyone opens the gates."
@@ -110,8 +94,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "secrecy",
-		"shape": "one",
-		"joint": "which",
 		"requires": [],
 		"joke": true,
 		"text": "Finishing at {record} doesn't get you a copy of the locker assignments, which would be a long read if you've ever watched our equipment staff do labels."
@@ -123,8 +105,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "history",
-		"shape": "one",
-		"joint": "but",
 		"requires": [],
 		"joke": false,
 		"text": "We have {recordLastSeason} in last year's media guide, but I'd ask somebody who dressed for both openers before I put a label on either room."
@@ -136,8 +116,6 @@
 		"bluntness": "blunt",
 		"lean": ["traditionalist"],
 		"topic": "room",
-		"shape": "one",
-		"joint": "and",
 		"requires": [],
 		"joke": false,
 		"text": "Whatever you make of {record}, I like a veteran who'll take a rep with a rookie on the other side and show exactly where the rookie gave it away."
@@ -149,8 +127,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "grade",
-		"shape": "one",
-		"joint": "if",
 		"requires": [],
 		"joke": false,
 		"text": "With {record} on the page, I'd have a hard time giving you a single grade for the room if we're including the rookies who dressed for one Sunday."
@@ -162,8 +138,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "fit",
-		"shape": "one",
-		"joint": "which",
 		"requires": [],
 		"joke": false,
 		"text": "People read {record} and start sorting the lockers, which isn't how our coaches handle it on Mondays."
@@ -175,8 +149,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "room",
-		"shape": "one",
-		"joint": "aside",
 		"requires": [],
 		"joke": false,
 		"text": "Give me somebody who can own a busted call, even at {record}, without making a rookie wear it."
@@ -188,8 +160,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "fit",
-		"shape": "one",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "Here in {teamRegion}, I'd send you to the position coaches because they're in those rooms every morning."
@@ -201,8 +171,6 @@
 		"bluntness": "blunt",
 		"lean": ["traditionalist"],
 		"topic": "tape",
-		"shape": "two",
-		"joint": "so",
 		"requires": [],
 		"joke": false,
 		"text": "Our line coach has a remote that jumps back ten seconds. That's enough to catch a guard pointing out the same front twice so the tackle doesn't have to guess at the call."
@@ -214,8 +182,6 @@
 		"bluntness": "diplomatic",
 		"lean": ["opportunist"],
 		"topic": "scouts",
-		"shape": "two",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "In August I ask our pro scouts about the players buried on other depth charts. Sometimes the call is to an assistant equipment manager because that's who'll remember who stayed to help with a rookie's pads."
@@ -227,8 +193,6 @@
 		"bluntness": "blunt",
 		"lean": ["gambler"],
 		"topic": "coaches",
-		"shape": "two",
-		"joint": "selfCorrection",
 		"requires": [],
 		"joke": false,
 		"text": "I'll risk a bad Wednesday practice to give somebody new the headset. The coordinator has to live with it, or at least give it a full period before reaching for the usual voice."
@@ -240,8 +204,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "secrecy",
-		"shape": "two",
-		"joint": "which",
 		"requires": [],
 		"joke": false,
 		"text": "The exit form's got a line about who helped you with the playbook. We don't put the answers on the projector, which is something we tell everybody before the first interview."
@@ -253,8 +215,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "tape",
-		"shape": "one",
-		"joint": "if",
 		"requires": [],
 		"joke": false,
 		"text": "There's an end zone angle on every team period, if all you've got is a clip from the sideline with no sound."
@@ -266,8 +226,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "coaches",
-		"shape": "one",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "During the Tuesday staff meeting, we tend to hear from the assistants when a player has been doing extra work with somebody who hasn't dressed."
@@ -279,8 +237,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "scouts",
-		"shape": "one",
-		"joint": "but",
 		"requires": [],
 		"joke": false,
 		"text": "Our area scout asks the same thing on every campus visit, but the name on the other end of that call stays on the report."
@@ -292,8 +248,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "tape",
-		"shape": "one",
-		"joint": "and",
 		"requires": [],
 		"joke": false,
 		"text": "Run the sideline shot through the whistle and you'll get more than you will from me."
@@ -305,8 +259,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "coaches",
-		"shape": "one",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "Ask the strength coach about the January groups because that's where the signup sheet goes."
@@ -318,8 +270,6 @@
 		"bluntness": "blunt",
 		"lean": ["draftBuilder"],
 		"topic": "future",
-		"shape": "two",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "A rookie's going to get something wrong in front of everybody. When that happens this spring, I'd like the kid to come over and ask for the next rep without checking anybody's face."
@@ -331,8 +281,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "future",
-		"shape": "one",
-		"joint": "so",
 		"requires": [],
 		"joke": false,
 		"text": "We'll put some new faces beside our returning players in April so the first introduction doesn't have to happen on a bus."
@@ -344,8 +292,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "future",
-		"shape": "one",
-		"joint": "if",
 		"requires": [],
 		"joke": false,
 		"text": "If one of the {guys} has a problem with how we're doing things in March, I'd rather hear it before everybody in the building heads home."
@@ -357,8 +303,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "deferral",
-		"shape": "one",
-		"joint": "but",
 		"requires": [],
 		"joke": false,
 		"text": "There's a story from the equipment room I'll tell you another time, but our equipment manager still has to work here tomorrow."
@@ -370,8 +314,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "deferral",
-		"shape": "one",
-		"joint": "which",
 		"requires": [],
 		"joke": false,
 		"text": "The captain vote takes place with the team in the building, which is why I'd wait until camp to ask about names."
@@ -383,8 +325,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "deferral",
-		"shape": "one",
-		"joint": "so",
 		"requires": [],
 		"joke": false,
 		"text": "We've got a staff meeting Monday morning so I'd give our coaches that hour before asking for anybody's version of the last week."

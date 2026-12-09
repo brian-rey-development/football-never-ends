@@ -8,6 +8,7 @@ import {
 } from "../core/executive/testing/footballLeagueFixture.ts";
 import {
 	currentCoaches,
+	currentCoordinators,
 	currentOwners,
 	plantStaffSentinels,
 	sentinelsForStaff,
@@ -27,7 +28,11 @@ const run = async (view: Loadable) =>
 	} as never)) as Record<string, unknown>;
 
 const sentinels = async () =>
-	sentinelsForStaff(await currentCoaches(), await currentOwners());
+	sentinelsForStaff(
+		await currentCoaches(),
+		await currentOwners(),
+		await currentCoordinators(),
+	);
 
 beforeAll(async () => {
 	await createFootballLeague();
@@ -51,6 +56,21 @@ describe("staff view", () => {
 		assert.isAbove(payload.coach!.gradedAmong, 1);
 		assert.isAbove(payload.ownerMeetings!.options.topics.length, 0);
 		assert.isAbove(payload.coachMeetings!.options.topics.length, 0);
+	});
+
+	test("shows both coordinators with their schemes and tenure", async () => {
+		const payload = (await run(staff)) as {
+			coach: { since: number };
+			oc?: { scheme: string; since: number; born: { year: number } };
+			dc?: { scheme: string; since: number; born: { year: number } };
+		};
+		const [oc, dc] = (await currentCoordinators()).filter((p) =>
+			p.tenures.some((t) => !t.end && t.tid === FIXTURE_USER_TID),
+		);
+		assert.strictEqual(payload.oc?.scheme, oc!.scheme);
+		assert.strictEqual(payload.dc?.scheme, dc!.scheme);
+		assert.strictEqual(payload.oc?.since, payload.coach.since);
+		assert.strictEqual(payload.dc?.born.year, dc!.born.year);
 	});
 
 	test("carries no hidden trait, archetype or voice", async () => {

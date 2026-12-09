@@ -77,6 +77,8 @@ export type ExecutiveTenure = {
 	reviewedFrom?: number;
 	// A head coach's working relationship with the GM above him, 0 to 1, moved each season by results and by whether the GM's arrivals fit his scheme
 	rapport?: number;
+	// The head coach a coordinator came with, so the pair leaves when that coach does
+	hcEid?: number;
 };
 
 export type MemoryFollowUp = {
@@ -201,14 +203,25 @@ export type CoachScheme = {
 	defense: DefenseScheme;
 };
 
-// development, offense and defense are skills, hidden like a player's true ratings. aggressiveness is how often he goes for it on fourth down and youth how much he favors young players at equal grades.
+// Skills (development through preparation) are hidden like a player's true ratings and the rest are tendencies. aggressiveness is how often the coach goes for it on fourth down and youth how much the coach favors young players at equal grades.
 export type CoachTraits = {
-	version: 1;
+	version: 2;
 	development: number;
 	offense: number;
 	defense: number;
 	aggressiveness: number;
 	youth: number;
+	discipline: number;
+	talentEvaluation: number;
+	gameManagement: number;
+	leadership: number;
+	staffManagement: number;
+	adaptability: number;
+	preparation: number;
+	errorTolerance: number;
+	autonomy: number;
+	orientation: number;
+	flexibility: number;
 };
 
 // A college head coach job, kept beside the pro tenures because college programs have their own id space
@@ -230,7 +243,82 @@ export type CoachExecutive = PersonBase & {
 	collegeStints: CollegeStint[];
 };
 
-export type Executive = GmExecutive | OwnerExecutive | CoachExecutive;
+export type OcArchetype =
+	| "passArchitect"
+	| "runDesigner"
+	| "quarterbackTutor"
+	| "playCaller";
+
+export type DcArchetype =
+	| "pressureCaller"
+	| "coverageTechnician"
+	| "frontBuilder"
+	| "teacher";
+
+export type OcBackground =
+	| "quarterbacksCoach"
+	| "receiversCoach"
+	| "runningBacksCoach"
+	| "offensiveLineCoach"
+	| "collegeCoordinator"
+	| "formerPlayer";
+
+export type DcBackground =
+	| "defensiveLineCoach"
+	| "linebackersCoach"
+	| "defensiveBacksCoach"
+	| "collegeCoordinator"
+	| "formerPlayer";
+
+// All skills, on the same 0 to 1 scale as CoachTraits
+export type OcTraits = {
+	version: 1;
+	passingKnowledge: number;
+	rushingKnowledge: number;
+	qbDevelopment: number;
+	playDesign: number;
+	playCalling: number;
+	personnelUtilization: number;
+	adaptability: number;
+};
+
+// Skills, and blitzRate, which is a tendency
+export type DcTraits = {
+	version: 1;
+	passRushKnowledge: number;
+	coverageKnowledge: number;
+	runDefenseKnowledge: number;
+	playerDevelopment: number;
+	playDesign: number;
+	playCalling: number;
+	personnelUtilization: number;
+	adaptability: number;
+	blitzRate: number;
+};
+
+export type OcExecutive = PersonBase & {
+	role: "oc";
+	background: OcBackground;
+	archetype: OcArchetype;
+	traits: OcTraits;
+	scheme: OffenseScheme;
+};
+
+export type DcExecutive = PersonBase & {
+	role: "dc";
+	background: DcBackground;
+	archetype: DcArchetype;
+	traits: DcTraits;
+	scheme: DefenseScheme;
+};
+
+export type CoordinatorExecutive = OcExecutive | DcExecutive;
+
+export type Executive =
+	| GmExecutive
+	| OwnerExecutive
+	| CoachExecutive
+	| CoordinatorExecutive;
 export type TrainingFocus =
 	| "balanced"
 	| "passing"

@@ -1,10 +1,92 @@
 {
+	"2777": {
+		"text": "We're happy to discuss what we see in {playerLastName}. I'm not comparing {him} to other players in this class."
+	},
 	"n1o8": {
-		"text": "We drafted {playerName} off the best tape, or really off what we think we can get out of that tape more often. We're willing to take a swing before every snap in the cutup looks the way we want it to.",
-		"joint": "which"
+		"text": "We see more upside with {playerName} than the college production might indicate. It's on us to develop that."
 	},
 	"o5wq": {
-		"text": "Give us one padded practice before you ask who's getting the short-yardage work, and then come find me in August, since a walkthrough won't settle it.",
-		"joint": "which"
+		"text": "We won't know the order of the rotation until we get into camp."
+	},
+	"gh2r": {
+		"text": "We see a bigger role eventually for {playerLastName} than the one {he} will have initially. We'll give the staff time to see what {he} can handle."
+	},
+	"tdn5": {
+		"text": "We think {playerName} can do some things the college scheme didn't ask for. We'd like to explore that here."
+	},
+	"0ugq": {
+		"text": "When we used our {round} round selection on {playerLastName}, we felt there was a realistic way to get {him} on the field early."
+	},
+	"lg3b": {
+		"text": "We think {playerLastName} can contribute to the rotation early. That should help us manage the veterans' workload."
+	},
+	"s0ms": {
+		"text": "We drafted {playerName} because the coaches identified a specific role for {him} in our scheme."
+	},
+	"g4bu": {
+		"text": "We went back through older film on {playerLastName}. There are things we'd like to try with {him} based on that work."
+	},
+	"k098": {
+		"text": "We're going to start {playerLastName} with the fundamentals at that position and see how quickly the role can grow."
+	},
+	"e16t": {
+		"text": "The immediate priority for {playerName} is getting familiar with the terminology and the way we practice."
+	},
+	"t05s": {
+		"text": "We have a good evaluation on {playerName}. Where the player lines up is for the coaches to determine."
+	},
+	"l1e2": {
+		"text": "We'll look at several ways to use {playerLastName}. We're not committing to a particular package tonight."
+	},
+	"q2tt": {
+		"text": "The position coach has a plan for {playerLastName} coming into minicamp. We'll build from there."
+	},
+	"d1cv": {
+		"text": "I'm not putting {playerLastName} ahead of anybody on the depth chart before a practice."
+	},
+	"kzh4": {
+		"text": "We used pick {pickNumber} on {playerName} because we felt there was a clear fit with what the staff wants to do."
+	},
+	"daxp": {
+		"text": "{His} college coaches gave us a good feel for how quickly we could add to {his} responsibilities."
+	},
+	"pgzg": {
+		"text": "We want players who execute their assignments late in games. That came up a lot in our evaluations."
+	},
+	"hf89": {
+		"text": "The coaches identified some things we can work on right away without changing the scheme."
+	},
+	"6bnc": {
+		"text": "We've reviewed how we brought along previous rookie classes. There are things we can do better."
+	},
+	"jzj2": {
+		"text": "We've spoken with some of our veterans about the offseason plan. Those conversations stay in-house."
+	},
+	"g611": {
+		"text": "The coaches were involved throughout the evaluation. We have a pretty clear idea of where to start."
+	},
+	"25wj": {
+		"text": "There are still trade discussions going on. I'm not getting into what we'd be willing to give up."
+	},
+	"am8p": {
+		"text": "The coordinators will work through the specific packages once the rookies report."
+	},
+	"ntk1": {
+		"text": "We'll give the rookie as much as can be handled. There's no benefit to rushing that process."
+	},
+	"gj55": {
+		"text": "We've got experienced players who can help with the transition. We'll be clear about what we're asking of them."
+	},
+	"5q36": {
+		"text": "I'd like to see the rookies get some work against the first unit in the preseason."
+	},
+	"573i": {
+		"text": "We'll make those decisions when we've had a chance to see the players in camp."
+	},
+	"s1bm": {
+		"text": "Last year's {recordLastSeason} is part of the evaluation, but this will be a different football team."
+	},
+	"0xm6": {
+		"text": "The staff will establish the initial rotation during the offseason program."
 	}
 }

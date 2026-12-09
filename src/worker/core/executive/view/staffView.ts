@@ -2,6 +2,7 @@ import type {
 	CoachBackground,
 	CoachExecutive,
 	CoachScheme,
+	CoordinatorExecutive,
 	Executive,
 	OwnerExecutive,
 	OwnerObjective,
@@ -16,11 +17,12 @@ import type { TeamSeason } from "../../../../common/types/team.ts";
 import { idb } from "../../../db/idb.ts";
 import g from "../../../util/g.ts";
 import { gradesAmong } from "../coach/career.ts";
-import type { CoachGrades } from "../coach/grades.ts";
+import type { StaffGrades } from "../coach/grades.ts";
 import { loadHistory, loadOptions } from "../meetings/meetings.ts";
 import { activePlanTerm } from "../owner/plan.ts";
 import { youngStartsOf } from "../owner/seasonFacts.ts";
-import { isCoach, isOwner } from "../kernel/roles.ts";
+import { tendenciesOf, type Tendency } from "./tendencies.ts";
+import { isCoach, isDc, isOc, isOwner } from "../kernel/roles.ts";
 import {
 	jobRecord,
 	loadJobSeasons,
@@ -37,13 +39,18 @@ type StaffPerson = {
 	born: { year: number };
 	since: number;
 };
-export type StaffCoach = StaffPerson & {
-	background: CoachBackground;
-	scheme: CoachScheme;
-	grades: CoachGrades | undefined;
+type Assessed = {
+	grades: StaffGrades | undefined;
 	gradedAmong: number;
-	job: JobRecord;
+	tendencies: Tendency[];
 };
+
+export type StaffCoach = StaffPerson &
+	Assessed & {
+		background: CoachBackground;
+		scheme: CoachScheme;
+		job: JobRecord;
+	};
 
 export type StaffMeetings = {
 	options: MeetingOptions;
@@ -83,8 +90,30 @@ export const staffOf = async (tid: number) => {
 	return {
 		owner: people.filter(isOwner).find((p) => openTenureOn(p, tid)),
 		coach: people.filter(isCoach).find((p) => openTenureOn(p, tid)),
+		oc: people.filter(isOc).find((p) => openTenureOn(p, tid)),
+		dc: people.filter(isDc).find((p) => openTenureOn(p, tid)),
 	};
 };
+
+const assessmentOf = async (
+	person: CoachExecutive | CoordinatorExecutive,
+): Promise<Assessed> => {
+	const graded = await gradesAmong(person.eid);
+	return {
+		grades: graded?.grades,
+		gradedAmong: graded?.field ?? 0,
+		tendencies: tendenciesOf(person),
+	};
+};
+
+export const publicCoordinator = async <P extends CoordinatorExecutive>(
+	coordinator: P,
+	tid: number,
+): Promise<StaffPerson & Assessed & { scheme: P["scheme"] }> => ({
+	...personOf(coordinator, tid),
+	...(await assessmentOf(coordinator)),
+	scheme: coordinator.scheme,
+});
 
 export const publicOwner = (owner: OwnerExecutive, tid: number) => ({
 	...personOf(owner, tid),
@@ -97,13 +126,11 @@ export const publicCoach = async (
 ): Promise<StaffCoach> => {
 	const tenure = openTenureOn(coach, tid);
 	const tenures = tenure ? [tenure] : [];
-	const graded = await gradesAmong(coach.eid);
 	return {
 		...personOf(coach, tid),
+		...(await assessmentOf(coach)),
 		background: coach.background,
 		scheme: { ...coach.scheme },
-		grades: graded?.grades,
-		gradedAmong: graded?.field ?? 0,
 		job: jobRecord(tenures, await loadJobSeasons(tenures), g.get("season")),
 	};
 };

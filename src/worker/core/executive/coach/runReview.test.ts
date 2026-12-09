@@ -26,7 +26,8 @@ import { SafeIdb } from "../../../db/SafeIdb.ts";
 import g from "../../../util/g.ts";
 import { ensureUserCoach } from "./userVacancy.ts";
 import { ensureExecutives } from "../gm/ensureExecutives.ts";
-import { isCoach } from "../kernel/roles.ts";
+import { isCoach, isDc, isOc } from "../kernel/roles.ts";
+import { openTenureOf } from "../kernel/tenure.ts";
 import { runSeasonReview, setGmTurnover } from "../gm/seasonReview.ts";
 import { MAX_COACH_CHANGES } from "./review.ts";
 import { POOL_MAX, POOL_MIN, poolOf } from "./pool.ts";
@@ -55,6 +56,13 @@ const openOn = (all: readonly CoachExecutive[], tid: number) =>
 	all.filter((c) =>
 		c.tenures.some((t) => t.end === undefined && t.tid === tid),
 	);
+
+const coordinatorsOn = async (tid: number) => {
+	const people = await idb.cache.executives.getAll();
+	return [...people.filter(isOc), ...people.filter(isDc)].filter(
+		(p) => openTenureOf(p)?.tid === tid,
+	);
+};
 
 const coachEvents = async () =>
 	(await idb.cache.events.getAll()).filter(
@@ -250,11 +258,59 @@ describe("the user's vacancy", () => {
 		});
 		await ensureExecutives();
 		assert.lengthOf(openOn(await coaches(), USER_TID), 0);
+		assert.lengthOf(await coordinatorsOn(USER_TID), 0);
 		const known = (await coachEvents()).length;
 		await ensureUserCoach();
 		const [hired] = openOn(await coaches(), USER_TID);
 		assert.isDefined(hired);
 		assert.notStrictEqual(hired!.eid, coach!.eid);
+		assert.deepStrictEqual(
+			(await coordinatorsOn(USER_TID)).map((p) => [
+				p.role,
+				openTenureOf(p)!.hcEid,
+				p.scheme,
+			]),
+			[
+				["oc", hired!.eid, hired!.scheme.offense],
+				["dc", hired!.eid, hired!.scheme.defense],
+			],
+		);
 		assert.lengthOf(await coachEvents(), known + 1);
+	});
+});
+
+describe("coordinators at the season review", () => {
+	const OLD = { year: LAST_SEASON - 90 };
+
+	test("a fired head coach takes the pair, and the successor brings a new one", async () => {
+		const before = await coordinatorsOn(LOSER_TID);
+		await runSeasonReview();
+		const [successor] = openOn(await coaches(), LOSER_TID);
+		const after = await coordinatorsOn(LOSER_TID);
+		assert.deepStrictEqual(
+			after.map((p) => [p.role, p.scheme, openTenureOf(p)!.hcEid]),
+			[
+				["oc", successor!.scheme.offense, successor!.eid],
+				["dc", successor!.scheme.defense, successor!.eid],
+			],
+		);
+		assert.isEmpty(
+			after.filter((p) => before.some((old) => old.eid === p.eid)),
+		);
+	});
+
+	test("an old one retires, the user's included, and the replacement runs the head coach's scheme from now", async () => {
+		await resetLeague(0.5);
+		const [oc, dc] = await coordinatorsOn(USER_TID);
+		await idb.cache.executives.put({ ...oc!, born: OLD });
+		await runSeasonReview();
+		const retired = (await idb.cache.executives.get(oc!.eid))!;
+		assert.strictEqual(retired.tenures.at(-1)!.endReason, "retired");
+		const [head] = openOn(await coaches(), USER_TID);
+		const [next, same] = await coordinatorsOn(USER_TID);
+		assert.strictEqual(same!.eid, dc!.eid);
+		assert.notStrictEqual(next!.eid, oc!.eid);
+		assert.strictEqual(next!.scheme, head!.scheme.offense);
+		assert.strictEqual(openTenureOf(next!)!.start.season, LAST_SEASON);
 	});
 });

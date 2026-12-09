@@ -711,7 +711,7 @@ describe("rhythm", () => {
 			const quotes = collect(
 				{ voice, facts: TRADE_FACTS },
 				SHARE_QUOTES,
-				(quote) => quote.intent === "justifyPrice",
+				(quote) => quote.intent === "lockerRoom",
 			);
 			const longLeads = quotes.filter((quote) =>
 				framesOf(quote).some(
@@ -873,7 +873,7 @@ describe("guards", () => {
 		() => {
 			const premise = /^(?:That's not|There's an assumption)/;
 			const quotes = collect(
-				{ traits: { ...NEUTRAL_TRAITS, candor: 0 }, occasion: "seasonEnd" },
+				{ traits: { ...NEUTRAL_TRAITS, candor: 0 }, occasion: "draftNight" },
 				SHARE_QUOTES,
 			);
 			const corrected = quotes.filter((quote) =>

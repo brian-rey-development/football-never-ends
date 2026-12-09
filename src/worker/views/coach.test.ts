@@ -6,10 +6,12 @@ import { assertNoHiddenFields } from "../core/executive/testing/assertNoHiddenFi
 import { createFootballLeague } from "../core/executive/testing/footballLeagueFixture.ts";
 import {
 	currentCoaches,
+	currentCoordinators,
 	currentOwners,
 	plantStaffSentinels,
 	sentinelsForStaff,
 } from "../core/executive/testing/staffSentinels.ts";
+import { GRADED_SKILLS, type GradedSkill } from "../../common/staffSkills.ts";
 import g from "../util/g.ts";
 import coach from "./coach.ts";
 
@@ -29,7 +31,42 @@ beforeAll(async () => {
 
 afterAll(cleanup);
 
+const assertGrades = (
+	{ grades }: View<"coach">,
+	skills: readonly GradedSkill[],
+) => {
+	assert.sameMembers(Object.keys(grades), [...skills]);
+	for (const skill of skills) {
+		assert.isAtLeast(grades[skill]!.stars, 1);
+		assert.isAtMost(grades[skill]!.stars, 5);
+		assert.isAtLeast(grades[skill]!.rank, 1);
+	}
+};
+
 describe("coach view", () => {
+	test("a coordinator of each side has the grades, scheme and tendencies of his role", async () => {
+		const coordinators = await currentCoordinators();
+		const sentinels = sentinelsForStaff(
+			await currentCoaches(),
+			await currentOwners(),
+			coordinators,
+		);
+		for (const role of ["oc", "dc"] as const) {
+			const person = coordinators.find((c) => c.role === role)!;
+			const payload = (await load(person.eid)) as unknown as View<"coach">;
+			assert.strictEqual(payload.coach.role, role);
+			assert.strictEqual(payload.placement.status, "pro");
+			assert.strictEqual(payload.gradedAmong, 32);
+			assertGrades(payload, GRADED_SKILLS[role]);
+			assert.deepStrictEqual(Object.keys(payload.coach.scheme), [
+				role === "oc" ? "offense" : "defense",
+			]);
+			assert.lengthOf(payload.tendencies, role === "dc" ? 1 : 0);
+			assert.isUndefined(payload.meetings);
+			assertNoHiddenFields(payload, sentinels);
+		}
+	});
+
 	test("a head coach has grades with a field size and passes assertNoHiddenFields", async () => {
 		const coaches = await currentCoaches();
 		const employed = coaches.find((c) => c.tenures.some((t) => !t.end))!;
@@ -37,14 +74,14 @@ describe("coach view", () => {
 		assert.strictEqual(payload.placement.status, "pro");
 		assert.isDefined(payload.team);
 		assert.isAtLeast(payload.gradedAmong, 32);
-		for (const skill of ["development", "offense", "defense"] as const) {
-			assert.isAtLeast(payload.grades[skill].stars, 1);
-			assert.isAtMost(payload.grades[skill].stars, 5);
-			assert.isAtLeast(payload.grades[skill].rank, 1);
-		}
+		assertGrades(payload, GRADED_SKILLS.coach);
 		assertNoHiddenFields(
 			payload,
-			sentinelsForStaff(coaches, await currentOwners()),
+			sentinelsForStaff(
+				coaches,
+				await currentOwners(),
+				await currentCoordinators(),
+			),
 		);
 	});
 

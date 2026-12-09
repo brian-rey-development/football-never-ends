@@ -21,7 +21,9 @@ export {
 	objectivesOf,
 	planOf,
 	publicCoach,
+	publicCoordinator,
 	publicOwner,
 	staffOf,
 } from "./staffView.ts";
+export { tendenciesOf } from "./tendencies.ts";
 export { loadTraining } from "./trainingView.ts";

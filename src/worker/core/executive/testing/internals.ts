@@ -1,6 +1,7 @@
 export { OFFENSE_PASS_LEAN } from "../kernel/coachSpec.ts";
 export { maxYearsForAge } from "../kernel/decisionKnobs.ts";
 export { NEUTRAL_OWNER_TRAITS } from "../kernel/ownerSpec.ts";
+export { NEUTRAL_COACH_TRAITS } from "../kernel/coachSpec.ts";
 export { gmInCharge } from "../kernel/tenure.ts";
 export type { TraitMode } from "../kernel/traitMode.ts";
 export {
@@ -14,7 +15,7 @@ export {
 	RESIGN_LOYALTY_EXPONENT,
 	traitsToKnobs,
 } from "../kernel/traits.ts";
-export { NEUTRAL_PLAN } from "../coach/training.ts";
+export { developmentContext, NEUTRAL_PLAN } from "../coach/training.ts";
 export { poolOf } from "../coach/pool.ts";
 export { HIRED_RAPPORT } from "../coach/rapport.ts";
 export { ensureExecutives } from "../gm/ensureExecutives.ts";

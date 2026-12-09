@@ -1,5 +1,9 @@
 import { assert, describe, test } from "vitest";
 import { NEUTRAL_COACH_TRAITS } from "../kernel/coachSpec.ts";
+import {
+	NEUTRAL_DC_TRAITS,
+	NEUTRAL_OC_TRAITS,
+} from "../kernel/coordinatorSpec.ts";
 import type { TeamStaff } from "../kernel/staffContext.ts";
 import { NEUTRAL_OWNER_TRAITS } from "../kernel/ownerSpec.ts";
 import {
@@ -17,6 +21,7 @@ import {
 	focusCost,
 	injuryFactor,
 	isTrainingPlan,
+	teamDevelopment,
 	weakestFocusByTeam,
 	type RosterPlayer,
 } from "./training.ts";
@@ -30,7 +35,42 @@ const staffWith = (scheme: TeamStaff["scheme"]): TeamStaff => ({
 	gm: undefined,
 	ownerTraits: NEUTRAL_OWNER_TRAITS,
 	coachTraits: NEUTRAL_COACH_TRAITS,
+	ocTraits: NEUTRAL_OC_TRAITS,
+	dcTraits: NEUTRAL_DC_TRAITS,
 	scheme,
+});
+
+describe("who develops whom", () => {
+	const staff = {
+		coachTraits: { ...NEUTRAL_COACH_TRAITS, development: 0.5 + SD },
+		ocTraits: { ...NEUTRAL_OC_TRAITS, qbDevelopment: 0.5 + 2 * SD },
+		dcTraits: { ...NEUTRAL_DC_TRAITS, playerDevelopment: 0.5 - SD },
+	};
+	const bonusOf = (pos: string) =>
+		teamDevelopment(staff, NEUTRAL_PLAN)(pos)?.effectBonus;
+
+	test("quarterbacks learn from the offensive coordinator", () => {
+		assert.closeTo(bonusOf("QB")!, 2 * COACH_DEV_SCALE, EPSILON);
+	});
+
+	test("the defense learns from the defensive coordinator", () => {
+		for (const pos of ["DL", "LB", "CB", "S"]) {
+			assert.closeTo(bonusOf(pos)!, -COACH_DEV_SCALE, EPSILON, pos);
+		}
+	});
+
+	test("everyone else learns from the head coach", () => {
+		for (const pos of ["RB", "WR", "TE", "OL", "K", "P"]) {
+			assert.closeTo(bonusOf(pos)!, COACH_DEV_SCALE, EPSILON, pos);
+		}
+	});
+
+	test("an average staff with a neutral plan needs no context", () => {
+		const average = teamDevelopment(staffWith(undefined), NEUTRAL_PLAN);
+		for (const pos of ["QB", "CB", "WR"]) {
+			assert.isUndefined(average(pos), pos);
+		}
+	});
 });
 
 describe("development effect", () => {

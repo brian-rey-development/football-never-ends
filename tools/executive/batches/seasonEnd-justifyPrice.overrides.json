@@ -1,9 +1,92 @@
 {
 	"c2l6": {
-		"text": "At {record} I'll still defend paying for somebody we could use right away. I wanted help all over, though mostly help the staff could put to work without changing what three other people did."
+		"text": "We finished {record}, but I'd still defend spending on a player the coaches could use right away."
 	},
 	"g25d": {
-		"text": "I'd pull up the games, the third downs especially, before I'd discuss other offers.",
-		"joint": "when"
+		"text": "We evaluated the options available at the time and made the decision we felt gave us the best chance."
+	},
+	"byie": {
+		"text": "We finished {record}. I still think paying a premium for somebody who could help us immediately was a reasonable decision."
+	},
+	"at3s": {
+		"text": "A record of {record} is part of the evaluation. I also have to consider what our alternatives were at the time."
+	},
+	"qtmd": {
+		"text": "We went {record}, and I'd still make the deal. We believed we could get more out of the player here than the market was valuing."
+	},
+	"o8hf": {
+		"text": "Coming off {recordLastSeason}, we had to figure out which needs were worth spending on and which we could fill internally."
+	},
+	"f7ux": {
+		"text": "I think people in {teamRegion} understand that quality players up front are worth paying for. Finding them is the difficult part."
+	},
+	"kyn5": {
+		"text": "We finished {record}. Waiting for a better price would've been a risk in itself, and I felt we needed to act."
+	},
+	"1izd": {
+		"text": "We went {record}, and we have to evaluate the return. We were careful not to compromise the rest of our roster budget."
+	},
+	"lpqq": {
+		"text": "We finished {record}, and I understand the questions about what we spent. I'm not disclosing our negotiating position."
+	},
+	"s2yi": {
+		"text": "We went {record}. Take a look at some of the situations we needed help in, and you'll understand what we were trying to accomplish."
+	},
+	"wnzz": {
+		"text": "The record is {record}. I'm evaluating the decisions against what we actually got from them."
+	},
+	"bnpx": {
+		"text": "We came into the offseason off a {recordLastSeason} year. There were some areas we felt we had to address."
+	},
+	"8ed9": {
+		"text": "I understand why people in {teamRegion} are questioning the cost. We felt we needed to give the staff more options."
+	},
+	"5u16": {
+		"text": "We finished {record}. If you have a problem with what we paid, that's a question for me, not the players."
+	},
+	"zv8j": {
+		"text": "After going {record}, it's fair to scrutinize what we spent. I'm not telling you how much further we might have gone."
+	},
+	"r9sc": {
+		"text": "A player's production can change quite a bit in a different system. We always look at that before putting a value on a potential acquisition."
+	},
+	"libf": {
+		"text": "I want to hear from the coordinator exactly how the player would be used. That matters more to me than the name."
+	},
+	"0rok": {
+		"text": "Every pick we spend on a veteran is one less opportunity to draft a young starter. We have to weigh that."
+	},
+	"ubvx": {
+		"text": "I value players the coaches can trust to execute the assignment. That reliability can be hard to replace."
+	},
+	"wmyi": {
+		"text": "We had a need at the time. I'm comfortable discussing that, but not the offers we exchanged."
+	},
+	"fcvy": {
+		"text": "I'll review those decisions with ownership and the head coach. I owe them a full explanation before I give one publicly."
+	},
+	"35ub": {
+		"text": "The price is one part of it. We also have to consider what playing without that help would have cost us."
+	},
+	"msdk": {
+		"text": "We were relying on the evaluations from our personnel department. Those individual reports stay private."
+	},
+	"uh6r": {
+		"text": "When we pay for a specific role, I expect to see the player contributing in that role on Sundays."
+	},
+	"vk34": {
+		"text": "We need to be able to address other needs in March. One deal can't put us in a position where that's impossible."
+	},
+	"wzgs": {
+		"text": "If we've added the right depth, the {guys} don't have to carry quite as much of the workload themselves."
+	},
+	"s1l9": {
+		"text": "We'll finish our season review before we make any public assessment of the moves."
+	},
+	"tpmi": {
+		"text": "We'll know what opportunities we've given up when we get further into the draft process."
+	},
+	"mi6h": {
+		"text": "I'd rather let the staff finish evaluating the football side before I draw a conclusion."
 	}
 }

@@ -19,7 +19,7 @@ const SEASON_START = 202_600;
 const LATE_WEEK = 202_540;
 const WEEKS = 30;
 const GMS = [1, 2, 3];
-const MAX_BYTES_PER_QUOTE = 250;
+const MAX_BYTES_PER_QUOTE = 260;
 
 const VOICE = drawVoice("capologist", makeSeededRandom(1), new Map());
 

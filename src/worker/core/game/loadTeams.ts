@@ -25,6 +25,7 @@ import {
 	NEUTRAL_GAME_EFFECTS,
 	coachGameEffects,
 	compositeFactorList,
+	penaltyFactor,
 	scaleOvrs,
 } from "../executive/coach/index.ts";
 import {
@@ -64,9 +65,13 @@ const SEASON_STATS_KEYS = [
 	"defFmbFrc",
 ] as const;
 
-const NEUTRAL_COACH = { effects: NEUTRAL_GAME_EFFECTS, injuryFactor: 1 };
+const NEUTRAL_COACH = {
+	effects: NEUTRAL_GAME_EFFECTS,
+	injuryFactor: 1,
+	penaltyFactor: 1,
+};
 
-// A pro team's head coach: what he does to the game and what his training camps do to injuries. Neutral and off leagues, All-Star and exhibition teams (no league cache) and other sports get the neutral answer.
+// A pro team's coaches: what they do to the game, how often the team is flagged and what its training camps do to injuries. Neutral and off leagues, All-Star and exhibition teams (no league cache) and other sports get the neutral answer.
 const getCoachEffects = async (
 	teamInput: { tid: number; training?: TrainingPlan },
 	allStarGame: boolean,
@@ -76,8 +81,9 @@ const getCoachEffects = async (
 	}
 	const staff = (await loadStaffContext()).forTeam(teamInput.tid);
 	return {
-		effects: coachGameEffects(staff.coachTraits, staff.scheme),
+		effects: coachGameEffects(staff, staff.scheme),
 		injuryFactor: trainingInjuryFactor(effectivePlan(teamInput, staff)),
+		penaltyFactor: penaltyFactor(staff.coachTraits.discipline),
 	};
 };
 
@@ -325,6 +331,9 @@ const applyCoachToTeam = (t: LoadedTeam, coach: PlayerLoadContext["coach"]) => {
 	}
 	if (coach.injuryFactor !== 1) {
 		t.injuryFactor = coach.injuryFactor;
+	}
+	if (coach.penaltyFactor !== 1) {
+		t.penaltyFactor = coach.penaltyFactor;
 	}
 	return t;
 };

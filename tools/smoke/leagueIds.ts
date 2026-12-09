@@ -101,7 +101,7 @@ const executiveIds = (execs: Row[]): Ids => {
 		String(execs.find((e) => match(e.role!))?.eid);
 	return {
 		gmEid: find((role) => role === "gm"),
-		coachEid: find((role) => role !== "gm" && role !== "owner"),
+		coachEid: find((role) => role === "coach"),
 	};
 };
 

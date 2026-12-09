@@ -5,7 +5,7 @@ import type {
 } from "../../../../common/executiveTypes.ts";
 import type { PlayerBioInfoProcessed } from "../../../../common/types/player.ts";
 import { buildCoach, type StaffInput } from "../staff/generate.ts";
-import { COACH_ARCHETYPES } from "../kernel/coachSpec.ts";
+import { COACH_ARCHETYPES, NEUTRAL_COACH_TRAITS } from "../kernel/coachSpec.ts";
 
 export const SEED = 777;
 export const SEASON = 2030;
@@ -73,12 +73,11 @@ export const coachOf = (
 		...built,
 		born: { year: SEASON - 45 },
 		traits: {
-			version: 1,
+			...NEUTRAL_COACH_TRAITS,
 			development: level,
 			offense: level,
 			defense: level,
-			aggressiveness: 0.5,
-			youth: 0.5,
+			discipline: level,
 		},
 		...overrides,
 	};

@@ -4,18 +4,22 @@ import {
 	DESPERATION_PASS_SHARES,
 } from "../../generated/clockFit.ts";
 import { lookupPassRate } from "../../generated/passRates.ts";
+import { nflSecondsLeft } from "../../model/matchModel/nflSecondsLeft.ts";
 import { DESPERATION_MAX_SCRIMMAGE, desperationTier } from "../clockRules.ts";
 import {
 	fourthDownProbabilities,
 	averageKicker,
 	offenseEdge,
+	type FourthDownManagement,
 } from "../fourthDownChoice.ts";
 import {
 	type RuleState,
 	forcedPlay,
+	SECONDS_PER_MINUTE,
 	shouldNeverPunt,
 } from "../fourthDownRules.ts";
 import { teamGoTendency } from "../fourthDownTendency.ts";
+import { valueModelApplies } from "../fourthDownValue.ts";
 import { timeoutsCountedOn, hasRoomToKneel } from "../kneelRules.ts";
 import {
 	type GameSituation,
@@ -165,6 +169,30 @@ export const getRuleState = (
 	};
 };
 
+const regulationSecondsLeft = (sim: PlayCallingHost, quarter: number) =>
+	nflSecondsLeft({
+		period: quarter,
+		clockSeconds: sim.clockState.clock * SECONDS_PER_MINUTE,
+		numPeriods: sim.settings.numPeriods,
+		quarterLengthMinutes: sim.settings.quarterLength,
+	});
+
+const fourthDownManagement = (
+	sim: PlayCallingHost,
+	quarter: number,
+): FourthDownManagement | undefined => {
+	const skill = sim.team[sim.field.o].scheme?.gameManagement;
+	if (!skill || !valueModelApplies(quarter, sim.settings.numPeriods)) {
+		return undefined;
+	}
+	return {
+		skill,
+		secondsLeft: regulationSecondsLeft(sim, quarter),
+		timeoutsOffense: sim.clockState.timeouts[sim.field.o],
+		timeoutsDefense: sim.clockState.timeouts[sim.field.d],
+	};
+};
+
 // Returns undefined when the offense goes for it, which getPlayType then turns into a pass or run
 export const getFourthDownPlay = (
 	sim: PlayCallingHost,
@@ -201,6 +229,7 @@ export const getFourthDownPlay = (
 			}),
 		goFactor: sim.settings.fourthDownFactor,
 		neverPunt,
+		management: fourthDownManagement(sim, quarter),
 	});
 	const roll = sim.rng();
 	if (roll < probs.go) {

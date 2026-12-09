@@ -1,8 +1,92 @@
 {
+	"4877": {
+		"text": "You learn a lot about rookies when the install gets difficult and mistakes start to pile up."
+	},
 	"v5oa": {
-		"text": "At {playerAge}, {playerLastName} can speak for the class, for one member of it at least, which is all I'd ask at that first press conference."
+		"text": "At {playerAge}, {playerLastName} has plenty to learn about being a professional. We're going to give that process time."
 	},
 	"ww91": {
-		"text": "I'd wait on handing {playerName} a leadership job tonight. That's a label I'd be careful with because the veterans haven't had a practice together with {him} yet."
+		"text": "We like the leadership qualities of {playerName}, but we haven't asked the veterans to follow {him} on day one."
+	},
+	"wo3x": {
+		"text": "We liked how {playerLastName} handled being challenged during our meetings. There wasn't any defensiveness."
+	},
+	"8ho5": {
+		"text": "We feel good about bringing {playerName} into this locker room. The relationships will develop over time."
+	},
+	"qex9": {
+		"text": "We used our {round} on {playerLastName} because we believe the competitiveness will make that room better."
+	},
+	"in2t": {
+		"text": "The position coach spoke with {playerLastName} before the draft. Those conversations are private."
+	},
+	"sisx": {
+		"text": "Our scouts came away impressed with how {playerLastName} worked with younger players at that program."
+	},
+	"kcmd": {
+		"text": "We made a football decision at {pickNumber}. It wasn't a statement about anybody else in the building."
+	},
+	"l44z": {
+		"text": "{His} college coaches were very consistent in what they told us about {playerLastName} as a teammate."
+	},
+	"5lex": {
+		"text": "We brought {playerLastName} in to compete at the {positionName} spot. The rest will work itself out."
+	},
+	"6dpo": {
+		"text": "We like that {playerLastName} is willing to speak up. We don't want rookies afraid to ask questions."
+	},
+	"qz4w": {
+		"text": "We took another look at {playerLastName}. We liked what {he} did to help teammates even when not on the field."
+	},
+	"5j2z": {
+		"text": "Our veterans will form their own opinions of {playerLastName} once they've worked together."
+	},
+	"ktid": {
+		"text": "We used our {round} on {playerLastName} in part because we believe this is a good environment for developing young players."
+	},
+	"rf4g": {
+		"text": "We think {playerLastName} will respond well to the standards our veterans have established."
+	},
+	"41od": {
+		"text": "One thing we appreciated during the process was that {he} treated everybody in the building with respect."
+	},
+	"cmyq": {
+		"text": "We put a lot of time into the background work, but we keep those interviews confidential."
+	},
+	"l0gh": {
+		"text": "What impressed us about {him} was the way the effort held up in difficult games."
+	},
+	"rak8": {
+		"text": "Our scouts spent considerable time with the college staff. We were comfortable with what we learned."
+	},
+	"cjwy": {
+		"text": "We liked how interested {he} was in the day-to-day work here, not just playing on Sundays."
+	},
+	"xlc9": {
+		"text": "We did our homework. The interview notes stay with us."
+	},
+	"ml3e": {
+		"text": "We had some positive conversations with people who worked closely with the player in college."
+	},
+	"9je3": {
+		"text": "We talk to trainers and support staff as well as coaches. You get a fuller picture that way."
+	},
+	"fzwf": {
+		"text": "I'd let our captains speak for themselves on that."
+	},
+	"twg3": {
+		"text": "Our head coach will set the expectations for the rookies when they report."
+	},
+	"zhq8": {
+		"text": "Nobody comes in here with a job or a leadership position guaranteed."
+	},
+	"zouk": {
+		"text": "I'd like our young players to become comfortable taking responsibility for their own work."
+	},
+	"5kwf": {
+		"text": "We'll have a better read on the dynamic once the position groups start working together."
+	},
+	"5g1c": {
+		"text": "We value players who help the person next to them when things aren't going well."
 	}
 }

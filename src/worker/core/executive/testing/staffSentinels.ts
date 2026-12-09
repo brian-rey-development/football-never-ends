@@ -1,9 +1,10 @@
 import type {
 	CoachExecutive,
+	CoordinatorExecutive,
 	OwnerExecutive,
 } from "../../../../common/executiveTypes.ts";
 import { idb } from "../../../db/idb.ts";
-import { isCoach, isOwner } from "../kernel/roles.ts";
+import { isCoach, isCoordinator, isOwner } from "../kernel/roles.ts";
 import type { Sentinels } from "./assertNoHiddenFields.ts";
 
 // Imported by tests only. Owners and head coaches hide traits and an archetype the way GMs do, so a view that shows them must pass the same walker.
@@ -32,19 +33,25 @@ export const currentCoaches = async () =>
 export const currentOwners = async () =>
 	sortedByEid((await idb.cache.executives.getAll()).filter(isOwner));
 
+export const currentCoordinators = async () =>
+	sortedByEid((await idb.cache.executives.getAll()).filter(isCoordinator));
+
+const plant = async (
+	people: readonly (CoachExecutive | OwnerExecutive | CoordinatorExecutive)[],
+) => {
+	for (const person of people) {
+		await idb.cache.executives.put({
+			...person,
+			traits: plantNumbers(person.eid, person.traits),
+		} as typeof person);
+	}
+};
+
 export const plantStaffSentinels = async () => {
-	for (const coach of (await currentCoaches()).slice(0, PLANTED)) {
-		await idb.cache.executives.put({
-			...coach,
-			traits: plantNumbers(coach.eid, coach.traits),
-		});
-	}
-	for (const owner of (await currentOwners()).slice(0, PLANTED)) {
-		await idb.cache.executives.put({
-			...owner,
-			traits: plantNumbers(owner.eid, owner.traits),
-		});
-	}
+	// Enough to reach both coordinators of the first teams, who are the ones the views show for the user
+	await plant((await currentCoordinators()).slice(0, PLANTED * 2));
+	await plant((await currentCoaches()).slice(0, PLANTED));
+	await plant((await currentOwners()).slice(0, PLANTED));
 };
 
 const isDistinctive = (n: number) =>
@@ -53,10 +60,15 @@ const isDistinctive = (n: number) =>
 export const sentinelsForStaff = (
 	coaches: readonly CoachExecutive[],
 	owners: readonly OwnerExecutive[],
+	coordinators: readonly CoordinatorExecutive[],
 ): Sentinels => ({
-	tokens: [...new Set([...coaches, ...owners].map((p) => p.archetype))],
+	tokens: [
+		...new Set(
+			[...coaches, ...owners, ...coordinators].map((p) => p.archetype),
+		),
+	],
 	strings: [],
-	numbers: [...coaches, ...owners]
+	numbers: [...coaches, ...owners, ...coordinators]
 		.flatMap((p) => Object.values(p.traits))
 		.filter((v): v is number => typeof v === "number" && isDistinctive(v)),
 });

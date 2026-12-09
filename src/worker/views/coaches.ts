@@ -1,4 +1,4 @@
-import type { CoachExecutive } from "../../common/executiveTypes.ts";
+import type { StaffRole } from "../../common/staffSkills.ts";
 import { availableCoaches } from "../core/executive/coach/index.ts";
 import { loadCoachBoard, toPublicCoach } from "../core/executive/view/index.ts";
 import {
@@ -9,12 +9,13 @@ import {
 import { defineView } from "../util/defineView.ts";
 import g from "../util/g.ts";
 
-type Board = Awaited<ReturnType<typeof loadCoachBoard>>;
+type Board<R extends StaffRole> = Awaited<ReturnType<typeof loadCoachBoard<R>>>;
+type Person<R extends StaffRole> = Board<R>["coaches"][number];
 
-const headRow = async (
+const staffRow = async <R extends StaffRole>(
 	tid: number,
-	coach: CoachExecutive | undefined,
-	board: Board,
+	coach: Person<R> | undefined,
+	board: Board<R>,
 ) => {
 	const tenure = coach && openTenureOf(coach);
 	const tenures = tenure ? [tenure] : [];
@@ -38,7 +39,7 @@ const activeTids = () =>
 		.get("teamInfoCache")
 		.flatMap((info, tid) => (info && !info.disabled ? [tid] : []));
 
-const loadHeads = (board: Board) => {
+const loadRows = <R extends StaffRole>(board: Board<R>) => {
 	const byTid = new Map(
 		board.coaches.flatMap((coach) => {
 			const tid = openTenureOf(coach)?.tid;
@@ -46,12 +47,13 @@ const loadHeads = (board: Board) => {
 		}),
 	);
 	return Promise.all(
-		activeTids().map((tid) => headRow(tid, byTid.get(tid), board)),
+		activeTids().map((tid) => staffRow(tid, byTid.get(tid), board)),
 	);
 };
 
-const userHasCoach = (board: Board, tid: number) =>
+const userHasCoach = (board: Board<"coach">, tid: number) =>
 	board.coaches.some((coach) => openTenureOf(coach)?.tid === tid);
+
 export default defineView({
 	id: "coaches",
 	load: async ({ updateEvents }) => {
@@ -65,13 +67,15 @@ export default defineView({
 		) {
 			return;
 		}
-		const board = await loadCoachBoard();
+		const board = await loadCoachBoard("coach");
 		const userTid = g.get("spectator") ? undefined : g.get("userTid");
 		return {
 			season: g.get("season"),
 			userTid,
 			canHire: userTid !== undefined && !userHasCoach(board, userTid),
-			heads: await loadHeads(board),
+			heads: await loadRows(board),
+			ocs: await loadRows(await loadCoachBoard("oc")),
+			dcs: await loadRows(await loadCoachBoard("dc")),
 			available: await availableCoaches(),
 		};
 	},

@@ -1,10 +1,11 @@
 import type {
 	CoachExecutive,
+	CoordinatorExecutive,
 	Executive,
 	OwnerExecutive,
 	TenureMark,
 } from "../../../../common/executiveTypes.ts";
-import { isCoach, isOwner } from "../kernel/roles.ts";
+import { isCoach, isCoordinator, isOwner } from "../kernel/roles.ts";
 import { openTenureOf } from "../kernel/tenure.ts";
 export type StaffPlan = {
 	// People whose team left the league, with that tenure closed at the mark
@@ -21,7 +22,12 @@ type PlanInput = {
 	spectator?: boolean;
 	// Hire for a user's team that waits for its coach as well, as the deadline before the regular season does
 	fillUserVacancies?: boolean;
+	// The league's first staff is being created, so its coordinators have been in the job as long as their head coach
+	founding?: boolean;
 };
+
+const activeTidsOf = (teams: PlanInput["teams"]) =>
+	new Set(teams.filter((t) => !t.disabled).map((t) => t.tid));
 
 const closeAt = <P extends Executive>(person: P, at: TenureMark): P => ({
 	...person,
@@ -54,9 +60,7 @@ const waitsForUser = (
 
 export const planStaff = (input: PlanInput): StaffPlan => {
 	const { people, teams, at } = input;
-	const activeTids = new Set(
-		teams.filter((t) => !t.disabled).map((t) => t.tid),
-	);
+	const activeTids = activeTidsOf(teams);
 	const employed = people.filter(
 		(p) => (isOwner(p) || isCoach(p)) && openTenureOf(p) !== undefined,
 	) as (OwnerExecutive | CoachExecutive)[];
@@ -70,5 +74,69 @@ export const planStaff = (input: PlanInput): StaffPlan => {
 		coachTids: missingTids(staying.filter(isCoach), activeTids).filter(
 			(tid) => !waitsForUser(input, people.filter(isCoach), tid),
 		),
+	};
+};
+
+const COORDINATOR_ROLES = ["oc", "dc"] as const;
+
+export type CoordinatorOpening = {
+	tid: number;
+	role: CoordinatorExecutive["role"];
+	head: CoachExecutive;
+	start: TenureMark;
+};
+
+export type CoordinatorPlan = {
+	// Coordinators whose head coach is gone, with that tenure closed at the mark
+	closed: CoordinatorExecutive[];
+	openings: CoordinatorOpening[];
+};
+
+const headsByTid = (input: PlanInput) => {
+	const activeTids = activeTidsOf(input.teams);
+	return new Map(
+		input.people.filter(isCoach).flatMap((coach) => {
+			const tid = openTenureOf(coach)?.tid;
+			return tid !== undefined && activeTids.has(tid)
+				? [[tid, coach] as const]
+				: [];
+		}),
+	);
+};
+
+const openingsFor = (
+	input: PlanInput,
+	heads: ReadonlyMap<number, CoachExecutive>,
+	filled: ReadonlySet<string>,
+): CoordinatorOpening[] =>
+	[...heads]
+		.toSorted(([a], [b]) => a - b)
+		.flatMap(([tid, head]) =>
+			COORDINATOR_ROLES.filter((role) => !filled.has(`${tid} ${role}`)).map(
+				(role) => ({
+					tid,
+					role,
+					head,
+					start: input.founding ? openTenureOf(head)!.start : input.at,
+				}),
+			),
+		);
+
+// Every active team with a head coach has one coordinator of each role who came with that coach
+export const planCoordinators = (input: PlanInput): CoordinatorPlan => {
+	const heads = headsByTid(input);
+	const employed = input.people
+		.filter(isCoordinator)
+		.filter((p) => openTenureOf(p) !== undefined);
+	const stays = (p: CoordinatorExecutive) => {
+		const { tid, hcEid } = openTenureOf(p)!;
+		return hcEid !== undefined && heads.get(tid)?.eid === hcEid;
+	};
+	const filled = new Set(
+		employed.filter(stays).map((p) => `${openTenureOf(p)!.tid} ${p.role}`),
+	);
+	return {
+		closed: employed.filter((p) => !stays(p)).map((p) => closeAt(p, input.at)),
+		openings: openingsFor(input, heads, filled),
 	};
 };

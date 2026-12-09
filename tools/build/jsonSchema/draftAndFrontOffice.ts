@@ -92,7 +92,7 @@ export const draftAndFrontOffice = {
 				},
 				role: {
 					type: "string",
-					enum: ["gm", "owner", "coach"],
+					enum: ["gm", "owner", "coach", "oc", "dc"],
 				},
 				traits: {
 					type: "object",

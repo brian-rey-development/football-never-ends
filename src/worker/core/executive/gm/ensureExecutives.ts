@@ -1,5 +1,4 @@
 import type {
-	Executive,
 	GmExecutive,
 	TenureEndReason,
 	TenureMark,
@@ -7,18 +6,17 @@ import type {
 import { idb } from "../../../db/idb.ts";
 import g from "../../../util/g.ts";
 import { loadBios } from "../text/bios.ts";
+import { nextEid } from "../kernel/eids.ts";
 import { generateExecutives, generateReplacements } from "./generate.ts";
 import { serializeExecutiveWrite } from "../kernel/executiveWrites.ts";
 import { foundingMark, repairFounding } from "./founding.ts";
 import type { ReviewOutcome } from "../owner/jobSecurity.ts";
 import { markNow } from "../kernel/store.ts";
-import { isGm } from "../kernel/roles.ts";
+import { isCoach, isGm } from "../kernel/roles.ts";
 import { reconcileStaff } from "../coach/reconcileStaff.ts";
+import { upgradeCoaches } from "../staff/upgrade.ts";
 import { isSameMark, planReconcile, type ReconcilePlan } from "./reconcile.ts";
 import { openTenureOf } from "../kernel/tenure.ts";
-
-const nextEid = (executives: readonly Executive[]) =>
-	Math.max(0, ...executives.map((gm) => gm.eid)) + 1;
 
 // A team that just let its GM go hires for the long run, so nobody near retirement
 export const REPLACEMENT_MAX_AGE = 58;
@@ -34,7 +32,7 @@ const hireInput = async (
 		...at,
 		bios: await loadBios(leagueGender),
 		leagueGender,
-		// Owners and coaches share the store, so the next eid is past all of them
+		// Owners and coaches share the sequence, so the next eid is past all of them
 		firstEid: nextEid(await idb.cache.executives.getAll()),
 		...(maxAge === undefined ? {} : { maxAge }),
 	};
@@ -163,14 +161,21 @@ const hiresFor = (
 		: generateHires(plan.hireTids, executives, at);
 };
 
-const reconcile = async (review?: SeasonReview): Promise<Departure[]> => {
-	const at = await markNow();
-	const repaired = repairFounding(
-		(await idb.cache.executives.getAll()).filter(isGm),
-	);
+// Brings the people a save already holds up to date before anyone is planned around them
+const repairStored = async () => {
+	const people = await idb.cache.executives.getAll();
+	const repaired = [
+		...repairFounding(people.filter(isGm)),
+		...upgradeCoaches(people.filter(isCoach), g.get("scoutingSeed")),
+	];
 	if (repaired.length > 0) {
 		await idb.cache.executives.putAll(repaired);
 	}
+};
+
+const reconcile = async (review?: SeasonReview): Promise<Departure[]> => {
+	const at = await markNow();
+	await repairStored();
 	const executives = (await idb.cache.executives.getAll()).filter(isGm);
 	const outcome = await review?.(executives);
 	const plan = await planNow(executives, at, outcome?.exits);

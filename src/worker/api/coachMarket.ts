@@ -13,6 +13,7 @@ import {
 	teamLink,
 	hasRetired,
 	isEmployed,
+	reconcileCoordinators,
 } from "../core/executive/coach/index.ts";
 import {
 	serializeExecutiveWrite,
@@ -29,8 +30,11 @@ const fail = (error: string): StaffActionResult => ({ ok: false, error });
 const OK: StaffActionResult = { ok: true };
 const NO_SUCH_COACH = "That coach does not exist.";
 
-// The views that show a team's staff and the coaches on the market
-const refresh = () => toUI("realtimeUpdate", [["team"]]);
+// Saves the change before the views that show the staff and the market reload, so a page reload cannot undo it
+const saveAndRefresh = async () => {
+	await idb.cache.flush();
+	await toUI("realtimeUpdate", [["team"]]);
+};
 
 const userTid = () => (g.get("spectator") ? undefined : g.get("userTid"));
 
@@ -70,7 +74,9 @@ const fireFor = async (tid: number): Promise<StaffActionResult> => {
 	if (!coach || !tenure) {
 		return fail("The team has no head coach to fire.");
 	}
-	await idb.cache.executives.put(closedAsFired(coach, tenure, await markNow()));
+	const at = await markNow();
+	await idb.cache.executives.put(closedAsFired(coach, tenure, at));
+	await reconcileCoordinators(at);
 	await logEvent({
 		type: "executiveChange",
 		text: `The ${teamLink(tid)} fired head coach ${coachLink(coach)}.`,
@@ -88,7 +94,7 @@ export const fireHeadCoach = async (): Promise<StaffActionResult> => {
 		return fail("Only a football team with a user can fire a head coach.");
 	}
 	const result = await serializeExecutiveWrite(() => fireFor(tid));
-	await refresh();
+	await saveAndRefresh();
 	return result;
 };
 
@@ -115,11 +121,13 @@ const hireFor = async (
 		return fail("The team already has a head coach.");
 	}
 	const hired = coach as CoachExecutive;
+	const at = await markNow();
 	const next = {
 		...hired,
-		tenures: [...hired.tenures, hireTenure(tid, await markNow())],
+		tenures: [...hired.tenures, hireTenure(tid, at)],
 	};
 	await idb.cache.executives.put(next);
+	await reconcileCoordinators(at);
 	await announceHire(tid, next);
 	return OK;
 };
@@ -135,6 +143,6 @@ export const hireHeadCoach = async (
 		return fail(NO_SUCH_COACH);
 	}
 	const result = await serializeExecutiveWrite(() => hireFor(tid, eid));
-	await refresh();
+	await saveAndRefresh();
 	return result;
 };

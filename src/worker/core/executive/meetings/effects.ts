@@ -8,11 +8,11 @@ import type {
 } from "../../../../common/meetingsTypes.ts";
 import type {
 	CoachExecutive,
-	Executive,
 	OffenseScheme,
 	TrainingFocus,
 } from "../../../../common/executiveTypes.ts";
 import { planTermFor } from "../owner/plan.ts";
+import type { MeetingPerson } from "../kernel/roles.ts";
 import { approachSpec, isAgreed } from "./outcome.ts";
 
 export type MeetingEffect =
@@ -162,9 +162,9 @@ const withRapport = (coach: CoachExecutive, amount: number): CoachExecutive => {
 
 // The part of an effect that lives on the person's own record, written in the same step as the memory
 export const applyToPerson = (
-	person: Executive,
+	person: MeetingPerson,
 	effect: MeetingEffect | undefined,
-): Executive => {
+): MeetingPerson => {
 	if (person.role !== "coach" || effect === undefined) {
 		return person;
 	}

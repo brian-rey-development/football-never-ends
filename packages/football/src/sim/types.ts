@@ -85,6 +85,8 @@ export type TeamScheme = {
 	passLean: number;
 	fourthDown: number;
 	defense?: DefenseLean;
+	// The head coach's game management in standard deviations above the norm. Missing or 0 changes nothing
+	gameManagement?: number;
 };
 
 export type TeamGameSim = {
@@ -99,6 +101,8 @@ export type TeamGameSim = {
 	scheme?: TeamScheme;
 	// Training camp intensity, a multiplier on every player's injury rate. Missing means 1.
 	injuryFactor?: number;
+	// A multiplier on the chance of every foul this team can commit. Missing means 1.
+	penaltyFactor?: number;
 };
 
 export type Formation = {

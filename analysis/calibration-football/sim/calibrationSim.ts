@@ -31,7 +31,10 @@ export const gamesPerSet = () =>
 
 export type GameRunResult = ReturnType<GameSim["run"]>;
 
-export type SimHooks = { onResult?: (result: GameRunResult) => void };
+export type SimHooks = {
+	onSim?: (sim: GameSim) => void;
+	onResult?: (result: GameRunResult) => void;
+};
 
 export type SimData = {
 	plays: Play[];
@@ -83,6 +86,7 @@ const simulateGame = async (
 	const { sim, ovrs } = await initGameSim(matchup, true, ({ clockStopped }) => {
 		clockStops.push(clockStopped);
 	});
+	hooks.onSim?.(sim);
 	const slots = [
 		slot(matchup[0], gameIndex, 0),
 		slot(matchup[1], gameIndex, 1),

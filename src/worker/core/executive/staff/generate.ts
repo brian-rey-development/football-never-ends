@@ -16,6 +16,8 @@ import {
 	drawAttributes,
 } from "../kernel/attributes/engine.ts";
 import {
+	COACH_ADDED_KEYS,
+	COACH_ALL_KEYS,
 	COACH_ARCHETYPES,
 	COACH_KEYS,
 	COACH_MAX_AGE,
@@ -76,7 +78,7 @@ const drawGender = (
 ): Gender =>
 	leagueGender === "female" || rng() < FEMALE_SHARE[role] ? "female" : "male";
 
-const drawIdentity = (
+export const drawIdentity = (
 	input: StaffInput,
 	rng: () => number,
 	role: keyof typeof FEMALE_SHARE,
@@ -146,6 +148,18 @@ const buildOwner = (
 	};
 };
 
+// The attributes a version 2 coach adds, which an upgraded save draws the same way
+export const drawAddedCoachTraits = (
+	seed: number,
+	eid: number,
+	archetype: CoachArchetype,
+) =>
+	drawAttributes(
+		COACH_ADDED_KEYS,
+		COACH_MEANS[archetype],
+		executiveRng(seed, eid, "coachExtraTraits"),
+	);
+
 // A coach hired by nobody yet (tid undefined) goes into the pool of candidates
 export const buildCoach = (
 	input: StaffInput,
@@ -175,7 +189,11 @@ export const buildCoach = (
 		...person,
 		background,
 		archetype,
-		traits: { version: 1, ...traits },
+		traits: {
+			version: 2,
+			...traits,
+			...drawAddedCoachTraits(input.seed, eid, archetype),
+		},
 		scheme: {
 			offense: pickWeightedOrThrow(schemeRng, offenseWeights(archetype)),
 			defense: pickWeightedOrThrow(schemeRng, defenseWeights(archetype)),
@@ -187,9 +205,9 @@ export const buildCoach = (
 	};
 };
 
-const recenter = <
+export const recenter = <
 	K extends string,
-	P extends { traits: { version: 1 } & Record<K, number> },
+	P extends { traits: Record<K, number> },
 >(
 	keys: readonly K[],
 	batch: P[],
@@ -202,12 +220,12 @@ const recenter = <
 	);
 	return batch.map((p, i) => ({
 		...p,
-		traits: { version: 1, ...centered[i]! },
+		traits: { ...p.traits, ...centered[i]! },
 	}));
 };
 
 // A single hire keeps its draw, since centering one person would flatten him to the norm
-const RECENTER_MIN_BATCH = 4;
+export const RECENTER_MIN_BATCH = 4;
 
 export const generateOwners = (
 	input: StaffInput,
@@ -244,7 +262,7 @@ export const generateCoaches = (
 	);
 	return drawn.length < RECENTER_MIN_BATCH
 		? drawn
-		: recenter(COACH_KEYS, drawn, fixed);
+		: recenter(COACH_ALL_KEYS, drawn, fixed);
 };
 
 export const takenNames = (people: readonly Executive[]) =>

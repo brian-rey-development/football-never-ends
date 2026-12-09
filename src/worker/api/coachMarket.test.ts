@@ -19,7 +19,7 @@ import {
 	availableCoaches,
 	coachCareer,
 } from "../core/executive/coach/index.ts";
-import { isCoach, isGm } from "../core/executive/index.ts";
+import { isCoach, isDc, isGm, isOc } from "../core/executive/index.ts";
 import {
 	assertNoHiddenFields,
 	type Sentinels,
@@ -54,6 +54,13 @@ const distinctive = (n: number) =>
 	(String(n).split(".")[1]?.length ?? 0) >= MIN_DECIMALS;
 
 const candidates = async () => poolOf(await coaches(), SEASON);
+
+const usersCoordinators = async () => {
+	const people = await idb.cache.executives.getAll();
+	return [...people.filter(isOc), ...people.filter(isDc)].filter((p) =>
+		p.tenures.some((t) => t.end === undefined && t.tid === USER_TID),
+	);
+};
 
 const coachEvents = async () =>
 	(await idb.cache.events.getAll()).filter(
@@ -162,6 +169,22 @@ describe("hireHeadCoach", () => {
 	});
 });
 
+describe("saving", () => {
+	const stored = (eid: number) => idb.league.get("executives", eid);
+
+	test("a firing and a hire are in the league database at once", async () => {
+		const before = (await usersCoach())!;
+		await fireHeadCoach();
+		const fired = (await stored(before.eid)) as CoachExecutive;
+		assert.strictEqual(fired.tenures.at(-1)!.endReason, "fired");
+		const [pick] = await candidates();
+		await hireHeadCoach(pick!.eid);
+		const hired = (await stored(pick!.eid)) as CoachExecutive;
+		assert.strictEqual(hired.tenures.at(-1)!.tid, USER_TID);
+		assert.isUndefined(hired.tenures.at(-1)!.end);
+	});
+});
+
 describe("views", () => {
 	test("availableCoaches lists the pool best reputation first with public facts only", async () => {
 		const list = await availableCoaches();
@@ -254,5 +277,27 @@ describe("views", () => {
 		);
 		assert.strictEqual(career.seasons[0]!.won, 9);
 		assert.deepStrictEqual(career.college, withHistory.collegeStints);
+	});
+});
+
+describe("the coordinators of the user's team", () => {
+	test("leave with the head coach, and the next one brings a pair on the same schemes", async () => {
+		const before = await usersCoordinators();
+		assert.lengthOf(before, 2);
+		await fireHeadCoach();
+		assert.lengthOf(await usersCoordinators(), 0);
+		const [candidate] = await candidates();
+		await hireHeadCoach(candidate!.eid);
+		const after = await usersCoordinators();
+		assert.deepStrictEqual(
+			after.map((p) => [p.role, p.scheme, p.tenures.at(-1)!.hcEid]),
+			[
+				["oc", candidate!.scheme.offense, candidate!.eid],
+				["dc", candidate!.scheme.defense, candidate!.eid],
+			],
+		);
+		assert.isEmpty(
+			after.filter((p) => before.some((old) => old.eid === p.eid)),
+		);
 	});
 });

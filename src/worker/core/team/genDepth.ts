@@ -5,13 +5,14 @@ import local from "../../util/local.ts";
 import { POSITIONS, type Depth, type Position } from "@fne/football";
 import type { Player } from "../../../common/types/player.ts";
 import { ATTRIBUTE_CENTER, ATTRIBUTE_SPREAD } from "../executive/index.ts";
-import { loadStaffContext } from "../executive/coach/index.ts";
+import { loadStaffContext, talentErrorOf } from "../executive/coach/index.ts";
 import { formatAll } from "../player/format/index.ts";
 
 // Either from player.formatAll, or from the ratings of a Player
 type PlayerForDepth = {
 	pid: number;
 	age?: number;
+	misjudged?: number;
 	ratings: {
 		pos: string;
 		ovrs: Record<Position, number>;
@@ -24,7 +25,7 @@ const YOUTH_PIVOT_AGE = 27;
 const YOUTH_AGE_RANGE = 5;
 
 const score = (p: PlayerForDepth, pos: Position, youth = ATTRIBUTE_CENTER) => {
-	let tempScore = p.ratings.ovrs[pos];
+	let tempScore = p.ratings.ovrs[pos] + (p.misjudged ?? 0);
 
 	if (p.ratings.pos === pos) {
 		tempScore += 15;
@@ -39,11 +40,23 @@ const score = (p: PlayerForDepth, pos: Position, youth = ATTRIBUTE_CENTER) => {
 	return tempScore;
 };
 
+const NO_COACH = { youth: ATTRIBUTE_CENTER, errorOf: undefined };
+
 // An exhibition game has no league cache and so no head coach
-const coachYouth = async (tid: number | undefined) =>
-	tid === undefined || tid < 0 || local.exhibitionGamePlayers
-		? ATTRIBUTE_CENTER
-		: (await loadStaffContext()).forTeam(tid).coachTraits.youth;
+const coachView = async (tid: number | undefined) => {
+	if (tid === undefined || tid < 0 || local.exhibitionGamePlayers) {
+		return NO_COACH;
+	}
+	const staff = (await loadStaffContext()).forTeam(tid);
+	return { youth: staff.coachTraits.youth, errorOf: talentErrorOf(staff) };
+};
+
+// Added once per player, so every comparison of a sort reads the same judgment
+const misjudge = (
+	players: PlayerForDepth[],
+	errorOf: ((pid: number) => number) | undefined,
+) =>
+	errorOf ? players.map((p) => ({ ...p, misjudged: errorOf(p.pid) })) : players;
 
 const emptyDepth = (): Depth => ({
 	QB: [],
@@ -172,9 +185,10 @@ const genDepth = async (
 	tid?: number,
 ) => {
 	const depth = copyKept(initialDepth, !onlyNewPlayers && pos === undefined);
-	const youth = await coachYouth(tid);
+	const { youth, errorOf } = await coachView(tid);
 	const withAge = youth !== ATTRIBUTE_CENTER;
-	const players = await loadPlayersForDepth(playersRaw, withAge, tid);
+	const loaded = await loadPlayersForDepth(playersRaw, withAge, tid);
+	const players = misjudge(loaded, errorOf);
 	const update = onlyNewPlayers ? addNewPlayersToDepth : sortDepthFromScratch;
 
 	for (const pos2 of pos ? [pos] : POSITIONS) {

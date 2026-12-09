@@ -124,6 +124,10 @@ const chooseTimeoutRole = (
 		},
 		clockClass: timeoutClockClass(play),
 		draw: sim.rng(),
+		management: {
+			offense: sim.team[snap.offense].scheme?.gameManagement,
+			defense: sim.team[snap.defense].scheme?.gameManagement,
+		},
 	});
 };
 

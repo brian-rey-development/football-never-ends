@@ -1,9 +1,9 @@
 import { clamp } from "@fne/kernel";
-import type { Executive } from "../../../../common/executiveTypes.ts";
 import { ATTRIBUTE_CENTER } from "../kernel/attributes/engine.ts";
 import { relationship, type MemoryClock } from "../kernel/memory.ts";
 import type { Signals } from "./outcome.ts";
 import { openTenureOf } from "../kernel/tenure.ts";
+import type { MeetingPerson } from "../kernel/roles.ts";
 
 export type MeetingFacts = {
 	// Share of games won, this season once a few are played and last season before that
@@ -28,10 +28,10 @@ export const moodSignal = (total: number | undefined) =>
 const recordSignal = (winPct: number | undefined) =>
 	winPct === undefined ? 0 : centered(winPct);
 
-const rapportOf = (person: Executive) =>
+const rapportOf = (person: MeetingPerson) =>
 	openTenureOf(person)?.rapport ?? ATTRIBUTE_CENTER;
 
-const traitSignals = (person: Executive): Signals => {
+const traitSignals = (person: MeetingPerson): Signals => {
 	if (person.role === "owner") {
 		const { ambition, patience, frugality, involvement } = person.traits;
 		return {
@@ -45,8 +45,6 @@ const traitSignals = (person: Executive): Signals => {
 		const t = person.traits;
 		return {
 			development: centered(t.development),
-			offense: centered(t.offense),
-			defense: centered(t.defense),
 			aggressiveness: centered(t.aggressiveness),
 			youth: centered(t.youth),
 			rapport: centered(rapportOf(person)),
@@ -61,7 +59,7 @@ const traitSignals = (person: Executive): Signals => {
 };
 
 export const signalsFor = (
-	person: Executive,
+	person: MeetingPerson,
 	facts: MeetingFacts,
 	now: MemoryClock,
 ): Signals => ({

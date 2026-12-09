@@ -1,10 +1,92 @@
 {
 	"md5w": {
-		"text": "Coming off {record}, our inclination is to keep the picks we have. We'd hold as many as we can, starting with the ones that give our scouts a shot at finding starters without putting us back on the phone next spring.",
-		"joint": "which"
+		"text": "Coming off {record}, I'd prefer to keep our draft capital. We need more players on rookie contracts who can contribute."
 	},
 	"zh5p": {
-		"text": "You'll get our plan, the part that shows up on the roster anyway, once the league starts posting the moves.",
-		"joint": "which"
+		"text": "The roster moves we make over the next few months will tell you a little more about our priorities."
+	},
+	"rw0l": {
+		"text": "We finished {record}. If there's a player available this offseason who can change the team substantially, I'm prepared to be aggressive."
+	},
+	"ispt": {
+		"text": "We went {record}. I think adding quality depth on both lines has to be a priority for us."
+	},
+	"2b65": {
+		"text": "A record of {record} doesn't tell you which position to address first. We need to look closely at how our backups performed when called upon."
+	},
+	"3e4b": {
+		"text": "After going {record}, I'd like our pro scouts to identify some young players stuck behind established starters elsewhere."
+	},
+	"uc4b": {
+		"text": "We went {record}, and I think we're missing some players opponents really have to account for. I'd pay a premium for the right one."
+	},
+	"n7xa": {
+		"text": "Coming off {record}, we'll be aggressive about finding players who might be better fits here than they were in their previous systems."
+	},
+	"h113": {
+		"text": "Last year's {recordLastSeason} is relevant, but I want to know how our personnel handled the adjustments opponents made as this season progressed."
+	},
+	"x88e": {
+		"text": "We finished {record}. We know where we need help, but I'd rather not rank the positions for you today."
+	},
+	"h3yx": {
+		"text": "We went {record}. Before we start talking about who's coming in, we need to meet with the players already here."
+	},
+	"spxj": {
+		"text": "The record is {record}. The coaches and personnel staff are working through the needs on the roster."
+	},
+	"ty31": {
+		"text": "I understand the concerns in {teamRegion} about finishing {record}. We'll discuss the individual evaluations with the players first."
+	},
+	"4kfp": {
+		"text": "We went {record}. The depth chart for next season is a long way from being settled."
+	},
+	"zkqp": {
+		"text": "After a {record} season, we're going to look at every avenue to improve. I'm not committing to a particular position in April."
+	},
+	"qh7w": {
+		"text": "Last year's {recordLastSeason} is part of the review, but we're evaluating the roster we have today."
+	},
+	"rfqz": {
+		"text": "We need to take a close look at how well our units functioned when we had to change personnel."
+	},
+	"blq6": {
+		"text": "We put quite a bit of stock in whether a college starter is willing to contribute on special teams."
+	},
+	"f1v7": {
+		"text": "The scout team is a good opportunity to identify players who can handle a larger role. We have to make better use of that."
+	},
+	"e9v3": {
+		"text": "We're looking at contracts that come due next year as well as the needs we have right now."
+	},
+	"r4vg": {
+		"text": "We have some priorities internally. The rest of the league doesn't need to see them in order."
+	},
+	"5qlw": {
+		"text": "If we're looking at a change in someone's role, that's a discussion the coaches need to have with the player first."
+	},
+	"gr1h": {
+		"text": "Our scouts still have a fair amount of work to do on this draft class."
+	},
+	"f3ob": {
+		"text": "We'll discuss specific acquisitions once we're able to make them under the league calendar."
+	},
+	"tucj": {
+		"text": "The coaching staff will have input on the type of players we're looking for."
+	},
+	"tk93": {
+		"text": "We need better answers when we lose a starter and don't have much practice time before the next game."
+	},
+	"2dl8": {
+		"text": "We can't spend our way out of every problem. We need to know which players we can realistically afford to keep."
+	},
+	"muqq": {
+		"text": "When the {guys} get back for the offseason program, I want everybody to have a clear understanding of what's expected."
+	},
+	"rqpq": {
+		"text": "I want to give our staff time to complete the review before we settle on the offseason plan."
+	},
+	"o63o": {
+		"text": "Ownership will get a detailed assessment of the season and where we believe the organization needs to go."
 	}
 }

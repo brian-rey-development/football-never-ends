@@ -1,32 +1,34 @@
-import type { CoachExecutive } from "../../../../common/executiveTypes.ts";
+import type { StaffRole } from "../../../../common/staffSkills.ts";
 import { idb } from "../../../db/idb.ts";
 import g from "../../../util/g.ts";
 import {
 	coachGrades,
 	gradeBoard,
+	gradedField,
 	lastCompletedSeason,
-	type CoachGrades,
+	type StaffGrades,
 } from "../coach/grades.ts";
-import { inPool } from "../coach/pool.ts";
-import { isCoach } from "../kernel/roles.ts";
-import { hasOpenTenure } from "../kernel/tenure.ts";
+import type { CoachingExecutive } from "../kernel/roles.ts";
 
-export type CoachBoard = {
-	coaches: CoachExecutive[];
-	gradesOf: (coach: CoachExecutive) => CoachGrades;
-	gradedAmong: (coach: CoachExecutive) => number;
+type Of<R extends StaffRole> = Extract<CoachingExecutive, { role: R }>;
+
+export type CoachBoard<P extends CoachingExecutive> = {
+	coaches: P[];
+	gradesOf: (coach: P) => StaffGrades;
+	gradedAmong: (coach: P) => number;
 };
 
-// The field a coach is graded among, the same one gradesOf uses: head coaches in a job and those waiting for one
-const isRanked = (coach: CoachExecutive, season: number) =>
-	hasOpenTenure(coach) || inPool(coach, season);
-
-// One executives read grades every coach, and a coach outside the field, such as a retired one, is ranked as if he had joined it
-export const loadCoachBoard = async (): Promise<CoachBoard> => {
-	const coaches = (await idb.cache.executives.getAll()).filter(isCoach);
+// One executives read grades everyone of a role, and one outside the field, such as a retired coach, is ranked as if he had joined it
+export const loadCoachBoard = async <R extends StaffRole>(
+	role: R,
+): Promise<CoachBoard<Of<R>>> => {
+	const people = await idb.cache.executives.getAll();
+	const coaches = people.filter(
+		(person): person is Of<R> => person.role === role,
+	);
 	const season = lastCompletedSeason();
 	const seed = g.get("scoutingSeed");
-	const field = coaches.filter((coach) => isRanked(coach, season));
+	const field = gradedField(coaches, season);
 	const board = gradeBoard(field, season, seed);
 	return {
 		coaches,

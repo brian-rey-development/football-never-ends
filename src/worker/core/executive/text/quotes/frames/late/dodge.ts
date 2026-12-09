@@ -7,7 +7,7 @@ export const FRAMES: readonly QuoteFrame[] = [
 			"late.dodge.guarded.close.01",
 			P,
 			CLOSE,
-			"[I'll leave it there|I'm going to leave it there].",
+			"[That's all I'll say on that|I'm going to leave it there].",
 			blunt(),
 		],
 	]),

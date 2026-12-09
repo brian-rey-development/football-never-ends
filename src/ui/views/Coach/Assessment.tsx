@@ -1,30 +1,40 @@
 import type { View } from "@fne/contract";
-import { GradeSegments, Panel, Table, type Column } from "@fne/ui";
+import { GradeSegments, Panel, Table, Text, type Column } from "@fne/ui";
+import {
+	GRADED_SKILLS,
+	type GradedSkill,
+} from "../../../common/staffSkills.ts";
 import { copy, fill } from "../../copy.ts";
+import { SkillLabel } from "./SkillLabel.tsx";
 
-type Props = Pick<View<"coach">, "grades" | "gradedAmong">;
+type Props = Pick<View<"coach">, "coach" | "grades" | "gradedAmong">;
 
-const SKILLS = ["offense", "development", "defense"] as const;
-type Skill = (typeof SKILLS)[number];
-
-const columnsOf = ({ grades, gradedAmong }: Props): Column<Skill>[] => [
+const columnsOf = ({ grades, gradedAmong }: Props): Column<GradedSkill>[] => [
 	{
 		key: "skill",
 		label: copy.coach.assessment.skill,
 		align: "left",
 		fill: true,
-		cell: (skill) => copy.coach.assessment.skills[skill],
+		cell: (skill) => (
+			<SkillLabel skill={skill} label={copy.coach.assessment.skills[skill]} />
+		),
 	},
 	{
 		key: "segments",
 		label: copy.coach.assessment.grade,
 		align: "left",
-		cell: (skill) => <GradeSegments value={grades[skill].stars} />,
+		cell: (skill) =>
+			grades[skill] ? (
+				<GradeSegments value={grades[skill].stars} />
+			) : (
+				<Text tone="muted">{copy.staffTerms.grades.notGraded}</Text>
+			),
 	},
 	{
 		key: "rank",
 		label: copy.coach.assessment.rank,
 		cell: (skill) =>
+			grades[skill] &&
 			fill(copy.coach.assessment.rankValue, {
 				rank: grades[skill].rank,
 				count: gradedAmong,
@@ -32,7 +42,7 @@ const columnsOf = ({ grades, gradedAmong }: Props): Column<Skill>[] => [
 	},
 ];
 
-// Each hidden skill as five segments and its place among every graded head coach, never as a number of its own
+// Each hidden skill as five segments and its place among everyone graded in his role, never as a number of its own
 export const Assessment = (props: Props) => (
 	<Panel
 		title={copy.coach.assessment.title}
@@ -41,7 +51,7 @@ export const Assessment = (props: Props) => (
 	>
 		<Table
 			columns={columnsOf(props)}
-			rows={[...SKILLS]}
+			rows={[...GRADED_SKILLS[props.coach.role]]}
 			rowKey={(skill) => skill}
 		/>
 	</Panel>

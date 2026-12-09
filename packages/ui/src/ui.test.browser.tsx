@@ -78,6 +78,7 @@ import {
 	useViewState,
 	type Column,
 	type UiStrings,
+	GradeSegments,
 } from "./index.ts";
 
 const UI_STRINGS = {
@@ -2189,6 +2190,35 @@ describe("Table with check, inspect and row actions", () => {
 		await userEvent.click(must(el.querySelector("[aria-label='Watch Ann']")));
 		assert.deepEqual(calls, { checked: [], inspected: [], acted: ["Ann"] });
 		assert.isNull(el.querySelector("[aria-current=true]"));
+	});
+
+	test("grade segments are narrower in a table cell than on their own", async () => {
+		await loadStyles();
+		const el = await render(
+			<>
+				<GradeSegments value={3} />
+				<Table
+					columns={[
+						{
+							key: "grade",
+							label: "Grade",
+							cell: () => <GradeSegments value={3} />,
+						},
+					]}
+					rows={[1]}
+					rowKey={(row) => row}
+				/>
+			</>,
+		);
+		const [free, cell] = [
+			must(el.querySelector(".ds-segments > i")),
+			must(el.querySelector("td .ds-segments > i")),
+		];
+		assert.isBelow(
+			cell.getBoundingClientRect().width,
+			free.getBoundingClientRect().width,
+		);
+		assert.strictEqual(el.querySelectorAll("td .ds-segment-on").length, 3);
 	});
 
 	test("numeric columns are right-aligned and text columns left-aligned", async () => {

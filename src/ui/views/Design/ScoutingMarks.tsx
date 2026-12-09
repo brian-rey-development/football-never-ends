@@ -3,6 +3,7 @@ import {
 	DisclosureButton,
 	EmptyTrack,
 	Grade,
+	GradeSegments,
 	Key,
 	KeyGrade,
 	KeyHead,
@@ -10,8 +11,10 @@ import {
 	ProgressStrip,
 	RangeBar,
 	Stack,
+	Table,
 	Tint,
 	TrackFigure,
+	type Column,
 } from "@fne/ui";
 import { copy } from "../../copy.ts";
 
@@ -21,6 +24,16 @@ const REFERENCE = 62;
 const STEP = 5;
 const WEEKLY = 5;
 const LEFT = 3;
+
+// The same grade in a table cell, where the segments are narrower
+const GRADE_COLUMNS: Column<number>[] = [
+	{
+		key: "grade",
+		label: TEXT.gradeColumn,
+		align: "left",
+		cell: (grade) => <GradeSegments value={grade} />,
+	},
+];
 
 export const ScoutingMarks = () => {
 	const [open, setOpen] = useState(false);
@@ -32,6 +45,12 @@ export const ScoutingMarks = () => {
 				</TrackFigure>
 				<EmptyTrack label={TEXT.emptyLabel} marker={REFERENCE} />
 				<ProgressStrip total={WEEKLY} done={LEFT} label={TEXT.allowance} />
+				<GradeSegments value={LEFT} />
+				<Table
+					columns={GRADE_COLUMNS}
+					rows={[LEFT]}
+					rowKey={(grade) => grade}
+				/>
 				<span>
 					<Tint step={7}>{TEXT.tintTop}</Tint>{" "}
 					<Tint step={1}>{TEXT.tintBottom}</Tint>

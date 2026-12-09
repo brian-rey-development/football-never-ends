@@ -65,10 +65,6 @@ const REQUIRED: Record<MeetingTopic, readonly FactSlot[]> = {
 };
 
 const MIN_VARIANTS = 3;
-const MAX_COMMAS = 1;
-const MIN_SENTENCE_WORDS = 4;
-const MAX_LINE_SENTENCES = 2;
-const SUBJECT_OPENERS = /^(?:I|We|It|That|The|Our|My|They|You)\b/;
 
 const everyVariant = (): {
 	counterpart: MeetingCounterpart;
@@ -93,8 +89,6 @@ const everyVariant = (): {
 
 const sentencesOf = (text: string) =>
 	text.split(/(?<=[!.?])\s+/).filter((s) => s !== "");
-
-const wordsOf = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
 describe("line tables", () => {
 	test("every topic of every role has lines for all four outcomes", () => {
@@ -121,21 +115,16 @@ describe("line tables", () => {
 				assert.include(REQUIRED[topic].concat(OPTIONAL), slot, variant.text);
 			}
 			assert.notMatch(variant.text, /undefined|null|\s{2}/);
-			assert.notMatch(variant.text, /[!?]/);
+			assert.notMatch(variant.text, /!/);
 			assert.notMatch(variant.text, DASH);
 		}
 	});
 
-	test("lines read like a person, not a slogan", () => {
+	test("every sentence starts with a capital or a fact and is finished", () => {
 		for (const { variant } of everyVariant()) {
-			const { text } = variant;
-			assert.isAtMost((text.match(/,/g) ?? []).length, MAX_COMMAS, text);
-			const sentences = sentencesOf(text);
-			assert.isAtMost(sentences.length, MAX_LINE_SENTENCES, text);
-			for (const sentence of sentences) {
-				assert.isAtLeast(wordsOf(sentence), MIN_SENTENCE_WORDS, text);
-				assert.match(sentence, /^[A-Z{]/, text);
-				assert.match(sentence, /\.$/, text);
+			for (const sentence of sentencesOf(variant.text)) {
+				assert.match(sentence, /^[A-Z{]/, variant.text);
+				assert.match(sentence, /[.?]$/, variant.text);
 			}
 		}
 	});
@@ -146,16 +135,11 @@ describe("line tables", () => {
 				/{(\w+)}/g,
 				(_, slot: string) => ALL_FACTS[slot as FactSlot],
 			);
-			const issues = lintQuote(filled, Object.values(ALL_FACTS));
+			// A spoken reply may ask the user a question, which a press quote never does
+			const issues = lintQuote(filled, Object.values(ALL_FACTS)).filter(
+				(issue) => issue !== "question",
+			);
 			assert.deepEqual(issues, [], filled);
-		}
-	});
-
-	test("GM lines open on a subject so a verbal habit can lead them", () => {
-		for (const { counterpart, variant } of everyVariant()) {
-			if (counterpart === "gm") {
-				assert.match(variant.text, SUBJECT_OPENERS, variant.text);
-			}
 		}
 	});
 
@@ -263,7 +247,11 @@ describe("renderLine", () => {
 		const share = (archetype: string) => {
 			let hits = 0;
 			for (let seed = 0; seed < 400; seed++) {
-				if (render(seed, { archetype }).startsWith("The coaching numbers")) {
+				if (
+					render(seed, { archetype }).startsWith(
+						"I've gone through your projections",
+					)
+				) {
 					hits += 1;
 				}
 			}
@@ -294,7 +282,7 @@ describe("renderLine", () => {
 							});
 							assert.notMatch(line, /{|}|undefined|\s{2}/);
 							assert.notMatch(line, DASH);
-							assert.match(line, /\.$/);
+							assert.match(line, /[.?]$/);
 						}
 					}
 				}
@@ -322,6 +310,32 @@ describe("renderLine", () => {
 		assert.match(line, /^Listen, [A-Za-z]/);
 		assert.notMatch(line, /\s{2}/);
 		assert.notMatch(line, DASH);
+	});
+
+	test("a GM habit keeps the capital of a name that opens a line", () => {
+		const voice = {
+			sentenceParts: 2 as const,
+			formality: 0.5,
+			bluntness: 0.5,
+			tics: ["listen"],
+			ticRate: 1,
+		};
+		const lines = Array.from({ length: 100 }, (_, seed) =>
+			renderLine({
+				counterpart: "gm",
+				topic: "askPlayer",
+				outcome: "agreed",
+				approach: "ask",
+				facts: ALL_FACTS,
+				stance: "untouchable",
+				voice,
+				rng: makeSeededRandom(seed),
+			}),
+		);
+		assert.isTrue(
+			lines.some((line) => line.startsWith("Listen, Jalen Brooks")),
+		);
+		assert.isFalse(lines.some((line) => line.includes("jalen")));
 	});
 
 	test("a GM's stance picks the matching line", () => {

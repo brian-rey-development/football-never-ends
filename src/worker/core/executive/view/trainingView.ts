@@ -3,6 +3,7 @@ import type {
 	TrainingFocus,
 	TrainingPlan,
 } from "../../../../common/executiveTypes.ts";
+import type { GradedSkill } from "../../../../common/staffSkills.ts";
 import { idb } from "../../../db/idb.ts";
 import g from "../../../util/g.ts";
 import { gradesAmong } from "../coach/career.ts";
@@ -87,18 +88,34 @@ const lastCamp = async (tid: number, season: number) => {
 	return summarize(pairs);
 };
 
+type Developer = { eid: number; firstName: string; lastName: string };
+
+const developmentOf = async (
+	person: Developer | undefined,
+	skill: GradedSkill,
+) => {
+	const graded = person && (await gradesAmong(person.eid));
+	return {
+		person: person && {
+			eid: person.eid,
+			firstName: person.firstName,
+			lastName: person.lastName,
+		},
+		grade: graded?.grades[skill],
+		gradedAmong: graded?.field ?? 0,
+	};
+};
+
+// Who develops which players and how he grades: quarterbacks under the offensive coordinator, the defense under the defensive one, the rest under the head coach
 const coachPart = async (tid: number) => {
-	const { coach } = await staffOf(tid);
+	const { coach, oc, dc } = await staffOf(tid);
 	if (!coach) {
 		return undefined;
 	}
-	const graded = await gradesAmong(coach.eid);
 	return {
-		eid: coach.eid,
-		firstName: coach.firstName,
-		lastName: coach.lastName,
-		development: graded?.grades.development,
-		gradedAmong: graded?.field ?? 0,
+		quarterbacks: await developmentOf(oc, "qbDevelopment"),
+		defense: await developmentOf(dc, "playerDevelopment"),
+		others: await developmentOf(coach, "development"),
 	};
 };
 

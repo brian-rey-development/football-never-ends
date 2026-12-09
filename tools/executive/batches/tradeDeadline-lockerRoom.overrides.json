@@ -1,9 +1,92 @@
 {
+	"2411": {
+		"text": "If the captains have questions about our approach, we'll discuss that with them directly."
+	},
 	"8q5n": {
-		"text": "I'd stretch the price for somebody who can play {positionName} and lead that room. The room, meaning the players taking those snaps, have to believe that person can help them on Sunday.",
-		"joint": "which"
+		"text": "I'd have paid a little more for somebody who could contribute at the {positionName} spot and bring genuine leadership to that group. That's worth something to us."
 	},
 	"yubz": {
-		"text": "Sitting at {record}, we've got enough to do without guessing who's staying. When the deadline passes, the players can put their phones down and get on with the week."
+		"text": "Right now we're {record}. I think there's some relief for players when the deadline passes and they can get back to preparing for the next game."
+	},
+	"53le": {
+		"text": "Being {record} doesn't tell you everything about how a position group works. We have people here who hold one another accountable, and I value that."
+	},
+	"h3qt": {
+		"text": "We learned a few things during that {recordLastSeason} season. When we evaluate players elsewhere, we pay attention to how they handle difficult stretches."
+	},
+	"u4s6": {
+		"text": "The coaches have a more complete picture of the locker room than our {record} record suggests. I ask them how the players respond when things aren't going well."
+	},
+	"0vn7": {
+		"text": "When somebody becomes available at the {positionName} spot, I want to see how that player interacts with teammates between plays as well as how the player performs."
+	},
+	"u4sy": {
+		"text": "People in {teamRegion} want competitive players. I'm comfortable with different personalities as long as everybody's willing to be coached."
+	},
+	"18qf": {
+		"text": "At {record}, we would've been willing to make a significant move for a player our veterans could trust to execute the assignment right away."
+	},
+	"jw2h": {
+		"text": "We're {record}. I've spoken with our captains, and those conversations are going to stay between us."
+	},
+	"c1mm": {
+		"text": "With the record at {record}, I understand the questions about the mood in the room. I'll let the players describe it for themselves."
+	},
+	"hz2x": {
+		"text": "With the {positionName} group, the position coach has a better feel for those relationships than I do."
+	},
+	"c7xc": {
+		"text": "With us at {record}, I don't think it's appropriate to share what our players have told us privately about the deadline."
+	},
+	"gnw1": {
+		"text": "Last year's {recordLastSeason} came up in our discussions, but I'm not repeating anything an individual player told us in January."
+	},
+	"g1jo": {
+		"text": "As far as {positionName} goes, we're not going to publicly question the makeup of the people we have in that group."
+	},
+	"delq": {
+		"text": "I know people in {teamRegion} want to know how the locker room reacted. I'd rather leave that to the players."
+	},
+	"i1dq": {
+		"text": "We value the veterans who go straight to a younger player after a mistake and help get the next call right."
+	},
+	"86yz": {
+		"text": "The people we talk to about a potential acquisition often tell us as much about practice and preparation as they do about Sundays."
+	},
+	"jluj": {
+		"text": "Adding somebody midseason can disrupt a group that's been working together since camp. We have to take that into account."
+	},
+	"df2q": {
+		"text": "I like seeing players work through an assignment together before the coach has to step in and sort it out."
+	},
+	"7p1x": {
+		"text": "We've been in communication with the leadership group. What individual players said stays with them and me."
+	},
+	"sg0k": {
+		"text": "The head coach meets with the captains regularly. That's the right place for them to raise any concerns they have."
+	},
+	"pf5a": {
+		"text": "I wouldn't want to interpret what happened on the sideline without knowing what was actually said."
+	},
+	"a5yz": {
+		"text": "Our background evaluations are confidential. I won't go into what we heard about players on other teams."
+	},
+	"1jz2": {
+		"text": "We've looked at how our previous deadline decisions affected the room. Those are discussions we've had internally."
+	},
+	"53vj": {
+		"text": "I'm interested in how the players who are here respond to the responsibilities we've given them for the rest of the year."
+	},
+	"eb2v": {
+		"text": "We've got young players we're going to need to rely on more. The veterans can help them get comfortable taking that responsibility."
+	},
+	"hyjv": {
+		"text": "You earn the right to challenge your teammates by showing up and doing your own job every day."
+	},
+	"8ro6": {
+		"text": "I'm not going to identify a player who might have been affected by a trade that didn't happen."
+	},
+	"q0x8": {
+		"text": "The players have another game this week. I'd prefer to let them focus on that rather than revisit the deadline."
 	}
 }

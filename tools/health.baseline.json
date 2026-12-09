@@ -25,11 +25,11 @@
 		"fnOver20.packages/contract": 0,
 		"fnOver20.packages/field": 35,
 		"fnOver20.packages/field3d": 40,
-		"fnOver20.packages/football": 113,
+		"fnOver20.packages/football": 112,
 		"fnOver20.packages/kernel": 0,
 		"fnOver20.packages/ui": 138,
 		"fnOver20.src/common": 49,
-		"fnOver20.src/ui": 1424,
+		"fnOver20.src/ui": 1427,
 		"fnOver20.src/worker": 681,
 		"fnOver20.tools": 64,
 		"fnOver50.packages/college": 0,
@@ -46,14 +46,14 @@
 		"lines.packages/college": 4695,
 		"lines.packages/contract": 326,
 		"lines.packages/field": 5218,
-		"lines.packages/field3d": 3916,
-		"lines.packages/football": 19601,
-		"lines.packages/kernel": 667,
-		"lines.packages/ui": 16210,
-		"lines.src/common": 11870,
-		"lines.src/ui": 122872,
-		"lines.src/worker": 132946,
-		"lines.tools": 13632,
+		"lines.packages/field3d": 4028,
+		"lines.packages/football": 19871,
+		"lines.packages/kernel": 1186,
+		"lines.packages/ui": 16212,
+		"lines.src/common": 11990,
+		"lines.src/ui": 123802,
+		"lines.src/worker": 133939,
+		"lines.tools": 13575,
 		"tsSuppress": 8
 	},
 	"slow": {},
@@ -208,6 +208,12 @@
 			"from": 136,
 			"to": 138,
 			"reason": "matchup setup screen and engine portraits"
+		},
+		{
+			"metric": "fnOver20.src/ui",
+			"from": 1424,
+			"to": 1427,
+			"reason": "merging main adds the coaching staff screens to the field engine screens, each side passed on its own"
 		}
 	]
 }

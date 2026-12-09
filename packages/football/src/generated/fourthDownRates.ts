@@ -1316,6 +1316,21 @@ export const TEAM_GO_TENDENCY_SD = 0.383;
 export const TEAM_GO_TENDENCY_RESIDUAL_SD = 0.367;
 export const TEAM_GO_TENDENCY_PERSISTENCE = 0.83;
 
+// What fourthDownValueGap needs, see fourthDownValue.ts. Conversion rates are by yards to go, third and fourth downs pooled, and punt landings are the receiving team's mean yards to goal by the punting spot
+export const FOURTH_DOWN_CONVERSION: readonly number[] = [
+	0.687, 0.569, 0.51, 0.48, 0.442, 0.413, 0.358, 0.333, 0.304, 0.278, 0.25,
+	0.216, 0.206, 0.172, 0.095,
+];
+export const PUNT_LANDING: readonly number[] = [
+	88.95, 88.515, 87.44, 86.157, 84.165, 81.053, 78.081, 72.671, 67.89, 62.874,
+	57.792, 52.503, 47.928,
+];
+
+// How far one standard deviation of a head coach's game management moves the go log-odds per point of win probability, the spread between NFL team seasons net of sampling noise. It credits the whole spread to the coach and the spread barely carries over to the next season, so it is an upper bound
+export const FOURTH_DOWN_QUALITY_SLOPE = 0.153;
+// The mean value of going over the NFL's fourth downs, weighted by how open each call is, so game management changes which downs a team goes for and not how many
+export const FOURTH_DOWN_VALUE_CENTRE = 1.342;
+
 export type FourthDownSituation = {
 	toGo: number;
 	yardsToGoal: number;

@@ -4,6 +4,7 @@ import {
 	FOURTH_DOWN_PHASE_COUNT,
 	fourthDownGoPhase,
 	fourthDownPhase,
+	type FourthDownValueTables,
 } from "@fne/football/sim";
 import {
 	readDecisions,
@@ -31,6 +32,12 @@ import {
 	type TeamSeason,
 	type TeamSpread,
 } from "./teamAggressiveness.ts";
+import {
+	fitQuality,
+	logQuality,
+	type QualityFit,
+} from "./fourthDownQuality.ts";
+import { readValueTables } from "./fourthDownValueData.ts";
 
 const OUTPUT = generatedOutput("fourthDownRates.ts");
 
@@ -85,10 +92,25 @@ const residualSd = (trueSd: number) => {
 	return residual;
 };
 
+const renderValueModel = (
+	{ conversion, puntLanding }: FourthDownValueTables,
+	{ slopeSd, centre }: QualityFit,
+) => `
+// What fourthDownValueGap needs, see fourthDownValue.ts. Conversion rates are by yards to go, third and fourth downs pooled, and punt landings are the receiving team's mean yards to goal by the punting spot
+export const FOURTH_DOWN_CONVERSION: readonly number[] = ${JSON.stringify(conversion)};
+export const PUNT_LANDING: readonly number[] = ${JSON.stringify(puntLanding)};
+
+// How far one standard deviation of a head coach's game management moves the go log-odds per point of win probability, the spread between NFL team seasons net of sampling noise. It credits the whole spread to the coach and the spread barely carries over to the next season, so it is an upper bound
+export const FOURTH_DOWN_QUALITY_SLOPE = ${Number(slopeSd.toFixed(SUMMARY_DECIMALS))};
+// The mean value of going over the NFL's fourth downs, weighted by how open each call is, so game management changes which downs a team goes for and not how many
+export const FOURTH_DOWN_VALUE_CENTRE = ${Number(centre.toFixed(SUMMARY_DECIMALS))};
+`;
+
 const render = async (
 	go: Table,
 	kick: Table,
 	spread: TeamSpread,
+	valueModel: string,
 ) => `${await generatedHeader("build-fourth-down-rates.ts")}
 import {
 	bucketFourthDownDistance,
@@ -114,6 +136,7 @@ export const TEAM_GO_TENDENCY_SD = ${Number(spread.trueSd.toFixed(SUMMARY_DECIMA
 export const TEAM_GO_TENDENCY_RESIDUAL_SD = ${Number(residualSd(spread.trueSd).toFixed(SUMMARY_DECIMALS))};
 export const TEAM_GO_TENDENCY_PERSISTENCE = ${Number(spread.persistence.toFixed(PERSISTENCE_DECIMALS))};
 
+${valueModel}
 export type FourthDownSituation = {
 	toGo: number;
 	yardsToGoal: number;
@@ -166,6 +189,9 @@ const main = async () => {
 	const teamSeasons = goTeamSeasons(decisions, goTable);
 	const spread = summarizeSpread(teamSeasons);
 	logSpread(spread, teamSeasons);
+	const valueTables = await readValueTables();
+	const quality = fitQuality(decisions, goTable, valueTables);
+	logQuality(quality);
 	await writeGenerated(
 		OUTPUT,
 		await render(
@@ -175,6 +201,7 @@ const main = async () => {
 				FOURTH_DOWN_PHASE_COUNT,
 			),
 			spread,
+			renderValueModel(valueTables, quality),
 		),
 	);
 	console.log(`Wrote ${fileURLToPath(OUTPUT)}`);

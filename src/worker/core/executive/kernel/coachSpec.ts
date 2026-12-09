@@ -17,16 +17,22 @@ export const COACH_KEYS = [
 	"youth",
 ] as const satisfies readonly Exclude<keyof CoachTraits, "version">[];
 
-export type CoachKey = (typeof COACH_KEYS)[number];
+// Drawn from their own stream, so the five above keep the values every saved league already has
+export const COACH_ADDED_KEYS = [
+	"discipline",
+	"talentEvaluation",
+	"gameManagement",
+	"leadership",
+	"staffManagement",
+	"adaptability",
+	"preparation",
+	"errorTolerance",
+	"autonomy",
+	"orientation",
+	"flexibility",
+] as const satisfies readonly Exclude<keyof CoachTraits, "version">[];
 
-// The three skills a front office grades a coach on, the rest are style
-export const COACH_SKILLS = [
-	"development",
-	"offense",
-	"defense",
-] as const satisfies readonly CoachKey[];
-
-export type CoachSkill = (typeof COACH_SKILLS)[number];
+export const COACH_ALL_KEYS = [...COACH_KEYS, ...COACH_ADDED_KEYS] as const;
 
 export const COACH_ARCHETYPES = [
 	"offensiveMind",
@@ -38,13 +44,28 @@ export const COACH_ARCHETYPES = [
 
 export const COACH_MEANS: Record<
 	CoachArchetype,
-	Partial<Record<CoachKey, number>>
+	Partial<Record<(typeof COACH_ALL_KEYS)[number], number>>
 > = {
 	offensiveMind: { offense: 0.72, defense: 0.42, aggressiveness: 0.65 },
 	defensiveMind: { defense: 0.72, offense: 0.42, aggressiveness: 0.4 },
-	teacher: { development: 0.75, youth: 0.72 },
-	motivator: { offense: 0.55, defense: 0.55, development: 0.55 },
-	gameManager: { aggressiveness: 0.25, youth: 0.3, development: 0.45 },
+	teacher: {
+		development: 0.75,
+		youth: 0.72,
+		talentEvaluation: 0.62,
+		errorTolerance: 0.65,
+	},
+	motivator: {
+		offense: 0.55,
+		defense: 0.55,
+		development: 0.55,
+		leadership: 0.7,
+	},
+	gameManager: {
+		aggressiveness: 0.25,
+		youth: 0.3,
+		development: 0.45,
+		preparation: 0.62,
+	},
 };
 
 const LIKELY = 3;
@@ -155,8 +176,8 @@ export const defenseWeights = (archetype: CoachArchetype) =>
 	);
 
 export const NEUTRAL_COACH_TRAITS: CoachTraits = {
-	version: 1,
-	...neutralAttributes(COACH_KEYS),
+	version: 2,
+	...neutralAttributes(COACH_ALL_KEYS),
 };
 
 export const COACH_MIN_AGE = 34;

@@ -1,19 +1,93 @@
 {
 	"cspp": {
-		"text": "We sent our {round}, which is the part we can put on paper. The board, the names up around that pick especially, stays behind the door upstairs.",
-		"joint": "which"
+		"text": "We gave up our {round}. I won't speculate about who we might've selected with it."
 	},
 	"4mqs": {
-		"text": "With {playerName}, there's a story about the coffee going cold upstairs, more than once, that keeps for a longer table."
+		"text": "We were pleased to get the deal done for {playerName}. I'm not going into how each side got there."
 	},
 	"1t7t": {
-		"text": "{partnerRegion} can speak for its side, and I'll stick to what we've got on the sheet we handed out.",
-		"joint": "and"
+		"text": "I'll let {partnerRegion} explain its reasons for making the move. I can only answer for our club."
 	},
 	"19cj": {
-		"text": "How soon {playerLastName} gets a full set of reps is the coaches' call, because they're the ones who'll have the practice tape."
+		"text": "The coaches will determine how quickly {playerLastName} can take on a full workload."
 	},
 	"ues4": {
-		"text": "That's not right as far as {playerLastName} goes, and I'm stopping you there. When our staff puts together the first practice script, that's where the discussion about who plays where belongs."
+		"text": "That's not accurate as far as {playerLastName} is concerned. The coaching staff hasn't made any decisions about the rotation yet."
+	},
+	"weza": {
+		"text": "We gave up our {round} for {playerLastName} because we thought the opportunity was worth taking now."
+	},
+	"df4j": {
+		"text": "We had a productive conversation with {partnerGmFirst}. I'm going to keep what was said between us."
+	},
+	"6hz0": {
+		"text": "We had our own evaluation of {playerLastName}. I wasn't as concerned with why the player was available as I was with what the tape said."
+	},
+	"k67z": {
+		"text": "The staff has some ideas for {playerLastName}, but I don't want them committed to a particular role before they've had a chance to work together."
+	},
+	"owuj": {
+		"text": "We've completed the deal with {partnerRegion}. I won't speak for their front office."
+	},
+	"ohsn": {
+		"text": "Maybe we could've gotten a better price on {playerLastName} by waiting. We also might've missed out entirely."
+	},
+	"p843": {
+		"text": "We had to work within the price the market set for {playerLastName}. I'm not going to deal in hypotheticals."
+	},
+	"uqy9": {
+		"text": "We'd identified a role for {playerLastName} before the possibility of a trade came up. That allowed us to move pretty quickly."
+	},
+	"v3n8": {
+		"text": "People can grade the trade for {playerName} however they want. I'm interested in what we get on Sundays."
+	},
+	"zd5k": {
+		"text": "{He} will have a chance to compete. Nobody has been taken out of the lineup just because we acquired {playerLastName}."
+	},
+	"led7": {
+		"text": "We talk to a lot of clubs throughout the year. I'm not identifying who else we've been in contact with."
+	},
+	"1q0z": {
+		"text": "Our scouts pay a lot of attention to what happens before the ball is snapped. It gives us a different perspective on the play."
+	},
+	"o3bl": {
+		"text": "I can't tell you who would've been available when that pick came around. We had to make a decision with the information we had.",
+		"requires": ["pickSent"]
+	},
+	"71u0": {
+		"text": "We watch the snaps after a mistake as closely as we watch the highlights. That's important when you're evaluating a player."
+	},
+	"klj3": {
+		"text": "We'll work through the normal process before we announce when the player can get on the field."
+	},
+	"1v6s": {
+		"text": "Deals come together and fall apart all the time. I'd rather not reconstruct the negotiations for you."
+	},
+	"ue2a": {
+		"text": "We've followed this player for some time, going back to the college evaluation. I won't share those individual reports."
+	},
+	"btoe": {
+		"text": "We've got to get {him} comfortable in the building and give the coaches time to work with {him}."
+	},
+	"egco": {
+		"text": "Any other moves we might have under consideration stay private."
+	},
+	"uoxh": {
+		"text": "We'll learn a lot more once we've had a chance to see {him} work in our system."
+	},
+	"w3if": {
+		"text": "I'll discuss that with the other clubs if it comes up at the league meetings."
+	},
+	"9id0": {
+		"text": "We're going to give {him} the time needed to learn the terminology and the assignments."
+	},
+	"u43m": {
+		"text": "The head coach will be available to discuss the football side once practice gets underway."
+	},
+	"0eld": {
+		"text": "Our veterans have been through this before. I'm comfortable letting the group work through it."
+	},
+	"lbhm": {
+		"text": "The terms of the trade are public. That's as far as I'm going on the negotiations."
 	}
 }

@@ -11,6 +11,7 @@ import {
 	ATTRIBUTE_SPREAD,
 } from "../kernel/attributes/engine.ts";
 import type { TeamStaff } from "../kernel/staffContext.ts";
+import { DEFENSE_POSITIONS, type StaffTraits } from "./effects.ts";
 
 export const TRAINING_FOCI = [
 	"balanced",
@@ -107,6 +108,25 @@ export const developmentContext = (
 		focusKeys: new Set(keys),
 		focusGain: 1 + FOCUS_BOOST,
 		otherGain: 1 - focusCost(keys.length),
+	};
+};
+
+// One context per team season for a player, picked by who develops his position
+export type TeamDevelopment = (pos: string) => DevelopmentContext | undefined;
+
+// Quarterbacks learn from the offensive coordinator, the defense from the defensive one and everyone else from the head coach
+export const teamDevelopment = (
+	{ coachTraits, ocTraits, dcTraits }: StaffTraits,
+	plan: TrainingPlan,
+): TeamDevelopment => {
+	const quarterbacks = developmentContext(ocTraits.qbDevelopment, plan);
+	const defense = developmentContext(dcTraits.playerDevelopment, plan);
+	const others = developmentContext(coachTraits.development, plan);
+	return (pos) => {
+		if (pos === "QB") {
+			return quarterbacks;
+		}
+		return DEFENSE_POSITIONS.has(pos) ? defense : others;
 	};
 };
 

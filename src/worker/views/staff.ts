@@ -4,6 +4,7 @@ import {
 	objectivesOf,
 	planOf,
 	publicCoach,
+	publicCoordinator,
 	publicOwner,
 	staffOf,
 } from "../core/executive/view/index.ts";
@@ -43,12 +44,14 @@ const recordOf = async (tid: number) => {
 };
 
 const loadStaff = async (tid: number) => {
-	const { owner, coach } = await staffOf(tid);
+	const { owner, coach, oc, dc } = await staffOf(tid);
 	return {
 		team: teamOf(tid),
 		season: g.get("season"),
 		owner: owner && publicOwner(owner, tid),
 		coach: coach && (await publicCoach(coach, tid)),
+		oc: oc && (await publicCoordinator(oc, tid)),
+		dc: dc && (await publicCoordinator(dc, tid)),
 		ownerMeetings: owner && (await meetingsWith(owner.eid)),
 		coachMeetings: coach && (await meetingsWith(coach.eid)),
 		objectives: await objectivesOf(await currentSeasonRow(tid)),

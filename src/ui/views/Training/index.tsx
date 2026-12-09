@@ -92,6 +92,21 @@ const SuggestedPlan = ({ suggested }: Pick<Props, "suggested">) => (
 	/>
 );
 
+const DEVELOPED = ["quarterbacks", "defense", "others"] as const;
+
+const developmentRows = (coach: NonNullable<Props["coach"]>) =>
+	DEVELOPED.map((group) => {
+		const { person, grade, gradedAmong } = coach[group];
+		return {
+			...gradeRow(group, copy.training.coach[group], grade, gradedAmong),
+			note: person && (
+				<TextLink href={helpers.leagueUrl(["coach", person.eid])}>
+					{fullName(person)}
+				</TextLink>
+			),
+		};
+	});
+
 const CoachSection = ({
 	coach,
 	suggested,
@@ -100,19 +115,9 @@ const CoachSection = ({
 		<SectionHeading>{copy.training.coach.title}</SectionHeading>
 		{coach ? (
 			<Stack>
-				<TextLink href={helpers.leagueUrl(["coach", coach.eid])}>
-					{fullName(coach)}
-				</TextLink>
 				<GradeBars
-					label={copy.training.coach.development}
-					rows={[
-						gradeRow(
-							"development",
-							copy.training.coach.development,
-							coach.development,
-							coach.gradedAmong,
-						),
-					]}
+					label={copy.training.coach.title}
+					rows={developmentRows(coach)}
 				/>
 				<SuggestedPlan suggested={suggested} />
 			</Stack>

@@ -6,8 +6,6 @@
 		"bluntness": "blunt",
 		"lean": ["gambler"],
 		"topic": "price",
-		"shape": "two",
-		"joint": "selfCorrection",
 		"requires": ["pickSent"],
 		"joke": false,
 		"text": "I didn't particularly enjoy giving up our {round}, I'll tell you that. There comes a point, though, where you're negotiating yourself out of a good football player over something you may or may not find in April."
@@ -18,8 +16,6 @@
 		"register": "plain",
 		"lean": ["traditionalist"],
 		"topic": "tape",
-		"shape": "two",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "Our coaches spent a good amount of time watching {playerLastName}. When the position coach starts drawing up things on the whiteboard before you've even got through the cutups, that gets your attention."
@@ -31,8 +27,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "secrecy",
-		"shape": "one",
-		"joint": "but",
 		"requires": [],
 		"joke": false,
 		"text": "I've got a lot of respect for {partnerGmFirst}, but I'm certainly not going to sit up here and tell you what either of us was prepared to do."
@@ -44,8 +38,6 @@
 		"bluntness": "blunt",
 		"lean": ["draftBuilder"],
 		"topic": "draftPick",
-		"shape": "two",
-		"joint": "aside",
 		"requires": ["pickSent"],
 		"joke": false,
 		"text": "I'm going to miss having that {round}, no question. Our college scouts have been out on the road working on that class, so I know exactly what I'm asking them to give up."
@@ -56,8 +48,6 @@
 		"register": "plain",
 		"lean": ["accountant"],
 		"topic": "price",
-		"shape": "one",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "I'd be careful comparing what we paid for {playerLastName} with what another club paid for somebody else, because there's a whole lot that goes into those calls."
@@ -68,8 +58,6 @@
 		"register": "formal",
 		"lean": ["accountant"],
 		"topic": "age",
-		"shape": "one",
-		"joint": "selfCorrection",
 		"requires": ["ageUnder27"],
 		"joke": false,
 		"text": "With {playerLastName} being {playerAge}, we felt we were paying for some of the football we'd already seen, well, and quite a bit that we haven't seen yet."
@@ -81,8 +69,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "partner",
-		"shape": "two",
-		"joint": "aside",
 		"requires": [],
 		"joke": false,
 		"text": "There were conversations with {partnerRegion} before we got to this point, certainly. I'm going to let {partnerGmFirst} speak for that club, because I'd expect the same courtesy from the other end."
@@ -93,8 +79,6 @@
 		"register": "plain",
 		"lean": ["opportunist"],
 		"topic": "scouts",
-		"shape": "two",
-		"joint": "restart",
 		"requires": [],
 		"joke": false,
 		"text": "Our pro guys had done a lot of work on {playerLastName}. We, we had enough information there that when the possibility came up, we could get right into talking about football."
@@ -105,8 +89,6 @@
 		"register": "plain",
 		"lean": [],
 		"topic": "grade",
-		"shape": "one",
-		"joint": "aside",
 		"requires": ["pickSent"],
 		"joke": true,
 		"text": "If somebody's already graded what we did with our {round}, I'd love to borrow their draft board from two years in the future, just for a few minutes."
@@ -118,8 +100,6 @@
 		"bluntness": "blunt",
 		"lean": ["gambler", "opportunist"],
 		"topic": "fit",
-		"shape": "one",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "When you've got a {positionName} that your coaches feel they know how to use, you can spend a little less time worrying about winning the phone call."
@@ -130,8 +110,6 @@
 		"register": "formal",
 		"lean": [],
 		"topic": "future",
-		"shape": "two",
-		"joint": "so",
 		"requires": [],
 		"joke": false,
 		"text": "We're happy to have {playerLastName} in the building, that's where we are today. So I'd hesitate to read too much into this as far as what we might do at other positions."
@@ -142,8 +120,6 @@
 		"register": "plain",
 		"lean": ["draftBuilder"],
 		"topic": "price",
-		"shape": "two",
-		"joint": "because",
 		"requires": ["pickSent"],
 		"joke": false,
 		"text": "We spent some time going through the {pickSeason} class, even at this stage. You have to do that because you're effectively taking one name off a board you haven't finished putting together."
@@ -154,8 +130,6 @@
 		"register": "plain",
 		"lean": [],
 		"topic": "coaches",
-		"shape": "one",
-		"joint": "so",
 		"requires": [],
 		"joke": false,
 		"text": "Our head coach hasn't even had a chance to get {playerLastName} on the field, so I'm going to leave the discussion about playing time with the coaching staff."
@@ -166,8 +140,6 @@
 		"register": "formal",
 		"lean": ["traditionalist"],
 		"topic": "room",
-		"shape": "two",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "We asked around quite a bit about {playerName}, beyond the football. When you're bringing somebody into an established position room, you want to know what that person's like on a Wednesday morning."
@@ -179,8 +151,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "partner",
-		"shape": "one",
-		"joint": "but",
 		"requires": [],
 		"joke": false,
 		"text": "We had our reasons for wanting {playerLastName}, but I'd be doing {partnerGmFirst} a disservice if I started speculating about why that club was willing to make the trade."
@@ -191,8 +161,6 @@
 		"register": "plain",
 		"lean": ["traditionalist"],
 		"topic": "tape",
-		"shape": "two",
-		"joint": "aside",
 		"requires": [],
 		"joke": false,
 		"text": "We spent a decent amount of time on the bad tape, actually. The stuff you want to see as a personnel guy is how somebody plays when the whole unit's having a rough afternoon."
@@ -204,8 +172,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "secrecy",
-		"shape": "two",
-		"joint": "selfCorrection",
 		"requires": [],
 		"joke": false,
 		"text": "There were different versions of the deal, different things we discussed, certainly. I'm comfortable telling you that much, although the particulars of what we offered are going to stay upstairs."
@@ -216,8 +182,6 @@
 		"register": "plain",
 		"lean": ["draftBuilder", "accountant"],
 		"topic": "scouts",
-		"shape": "one",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "Our college director needs to be in those meetings, too, because the pro department can tell you what you're getting without having a particularly good feel for what you're giving up."
@@ -228,8 +192,6 @@
 		"register": "plain",
 		"lean": [],
 		"topic": "grade",
-		"shape": "one",
-		"joint": "aside",
 		"requires": [],
 		"joke": true,
 		"text": "My phone's full of people telling me how we did, some of them related to me, and I don't think any of them watched the film."
@@ -241,8 +203,6 @@
 		"bluntness": "blunt",
 		"lean": ["gambler"],
 		"topic": "price",
-		"shape": "one",
-		"joint": "restart",
 		"requires": [],
 		"joke": false,
 		"text": "You can, you can get so caught up trying to get another little thing out of the deal that you forget why you made the call in the first place."
@@ -253,8 +213,6 @@
 		"register": "formal",
 		"lean": ["accountant"],
 		"topic": "future",
-		"shape": "two",
-		"joint": "but",
 		"requires": [],
 		"joke": false,
 		"text": "We're still going to have a lot of work to do between now and next April. But I'd rather keep our conversations about the next draft in the draft room for the time being."
@@ -265,8 +223,6 @@
 		"register": "plain",
 		"lean": [],
 		"topic": "coaches",
-		"shape": "one",
-		"joint": "when",
 		"requires": [],
 		"joke": false,
 		"text": "When I go downstairs and talk to our coordinators, I want to hear what they'd actually call on Sunday with that personnel, specific plays, that sort of thing."
@@ -278,8 +234,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "room",
-		"shape": "one",
-		"joint": "because",
 		"requires": [],
 		"joke": false,
 		"text": "I'd rather not get into comparing grades with people already in our locker room, because those are conversations our coaches have to have face to face, as they should."
@@ -290,8 +244,6 @@
 		"register": "formal",
 		"lean": ["opportunist"],
 		"topic": "history",
-		"shape": "two",
-		"joint": "selfCorrection",
 		"requires": [],
 		"joke": false,
 		"text": "We've gone back through some older reports in our personnel meetings. Some of those reports, well, even a report from when somebody came out of college can tell you something about how the football has changed."
@@ -303,8 +255,6 @@
 		"bluntness": "diplomatic",
 		"lean": [],
 		"topic": "deferral",
-		"shape": "one",
-		"joint": "so",
 		"requires": [],
 		"joke": false,
 		"text": "Our coaches have got to get some meeting time with {playerLastName}, so I'll leave the discussion about the role to them."
@@ -316,8 +266,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "grade",
-		"shape": "one",
-		"joint": "if",
 		"requires": [],
 		"joke": false,
 		"text": "If we've got the football part wrong, nobody's going to give me much credit for how well I handled the negotiation, nor should they."
@@ -328,8 +276,6 @@
 		"register": "plain",
 		"lean": ["draftBuilder"],
 		"topic": "draftPick",
-		"shape": "one",
-		"joint": "aside",
 		"requires": ["pickSent"],
 		"joke": false,
 		"text": "Our scouts will have their board ready in April, same as always, regardless of where we're picking."
@@ -340,8 +286,6 @@
 		"register": "plain",
 		"lean": ["traditionalist"],
 		"topic": "fit",
-		"shape": "one",
-		"joint": "restart",
 		"requires": [],
 		"joke": false,
 		"text": "We, we owe {playerLastName} a chance to come in here and play the kind of football that made us want to bring {him} here."
@@ -352,8 +296,6 @@
 		"register": "formal",
 		"lean": [],
 		"topic": "partner",
-		"shape": "one",
-		"joint": "which",
 		"requires": [],
 		"joke": false,
 		"text": "Both clubs have signed off on the deal, which is about as much as I can tell you regarding the other club's thinking."
@@ -365,8 +307,6 @@
 		"bluntness": "blunt",
 		"lean": [],
 		"topic": "future",
-		"shape": "one",
-		"joint": "and",
 		"requires": [],
 		"joke": false,
 		"text": "I'm the one who gets to make these calls, and I'm the one who ought to be answering for them if the football doesn't get better."
